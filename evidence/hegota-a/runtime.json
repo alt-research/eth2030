@@ -1,8 +1,8 @@
 {
   "date": "2026-11-30",
-  "source_base_commit": "15489e2880512e37b79d139f3701ffcb55a131b1",
+  "source_base_commit": "b4c171585e79d2f3b67b02c2d1989263141ab804",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "80ae5061c5a95cefecf0ec610af7c647fbc8d890f3c31f0a4db868084a9ee5d5",
+  "source_fingerprint_sha256": "dc6ec9faf89d6278261dcf4ff5e5208c3b389bdf842c5983e7d780237636207f",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
@@ -365,8 +365,8 @@
     "pkg/cmd/hegota-feature-fixture/main.go": "ab58984336d4f8fa59057d88988df81bbd88180ea0eb63c6ec47fbc7be832885",
     "pkg/cmd/hegota-feature-fixture/main_test.go": "5ae913012fa788729d7512a6800f8c495105f65c92668a07de750de00f8af46d",
     "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "a7a2dd70833fa6ba7b9d4be2aec968a80f50bd55db8ba334cb6524a2366cadd9",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "3a9a5588b2c5a1a8a7ebddd1b6fb6780c37fc8fbf0f029f6c661ff6620de2916",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "acb9ac7d05265e9e42c35e76434a7a66c81cae57b5de799fc2f311b0226a77a8",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "b7f65400043c9dce0a366236c9973123b44887305a61e99710c126458bb69b91",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "2f6ed5f22a7a360ab65b8f8e6f63920715ac9f1523b720b4805fabacb128795c",
     "pkg/devnet/kurtosis/scripts/test_frame_history.py": "012b79e5e90d13a6a7dfbee9081098a5d1b4219992c53ec3ca08639b2f006aa9",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
@@ -430,7 +430,7 @@
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json"
   },
   "second_audit": {
-    "source_revision": "15489e2880512e37b79d139f3701ffcb55a131b1",
+    "source_revision": "b4c171585e79d2f3b67b02c2d1989263141ab804",
     "record": "docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json"
   }
 }

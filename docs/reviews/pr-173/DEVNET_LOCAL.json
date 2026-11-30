@@ -746,7 +746,7 @@
   },
   "second_audit": {
     "record": "docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json",
-    "source_revision": "15489e2880512e37b79d139f3701ffcb55a131b1",
+    "source_revision": "b4c171585e79d2f3b67b02c2d1989263141ab804",
     "schema_version": 2,
     "original_records_relabelled": false,
     "tool_only_follow_up_superseded": true

@@ -231,7 +231,7 @@ Fresh second-audit local qualification passes 246 completed packages / 24,380
 named passes / 124 inventoried optional skips, every A62/B79/C106/D55/E53
 consumer, 36 required race packages / 1,039 named passes with zero skips, and
 77 supplemental fixture/BAL race passes. Builds and affected vet pass. Python
-normal and optimized modes each pass 128 specification-tool tests and 97 devnet
+normal and optimized modes each pass 128 specification-tool tests and 98 devnet
 tests. Logs and exact source identities are in SECOND_DEVNET_LOCAL.json; the
 original campaign records remain historical. Publication-head schema-2 network,
 proof and CI completion is tracked live in the English PR after push.

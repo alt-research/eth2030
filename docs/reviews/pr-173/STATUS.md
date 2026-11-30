@@ -102,3 +102,11 @@ The old PASS table is reclassified as unqualified smoke descriptions; the
 [DEVNET_TESTING.md](DEVNET_TESTING.md) documents exact pins, isolated topology,
 each profile's assertions, commands and unresolved public composition gates.
 Network qualification remains pending actual hosted execution at the new source.
+
+Fresh [campaign local qualification](DEVNET_LOCAL.json) now passes 246 completed
+Go packages / 24,378 named passes / 124 inventoried optional skips; every
+A62/B79/C106/D55/E53 consumer also passes the fresh 36-package race run with
+1,039 named passes and zero skips. Builds, both entrypoints, full vet, 12/12
+differential cases, 125 source-tool tests in each Python mode and 86 devnet
+harness tests in each mode pass. Source records are refreshed with explicit
+historical proof/control identities; no old network run qualifies the new matrix.

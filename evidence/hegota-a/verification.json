@@ -1,9 +1,9 @@
 {
   "date": "2026-11-30",
   "timezone": "Asia/Shanghai",
-  "source_base_commit": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
+  "source_base_commit": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "215b0ca6001f8cf5e62ca2dfe7cfca43e606f56ded7475efe220d544c2ea31a8",
+  "source_fingerprint_sha256": "cef1e19e512c3a2ca228443cc4df9c7364cb2fe1be48089387932a599428c778",
   "host": {
     "os": "Darwin",
     "architecture": "arm64",
@@ -18,38 +18,38 @@
     "exit_code": 0
   },
   "full_suite": {
-    "command": "env -u GOROOT GOFLAGS=-p=4 go test -json ./... -count=1",
-    "log_sha256": "618cd0a58cbb423b0c0b9af99beee1a3e666a3ad96454db24c1a9ce10ddd7d7d",
+    "log_sha256": "3bc7af5329a657cf0d31a2d9a6d1712494f329cbbf482325907b1b65ae75ca5e",
     "named_test_or_subtest_events": {
-      "pass": 24303,
+      "pass": 24378,
       "fail": 0,
       "skip": 124
     },
     "package_events": {
-      "pass": 225,
+      "pass": 226,
       "fail": 0,
       "skip": 20
     },
-    "started_packages": 245,
-    "completed_packages": 245,
-    "exit_code": 0
+    "started_packages": 246,
+    "completed_packages": 246,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go test -json ./... -timeout=15m -count=1"
   },
   "race_suite": {
-    "command": "Exact command array retained in docs/reviews/pr-173/QUALIFICATION.json; complete A-E mandatory consumer packages/roots, -race -count=1",
-    "log_sha256": "e19283a22e7b516f83de31b3626b60fd409ce7ef8a697cba92b6e1a8738fb07f",
+    "log_sha256": "637d216f9db588d5b9eeac6408d0205cda14353fc1ea15d5c770cbb2ce7a5ad5",
     "named_test_or_subtest_events": {
-      "pass": 964,
+      "pass": 1039,
       "fail": 0,
       "skip": 0
     },
     "package_events": {
-      "pass": 35,
+      "pass": 36,
       "fail": 0,
       "skip": 0
     },
-    "started_packages": 35,
-    "completed_packages": 35,
-    "exit_code": 0
+    "started_packages": 36,
+    "completed_packages": 36,
+    "exit_code": 0,
+    "command": "Exact command array retained in docs/reviews/pr-173/DEVNET_LOCAL.json; complete A-E consumers and new fixture package, -race -count=1"
   },
   "baseline": {
     "reference_backend": "upstream/go-ethereum@v1.17.10/tests.StateTest.RunNoVerify",
@@ -62,7 +62,7 @@
   "python_checks": {
     "source_admission": "72 proposals; 15 repository roles; 108 pinned files; 99 local normative hashes",
     "checker_regressions": 125,
-    "log_sha256": "d824624b654c104059ac53781716cdb14621874dc7a113a7ee06259c6efafc15",
+    "log_sha256": "df6eba08ddd7c106863a56a4d2f5a22471b0aca02c9b3e41b07bfac298524a5a",
     "codec_goldens": 7,
     "arithmetic_oracles": 5,
     "native_gas_cases": 5,
@@ -73,7 +73,7 @@
     "unexecuted_latest_spec_seeds": 0,
     "optimized_mode": {
       "checker_regressions": 125,
-      "log_sha256": "3c14e0437a58309395b4251afcd4bcb2c32d719174250c86694aff7f0d51a44c"
+      "log_sha256": "df6eba08ddd7c106863a56a4d2f5a22471b0aca02c9b3e41b07bfac298524a5a"
     },
     "pending_recheck": false
   },
@@ -81,8 +81,8 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "215b0ca6001f8cf5e62ca2dfe7cfca43e606f56ded7475efe220d544c2ea31a8",
-    "test_log_sha256": "618cd0a58cbb423b0c0b9af99beee1a3e666a3ad96454db24c1a9ce10ddd7d7d",
+    "source_fingerprint_sha256": "cef1e19e512c3a2ca228443cc4df9c7364cb2fe1be48089387932a599428c778",
+    "test_log_sha256": "3bc7af5329a657cf0d31a2d9a6d1712494f329cbbf482325907b1b65ae75ca5e",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody": "pass",
@@ -150,9 +150,9 @@
     "negative_controls": []
   },
   "previous_qualification": {
-    "revision": "26b35a5886734f3d0e98a19275a4e6b255439ee5",
-    "verification": "https://github.com/alt-research/eth2030/blob/26b35a5886734f3d0e98a19275a4e6b255439ee5/evidence/hegota-a/verification.json",
-    "scope": "Prior published PR 173 source; no previous runtime/network results relabeled."
+    "revision": "88b6e1cf5df80d1d3c5eb1766b14b286e23d2bb7",
+    "verification": "https://github.com/fyInALT/eth2030/blob/88b6e1cf5df80d1d3c5eb1766b14b286e23d2bb7/evidence/hegota-a/verification.json",
+    "scope": "Previous full/race/proof/network identities remain separately recorded; fresh local suites qualify the new test harness"
   },
   "not_claimed": [
     "No consensus modifications or public Profile 2 activation",
@@ -162,7 +162,7 @@
   ],
   "artifacts": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
-    ".github/workflows/hegota-e-interop.yml": "06c07719f275b4011f5b66f86eb63e6efbde64c1ec5e1bb3fe3a54cbc5aca490",
+    ".github/workflows/hegota-e-interop.yml": "2224c1c58fb206c2c7694a956d723371619f01b8f7206686232487769c46ff91",
     "docs/plans/hegota-a/baseline-and-gaps.md": "a8210864f676ce7f2261f01f2b833a6c678592d9ccf5cdbf6f5ffb61c7a12a96",
     "docs/plans/hegota-a/runtime-and-activation.md": "b50c24043325a07c54ae0015c144a0f58e456766dfe6af836dd7c54e9ba8c15d",
     "docs/plans/hegota-a/semantic-adrs.md": "bf6cf254292afdc4e166f468aa1b870eb4b412e540567e3d0ed3a762d89bcd33",
@@ -193,7 +193,7 @@
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "0f8fc440b1eb3c8ce5d7fab55a58be382cfbc10146232e357ed9b87e26e38e1a",
+    "evidence/hegota-a/runtime.json": "3f6f849a45bae9f5bd16482ae0a07a2de61474c759e214d35062e743ccbdad7e",
     "evidence/hegota-a/skipped-tests.json": "19ba0365b8c3a8b70c9776c64bbc84e517d398c09054176028a997939a445a4f",
     "evidence/hegota-b/verification.json": "ab649dfc251e75bc5a26d45298fa41b7afb275851c67958df8c71decf33a0e2a",
     "evidence/hegota-c/verification.json": "c08dda6c7b6a622ca713e4e653affcaf610b0d8c0ce8988f2379208226cd0f2f",
@@ -201,7 +201,7 @@
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "5f2c61613fe9ccdbcf9f11ea6650912376301e4695c824279caeeb2fc8a060f1",
-    "evidence/hegota-e/verification.json": "7175e070b381d420088a73f4b91445d831606c2fb042c8b4761ec0b78925c834",
+    "evidence/hegota-e/verification.json": "d150c47ca0514b7989f289518f54d514e780bce235e6678af17efd9865a4a1c1",
     "evidence/hegota-e/website.json": "43aac75349c33793fc0d35d42dbbad021436bdf1f1c096e79dfeb5cb13f870df",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -386,7 +386,7 @@
     "pkg/crypto/vdf/vdf.go": "4e2ae2e50f03aa75f86559c9291829a49edd117f1ab0c1873143f5104cee29cb",
     "pkg/das/streaming/streaming_proto.go": "41f53c838eda3a44bf071859aa0f0ee3ad57beb57771aeff5cf16f933fefb7d9",
     "pkg/das/streaming/streaming_proto_test.go": "65c522aa27f6d0f783f16e2823b50dc5ba075312d6429364e9d7ee0320c42a91",
-    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "0daee8b87ea135e13bd7bab0678b8a94a6df38952dc02df41811b6eb0453b08a",
+    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "f176ff5e4619b100ee80e827a14355722a0f1b2d2352dba01a197a17fe8a08c1",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py": "e0427a524eb1ddef9f47dccf7c7f18d209cf2754f579bd4c9001fa3332bca18c",
     "pkg/e2e_roadmap_test.go": "e81bb47f455657be2ce37998ca4c8904ef6de81863f1cafb1eb0243fc1701477",
     "pkg/eiptest/eip7701_test.go": "7a84e580f32069ffd35e66211004561e142247709a1c28a5f516b5def3dd295d",
@@ -554,7 +554,7 @@
     "specs/hegota/group-b.json": "c38ab4ed79f18d43368830961ff6a3298d04e480b5ae993c4b91caf2fe2c334d",
     "specs/hegota/group-c.json": "672e4d277e3c2083659aa6199a7f87882ba1d2ce7d0294ca4884cbd33f266923",
     "specs/hegota/group-d.json": "3e246ed5b97ba72664b6ee988e5012962f3270083cd74673828480f183e6565d",
-    "specs/hegota/group-e.json": "2d02f53be4e644bfaf0fd19f8a0ca01be7f277f01636fa5203fb5bf809268619",
+    "specs/hegota/group-e.json": "1fdc266bfe3956f62c62f3d3855b333eb93f9ac769fe71bb2cdb1755c9c458a4",
     "specs/hegota/profiles.json": "16cd980dcccfbda39a3be6c4b694931a40c9dfbb22ff85cffde0edccd49990f7",
     "specs/hegota/proposals/eip-8334.md": "658663a92ece46f24708d1e35a604de55cbdefc460d2a41ce15447432557ad29",
     "specs/hegota/proposals/eip-8341.md": "603597b516eececa1341944ee3d7bf20623aedc0e2575632d816efc45b14466d",
@@ -611,7 +611,20 @@
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40",
-    "docs/reviews/pr-173/CI_RESTART_FIX.json": "f7ad7f93a487bd51ac2548bcd4a40426d7d7193ba0cd523706c940d0584895f8"
+    "docs/reviews/pr-173/CI_RESTART_FIX.json": "f7ad7f93a487bd51ac2548bcd4a40426d7d7193ba0cd523706c940d0584895f8",
+    "pkg/cmd/hegota-feature-fixture/main.go": "ef89d5ded90d30224db81c3aea17a877b814e5fd388bc1bbcf47f1ce2a0fc8ad",
+    "pkg/cmd/hegota-feature-fixture/main_test.go": "5d0db128e9bc99fb59a75cd666e2fc0e62d4ec9aba5c9bb9048fc66d9e5a588c",
+    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "3bd090e5a58f1b5e89e97b8555c09d624c12f154dfa6a6eaf618d287bcbdaa04",
+    "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features": "f1b38a724f17a49827cbaff9fd50d2c5d27a8f88989b0de93ed5169b0e68536f",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "8a26154f90e2567367c2a9834198ff52c44502e5af31bfda6f109f3e6f0a4b57",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "79f76975b398cc5ae602d3ce300c5901322bdaa443dd55146d2688347bd3d2af",
+    "pkg/devnet/kurtosis/scripts/test_frame_history.py": "8ef85032cfebfd744d501b7704d2fee0f1c7b49330d71e01e89b353f4723c116",
+    "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
+    "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
+    "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh": "051b4201c5c52dcd5842642c241802e623fc3c8d491c5cfd90a860b3df9f76e2",
+    "pkg/devnet/kurtosis/README.md": "241cec65bc79756ed9130c5da8a770930da830a5af557ef92257475c0c85c910",
+    "docs/reviews/pr-173/DEVNET_TESTING.md": "0a13f1afc90fa11a3240d3d15a10b7b6c303aa7f34ded068cdd4e422362590c8",
+    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382"
   },
   "group_b_qualification": {
     "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
@@ -640,24 +653,28 @@
     "scope": "Pinned optional direct 8504, 8298 adoption and 7906 ASSERT profiles. Undefined aggregation, official assignments and omitted-IL/7807 composition remain explicit gates."
   },
   "group_e_qualification": {
-    "source_revision": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
+    "source_revision": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
     "record": "evidence/hegota-e/verification.json",
     "tasks": 9,
     "criteria": 36,
     "native_consumers": 53,
     "public_complete": false,
-    "compiled_controls": 54,
-    "scope": "Current client policies and diagnostics, preserving all selected consensus rules and explicit unresolved protocol gates.",
-    "tool_fix_record": "docs/reviews/pr-173/CI_RESTART_FIX.json"
+    "scope": "53 selected E consumers freshly pass full/race; seven-lane source-bound network harness added, actual hosted execution pending.",
+    "tool_fix_record": "docs/reviews/pr-173/CI_RESTART_FIX.json",
+    "historical_compiled_controls": {
+      "controls": 54,
+      "record": "docs/reviews/pr-173/QUALIFICATION.json",
+      "scope": "Original compiled removals retained at their qualified source; not rerun for the test-only harness change"
+    }
   },
-  "qualification_scope": "Preserved byte-identical Go full/race/build/vet/baseline and 54-control qualification; fresh 125-case tooling checks in both modes and a local build. New exact-head Heze qualification required; no earlier network result relabeled.",
+  "qualification_scope": "Fresh complete native suite, required 36-package race suite, all builds/vet, 12-case differential baseline and Python source/devnet harness tests in both modes. Hosted seven-lane execution pending. No historical network/proof results relabeled.",
   "tool_qualification": {
-    "source_revision": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
+    "source_revision": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
     "normal": 125,
     "optimized": 125,
-    "normal_log_sha256": "d824624b654c104059ac53781716cdb14621874dc7a113a7ee06259c6efafc15",
-    "optimized_log_sha256": "3c14e0437a58309395b4251afcd4bcb2c32d719174250c86694aff7f0d51a44c",
-    "record": "docs/reviews/pr-173/CI_RESTART_FIX.json",
-    "scope": "Tool-only quiescent restart fix; all Go source/tests, original full/race logs and compiled-control identities are unchanged."
+    "devnet_normal": 86,
+    "devnet_optimized": 86,
+    "record": "docs/reviews/pr-173/DEVNET_LOCAL.json",
+    "scope": "Fresh source/admission and devnet harness tests in both Python modes; actual hosted network matrix pending"
   }
 }

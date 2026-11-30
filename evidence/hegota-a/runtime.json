@@ -1,8 +1,8 @@
 {
   "date": "2026-11-30",
-  "source_base_commit": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
+  "source_base_commit": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "215b0ca6001f8cf5e62ca2dfe7cfca43e606f56ded7475efe220d544c2ea31a8",
+  "source_fingerprint_sha256": "cef1e19e512c3a2ca228443cc4df9c7364cb2fe1be48089387932a599428c778",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
@@ -189,7 +189,7 @@
     "pkg/crypto/vdf/vdf.go": "4e2ae2e50f03aa75f86559c9291829a49edd117f1ab0c1873143f5104cee29cb",
     "pkg/das/streaming/streaming_proto.go": "41f53c838eda3a44bf071859aa0f0ee3ad57beb57771aeff5cf16f933fefb7d9",
     "pkg/das/streaming/streaming_proto_test.go": "65c522aa27f6d0f783f16e2823b50dc5ba075312d6429364e9d7ee0320c42a91",
-    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "0daee8b87ea135e13bd7bab0678b8a94a6df38952dc02df41811b6eb0453b08a",
+    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "f176ff5e4619b100ee80e827a14355722a0f1b2d2352dba01a197a17fe8a08c1",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py": "e0427a524eb1ddef9f47dccf7c7f18d209cf2754f579bd4c9001fa3332bca18c",
     "pkg/e2e_roadmap_test.go": "e81bb47f455657be2ce37998ca4c8904ef6de81863f1cafb1eb0243fc1701477",
     "pkg/eiptest/eip7701_test.go": "7a84e580f32069ffd35e66211004561e142247709a1c28a5f516b5def3dd295d",
@@ -361,7 +361,17 @@
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb",
-    "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
+    "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40",
+    "pkg/cmd/hegota-feature-fixture/main.go": "ef89d5ded90d30224db81c3aea17a877b814e5fd388bc1bbcf47f1ce2a0fc8ad",
+    "pkg/cmd/hegota-feature-fixture/main_test.go": "5d0db128e9bc99fb59a75cd666e2fc0e62d4ec9aba5c9bb9048fc66d9e5a588c",
+    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "3bd090e5a58f1b5e89e97b8555c09d624c12f154dfa6a6eaf618d287bcbdaa04",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "8a26154f90e2567367c2a9834198ff52c44502e5af31bfda6f109f3e6f0a4b57",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "79f76975b398cc5ae602d3ce300c5901322bdaa443dd55146d2688347bd3d2af",
+    "pkg/devnet/kurtosis/scripts/test_frame_history.py": "8ef85032cfebfd744d501b7704d2fee0f1c7b49330d71e01e89b353f4723c116",
+    "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
+    "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
+    "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh": "051b4201c5c52dcd5842642c241802e623fc3c8d491c5cfd90a860b3df9f76e2",
+    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382"
   },
   "binaries": [
     {
@@ -369,14 +379,14 @@
       "entrypoint": "pkg/cmd/eth2030",
       "sha256": "136578c66ab1821399a07806ac6280e022305c0541d7cffeefa28af6de327802",
       "version_output": "eth2030 v0.1.0-dev (commit unknown)",
-      "run": "current host build/version; native runtime exercised by complete current suites"
+      "run": "fresh host build/version; current full native suites; network matrix pending"
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
       "sha256": "4211e02c4aadfc7336ab710c9e023e6789785634fde638294978d3650aaa2d9d",
       "version_output": "eth2030-geth v0.2.0 (commit unknown)",
-      "run": "current host build/version; native runtime exercised by complete current suites"
+      "run": "fresh host build/version; current full native suites; network matrix pending"
     }
   ],
   "native_runtime_identity": "hegota_backend_test.go:43: runtime=native node=*node.Node engine=*backend.EngineBackend processor=core/execution.StateProcessor",
@@ -402,7 +412,15 @@
   "historical_evidence": "evidence/hegota-a/history/6a17479/runtime.json",
   "previous_snapshot": "https://github.com/alt-research/eth2030/blob/81e63f586642a1406d56db9fa7cbf00941feb7bf/evidence/hegota-a/runtime.json",
   "source_equivalence": {
-    "go_byte_identical_to": "c5b1610a5019e330b223504b9183c12a943edf5b",
-    "record": "docs/reviews/pr-173/CI_RESTART_FIX.json"
+    "production_go_unchanged_from": "88b6e1cf5df80d1d3c5eb1766b14b286e23d2bb7",
+    "new_test_utility_packages": [
+      "pkg/cmd/hegota-feature-fixture"
+    ],
+    "record": "docs/reviews/pr-173/DEVNET_LOCAL.json"
+  },
+  "previous_qualification": {
+    "revision": "88b6e1cf5df80d1d3c5eb1766b14b286e23d2bb7",
+    "record": "https://github.com/fyInALT/eth2030/blob/88b6e1cf5df80d1d3c5eb1766b14b286e23d2bb7/evidence/hegota-a/runtime.json",
+    "scope": "Prior source-specific runtime and harness evidence; not relabeled"
   }
 }

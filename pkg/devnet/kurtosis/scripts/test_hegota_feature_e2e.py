@@ -175,6 +175,14 @@ class ReceiptAdmissionTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     suite.check_receipt(receipt, block, signed, "extensions")
 
+    def test_paid_failure_and_non_logging_cases_reject_foreign_or_missing_logs(self):
+        for case in ("paid-revert", "recover", "adopt", "publish-root"):
+            for logs in (None, [{"data": "0x2a"}]):
+                signed, receipt, block = self.value(case)
+                receipt["logs"] = logs
+                with self.subTest(case=case, logs=logs), self.assertRaises(ValueError):
+                    suite.check_receipt(receipt, block, signed, "extensions")
+
     def test_negative_control_requires_error_and_absence_from_pool_and_chain(self):
         signed = {"case": "wrong-chain", "transaction": "0xabc", "raw": "0x06c0"}
         for response in ({"result": "0xabc"}, {"error": {}}, {"error": {"code": -32000, "message": "invalid"}}):

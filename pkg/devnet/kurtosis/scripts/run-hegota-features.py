@@ -90,6 +90,8 @@ def check_receipt(receipt, block, signed, profile):
         logs = receipt.get("logs")
         need(isinstance(logs, list) and len(logs) == 1, "application event missing or duplicated")
         need(logs[0]["address"].lower() == "0x0000000000000000000000000000000000007400" and int(logs[0]["data"], 16) == signed.get("value", 42), "wrong application event")
+    else:
+        need(receipt.get("logs") == [], "unrelated or reverted application logs leaked")
     if signed["case"] in ("atomic-revert", "assert-revert"):
         need(not receipt.get("logs"), "rolled-back body logs leaked")
         need(int(frames[1]["stateGasUsed"], 16) == 0, "rolled-back state gas retained")

@@ -420,6 +420,7 @@ def resources(enclave, fixture, output):
     raw = sample["raw"]
     count = 8192 // len(bytes.fromhex(raw[2:]))
     transactions = [raw] * count
+    (output / "pq-gossip-stimulus.json").write_text(json.dumps({"fixture": sample, "transactions": transactions}, indent=2) + "\n")
     observations, errors = [], []
     stop = threading.Event()
     def listen(peer, endpoint):
@@ -467,6 +468,69 @@ def resources(enclave, fixture, output):
     return result
 
 
+def admit_external(evidence, output, expected_source):
+    """Recheck actual retained controls, not the runner's summary flags."""
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def read(name):
+        return json.loads((output / name).read_text())
+    require(evidence.get("schema_version") == 2 and evidence.get("source") == expected_source
+            and evidence.get("consensus_source") == CL_REVISION and evidence.get("package_source") == base.PACKAGE_REV,
+            "foreign source/schema in Heze evidence")
+    require(evidence.get("result") == "pass" and evidence.get("public_complete") is False
+            and evidence.get("enclave_removed") is True and evidence.get("remaining_containers") == []
+            and evidence.get("remaining_volumes") == [], "failed qualification or incomplete cleanup")
+    positive = evidence["positive"]
+    proof = positive["finality"]
+    require(int(positive["committee_el"]) != int(positive["proposer_el"])
+            and positive["raw_transaction"] in positive["signed_inclusion_list"]["message"]["transactions"]
+            and int(positive["signed_inclusion_list"]["message"]["slot"]) + 1 == positive["proposal_slot"], "missing compulsory peer inclusion")
+    require(all(len(proof[key]) == 2 for key in ("beacon_blocks", "receipts", "execution_blocks", "execution_heads")), "missing peer finality")
+    require(proof["receipts"][0] == proof["receipts"][1], "different positive peer receipts")
+    for block, receipt, execution, head in zip(proof["beacon_blocks"], proof["receipts"], proof["execution_blocks"], proof["execution_heads"]):
+        require(block.get("finalized") is True and block.get("execution_optimistic") is False
+                and int(block["data"]["message"]["slot"]) == positive["proposal_slot"]
+                and block["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == positive["block_hash"]
+                and receipt["transactionHash"] == positive["transaction"] and receipt["status"] == "0x1"
+                and receipt["blockHash"] == execution["hash"] == positive["block_hash"]
+                and positive["transaction"] in execution["transactions"] and execution["number"] == receipt["blockNumber"]
+                and head and int(head["number"], 16) >= int(receipt["blockNumber"], 16), "positive transaction not exactly finalized on both pairs")
+    def verdict(record, raw, satisfied):
+        require(len(record["native_responses"]) == len(record["cl_snapshots"]) == 2, "missing peer verdicts")
+        for responses, snapshot in zip(record["native_responses"], record["cl_snapshots"]):
+            require(bool(native_verdicts(responses, raw, satisfied, record["execution_hash"]))
+                    and valid_root(snapshot, record["execution_hash"], satisfied) == record["beacon_root"], "raw Engine verdict or CL view disagrees")
+    omitted = read("omission.json")
+    verdict(omitted, omitted["fixture"]["raw"], False)
+    restart = omitted["restart"]
+    require(restart["before"] and restart["before"] == restart["after"] and restart["retained_beacon_root"] == omitted["beacon_root"]
+            and restart["validators_paused"] == list(VALIDATOR_SERVICES) and restart["live_chain_catchup_qualified"] is False,
+            "omission restart lost retained view or overclaimed catchup")
+    require(len(omitted["later_blocks"]) == 2 and all(int(block["data"]["message"]["slot"]) > omitted["fixture"]["slot"] + 1
+            and block["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["parent_block_hash"] != omitted["execution_hash"]
+            for block in omitted["later_blocks"]), "unsatisfied FULL parent extended")
+    invalid = read("invalid-exemptions.json")
+    require(set(invalid) == {"malformed", "nonce"} and invalid["malformed"]["inclusion_transaction"] == "0xff", "missing invalid exemption")
+    for record in invalid.values():
+        verdict(record, record["inclusion_transaction"], True)
+    full = read("full-exemption.json")
+    verdict(full, full["fixture"]["candidate"]["raw"], True)
+    require(len(full["blocks"]) == 2 and all(block["hash"] == full["execution_hash"]
+            and full["fixture"]["filler"]["transaction"] in block["transactions"]
+            and full["fixture"]["candidate"]["transaction"] not in block["transactions"]
+            and full["fixture"]["gas_limit"] > int(block["gasLimit"], 16) - int(block["gasUsed"], 16)
+            for block in full["blocks"]), "gas-fit exemption lacks actual omitted candidate/filler/capacity")
+    measurements = read("pq-gossip-measurements.json")
+    events = read("pq-gossip-engine.json")
+    stimulus = read("pq-gossip-stimulus.json")
+    transactions = stimulus["transactions"]
+    require(transactions and transactions == [stimulus["fixture"]["raw"]] * len(transactions), "missing/substituted PQ stimulus")
+    actual = network_measurements(read("pq-gossip-observations.json"), events, transactions, measurements["genesis_time"], measurements["seconds_per_slot"])
+    require(actual == measurements == evidence["pq_transport"], "PQ transport report differs from raw authenticated observations")
+    return {"result": "pass", "schema_version": 2, "source": expected_source, "pq_samples": actual["samples"]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
@@ -485,7 +549,7 @@ def main():
     enclave = "hegota-e-" + uuid4().hex[:8]
     was_running = base.engine_running()
     signal.signal(signal.SIGTERM, base.interrupt)
-    evidence = {"source": base.run("git", "-C", str(ROOT), "rev-parse", "HEAD"),
+    evidence = {"schema_version": 2, "source": base.run("git", "-C", str(ROOT), "rev-parse", "HEAD"),
                 "consensus_source": CL_REVISION, "package_source": base.PACKAGE_REV,
                 "enclave": enclave, "public_complete": False}
     try:
@@ -522,6 +586,13 @@ def main():
                 (output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
     if evidence.get("result") != "pass" or evidence.get("enclave_removed") is not True:
         raise RuntimeError("incomplete external Heze qualification")
+    try:
+        admission = admit_external(evidence, output, evidence["source"])
+        (output / "admission.json").write_text(json.dumps(admission, indent=2) + "\n")
+    except BaseException as error:
+        evidence.update(result="fail", error=type(error).__name__ + ": " + str(error))
+        (output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        raise
     print(json.dumps(evidence))
 
 

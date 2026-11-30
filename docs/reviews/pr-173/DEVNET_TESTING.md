@@ -5,6 +5,11 @@ review of the 40 legacy feature profiles. Historical research profiles are not
 silently activated together. This campaign changes test stimulus, harnesses and
 documentation, not production consensus rules.
 
+Version-2 admission and the latest-source compatibility review are documented
+in [SECOND_DEVNET_AUDIT.md](SECOND_DEVNET_AUDIT.md). Earlier ZIPs retain their
+original qualification scope; missing version-2 captures cannot be synthesized
+and counted as new network evidence.
+
 ## Qualification layers
 
 - Run the complete native Go suite and require every A62/B79/C106/D55/E53
@@ -118,7 +123,11 @@ and preserves matching verified heads; live-chain catchup remains unqualified.
 
 Feature outputs include `evidence.json`, `features.json`, per-case records, both
 actual Engine journals, finality checkpoints, restart results and independent
-`admission.json`. Admission rejects missing/duplicate cases, wrong source/profile,
+`admission.json`. Feature schema 2 saves both peer readbacks, exact fixture/CLI
+roles, rejection observations and per-case restart data. Independent `admit`
+requires a freshly compiled fixture manifest as its final argument. It rechecks
+fees, balances, state, nonce domains and rollback/adoption/recovery, including
+the reverting contract's own preseeded slot. Admission rejects missing/duplicate cases, wrong source/profile,
 missing peer verdicts/negative controls, stale or optimistic finality, lost CLI
 receipts and incomplete cleanup. Raw launch logs may contain ephemeral devnet
 authentication material; never copy credentials into review prose or print them.
@@ -127,6 +136,10 @@ bids from both CLs and to both EL finalized heights. A later finalized slot alon
 is insufficient. Recent-root consumers wait until the publication slot is strictly
 older than both canonical heads, as the selected public-admission predicate requires.
 
+Heze and history schema-2 admission also re-evaluate their retained raw controls;
+workflow summary assertions are insufficient. The history runner additionally
+requires `--fixture-tool` pointing to the compiled `hegota-feature-fixture` to
+extract canonical bytes from pooled blob submissions with the native codec.
 The history lane preserves original signed bytes, commitments, envelopes and
 actual historical state. A trusted checkpoint alone is not envelope backfill.
 Current results and run identities are recorded after execution, including

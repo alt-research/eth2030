@@ -1,3 +1,4 @@
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -173,6 +174,62 @@ class ExternalHezeTests(unittest.TestCase):
             self.assertEqual(json.loads((output / "pq-gossip-observations.json").read_text()), [])
             self.assertEqual(json.loads((output / "pq-gossip-engine.json").read_text()), [[], []])
             self.assertFalse((output / "pq-gossip-measurements.json").exists())
+
+    def admission_fixture(self):
+        receipt = {"transactionHash": "tx", "status": "0x1", "blockHash": "execution", "blockNumber": "0x2"}
+        execution = {"hash": "execution", "number": "0x2", "transactions": ["tx"]}
+        proposal = {"finalized": True, "execution_optimistic": False, "data": {"message": {"slot": "10", "body": {"signed_execution_payload_bid": {"message": {"block_hash": "execution"}}}}}}
+        positive = {"transaction": "tx", "block_hash": "execution", "proposal_slot": 10, "committee_el": 1, "proposer_el": 2,
+                    "raw_transaction": "0xaa", "signed_inclusion_list": {"message": {"slot": "9", "transactions": ["0xaa"]}},
+                    "finality": {"beacon_blocks": [copy.deepcopy(proposal), copy.deepcopy(proposal)], "receipts": [receipt, copy.deepcopy(receipt)],
+                                 "execution_blocks": [execution, copy.deepcopy(execution)], "execution_heads": [{"number": "0x20"}]*2}}
+        def verdict(raw, satisfied):
+            event = {"method": "engine_newPayloadV6", "block_hash": "execution", "inclusion_list": [raw], "result": {"status": "VALID", "inclusionListSatisfied": satisfied}}
+            snapshot = {"data": {"nodes": [{"root": "beacon", "execution_status": {"Valid": "execution"}}], "unsatisfied_inclusion_lists": [] if satisfied else ["beacon"]}}
+            return {"execution_hash": "execution", "beacon_root": "beacon", "native_responses": [[event], [copy.deepcopy(event)]], "cl_snapshots": [snapshot, copy.deepcopy(snapshot)]}
+        omitted = verdict("0xbb", False)
+        omitted.update(fixture={"raw": "0xbb", "slot": 10}, restart={"before": {"head": "head"}, "after": {"head": "head"},
+                       "retained_beacon_root": "beacon", "validators_paused": list(external.VALIDATOR_SERVICES), "live_chain_catchup_qualified": False},
+                       later_blocks=[{"data": {"message": {"slot": "12", "body": {"signed_execution_payload_bid": {"message": {"parent_block_hash": "other"}}}}}}]*2)
+        invalid = {}
+        for case, raw in (("malformed", "0xff"), ("nonce", "0xcc")):
+            invalid[case] = dict(verdict(raw, True), inclusion_transaction=raw)
+        full = verdict("0xdd", True)
+        full.update(fixture={"candidate": {"raw": "0xdd", "transaction": "candidate"}, "filler": {"transaction": "filler"}, "gas_limit": 90},
+                    blocks=[{"hash": "execution", "transactions": ["filler"], "gasLimit": "0x64", "gasUsed": "0x14"}]*2)
+        observations, events = self.observations()
+        measurements = external.network_measurements(observations, events, ["0xab"], 0, 1)
+        files = {"omission.json": omitted, "invalid-exemptions.json": invalid, "full-exemption.json": full,
+                 "pq-gossip-stimulus.json": {"fixture": {"raw": "0xab"}, "transactions": ["0xab"]},
+                 "pq-gossip-measurements.json": measurements, "pq-gossip-engine.json": events, "pq-gossip-observations.json": observations}
+        evidence = {"schema_version": 2, "source": "native", "consensus_source": external.CL_REVISION, "package_source": external.base.PACKAGE_REV,
+                    "result": "pass", "enclave_removed": True, "remaining_containers": [], "remaining_volumes": [], "public_complete": False,
+                    "positive": positive, "pq_transport": measurements}
+        return evidence, files
+
+    def test_independent_external_admission_rejects_raw_false_positives(self):
+        for mutation in (None, "source", "cleanup", "missing-peer", "unrelated-finality", "engine-verdict", "cl-view", "restart", "full-parent", "capacity", "candidate", "missing-exemption", "pq-report", "pq-capture"):
+            evidence, files = self.admission_fixture()
+            if mutation == "source": evidence["source"] = "other"
+            if mutation == "cleanup": evidence["remaining_containers"] = ["leak"]
+            if mutation == "missing-peer": evidence["positive"]["finality"]["beacon_blocks"].pop()
+            if mutation == "unrelated-finality": evidence["positive"]["finality"]["beacon_blocks"][1]["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] = "other"
+            if mutation == "engine-verdict": files["omission.json"]["native_responses"][1][0]["result"]["status"] = "SYNCING"
+            if mutation == "cl-view": files["omission.json"]["cl_snapshots"][1]["data"]["unsatisfied_inclusion_lists"] = []
+            if mutation == "restart": files["omission.json"]["restart"]["after"] = {"head": "different"}
+            if mutation == "full-parent": files["omission.json"]["later_blocks"][0]["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["parent_block_hash"] = "execution"
+            if mutation == "capacity": files["full-exemption.json"]["fixture"]["gas_limit"] = 80
+            if mutation == "candidate": files["full-exemption.json"]["blocks"][0]["transactions"].append("candidate")
+            if mutation == "missing-exemption": del files["invalid-exemptions.json"]["nonce"]
+            if mutation == "pq-report": evidence["pq_transport"] = dict(evidence["pq_transport"], samples=999)
+            if mutation == "pq-capture": files["pq-gossip-observations.json"].pop()
+            with self.subTest(mutation=mutation), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                for name, value in files.items(): (root/name).write_text(json.dumps(value))
+                if mutation:
+                    with self.assertRaises(ValueError): external.admit_external(evidence, root, "native")
+                else:
+                    self.assertEqual(external.admit_external(evidence, root, "native")["result"], "pass")
 
 
 if __name__ == "__main__":

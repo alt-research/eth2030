@@ -232,19 +232,26 @@ def verify(enclave, timeout, frame_tool=None, evidence_dir=None, paymaster=None,
 
         def finalized_on_both_pairs():
             assert_isolated()
+            blocks, receipts, execution_blocks, heads = [], [], [], []
             for beacon, execution in zip(bn, el):
                 block = fetch(beacon + f"/eth/v2/beacon/blocks/{slot + 1}")
                 other = rpc(execution, "eth_getTransactionReceipt", tx_hash)
-                if not block["finalized"] or block["execution_optimistic"] or other != receipt:
+                canonical = rpc(execution, "eth_getBlockByNumber", receipt["blockNumber"], False)
+                head = rpc(execution, "eth_getBlockByNumber", "finalized", False)
+                if (block.get("finalized") is not True or block.get("execution_optimistic") is not False or other != receipt
+                        or block["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] != receipt["blockHash"]
+                        or not canonical or canonical["hash"] != receipt["blockHash"]
+                        or not head or int(head["number"], 16) < int(receipt["blockNumber"], 16)):
                     return False
-            return True
+                blocks.append(block); receipts.append(other); execution_blocks.append(canonical); heads.append(head)
+            return {"beacon_blocks": blocks, "receipts": receipts, "execution_blocks": execution_blocks, "execution_heads": heads}
 
-        wait_for(finalized_on_both_pairs, deadline, interval=seconds_per_slot)
+        finality = wait_for(finalized_on_both_pairs, deadline, interval=seconds_per_slot)
         result = {
             **inclusion,
             "list_slot": slot, "proposal_slot": slot + 1, "proposer": proposers[slot + 1],
             "committee_el": origin + 1, "proposer_el": target + 1, "transaction": tx_hash,
-            "block_hash": receipt["blockHash"], "finalized_on_both_pairs": True,
+            "block_hash": receipt["blockHash"], "finalized_on_both_pairs": True, "finality": finality,
         }
         if frame_tool:
             readbacks = [frame_readback(node, tx_hash, paymaster) for node in el]

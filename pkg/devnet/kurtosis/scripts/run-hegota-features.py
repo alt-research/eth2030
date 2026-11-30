@@ -5,6 +5,7 @@ Only public keys 1/2 are used. Both native ELs execute real CL payloads. An
 optional profile selects existing fork rules in test genesis, never a new rule.
 """
 import argparse
+from collections import Counter
 from contextlib import ExitStack
 import hashlib
 import importlib.util
@@ -108,53 +109,79 @@ def readback(rpc, signed, profile, manifest):
     case = signed["case"]
     sponsor = case in ("sponsored-store", "paid-revert")
     payer = manifest["paymaster"] if sponsor and profile in ("local-v1", "pr12041") else manifest["sponsor"] if sponsor else manifest["sender"]
+    result = {"receipt": receipt, "block": block, "state_root": block["stateRoot"], "timestamp": block["timestamp"]}
+    result["payer_balances"] = [str(int(network.rpc(rpc, "eth_getBalance", payer, height), 16)) for height in (parent, at)]
+    result["charge"] = str(int(receipt["gasUsed"], 16) * (int(block["baseFeePerGas"], 16) + 1000000000))
+    result["sender_nonces"] = [int(network.rpc(rpc, "eth_getTransactionCount", manifest["sender"], height), 16) for height in (parent, at)]
+    result["sender_balances"] = [network.rpc(rpc, "eth_getBalance", manifest["sender"], height) for height in (parent, at)]
+    result["application_storage"] = [str(int(network.rpc(rpc, "eth_getStorageAt", manifest["store"], "0x0", height), 16)) for height in (parent, at)]
+    if case in ("paid-revert", "atomic-revert"):
+        result["reverter_storage"] = [network.rpc(rpc, "eth_getStorageAt", manifest["reverter"], "0x0", height) for height in (parent, at)]
+    if case == "recover":
+        result["recovered"] = network.rpc(rpc, "eth_getStorageAt", manifest["recoverer"], "0x0", at)
+    if case == "adopt":
+        result["adopter_codes"] = [network.rpc(rpc, "eth_getCode", manifest["adopter"], height) for height in (parent, at)]
+        result["adopter_storage"] = [network.rpc(rpc, "eth_getStorageAt", manifest["adopter"], "0x0", height) for height in (parent, at)]
+    if case in ("keyed-store", "single-use"):
+        keys = ("17", "18") if case == "single-use" else ("7", "8")
+        result["nonce_words"] = [network.rpc(rpc, "eth_getStorageAt", manifest["nonce_manager"], manifest["nonce_slots"][key], at) for key in keys]
+    validate_readback(result, signed, profile, manifest)
+    return result
+
+
+def validate_readback(read, signed, profile, manifest):
+    """Apply the same state/fee rules to live RPC and independently saved artifacts."""
+    receipt, block, case = read["receipt"], read["block"], signed["case"]
+    check_receipt(receipt, block, signed, profile)
+    need(block["number"] == receipt["blockNumber"] and int(block["number"], 16) > 0,
+         "receipt height is not the captured canonical block")
+    need(read["state_root"] == block["stateRoot"] and read["timestamp"] == block["timestamp"], "foreign root or timestamp")
+    sponsor = case in ("sponsored-store", "paid-revert")
+    payer = manifest["paymaster"] if sponsor and profile in ("local-v1", "pr12041") else manifest["sponsor"] if sponsor else manifest["sender"]
     need(receipt.get("payer", "").lower() == payer.lower(), "wrong gas payer")
-    balances = [int(network.rpc(rpc, "eth_getBalance", payer, height), 16) for height in (parent, at)]
     charge = int(receipt["gasUsed"], 16) * (int(block["baseFeePerGas"], 16) + 1000000000)
-    need(balances[0] - balances[1] == charge > 0, "payer balance does not reconcile with actual charge")
-    nonces = [int(network.rpc(rpc, "eth_getTransactionCount", manifest["sender"], height), 16) for height in (parent, at)]
-    sender_balances = [network.rpc(rpc, "eth_getBalance", manifest["sender"], height) for height in (parent, at)]
-    if sponsor:
-        need(sender_balances[0] == sender_balances[1], "sponsored sender paid unexpected ETH")
-    keyed = case in ("keyed-store", "single-use")
-    need(nonces[1] - nonces[0] == (0 if keyed else 1), "wrong nonce domain consumed")
-    storage = [int(network.rpc(rpc, "eth_getStorageAt", manifest["store"], "0x0", height), 16) for height in (parent, at)]
+    balances = list(map(int, read["payer_balances"]))
+    need(len(balances) == 2 and balances[0] - balances[1] == int(read["charge"]) == charge > 0,
+         "payer balance does not reconcile with actual charge")
+    nonces, sender = read["sender_nonces"], [int(value, 16) for value in read["sender_balances"]]
+    need(len(nonces) == len(sender) == 2 and nonces[1] - nonces[0] == (0 if case in ("keyed-store", "single-use") else 1), "wrong nonce domain consumed")
+    need(sender[0] - sender[1] == (0 if sponsor else charge), "sender balance does not reconcile with sponsorship")
+    storage = list(map(int, read["application_storage"]))
+    need(len(storage) == 2, "missing parent/current storage")
     if case in ("store", "sponsored-store", "expiry", "recent-root", "assert-events", "keyed-store", "single-use"):
         need(storage[1] == signed.get("value", 42), "application storage not committed")
     else:
         need(storage[0] == storage[1], "reverted/unrelated application state changed")
-    extra = {}
+    if case in ("paid-revert", "atomic-revert"):
+        need([int(value, 16) for value in read["reverter_storage"]] == [manifest["reverter_initial_value"]] * 2,
+             "reverting contract storage did not roll back")
     if case == "recover":
-        value = int(network.rpc(rpc, "eth_getStorageAt", manifest["recoverer"], "0x0", at), 16)
-        need(value == (0 if profile == "extensions" else int(manifest["coded_signer"], 16)), "wrong code-restricted recovery")
-        extra["recovered"] = hex(value)
+        need(int(read["recovered"], 16) == (0 if profile == "extensions" else int(manifest["coded_signer"], 16)), "wrong code-restricted recovery")
     if case == "adopt":
-        code = network.rpc(rpc, "eth_getCode", manifest["adopter"], at)
-        need((code == manifest["adopted_code"]) == (profile == "extensions"), "wrong adoption activation")
-        extra["adopter_code"] = code
-    if keyed:
-        keys = ("17", "18") if case == "single-use" else ("7", "8")
-        words = [network.rpc(rpc, "eth_getStorageAt", manifest["nonce_manager"], manifest["nonce_slots"][key], at) for key in keys]
+        codes, words = read["adopter_codes"], [int(value, 16) for value in read["adopter_storage"]]
+        old_code = manifest["accounts"][manifest["adopter"]]["code"]
+        need(codes == [old_code, manifest["adopted_code"] if profile == "extensions" else old_code], "wrong adoption activation")
+        need(words == [0, 42 if profile == "extensions" else 0], "adopted code not visible to same-transaction self-call")
+    if case in ("keyed-store", "single-use"):
         expected = 2**64 - 1 if case == "single-use" else signed["sequence"] + 1
-        need(all(int(word, 16) == expected for word in words), "keyed replay state not committed")
-        extra["nonce_words"] = words
-    return {"receipt": receipt, "block": block, "state_root": block["stateRoot"], "timestamp": block["timestamp"],
-            "payer_balances": [str(value) for value in balances], "charge": str(charge),
-            "sender_nonces": nonces, "sender_balances": sender_balances, "application_storage": [str(value) for value in storage], **extra}
+        need([int(word, 16) for word in read["nonce_words"]] == [expected, expected], "keyed replay state not committed")
 
 
 def rejected(rpcs, signed, manifest):
     before = [network.rpc(rpc, "eth_getTransactionCount", manifest["sender"], "latest") for rpc in rpcs]
-    errors = []
+    errors, observations = [], []
     for rpc in rpcs:
         response = network.fetch(rpc, {"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": [signed["raw"]]})
         error = response.get("error")
         need(isinstance(error, dict) and isinstance(error.get("code"), int) and bool(error.get("message")), "invalid stimulus accepted or malformed RPC error")
-        need(network.rpc(rpc, "eth_getTransactionByHash", signed["transaction"]) is None, "rejected stimulus entered pool/chain")
-        need(network.rpc(rpc, "eth_getTransactionReceipt", signed["transaction"]) is None, "rejected stimulus was included")
+        observation = {"transaction": network.rpc(rpc, "eth_getTransactionByHash", signed["transaction"]),
+                       "receipt": network.rpc(rpc, "eth_getTransactionReceipt", signed["transaction"])}
+        need(observation["transaction"] is None and observation["receipt"] is None, "rejected stimulus entered pool/chain")
+        observations.append(observation)
         errors.append(error)
-    need(before == [network.rpc(rpc, "eth_getTransactionCount", manifest["sender"], "latest") for rpc in rpcs], "rejected stimulus consumed nonce")
-    return {"case": signed["case"], "transaction": signed["transaction"], "errors": errors,
+    after = [network.rpc(rpc, "eth_getTransactionCount", manifest["sender"], "latest") for rpc in rpcs]
+    need(before == after, "rejected stimulus consumed nonce")
+    return {"case": signed["case"], "transaction": signed["transaction"], "errors": errors, "nonce_before": before, "nonce_after": after, "peer_absence": observations,
             "both_rejected": True, "absent_from_pools_and_chain": True, "nonce_unchanged": True}
 
 
@@ -164,7 +191,7 @@ def await_both(rpcs, signed, profile, manifest):
         if not all(values):
             return None
         need(values[0] == values[1], "native peers disagree on receipts, roots or historical state")
-        return values[0]
+        return values
     return base.wait_for(equal, 120, "fixture was not imported identically by both actual ELs")
 
 
@@ -212,10 +239,13 @@ def restart(enclave, beacons, rpcs, records, profile, manifest, seconds):
         base.run("kurtosis", "service", "start", enclave, base.EL[1], timeout=75)
         rpcs[1] = base.endpoint(enclave, base.EL[1], "rpc")
         base.wait_for(lambda: external.quiescent_heads(beacons, rpcs) == before, 90, "EL restart lost the verified head")
+        retained = []
         for record in records:
-            need(readback(rpcs[1], record["signed"], profile, manifest) == record["readback"], "EL restart changed historical feature results")
+            read = readback(rpcs[1], record["signed"], profile, manifest)
+            need(read == record["readback"], "EL restart changed historical feature results")
+            retained.append({"transaction": record["signed"]["transaction"], "readback": read})
         return {"before": before, "after": external.quiescent_heads(beacons, rpcs),
-                "all_tested_receipts_and_state_retained": True, "live_chain_catchup_qualified": False}
+                "all_tested_receipts_and_state_retained": True, "live_chain_catchup_qualified": False, "retained_cases": retained}
 
 
 def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
@@ -253,8 +283,9 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         value = signed(case, sequence=0 if case in ("keyed-store", "single-use") else None, value=application_value)
         for rpc in rpcs:
             need(network.rpc(rpc, "eth_sendRawTransaction", value["raw"]) == value["transaction"], "submission hash changed")
-        result = await_both(rpcs, value, profile, manifest)
-        records.append({"signed": value, "readback": result})
+        peers = await_both(rpcs, value, profile, manifest)
+        result = peers[0]
+        records.append({"origin": "fixture", "signed": value, "readback": result, "peer_readbacks": peers})
         (output / ("case-" + case + ".json")).write_text(json.dumps(records[-1], indent=2) + "\n")
         if case == "publish-root":
             root_slot = (int(result["timestamp"], 16) - genesis_time) // seconds
@@ -274,7 +305,8 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         value = signed("keyed-store", sequence=1, value=44)
         for rpc in rpcs:
             need(network.rpc(rpc, "eth_sendRawTransaction", value["raw"]) == value["transaction"], "keyed successor hash changed")
-        records.append({"signed": value, "readback": await_both(rpcs, value, profile, manifest)})
+        peers = await_both(rpcs, value, profile, manifest)
+        records.append({"origin": "fixture", "signed": value, "readback": peers[0], "peer_readbacks": peers})
     if profile != "extensions":
         negatives.append(rejected(rpcs, signed("assert-events"), manifest))
     if profile in ("base", "extensions"):
@@ -297,9 +329,10 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
                 need("included and gas charged" in result.stderr, "CLI lost the paid-failure distinction")
             report = json.loads(result.stdout)
             value = {"case": case, "transaction": report["transaction"], "raw": report["raw"], "value": 42}
-            read = await_both(rpcs, value, profile, manifest)
+            peers = await_both(rpcs, value, profile, manifest)
+            read = peers[0]
             need(read["receipt"] == report["receipt"], "CLI changed the actual included receipt")
-            records.append({"signed": value, "readback": read, "cli_report": report,
+            records.append({"origin": "cli", "signed": value, "readback": read, "peer_readbacks": peers, "cli_report": report,
                             "cli_exit_code": result.returncode, "cli_error": result.stderr.strip()})
     finality = finalized(beacons, rpcs, records, genesis_time, seconds)
     restarted = restart(enclave, beacons, rpcs, records, profile, manifest, seconds)
@@ -307,7 +340,7 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
     for record in records:
         block_hash = record["readback"]["receipt"]["blockHash"]
         need(all(any(e.get("block_hash") == block_hash and e.get("result", {}).get("status") == "VALID" for e in peer if isinstance(e.get("result"), dict)) for peer in events), "missing independent native Engine acceptance")
-    result = {"profile": profile, "positive_cases": records, "negative_cases": negatives,
+    result = {"schema_version": 2, "manifest": manifest, "profile": profile, "positive_cases": records, "negative_cases": negatives,
               "genesis_time": genesis_time, "seconds_per_slot": seconds,
               "finalized_checkpoints": finality["checkpoints"], "finalized_cases": finality["cases"],
               "execution_finalized_heads": finality["execution_finalized_heads"], "all_cases_finalized_on_both_pairs": True,
@@ -336,28 +369,41 @@ def cli_authorization(cli, rpc, sender, output):
              case + " did not reach the required authorization rejection: " + result.stderr)
         need(network.rpc(rpc, "eth_getTransactionCount", sender, "latest") == nonce, "unauthorized CLI consumed nonce")
         controls.append({"case": case, "rejected_before_signing": True, "nonce_unchanged": True,
-                         "exit_code": result.returncode, "error": result.stderr.strip()})
+                         "exit_code": result.returncode, "error": result.stderr.strip(),
+                         "nonce_before": nonce, "nonce_after": network.rpc(rpc, "eth_getTransactionCount", sender, "latest")})
     return controls
 
 
-def admit(evidence, details, engine_events, expected_profile, expected_source):
+def admit(evidence, details, engine_events, expected_profile, expected_source, expected_manifest):
     """Require complete source-bound artifacts; booleans/smoke output alone fail."""
     need(expected_profile in genesis.PROFILES and evidence.get("profile") == details.get("profile") == expected_profile, "wrong profile evidence")
     need(evidence.get("source") == expected_source and evidence.get("consensus_source") == external.CL_REVISION
          and evidence.get("package_source") == base.PACKAGE_REV, "wrong source evidence")
     need(evidence.get("result") == "pass" and evidence.get("enclave_removed") is True
          and evidence.get("public_complete") is False, "failed/incomplete/unowned qualification")
+    need(details.get("schema_version") == 2 and details.get("manifest") == expected_manifest, "unqualified artifact schema or fixture manifest")
+    need(evidence.get("remaining_containers") == [] and evidence.get("remaining_volumes") == [], "owned resources remain after cleanup")
     positives, negatives = details["positive_cases"], details["negative_cases"]
     required = {"store", "sponsored-store", "paid-revert", "atomic-revert", "expiry", "recover", "adopt", "publish-root", "recent-root"}
     required |= {"assert-events", "assert-revert"} if expected_profile == "extensions" else {"keyed-store", "single-use"} if expected_profile == "keyed" else set()
     need(required == {record["signed"]["case"] for record in positives}, "required positive feature omitted or unselected")
     need(len(positives) == (12 if expected_profile == "keyed" else 13 if expected_profile == "extensions" else 11), "missing/duplicate positive occurrence")
+    wanted = Counter(("fixture", case, 0 if case == "keyed-store" else None) for case in required)
+    if expected_profile == "keyed":
+        wanted[("fixture", "keyed-store", 1)] += 1
+    else:
+        wanted.update(("cli", case, None) for case in ("sponsored-store", "paid-revert"))
+    actual = Counter((record.get("origin"), record["signed"]["case"], record["signed"].get("sequence") if record["signed"]["case"] == "keyed-store" else None) for record in positives)
+    need(actual == wanted, "required fixture/CLI scenario or keyed successor substituted")
     hashes = [record["signed"]["transaction"] for record in positives]
     need(len(set(hashes)) == len(hashes), "replayed evidence counted twice")
     need(len(engine_events) == 2, "missing actual peer Engine journals")
     for record in positives:
         signed, read = record["signed"], record["readback"]
-        check_receipt(read["receipt"], read["block"], signed, expected_profile)
+        validate_readback(read, signed, expected_profile, expected_manifest)
+        peers = record["peer_readbacks"]
+        need(len(peers) == 2 and all(peer == read for peer in peers), "missing/divergent saved peer readbacks")
+        need((record["origin"] == "cli") == ("cli_report" in record), "CLI origin does not match actual report")
         block_hash = read["receipt"]["blockHash"]
         need(all(any(event.get("method") == "engine_newPayloadV6" and event.get("block_hash") == block_hash
                      and isinstance(event.get("result"), dict) and event["result"].get("status") == "VALID"
@@ -389,17 +435,22 @@ def admit(evidence, details, engine_events, expected_profile, expected_source):
         required_negative.add("sponsored-store")
     need({record["case"] for record in negatives} == required_negative and len(negatives) == len(required_negative), "missing/duplicate negative feature")
     for record in negatives:
-        need(record.get("nonce_unchanged") is True, "rejected feature changed nonce")
+        need(record.get("nonce_unchanged") is True and record["nonce_before"] == record["nonce_after"], "rejected feature changed nonce")
         if record["case"].startswith("cli-"):
             need(record.get("rejected_before_signing") is True and record.get("exit_code", 0) != 0
                  and ("explicit uncompensated grant" if record["case"] == "cli-missing-grant" else "exceeds") in record.get("error", ""), "CLI authorization control missing")
         else:
+            need(len(record["nonce_before"]) == 2 and record["peer_absence"] == [{"transaction": None, "receipt": None}] * 2,
+                 "missing raw peer rejection observations")
             need(record.get("both_rejected") is True and record.get("absent_from_pools_and_chain") is True
                  and len(record["errors"]) == 2 and all(isinstance(e.get("code"), int) and e.get("message") for e in record["errors"]), "missing independent rejection")
     restart = details["restart"]
     need(restart.get("before") and restart.get("before") == restart.get("after")
          and restart.get("all_tested_receipts_and_state_retained") is True
          and restart.get("live_chain_catchup_qualified") is False, "restart lost history or overclaimed isolation scope")
+    retained = restart["retained_cases"]
+    need(len(retained) == len(positives) and {item["transaction"] for item in retained} == set(hashes)
+         and all(item["readback"] == by_hash[item["transaction"]]["readback"] for item in retained), "restart did not retain every raw historical readback")
     if expected_profile != "keyed":
         cli = [record for record in positives if "cli_report" in record]
         need(len(cli) == 2, "missing real CLI submissions")
@@ -465,7 +516,7 @@ def main():
     need(evidence.get("result") == "pass" and evidence.get("enclave_removed") is True, "incomplete devnet qualification")
     try:
         admission = admit(evidence, json.loads((output / "features.json").read_text()),
-                          [json.loads((output / f"engine-{i}.json").read_text()) for i in range(2)], args.profile, evidence["source"])
+                          [json.loads((output / f"engine-{i}.json").read_text()) for i in range(2)], args.profile, evidence["source"], manifest)
         (output / "admission.json").write_text(json.dumps(admission, indent=2) + "\n")
     except BaseException as error:
         evidence.update(result="fail", error=type(error).__name__ + ": " + str(error))

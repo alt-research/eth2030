@@ -940,6 +940,13 @@
     "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh",
     "pkg/devnet/kurtosis/README.md",
     "docs/reviews/pr-173/DEVNET_TESTING.md",
-    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py"
+    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py",
+    "pkg/core/execution/request_bal_latest_test.go",
+    "docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md",
+    "docs/reviews/pr-173/LATEST_SOURCES.json",
+    "specs/hegota/upstream/2026-11-30/pr-173/eip-7928.md",
+    "specs/hegota/upstream/2026-11-30/pr-173/eip-8250.md",
+    "specs/hegota/upstream/2026-11-30/pr-173/eip-8369.md",
+    "specs/hegota/upstream/2026-11-30/pr-173/heze-p2p-interface.md"
   ]
 }

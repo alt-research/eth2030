@@ -1,5 +1,11 @@
 # Hegota A–E test results
 
+Historical campaign recorded November 30, 2026. The subsequent
+[second audit](SECOND_DEVNET_AUDIT.md) reproduced incomplete artifact-admission
+checks and adds schema-2 raw captures. Results below retain their original
+source and admission strength; they do not qualify schema 2. Fresh exact-head
+results are maintained in the English PR and require newly executed devnets.
+
 Recorded November 30, 2026. All seven selected private profiles have actual
 source-qualified network evidence below. The five Frame lanes cover **58 positive
 scenarios and 51 negative controls**. This is per-profile evidence across named

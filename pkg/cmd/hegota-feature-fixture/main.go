@@ -71,7 +71,16 @@ func contracts(profile string) map[types.Address][]byte {
 	code := require(decode("5f6011b6600114"))
 	code = append(code, decode("60205f5f5fb75f51602a14")...)
 	c[assertEvents] = append(require(code), 0x00)
-	c[adopter] = append(append([]byte{0x73}, source[:]...), byte(vm.SETCODEFROM), 0x50, 0x00)
+	// EIP-8298 keeps this frame's loaded code, while a later self-call in
+	// the same transaction must immediately execute the newly adopted code.
+	adopt := require(append(append([]byte{0x73}, source[:]...), byte(vm.SETCODEFROM)))
+	oldSize := len(adopt) + 2
+	adopt = require(append(adopt, 0x38, 0x60, 0x00, 0x14))        // CODESIZE == old loaded program size.
+	adopt = require(append(adopt, decode("60205f5f5f305afa")...)) // STATICCALL self; return 42.
+	adopt = require(append(adopt, decode("5f51602a14")...))
+	adopt = append(adopt, decode("602a5f5500")...)
+	adopt[oldSize] = byte(len(adopt))
+	c[adopter] = adopt
 	// Account 3 has ordinary code; EIP-8151 changes its recovery result.
 	c[address(3)] = []byte{0x00}
 	c[paymaster] = framepay.Runtime12041()
@@ -92,6 +101,9 @@ func manifest(profile string) map[string]any {
 	for a, code := range contracts(profile) {
 		storage := map[string]string{}
 		balance := "0ETH"
+		if a == reverter {
+			storage["0x"+fmt.Sprintf("%064x", 0)] = "0x" + fmt.Sprintf("%064x", 7)
+		}
 		if a == paymaster {
 			storage["0x"+fmt.Sprintf("%064x", 0)] = "0x" + fmt.Sprintf("%064x", new(big.Int).SetBytes(address(2).Bytes()))
 			balance = "100ETH"
@@ -102,7 +114,7 @@ func manifest(profile string) map[string]any {
 	for _, key := range []int64{7, 8, 17, 18} {
 		slots[fmt.Sprint(key)] = types.NonceSlot8250(address(1), big.NewInt(key)).Hex()
 	}
-	return map[string]any{"chain_id": chainID, "profile": profile, "accounts": accounts, "sender": address(1).Hex(), "sponsor": address(2).Hex(), "paymaster": paymaster.Hex(), "store": store.Hex(), "recoverer": recoverer.Hex(), "adopter": adopter.Hex(), "adopted_code": "0x" + hex.EncodeToString(contracts(profile)[source]), "coded_signer": address(3).Hex(), "nonce_manager": types.NonceManager8250.Hex(), "nonce_slots": slots, "recent_root_contract": types.RecentRootAddress.Hex()}
+	return map[string]any{"chain_id": chainID, "profile": profile, "accounts": accounts, "sender": address(1).Hex(), "sponsor": address(2).Hex(), "paymaster": paymaster.Hex(), "store": store.Hex(), "reverter": reverter.Hex(), "reverter_initial_value": 7, "recoverer": recoverer.Hex(), "adopter": adopter.Hex(), "adopted_code": "0x" + hex.EncodeToString(contracts(profile)[source]), "coded_signer": address(3).Hex(), "nonce_manager": types.NonceManager8250.Hex(), "nonce_slots": slots, "recent_root_contract": types.RecentRootAddress.Hex()}
 }
 
 type options struct {
@@ -245,6 +257,33 @@ func fixture(o options) (*types.Transaction, error) {
 	return types.NewTransaction(f), nil
 }
 
+// canonicalSubmission uses the native codec to distinguish canonical EIP-2718
+// bytes from a blob pooled submission. Sidecars never become block tx bytes.
+func canonicalSubmission(data []byte) (map[string]any, error) {
+	var report struct {
+		Raw string `json:"raw"`
+	}
+	if err := json.Unmarshal(data, &report); err != nil {
+		return nil, err
+	}
+	if len(report.Raw) < 2 || report.Raw[:2] != "0x" {
+		return nil, errors.New("missing hex submission")
+	}
+	raw, err := hex.DecodeString(report.Raw[2:])
+	if err != nil {
+		return nil, err
+	}
+	tx, err := types.DecodePooledTransaction(raw)
+	if err != nil {
+		return nil, err
+	}
+	canonical, err := tx.EncodeRLP()
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"raw": "0x" + hex.EncodeToString(canonical), "transaction": tx.Hash().Hex()}, nil
+}
+
 func main() {
 	name := flag.String("case", "store", "private feature stimulus")
 	profile := flag.String("profile", "base", "base, extensions, keyed, local-v1 or pr12041")
@@ -252,12 +291,19 @@ func main() {
 	expiry := flag.Uint64("expiry", 0, "absolute expiry timestamp")
 	value := flag.Uint64("value", 42, "application slot value")
 	rootSlot := flag.Uint64("root-slot", 0, "slot of a previously published recent root")
+	canonical := flag.String("canonical-submission", "", "read a JSON pooled submission and export its canonical bytes")
 	show := flag.Bool("manifest", false, "export prefunded public fixtures")
 	flag.Parse()
 	var result any
 	var err error
 	if *profile != "base" && *profile != "extensions" && *profile != "keyed" && *profile != "local-v1" && *profile != "pr12041" {
 		err = errors.New("unknown private profile")
+	} else if *canonical != "" {
+		var data []byte
+		data, err = os.ReadFile(*canonical)
+		if err == nil {
+			result, err = canonicalSubmission(data)
+		}
 	} else if *show {
 		result = manifest(*profile)
 	} else {

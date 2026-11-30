@@ -214,3 +214,15 @@ Reconfirmed PR head `18dbeb94`, master `7c3e2036` and mergeability. The earlier
 This pass audits scenario identity/counts, paid-revert storage, state/fee/nonce
 readback admission, historical envelope/finality binding and current upstream
 specification identities. Unsupported compositions remain isolated.
+
+The second audit reproduced feature-artifact false positives and corrected exact
+scenario identity, raw state/fee/nonce validation, two-peer/rejection/restart
+captures, reverting-contract storage and immediate code-adoption stimulus.
+Independent raw admission now covers Heze and observer/blob history as well.
+All source changes are test utilities, tests, evidence or documentation; shared
+production consensus code is unchanged. The latest-source comparison covers
+34 published EIPs, the canonical asset, eight Heze files and selected discussions;
+8250's obsolete example is resolved upstream, while Informational Profile2 and
+all unresolved composition/artifact gates remain isolated. See
+[SECOND_DEVNET_AUDIT.md](SECOND_DEVNET_AUDIT.md). New hosted qualification is
+required; no earlier version-1 capture is promoted to a version-2 pass.

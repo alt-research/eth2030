@@ -200,15 +200,15 @@ class ReceiptAdmissionTests(unittest.TestCase):
     def test_rollback_readback_checks_changed_state_not_only_successful_prefix(self):
         signed, receipt, block = self.value("atomic-revert")
         receipt.update(blockNumber="0x2", payer="sender")
-        block.update(baseFeePerGas="0x1", stateRoot="root", timestamp="0x64")
-        manifest = {"sender": "sender", "sponsor": "sponsor", "paymaster": "pay", "store": "store"}
+        block.update(number="0x2", baseFeePerGas="0x1", stateRoot="root", timestamp="0x64")
+        manifest = {"sender": "sender", "sponsor": "sponsor", "paymaster": "pay", "store": "store", "reverter": "reverter", "reverter_initial_value": 7}
         for after in (42, 43):
             def rpc(_url, method, *args):
                 if method == "eth_getTransactionReceipt": return receipt
                 if method == "eth_getBlockByNumber": return block
                 if method == "eth_getBalance": return hex(256 * 1000000001) if args[-1] == "0x1" else "0x0"
                 if method == "eth_getTransactionCount": return "0x0" if args[-1] == "0x1" else "0x1"
-                if method == "eth_getStorageAt": return "0x2a" if args[-1] == "0x1" else hex(after)
+                if method == "eth_getStorageAt": return "0x7" if args[0] == "reverter" else "0x2a" if args[-1] == "0x1" else hex(after)
                 raise AssertionError(method)
             with patch.object(suite.network, "rpc", side_effect=rpc):
                 if after == 42:
@@ -284,10 +284,13 @@ exit 0''',
 
 
 class MatrixAdmissionTests(unittest.TestCase):
+    manifest = {"sender": "0x1", "sponsor": "0x2", "paymaster": "0x3", "store": "store",
+                "reverter": "reverter", "reverter_initial_value": 7, "coded_signer": "0x4", "adopter": "adopter",
+                "adopted_code": "0x42", "accounts": {"adopter": {"code": "0x1234"}}}
     def complete(self):
         profile = "base"
         evidence = {"profile": profile, "source": "native", "consensus_source": suite.external.CL_REVISION,
-                    "package_source": suite.base.PACKAGE_REV, "result": "pass", "enclave_removed": True, "public_complete": False}
+                    "package_source": suite.base.PACKAGE_REV, "result": "pass", "enclave_removed": True, "public_complete": False, "remaining_containers": [], "remaining_volumes": []}
         cases = ["store", "sponsored-store", "paid-revert", "atomic-revert", "expiry", "recover", "adopt", "publish-root", "recent-root", "sponsored-store", "paid-revert"]
         records, journals = [], [[], []]
         for i, case in enumerate(cases):
@@ -299,7 +302,18 @@ class MatrixAdmissionTests(unittest.TestCase):
             if case == "adopt":
                 receipt["frameResults"][-1]["status"] = "0x0"
                 receipt["status"] = "0x0"
-            record = {"signed": signed, "readback": {"receipt": receipt, "block": block, "timestamp": hex(100 + i)}}
+            block.update(baseFeePerGas="0x1", stateRoot="root"+str(i), timestamp=hex(100+i))
+            sponsor = case in ("sponsored-store", "paid-revert")
+            receipt["payer"] = "0x2" if sponsor else "0x1"
+            charge = 256 * 1000000001
+            read = {"receipt": receipt, "block": block, "state_root": block["stateRoot"], "timestamp": block["timestamp"],
+                    "payer_balances": [str(charge), "0"], "charge": str(charge), "sender_nonces": [i, i+1],
+                    "sender_balances": ["0x0", "0x0"] if sponsor else [hex(charge), "0x0"], "application_storage": ["42", "42"]}
+            if case in ("paid-revert", "atomic-revert"): read["reverter_storage"] = ["0x7", "0x7"]
+            if case == "recover": read["recovered"] = "0x4"
+            if case == "adopt": read.update(adopter_codes=["0x1234", "0x1234"], adopter_storage=["0x0", "0x0"])
+            record = {"origin": "cli" if i >= 9 else "fixture", "signed": signed, "readback": read,
+                      "peer_readbacks": [copy.deepcopy(read), copy.deepcopy(read)]}
             if i >= 9:
                 record.update(cli_report={"receipt": receipt}, cli_exit_code=1 if case == "paid-revert" else 0,
                               cli_error="Frame included and gas charged" if case == "paid-revert" else "")
@@ -310,7 +324,9 @@ class MatrixAdmissionTests(unittest.TestCase):
         for case in ("bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root", "keyed-store", "assert-events", "sponsored-store", "cli-missing-grant", "cli-insufficient-cap"):
             negatives.append({"case": case, "nonce_unchanged": True, "both_rejected": True, "absent_from_pools_and_chain": True,
                               "errors": [{"code": -32000, "message": "rejected"}] * 2, "rejected_before_signing": True,
-                              "exit_code": 1, "error": "explicit uncompensated grant" if case == "cli-missing-grant" else "exceeds"})
+                              "exit_code": 1, "error": "explicit uncompensated grant" if case == "cli-missing-grant" else "exceeds",
+                              "nonce_before": ["0x1", "0x1"], "nonce_after": ["0x1", "0x1"],
+                              "peer_absence": [{"transaction": None, "receipt": None}] * 2})
         checkpoint = {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": "200"}}}
         bindings = []
         for i, record in enumerate(records):
@@ -318,16 +334,17 @@ class MatrixAdmissionTests(unittest.TestCase):
                         "body": {"signed_execution_payload_bid": {"message": {"block_hash": record["readback"]["receipt"]["blockHash"]}}}}}}
             bindings.append({"transaction": record["signed"]["transaction"], "slot": 100+i,
                              "beacon_blocks": [proposal, copy.deepcopy(proposal)]})
-        details = {"profile": profile, "positive_cases": records, "negative_cases": negatives,
+        details = {"schema_version": 2, "manifest": self.manifest, "profile": profile, "positive_cases": records, "negative_cases": negatives,
                    "all_cases_finalized_on_both_pairs": True, "finalized_checkpoints": [checkpoint, copy.deepcopy(checkpoint)],
                    "finalized_cases": bindings, "execution_finalized_heads": [{"number": "0x20"}, {"number": "0x20"}],
                    "genesis_time": 0, "seconds_per_slot": 1,
                    "restart": {"before": {"execution_hash": "head"}, "after": {"execution_hash": "head"},
                                "all_tested_receipts_and_state_retained": True, "live_chain_catchup_qualified": False}}
+        details["restart"]["retained_cases"] = [{"transaction": r["signed"]["transaction"], "readback": copy.deepcopy(r["readback"])} for r in records]
         return evidence, details, journals
 
     def test_complete_artifacts_and_required_cases_are_admitted(self):
-        self.assertEqual(suite.admit(*self.complete(), "base", "native")["result"], "pass")
+        self.assertEqual(suite.admit(*self.complete(), "base", "native", self.manifest)["result"], "pass")
 
     def test_missing_case_negative_peer_finality_cleanup_or_source_cannot_pass(self):
         for mutation in ("positive", "negative", "peer", "finality", "cleanup", "source", "cli", "restart", "duplicate", "execution-finality", "unrelated-bid", "unfinalized-case", "missing-binding"):
@@ -346,7 +363,33 @@ class MatrixAdmissionTests(unittest.TestCase):
             if mutation == "unfinalized-case": details["finalized_cases"][0]["beacon_blocks"][1]["finalized"] = False
             if mutation == "missing-binding": details["finalized_cases"].pop(0)
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
-                suite.admit(evidence, details, journals, "base", "native")
+                suite.admit(evidence, details, journals, "base", "native", self.manifest)
+
+    def test_substitution_and_raw_readback_tampering_fail_closed(self):
+        for mutation in ("cli-substitution", "charge", "storage", "nonce", "sender", "payer", "root", "peers", "rollback", "recovery", "adoption", "restart-state", "pool", "negative-nonce", "volumes", "manifest", "schema"):
+            evidence, details, journals = self.complete()
+            read = details["positive_cases"][0]["readback"]
+            if mutation == "cli-substitution":
+                record = details["positive_cases"][-2]
+                record["signed"]["case"] = "paid-revert"
+            if mutation == "charge": read["charge"] = "0"
+            if mutation == "storage": read["application_storage"] = ["0", "999"]
+            if mutation == "nonce": read["sender_nonces"] = [0, 99]
+            if mutation == "sender": read["sender_balances"] = ["0x0", "0x0"]
+            if mutation == "payer": read["receipt"]["payer"] = "foreign"
+            if mutation == "root": read["state_root"] = "foreign"
+            if mutation == "peers": details["positive_cases"][0]["peer_readbacks"].pop()
+            if mutation == "rollback": details["positive_cases"][2]["readback"]["reverter_storage"][1] = "0x1"
+            if mutation == "recovery": details["positive_cases"][5]["readback"]["recovered"] = "0x0"
+            if mutation == "adoption": details["positive_cases"][6]["readback"]["adopter_codes"][1] = "0x42"
+            if mutation == "restart-state": details["restart"]["retained_cases"][0]["readback"]["charge"] = "0"
+            if mutation == "pool": details["negative_cases"][0]["peer_absence"][0]["transaction"] = {}
+            if mutation == "negative-nonce": details["negative_cases"][0]["nonce_after"] = ["0x2", "0x2"]
+            if mutation == "volumes": evidence["remaining_volumes"] = ["leak"]
+            if mutation == "manifest": details["manifest"] = {}
+            if mutation == "schema": details["schema_version"] = 1
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                suite.admit(evidence, details, journals, "base", "native", self.manifest)
 
 
 if __name__ == "__main__":

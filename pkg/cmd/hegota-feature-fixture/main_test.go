@@ -2,6 +2,9 @@ package main
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"math"
 	"math/big"
 	"testing"
@@ -41,6 +44,7 @@ func fixtureState(profile string) (*config.ChainConfig, *state.MemoryStateDB, *t
 		db.SetNonce(a, 1)
 		db.SetCode(a, c)
 	}
+	db.SetState(reverter, types.Hash{}, types.Hash{31: 7})
 	if profile == "local-v1" || profile == "pr12041" {
 		db.AddBalance(paymaster, new(big.Int).Exp(big.NewInt(10), big.NewInt(20), nil))
 		db.SetState(paymaster, types.Hash{}, types.BytesToHash(address(2).Bytes()))
@@ -98,6 +102,12 @@ func TestFeatureStimuliExecuteSelectedRules(t *testing.T) {
 				}
 				if got := new(big.Int).SetBytes(db.GetState(store, types.Hash{}).Bytes()).Uint64(); got != want {
 					t.Fatalf("application slot %d want %d, frames %+v", got, want, frames)
+				}
+				if (name == "paid-revert" || name == "atomic-revert") && db.GetState(reverter, types.Hash{}) != (types.Hash{31: 7}) {
+					t.Fatal("reverting contract's own storage did not roll back")
+				}
+				if name == "adopt" && profile == "extensions" && (frames[len(frames)-1].Status != 1 || db.GetState(adopter, types.Hash{}) != (types.Hash{31: 42})) {
+					t.Fatal("same-transaction adopted-code visibility or loaded-code continuity failed", frames)
 				}
 				if name == "paid-revert" && frames[len(frames)-1].Status != 0 {
 					t.Fatal("missing paid failure")
@@ -220,5 +230,46 @@ func TestRecentRootStimulusPublishesThenValidatesActualContractStorage(t *testin
 				}
 			}
 		})
+	}
+}
+
+func TestCanonicalSubmissionSeparatesBlobSidecars(t *testing.T) {
+	for _, blob := range []bool{false, true} {
+		tx, err := fixture(options{name: "store", profile: "base", value: 42})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if blob {
+			commitment := make([]byte, 48)
+			h := sha256.Sum256(commitment)
+			h[0] = 1
+			tx.Inner().(*types.FrameTx8141).BlobVersionedHashes = []types.Hash{types.Hash(h)}
+			proofs := make([][]byte, types.FrameCellsPerBlob)
+			for i := range proofs {
+				proofs[i] = make([]byte, 48)
+			}
+			tx.SetBlobSidecar(&types.BlobSidecarData{Blobs: [][]byte{make([]byte, types.FrameBytesPerBlob)}, Commitments: [][]byte{commitment}, Proofs: proofs})
+		}
+		raw, err := types.EncodePooledTransaction(tx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, _ := json.Marshal(map[string]string{"raw": "0x" + hex.EncodeToString(raw)})
+		result, err := canonicalSubmission(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, _ := tx.EncodeRLP()
+		if result["raw"] != "0x"+hex.EncodeToString(want) || result["transaction"] != tx.Hash().Hex() {
+			t.Fatal("canonical bytes/hash changed")
+		}
+		if blob == bytes.Equal(want, raw) {
+			t.Fatal("sidecar/canonical distinction lost")
+		}
+	}
+	for _, data := range []string{`{}`, `{"raw":"0xzz"}`, `{"raw":"0x06c0"}`, `invalid`} {
+		if _, err := canonicalSubmission([]byte(data)); err == nil {
+			t.Fatal("invalid pooled input accepted", data)
+		}
 	}
 }

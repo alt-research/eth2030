@@ -1,8 +1,8 @@
 {
   "date": "2026-11-30",
-  "source_base_commit": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
+  "source_base_commit": "2b844e77453f48b0040e4fbdbf3a612c73844e09",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "7e272572713dba4485a45296cbc8af58da0717312de5e0cacea5bec96f0c5388",
+  "source_fingerprint_sha256": "afebd924bdc009c73cb4ca875a08e6a9859c6c15b0fca19b2cdb699205daa0f6",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
@@ -351,12 +351,12 @@
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
     "tools/hegota/generate_d_pq_wallet.py": "57a9d1fa7fe1caf3c7a6fe73305d11ba76751f500e463a91b770b364e0d7ceab",
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
-    "tools/hegota/run_external_heze.py": "50f0432006c3307176a3aeacbcfa132a4f6d7fde37376a080476d9675f1efea1",
+    "tools/hegota/run_external_heze.py": "27fa8b4218c0f746110def31fbe9a5099574c85cd8e6bd3522b0ff6ba84f5ed0",
     "tools/hegota/semantic_goldens.py": "333354afcc092dbeae79a71498952f88d8d1025de0594285870fee71ed533a6e",
     "tools/hegota/test_acceptance.py": "1c4ff3a94bbae9515a58a65e1c95a3525476fbafd82e26db6f2d666390903faf",
     "tools/hegota/test_check.py": "b732fec4fa61b9bf0bb0e6f19b78e674cd30e4e6bace009e4485eba58652b53b",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
-    "tools/hegota/test_external_heze.py": "9a0bd361959bafdc02bb6031b4689ad569454e95c78a2c080eb41b73cea86b9b",
+    "tools/hegota/test_external_heze.py": "9a4a5eb8a6d21aae9f3f86ad30ad9b702ee81c42f198e47a1a1ef16fc569216f",
     "tools/hegota/test_group_b.py": "da76d39f9087cbcd79a91243c9b769dbaf44a2a246fc34997fccd2dd07ad0ef0",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
@@ -417,7 +417,8 @@
       "pkg/cmd/hegota-feature-fixture"
     ],
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json",
-    "go_byte_identical_to": "0614ed6813ea3731a1a272f9964220a4e67eb15a"
+    "go_byte_identical_to": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
+    "scope": "Runtime manifest Go files and registered Hegota consumers; unrelated metrics tests separately requalified"
   },
   "previous_qualification": {
     "revision": "88b6e1cf5df80d1d3c5eb1766b14b286e23d2bb7",
@@ -425,7 +426,7 @@
     "scope": "Prior source-specific runtime and harness evidence; not relabeled"
   },
   "tool_only_follow_up": {
-    "source_revision": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
+    "source_revision": "2b844e77453f48b0040e4fbdbf3a612c73844e09",
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json"
   }
 }

@@ -1,7 +1,7 @@
 {
   "date": "2026-11-27",
   "timezone": "Asia/Shanghai",
-  "source_revision": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
+  "source_revision": "2b844e77453f48b0040e4fbdbf3a612c73844e09",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -26,7 +26,7 @@
     "docs/reviews/pr-172/REAUDIT.md": "742bd83bc1b7b8441c93e1a7fbbaf9838d5f8d8f0e37c1f73517c5b841d55fb6",
     "docs/reviews/pr-172/RUNTIME_BOUNDARIES.md": "38d337de1c16a76203b065a7b98b6396ae4f3c33413f3e61dba34995bf3e6066",
     "docs/reviews/pr-172/TRANSACTION_BOUNDARY.md": "04505e3342c468bd000e495a8c58cd07a5ebd5f88222a293bbfd363ca4775c1d",
-    "docs/reviews/pr-173/DEVNET_TESTING.md": "e54730c012183a78efacf58f2a40d2ea63aa91a08590e86cddd4f2de009263eb",
+    "docs/reviews/pr-173/DEVNET_TESTING.md": "6369c284f0b78901963373cf3e06f1591c02c86674a99eeb05a808f92e3f1af9",
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/source-review.json": "5f2c61613fe9ccdbcf9f11ea6650912376301e4695c824279caeeb2fc8a060f1",
     "pkg/cmd/hegota-e-fixture/main.go": "17e9d4a4a04f8f094132bd3923245bd9e349f30ed20c5811ff0b64fc68d2af0d",
@@ -153,12 +153,12 @@
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
-    "tools/hegota/run_external_heze.py": "50f0432006c3307176a3aeacbcfa132a4f6d7fde37376a080476d9675f1efea1",
+    "tools/hegota/run_external_heze.py": "27fa8b4218c0f746110def31fbe9a5099574c85cd8e6bd3522b0ff6ba84f5ed0",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
-    "tools/hegota/test_external_heze.py": "9a0bd361959bafdc02bb6031b4689ad569454e95c78a2c080eb41b73cea86b9b",
+    "tools/hegota/test_external_heze.py": "9a4a5eb8a6d21aae9f3f86ad30ad9b702ee81c42f198e47a1a1ef16fc569216f",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
   },
-  "source_fingerprint_sha256": "e973133c8b47e5dda26f72b3d837ef990c2298edf6db10a8b082e560ae519e21",
+  "source_fingerprint_sha256": "4f2a021e6f5d69a70185b83b6bc419e26ef3abc70e576b3e02df48f85fffcc01",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -809,13 +809,18 @@
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json"
   },
   "devnet_campaign": {
-    "source_revision": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
+    "source_revision": "2b844e77453f48b0040e4fbdbf3a612c73844e09",
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json",
-    "state": "tool-only follow-up; native Go identical to qualified source; hosted matrix pending"
+    "state": "tool follow-up; production and registered Hegota Go unchanged; unrelated metrics tests requalified; hosted matrix pending"
   },
   "qualification_sources": {
     "native_go": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
-    "tool_follow_up": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
-    "go_files_unchanged": true
+    "tool_follow_up": "2b844e77453f48b0040e4fbdbf3a612c73844e09",
+    "go_files_unchanged": false,
+    "production_go_files_unchanged": true,
+    "changed_test_only_files": [
+      "pkg/das/teragas/teragas_pipeline_test.go"
+    ],
+    "post_metrics_full_suite": "0d35fced728a765c8026392dd92ba3d4625a02da"
   }
 }

@@ -3,8 +3,8 @@
 Baseline: `26b35a5886734f3d0e98a19275a4e6b255439ee5`, targeting merged
 PR #172 master `7c3e2036288468ca47116e5f6fefb36880ea605e`.
 
-Review is in progress. The initial remote snapshot is mergeable: ten checks
-have passed and six remain running, with no observed failures. Running checks
+Review is in progress. The initial remote snapshot is mergeable: nine checks
+have passed and seven remain running, with no observed failures. Running checks
 are not counted as successful qualification. This review preserves C01/C02
 rule-composition boundaries, C03/C04 unspecified lifecycle/witness contracts,
 unselected C05 semantics and the Profile 2/canonical-paymaster activation gates.

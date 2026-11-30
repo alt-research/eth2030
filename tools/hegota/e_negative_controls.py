@@ -84,6 +84,22 @@ controls.append(('builder-must-satisfy-publication','pkg/node/backend/engine_fcu
 entry='func ValidateFramePreconditions8141(cfg *config.ChainConfig, db state.StateDB, header *types.Header, tx *types.FrameTx8141, gp *gaspool.GasPool) error {'
 extra_targets={name:[('pkg/core/execution/frame_preconditions_8141.go',entry,entry+'\n if gp != nil { return nil }')] for name in ['malformed-proof-tolerance','foreign-context-omission','foreign-context-build']}
 
+
+# Selection deliberately retains blob exclusion in both queue preparation and
+# canonical encoding. Remove both protections for the original semantic control.
+extra_targets['IL-generation-no-blob'] = [('pkg/core/eips/inclusion_selection.go',
+ 'if tx == nil || tx.Type() == types.BlobTxType || len(tx.BlobHashes()) != 0 {',
+ 'if tx == nil {')]
+controls.extend([
+('sponsor-explicit-grant', 'pkg/core/framepay/sponsorship.go', 'if !p.UncompensatedGrant {', 'if false && !p.UncompensatedGrant {', './core/framepay', 'TestSponsorshipPolicyRequiresExplicitCappedGrant'),
+('sponsor-signed-fee-cap', 'pkg/core/framepay/sponsorship.go', 'if tx.Fees.MaxFee.Cmp(p.MaxFee) > 0 {', 'if false && tx.Fees.MaxFee.Cmp(p.MaxFee) > 0 {', './core/framepay', 'TestSponsorshipPolicyRequiresExplicitCappedGrant'),
+('sponsor-cli-policy', 'pkg/cmd/send-frame/main.go', 'if err := policy.Authorize(frame, payer, types.FrameExtensions{}); err != nil {', 'if err := policy.Authorize(frame, payer, types.FrameExtensions{}); false && err != nil {', './cmd/send-frame', 'TestMakeFrameEnforcesSponsorPolicyBeforeSigning'),
+('research-explicit-model', 'pkg/focil/vops_reference.go', 'if m != LegacyProfile2Reference20261127 {', 'if false && m != LegacyProfile2Reference20261127 {', './focil', 'TestProfile2ResearchRequiresVersionAndPreservesIsolation'),
+('local-IL-fresh-entropy', 'pkg/node/backend/engine_backend.go', 'io.ReadFull(entropy, seed[:])', 'io.ReadFull(entropy, seed[:0])', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('local-IL-round-robin', 'pkg/core/eips/inclusion_selection.go', 'queues = remaining', 'queues = nil', './core/eips', 'TestDiverseILSelectionRoundRobinBeforeSuccessors'),
+('retained-view-diagnostic', 'pkg/node/backend/inclusion_view_diagnostics.go', 'if previous.HasInclusionListView() &&', 'if false && previous.HasInclusionListView() &&', './node/backend', 'TestBogotaViewDiagnosticsPreserveRetainedSemantics'),
+])
+
 if args.only:
  requested=set(args.only); known={c[0] for c in controls}
  if not requested<=known:raise ValueError(('unknown control',sorted(requested-known)))

@@ -53,7 +53,7 @@ func (b *EngineBackend) ProcessBlockV6(
 			return false, err
 		}
 		record.Block = encoded
-		return true, bc.WriteBogotaPayload(block.Hash(), record)
+		return true, b.writeBogotaPayloadWithViewDiagnostic(block.Hash(), record)
 	})
 	if err != nil || status.Status != engine.StatusValid {
 		return status, false, err
@@ -62,7 +62,7 @@ func (b *EngineBackend) ProcessBlockV6(
 	if err != nil {
 		return payload.PayloadStatusV1{}, false, err
 	}
-	return status, record.Satisfied, bc.WriteBogotaPayload(p.BlockHash, record)
+	return status, record.Satisfied, b.writeBogotaPayloadWithViewDiagnostic(p.BlockHash, record)
 }
 
 // ForkchoiceUpdatedBogota completes an accepted payload before ordinary

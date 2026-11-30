@@ -156,7 +156,8 @@ def verify(enclave, timeout, frame_tool=None, evidence_dir=None, paymaster=None,
 
         if frame_tool:
             arguments = [str(frame_tool), "--rpc", el[origin], "--key", FIXTURE_KEY,
-                         "--sponsor-key", "0x" + "0" * 63 + "2", "--to",
+                         "--sponsor-key", "0x" + "0" * 63 + "2",
+                         "--sponsor-grant", "--sponsor-max-fee", "1000000000000000000", "--to",
                          "0x0000000000000000000000000000000000007100", "--gas", "30000",
                          "--state-gas", "97920", "--dry-run"]
             if paymaster:

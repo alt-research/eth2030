@@ -322,11 +322,17 @@
             "pkg/core/eips/inclusion_list.go",
             "pkg/core/types/transaction_rlp.go",
             "pkg/core/types/frame_8141_network.go",
-            "pkg/node/backend/engine_backend.go"
+            "pkg/node/backend/engine_backend.go",
+            "pkg/core/eips/inclusion_selection.go"
           ],
           "tests": [
             "github.com/eth2030/eth2030/engine::TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities",
-            "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget"
+            "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionKeepsKeyedReplayIndependent",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors",
+            "github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure"
           ]
         },
         {
@@ -631,7 +637,8 @@
             "pkg/node/heze_inclusion.go",
             "pkg/node/node.go",
             "pkg/node/sync_runtime.go",
-            "pkg/core/types/receipt.go"
+            "pkg/core/types/receipt.go",
+            "pkg/node/backend/inclusion_view_diagnostics.go"
           ],
           "tests": [
             "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
@@ -639,7 +646,8 @@
             "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
             "github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission",
             "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration"
+            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration",
+            "github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics"
           ]
         },
         {
@@ -723,7 +731,9 @@
             "pkg/focil/vops_reference.go"
           ],
           "tests": [
-            "github.com/eth2030/eth2030/focil::TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate"
+            "github.com/eth2030/eth2030/focil::TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate",
+            "github.com/eth2030/eth2030/focil::TestProfile2ResearchRequiresVersionAndPreservesIsolation",
+            "github.com/eth2030/eth2030/focil::TestProfile2ResearchHasNoProductionCallers"
           ]
         }
       ]

@@ -62,7 +62,8 @@ def verify_blob(rpcs, beacons, frame_tool, output):
     data[31] = 1
     blob.write_bytes(data)
     report = json.loads(control.run(str(frame_tool), "--rpc", rpcs[0], "--key", KEY1,
-        "--sponsor-key", KEY2, "--paymaster", PAYMASTER, "--to", BLOB_TARGET,
+        "--sponsor-key", KEY2, "--sponsor-grant", "--sponsor-max-fee", "1000000000000000000",
+        "--paymaster", PAYMASTER, "--to", BLOB_TARGET,
         "--gas", "30000", "--state-gas", "97920", "--blob", str(blob), timeout=150))
     receipt = report["receipt"]
     tx_hash = report["transaction"]

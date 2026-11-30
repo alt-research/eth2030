@@ -8,6 +8,32 @@ It uses empty PAY data, any protocol-verified signature scheme at index 1,
 slots 0/1/2/3 = signer/amount/unlock/new signer, a 24-hour delay, cancellation
 and rotation. It cannot be selected together with v1. See the full
 [source reconciliation](../../../docs/reviews/pr-170/CANONICAL_PAYMASTER.md).
+
+## Local sponsorship signing policy
+
+`send-frame --sponsor-key <key>` requires both `--sponsor-grant` and
+`--sponsor-max-fee <wei>`, including when either paymaster implementation is
+selected. The positive uint256 cap bounds the complete signed `max_fee`,
+including blob charges. The CLI refuses to sign if its fee budget exceeds that
+cap or its declared payment target differs from the authorized payer. Devnet
+fixtures explicitly grant up to one ETH per signed transaction; this is a test
+budget, not a protocol parameter or a recommendation for production operators.
+
+For example, append `--sponsor-grant --sponsor-max-fee 1000000000000000`
+to an existing sponsored invocation to authorize at most 0.001 ETH, even if the
+execution body fails or an assertion rolls it back. A higher computed `max_fee`
+requires a separately chosen higher cap. Self-paid invocations need no grant.
+
+The policy supports explicit uncompensated grants. Simulation, a token transfer
+in the execution body, and successful application-frame receipts cannot prove
+durable repayment: EIP-7906 can roll back that body while retaining prefix
+approval and charging gas. The CLI does not offer token-backed credit. The JSON
+`sponsorship` field records the grant and cap; it does not certify application
+success or repayment. Transaction validity, receipt encoding and public-pool
+admission remain governed by the selected EIPs.
+
+## Historical local v1
+
 The remainder of this file describes the distinct historical local v1.
 
 This is ETH2030's experimental implementation of the EIP-8141 paymaster

@@ -102,6 +102,9 @@ LATEST_CREATION_REQUIRED = {
  'eiptest::TestFrameCSTFCallUsesNativeCreationRules',
 }
 MANDATORY |= LATEST_CREATION_REQUIRED
+MANDATORY |= {'core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant',
+              'core/framepay::TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess',
+              'cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning'}
 
 def validate_manifest(root, manifest):
     need(manifest['version'] == 2, 'unknown C manifest version')
@@ -162,6 +165,7 @@ def validate_manifest(root, manifest):
                 artifacts.update(str(p.relative_to(root)) for p in owners)
                 tests.add(test)
     need({MODULE+n for n in MANDATORY} <= tests, 'mandatory C boundary consumer omitted')
+    need({'pkg/core/framepay/sponsorship.go', 'pkg/cmd/send-frame/main.go'} <= artifacts, 'C sponsorship signing source omitted')
     for path in artifacts:
         need((root/path).is_file(), 'C artifact missing: '+path)
     return tests, artifacts

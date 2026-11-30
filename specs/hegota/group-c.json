@@ -533,7 +533,9 @@
             "pkg/txpool/frame_8141.go",
             "pkg/core/framepay/paymaster.go",
             "pkg/node/node.go",
-            "pkg/core/framepay/paymaster_12041.go"
+            "pkg/core/framepay/paymaster_12041.go",
+            "pkg/core/framepay/sponsorship.go",
+            "pkg/cmd/send-frame/main.go"
           ],
           "tests": [
             "github.com/eth2030/eth2030/txpool::TestFrameCRevalidationDropsInvalidBeforeSharedExposure",
@@ -541,7 +543,10 @@
             "github.com/eth2030/eth2030/txpool::TestFramePaymasterV1ReplacementMovesWithdrawalAdjustedExposure",
             "github.com/eth2030/eth2030/txpool::TestFramePaymasterV1ReservationsIncludeDelayedWithdrawal",
             "github.com/eth2030/eth2030/core/execution::TestPR12041NativeTreasuryAndAdministration",
-            "github.com/eth2030/eth2030/core/execution::TestPR12041OrdinaryCallerAdministration"
+            "github.com/eth2030/eth2030/core/execution::TestPR12041OrdinaryCallerAdministration",
+            "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant",
+            "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess",
+            "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning"
           ],
           "scope": "selected native base/keyed profiles with explicit activation; canonical upstream runtime gate remains"
         }

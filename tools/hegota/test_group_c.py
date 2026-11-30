@@ -4,6 +4,21 @@ import unittest
 from check_c import ROOT, REQUIRED, PAYMASTER_REQUIRED, LATEST_CREATION_REQUIRED, MODULE, validate_manifest, verify_report
 
 class GroupCIntegrityTests(unittest.TestCase):
+    def test_sponsor_signing_sources_and_consumers_required(self):
+        for path in ['pkg/core/framepay/sponsorship.go', 'pkg/cmd/send-frame/main.go']:
+            manifest = copy.deepcopy(self.manifest)
+            for row in manifest['tasks']:
+                for criterion in row['criteria']:
+                    criterion['files'] = [p for p in criterion['files'] if p != path]
+            manifest['additional_artifacts'] = [p for p in manifest['additional_artifacts'] if p != path]
+            with self.assertRaises(ValueError): validate_manifest(ROOT, manifest)
+        for boundary in ['TestSponsorshipPolicyRequiresExplicitCappedGrant', 'TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess', 'TestMakeFrameEnforcesSponsorPolicyBeforeSigning']:
+            manifest = copy.deepcopy(self.manifest)
+            for row in manifest['tasks']:
+                for criterion in row['criteria']:
+                    criterion['tests'] = [t for t in criterion['tests'] if boundary not in t]
+            with self.assertRaises(ValueError): validate_manifest(ROOT, manifest)
+
     def test_latest_creation_consumers_required(self):
         for boundary in LATEST_CREATION_REQUIRED:
             manifest=copy.deepcopy(self.manifest)

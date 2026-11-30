@@ -2,8 +2,10 @@ package backend
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"math/big"
 	"strconv"
@@ -68,6 +70,8 @@ type EngineBackend struct {
 	fcuMu           sync.Mutex
 	bogotaMu        sync.Mutex
 	bogotaFinalized uint64
+	ilEntropy       io.Reader
+	ilEntropyMu     sync.Mutex
 
 	blobCache   map[types.Hash]*payload.BlobAndProofV2
 	blobCacheMu sync.RWMutex
@@ -111,6 +115,7 @@ func NewEngineBackend(node NodeDeps) *EngineBackend {
 		builder:          builder,
 		blobCache:        make(map[types.Hash]*payload.BlobAndProofV2),
 		inclusionResults: make(map[types.Hash]bool),
+		ilEntropy:        rand.Reader,
 	}
 	return b
 }
@@ -571,7 +576,19 @@ func (b *EngineBackend) GetInclusionList() *types.InclusionList {
 		return &types.InclusionList{Transactions: [][]byte{}}
 	}
 
-	selected, totalSize := eips.SelectTransactionsForInclusionList(pool.PendingFlat(), eips.MaxBytesPerInclusionList)
+	var seed [32]byte
+	b.ilEntropyMu.Lock()
+	entropy := b.ilEntropy
+	if entropy == nil {
+		entropy = rand.Reader
+	}
+	_, err := io.ReadFull(entropy, seed[:])
+	b.ilEntropyMu.Unlock()
+	if err != nil {
+		slog.Error("cannot select a diverse local inclusion list", "error", err)
+		return &types.InclusionList{Transactions: [][]byte{}}
+	}
+	selected, totalSize := eips.SelectDiverseTransactionsForInclusionList(pool.PendingFlat(), eips.MaxBytesPerInclusionList, seed)
 
 	slog.Debug("getInclusionList", "tx_count", len(selected), "total_bytes", totalSize)
 

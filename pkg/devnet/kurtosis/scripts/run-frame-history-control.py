@@ -20,6 +20,14 @@ control, verifier = base.control, base.verifier
 PAYMASTER = "0x0000000000000000000000000000000000007300"
 BLOB_TARGET = "0x0000000000000000000000000000000000007101"
 KEY1, KEY2 = "0x" + "0" * 63 + "1", "0x" + "0" * 63 + "2"
+HISTORY_CL_REVISION = "a4ceb86ebcb8925a195ad575605ae3748e302af5"
+
+
+def require_sources(evidence):
+    if evidence.get("execution_source") != evidence.get("source") or not evidence.get("source"):
+        raise ValueError("history execution image does not match the tested source")
+    if evidence.get("consensus_source") != HISTORY_CL_REVISION:
+        raise ValueError("history requires the pinned trusted-checkpoint-capable CL")
 
 
 def private_history_profile():
@@ -226,6 +234,7 @@ def main():
         evidence["nodes"] = control.collect_images(enclave)
         evidence["execution_source"] = control.run("docker", "image", "inspect", "eth2030:feature-local-v1", "--format", '{{index .Config.Labels "commit"}}')
         evidence["consensus_source"] = control.run("docker", "image", "inspect", "eth2030cl:frame-control", "--format", '{{index .Config.Labels "source_commit"}}')
+        require_sources(evidence)
         rpcs = [control.endpoint(enclave, name, "rpc") for name in control.EL]
         beacons = [control.endpoint(enclave, name, "http") for name in control.CL]
         evidence["sponsored"] = verifier.verify(enclave, 900, args.frame_tool.resolve(), args.output, PAYMASTER)

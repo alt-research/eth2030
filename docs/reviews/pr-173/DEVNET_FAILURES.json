@@ -35,7 +35,13 @@
         }
       },
       "repair": "Select the existing prior/simultaneous Glamsterdam gas schedule for private Frame profiles, preserve compatible explicit schedules and reject late/conflicting ones; use the same local-v1 qualification image for history. Native consensus/config validation remains unchanged.",
-      "repaired_run": "pending; never relabel this failed attempt as a pass"
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "extensions",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
     },
     {
       "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
@@ -70,7 +76,13 @@
       },
       "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
       "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
-      "repaired_run": "pending; failed attempt is not relabeled"
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "base",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
     },
     {
       "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
@@ -105,7 +117,13 @@
       },
       "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
       "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
-      "repaired_run": "pending; failed attempt is not relabeled"
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "local-v1",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
     },
     {
       "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
@@ -140,7 +158,52 @@
       },
       "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
       "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
-      "repaired_run": "pending; failed attempt is not relabeled"
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "pr12041",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
+    },
+    {
+      "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+      "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46393970290/job/141763289385",
+      "profile": "history",
+      "outcome": "failed independent observer historical backfill; sponsored and blob inclusion/settlement completed",
+      "observed_error": "TimeoutError: new CL did not backfill original Frame envelope: HTTP Error 404: Not Found",
+      "classification": "pinned external CL predates an existing trusted-checkpoint envelope fix; not an EL transaction failure or new EIP conflict",
+      "cause": "The observer joins at slot 256 from trusted slot 192. The CL tries to look up slot 191 while processing the trusted anchor envelope, repeatedly producing MissingBeaconBlock. The selected Heze get_forkchoice_store initializes only the trusted anchor as IL-satisfied. The already-published d8a064bf fix (qualified runtime a4ceb86e) handles that boundary while preserving live-parent, signature, bid, data and EL checks.",
+      "sponsored_slot": 68,
+      "blob_slot": 162,
+      "observer_join_slot": "256",
+      "anchor_slot": "192",
+      "historical_envelopes_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15368671002,
+        "sha256": "4d6a40e32f4d17237f7c9ef74f7c9331966344a3557176da415cedb1bde5f589",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290/artifacts/15368671002",
+        "evidence_json_sha256": "58e19a606a31a00d2fc801718b5e93313eb3431cb5d67dc5ab5d7d0159632296"
+      },
+      "repair": "Pin only history to the existing independently built a4ceb86ebcb8925a195ad575605ae3748e302af5 reference; preserve the other six reference pins, native sources, raw-history requirements and failure record.",
+      "repaired_run": "pending actual replacement execution"
+    }
+  ],
+  "cancelled_attempts": [
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "run_id": 46390471862,
+      "profile": "history",
+      "job_id": 141751533917,
+      "outcome": "cancelled by replacement push; no final evidence/cleanup record in artifact; not qualified",
+      "artifact_id": 15365033395,
+      "artifact_sha256": "3cef5ae1848670f24a586c334eec9c87e766af19ca6012dbcb393bcf1493c9eb"
     }
   ]
 }

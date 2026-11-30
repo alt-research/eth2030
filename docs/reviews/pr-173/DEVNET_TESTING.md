@@ -25,10 +25,18 @@ Python **3.14**, matching CI; the host's default 3.9 lacks existing
 
 ## Real-network matrix
 
-All lanes use chain 3151908, public fixture keys 1/2, independent Lighthouse
-`bc56927fdb0c31f908286ec39013e4452864dc18`, ethereum-package
+All lanes use chain 3151908, public fixture keys 1/2, ethereum-package
 `c4a8e15d40f0965f3728f776d72f1954440ad96b` and the existing digest-pinned genesis
-generator. Images bind the actual source and profile. Both EL pools are isolated.
+generator. Six lanes use independent Lighthouse
+`bc56927fdb0c31f908286ec39013e4452864dc18`. History alone uses the previously
+qualified descendant `a4ceb86ebcb8925a195ad575605ae3748e302af5`, including the
+[trusted-checkpoint envelope fix](https://github.com/jiayaoqijia/lighthouse/commit/d8a064bfbae8c32e1bb44c787b5c3cbe0ff9abff).
+The earlier reference fails by looking up an unavailable pre-anchor parent.
+The selected Heze `get_forkchoice_store` initializes the trusted anchor as
+IL-satisfied; live-parent, signature, bid, data and EL checks remain required.
+This changes an external reference selection, not local consensus rules.
+History rejects either a wrong CL label or an EL label from another source.
+Images bind the actual source and profile. Both EL pools are isolated.
 Frame feature/history lanes explicitly select the existing private Glamsterdam
 gas schedule no later than Hegota: EIP-8141 requires 2780/7778/7976/8037, and
 EIP-8151 also requires 8038. The package's Amsterdam/Bogota timestamps alone do

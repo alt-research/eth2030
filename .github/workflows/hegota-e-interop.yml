@@ -21,6 +21,9 @@ jobs:
     name: Native EL and independent Heze CL acceptance (${{ matrix.profile }})
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    env:
+      # History needs the already-qualified trusted-checkpoint envelope fix.
+      CL_REVISION: ${{ matrix.profile == 'history' && 'a4ceb86ebcb8925a195ad575605ae3748e302af5' || 'bc56927fdb0c31f908286ec39013e4452864dc18' }}
     strategy:
       fail-fast: false
       matrix:
@@ -41,7 +44,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: jiayaoqijia/lighthouse
-          ref: bc56927fdb0c31f908286ec39013e4452864dc18
+          ref: ${{ env.CL_REVISION }}
           path: .interop-lighthouse
           persist-credentials: false
       - name: Check out the exact network package
@@ -64,19 +67,19 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/hegota-e-cl-image.tar
-          key: hegota-e-cl-linux-amd64-bc56927fdb0c31f908286ec39013e4452864dc18-v1
+          key: hegota-e-cl-linux-amd64-${{ env.CL_REVISION }}-v1
       - name: Build the independent CL without changing its source
         if: steps.cl-image.outputs.cache-hit != 'true'
         run: |
-          test "$(git -C .interop-lighthouse rev-parse HEAD)" = bc56927fdb0c31f908286ec39013e4452864dc18
-          docker build --build-arg CARGO_USE_GIT_CLI=true --label source_commit=bc56927fdb0c31f908286ec39013e4452864dc18 -t eth2030cl:frame-control .interop-lighthouse
+          test "$(git -C .interop-lighthouse rev-parse HEAD)" = "$CL_REVISION"
+          docker build --build-arg CARGO_USE_GIT_CLI=true --label source_commit="$CL_REVISION" -t eth2030cl:frame-control .interop-lighthouse
           docker save eth2030cl:frame-control -o "$RUNNER_TEMP/hegota-e-cl-image.tar"
       - name: Retain the exact CL image independently of network-test outcomes
         if: steps.cl-image.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/hegota-e-cl-image.tar
-          key: hegota-e-cl-linux-amd64-bc56927fdb0c31f908286ec39013e4452864dc18-v1
+          key: hegota-e-cl-linux-amd64-${{ env.CL_REVISION }}-v1
       - name: Load the exact cached CL runtime image
         if: steps.cl-image.outputs.cache-hit == 'true'
         run: docker load -i "$RUNNER_TEMP/hegota-e-cl-image.tar"
@@ -159,7 +162,7 @@ jobs:
           from pathlib import Path
           r=json.loads((Path(os.environ['RUNNER_TEMP'])/'hegota-e/network/evidence.json').read_text())
           assert r['source']==r['execution_source']==os.environ['GITHUB_SHA']
-          assert r['consensus_source']=='bc56927fdb0c31f908286ec39013e4452864dc18'
+          assert r['consensus_source']=='a4ceb86ebcb8925a195ad575605ae3748e302af5'
           assert r['result']=='pass' and r['enclave_removed'] is True
           assert r['sponsored']['finalized_on_both_pairs'] is True
           assert r['after_restart']==r['sponsored']['frame']

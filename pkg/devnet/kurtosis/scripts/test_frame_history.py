@@ -10,6 +10,16 @@ spec.loader.exec_module(history)
 
 
 class FrameHistoryTests(unittest.TestCase):
+    def test_history_rejects_pre_checkpoint_fix_or_foreign_source_images(self):
+        evidence = {"source": "tested-merge", "execution_source": "tested-merge",
+                    "consensus_source": history.HISTORY_CL_REVISION}
+        history.require_sources(evidence)
+        for field, wrong in (("consensus_source", "bc56927fdb0c31f908286ec39013e4452864dc18"),
+                             ("consensus_source", ""), ("execution_source", "other-merge"),
+                             ("source", "")):
+            with self.subTest(field=field, wrong=wrong), self.assertRaises(ValueError):
+                history.require_sources(dict(evidence, **{field: wrong}))
+
     def test_history_profile_explicitly_selects_private_rpc_and_only_local_paymaster(self):
         text = history.private_history_profile()
         self.assertEqual(text.count('"--rpc.allow-insecure"'), 2)

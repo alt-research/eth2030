@@ -145,3 +145,18 @@ feature/history profiles now select the existing prerequisite gas schedule and
 the CLI controls isolate one missing authorization condition at a time, retaining
 actual stderr/exit records. Fresh ordinary/optimized harness runs pass 93 tests.
 The repaired matrix remains pending; failed runs are not relabeled as passes.
+
+The repaired `ab7c0365` / merge `f38db000` run passes Heze and all five feature
+lanes (58 positive scenarios / 51 negative controls). All six ZIP digests were
+verified and raw artifacts locally re-admitted. History fails honestly: the
+selected CL predates the already-published trusted-checkpoint envelope fix and
+repeatedly requires absent slot 191 while processing anchor slot 192. Sponsored
+Frame slot 68 and blob slot 162 execute; original-envelope backfill is unqualified.
+Owned cleanup succeeds. The failure ledger preserves this attempt.
+
+Only history now selects the existing, independently built and previously
+qualified descendant `a4ceb86e`; the other six CL pins remain unchanged. The
+selected Heze anchor initialization and existing upstream regression establish
+the boundary. No CL source or native consensus rule is edited, and the actual
+new history run must pass before it is qualified. Wrong-source/pre-fix-image
+regressions enforce the separate reference identity.

@@ -119,6 +119,26 @@ class ReceiptAdmissionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 suite.await_both(["a", "b"], {}, "base", {})
 
+    def test_rollback_readback_checks_changed_state_not_only_successful_prefix(self):
+        signed, receipt, block = self.value("atomic-revert")
+        receipt.update(blockNumber="0x2", payer="sender")
+        block.update(baseFeePerGas="0x1", stateRoot="root", timestamp="0x64")
+        manifest = {"sender": "sender", "sponsor": "sponsor", "paymaster": "pay", "store": "store"}
+        for after in (42, 43):
+            def rpc(_url, method, *args):
+                if method == "eth_getTransactionReceipt": return receipt
+                if method == "eth_getBlockByNumber": return block
+                if method == "eth_getBalance": return hex(256 * 1000000001) if args[-1] == "0x1" else "0x0"
+                if method == "eth_getTransactionCount": return "0x0" if args[-1] == "0x1" else "0x1"
+                if method == "eth_getStorageAt": return "0x2a" if args[-1] == "0x1" else hex(after)
+                raise AssertionError(method)
+            with patch.object(suite.network, "rpc", side_effect=rpc):
+                if after == 42:
+                    self.assertEqual(suite.readback("rpc", signed, "base", manifest)["application_storage"], ["42", "42"])
+                else:
+                    with self.assertRaisesRegex(ValueError, "state changed"):
+                        suite.readback("rpc", signed, "base", manifest)
+
 
 class LegacyRunnerTests(unittest.TestCase):
     def test_assertion_based_historical_reference_rejects_optimized_execution(self):

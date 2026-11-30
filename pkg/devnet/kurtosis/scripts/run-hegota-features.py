@@ -229,8 +229,11 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         names += ["assert-events", "assert-revert"]
     if profile == "keyed":
         names += ["keyed-store", "single-use"]
-    for case in names:
-        value = signed(case, sequence=0 if case in ("keyed-store", "single-use") else None)
+    for index, case in enumerate(names):
+        # A rollback must undo a value different from the existing slot. Reusing
+        # 42 everywhere could conceal a missing state rollback behind valid logs.
+        application_value = 42 if case == "assert-events" else 100 + index
+        value = signed(case, sequence=0 if case in ("keyed-store", "single-use") else None, value=application_value)
         for rpc in rpcs:
             need(network.rpc(rpc, "eth_sendRawTransaction", value["raw"]) == value["transaction"], "submission hash changed")
         result = await_both(rpcs, value, profile, manifest)

@@ -15,5 +15,21 @@ budget report. The CLI now preserves that report while retaining a nonzero
 exit and identifying paid inclusion. It rejects foreign transaction receipts.
 Native IL coverage now exercises fragmented entropy reads and concurrent
 request-wide seed consumption; persistence faults verify that diagnostics do
-not become a new storage prerequisite or swallow write failures. Qualification
-and exact-head CI are pending for these changes.
+not become a new storage prerequisite or swallow write failures. The Engine
+guide now correctly documents parameterless, pool-generated GetIL and the
+separate legacy/authenticated ingress paths. No consensus path was changed.
+
+Fresh [local qualification](QUALIFICATION.json) passes: 245 completed packages /
+24,303 named passes; A62/B79/C106/D55/E53 mandatory consumers in 35 race packages /
+964 named passes, zero required skips; 13 focused race passes; all 54 compiled
+semantic removals; 123 tooling tests in each Python mode; 70 devnet tests; full
+build/vet, both entrypoints and 12/12 differential cases. All A–E source checks
+pass after the final evidence refresh. Optional full-suite skips remain
+inventoried. Expected oracles and read-only references are preserved.
+
+Website source is byte-identical to the prior published qualification; that
+build/export retains its original identity. Old-head CI outcomes do not qualify
+the new source. Publication-head CI completion and links are maintained in the
+[English PR description](https://github.com/alt-research/eth2030/pull/173), rather
+than inferred from this frozen local report. The review follows those checks
+after publication and fixes actionable failures without changing the gates.

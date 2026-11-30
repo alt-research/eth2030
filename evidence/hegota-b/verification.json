@@ -4,9 +4,9 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "9bf79d180dc3eaa94c5c2bd26725ba8d363589926896451ab86da2042f869b0f",
+    "log_sha256": "618cd0a58cbb423b0c0b9af99beee1a3e666a3ad96454db24c1a9ce10ddd7d7d",
     "named": {
-      "pass": 24292,
+      "pass": 24303,
       "skip": 124
     },
     "packages": {
@@ -173,13 +173,13 @@
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
   "previous_qualification": {
-    "revision": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a",
-    "record": "https://github.com/alt-research/eth2030/blob/4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a/evidence/hegota-b/verification.json",
+    "revision": "26b35a5886734f3d0e98a19275a4e6b255439ee5",
+    "record": "https://github.com/alt-research/eth2030/blob/26b35a5886734f3d0e98a19275a4e6b255439ee5/evidence/hegota-b/verification.json",
     "scope": "Historical source-specific evidence remains at this immutable revision; no old run is relabeled as a current run."
   },
   "additional_qualification": {
-    "source_revision": "33ab248ffeb977372c4c44a15c496a51c9e2773c",
-    "record": "docs/reviews/pr-172/LOCAL_POLICY_QUALIFICATION.json"
+    "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
+    "record": "docs/reviews/pr-173/QUALIFICATION.json"
   },
   "race_scope": {
     "mandatory_consumers_passed": [

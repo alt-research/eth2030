@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
   "timezone": "Asia/Shanghai",
-  "source_revision": "33ab248ffeb977372c4c44a15c496a51c9e2773c",
+  "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -214,9 +214,9 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "9bf79d180dc3eaa94c5c2bd26725ba8d363589926896451ab86da2042f869b0f",
+    "log_sha256": "618cd0a58cbb423b0c0b9af99beee1a3e666a3ad96454db24c1a9ce10ddd7d7d",
     "named": {
-      "pass": 24292,
+      "pass": 24303,
       "skip": 124
     },
     "packages": {
@@ -226,13 +226,13 @@
     "completed_packages": 245
   },
   "previous_qualification": {
-    "revision": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a",
-    "record": "https://github.com/alt-research/eth2030/blob/4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a/evidence/hegota-d/verification.json",
+    "revision": "26b35a5886734f3d0e98a19275a4e6b255439ee5",
+    "record": "https://github.com/alt-research/eth2030/blob/26b35a5886734f3d0e98a19275a4e6b255439ee5/evidence/hegota-d/verification.json",
     "scope": "Historical source-specific evidence remains at this immutable revision; no old run is relabeled as a current run."
   },
   "additional_qualification": {
-    "source_revision": "33ab248ffeb977372c4c44a15c496a51c9e2773c",
-    "record": "docs/reviews/pr-172/LOCAL_POLICY_QUALIFICATION.json"
+    "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
+    "record": "docs/reviews/pr-173/QUALIFICATION.json"
   },
   "race_scope": {
     "mandatory_consumers_passed": [

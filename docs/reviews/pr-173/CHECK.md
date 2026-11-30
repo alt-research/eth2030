@@ -37,3 +37,9 @@ or experimental-artifact gates have been closed.
 - [x] Add meaningful signed-transaction/state/receipt and negative controls to supported native devnet feature lanes without inventing uncertain consensus rules.
 - [ ] Execute the complete native regression/source checks and real pinned devnets; retain exact-source peer, finality, restart and cleanup evidence.
 - [ ] Document reproducible commands, per-feature results and remaining specification/infrastructure blockers; commit/push owned changes and English PR updates.
+
+## Independent ordinary-CI metrics regression
+
+- [x] Preserve the exact hosted failure and identify the missing post-delivery worker completion barrier.
+- [ ] Validate explicit completion for compression/throughput/latency metrics under repeated race execution and the full package suite.
+- [ ] Preserve the active external CL build/cache, publish the test-only repair and verify replacement CI without changing production rules.

@@ -160,3 +160,11 @@ selected Heze anchor initialization and existing upstream regression establish
 the boundary. No CL source or native consensus rule is edited, and the actual
 new history run must pass before it is qualified. Wrong-source/pre-fix-image
 regressions enforce the separate reference identity.
+
+The next head's ordinary CI exposed an independent asynchronous metrics-test
+race in `das/teragas`: delivery occurs before post-send counters are incremented.
+The repair joins the existing worker after the last successful receive before
+reading final metrics, also covering throughput/latency with explicit I/O errors.
+Production Go, EIP implementations and consensus rules are unchanged. The
+hosted failure and local validation remain in `CI_METRICS_FIX.json`. The active
+external CL build is retained before publishing this test-only follow-up.

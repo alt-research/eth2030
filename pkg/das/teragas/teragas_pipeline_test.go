@@ -401,7 +401,9 @@ func TestTPPipelineWithCompression(t *testing.T) {
 		t.Errorf("compressed size %d should be < 5000", len(pkt.Data))
 	}
 
-	// Verify metrics.
+	// Delivery precedes the worker's output-counter updates. Join the worker
+	// before inspecting its final metrics; Receive alone is not that barrier.
+	tp.Stop()
 	m := tp.Metrics()
 	if m.PacketsIn != 1 {
 		t.Errorf("PacketsIn: got %d, want 1", m.PacketsIn)
@@ -586,7 +588,9 @@ func TestTPPipelineThroughputMetrics(t *testing.T) {
 	totalBytes := 0
 	for i := 0; i < 100; i++ {
 		data := make([]byte, 100)
-		tp.Submit(1, data)
+		if err := tp.Submit(1, data); err != nil {
+			t.Fatalf("Submit: %v", err)
+		}
 		totalBytes += 100
 	}
 
@@ -594,9 +598,12 @@ func TestTPPipelineThroughputMetrics(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	for i := 0; i < 100; i++ {
-		tp.Receive(ctx)
+		if _, err := tp.Receive(ctx); err != nil {
+			t.Fatalf("Receive: %v", err)
+		}
 	}
 
+	tp.Stop()
 	m := tp.Metrics()
 	if m.BytesIn != uint64(totalBytes) {
 		t.Errorf("BytesIn: got %d, want %d", m.BytesIn, totalBytes)
@@ -660,13 +667,17 @@ func TestTPPipelineLatencyTracking(t *testing.T) {
 	tp.Start()
 	defer tp.Stop()
 
-	tp.Submit(1, []byte("latency test"))
-	time.Sleep(10 * time.Millisecond)
+	if err := tp.Submit(1, []byte("latency test")); err != nil {
+		t.Fatalf("Submit: %v", err)
+	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	tp.Receive(ctx)
+	if _, err := tp.Receive(ctx); err != nil {
+		t.Fatalf("Receive: %v", err)
+	}
 
+	tp.Stop()
 	m := tp.Metrics()
 	if m.LatencyCount == 0 {
 		t.Error("expected non-zero latency count")

@@ -1,0 +1,15 @@
+{
+  "failed_head": "958e58177a92b4662bde21b5a048574612e0db91",
+  "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627600",
+  "job": "https://github.com/alt-research/eth2030/actions/runs/46398627600/job/141778984378",
+  "failure": "TestTPPipelineWithCompression: PacketsOut: got 0, want 1",
+  "classification": "asynchronous test synchronization, outside Hegota consensus",
+  "cause": "processLoop sends output before incrementing packetsOut/bytesOut/latencyCount. A Receive establishes delivery but does not join the subsequent worker instructions. The immediate test snapshot can legally precede those updates.",
+  "repair": "Join the existing worker through idempotent Stop after all expected receives, then inspect final metrics. Apply the same completion barrier to throughput and latency tests; fail on Submit/Receive errors and remove the latency sleep. No production implementation or consensus rule changes.",
+  "pre_fix_local_stress": {
+    "command": "go test -race ./das/teragas -run ^TestTPPipelineWithCompression$ -count=1000 -cpu=1,2,8",
+    "result": "pass; the observed failure is retained from actual hosted CI, not falsely claimed as locally reproduced"
+  },
+  "post_fix_validation": "pending",
+  "replacement_ci": "pending"
+}

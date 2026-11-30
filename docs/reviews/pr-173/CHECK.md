@@ -49,3 +49,12 @@ The frozen campaign records are [DEVNET_RESULTS.md](DEVNET_RESULTS.md) and
 sources and preserve failed/cancelled attempts. Current publication-head
 replacement CI/network completion is maintained in the live English PR; this
 checklist does not pre-claim a pending exact-head run or public release.
+
+## Second devnet and latest-specification re-audit
+
+- [ ] Reconfirm current PR/base/checks/reviews and immutable evidence; compare current upstream EIP/spec/discussion identities without moving read-only references.
+- [ ] Trace all A–E registered criteria to native consumers and real-network scenarios; distinguish uncovered/blocked integrations from qualified functionality.
+- [ ] Adversarially mutate actual feature/history/Heze artifacts to detect missing scenarios, duplicate substitutions and assertions that trust summary flags.
+- [ ] Repair client-owned harness/assertion defects with meaningful regressions, preserving every unresolved protocol/experimental-profile gate.
+- [ ] Refresh English testing documents, source-bound evidence and scoped status; retain previous outcomes at their original identities.
+- [ ] Run required local builds, targeted/race/harness/source checks and actual source-bound hosted qualification; commit and push owned changes and maintain the English PR.

@@ -206,3 +206,11 @@ publication after the actual history run and independent CL cache completed.
 Their replacement-head CI/network outcomes are tracked in the English PR, never
 pre-claimed here. Upstream conflicts, missing contracts and optional-artifact
 gates remain isolated; no public-complete claim or consensus edit is made.
+
+## Second devnet and latest-specification re-audit in progress
+
+Reconfirmed PR head `18dbeb94`, master `7c3e2036` and mergeability. The earlier
+23-check result is historical evidence, not a substitute for this review.
+This pass audits scenario identity/counts, paid-revert storage, state/fee/nonce
+readback admission, historical envelope/finality binding and current upstream
+specification identities. Unsupported compositions remain isolated.

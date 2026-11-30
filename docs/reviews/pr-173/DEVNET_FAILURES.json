@@ -36,6 +36,111 @@
       },
       "repair": "Select the existing prior/simultaneous Glamsterdam gas schedule for private Frame profiles, preserve compatible explicit schedules and reject late/conflicting ones; use the same local-v1 qualification image for history. Native consensus/config validation remains unchanged.",
       "repaired_run": "pending; never relabel this failed attempt as a pass"
+    },
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751534396",
+      "profile": "base",
+      "outcome": "failed CLI negative-control expectation after actual native peer execution; not qualified finality",
+      "observed_error": "ValueError: CLI silently authorized a grant",
+      "cause": "The missing-grant test also omitted the mandatory cap. The actual CLI correctly rejected the cap first; the harness incorrectly required the grant-specific error. Reproduced with the actual CLI against a deterministic HTTP unit fixture; no transaction was submitted.",
+      "classification": "test negative-control preconditions, not a CLI authorization bypass or consensus defect",
+      "actual_peer_execution_cases_before_failure": [
+        "adopt",
+        "atomic-revert",
+        "expiry",
+        "paid-revert",
+        "publish-root",
+        "recent-root",
+        "recover",
+        "sponsored-store",
+        "store"
+      ],
+      "finality_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15365275921,
+        "sha256": "b0eafe4e4ff193ab23d3f255ee208f08a0000a96d17efe36eb7acad25a7442ba",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15365275921",
+        "evidence_json_sha256": "02a179cb69484e43d2393cf3bcc362e2a33ee6a3ce9b6be75455f6d71c5353c6"
+      },
+      "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
+      "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
+      "repaired_run": "pending; failed attempt is not relabeled"
+    },
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751534075",
+      "profile": "local-v1",
+      "outcome": "failed CLI negative-control expectation after actual native peer execution; not qualified finality",
+      "observed_error": "ValueError: CLI silently authorized a grant",
+      "cause": "The missing-grant test also omitted the mandatory cap. The actual CLI correctly rejected the cap first; the harness incorrectly required the grant-specific error. Reproduced with the actual CLI against a deterministic HTTP unit fixture; no transaction was submitted.",
+      "classification": "test negative-control preconditions, not a CLI authorization bypass or consensus defect",
+      "actual_peer_execution_cases_before_failure": [
+        "adopt",
+        "atomic-revert",
+        "expiry",
+        "paid-revert",
+        "publish-root",
+        "recent-root",
+        "recover",
+        "sponsored-store",
+        "store"
+      ],
+      "finality_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15365315823,
+        "sha256": "641d675369415b6a8dddccccf99bf50ca2de5183192719d097e7e22793ae6d3c",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15365315823",
+        "evidence_json_sha256": "6c7f1c2011eaa29e52ec3c7ac5d869cf309ca356c8178781c12408ed7ec579b9"
+      },
+      "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
+      "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
+      "repaired_run": "pending; failed attempt is not relabeled"
+    },
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751534246",
+      "profile": "pr12041",
+      "outcome": "failed CLI negative-control expectation after actual native peer execution; not qualified finality",
+      "observed_error": "ValueError: CLI silently authorized a grant",
+      "cause": "The missing-grant test also omitted the mandatory cap. The actual CLI correctly rejected the cap first; the harness incorrectly required the grant-specific error. Reproduced with the actual CLI against a deterministic HTTP unit fixture; no transaction was submitted.",
+      "classification": "test negative-control preconditions, not a CLI authorization bypass or consensus defect",
+      "actual_peer_execution_cases_before_failure": [
+        "adopt",
+        "atomic-revert",
+        "expiry",
+        "paid-revert",
+        "publish-root",
+        "recent-root",
+        "recover",
+        "sponsored-store",
+        "store"
+      ],
+      "finality_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15364166833,
+        "sha256": "24f9e3479e47181e30cf6077ce82d735594562fe71b2add17115312e3ecf4457",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15364166833",
+        "evidence_json_sha256": "03acca8da421fd993f09a38960266412a73e4c17793737f0ca1a3681fdf0936f"
+      },
+      "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
+      "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
+      "repaired_run": "pending; failed attempt is not relabeled"
     }
   ]
 }

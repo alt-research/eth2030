@@ -286,15 +286,7 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
             cli += ["--paymaster", manifest["paymaster"]]
             if profile == "pr12041":
                 cli += ["--paymaster-12041"]
-        nonce = network.rpc(rpcs[0], "eth_getTransactionCount", manifest["sender"], "latest")
-        denied = subprocess.run(cli + ["--dry-run"], capture_output=True, text=True, timeout=30)
-        need(denied.returncode != 0 and "explicit uncompensated grant" in denied.stderr, "CLI silently authorized a grant")
-        need(network.rpc(rpcs[0], "eth_getTransactionCount", manifest["sender"], "latest") == nonce, "unauthorized CLI consumed nonce")
-        negatives.append({"case": "cli-missing-grant", "rejected_before_signing": True, "nonce_unchanged": True})
-        capped = subprocess.run(cli + ["--dry-run", "--sponsor-grant", "--sponsor-max-fee", "1"], capture_output=True, text=True, timeout=30)
-        need(capped.returncode != 0 and "exceeds" in capped.stderr, "CLI signed beyond the authorized cap")
-        need(network.rpc(rpcs[0], "eth_getTransactionCount", manifest["sender"], "latest") == nonce, "capped CLI consumed nonce")
-        negatives.append({"case": "cli-insufficient-cap", "rejected_before_signing": True, "nonce_unchanged": True})
+        negatives.extend(cli_authorization(cli, rpcs[0], manifest["sender"], output))
         for case in ("sponsored-store", "paid-revert"):
             command = list(cli)
             if case == "paid-revert":
@@ -328,6 +320,24 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
 def root_is_aged(rpcs, root_slot, genesis_time, seconds):
     heads = [network.rpc(rpc, "eth_getBlockByNumber", "latest", False) for rpc in rpcs]
     return all(head and (int(head["timestamp"], 16) - genesis_time) // seconds > root_slot for head in heads)
+
+
+def cli_authorization(cli, rpc, sender, output):
+    nonce = network.rpc(rpc, "eth_getTransactionCount", sender, "latest")
+    reports, controls = {}, []
+    for case, options, expected in (
+        ("cli-missing-grant", ["--dry-run", "--sponsor-max-fee", "1000000000000000000"], "explicit uncompensated grant"),
+        ("cli-insufficient-cap", ["--dry-run", "--sponsor-grant", "--sponsor-max-fee", "1"], "exceeds"),
+    ):
+        result = subprocess.run(cli + options, capture_output=True, text=True, timeout=30)
+        reports[case] = {"exit_code": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
+        (output / "cli-authorization.json").write_text(json.dumps(reports, indent=2) + "\n")
+        need(result.returncode != 0 and not result.stdout and expected in result.stderr,
+             case + " did not reach the required authorization rejection: " + result.stderr)
+        need(network.rpc(rpc, "eth_getTransactionCount", sender, "latest") == nonce, "unauthorized CLI consumed nonce")
+        controls.append({"case": case, "rejected_before_signing": True, "nonce_unchanged": True,
+                         "exit_code": result.returncode, "error": result.stderr.strip()})
+    return controls
 
 
 def admit(evidence, details, engine_events, expected_profile, expected_source):
@@ -381,7 +391,8 @@ def admit(evidence, details, engine_events, expected_profile, expected_source):
     for record in negatives:
         need(record.get("nonce_unchanged") is True, "rejected feature changed nonce")
         if record["case"].startswith("cli-"):
-            need(record.get("rejected_before_signing") is True, "CLI authorization control missing")
+            need(record.get("rejected_before_signing") is True and record.get("exit_code", 0) != 0
+                 and ("explicit uncompensated grant" if record["case"] == "cli-missing-grant" else "exceeds") in record.get("error", ""), "CLI authorization control missing")
         else:
             need(record.get("both_rejected") is True and record.get("absent_from_pools_and_chain") is True
                  and len(record["errors"]) == 2 and all(isinstance(e.get("code"), int) and e.get("message") for e in record["errors"]), "missing independent rejection")

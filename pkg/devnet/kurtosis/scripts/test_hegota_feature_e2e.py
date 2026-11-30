@@ -114,6 +114,24 @@ class GenesisSelectionTests(unittest.TestCase):
 
 
 class ReceiptAdmissionTests(unittest.TestCase):
+    def test_cli_negative_controls_supply_other_required_authorization_fields(self):
+        def run(arguments, **_):
+            self.assertIn("--sponsor-max-fee", arguments)
+            cap = arguments[arguments.index("--sponsor-max-fee")+1]
+            if "--sponsor-grant" not in arguments:
+                self.assertGreater(int(cap), 1)
+                error = "requires an explicit uncompensated grant"
+            else:
+                self.assertEqual(cap, "1")
+                error = "signed max_fee exceeds the sponsor grant"
+            return subprocess.CompletedProcess(arguments, 1, "", error)
+        with tempfile.TemporaryDirectory() as directory, patch.object(suite.subprocess, "run", side_effect=run), patch.object(suite.network, "rpc", return_value="0x0"):
+            controls = suite.cli_authorization(["send-frame"], "rpc", "sender", Path(directory))
+            self.assertEqual(len(controls), 2)
+            self.assertEqual(set(json.loads((Path(directory)/"cli-authorization.json").read_text())), {"cli-missing-grant", "cli-insufficient-cap"})
+        with tempfile.TemporaryDirectory() as directory, patch.object(suite.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", "RPC unavailable")), patch.object(suite.network, "rpc", return_value="0x0"):
+            with self.assertRaisesRegex(ValueError, "required authorization rejection"):
+                suite.cli_authorization(["send-frame"], "rpc", "sender", Path(directory))
     def test_recent_root_waits_past_both_canonical_head_slots(self):
         for timestamps, expected in (((100, 100), False), ((101, 100), False), ((101, 102), True)):
             with patch.object(suite.network, "rpc", side_effect=[{"timestamp": hex(value)} for value in timestamps]):
@@ -291,7 +309,8 @@ class MatrixAdmissionTests(unittest.TestCase):
         negatives = []
         for case in ("bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root", "keyed-store", "assert-events", "sponsored-store", "cli-missing-grant", "cli-insufficient-cap"):
             negatives.append({"case": case, "nonce_unchanged": True, "both_rejected": True, "absent_from_pools_and_chain": True,
-                              "errors": [{"code": -32000, "message": "rejected"}] * 2, "rejected_before_signing": True})
+                              "errors": [{"code": -32000, "message": "rejected"}] * 2, "rejected_before_signing": True,
+                              "exit_code": 1, "error": "explicit uncompensated grant" if case == "cli-missing-grant" else "exceeds"})
         checkpoint = {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": "200"}}}
         bindings = []
         for i, record in enumerate(records):

@@ -110,6 +110,10 @@ actual Engine journals, finality checkpoints, restart results and independent
 missing peer verdicts/negative controls, stale or optimistic finality, lost CLI
 receipts and incomplete cleanup. Raw launch logs may contain ephemeral devnet
 authentication material; never copy credentials into review prose or print them.
+Finality binds each exact tested payload hash to finalized, non-optimistic beacon
+bids from both CLs and to both EL finalized heights. A later finalized slot alone
+is insufficient. Recent-root consumers wait until the publication slot is strictly
+older than both canonical heads, as the selected public-admission predicate requires.
 
 The history lane preserves original signed bytes, commitments, envelopes and
 actual historical state. A trusted checkpoint alone is not envelope backfill.

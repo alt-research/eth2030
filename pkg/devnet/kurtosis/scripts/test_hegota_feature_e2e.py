@@ -106,6 +106,11 @@ class GenesisSelectionTests(unittest.TestCase):
 
 
 class ReceiptAdmissionTests(unittest.TestCase):
+    def test_recent_root_waits_past_both_canonical_head_slots(self):
+        for timestamps, expected in (((100, 100), False), ((101, 100), False), ((101, 102), True)):
+            with patch.object(suite.network, "rpc", side_effect=[{"timestamp": hex(value)} for value in timestamps]):
+                self.assertEqual(suite.root_is_aged(["a", "b"], 100, 0, 1), expected)
+
     def value(self, case="store"):
         signed = {"case": case, "transaction": "0xabc", "value": 42}
         statuses = suite.statuses(case, "extensions") or [1] * (3 if case in ("expiry", "recent-root", "assert-events", "sponsored-store") else 2)
@@ -263,11 +268,12 @@ class MatrixAdmissionTests(unittest.TestCase):
             signed, receipt, block = ReceiptAdmissionTests().value(case)
             signed["transaction"] = receipt["transactionHash"] = "tx" + str(i)
             receipt["blockHash"] = block["hash"] = "block" + str(i)
+            receipt["blockNumber"] = block["number"] = hex(i + 1)
             block["transactions"] = [signed["transaction"]]
             if case == "adopt":
                 receipt["frameResults"][-1]["status"] = "0x0"
                 receipt["status"] = "0x0"
-            record = {"signed": signed, "readback": {"receipt": receipt, "block": block, "timestamp": "0x64"}}
+            record = {"signed": signed, "readback": {"receipt": receipt, "block": block, "timestamp": hex(100 + i)}}
             if i >= 9:
                 record.update(cli_report={"receipt": receipt}, cli_exit_code=1 if case == "paid-revert" else 0,
                               cli_error="Frame included and gas charged" if case == "paid-revert" else "")
@@ -278,9 +284,16 @@ class MatrixAdmissionTests(unittest.TestCase):
         for case in ("bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root", "keyed-store", "assert-events", "sponsored-store", "cli-missing-grant", "cli-insufficient-cap"):
             negatives.append({"case": case, "nonce_unchanged": True, "both_rejected": True, "absent_from_pools_and_chain": True,
                               "errors": [{"code": -32000, "message": "rejected"}] * 2, "rejected_before_signing": True})
-        checkpoint = {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": "100"}}}
+        checkpoint = {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": "200"}}}
+        bindings = []
+        for i, record in enumerate(records):
+            proposal = {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": str(100+i),
+                        "body": {"signed_execution_payload_bid": {"message": {"block_hash": record["readback"]["receipt"]["blockHash"]}}}}}}
+            bindings.append({"transaction": record["signed"]["transaction"], "slot": 100+i,
+                             "beacon_blocks": [proposal, copy.deepcopy(proposal)]})
         details = {"profile": profile, "positive_cases": records, "negative_cases": negatives,
                    "all_cases_finalized_on_both_pairs": True, "finalized_checkpoints": [checkpoint, copy.deepcopy(checkpoint)],
+                   "finalized_cases": bindings, "execution_finalized_heads": [{"number": "0x20"}, {"number": "0x20"}],
                    "genesis_time": 0, "seconds_per_slot": 1,
                    "restart": {"before": {"execution_hash": "head"}, "after": {"execution_hash": "head"},
                                "all_tested_receipts_and_state_retained": True, "live_chain_catchup_qualified": False}}
@@ -290,7 +303,7 @@ class MatrixAdmissionTests(unittest.TestCase):
         self.assertEqual(suite.admit(*self.complete(), "base", "native")["result"], "pass")
 
     def test_missing_case_negative_peer_finality_cleanup_or_source_cannot_pass(self):
-        for mutation in ("positive", "negative", "peer", "finality", "cleanup", "source", "cli", "restart", "duplicate"):
+        for mutation in ("positive", "negative", "peer", "finality", "cleanup", "source", "cli", "restart", "duplicate", "execution-finality", "unrelated-bid", "unfinalized-case", "missing-binding"):
             evidence, details, journals = self.complete()
             if mutation == "positive": details["positive_cases"].pop(0)
             if mutation == "negative": details["negative_cases"].pop(0)
@@ -301,6 +314,10 @@ class MatrixAdmissionTests(unittest.TestCase):
             if mutation == "cli": details["positive_cases"][-1]["cli_exit_code"] = 0
             if mutation == "restart": details["restart"]["after"] = {"execution_hash": "different"}
             if mutation == "duplicate": details["positive_cases"][0] = details["positive_cases"][1]
+            if mutation == "execution-finality": details["execution_finalized_heads"][1]["number"] = "0x0"
+            if mutation == "unrelated-bid": details["finalized_cases"][0]["beacon_blocks"][1]["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] = "unrelated"
+            if mutation == "unfinalized-case": details["finalized_cases"][0]["beacon_blocks"][1]["finalized"] = False
+            if mutation == "missing-binding": details["finalized_cases"].pop(0)
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 suite.admit(evidence, details, journals, "base", "native")
 

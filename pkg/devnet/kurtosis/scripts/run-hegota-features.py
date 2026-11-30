@@ -174,12 +174,24 @@ def finalized(beacons, rpcs, records, genesis_time, seconds):
         checkpoints = [network.fetch(cl + "/eth/v2/beacon/blocks/finalized") for cl in beacons]
         if any(item.get("execution_optimistic") is not False or item.get("finalized") is not True or int(item["data"]["message"]["slot"]) < last_slot for item in checkpoints):
             return None
+        execution_heads = [network.rpc(rpc, "eth_getBlockByNumber", "finalized", False) for rpc in rpcs]
+        last_number = max(int(record["readback"]["receipt"]["blockNumber"], 16) for record in records)
+        if any(not head or int(head["number"], 16) < last_number for head in execution_heads):
+            return None
+        bindings = []
         for record in records:
             receipt = record["readback"]["receipt"]
+            slot = (int(record["readback"]["timestamp"], 16) - genesis_time) // seconds
+            proposals = [network.fetch(cl + f"/eth/v2/beacon/blocks/{slot}") for cl in beacons]
+            if any(proposal.get("finalized") is not True or proposal.get("execution_optimistic") is not False for proposal in proposals):
+                return None
+            need(all(proposal["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == receipt["blockHash"] for proposal in proposals),
+                 "tested execution payload is not the exact finalized beacon bid")
             for rpc in rpcs:
                 block = network.rpc(rpc, "eth_getBlockByNumber", receipt["blockNumber"], False)
                 need(block and block["hash"] == receipt["blockHash"], "tested transaction was reorged out before finality")
-        return checkpoints
+            bindings.append({"transaction": record["signed"]["transaction"], "slot": slot, "beacon_blocks": proposals})
+        return {"checkpoints": checkpoints, "execution_finalized_heads": execution_heads, "cases": bindings}
     return base.wait_for(complete, 600, "tested transactions did not reach actual non-optimistic finality")
 
 
@@ -188,9 +200,14 @@ def restart(enclave, beacons, rpcs, records, profile, manifest, seconds):
         for service in external.VALIDATOR_SERVICES:
             base.run("kurtosis", "service", "stop", enclave, service, timeout=75)
             resume.callback(base.run, "kurtosis", "service", "start", enclave, service, timeout=75)
-        before = base.wait_for(lambda: external.quiescent_heads(beacons, rpcs), 90, "pairs did not settle")
-        time.sleep(seconds)
-        need(external.quiescent_heads(beacons, rpcs) == before, "heads changed before isolated restart")
+        previous, since = None, time.monotonic()
+        def settled():
+            nonlocal previous, since
+            current = external.quiescent_heads(beacons, rpcs)
+            if current != previous:
+                previous, since = current, time.monotonic()
+            return current if current and time.monotonic() - since >= seconds else None
+        before = base.wait_for(settled, 90, "pairs did not settle after stopping validators")
         base.run("kurtosis", "service", "stop", enclave, base.EL[1], timeout=75)
         base.run("kurtosis", "service", "start", enclave, base.EL[1], timeout=75)
         rpcs[1] = base.endpoint(enclave, base.EL[1], "rpc")
@@ -241,6 +258,10 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         (output / ("case-" + case + ".json")).write_text(json.dumps(records[-1], indent=2) + "\n")
         if case == "publish-root":
             root_slot = (int(result["timestamp"], 16) - genesis_time) // seconds
+            # Public admission validates against the current head, where a
+            # root published at that very slot is not recent yet (strict <).
+            base.wait_for(lambda: root_is_aged(rpcs, root_slot, genesis_time, seconds), 30,
+                          "published root did not age past both canonical head slots")
         print(profile, case, "actual peer execution passed", flush=True)
     for case in ("bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root"):
         negatives.append(rejected(rpcs, signed(case), manifest))
@@ -288,7 +309,7 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
             need(read["receipt"] == report["receipt"], "CLI changed the actual included receipt")
             records.append({"signed": value, "readback": read, "cli_report": report,
                             "cli_exit_code": result.returncode, "cli_error": result.stderr.strip()})
-    checkpoints = finalized(beacons, rpcs, records, genesis_time, seconds)
+    finality = finalized(beacons, rpcs, records, genesis_time, seconds)
     restarted = restart(enclave, beacons, rpcs, records, profile, manifest, seconds)
     events = external.journals(external.containers(enclave))
     for record in records:
@@ -296,11 +317,17 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         need(all(any(e.get("block_hash") == block_hash and e.get("result", {}).get("status") == "VALID" for e in peer if isinstance(e.get("result"), dict)) for peer in events), "missing independent native Engine acceptance")
     result = {"profile": profile, "positive_cases": records, "negative_cases": negatives,
               "genesis_time": genesis_time, "seconds_per_slot": seconds,
-              "finalized_checkpoints": checkpoints, "all_cases_finalized_on_both_pairs": True,
+              "finalized_checkpoints": finality["checkpoints"], "finalized_cases": finality["cases"],
+              "execution_finalized_heads": finality["execution_finalized_heads"], "all_cases_finalized_on_both_pairs": True,
               "all_cases_actual_engine_valid_on_both_pairs": True, "restart": restarted}
     (output / "features.json").write_text(json.dumps(result, indent=2) + "\n")
     return {"positive_cases": len(records), "negative_cases": len(negatives), "all_cases_finalized_on_both_pairs": True,
             "all_cases_actual_engine_valid_on_both_pairs": True, "all_history_retained_after_el_restart": True}
+
+
+def root_is_aged(rpcs, root_slot, genesis_time, seconds):
+    heads = [network.rpc(rpc, "eth_getBlockByNumber", "latest", False) for rpc in rpcs]
+    return all(head and (int(head["timestamp"], 16) - genesis_time) // seconds > root_slot for head in heads)
 
 
 def admit(evidence, details, engine_events, expected_profile, expected_source):
@@ -331,6 +358,19 @@ def admit(evidence, details, engine_events, expected_profile, expected_source):
     last_slot = max((int(record["readback"]["timestamp"], 16) - details["genesis_time"]) // details["seconds_per_slot"] for record in positives)
     need(len(checkpoints) == 2 and all(item.get("execution_optimistic") is False and item.get("finalized") is True
          and int(item["data"]["message"]["slot"]) >= last_slot for item in checkpoints), "unfinalized/optimistic or stale peer checkpoint")
+    heads = details["execution_finalized_heads"]
+    need(len(heads) == 2 and all(head and int(head["number"], 16) >= max(int(record["readback"]["receipt"]["blockNumber"], 16) for record in positives) for head in heads), "execution finality does not cover the tested payloads")
+    bindings = details["finalized_cases"]
+    need(len(bindings) == len(positives) and {item["transaction"] for item in bindings} == set(hashes), "missing/duplicate exact finalized payload bindings")
+    by_hash = {record["signed"]["transaction"]: record for record in positives}
+    for item in bindings:
+        record = by_hash[item["transaction"]]
+        wanted_slot = (int(record["readback"]["timestamp"], 16) - details["genesis_time"]) // details["seconds_per_slot"]
+        proposals = item["beacon_blocks"]
+        need(item["slot"] == wanted_slot and len(proposals) == 2 and all(proposal.get("execution_optimistic") is False and proposal.get("finalized") is True
+             and int(proposal["data"]["message"]["slot"]) == wanted_slot
+             and proposal["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == record["readback"]["receipt"]["blockHash"] for proposal in proposals),
+             "tested payload is not bound to both exact finalized beacon bids")
     required_negative = {"bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root"}
     required_negative |= {"store", "keyed-store", "single-use", "assert-events"} if expected_profile == "keyed" else {"keyed-store", "cli-missing-grant", "cli-insufficient-cap"}
     if expected_profile != "extensions":

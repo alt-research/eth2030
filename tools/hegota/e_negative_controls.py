@@ -103,11 +103,10 @@ controls.extend([
 
 controls.extend([
 ('local-IL-short-entropy', 'pkg/node/backend/engine_backend.go', 'io.ReadFull(entropy, seed[:])', 'entropy.Read(seed[:])', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
-('local-IL-request-entropy-lock', 'pkg/node/backend/engine_backend.go', 'b.ilEntropyMu.Lock()', '// request-wide entropy lock removed', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('local-IL-request-entropy-lock', 'pkg/node/backend/engine_backend.go', 'b.ilEntropyMu.Lock()\n\tentropy := b.ilEntropy\n\tif entropy == nil {\n\t\tentropy = rand.Reader\n\t}\n\t_, err := io.ReadFull(entropy, seed[:])\n\tb.ilEntropyMu.Unlock()', '// request-wide entropy lock removed\n\tentropy := b.ilEntropy\n\tif entropy == nil {\n\t\tentropy = rand.Reader\n\t}\n\t_, err := io.ReadFull(entropy, seed[:])\n\t// request-wide entropy unlock removed', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
 ('paid-failure-receipt', 'pkg/cmd/send-frame/main.go', '(status != "0x0" && status != "0x1")', 'status != "0x1"', './cmd/send-frame', 'TestSendFrameRetainsPaidFailureReceipt'),
 ('submitted-receipt-identity', 'pkg/cmd/send-frame/main.go', 'if !ok || !strings.EqualFold(receiptHash, hash) {', 'if false && (!ok || !strings.EqualFold(receiptHash, hash)) {', './cmd/send-frame', 'TestSendFrameRetainsPaidFailureReceipt'),
 ])
-extra_targets['local-IL-request-entropy-lock'] = [('pkg/node/backend/engine_backend.go', 'b.ilEntropyMu.Unlock()', '// request-wide entropy unlock removed')]
 
 if args.only:
  requested=set(args.only); known={c[0] for c in controls}

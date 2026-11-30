@@ -83,9 +83,9 @@ REQUIRED = {'HGT-040': {'E40.1': ['github.com/eth2030/eth2030/focil/heze::TestGr
              'E48.2': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline'],
              'E48.3': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline'],
              'E48.4': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline']}}
-REQUIRED['HGT-'+{'E42.1':'042','E45.3':'045','E46.4':'046'}[cid]][cid].extend(['github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionKeepsKeyedReplayIndependent', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors', 'github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure'])
-REQUIRED['HGT-'+{'E42.1':'042','E45.3':'045','E46.4':'046'}[cid]][cid].extend(['github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics'])
-REQUIRED['HGT-'+{'E42.1':'042','E45.3':'045','E46.4':'046'}[cid]][cid].extend(['github.com/eth2030/eth2030/focil::TestProfile2ResearchRequiresVersionAndPreservesIsolation', 'github.com/eth2030/eth2030/focil::TestProfile2ResearchHasNoProductionCallers'])
+REQUIRED['HGT-042']['E42.1'].extend(['github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionKeepsKeyedReplayIndependent', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors', 'github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure'])
+REQUIRED['HGT-045']['E45.3'].extend(['github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics'])
+REQUIRED['HGT-046']['E46.4'].extend(['github.com/eth2030/eth2030/focil::TestProfile2ResearchRequiresVersionAndPreservesIsolation', 'github.com/eth2030/eth2030/focil::TestProfile2ResearchHasNoProductionCallers'])
 
 GATES = ['8369 is Informational; Profile 2 enforcement requires a Standards Track extension',
  '8369 claim encoding/commitment/limits, canonical diffs, replay/code-load bounds, final slots/budgets '

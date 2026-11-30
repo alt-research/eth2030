@@ -82,7 +82,7 @@ eligibility decision. The website retains those gates separately from historical
 Glamsterdam completion.
 
 `python3 tools/hegota/e_negative_controls.py --output /tmp/hegota-e-controls`
-executes 50 isolated compiled semantic removals. It writes overlays and
+executes 54 isolated compiled semantic removals. It writes overlays and
 Go JSON logs only to that explicit output directory; production files and tests
 remain unchanged. Each intended native consumer must fail, with no build failure.
 These controls cover BLS, timing, retry closure, byte limits, signature budgets,
@@ -107,3 +107,10 @@ explicitly select `LegacyProfile2Reference20261127`; zero and unknown models
 fail, and a package-wide AST check rejects production references to the helper.
 Fresh randomized IL selection is local EIP-7805 policy. The register includes
 its native pool/entropy, nonce-prefix, exact-byte and bounded diversity tests.
+
+The PR #173 follow-up also requires the actual HTTP sending/receipt consumer.
+A paid execution-frame failure preserves the complete JSON report and exits
+nonzero, without resubmission. Foreign/malformed receipts are rejected. Native
+GetIL regressions exercise short entropy reads and concurrent complete-seed
+consumption; compiled removals separately detect partial reads and a missing
+request-wide entropy lock.

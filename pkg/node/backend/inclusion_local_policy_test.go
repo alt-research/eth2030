@@ -3,7 +3,10 @@ package backend
 import (
 	"bytes"
 	"fmt"
+	"io"
 	"math/big"
+	"runtime"
+	"sync"
 	"testing"
 
 	coreconfig "github.com/eth2030/eth2030/core/config"
@@ -83,4 +86,59 @@ func TestNativeGetILDiversityAndEntropyFailure(t *testing.T) {
 	if len(pool.PendingFlat()) != 64 {
 		t.Fatal("local selection mutated the pool")
 	}
+	t.Run("short reads fill a complete seed", func(t *testing.T) {
+		seed := bytes.Repeat([]byte{0x5a}, 32)
+		backend.ilEntropy = &oneByteEntropyReader{Reader: bytes.NewReader(seed)}
+		got := backend.GetInclusionList()
+		backend.ilEntropy = bytes.NewReader(seed)
+		want := backend.GetInclusionList()
+		if len(got.Transactions) == 0 || fmt.Sprint(got.Transactions) != fmt.Sprint(want.Transactions) {
+			t.Fatal("short entropy read selected with a partially filled seed")
+		}
+		backend.ilEntropy = bytes.NewReader(entropy[:31])
+		if got := backend.GetInclusionList(); got.Transactions == nil || len(got.Transactions) != 0 {
+			t.Fatal("partial entropy failure produced an inclusion list")
+		}
+	})
+	t.Run("concurrent requests consume independent complete seeds", func(t *testing.T) {
+		backend.ilEntropy = &oneByteEntropyReader{Reader: bytes.NewReader(entropy)}
+		start := make(chan struct{})
+		results := make(chan [][]byte, 16)
+		var wg sync.WaitGroup
+		for i := 0; i < 16; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				<-start
+				results <- backend.GetInclusionList().Transactions
+			}()
+		}
+		close(start)
+		wg.Wait()
+		close(results)
+		got := make(map[string]int)
+		for list := range results {
+			got[fmt.Sprint(list)]++
+		}
+		want := make(map[string]int)
+		backend.ilEntropy = bytes.NewReader(entropy)
+		for i := 0; i < 16; i++ {
+			want[fmt.Sprint(backend.GetInclusionList().Transactions)]++
+		}
+		if len(got) < 2 || fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Fatal("concurrent GetIL mixed entropy between requests")
+		}
+	})
+}
+
+type oneByteEntropyReader struct{ io.Reader }
+
+func (r *oneByteEntropyReader) Read(p []byte) (int, error) {
+	// Force interleaving so removing the request-wide entropy lock is detected
+	// even without the race detector, rather than depending on timing luck.
+	runtime.Gosched()
+	if len(p) > 1 {
+		p = p[:1]
+	}
+	return r.Reader.Read(p)
 }

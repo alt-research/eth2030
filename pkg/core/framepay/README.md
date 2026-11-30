@@ -32,6 +32,15 @@ approval and charging gas. The CLI does not offer token-backed credit. The JSON
 success or repayment. Transaction validity, receipt encoding and public-pool
 admission remain governed by the selected EIPs.
 
+When a submitted Frame is included with derived RPC `status: 0x0`, `send-frame`
+still prints its complete JSON report to stdout, including the payer, frame
+results and sponsorship cap. It then exits nonzero with an explicit
+"included and gas charged" error on stderr. Execution failure is not rejection
+before inclusion; inspect the receipt before considering another transaction.
+The tool never automatically resubmits. Successful receipts exit zero. Receipts
+with an unknown status, wrong transaction type or a different transaction hash
+are rejected. Dry runs print a signature/report without submitting anything.
+
 ## Historical local v1
 
 The remainder of this file describes the distinct historical local v1.

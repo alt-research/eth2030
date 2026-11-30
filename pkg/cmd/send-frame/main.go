@@ -248,6 +248,10 @@ func makeFrame(opts options, chainID *big.Int, nonce uint64, baseFee, blobFee *b
 }
 
 func run(opts options) error {
+	return runWithOutput(opts, os.Stdout)
+}
+
+func runWithOutput(opts options, output io.Writer) error {
 	key, err := keyFromHex(opts.key)
 	if err != nil {
 		return err
@@ -317,7 +321,7 @@ func run(opts options) error {
 		report["sponsorship"] = map[string]any{"mode": "uncompensated-grant", "maximumFeeWei": tx.Inner().(*types.FrameTx8141).Fees.MaxFee.String(), "authorizedCapWei": opts.sponsorMaxFee}
 	}
 	if opts.dry {
-		return json.NewEncoder(os.Stdout).Encode(report)
+		return json.NewEncoder(output).Encode(report)
 	}
 	var hash string
 	if err := rpc.call(ctx, "eth_sendRawTransaction", &hash, report["raw"]); err != nil {
@@ -332,11 +336,22 @@ func run(opts options) error {
 			return err
 		}
 		if receipt != nil {
-			if receipt["type"] != "0x6" || receipt["status"] != "0x1" {
+			receiptHash, ok := receipt["transactionHash"].(string)
+			if !ok || !strings.EqualFold(receiptHash, hash) {
+				return errors.New("RPC returned a receipt for a different transaction")
+			}
+			status := receipt["status"]
+			if receipt["type"] != "0x6" || (status != "0x0" && status != "0x1") {
 				return fmt.Errorf("unexpected Frame receipt: %v", receipt)
 			}
 			report["receipt"] = receipt
-			return json.NewEncoder(os.Stdout).Encode(report)
+			if err := json.NewEncoder(output).Encode(report); err != nil {
+				return err
+			}
+			if status == "0x0" {
+				return errors.New("Frame included and gas charged; an execution frame failed (see receipt)")
+			}
+			return nil
 		}
 		select {
 		case <-ctx.Done():

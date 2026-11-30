@@ -858,12 +858,14 @@
           "files": [
             "pkg/rpc/types/types.go",
             "pkg/rpc/ethapi/eth_api.go",
-            "pkg/node/backend/rpc_backend.go"
+            "pkg/node/backend/rpc_backend.go",
+            "pkg/cmd/send-frame/main.go"
           ],
           "tests": [
             "github.com/eth2030/eth2030/rpc/types::TestFrameCDerivedReceiptStatusIsNotConsensusRLP",
             "github.com/eth2030/eth2030/rpc/types::TestFrame8141ReceiptReadBack",
-            "github.com/eth2030/eth2030/node::TestFrameCNativePeersPoolBuildSimulationAndRestart"
+            "github.com/eth2030/eth2030/node::TestFrameCNativePeersPoolBuildSimulationAndRestart",
+            "github.com/eth2030/eth2030/cmd/send-frame::TestSendFrameRetainsPaidFailureReceipt"
           ],
           "scope": "selected native base/keyed profiles with explicit activation; canonical upstream runtime gate remains"
         },

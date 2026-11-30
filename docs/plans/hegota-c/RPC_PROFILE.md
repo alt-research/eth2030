@@ -18,6 +18,14 @@ A valid result identifies the original transaction hash and immutable signing ha
 
 The receipt RPC transaction-level status is client-derived, never encoded into canonical Frame receipt RLP: success iff no executed frame failed (skipped frames are not independently failures). Per-frame status and gas remain authoritative. All scalar per-gas display values are derived using the original block's base and blob base fees; `fees.maxFee` remains the signed total budget.
 
+The sending CLI preserves this distinction: an included Frame with derived
+`status: 0x0` produces the complete JSON receipt and sponsorship report, followed
+by a nonzero exit and an explicit paid-inclusion error. It does not retry.
+Before reporting inclusion, it checks that the receipt identifies the submitted
+transaction and has the selected Frame type and a known derived status. These
+are local reporting checks; they do not add fields to consensus receipt RLP or
+change RPC status derivation.
+
 Keyed transaction query objects replace nonce with nonceKeys (an array of uint256
 QUANTITYs, including an explicit empty array for the legacy domain) and nonceSeq
 (a uint64 QUANTITY). The original raw hash/signing hash and two-field total fee

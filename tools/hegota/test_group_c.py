@@ -12,7 +12,7 @@ class GroupCIntegrityTests(unittest.TestCase):
                     criterion['files'] = [p for p in criterion['files'] if p != path]
             manifest['additional_artifacts'] = [p for p in manifest['additional_artifacts'] if p != path]
             with self.assertRaises(ValueError): validate_manifest(ROOT, manifest)
-        for boundary in ['TestSponsorshipPolicyRequiresExplicitCappedGrant', 'TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess', 'TestMakeFrameEnforcesSponsorPolicyBeforeSigning']:
+        for boundary in ['TestSponsorshipPolicyRequiresExplicitCappedGrant', 'TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess', 'TestMakeFrameEnforcesSponsorPolicyBeforeSigning', 'TestSendFrameRetainsPaidFailureReceipt']:
             manifest = copy.deepcopy(self.manifest)
             for row in manifest['tasks']:
                 for criterion in row['criteria']:

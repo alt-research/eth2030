@@ -102,6 +102,7 @@ LATEST_CREATION_REQUIRED = {
  'eiptest::TestFrameCSTFCallUsesNativeCreationRules',
 }
 MANDATORY |= LATEST_CREATION_REQUIRED
+MANDATORY.add('cmd/send-frame::TestSendFrameRetainsPaidFailureReceipt')
 MANDATORY |= {'core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant',
               'core/framepay::TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess',
               'cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning'}

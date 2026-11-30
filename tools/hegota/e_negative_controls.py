@@ -100,6 +100,15 @@ controls.extend([
 ('retained-view-diagnostic', 'pkg/node/backend/inclusion_view_diagnostics.go', 'if previous.HasInclusionListView() &&', 'if false && previous.HasInclusionListView() &&', './node/backend', 'TestBogotaViewDiagnosticsPreserveRetainedSemantics'),
 ])
 
+
+controls.extend([
+('local-IL-short-entropy', 'pkg/node/backend/engine_backend.go', 'io.ReadFull(entropy, seed[:])', 'entropy.Read(seed[:])', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('local-IL-request-entropy-lock', 'pkg/node/backend/engine_backend.go', 'b.ilEntropyMu.Lock()', '// request-wide entropy lock removed', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('paid-failure-receipt', 'pkg/cmd/send-frame/main.go', '(status != "0x0" && status != "0x1")', 'status != "0x1"', './cmd/send-frame', 'TestSendFrameRetainsPaidFailureReceipt'),
+('submitted-receipt-identity', 'pkg/cmd/send-frame/main.go', 'if !ok || !strings.EqualFold(receiptHash, hash) {', 'if false && (!ok || !strings.EqualFold(receiptHash, hash)) {', './cmd/send-frame', 'TestSendFrameRetainsPaidFailureReceipt'),
+])
+extra_targets['local-IL-request-entropy-lock'] = [('pkg/node/backend/engine_backend.go', 'b.ilEntropyMu.Unlock()', '// request-wide entropy unlock removed')]
+
 if args.only:
  requested=set(args.only); known={c[0] for c in controls}
  if not requested<=known:raise ValueError(('unknown control',sorted(requested-known)))

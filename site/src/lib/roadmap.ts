@@ -3,7 +3,7 @@ import { EIPS, type EipEntry, type ForkId, type Layer, type Status } from '@/dat
 
 export const hegotaGroupE = {
   reviewed: 'November 30, 2026',
-  revision: '83b3c14a737253418ec239f69d66df5d3922868e',
+  revision: '2e85aaf7',
   plan: 'docs/plans/hegota-e/PLAN.md',
   rows: [
     { id: 'HGT-040–042', title: 'Canonical Heze and Bogotá', status: 'Native implementation', detail: 'Latest EIP-7805/EIP-2718 rules: an 8 KiB limit on canonical transaction bytes, without block/SSZ framing or pooled witnesses. Pinned Heze SSZ/domain and Bogotá versions. Authenticated branch storage, timely/late/equivocation views, requests and failure-atomic ingress remain qualified. Execution validity stays separate from inclusion satisfaction. Local IL selection uses fresh entropy and fair sender queues while preserving nonce prefixes and exact bytes.' },

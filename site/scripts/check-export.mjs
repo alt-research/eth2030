@@ -431,7 +431,7 @@ assert.match(home, /All scheduled core entries have reviewed implementation evid
 // gates remain visible rather than being folded into the historical percentage.
 for (const [name,html] of [['home',home],['roadmap',roadmap]]) {
   assert.equal((html.match(/data-hegota-group-e="native-review"/g) ?? []).length,1, `${name}: duplicate/missing Group E progress`);
-  for (const term of ['HGT-040–042','HGT-043–045','HGT-046','HGT-047','HGT-048','Specification gate','Informational EIP-8369','HGT-070/080','Omitted witness transport']) {
+  for (const term of ['HGT-040–042','HGT-043–045','HGT-046','HGT-047','HGT-048','Specification gate','Informational EIP-8369','HGT-070/080','Omitted witness transport','53 required native consumers','capped uncompensated grant','LOCAL_POLICY_FIXES.md','last-submitted-view','frozen research model']) {
     assert.ok(html.includes(term), `${name}: missing Group E implementation/gate: ${term}`);
   }
 }

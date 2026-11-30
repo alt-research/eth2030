@@ -682,20 +682,20 @@
   "public_complete": false,
   "qualification_sources": {
     "native_go": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
-    "tool_follow_up": "68940510ebf6a74beb84803898b791f1c6883cc6",
+    "tool_follow_up": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
     "go_files_unchanged": true
   },
   "tool_only_follow_up": {
-    "source_revision": "68940510ebf6a74beb84803898b791f1c6883cc6",
+    "source_revision": "b72b8c331ecee2512b66f0e5b7f91b0d9eee7f55",
     "scope": "Fresh rollback-state stimuli/admission regressions; native full/race logs retain their original byte-identical Go identity",
     "python": {
       "python": {
-        "tests": 93,
-        "log_sha256": "7f01ca53d90959cf1d742deea4ce80dcbec03480f9b7f0bbf5396dd28884b57e"
+        "tests": 94,
+        "log_sha256": "51e125944739566ce72b0f28188fc370c9cd0b310bd6eac4425ff4865f6015e3"
       },
       "python-optimized": {
-        "tests": 93,
-        "log_sha256": "b07302e4ef9e808d7f557aa3778ebb0084b8556f941394f1069336e76ae22fda"
+        "tests": 94,
+        "log_sha256": "0fd53addd1d794166104dd011005eca176fa7de8f8a13813c042c64835678a76"
       }
     }
   }

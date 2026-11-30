@@ -1,5 +1,26 @@
 # Group E status
 
+## Client-owned composition fixes — November 30, 2026
+
+The follow-up implements the local work identified by C06–C08 and the operator
+diagnostics for C03. Sponsor signatures now require explicit capped grants;
+Profile 2 research requires a frozen model identity with a production-use guard;
+native IL selection uses fresh entropy and round-robin sender queues. Changed
+retained IL sets are logged without changing last-submitted-view semantics.
+Both sponsored devnet callers and website roadmap/progress are updated.
+
+See [LOCAL_POLICY_FIXES.md](LOCAL_POLICY_FIXES.md) for behavior, required tests
+and operator instructions. The source register now requires A62/B79/C105/D55/E53
+native consumers. C01/C02 remain upstream rule-composition issues, C03/C04 retain
+unspecified protocol boundaries, and proposed C05 semantics remain unselected.
+No consensus, expected oracle or read-only reference change is made.
+
+The branch incorporates merged PR #172 (`7c3e2036`) with no source drift or
+merge conflicts. Qualification is in progress; its fresh results will be
+recorded separately from the historical review-only evidence below. Earlier
+network/proof results retain their original source identities. Website source
+is updated locally; GitHub Pages publishes through the existing merge workflow.
+
 ## Specification conflict classification — November 30, 2026
 
 The [root-cause triage](SPEC_CONFLICT_CLASSIFICATION.md) narrows the eight review

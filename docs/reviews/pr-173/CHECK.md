@@ -41,5 +41,5 @@ or experimental-artifact gates have been closed.
 ## Independent ordinary-CI metrics regression
 
 - [x] Preserve the exact hosted failure and identify the missing post-delivery worker completion barrier.
-- [ ] Validate explicit completion for compression/throughput/latency metrics under repeated race execution and the full package suite.
+- [x] Validate explicit completion for compression/throughput/latency metrics under repeated race execution and the full package suite.
 - [ ] Preserve the active external CL build/cache, publish the test-only repair and verify replacement CI without changing production rules.

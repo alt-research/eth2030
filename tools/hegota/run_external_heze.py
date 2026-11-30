@@ -356,7 +356,7 @@ def percentile(values, ratio):
     return sorted(values)[max(0, math.ceil(len(values) * ratio) - 1)]
 
 
-def network_measurements(observations, engine_events, transactions, genesis, duration):
+def network_measurements(observations, engine_events, transactions, genesis, duration, *, pending=False):
     expected = [tx.lower() for tx in transactions]
     first = {}
     for origin, events in enumerate(engine_events):
@@ -383,6 +383,8 @@ def network_measurements(observations, engine_events, transactions, genesis, dur
         if origin not in (0, 1) or origin not in peers or (origin, key[0]) not in first:
             continue
         if 1-origin not in peers:
+            if pending:
+                continue
             raise ValueError("an authenticated source IL did not reach its peer")
         if peers[origin][1] != peers[1-origin][1]:
             raise ValueError("peer IL bytes/signature differ")
@@ -392,7 +394,9 @@ def network_measurements(observations, engine_events, transactions, genesis, dur
         directions[origin] += 1
         latencies.append(elapsed)
     if min(directions) < 8 or len(latencies) < 32:
-        raise ValueError("insufficient actual bidirectional signed-IL samples")
+        if pending:
+            return None
+        raise ValueError(f"insufficient actual bidirectional signed-IL samples: directions={directions}, total={len(latencies)}")
     size = sum(len(bytes.fromhex(tx[2:])) for tx in transactions)
     if size > 8192:
         raise ValueError("measurement exceeded the normative IL bound")
@@ -432,22 +436,33 @@ def resources(enclave, fixture, output):
     for i, endpoint in enumerate(cls):
         threading.Thread(target=listen, args=(i, endpoint), daemon=True).start()
     time.sleep(1)
-    configure(ids, {"mode": "inject", "transactions": transactions})
     try:
-        # Ignore the two partial boundary slots and measure six complete slots.
-        deadline = time.monotonic() + duration * 8
+        configure(ids, {"mode": "inject", "transactions": transactions})
+        # Keep the original eight-slot minimum, but allow a bounded collection
+        # window for enough actual callbacks and matching signed peer events.
+        started = time.monotonic()
+        deadline = started + duration * 32
         while time.monotonic() < deadline:
             if errors:
                 raise ValueError("CL event stream failed: " + str(errors))
-            time.sleep(.2)
+            if time.monotonic() - started >= duration * 8 and network_measurements(
+                    list(observations), journals(ids), transactions, genesis, duration, pending=True):
+                break
+            time.sleep(1)
     finally:
-        configure(ids, {"mode": "off"})
-        time.sleep(duration)
-        stop.set()
-    events = journals(ids)
+        try:
+            configure(ids, {"mode": "off"})
+        finally:
+            try:
+                time.sleep(duration)
+            finally:
+                stop.set()
+                # Retain raw observations even when collection or admission fails.
+                observations = list(observations)
+                (output / "pq-gossip-observations.json").write_text(json.dumps(observations) + "\n")
+                events = journals(ids)
+                (output / "pq-gossip-engine.json").write_text(json.dumps(events) + "\n")
     result = network_measurements(observations, events, transactions, genesis, duration)
-    (output / "pq-gossip-observations.json").write_text(json.dumps(observations) + "\n")
-    (output / "pq-gossip-engine.json").write_text(json.dumps(events) + "\n")
     (output / "pq-gossip-measurements.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
 

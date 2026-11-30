@@ -192,6 +192,38 @@
       },
       "repair": "Pin only history to the existing independently built a4ceb86ebcb8925a195ad575605ae3748e302af5 reference; preserve the other six reference pins, native sources, raw-history requirements and failure record.",
       "repaired_run": "pending actual replacement execution"
+    },
+    {
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "tested_merge_source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46398627755/job/141778986216",
+      "profile": "heze",
+      "outcome": "signed inclusion/finality, omission/fork-choice/restart and invalid/capacity exemptions pass; overall lane fails insufficient bidirectional PQ-byte samples",
+      "observed_error": "ValueError: insufficient actual bidirectional signed-IL samples",
+      "observed_engine_pq_callbacks": [
+        0,
+        28
+      ],
+      "observed_all_injected_callbacks": [
+        0,
+        56
+      ],
+      "last_peer_zero_il_callback_utc": "10:30:50, before quiescent restart; none through measurement end",
+      "classification": "post-restart source callback readiness/sampling failure; not evidence of peer packet loss; original raw SSE capture was not saved on admission failure",
+      "cause_scope": "Exact signed-event count cannot be reconstructed because raw PQ observations were written only after successful admission. Engine journals independently show zero PQ source callbacks from peer 0. Duty-cache warmup is a hypothesis, not a proven consensus defect.",
+      "raw_pq_capture_retained": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15368939404,
+        "sha256": "0c6dc2a3ec42826e564a808a12e2920774a4a9e57240659277592b3091abef70",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15368939404",
+        "evidence_json_sha256": "bad64d46cb284f15bbeb7904570523b3fd309306c50953ecbd606ef931664f2b"
+      },
+      "repair": "Keep at least eight slots and allow at most 32 slots for actual bidirectional callbacks/messages. Keep minimum eight samples per direction and 32 total, exact peer bytes and callback binding. Final admission remains strict for every authenticated source message. Persist raw observations/journals in failure cleanup and report actual direction/count diagnostics.",
+      "repaired_run": "pending actual replacement execution"
     }
   ],
   "cancelled_attempts": [

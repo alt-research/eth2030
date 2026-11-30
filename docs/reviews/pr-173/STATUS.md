@@ -168,3 +168,18 @@ reading final metrics, also covering throughput/latency with explicit I/O errors
 Production Go, EIP implementations and consensus rules are unchanged. The
 hosted failure and local validation remain in `CI_METRICS_FIX.json`. The active
 external CL build is retained before publishing this test-only follow-up.
+
+The metrics-only follow-up passes a fresh complete 246-package native run /
+24,378 named passes / the same 124 optional skips. Every A62/B79/C106/D55/E53
+consumer passes again; the existing required-consumer race remains at its
+unchanged source. The metrics package passes 103 race tests and the three
+affected tests pass 9,000 race repetitions. The full local build passes.
+
+At `958e5817` / merge `940a4c6c`, all five feature lanes pass again. Heze's
+functional checks pass, but PQ-byte sampling fails: peer 0 makes zero injected
+PQ callbacks, peer 1 makes 28. Peer 0's last IL callback precedes restart. This
+shows absent source callbacks, not proven peer packet loss. The old raw SSE
+capture was lost on failed admission; exact sample counts cannot be invented.
+The harness now retains raw capture on failure and waits within a declared
+8–32-slot window for unchanged bidirectional thresholds. Polling readiness
+cannot waive strict final peer admission. Production sources remain unchanged.

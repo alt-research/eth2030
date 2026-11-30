@@ -144,6 +144,36 @@ class ExternalHezeTests(unittest.TestCase):
                 external.network_measurements(observations, records, ["0xab"], 0, 1)
         self.assertEqual(external.percentile([3, 1, 2], .95), 3)
 
+    def test_pending_collection_probe_never_replaces_strict_peer_admission(self):
+        observations, events = self.observations()
+        self.assertIsNone(external.network_measurements(observations, [[], []], ["0xab"], 0, 1, pending=True))
+        # Enough complete pairs make collection ready, but one lost peer event
+        # must still fail the final admission after the stream is drained.
+        extra = {"message": {"slot": "17", "dependent_root": "root", "validator_index": "0", "transactions": ["0xab"]}, "signature": "signature"}
+        events[0].append({"test_il_injected": True, "transactions": ["0xab"], "unix_ns": 17000000000, "end_ns": 17000000000})
+        observations.append((0, 17001000000, extra))
+        self.assertEqual(external.network_measurements(observations, events, ["0xab"], 0, 1, pending=True)["samples"], 32)
+        with self.assertRaisesRegex(ValueError, "did not reach"):
+            external.network_measurements(observations, events, ["0xab"], 0, 1)
+
+    def test_failed_transport_admission_preserves_raw_capture(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            with patch.object(external, "containers", return_value=["one", "two"]), \
+                 patch.object(external.base, "endpoint", side_effect=["cl1", "cl2"]), \
+                 patch.object(external.base, "run", return_value=json.dumps({"raw": "0xab"})), \
+                 patch.object(external.focil, "fetch", side_effect=[{"data": {"SECONDS_PER_SLOT": "1"}}, {"data": {"genesis_time": "0"}}]), \
+                 patch.object(external.threading, "Thread"), \
+                 patch.object(external.time, "sleep"), \
+                 patch.object(external.time, "monotonic", side_effect=[0, 33]), \
+                 patch.object(external, "configure"), \
+                 patch.object(external, "journals", return_value=[[], []]):
+                with self.assertRaisesRegex(ValueError, "directions=\\[0, 0\\], total=0"):
+                    external.resources("owned", Path("fixture"), output)
+            self.assertEqual(json.loads((output / "pq-gossip-observations.json").read_text()), [])
+            self.assertEqual(json.loads((output / "pq-gossip-engine.json").read_text()), [[], []])
+            self.assertFalse((output / "pq-gossip-measurements.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()

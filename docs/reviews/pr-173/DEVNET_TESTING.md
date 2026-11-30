@@ -132,6 +132,15 @@ actual historical state. A trusted checkpoint alone is not envelope backfill.
 Current results and run identities are recorded after execution, including
 failed attempts; old hosted evidence is not relabeled for new source.
 
+Heze PQ-byte sampling retains an eight-slot minimum and a 32-slot maximum to
+wait for actual post-restart callbacks and signed peer events. At least eight
+samples per producer direction and 32 total are still required. Readiness
+polling can wait for pending peer messages; final admission always rejects a
+missing authenticated source message, altered bytes or invalid clock binding.
+Raw SSE observations and Engine journals are saved before final admission,
+including on collection/admission failure. An empty or one-sided source is not
+qualified, and a missing source callback is not proof of peer packet loss.
+
 C01/C02, C03 lifecycle, C04 omitted witnesses, enforcing Profile 2, aggregate
 proof composition and canonical-paymaster standardization remain as documented
 in [NORMATIVE_SCOPE.md](NORMATIVE_SCOPE.md). Optional direct PQ vectors and

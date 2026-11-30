@@ -698,5 +698,43 @@
         "log_sha256": "0fd53addd1d794166104dd011005eca176fa7de8f8a13813c042c64835678a76"
       }
     }
+  },
+  "post_metrics_full_suite": {
+    "result": "pass",
+    "source_revision": "0d35fced728a765c8026392dd92ba3d4625a02da",
+    "full_named": {
+      "pass": 24378,
+      "skip": 124
+    },
+    "full_packages": {
+      "pass": 226,
+      "skip": 20
+    },
+    "full_log_sha256": "384bf0c54aad2b5e099e41e7d4ea177636e428c360b9b83b0f388380bb55b5e0",
+    "all_registered_consumers_pass": {
+      "a": 62,
+      "b": 79,
+      "c": 106,
+      "d": 55,
+      "e": 53
+    },
+    "optional_skip_inventory_unchanged": true,
+    "production_go_unchanged": true,
+    "changed_go_files": [
+      "pkg/das/teragas/teragas_pipeline_test.go"
+    ],
+    "commands": [
+      "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json ./... -timeout=15m -count=1",
+      "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race -json ./das/teragas -count=1",
+      "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race ./das/teragas -run TestTPPipeline(WithCompression|ThroughputMetrics|LatencyTracking)$ -count=1000 -cpu=1,2,8",
+      "env -u GOROOT GOFLAGS=-p=4 go -C pkg build ./..."
+    ],
+    "full_build": "pass",
+    "package_race_named_passes": 103,
+    "stress_race_iterations": 9000,
+    "logs": {
+      "pr173-teragas-after-stress.log": "358b5710f970059a6f3d7be51d216868cfe8c735b3dfb389576b98d8dc8a27ae",
+      "pr173-teragas-after-package.jsonl": "61601a26a7509044f71fb18be41d53ed5127b14a99fb5a5341da07bade3ef3fa"
+    }
   }
 }

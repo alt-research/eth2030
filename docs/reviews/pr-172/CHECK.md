@@ -1,5 +1,12 @@
 # Group E development checklist
 
+## Root-cause classification — November 30, 2026
+
+- [x] Reconfirm current EIP/Engine heads and relevant proposal/issue states.
+- [x] Pair the actual rules and reproduction conditions for C01/C02; distinguish local evidence from upstream acknowledgment.
+- [x] Separate missing specifications, alternative revisions, economic consequences and client-owned policies from cross-EIP rule conflicts.
+- [x] Preserve prior execution evidence, references and production code; verify the documentation-only tree and local build.
+
 ## Cross-group composition audit — November 30, 2026
 
 Review-only branch: `codex/hegota-composition-audit`, based on published PR

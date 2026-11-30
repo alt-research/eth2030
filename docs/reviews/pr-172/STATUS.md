@@ -1,5 +1,17 @@
 # Group E status
 
+## Specification conflict classification — November 30, 2026
+
+The [root-cause triage](SPEC_CONFLICT_CLASSIFICATION.md) narrows the eight review
+findings. C02 is directly acknowledged upstream; C01 is a locally reproduced
+conditional conflict under joint Frame/base-FOCIL activation. C03/C04 concern
+unspecified protocol contracts, C05 an incompatible proposed revision, and
+C06-C08 sponsor economics or local research/selection policy. No unconditional
+chain-halt claim or blanket attribution of all findings to EIPs is made.
+The upstream EIPs head remains `b747d44e`; Engine main's new historical nullable
+withdrawals clarification does not resolve the open Bogota lifecycle questions.
+Production and the existing source-bound native evidence remain unchanged.
+
 ## Cross-group composition review — November 30, 2026
 
 Separate review branch `codex/hegota-composition-audit`, based on published

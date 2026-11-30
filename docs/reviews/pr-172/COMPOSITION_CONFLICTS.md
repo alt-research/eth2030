@@ -17,12 +17,17 @@ wording. Frozen source snapshots remain historical evidence.
 
 ## Findings and boundaries
 
+The [root-cause classification](SPEC_CONFLICT_CLASSIFICATION.md) refines this
+inventory: C01/C02 are selected-rule composition conflicts; C03/C04 are missing
+protocol contracts; C05 is an alternative revision; C06-C08 are economic/model/
+local-policy issues. This inventory is not a list of eight cross-EIP conflicts.
+
 | ID | Classification | Result |
 | --- | --- | --- |
-| C01 | Combined-release blocker | General EIP-8141 Frame validation and merged EIP-7805 pre-execution-only enforcement can leave an unbuildable requested IL. |
+| C01 | Conditional selected-rule composition conflict | General EIP-8141 Frame validation and merged EIP-7805 pre-execution-only enforcement can leave an unbuildable requested IL. |
 | C02 | Defined-rule capacity conflict | EIP-7934 actual-block validity and merged EIP-7805 omission rules can disagree near the size limit. |
 | C03 | Interoperability risk reproduced | Repeated newPayload calls with different ILs replace the retained FCU verdict for one payload. |
-| C04 | Explicit runtime gate | EIP-8504 included witnesses work; authentication of an omitted dependency-bearing IL transaction remains unspecified and returns an error. |
+| C04 | Missing protocol composition; explicit runtime gate | EIP-8504 included witnesses work; authentication of an omitted dependency-bearing IL transaction remains unspecified and returns an error. |
 | C05 | Proposal compatibility boundary | Immediate EIP-8298 adoption implements the selected mainline; it conflicts with the unmerged deferred-effect/own-code proposal #12716. |
 | C06 | Economic composition risk | EIP-7906 body rollback can erase token repayment while preserving the approving paymaster's ETH payment. |
 | C07 | Inactive reference-model mismatch | The informational Profile 2 research helper is not the pending enforcing profile and cannot become its activation implementation. |

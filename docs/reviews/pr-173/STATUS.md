@@ -33,3 +33,16 @@ the new source. Publication-head CI completion and links are maintained in the
 [English PR description](https://github.com/alt-research/eth2030/pull/173), rather
 than inferred from this frozen local report. The review follows those checks
 after publication and fixes actionable failures without changing the gates.
+
+## Hosted CI restart-fixture failure
+
+At published head `c5b1610a`, the independent Heze run failed the invalid-IL
+control after a CL restart. Both positive inclusion/finality and negative
+VALID/false omission had already passed. Artifacts show the restarted side
+missing parent payloads while its EL has deliberately zero peers; later
+SYNCING results were correct. The runner now quiesces both validator services,
+requires matching verified heads to settle, verifies retained decisions and
+unchanged heads after restart, then resumes producers, including on failures.
+Live-chain catchup is explicitly unqualified. The frozen Go qualification
+remains byte-identical; fresh Python and source checks qualify this harness
+change, followed by a new publication-head network run.

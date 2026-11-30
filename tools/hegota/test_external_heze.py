@@ -12,6 +12,53 @@ spec.loader.exec_module(external)
 
 
 class ExternalHezeTests(unittest.TestCase):
+    def test_quiescent_restart_requires_matching_verified_heads(self):
+        header = {"execution_optimistic": False, "data": {"root": "beacon"}}
+        for headers, blocks, accepted in [
+            ([header, header], [{"hash": "execution"}] * 2, True),
+            ([header, {**header, "execution_optimistic": True}], [{"hash": "execution"}] * 2, False),
+            ([header, {**header, "data": {"root": "other"}}], [{"hash": "execution"}] * 2, False),
+            ([header, header], [{"hash": "execution"}, {"hash": "other"}], False),
+            ([header, header], [{"hash": "execution"}, None], False),
+        ]:
+            with patch.object(external.focil, "fetch", side_effect=headers), patch.object(external.focil, "rpc", side_effect=blocks):
+                self.assertEqual(bool(external.quiescent_heads(["cl1", "cl2"], ["el1", "el2"])), accepted)
+
+    def test_restart_pauses_all_producers_and_resumes_on_failure(self):
+        heads = {"beacon_root": "head", "execution_hash": "execution"}
+        for fail in (False, True):
+            actions = []
+            def wait(probe, *_):
+                # A stable interval must actually elapse before restart.
+                for _ in range(5):
+                    result = probe()
+                    if result:
+                        return result
+                self.fail("restart prerequisite never became true")
+            def run(*args, **kwargs):
+                actions.append((args[2], args[4]))
+                if fail and args[2] == "start" and args[4] == external.base.CL[0]:
+                    raise RuntimeError("CL restart failed")
+            with patch.object(external.base, "run", side_effect=run), \
+                 patch.object(external.base, "wait_for", side_effect=wait), \
+                 patch.object(external.base, "endpoint", return_value="restarted"), \
+                 patch.object(external, "quiescent_heads", return_value=heads), \
+                 patch.object(external, "unsatisfied_valid_root", return_value="retained"), \
+                 patch.object(external.focil, "fetch", return_value={}), \
+                 patch.object(external.time, "monotonic", side_effect=range(100)):
+                if fail:
+                    with self.assertRaisesRegex(RuntimeError, "CL restart failed"):
+                        external.restart_omission_view("owned", ["cl1", "cl2"], ["el1", "el2"], "omitted", 1)
+                else:
+                    result = external.restart_omission_view("owned", ["cl1", "cl2"], ["el1", "el2"], "omitted", 1)
+                    self.assertEqual(result["retained_beacon_root"], "retained")
+                    self.assertEqual(result["before"], result["after"])
+                    self.assertFalse(result["live_chain_catchup_qualified"])
+            validators = list(external.VALIDATOR_SERVICES)
+            self.assertEqual(actions[:2], [("stop", v) for v in validators])
+            self.assertEqual(actions[2:4], [("stop", external.base.CL[0]), ("start", external.base.CL[0])])
+            self.assertEqual(actions[-2:], [("start", v) for v in reversed(validators)])
+
     def test_peer_diagnostics_survive_one_unavailable_service(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

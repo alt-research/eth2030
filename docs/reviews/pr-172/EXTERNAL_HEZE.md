@@ -114,3 +114,22 @@ normative, omitted-witness, exhaustive request/mixed-client or public-tail gates
 The runner now also retains service diagnostics before cleanup and explicit
 slot-clock inputs for direct replay; the successful first artifact's clock was
 recovered from its own launch record, rather than guessed from event timings.
+
+## Isolated restart boundary (PR #173)
+
+The two execution clients intentionally have distinct network IDs and no peers.
+The negative omission case still requires independently observed VALID/false
+responses and actual CL fork choice on both pairs. After those observations,
+the restart check pauses both validator services, waits for matching
+non-optimistic CL and EL heads to remain stable for one slot, restarts the CL,
+and verifies the retained unsatisfied verdict and unchanged heads before
+resuming both validators. All registered resumptions run on failure as well.
+
+This tests durable CL verdict retention with quiescent block production. It
+does not qualify live-chain catchup across a CL outage with isolated ELs.
+The earlier unquiesced run at PR head `c5b1610a` missed parent payloads during
+CL restart, then correctly returned SYNCING because its EL had no peers; the
+later invalid-IL control timed out. That failed attempt remains separately
+recorded in `docs/reviews/pr-173/CI_RESTART_FIX.json`. The fix does not accept
+missing parents, alter Engine responses, relax the two-pair verdict assertions
+or select any new consensus rule.

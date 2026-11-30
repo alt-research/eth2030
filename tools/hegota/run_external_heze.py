@@ -6,6 +6,7 @@ satisfaction response. PQ measurements concern canonical bytes carried in BLS
 signed ILs; they do not assign a transport for omitted dependency witnesses.
 """
 import argparse
+from contextlib import ExitStack
 import importlib.util
 import json
 import math
@@ -21,6 +22,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "pkg/devnet/kurtosis/scripts"
 CL_REVISION = "bc56927fdb0c31f908286ec39013e4452864dc18"
+VALIDATOR_SERVICES = ("vc-1-geth-lighthouse", "vc-2-geth-lighthouse")
 
 
 def load(name, path):
@@ -104,6 +106,50 @@ def valid_root(snapshot, execution_hash, satisfied):
 
 def unsatisfied_valid_root(snapshot, execution_hash):
     return valid_root(snapshot, execution_hash, False)
+
+
+def quiescent_heads(cls, els):
+    headers = [focil.fetch(cl + "/eth/v1/beacon/headers/head") for cl in cls]
+    blocks = [focil.rpc(el, "eth_getBlockByNumber", "latest", False) for el in els]
+    if any(header.get("execution_optimistic") is not False for header in headers):
+        return None
+    roots = [header["data"]["root"] for header in headers]
+    hashes = [block["hash"] for block in blocks if block is not None]
+    if len(hashes) != len(els) or len(set(roots)) != 1 or len(set(hashes)) != 1:
+        return None
+    return {"beacon_root": roots[0], "execution_hash": hashes[0]}
+
+
+def restart_omission_view(enclave, cls, els, execution_hash, duration):
+    # EL network IDs intentionally differ: live-chain catchup during a CL
+    # outage is unavailable in this isolation fixture. Quiesce producers so
+    # restarting the CL tests retained verdicts, without losing parent payloads.
+    with ExitStack() as resume:
+        for service in VALIDATOR_SERVICES:
+            base.run("kurtosis", "service", "stop", enclave, service, timeout=75)
+            resume.callback(base.run, "kurtosis", "service", "start", enclave, service, timeout=75)
+        previous, since = None, time.monotonic()
+
+        def settled():
+            nonlocal previous, since
+            current = quiescent_heads(cls, els)
+            if current != previous:
+                previous, since = current, time.monotonic()
+            return current if current and time.monotonic() - since >= duration else None
+
+        before = base.wait_for(settled, 90, "isolated pairs did not settle before CL restart")
+        base.run("kurtosis", "service", "stop", enclave, base.CL[0], timeout=75)
+        base.run("kurtosis", "service", "start", enclave, base.CL[0], timeout=75)
+        cls[0] = base.endpoint(enclave, base.CL[0], "http")
+        root = base.wait_for(
+            lambda: unsatisfied_valid_root(focil.fetch(cls[0] + "/lighthouse/proto_array"), execution_hash),
+            90, "CL lost its valid-but-unsatisfied decision after restart")
+        after = base.wait_for(lambda: quiescent_heads(cls, els), 90,
+                              "isolated pairs did not recover after quiescent CL restart")
+        if before != after:
+            raise ValueError("chain advanced while all validators were paused for restart")
+        return {"retained_beacon_root": root, "validators_paused": list(VALIDATOR_SERVICES),
+                "before": before, "after": after, "live_chain_catchup_qualified": False}
 
 
 def native_verdicts(events, raw, satisfied, execution_hash=None):
@@ -297,12 +343,8 @@ def omission(enclave, fixture, output):
         return blocks
     result["later_blocks"] = base.wait_for(not_extended, 30, "no later CL fork-choice observation")
     configure(ids, {"mode": "off"})
-    base.run("kurtosis", "service", "stop", enclave, base.CL[0], timeout=75)
-    base.run("kurtosis", "service", "start", enclave, base.CL[0], timeout=75)
-    cls[0] = base.endpoint(enclave, base.CL[0], "http")
-    result["after_cl_restart"] = base.wait_for(
-        lambda: unsatisfied_valid_root(focil.fetch(cls[0] + "/lighthouse/proto_array"), result["execution_hash"]),
-        90, "CL lost its valid-but-unsatisfied decision after restart")
+    result["restart"] = restart_omission_view(enclave, cls, els, result["execution_hash"], duration)
+    result["after_cl_restart"] = result["restart"]["retained_beacon_root"]
     result["fixture"] = selected
     (output / "omission.json").write_text(json.dumps(result, indent=2) + "\n")
     return {"execution_hash": result["execution_hash"], "beacon_root": result["beacon_root"],

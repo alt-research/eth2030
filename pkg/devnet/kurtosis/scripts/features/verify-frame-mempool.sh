@@ -10,7 +10,7 @@ else
 fi
 
 echo "=== Frame Mempool (EIP-8141) Verification ==="
-echo "Covers: frame tx type-0x6, conservative/aggressive gas caps, paymaster registry, VERIFY simulation"
+echo "Scope: observed type-0x6 receipts and API availability; use the pinned campaign for prefix work, recognition and VERIFY semantics"
 
 # Check block production
 BLOCK=$(curl -sf -X POST "$RPC_URL" -H "Content-Type: application/json" \
@@ -92,12 +92,12 @@ fi
 # --- Conservative gas cap validation ---
 
 echo ""
-echo "--- Conservative gas cap (default: 50,000 VERIFY gas limit) ---"
-# Confirm chain is still advancing — conservative tier is the default and must not break block production
+echo "--- Nondecreasing chain-height smoke check ---"
+# A height read does not qualify public-prefix work limits or VERIFY simulation.
 BLOCK2=$(curl -sf -X POST "$RPC_URL" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' | jq -r '.result')
 [ "$((BLOCK2))" -ge "$((BLOCK))" ] || { echo "FAIL: Chain stopped producing blocks"; exit 1; }
-echo "Chain advancing: block $((BLOCK)) -> $((BLOCK2)) (conservative tier active)"
+echo "Nondecreasing height: block $((BLOCK)) -> $((BLOCK2))"
 
 # --- Verify txpool module exposes frame-tx fields ---
 

@@ -1,5 +1,15 @@
 # Group E development checklist
 
+## Client-owned composition fixes — November 30, 2026
+
+- [ ] Pin the selected rules and keep C01/C02/C04 and unspecified Engine lifecycle changes isolated.
+- [ ] C06: enforce explicit, capped, uncompensated sponsorship authorization before the local CLI signs; reject assumptions about durable body repayment and cover policy boundaries.
+- [ ] C07: require an explicit frozen research-model identity, prevent production callers, and test historical shape/work semantics without activating Profile 2.
+- [ ] C08: diversify local IL selection with fresh entropy and fair sender ordering while preserving canonical bytes, nonce prefixes and blob exclusion; test diversity and native RPC behavior.
+- [ ] C03 local boundary: diagnose changes to the retained raw-byte IL set without changing validity, satisfaction or Engine error codes; test set equivalence and preserve the native lifecycle probe.
+- [ ] Update source-bound registers, tests, operator/developer documentation and scoped status; distinguish fixed local work from unresolved protocol gates.
+- [ ] Run meaningful new regressions, A–E mandatory consumers, full build/vet/tests and relevant race checks; refresh evidence and commit only owned changes.
+
 ## Root-cause classification — November 30, 2026
 
 - [x] Reconfirm current EIP/Engine heads and relevant proposal/issue states.

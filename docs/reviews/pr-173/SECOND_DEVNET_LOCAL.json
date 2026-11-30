@@ -1,0 +1,106 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "source_revision": "15489e2880512e37b79d139f3701ffcb55a131b1",
+  "native_go_source_revision": "bab07afc853c7b8ad2901d118a6e526ed27af8ea",
+  "qualification_sources": {
+    "native_go": "bab07afc853c7b8ad2901d118a6e526ed27af8ea",
+    "tool_follow_up": "15489e2880512e37b79d139f3701ffcb55a131b1",
+    "production_go_files_unchanged_from": "18dbeb94b5ddc7c8dd96ef816116413787567e6a",
+    "changed_go_files": [
+      "pkg/cmd/hegota-feature-fixture/main.go",
+      "pkg/cmd/hegota-feature-fixture/main_test.go",
+      "pkg/core/execution/request_bal_latest_test.go"
+    ],
+    "fresh_full_log_source": "bab07afc853c7b8ad2901d118a6e526ed27af8ea",
+    "fresh_required_race_source": "bab07afc853c7b8ad2901d118a6e526ed27af8ea",
+    "historical_logs_relabelled": false,
+    "record": "docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json"
+  },
+  "full_suite": {
+    "log_sha256": "9f6bee5a1c654f7b30470a60878c6f2895496038a0245faa218127a6199eb8c7",
+    "named": {
+      "pass": 24380,
+      "skip": 124
+    },
+    "packages": {
+      "pass": 226,
+      "skip": 20
+    },
+    "completed_packages": 246
+  },
+  "required_race": {
+    "log_sha256": "88b4b1a0a09b00ec4ab9088007bf0afddd4960e2ae89e2df7ccab8e71f10ffce",
+    "named": {
+      "pass": 1039
+    },
+    "packages": {
+      "pass": 36
+    },
+    "completed_packages": 36
+  },
+  "supplemental_race": {
+    "log_sha256": "0a159230dd271d5f2ffb660c7fe8beaef24da7ccc14f1fe0c8170c1142d9c45d",
+    "named": {
+      "pass": 77
+    },
+    "packages": {
+      "pass": 2
+    },
+    "completed_packages": 2
+  },
+  "groups": {
+    "a": {
+      "required_consumers": 62,
+      "all_pass_full_and_required_race": true
+    },
+    "b": {
+      "required_consumers": 79,
+      "all_pass_full_and_required_race": true
+    },
+    "c": {
+      "required_consumers": 106,
+      "all_pass_full_and_required_race": true
+    },
+    "d": {
+      "required_consumers": 55,
+      "all_pass_full_and_required_race": true
+    },
+    "e": {
+      "required_consumers": 53,
+      "all_pass_full_and_required_race": true
+    }
+  },
+  "python": {
+    "devnet_normal": {
+      "tests": 97,
+      "log_sha256": "028b23ba5ea3c0be801002d480eab5255408510ba3e1dd869b3c3c9bc2773008"
+    },
+    "devnet_optimized": {
+      "tests": 97,
+      "log_sha256": "55a44105c57baefd67c1d3615523b8759251bf4c42be4f4cfae5089400ca9b43"
+    },
+    "tools_normal": {
+      "tests": 128,
+      "log_sha256": "96bb6b0e50f889d6b300c9a0c60e6052c482a0c787f1e9aa16bd2642e5710fd1"
+    },
+    "tools_optimized": {
+      "tests": 128,
+      "log_sha256": "f963d8d2510be4ee64df47f1eb3df25f9e232780c6ddc862904a519f0bcf12d2"
+    }
+  },
+  "build": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg build ./...",
+    "exit_code": 0
+  },
+  "vet": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg vet ./cmd/hegota-feature-fixture ./core/execution",
+    "exit_code": 0
+  },
+  "hosted_network": {
+    "schema_version": 2,
+    "state": "pending new exact-head actual execution; live outcome in English PR",
+    "old_schema_promoted": false
+  },
+  "public_complete": false
+}

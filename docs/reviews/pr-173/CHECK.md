@@ -52,9 +52,14 @@ checklist does not pre-claim a pending exact-head run or public release.
 
 ## Second devnet and latest-specification re-audit
 
-- [ ] Reconfirm current PR/base/checks/reviews and immutable evidence; compare current upstream EIP/spec/discussion identities without moving read-only references.
-- [ ] Trace all A–E registered criteria to native consumers and real-network scenarios; distinguish uncovered/blocked integrations from qualified functionality.
-- [ ] Adversarially mutate actual feature/history/Heze artifacts to detect missing scenarios, duplicate substitutions and assertions that trust summary flags.
-- [ ] Repair client-owned harness/assertion defects with meaningful regressions, preserving every unresolved protocol/experimental-profile gate.
-- [ ] Refresh English testing documents, source-bound evidence and scoped status; retain previous outcomes at their original identities.
-- [ ] Run required local builds, targeted/race/harness/source checks and actual source-bound hosted qualification; commit and push owned changes and maintain the English PR.
+- [x] Reconfirm current PR/base/checks/reviews and immutable evidence; compare current upstream EIP/spec/discussion identities without moving read-only references.
+- [x] Trace all A–E registered criteria to native consumers and real-network scenarios; distinguish uncovered/blocked integrations from qualified functionality.
+- [x] Adversarially mutate actual feature/history/Heze artifacts to detect missing scenarios, duplicate substitutions and assertions that trust summary flags.
+- [x] Repair client-owned harness/assertion defects with meaningful regressions, preserving every unresolved protocol/experimental-profile gate.
+- [x] Refresh English testing documents, source-bound evidence and scoped status; retain previous outcomes at their original identities.
+- [x] Run required local builds, complete native and required-consumer race checks, harness/source checks; prepare owned commits and track new exact-head hosted qualification in the English PR.
+
+This is the frozen local preparation checklist. New exact-head hosted outcomes
+are recorded in the English PR after actual execution; the checked preparation
+item does not declare a pending network/proof job passed. Earlier version-1
+artifacts cannot satisfy the new version-2 qualification.

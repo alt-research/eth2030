@@ -743,5 +743,12 @@
       "pr173-teragas-after-stress.log": "358b5710f970059a6f3d7be51d216868cfe8c735b3dfb389576b98d8dc8a27ae",
       "pr173-teragas-after-package.jsonl": "61601a26a7509044f71fb18be41d53ed5127b14a99fb5a5341da07bade3ef3fa"
     }
+  },
+  "second_audit": {
+    "record": "docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json",
+    "source_revision": "15489e2880512e37b79d139f3701ffcb55a131b1",
+    "schema_version": 2,
+    "original_records_relabelled": false,
+    "tool_only_follow_up_superseded": true
   }
 }

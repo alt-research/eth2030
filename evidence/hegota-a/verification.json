@@ -1,9 +1,9 @@
 {
   "date": "2026-11-30",
   "timezone": "Asia/Shanghai",
-  "source_base_commit": "c60cee1b5b960d29481184265e529ba69881975f",
+  "source_base_commit": "68940510ebf6a74beb84803898b791f1c6883cc6",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "2aaa4dbd16fe9f89a7bfbd16e42c660f17e89b8b670ada1279a24d862dfc5128",
+  "source_fingerprint_sha256": "c5fb97fca74598a3a5542247a81557a923a5c73a1d3e6f97af3f8f4b8ea8560a",
   "host": {
     "os": "Darwin",
     "architecture": "arm64",
@@ -81,7 +81,7 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "2aaa4dbd16fe9f89a7bfbd16e42c660f17e89b8b670ada1279a24d862dfc5128",
+    "source_fingerprint_sha256": "c5fb97fca74598a3a5542247a81557a923a5c73a1d3e6f97af3f8f4b8ea8560a",
     "test_log_sha256": "3bc7af5329a657cf0d31a2d9a6d1712494f329cbbf482325907b1b65ae75ca5e",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
@@ -162,7 +162,7 @@
   ],
   "artifacts": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
-    ".github/workflows/hegota-e-interop.yml": "2224c1c58fb206c2c7694a956d723371619f01b8f7206686232487769c46ff91",
+    ".github/workflows/hegota-e-interop.yml": "eb76c996ed1e927e11d5d094131b666609d725a480ac2966353dbb5f41b65f32",
     "docs/plans/hegota-a/baseline-and-gaps.md": "a8210864f676ce7f2261f01f2b833a6c678592d9ccf5cdbf6f5ffb61c7a12a96",
     "docs/plans/hegota-a/runtime-and-activation.md": "b50c24043325a07c54ae0015c144a0f58e456766dfe6af836dd7c54e9ba8c15d",
     "docs/plans/hegota-a/semantic-adrs.md": "bf6cf254292afdc4e166f468aa1b870eb4b412e540567e3d0ed3a762d89bcd33",
@@ -193,7 +193,7 @@
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "b84e19b94d5b0a2403e56ae582bbb6a2e514a78463b7ada3a547dab580e97d47",
+    "evidence/hegota-a/runtime.json": "ec3b5426f33f58e12f65f1d1ea8b86558d0464f24dec429a49675ce10cde5fa5",
     "evidence/hegota-a/skipped-tests.json": "19ba0365b8c3a8b70c9776c64bbc84e517d398c09054176028a997939a445a4f",
     "evidence/hegota-b/verification.json": "ab649dfc251e75bc5a26d45298fa41b7afb275851c67958df8c71decf33a0e2a",
     "evidence/hegota-c/verification.json": "c08dda6c7b6a622ca713e4e653affcaf610b0d8c0ce8988f2379208226cd0f2f",
@@ -201,7 +201,7 @@
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "5f2c61613fe9ccdbcf9f11ea6650912376301e4695c824279caeeb2fc8a060f1",
-    "evidence/hegota-e/verification.json": "e0d5e7eb479434309d4c64aff73e7e88413cb02a74948933ddfee1b4a0f2aa53",
+    "evidence/hegota-e/verification.json": "59d481091b6096e30efeb0fece25281a5aa13b8fc0b34560b2ccdf158498ba01",
     "evidence/hegota-e/website.json": "43aac75349c33793fc0d35d42dbbad021436bdf1f1c096e79dfeb5cb13f870df",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -386,7 +386,7 @@
     "pkg/crypto/vdf/vdf.go": "4e2ae2e50f03aa75f86559c9291829a49edd117f1ab0c1873143f5104cee29cb",
     "pkg/das/streaming/streaming_proto.go": "41f53c838eda3a44bf071859aa0f0ee3ad57beb57771aeff5cf16f933fefb7d9",
     "pkg/das/streaming/streaming_proto_test.go": "65c522aa27f6d0f783f16e2823b50dc5ba075312d6429364e9d7ee0320c42a91",
-    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "f176ff5e4619b100ee80e827a14355722a0f1b2d2352dba01a197a17fe8a08c1",
+    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "a1d9d0976ba350efc7edef6cd0a2410e93ce38f2695d41c293e1be70cffdfbac",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py": "e0427a524eb1ddef9f47dccf7c7f18d209cf2754f579bd4c9001fa3332bca18c",
     "pkg/e2e_roadmap_test.go": "e81bb47f455657be2ce37998ca4c8904ef6de81863f1cafb1eb0243fc1701477",
     "pkg/eiptest/eip7701_test.go": "7a84e580f32069ffd35e66211004561e142247709a1c28a5f516b5def3dd295d",
@@ -614,16 +614,16 @@
     "docs/reviews/pr-173/CI_RESTART_FIX.json": "f7ad7f93a487bd51ac2548bcd4a40426d7d7193ba0cd523706c940d0584895f8",
     "pkg/cmd/hegota-feature-fixture/main.go": "ef89d5ded90d30224db81c3aea17a877b814e5fd388bc1bbcf47f1ce2a0fc8ad",
     "pkg/cmd/hegota-feature-fixture/main_test.go": "5d0db128e9bc99fb59a75cd666e2fc0e62d4ec9aba5c9bb9048fc66d9e5a588c",
-    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "392b03024788e91b7b81c17448b5767a7b42ea3c58b2820c1145d4c52abece7a",
+    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "a7a2dd70833fa6ba7b9d4be2aec968a80f50bd55db8ba334cb6524a2366cadd9",
     "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features": "f1b38a724f17a49827cbaff9fd50d2c5d27a8f88989b0de93ed5169b0e68536f",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "4b1410ee363f79594e9046baea93684fdb482b7745bc4fa10241de29110d6b5d",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "b49c16aa4357adab17f298d0a6a83fd55fdda7f1000f3fa0c603267737dfc984",
-    "pkg/devnet/kurtosis/scripts/test_frame_history.py": "8ef85032cfebfd744d501b7704d2fee0f1c7b49330d71e01e89b353f4723c116",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "1c244bb15f357b763e765d3b07a104c7bf00a7bb6e680875363bb774a06846a3",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "4d235bc36376210c2396dab0faceec56bb315dd6160179e2bde192624be1b761",
+    "pkg/devnet/kurtosis/scripts/test_frame_history.py": "0f9053b90b4c6333bc3345aa69c68f9f5c00777ed14e1f9678d85f1ca9b71013",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
     "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh": "051b4201c5c52dcd5842642c241802e623fc3c8d491c5cfd90a860b3df9f76e2",
     "pkg/devnet/kurtosis/README.md": "241cec65bc79756ed9130c5da8a770930da830a5af557ef92257475c0c85c910",
-    "docs/reviews/pr-173/DEVNET_TESTING.md": "6fc38f27ccb6a5f72f785334d616b8c2d9e092ab4027b8fa4eed00b5e625a7e2",
+    "docs/reviews/pr-173/DEVNET_TESTING.md": "00318930c1e16582776d7e163d0629008e7c2af54e6aa9bd79f6d7a473dbf608",
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382"
   },
   "group_b_qualification": {
@@ -669,17 +669,17 @@
   },
   "qualification_scope": "Complete native/race/build/vet/baseline logs retain qualified byte-identical Go source 0614ed6813ea3731a1a272f9964220a4e67eb15a; fresh devnet harness regressions in both Python modes qualify tool-only follow-up. Hosted seven-lane execution pending; historical proof/network evidence not relabeled.",
   "tool_qualification": {
-    "source_revision": "c60cee1b5b960d29481184265e529ba69881975f",
+    "source_revision": "68940510ebf6a74beb84803898b791f1c6883cc6",
     "normal": 125,
     "optimized": 125,
-    "devnet_normal": 91,
-    "devnet_optimized": 91,
+    "devnet_normal": 93,
+    "devnet_optimized": 93,
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json",
     "scope": "Fresh source/admission and devnet harness tests in both Python modes; actual hosted network matrix pending"
   },
   "qualification_sources": {
     "native_go": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
-    "tool_follow_up": "c60cee1b5b960d29481184265e529ba69881975f",
+    "tool_follow_up": "68940510ebf6a74beb84803898b791f1c6883cc6",
     "go_files_unchanged": true
   }
 }

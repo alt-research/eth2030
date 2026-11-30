@@ -128,3 +128,20 @@ published recent root to become strictly older than both canonical heads and
 drains in-flight proposals before restart instead of assuming a fixed sleep
 proves stability. The ordinary and optimized devnet harness suites pass 91
 tests; the native Go source and its complete/race qualification remain unchanged.
+
+At PR head `f2b71dfb` (tested merge `5c5d0406`), hosted Heze and keyed lanes
+passed, while extensions correctly failed native genesis validation because
+the test profile omitted the EIP-8038 prerequisite schedule. Base/local-v1/
+PR12041 each executed nine actual peer transaction scenarios before a CLI
+negative-control expectation failed: both grant and cap were absent, so the
+CLI correctly rejected the cap first. The real CLI HTTP reproduction confirms
+nonzero exit, empty output and zero submissions. These are test setup/control
+defects, not authorization bypasses or invented protocol exceptions.
+
+[DEVNET_FAILURES.json](DEVNET_FAILURES.json) preserves exact failed source,
+artifact hashes and observed cleanup. [DEVNET_CLI_REPRO.json](DEVNET_CLI_REPRO.json)
+is explicitly a local HTTP unit reproduction, not network qualification. Frame
+feature/history profiles now select the existing prerequisite gas schedule and
+the CLI controls isolate one missing authorization condition at a time, retaining
+actual stderr/exit records. Fresh ordinary/optimized harness runs pass 93 tests.
+The repaired matrix remains pending; failed runs are not relabeled as passes.

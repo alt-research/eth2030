@@ -52,7 +52,8 @@ the actual receipt, charges the payer and exits nonzero without resubmission.
 
 Private ordinary contract allocations are fixtures, not new protocol predeploys.
 The qualification-image wrapper passes an owned temporary genesis copy to native
-init, selects only existing timestamp fields, rejects public/ambiguous/already
+startup (`--override.genesis`, in joined or split form), selects only existing
+timestamp fields, rejects public/ambiguous/already
 composed inputs, and never enables EIP-8504, SSZ composition or Profile 2.
 
 ## Reproduction

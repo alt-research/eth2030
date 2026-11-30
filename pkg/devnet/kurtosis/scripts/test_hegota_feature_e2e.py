@@ -25,6 +25,53 @@ genesis = suite.genesis
 
 
 class GenesisSelectionTests(unittest.TestCase):
+    def test_actual_joined_and_split_startup_arguments_select_owned_genesis(self):
+        for joined in (True, False):
+            with tempfile.TemporaryDirectory() as directory:
+                original = Path(directory) / "genesis.json"
+                original.write_text(json.dumps({"config": {"chainId": 3151908, "bogotaTime": 100}}))
+                before = original.read_bytes()
+                args = ["--override.genesis=" + str(original)] if joined else ["--override.genesis", str(original)]
+                args += ["--authrpc.port=8551"]
+                copies = []
+                def invoke(proxy, arguments):
+                    selected = arguments[0].split("=", 1)[1] if joined else arguments[1]
+                    target = Path(selected)
+                    copies.append(target)
+                    self.assertNotEqual(target, original)
+                    self.assertEqual(json.loads(target.read_text())["config"]["eip8250Time"], 100)
+                    self.assertEqual(arguments[-1], "--authrpc.port=8551")
+                    return 7
+                with patch.dict(os.environ, {"ETH2030_QUALIFICATION_PROFILE": "keyed"}), patch.object(genesis.sys, "argv", ["geth", *args]), patch.object(genesis, "invoke_proxy", side_effect=invoke):
+                    self.assertEqual(genesis.main(), 7)
+                self.assertEqual(original.read_bytes(), before)
+                self.assertTrue(copies)
+                self.assertFalse(copies[0].exists())
+
+    def test_version_passthrough_and_ambiguous_genesis_fail_closed(self):
+        with patch.dict(os.environ, {"ETH2030_QUALIFICATION_PROFILE": "base"}):
+            with patch.object(genesis.sys, "argv", ["geth", "--version"]), patch.object(genesis.os, "execv") as execute:
+                genesis.main()
+                self.assertEqual(execute.call_args.args[1][-1], "--version")
+            for args in (["--override.genesis"], ["--override.genesis=a", "--override.genesis=b"]):
+                with patch.object(genesis.sys, "argv", ["geth", *args]), self.assertRaises(ValueError):
+                    genesis.main()
+
+    def test_proxy_exit_and_signals_propagate_to_native_process_group(self):
+        child = unittest.mock.Mock(pid=123)
+        child.wait.return_value = 7
+        handlers = {}
+        def install(signum, handler):
+            handlers[signum] = handler
+            return None
+        def wait():
+            handlers[genesis.signal.SIGTERM](genesis.signal.SIGTERM, None)
+            return 7
+        child.wait.side_effect = wait
+        with patch.object(genesis.subprocess, "Popen", return_value=child), patch.object(genesis.signal, "signal", side_effect=install), patch.object(genesis.os, "killpg") as kill:
+            self.assertEqual(genesis.invoke_proxy("proxy", ["--override.genesis=fixture"]), 7)
+            kill.assert_called_once_with(123, genesis.signal.SIGTERM)
+
     def test_selects_only_declared_existing_rules_without_mutating_input(self):
         for profile in genesis.PROFILES:
             original = {"config": {"chainId": 3151908, "bogotaTime": 100}, "alloc": {"fixture": {"balance": "1"}}}

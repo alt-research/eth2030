@@ -667,7 +667,7 @@
     }
   },
   "hosted_network": {
-    "state": "pending exact publication-head seven-lane execution",
+    "state": "immutable per-profile qualified results retained; exact-head replacement status tracked in the English PR",
     "lanes": [
       "heze",
       "base",
@@ -677,7 +677,9 @@
       "pr12041",
       "history"
     ],
-    "old_network_outcomes_relabelled": false
+    "old_network_outcomes_relabelled": false,
+    "record": "docs/reviews/pr-173/DEVNET_NETWORK.json",
+    "publication_status": "https://github.com/alt-research/eth2030/pull/173"
   },
   "public_complete": false,
   "qualification_sources": {

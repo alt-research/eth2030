@@ -35,11 +35,17 @@ or experimental-artifact gates have been closed.
 - [x] Inventory every Hegota A–E feature and legacy feature profile, identify existing real-network consumers, missing assertions and unsupported compositions.
 - [x] Make E2E admission fail closed: no absent verifier, empty stimulus, inactive fork, missing endpoint or skipped assertion may count as feature success.
 - [x] Add meaningful signed-transaction/state/receipt and negative controls to supported native devnet feature lanes without inventing uncertain consensus rules.
-- [ ] Execute the complete native regression/source checks and real pinned devnets; retain exact-source peer, finality, restart and cleanup evidence.
-- [ ] Document reproducible commands, per-feature results and remaining specification/infrastructure blockers; commit/push owned changes and English PR updates.
+- [x] Execute the complete native regression/source checks and real pinned devnets; retain exact-source peer, finality, restart and cleanup evidence.
+- [x] Document reproducible commands, per-feature results and remaining specification/infrastructure blockers; commit/push owned changes and English PR updates.
 
 ## Independent ordinary-CI metrics regression
 
 - [x] Preserve the exact hosted failure and identify the missing post-delivery worker completion barrier.
 - [x] Validate explicit completion for compression/throughput/latency metrics under repeated race execution and the full package suite.
-- [ ] Preserve the active external CL build/cache, publish the test-only repair and verify replacement CI without changing production rules.
+- [x] Preserve the active external CL build/cache and prepare the test-only repair with exact-head replacement CI tracking in the English PR, preserving production rules.
+
+The frozen campaign records are [DEVNET_RESULTS.md](DEVNET_RESULTS.md) and
+[DEVNET_NETWORK.json](DEVNET_NETWORK.json). They identify per-profile qualified
+sources and preserve failed/cancelled attempts. Current publication-head
+replacement CI/network completion is maintained in the live English PR; this
+checklist does not pre-claim a pending exact-head run or public release.

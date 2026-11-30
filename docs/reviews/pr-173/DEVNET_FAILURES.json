@@ -191,7 +191,14 @@
         "evidence_json_sha256": "58e19a606a31a00d2fc801718b5e93313eb3431cb5d67dc5ab5d7d0159632296"
       },
       "repair": "Pin only history to the existing independently built a4ceb86ebcb8925a195ad575605ae3748e302af5 reference; preserve the other six reference pins, native sources, raw-history requirements and failure record.",
-      "repaired_run": "pending actual replacement execution"
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+        "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+        "tested_merge_source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+        "outcome": "pass; ZIP digest verified, original envelopes and restart readbacks admitted",
+        "artifact_id": 15370067856,
+        "artifact_sha256": "be84c3d75e5b3ec028c6a66c515aa824612d98340ea932dd889bb8dfb1e3b9e5"
+      }
     },
     {
       "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
@@ -223,7 +230,8 @@
         "evidence_json_sha256": "bad64d46cb284f15bbeb7904570523b3fd309306c50953ecbd606ef931664f2b"
       },
       "repair": "Keep at least eight slots and allow at most 32 slots for actual bidirectional callbacks/messages. Keep minimum eight samples per direction and 32 total, exact peer bytes and callback binding. Final admission remains strict for every authenticated source message. Persist raw observations/journals in failure cleanup and report actual direction/count diagnostics.",
-      "repaired_run": "pending actual replacement execution"
+      "repaired_run": "pending actual replacement execution",
+      "replacement_tracking": "Current-head outcome is maintained in the English PR; this failed attempt remains immutable"
     }
   ],
   "cancelled_attempts": [

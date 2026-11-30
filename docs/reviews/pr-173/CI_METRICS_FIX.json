@@ -48,5 +48,5 @@
       "pr173-teragas-after-package.jsonl": "61601a26a7509044f71fb18be41d53ed5127b14a99fb5a5341da07bade3ef3fa"
     }
   },
-  "replacement_ci": "pending"
+  "replacement_ci": "Exact-head replacement verdict is tracked in the English PR; original failure and source-specific local repair remain retained"
 }

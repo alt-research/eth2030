@@ -183,3 +183,26 @@ capture was lost on failed admission; exact sample counts cannot be invented.
 The harness now retains raw capture on failure and waits within a declared
 8–32-slot window for unchanged bidirectional thresholds. Polling readiness
 cannot waive strict final peer admission. Production sources remain unchanged.
+
+## Delivered campaign records and live publication tracking
+
+All seven selected private profiles have actual source-qualified evidence: Heze
+at `ab7c0365`, and the five feature lanes plus corrected-reference history at
+`958e5817`. The history artifact ZIP was independently digest-verified; the
+observer joins at slot 256 and recovers original slot 67/162 envelopes, followed
+by successful EL restart receipt/storage/settlement readback and owned cleanup.
+The record explicitly does not claim that one historical matrix passed all
+seven lanes. Production sources agree across these heads.
+
+[DEVNET_RESULTS.md](DEVNET_RESULTS.md) documents every A–E task range, what is
+actually network-qualified, what retains native coverage, exact commands and
+remaining specification/release boundaries. [DEVNET_NETWORK.json](DEVNET_NETWORK.json)
+retains source-bound artifacts/digests and all case indexes. Fresh ordinary and
+optimized Python runs pass 127 tool tests and 94 devnet tests; all five source
+checkers pass. Full native/race/build qualifications retain exact source identity.
+
+The metrics-only and strict sampling/capture follow-ups are prepared for
+publication after the actual history run and independent CL cache completed.
+Their replacement-head CI/network outcomes are tracked in the English PR, never
+pre-claimed here. Upstream conflicts, missing contracts and optional-artifact
+gates remain isolated; no public-complete claim or consensus edit is made.

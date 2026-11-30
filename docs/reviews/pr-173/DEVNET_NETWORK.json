@@ -1,0 +1,1348 @@
+{
+  "date": "2026-11-30",
+  "scope": "Hegota A\u2013E selected private profiles and legacy-script audit",
+  "record_kind": "immutable per-profile qualification across explicitly identified sources; not a claim that one historical matrix passed all seven lanes",
+  "qualification_complete_for_recorded_profiles": true,
+  "current_head_status": "Tracked in the English PR https://github.com/alt-research/eth2030/pull/173; no pending replacement is counted as a pass",
+  "source_equivalence": {
+    "production_go_unchanged_between_recorded_network_heads_and_local_followup": true,
+    "changed_go_files_since_first_recorded_head": [
+      "pkg/das/teragas/teragas_pipeline_test.go"
+    ],
+    "fresh_full_suite_after_test_change": "CI_METRICS_FIX.json",
+    "harness_and_reference_selection_changes": "DEVNET_FAILURES.json; raw failed attempts are preserved separately"
+  },
+  "feature_positive_scenarios": 58,
+  "feature_negative_controls": 51,
+  "profiles": [
+    {
+      "profile": "heze",
+      "source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "engine-0.json": {
+          "sha256": "81f9f5dbe99064eb4e0c06826f0dabd6a935706ddd760a61c0ae071eb2f047de",
+          "bytes": 1019296
+        },
+        "engine-1.json": {
+          "sha256": "273aebe24d72d4ed29983d7a92c87725069f49da95b4c0e8f462586a287b3530",
+          "bytes": 863107
+        },
+        "evidence.json": {
+          "sha256": "971ad5b3c9f0b58b84fa689ec2d44fabdd45dd9dca715a901c951c6c5b8de72e",
+          "bytes": 5121
+        },
+        "full-exemption.json": {
+          "sha256": "78b04eafc66f488b247f7c6c7926065a6a4862434373c985058ac5769d71f2a6",
+          "bytes": 968212
+        },
+        "inclusion.json": {
+          "sha256": "0a70009ee7fdc3da16159c65958e2906d247fda513a87ef9c5018fb6a53cf999",
+          "bytes": 1939
+        },
+        "invalid-exemptions.json": {
+          "sha256": "b051c21c7d79f51c0f70104a0d30cf57e7253735a0031af7ff330b5950304d1b",
+          "bytes": 1943075
+        },
+        "omission.json": {
+          "sha256": "027a28736e4c8961fa7cf9b74adffe4287bdd87ba893f1c1d9a5ee71a93819c9",
+          "bytes": 920087
+        },
+        "pq-gossip-engine.json": {
+          "sha256": "69a1daa606e7de719039bc83bb8df728e45ec75906a12bdaa0187875536f2b8e",
+          "bytes": 1877233
+        },
+        "pq-gossip-measurements.json": {
+          "sha256": "9746f7f88b7517a2e066b90a3843e311599a497b323d68aab42608a48c325d56",
+          "bytes": 563
+        },
+        "pq-gossip-observations.json": {
+          "sha256": "6b4e22af0a7d8d5186c2707ab7fa4d88c55ea1222b04ba176fd301330f3efb76",
+          "bytes": 2182597
+        }
+      },
+      "pq_transport": {
+        "samples": 64,
+        "producer_directions": [
+          37,
+          27
+        ],
+        "genesis_time": 1796032424,
+        "seconds_per_slot": 3,
+        "transaction_occurrences": 49,
+        "transaction_bytes": 8183,
+        "signed_ssz_bytes": 8531,
+        "latency_ms": {
+          "p50": 17.378856,
+          "p95": 21.131489,
+          "p99": 21.246811,
+          "max": 21.246811
+        },
+        "scope": "Engine callback availability through signing and actual peer CL gossip validation/SSE on one Docker host; canonical PQ transaction bytes only, not witness transport or full PQ validity",
+        "public_network_tail_qualified": false
+      },
+      "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+      "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+      "artifact": {
+        "id": 15366781134,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290/artifacts/15366781134",
+        "sha256": "7afd83b36eb2c04a1abfdfbf9b307acbd52e5a3dabd3978d5afdfd0d11891622",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:frame-control",
+          "image_id": "sha256:ab37193484ddaf820574b5002ab7e1c46763e31e20a2c0bb12609ef607ff5e9e",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:frame-control",
+          "image_id": "sha256:ab37193484ddaf820574b5002ab7e1c46763e31e20a2c0bb12609ef607ff5e9e",
+          "memory": 2048000000
+        }
+      }
+    },
+    {
+      "profile": "base",
+      "source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "admission.json": {
+          "sha256": "6ce33aad3069de9ef14825ef092e3c54782ccc08b6ef2bfb9801e593662335e2",
+          "bytes": 92
+        },
+        "case-adopt.json": {
+          "sha256": "d3935e6f2d8b4e21e121d125ae86dbcfd5e3113ac6098e71d169d4da88138486",
+          "bytes": 4734
+        },
+        "case-atomic-revert.json": {
+          "sha256": "923366a3931d59a763191b354ea8b0044fc795d314198a34065d5a41f54bd517",
+          "bytes": 5155
+        },
+        "case-expiry.json": {
+          "sha256": "9f7f08000633568e5a8f6eedbe2edabffb7266cd4c5c6ebf7d46a57aa96a8797",
+          "bytes": 6053
+        },
+        "case-paid-revert.json": {
+          "sha256": "cf555bc31b5c54f5bea75738715c3c3e0ac62c2a8ab5408c4dbb07818c61574a",
+          "bytes": 5028
+        },
+        "case-publish-root.json": {
+          "sha256": "3f23fe66f3d4facaf3401a48dff41ea0cdd44f60c807addd8e9f121fe896859a",
+          "bytes": 4738
+        },
+        "case-recent-root.json": {
+          "sha256": "1b2a10ccd813a6b10a6be17e491695999e8d8c7aca32fe9a4502fcec7b053a24",
+          "bytes": 6192
+        },
+        "case-recover.json": {
+          "sha256": "9825753f21f42e3f418347f68248bb2240a3c3d38641d4c16b055090bbdd0286",
+          "bytes": 4927
+        },
+        "case-sponsored-store.json": {
+          "sha256": "c480fa4058c76469e6e34390ccd369d6dc115874f0747786328e8b47af3f7ee3",
+          "bytes": 6239
+        },
+        "case-store.json": {
+          "sha256": "40aaf0a4dc9a9c806ad5cf4bc9dd3ddc6572c84b9b2472bfe1e39b696cef5c81",
+          "bytes": 5871
+        },
+        "cli-authorization.json": {
+          "sha256": "6cff9fbd4c971d0fcf5b13447dd9c5e26073404457c6cbf9d11548113c56fa8b",
+          "bytes": 319
+        },
+        "engine-0.json": {
+          "sha256": "d2f0e04d73815a4eb901f4a92dc223d510db5b65b06a8a1e293b9f5433b56a2f",
+          "bytes": 353419
+        },
+        "engine-1.json": {
+          "sha256": "8c9f57573e28991e7c3830fba91dc20e83139e429983e4d618da1950345de02f",
+          "bytes": 367334
+        },
+        "evidence.json": {
+          "sha256": "818dcef70bca639f02fa46859d564ba2f59b6782240c04650f9e145777a30d9a",
+          "bytes": 2077
+        },
+        "features.json": {
+          "sha256": "a1d881d85ba9106a8ec87cb8daf06c8443e43531702eaff713705223c07a162c",
+          "bytes": 213098
+        }
+      },
+      "admission": {
+        "result": "pass",
+        "profile": "base",
+        "positive_cases": 11,
+        "negative_cases": 11
+      },
+      "cases": [
+        {
+          "case": "store",
+          "transaction": "0xbe500670c9745ca6c41d05dc801e5474ce6f9fc1ff2c30dde6572cca028fbdbc",
+          "block_hash": "0xfbab58aa99b4f518b3ccdedc26b0e3acf6f5503f2fa65a5c4576f3b1b82a2c8f",
+          "block_number": 66,
+          "status": "0x1",
+          "payer_charge": "130725446177268"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x5f0dda929abe58f8d5330a89c0233727c272caeded4df55a11b1bf086ba22b87",
+          "block_hash": "0x6ede949c0f69309907245f5092a5be7d53bcf1d82c43e9660400ca837914dd66",
+          "block_number": 67,
+          "status": "0x1",
+          "payer_charge": "40426264511882"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0x3e09e1fa18d6b17d764a938f2523ccb7575569afb1f54b8bde45548715c71e30",
+          "block_hash": "0xb88123584f2d2824467ac69c389a9b6051e824416f33c040814d96bf6f944c44",
+          "block_number": 68,
+          "status": "0x0",
+          "payer_charge": "39778533599616"
+        },
+        {
+          "case": "atomic-revert",
+          "transaction": "0x22fc43f54796e3b80a1796c6a12dbe950f3185ac6ca157c67ae1989cd6218be6",
+          "block_hash": "0xaacae7dfc3b82c608bb83637aaea5acabad9755dd5a9439cb9e4d596e5ce8422",
+          "block_number": 69,
+          "status": "0x0",
+          "payer_charge": "49129900464375"
+        },
+        {
+          "case": "expiry",
+          "transaction": "0x8a80097c90774c86f0bd5ae8698562398618d613ec7e32509518b31541bc398e",
+          "block_hash": "0xf7a75d0f0dcf628d38e50b9423393f41238c620efbc3e24e7e8c6e2913832370",
+          "block_number": 70,
+          "status": "0x1",
+          "payer_charge": "36395177276344"
+        },
+        {
+          "case": "recover",
+          "transaction": "0xea9337680a767e92c4196dfa623959a8082cd24cff40ab819d38663c25a15b43",
+          "block_hash": "0xf8bd09f4a06216b963efe18b0c70f7cdf6450a02d4366ef008173bfb718a5da4",
+          "block_number": 72,
+          "status": "0x1",
+          "payer_charge": "134758008913893"
+        },
+        {
+          "case": "adopt",
+          "transaction": "0xfb5c9176ad93c59779ccc6a969d56773256222be5be78b99279232cc1d407992",
+          "block_hash": "0x4ae84a41a334e82a12d85fb6356eeeeafe418e324cb797f028835b96e55f3b70",
+          "block_number": 73,
+          "status": "0x0",
+          "payer_charge": "67033923131840"
+        },
+        {
+          "case": "publish-root",
+          "transaction": "0x10895173ab943d4766edb430067fc63e1aefbdce5b1cfc936959cfbf5b2b4370",
+          "block_hash": "0x677539d5420ac6079b404b0efb257e1b18ddb6ef3152f53753658fa42a6728e9",
+          "block_number": 74,
+          "status": "0x1",
+          "payer_charge": "130548687536118"
+        },
+        {
+          "case": "recent-root",
+          "transaction": "0x5e3591fbe82026318e342b2fbc631754823c2505cc382d232a98a17f0ddad685",
+          "block_hash": "0x34babcc998055c06bca8509ed2a46c8a4ee7a76effa6667c77ba5c583b96d745",
+          "block_number": 77,
+          "status": "0x1",
+          "payer_charge": "39510356620533"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x35bb711923b18f0bb8a04649e21602402f0cf1f62f319df8cdd6f8dd6399e7ae",
+          "block_hash": "0x7f1d25e6fb45443875a7547500984834d34a92040ce4e7d180f1125694549df6",
+          "block_number": 81,
+          "status": "0x1",
+          "payer_charge": "40421813795993"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0xac1055ba0840790b9a9747c0e8627393d29375fce94d7c0acaa3e988b2e27335",
+          "block_hash": "0x904fd0388918fff8a36b8e17e5fe2faf119555b1ff050caa8c11c7b434d7c44c",
+          "block_number": 82,
+          "status": "0x0",
+          "payer_charge": "39774700817880"
+        }
+      ],
+      "negative_cases": [
+        "bad-signature",
+        "wrong-chain",
+        "insufficient-fee",
+        "no-payment",
+        "expired",
+        "wrong-root",
+        "keyed-store",
+        "assert-events",
+        "sponsored-store",
+        "cli-missing-grant",
+        "cli-insufficient-cap"
+      ],
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+      "artifact": {
+        "id": 15369950262,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15369950262",
+        "sha256": "0a036e0c4fa96334f9a24774eb88d429794305cf555cdc97f542bd93ff3ea970",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-base",
+          "image_id": "sha256:25ad50f484bddea706b004d42bce3baec05ec5aa5ae0683379776d202fb9279b",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-base",
+          "image_id": "sha256:25ad50f484bddea706b004d42bce3baec05ec5aa5ae0683379776d202fb9279b",
+          "memory": 2048000000
+        }
+      }
+    },
+    {
+      "profile": "extensions",
+      "source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "admission.json": {
+          "sha256": "ae4b5359769f4e87b28420b7d7faac0963200b3c8b81c017ff865ec9af9d772a",
+          "bytes": 98
+        },
+        "case-adopt.json": {
+          "sha256": "fb1db4f583e9a8c25819ec3618aace3493f9cb64c1b905c0753ca24af3ea3e80",
+          "bytes": 4705
+        },
+        "case-assert-events.json": {
+          "sha256": "3315bb3ea19eed9fcdd1f4f3dbf0111ba327125f4f3f0c545aa8b5c68196f984",
+          "bytes": 6048
+        },
+        "case-assert-revert.json": {
+          "sha256": "c07528aca1b795ff6d850dfecaf27a9476220ee4787efcad10639ebb8278253e",
+          "bytes": 5015
+        },
+        "case-atomic-revert.json": {
+          "sha256": "bd0a4979c566b91aa5056bd9b68cefcf608c7cc7cd509e73c74da0b201c959ad",
+          "bytes": 5161
+        },
+        "case-expiry.json": {
+          "sha256": "cf30fb40ce8d687069cbf920efe71d1e608b0cd107607e1a6f3dba76ce72e8fc",
+          "bytes": 6058
+        },
+        "case-paid-revert.json": {
+          "sha256": "e2ba825d68a6117ebbcdf5c40895b47173dd0996d1f17c06f29bc8703c11aff3",
+          "bytes": 5034
+        },
+        "case-publish-root.json": {
+          "sha256": "2896a5f04ec9373a87edabb43f739e6bfa0c8656cd5292516e2b1014c143e31d",
+          "bytes": 4744
+        },
+        "case-recent-root.json": {
+          "sha256": "9d2f0a8e838ecbef284a2f8419805da864ad69a77faf372e51af6d00ab19b223",
+          "bytes": 6198
+        },
+        "case-recover.json": {
+          "sha256": "675190d23dd76c68aed5b5e18689e1d31fbe30f0b17f1cc42939c9244f2d0126",
+          "bytes": 4885
+        },
+        "case-sponsored-store.json": {
+          "sha256": "6ee83d4efbd282c34b5d77ce79ab924db223e06fec690d44ddf2e44716f6509e",
+          "bytes": 6245
+        },
+        "case-store.json": {
+          "sha256": "62fa319b11dc910e613185a993a7c646b9c27600a81d4664916096d18d9f33dc",
+          "bytes": 5877
+        },
+        "cli-authorization.json": {
+          "sha256": "6cff9fbd4c971d0fcf5b13447dd9c5e26073404457c6cbf9d11548113c56fa8b",
+          "bytes": 319
+        },
+        "engine-0.json": {
+          "sha256": "fb03db4cdef49813113e7b8ae4f02858a11f13e722558f015ea1c71bca7b6934",
+          "bytes": 374278
+        },
+        "engine-1.json": {
+          "sha256": "ca32e29fb29af11919f4afd7793d65a47cbb8ebfe6b45b1971706035e185b9ab",
+          "bytes": 369875
+        },
+        "evidence.json": {
+          "sha256": "0ee45af9e0c4c499b80f74195b528b33e47fa089b91bf3203095dd7255efb69d",
+          "bytes": 2095
+        },
+        "features.json": {
+          "sha256": "8053bcbb703adc2d1809e94efb38f1409e30aee8993c9e916064bc06aa6dd9f8",
+          "bytes": 246646
+        }
+      },
+      "admission": {
+        "result": "pass",
+        "profile": "extensions",
+        "positive_cases": 13,
+        "negative_cases": 10
+      },
+      "cases": [
+        {
+          "case": "store",
+          "transaction": "0xbe500670c9745ca6c41d05dc801e5474ce6f9fc1ff2c30dde6572cca028fbdbc",
+          "block_hash": "0x2084b44fc6325dc31e3aa6407eee33d66ff45fbbc5c6686fb03e5524274eb216",
+          "block_number": 66,
+          "status": "0x1",
+          "payer_charge": "130725446177268"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x5f0dda929abe58f8d5330a89c0233727c272caeded4df55a11b1bf086ba22b87",
+          "block_hash": "0x23d97126dd2411fd4b78628e3563f476a5d8c55c1ded60a270b457a27a134914",
+          "block_number": 68,
+          "status": "0x1",
+          "payer_charge": "40425606458002"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0x3e09e1fa18d6b17d764a938f2523ccb7575569afb1f54b8bde45548715c71e30",
+          "block_hash": "0x6d3e34171f7668c0811209e470a9e210847f64cae42692f0ac982c29a5984854",
+          "block_number": 70,
+          "status": "0x0",
+          "payer_charge": "39777471037206"
+        },
+        {
+          "case": "atomic-revert",
+          "transaction": "0x22fc43f54796e3b80a1796c6a12dbe950f3185ac6ca157c67ae1989cd6218be6",
+          "block_hash": "0xa3b46fcb948a87828d0ec8bfc65a47fd6a2400c19ef6e009645c55236ded2443",
+          "block_number": 71,
+          "status": "0x0",
+          "payer_charge": "49128751921875"
+        },
+        {
+          "case": "expiry",
+          "transaction": "0x9ec6efbc95229a7a98d5617a59c13d1ddd8bb0bcdab3b540111ec71abe6bd44d",
+          "block_hash": "0x988a3bfb5a0a7c1f399d2664f6e0790f355fa3d721345eb52dfe1f704dc8df49",
+          "block_number": 73,
+          "status": "0x1",
+          "payer_charge": "36394128531688"
+        },
+        {
+          "case": "recover",
+          "transaction": "0xea9337680a767e92c4196dfa623959a8082cd24cff40ab819d38663c25a15b43",
+          "block_hash": "0xfc4f8d8bc64f7b594ad8e1a7cadb26b14f00b33947af218c8ea8174a4b92ff60",
+          "block_number": 74,
+          "status": "0x1",
+          "payer_charge": "29930531975723"
+        },
+        {
+          "case": "adopt",
+          "transaction": "0xfb5c9176ad93c59779ccc6a969d56773256222be5be78b99279232cc1d407992",
+          "block_hash": "0x9f8d7b3c5fefb3a4c8a680c6ae9b9b95a088beee7111f245ee61c043094b3130",
+          "block_number": 76,
+          "status": "0x1",
+          "payer_charge": "32236263515295"
+        },
+        {
+          "case": "publish-root",
+          "transaction": "0x10895173ab943d4766edb430067fc63e1aefbdce5b1cfc936959cfbf5b2b4370",
+          "block_hash": "0xdcd9af83a1d5824158ab5572ec8237a1fab5c1e0c6aebfbcf15f19c8929bd341",
+          "block_number": 78,
+          "status": "0x1",
+          "payer_charge": "130545918348672"
+        },
+        {
+          "case": "recent-root",
+          "transaction": "0x0dbe24450177a7400c15461ca9a9b75b232c8f5fc7862094384c0dbe389560d1",
+          "block_hash": "0x72b7e9e4a8cc4f3008a715d4b0f4990a1449c48cba51a09ad6641fe8482dfa4b",
+          "block_number": 80,
+          "status": "0x1",
+          "payer_charge": "39509908430437"
+        },
+        {
+          "case": "assert-events",
+          "transaction": "0xc7440000d035f3624d54b306424c0764dfb66e7966f7db753f7198bc6a87b684",
+          "block_hash": "0xbf7c2e04b8ee35ac79a0d54722e505b1ee85efa50171238ba198437d8eaf443f",
+          "block_number": 82,
+          "status": "0x1",
+          "payer_charge": "36429641441832"
+        },
+        {
+          "case": "assert-revert",
+          "transaction": "0x82cd87c1523b915eaf93688ca940a6181c9260b928c86a0118ad4c72dd9086d3",
+          "block_hash": "0x97336af3098634c05c4114d5a2dec09b33e6ff9e0976b5d66a648e1d5140e030",
+          "block_number": 84,
+          "status": "0x0",
+          "payer_charge": "36740495402160"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x28900544c53dbab1cfa74497fb3791bbcf8fdcaee0ec35a3e9f93a0deed14cc9",
+          "block_hash": "0xf0d3da04abd367c0bbf8b2ed9681d82eeacc4107fd984a624513ccd7528756a4",
+          "block_number": 89,
+          "status": "0x1",
+          "payer_charge": "30673212226487"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0x03e5838629534430480923836d6da84bf8d84543902b60e8405ee545f96c6790",
+          "block_hash": "0xb406c462ee2d14e1b194f409a0fb9dc2e80c0adf085f13f3f98a7db385fbcfa6",
+          "block_number": 90,
+          "status": "0x0",
+          "payer_charge": "39774240871344"
+        }
+      ],
+      "negative_cases": [
+        "bad-signature",
+        "wrong-chain",
+        "insufficient-fee",
+        "no-payment",
+        "expired",
+        "wrong-root",
+        "keyed-store",
+        "sponsored-store",
+        "cli-missing-grant",
+        "cli-insufficient-cap"
+      ],
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+      "artifact": {
+        "id": 15370165128,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15370165128",
+        "sha256": "b780d8ff2b872a100a8c460c22d39031c72416e6b125b7e04853e55bb6aea4e6",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-extensions",
+          "image_id": "sha256:0d2f85b9e20210d8bcc269a88faaf343b0c29ba8de9555c7e969542d5c530d0a",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-extensions",
+          "image_id": "sha256:0d2f85b9e20210d8bcc269a88faaf343b0c29ba8de9555c7e969542d5c530d0a",
+          "memory": 2048000000
+        }
+      }
+    },
+    {
+      "profile": "keyed",
+      "source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "admission.json": {
+          "sha256": "0b374b6fd277585cc4dcb41c6b7c6ee3b844ee8b422944f4e7bf02379187bf80",
+          "bytes": 93
+        },
+        "case-adopt.json": {
+          "sha256": "0168deebdb349a263731b95cfba04ee172debc9a381317277f130dcc8a158727",
+          "bytes": 4738
+        },
+        "case-atomic-revert.json": {
+          "sha256": "b5e39b524f2d3af6cc0fb233572979ba3093995b5bcaa3ce07ed55eb765282e6",
+          "bytes": 5158
+        },
+        "case-expiry.json": {
+          "sha256": "ffdd5360496d899f77a5179504e390093b8a580a03c1d54060228ab823e6c517",
+          "bytes": 6056
+        },
+        "case-keyed-store.json": {
+          "sha256": "649db05e2765ed5942190230e713ff21019a11932daf0a78e47b2d7b36a86ec9",
+          "bytes": 6066
+        },
+        "case-paid-revert.json": {
+          "sha256": "9e51cea52c112c4b560a5ca83224f7fa339b59487afca7465f038675855eaab1",
+          "bytes": 5031
+        },
+        "case-publish-root.json": {
+          "sha256": "dc8f53077942d9a412a0f8d621317c6e072ed5414292894d415929a5f9a14712",
+          "bytes": 4741
+        },
+        "case-recent-root.json": {
+          "sha256": "1a282c6140e2d6f18bd17403b6fd5929b77d1b29e76dd488eca632edce156ae2",
+          "bytes": 6195
+        },
+        "case-recover.json": {
+          "sha256": "61a51dcc68d91b428e4eb532f17cbcb97c50b1ff50647c9317a742b621222731",
+          "bytes": 4930
+        },
+        "case-single-use.json": {
+          "sha256": "020e159bee374222e680b2d270c43438efdce9d12ecf1b28c9e18158dec2fd03",
+          "bytes": 6081
+        },
+        "case-sponsored-store.json": {
+          "sha256": "449f26e008d65f9f03d83d3da5c193451f8097babd469d5d4d757791f98cc7a7",
+          "bytes": 6242
+        },
+        "case-store.json": {
+          "sha256": "ab251ccaebccf2da68bcdff277c579c566aa56bfefe906f30faf17f2e6b2acd4",
+          "bytes": 5874
+        },
+        "engine-0.json": {
+          "sha256": "78b10342829068d93ab05e3ea9447601732b857fa84b370dfa29e3c663cb1c3a",
+          "bytes": 360500
+        },
+        "engine-1.json": {
+          "sha256": "efccacb888f6d255a7a6e29211e9e3ef209b8a5d86d1d46222e1a84a491eeaf1",
+          "bytes": 353966
+        },
+        "evidence.json": {
+          "sha256": "b806d3a4c215a9d0e516ad8996722d527e769756af08b1c12f9e936887600fa2",
+          "bytes": 2080
+        },
+        "features.json": {
+          "sha256": "ea56e0fb25330aceb13f7ac4b0b14e5262e17fc4a03338716e4e51273f431f51",
+          "bytes": 224940
+        }
+      },
+      "admission": {
+        "result": "pass",
+        "profile": "keyed",
+        "positive_cases": 12,
+        "negative_cases": 10
+      },
+      "cases": [
+        {
+          "case": "store",
+          "transaction": "0xbf18b41b67387e3bd4a5f342469cd019998f731c0498b477764b5689aaf81705",
+          "block_hash": "0x6923ed52cb9a0ba7d9310841b441fe03c341ce01dcd0ede615a6622a9fd86d4c",
+          "block_number": 66,
+          "status": "0x1",
+          "payer_charge": "130757450938164"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0xaf887c2d7a753e5b6794c6dc94bbc0daa8163ce9961bcb606c1318db6b477401",
+          "block_hash": "0x084c19b4069320de536b53aac422d31e1d0d7052cca623c84c766f361a1be908",
+          "block_number": 67,
+          "status": "0x1",
+          "payer_charge": "40458268679626"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0xe1ed0a12b740c89a94ad11630df9bb04148e6ad7e105f914ee57b5a4a73cccfc",
+          "block_hash": "0x5f17f7ece81ac38af0114171ab3d629b77d769cdd7f0947fbbf240036be19cb3",
+          "block_number": 68,
+          "status": "0x0",
+          "payer_charge": "39810537247104"
+        },
+        {
+          "case": "atomic-revert",
+          "transaction": "0x00b6e66669dadea64e1e2d8d6e5bb5d3e4177bf18f4fdea8df004479121fdcd2",
+          "block_hash": "0x67bc5d78bfaa28607b7406fb5f511266c6b207582923cceca43a470cc6bd58e5",
+          "block_number": 69,
+          "status": "0x0",
+          "payer_charge": "49161903656535"
+        },
+        {
+          "case": "expiry",
+          "transaction": "0x534cc0093bd448a3bbc49ecf708087a4df5e7e838af4b2d048dc7a81c7a1ea99",
+          "block_hash": "0x41974307963039b49a25f4012c16feb4fbc6232b243bb6a1b05c53e6af3bf51e",
+          "block_number": 70,
+          "status": "0x1",
+          "payer_charge": "36427180070168"
+        },
+        {
+          "case": "recover",
+          "transaction": "0xbc3719e9a596a6867beaa003a7d17b44c5337731cf760173585a9bfebbeb19e4",
+          "block_hash": "0x4d72f5a974c504a13cf51810c32fad45d223453c943dbc5cb4ac457869f9757e",
+          "block_number": 71,
+          "status": "0x1",
+          "payer_charge": "134791298211867"
+        },
+        {
+          "case": "adopt",
+          "transaction": "0x80f710981e41468d08f17cc2d2b8c59dbc2e835aa4b48e2e7a48069f88622a3b",
+          "block_hash": "0x99184ddfb39f4c73acd8f146bb073c802180479ca34c5ecd2108d037ecfb5a5c",
+          "block_number": 72,
+          "status": "0x0",
+          "payer_charge": "67066485643056"
+        },
+        {
+          "case": "publish-root",
+          "transaction": "0x0d41081462a6544f36633c5d496fab6a7a84080a3fb42af2ad64304d8e46dd4c",
+          "block_hash": "0x984581dc405e6ce3c6e87a500760650b69cb2c28443a75324fcdb5c068162c7e",
+          "block_number": 73,
+          "status": "0x1",
+          "payer_charge": "130581644585404"
+        },
+        {
+          "case": "recent-root",
+          "transaction": "0x282c5f82443c575d386be6dd33760ce5bf2e3ec9ea6a26f18ba17c5e062792eb",
+          "block_hash": "0xf11182f322051f92ab78043e79860a726d98a3df22eb885d2de311920c878c16",
+          "block_number": 76,
+          "status": "0x1",
+          "payer_charge": "39542551628381"
+        },
+        {
+          "case": "keyed-store",
+          "transaction": "0xac718edf80185a9b3b76725ed4db9f601c9eb31283cc61840653440fa18af5b2",
+          "block_hash": "0x07a7c8eadf5cd1c3f223ec324e4fbcd9e4c88768e990bcbadeb542e2acba97f4",
+          "block_number": 78,
+          "status": "0x1",
+          "payer_charge": "252897599597390"
+        },
+        {
+          "case": "single-use",
+          "transaction": "0xdaee1c635e86603fff81422a2377eeb4977f3e164964cb6b23fc1682df11274e",
+          "block_hash": "0x69810d05f6e43b6551d086d4878d90700aef329954d244fd7b67646b081ec386",
+          "block_number": 79,
+          "status": "0x1",
+          "payer_charge": "252880655643680"
+        },
+        {
+          "case": "keyed-store",
+          "transaction": "0xb3c9ce3beb90ad50d25b20c9726e02187920559d787060eec923270045736274",
+          "block_hash": "0x4bfca4b55c6b86c766a9a464175b284789cd559a89dd8146abc9247182dedd5c",
+          "block_number": 83,
+          "status": "0x1",
+          "payer_charge": "57050881080200"
+        }
+      ],
+      "negative_cases": [
+        "bad-signature",
+        "wrong-chain",
+        "insufficient-fee",
+        "no-payment",
+        "expired",
+        "wrong-root",
+        "store",
+        "keyed-store",
+        "single-use",
+        "assert-events"
+      ],
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+      "artifact": {
+        "id": 15369059041,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15369059041",
+        "sha256": "7e59614acde037735e2d340e1ba9c06f057908a778a1aa860138f6a2fe399f37",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-keyed",
+          "image_id": "sha256:70a4cb36cdc3912b4b8321adeebf7f776762c4b1fd82eb5a78b3ee3855051d2a",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-keyed",
+          "image_id": "sha256:70a4cb36cdc3912b4b8321adeebf7f776762c4b1fd82eb5a78b3ee3855051d2a",
+          "memory": 2048000000
+        }
+      }
+    },
+    {
+      "profile": "local-v1",
+      "source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "admission.json": {
+          "sha256": "9beb3d691a3a9c7d465f5ea8e42878dd1cb4f5bb999c5d19738cc4ea2b1694ae",
+          "bytes": 96
+        },
+        "case-adopt.json": {
+          "sha256": "1d7eb2a6112343acfd7e0214dd7524ad9f72869402e0e1223b93dd454a9a08fd",
+          "bytes": 4738
+        },
+        "case-atomic-revert.json": {
+          "sha256": "6971945cc571b808ea377c88f38fb2e124adc0f1844d243595dc1f6a282c06e4",
+          "bytes": 5159
+        },
+        "case-expiry.json": {
+          "sha256": "d13986fe0702ab42215fbe329d0505ca1ee5a6eab2a653381af4d9562a9a7070",
+          "bytes": 6057
+        },
+        "case-paid-revert.json": {
+          "sha256": "3fa45159fd6805cbcda5b963d0996143506581debaf0d9231cee70f25d463572",
+          "bytes": 5041
+        },
+        "case-publish-root.json": {
+          "sha256": "1e393cfc6a1a626e42a128c285fb1da3c544f577d211857d1356da623bde22c0",
+          "bytes": 4742
+        },
+        "case-recent-root.json": {
+          "sha256": "e6f4d0e4d99f1477151c1905e26fd583d45bfe16eec4aba3ac3a8e672b126980",
+          "bytes": 6196
+        },
+        "case-recover.json": {
+          "sha256": "0260a408e673987923c4ca2de34117cfc5125d2077566244cd5a25b7ed55ebca",
+          "bytes": 4931
+        },
+        "case-sponsored-store.json": {
+          "sha256": "b191eacd67e1fd62bad969963687eafcddbb29a1620c48b15deddab176d52335",
+          "bytes": 6252
+        },
+        "case-store.json": {
+          "sha256": "785aa7e4753deac74950246332984151f4524578c8113d8f0e2567c377b265df",
+          "bytes": 5875
+        },
+        "cli-authorization.json": {
+          "sha256": "6cff9fbd4c971d0fcf5b13447dd9c5e26073404457c6cbf9d11548113c56fa8b",
+          "bytes": 319
+        },
+        "engine-0.json": {
+          "sha256": "6e280a74429b0664c580ac4f3f2c86be71be1b6969c73e8b21db130518490f87",
+          "bytes": 349564
+        },
+        "engine-1.json": {
+          "sha256": "f7a392bb58d2efe84f3eceebd7547d191f784624c1c4bbe2f894b1c781f2cf57",
+          "bytes": 370591
+        },
+        "evidence.json": {
+          "sha256": "8b81281875988a648c503fa8c7241862482c5297c66dab32b971d58583b3112a",
+          "bytes": 2089
+        },
+        "features.json": {
+          "sha256": "0b2768c7c275ef018190471e65a298a5bcf1027671fe421dfd73b59e8d9b2b93",
+          "bytes": 212625
+        }
+      },
+      "admission": {
+        "result": "pass",
+        "profile": "local-v1",
+        "positive_cases": 11,
+        "negative_cases": 10
+      },
+      "cases": [
+        {
+          "case": "store",
+          "transaction": "0xbe500670c9745ca6c41d05dc801e5474ce6f9fc1ff2c30dde6572cca028fbdbc",
+          "block_hash": "0x93668e2a022d3d1dd017a971cdb10eb4954985b2198900d6694f9a6b16f9b570",
+          "block_number": 66,
+          "status": "0x1",
+          "payer_charge": "130725446177268"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x5413950020f9628c201525de4afea49396921c496b7b95d59b370444ef5b0730",
+          "block_hash": "0x94c57b98a847de7b243771b4fa1605be1a19972f2e909aceca10246be64629e8",
+          "block_number": 68,
+          "status": "0x1",
+          "payer_charge": "42862884183396"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0x9894f91b80a6def5ef0bc3012c7ac1d1924cf2795bf76890a1558ec7efb79a56",
+          "block_hash": "0x59bd5d8b49cd7d4cf26a72d9e5d6eb64ff33f5c2153e288a93728075441e22c5",
+          "block_number": 69,
+          "status": "0x0",
+          "payer_charge": "42215210040718"
+        },
+        {
+          "case": "atomic-revert",
+          "transaction": "0x22fc43f54796e3b80a1796c6a12dbe950f3185ac6ca157c67ae1989cd6218be6",
+          "block_hash": "0x14757f1062f9ae06151de0c8279ba4a684c9daf159213b5e558b7acd292af572",
+          "block_number": 70,
+          "status": "0x0",
+          "payer_charge": "49129288072125"
+        },
+        {
+          "case": "expiry",
+          "transaction": "0xeec83c0a79f15e8f789d5305b88c4cd6420cfc32f7d842d14a078b3541b03448",
+          "block_hash": "0x135f93adb4022e2c24fe7aaf09fcf3a84a841d3a8ad94dbf79a4a5f8785aaa6e",
+          "block_number": 71,
+          "status": "0x1",
+          "payer_charge": "36394780203232"
+        },
+        {
+          "case": "recover",
+          "transaction": "0xea9337680a767e92c4196dfa623959a8082cd24cff40ab819d38663c25a15b43",
+          "block_hash": "0xc89f07bb3d634d3a7a708c7d6e83c56ca1ece4507e96a9d83f9664133a172a3e",
+          "block_number": 72,
+          "status": "0x1",
+          "payer_charge": "134758009183391"
+        },
+        {
+          "case": "adopt",
+          "transaction": "0xfb5c9176ad93c59779ccc6a969d56773256222be5be78b99279232cc1d407992",
+          "block_hash": "0x94a0caf3d7f00dac3d9203909809697144b31f9a469001c1c0668d9b0f0e23ff",
+          "block_number": 73,
+          "status": "0x0",
+          "payer_charge": "67033923198870"
+        },
+        {
+          "case": "publish-root",
+          "transaction": "0x10895173ab943d4766edb430067fc63e1aefbdce5b1cfc936959cfbf5b2b4370",
+          "block_hash": "0xce9cab330a0c2fb8955dc6aa3c1e005f804b7b4ecc75706c37d22513814207f0",
+          "block_number": 74,
+          "status": "0x1",
+          "payer_charge": "130548687666660"
+        },
+        {
+          "case": "recent-root",
+          "transaction": "0x5e3591fbe82026318e342b2fbc631754823c2505cc382d232a98a17f0ddad685",
+          "block_hash": "0xff32b317c03eb47c8ecc0361b4d4486b06374ef6a7c688c76cfbce0d9750ce19",
+          "block_number": 77,
+          "status": "0x1",
+          "payer_charge": "39510356620533"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x694bf8244c9b32f40a5090c8548f99e9c110cbcf47bb1e9bce78c93534af6bbb",
+          "block_hash": "0x12f5643186ec2493c789d8e37d48892d7beca623f72f4c43df170af3f2b90b48",
+          "block_number": 81,
+          "status": "0x1",
+          "payer_charge": "42858862860114"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0x30c3f5365c7f68e8ba8af620ca63e8fab1b6f1c31aa95699cfbbbca98b29f56b",
+          "block_hash": "0x25bb89293618a58f1da8bd1776ffaf0ff4e07e5fcc0be3583a5d366b37cc4478",
+          "block_number": 82,
+          "status": "0x0",
+          "payer_charge": "42211743757820"
+        }
+      ],
+      "negative_cases": [
+        "bad-signature",
+        "wrong-chain",
+        "insufficient-fee",
+        "no-payment",
+        "expired",
+        "wrong-root",
+        "keyed-store",
+        "assert-events",
+        "cli-missing-grant",
+        "cli-insufficient-cap"
+      ],
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+      "artifact": {
+        "id": 15368679563,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15368679563",
+        "sha256": "bbf89ff55a837600b9de2cf4c06789fdd69508a512f21a11020394965d84ff80",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-local-v1",
+          "image_id": "sha256:c45ff8a66642975b971ea7ab011e99e08eb280ac8fdcaf6094d3a3f8cecedafa",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-local-v1",
+          "image_id": "sha256:c45ff8a66642975b971ea7ab011e99e08eb280ac8fdcaf6094d3a3f8cecedafa",
+          "memory": 2048000000
+        }
+      }
+    },
+    {
+      "profile": "pr12041",
+      "source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "admission.json": {
+          "sha256": "da7b1c037becc025de42ac0d35584749be95c97e55143fe681dbe7d1b90c1a62",
+          "bytes": 95
+        },
+        "case-adopt.json": {
+          "sha256": "9f4605c9bdb339cb95eedbecda1c425459023ffe25d6b8c8eba56d934d73c8f5",
+          "bytes": 4738
+        },
+        "case-atomic-revert.json": {
+          "sha256": "44dd40aa79d4699595b09b8f354d31fcb15f10844a7123d6408440d8731b57e1",
+          "bytes": 5158
+        },
+        "case-expiry.json": {
+          "sha256": "ef74d7808516ed9717064a8e959c2a82e1dbf76b44604d3c8c47f599c8c33214",
+          "bytes": 6056
+        },
+        "case-paid-revert.json": {
+          "sha256": "91887b44aa500ebd4bf1e36fcf4a9155dc4101f4218180e7948b0e4d40e7b751",
+          "bytes": 5032
+        },
+        "case-publish-root.json": {
+          "sha256": "43dcbde1dc5c2f0df3f39ca3c0d3484bf13d160805b7d6e6fe0b513a8453b751",
+          "bytes": 4741
+        },
+        "case-recent-root.json": {
+          "sha256": "05b9ac548cb2f527258dfe1284bc5c70ae2b7abf609c582ce52e695698979fff",
+          "bytes": 6195
+        },
+        "case-recover.json": {
+          "sha256": "863126beda8b3c0bf913c4d6762096e5b8e1b31e1881521b375faf63ccd2f89d",
+          "bytes": 4930
+        },
+        "case-sponsored-store.json": {
+          "sha256": "b2e9f40d5d79d8b270887c6e1b5347d45a7247cef037804d246f87a729e7fdb7",
+          "bytes": 6243
+        },
+        "case-store.json": {
+          "sha256": "1f015c8c775cb4e9931eba894328ce6b10447c2dda79db370c29c6b08d6c4831",
+          "bytes": 5874
+        },
+        "cli-authorization.json": {
+          "sha256": "6cff9fbd4c971d0fcf5b13447dd9c5e26073404457c6cbf9d11548113c56fa8b",
+          "bytes": 319
+        },
+        "engine-0.json": {
+          "sha256": "dc1dd8f23b8e6b25f7174b63caeb4404a5dde97c7905f9909555ec98bd8fbd0d",
+          "bytes": 356824
+        },
+        "engine-1.json": {
+          "sha256": "ad45607132cbbc3dcaeb4426de156762d288fd955c84d6691af6709157378125",
+          "bytes": 357572
+        },
+        "evidence.json": {
+          "sha256": "4597dfb7399ae3edba7132e8e70a513914d37f02699531c9b882f1faec9fbb19",
+          "bytes": 2086
+        },
+        "features.json": {
+          "sha256": "90c83b03f4cfd962935634a6b3f111790dcfe517a39bcd0d42380ddcc1157aca",
+          "bytes": 212562
+        }
+      },
+      "admission": {
+        "result": "pass",
+        "profile": "pr12041",
+        "positive_cases": 11,
+        "negative_cases": 10
+      },
+      "cases": [
+        {
+          "case": "store",
+          "transaction": "0xbe500670c9745ca6c41d05dc801e5474ce6f9fc1ff2c30dde6572cca028fbdbc",
+          "block_hash": "0x319e31b336e98fe038b842a58e8a2f4f977d2866eae17d83f9d8a5f4a48b112f",
+          "block_number": 66,
+          "status": "0x1",
+          "payer_charge": "130725446177268"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0xc4227fa29898b9177d7746f45cf81d1a065af7c978f325a76a3a4492b8becd37",
+          "block_hash": "0xf9638369390fff1691d4d4f9d2ac9531070b4ad1e8de462800a22088a18f8c93",
+          "block_number": 67,
+          "status": "0x1",
+          "payer_charge": "42636552346702"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0xe0e318fbb6ea1673199235c1b1b9eda834b032f075bebef36242636a443460de",
+          "block_hash": "0x2b3625d3972fd5d9b81328b129b394e385771c9b362a84e1cbd1c5bcef4fdddf",
+          "block_number": 68,
+          "status": "0x0",
+          "payer_charge": "41988785546240"
+        },
+        {
+          "case": "atomic-revert",
+          "transaction": "0x22fc43f54796e3b80a1796c6a12dbe950f3185ac6ca157c67ae1989cd6218be6",
+          "block_hash": "0x69db1d9b79e0a4758ef483c03ab607453d9c020f265a9cd42fd5f691419abc1f",
+          "block_number": 69,
+          "status": "0x0",
+          "payer_charge": "49129900562625"
+        },
+        {
+          "case": "expiry",
+          "transaction": "0x8b7de929a0d6785de3f8579fe7e085fb2548ea72af2b2a4f83104b7c43a6badd",
+          "block_hash": "0xb23355ee071d1e00992091c81361d6c3e37d94a804a0a92d24f90fae671267fe",
+          "block_number": 70,
+          "status": "0x1",
+          "payer_charge": "36395177312736"
+        },
+        {
+          "case": "recover",
+          "transaction": "0xea9337680a767e92c4196dfa623959a8082cd24cff40ab819d38663c25a15b43",
+          "block_hash": "0xefa0bf312efe6050df4d5e419bfd05a8513ab3c4f647898ac0dda40bf8a3276e",
+          "block_number": 71,
+          "status": "0x1",
+          "payer_charge": "134759295901592"
+        },
+        {
+          "case": "adopt",
+          "transaction": "0xfb5c9176ad93c59779ccc6a969d56773256222be5be78b99279232cc1d407992",
+          "block_hash": "0xcfcf81597eeecce5486d79be16fe2cf557faca5d4e617a60bd7346b399ba6227",
+          "block_number": 72,
+          "status": "0x0",
+          "payer_charge": "67034483569670"
+        },
+        {
+          "case": "publish-root",
+          "transaction": "0x10895173ab943d4766edb430067fc63e1aefbdce5b1cfc936959cfbf5b2b4370",
+          "block_hash": "0x81ce5d0a23beff2d89cc6d1fcf10b2c72b168fb1ee25291a93e9047d9a186025",
+          "block_number": 73,
+          "status": "0x1",
+          "payer_charge": "130549642842474"
+        },
+        {
+          "case": "recent-root",
+          "transaction": "0x462fc9d0f74409c9cc5e222323ea72de02c440a24d8e5997862b7607290f3760",
+          "block_hash": "0x910d03a9c2d3a4200c22d673c8648ea390f49a51b9ea2db4a3e2345dcaad712c",
+          "block_number": 76,
+          "status": "0x1",
+          "payer_charge": "39510550412178"
+        },
+        {
+          "case": "sponsored-store",
+          "transaction": "0x8399a9f6cec82dc770e649719436f47535e0028f02ad47e2d48831fad7ca0d44",
+          "block_hash": "0x0f0515a0e04c23adee729be760033e53da4842105abe55e6a5655cc0eb2f15c7",
+          "block_number": 80,
+          "status": "0x1",
+          "payer_charge": "42631980896679"
+        },
+        {
+          "case": "paid-revert",
+          "transaction": "0xe929127ce0f9242a1ba2cfa2fec6ce55bdd302a933f93a543eb784e0d8a0d91b",
+          "block_hash": "0x7c6d2a7705b56d6174e184450cfe90684037ee45918508f34057ad5bfa66d7d2",
+          "block_number": 81,
+          "status": "0x0",
+          "payer_charge": "41984845431808"
+        }
+      ],
+      "negative_cases": [
+        "bad-signature",
+        "wrong-chain",
+        "insufficient-fee",
+        "no-payment",
+        "expired",
+        "wrong-root",
+        "keyed-store",
+        "assert-events",
+        "cli-missing-grant",
+        "cli-insufficient-cap"
+      ],
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+      "artifact": {
+        "id": 15369649017,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15369649017",
+        "sha256": "9955dadc3b076804b01428e0f075bd139e4963b5350bae330ce5d6918887e62d",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-pr12041",
+          "image_id": "sha256:4d29cd92e311106d20ebc61532e0c4e4a6c0da655c824d05cac5076b6dd9ccb7",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-pr12041",
+          "image_id": "sha256:4d29cd92e311106d20ebc61532e0c4e4a6c0da655c824d05cac5076b6dd9ccb7",
+          "memory": 2048000000
+        }
+      }
+    },
+    {
+      "profile": "history",
+      "source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "result": "pass",
+      "cleanup": true,
+      "files": {
+        "blob-inclusion.json": {
+          "sha256": "f11b5ae224eb5c3185160d83f796e373736cb929ea6f140dba6007d92e366421",
+          "bytes": 2948
+        },
+        "blob-submission.json": {
+          "sha256": "b301d4468d37ae1e834dfaccaf8abc31376321f946ec3ac886a53160a3e10918",
+          "bytes": 278311
+        },
+        "consensus-spec.json": {
+          "sha256": "55d4f5b594520c4fc1c4f2c2a31d07ff18536cefec52a703a1b138203dd2ae18",
+          "bytes": 9197
+        },
+        "evidence.json": {
+          "sha256": "c69d13a59f6d34bf789438826c0563c2e52e45f56c214c01d07a7e48faa3d1e6",
+          "bytes": 27721
+        },
+        "heze-finalized-header.json": {
+          "sha256": "8433edef4ea4fc2b7898cf4b4ebfe5ac71e437ce1a79d88698e00868c7337769",
+          "bytes": 775
+        },
+        "heze-finalized.json": {
+          "sha256": "e95415d49445efedcf457f3f6a5190dec90b68b12e4198b896aa73a2591aa601",
+          "bytes": 7252893
+        },
+        "inclusion.json": {
+          "sha256": "1143aaa9a18d53fd3780bd781d5240ff1faccbfe58a13f47dbce4705b6802a18",
+          "bytes": 2699
+        }
+      },
+      "historical_envelopes": 2,
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "consensus_source": "a4ceb86ebcb8925a195ad575605ae3748e302af5",
+      "artifact": {
+        "id": 15370067856,
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15370067856",
+        "sha256": "be84c3d75e5b3ec028c6a66c515aa824612d98340ea932dd889bb8dfb1e3b9e5",
+        "local_zip_digest_verified": true
+      },
+      "nodes": {
+        "vc-2-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:864e54aafa75f3d155df2cdd60b59f9384ab796026d43670c289b8482e16a7e7",
+          "memory": 1024000000
+        },
+        "vc-1-geth-lighthouse": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:864e54aafa75f3d155df2cdd60b59f9384ab796026d43670c289b8482e16a7e7",
+          "memory": 1024000000
+        },
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:864e54aafa75f3d155df2cdd60b59f9384ab796026d43670c289b8482e16a7e7",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:864e54aafa75f3d155df2cdd60b59f9384ab796026d43670c289b8482e16a7e7",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-local-v1",
+          "image_id": "sha256:ed41c3b40900b5a3edf98e6548bc64e08de8ced0460afec4cd929030f4245e7f",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-local-v1",
+          "image_id": "sha256:ed41c3b40900b5a3edf98e6548bc64e08de8ced0460afec4cd929030f4245e7f",
+          "memory": 2048000000
+        }
+      },
+      "history": {
+        "sponsored_slot": 67,
+        "blob_slot": 162,
+        "observer_join_slot": "256",
+        "historical_envelopes": 2,
+        "observer_image_matches_source_cls": true,
+        "original_sponsored_readback_after_restart": true,
+        "original_blob_readback_after_restart": true,
+        "blob_gas_used": 131072
+      }
+    }
+  ],
+  "public_complete": false,
+  "limits": [
+    "C01/C02 composition and C03/C04 lifecycle/witness contracts remain unresolved",
+    "Profile 2 enforcement, aggregate-proof composition and deferred adoption remain unselected",
+    "Optional 8504 and PR-12041 profiles are experimental; no finalized mainnet status claimed",
+    "Canonical PQ-byte gossip is not full PQ validity or omitted-witness transport",
+    "Quiescent retained-view restart is not live-chain catchup; observer ELs were already synchronized",
+    "Same-host latency samples do not qualify public-network tails",
+    "The 40 historical research profiles are audited smoke scripts, not 40 qualified feature E2Es"
+  ]
+}

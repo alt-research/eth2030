@@ -121,3 +121,10 @@ establishes that startup route; intercepting only positional init was insufficie
 Joined/split/missing/duplicate arguments, passthrough, exit and signal regressions
 cover the repair. All Go files remain byte-identical to the qualified native
 source; the hosted matrix must execute the repaired wrapper before qualification.
+
+The harness now additionally binds each tested transaction to both exact
+finalized beacon bids and both execution finalized heights. It waits for a
+published recent root to become strictly older than both canonical heads and
+drains in-flight proposals before restart instead of assuming a fixed sleep
+proves stability. The ordinary and optimized devnet harness suites pass 91
+tests; the native Go source and its complete/race qualification remain unchanged.

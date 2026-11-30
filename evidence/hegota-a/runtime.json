@@ -1,8 +1,8 @@
 {
   "date": "2026-11-30",
-  "source_base_commit": "da018350d0e9d6938e74dc4c82fc1e390c045495",
+  "source_base_commit": "c60cee1b5b960d29481184265e529ba69881975f",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "40a3e9e93247c9b27692c5b5fbb71ed45a4a62376f8f011d047489de4afe7ebc",
+  "source_fingerprint_sha256": "2aaa4dbd16fe9f89a7bfbd16e42c660f17e89b8b670ada1279a24d862dfc5128",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
@@ -365,8 +365,8 @@
     "pkg/cmd/hegota-feature-fixture/main.go": "ef89d5ded90d30224db81c3aea17a877b814e5fd388bc1bbcf47f1ce2a0fc8ad",
     "pkg/cmd/hegota-feature-fixture/main_test.go": "5d0db128e9bc99fb59a75cd666e2fc0e62d4ec9aba5c9bb9048fc66d9e5a588c",
     "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "392b03024788e91b7b81c17448b5767a7b42ea3c58b2820c1145d4c52abece7a",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "5ea311efc3cd459bb3147a11466c1bbcf572535395e07edf18416232b933f74e",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "17dd0c6995a32155bed46708ece0a657379c1b0a4f13f1d7c00ae2cc5c17279b",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "4b1410ee363f79594e9046baea93684fdb482b7745bc4fa10241de29110d6b5d",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "b49c16aa4357adab17f298d0a6a83fd55fdda7f1000f3fa0c603267737dfc984",
     "pkg/devnet/kurtosis/scripts/test_frame_history.py": "8ef85032cfebfd744d501b7704d2fee0f1c7b49330d71e01e89b353f4723c116",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
@@ -425,7 +425,7 @@
     "scope": "Prior source-specific runtime and harness evidence; not relabeled"
   },
   "tool_only_follow_up": {
-    "source_revision": "da018350d0e9d6938e74dc4c82fc1e390c045495",
+    "source_revision": "c60cee1b5b960d29481184265e529ba69881975f",
     "record": "docs/reviews/pr-173/DEVNET_LOCAL.json"
   }
 }

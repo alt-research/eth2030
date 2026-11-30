@@ -79,3 +79,12 @@ states and qualification limits are recorded in
 not relabeled as checks of later documentation commits. C01/C02, missing
 lifecycle/witness contracts and the Profile 2/canonical-artifact release gates
 remain open; this is not blanket Hegota release approval.
+
+## Comprehensive devnet E2E campaign in progress
+
+The user requested complete feature testing and stronger real-devnet E2E
+coverage. Inventory includes Hegota A–E and the legacy feature runner. The local
+host has neither Docker nor Kurtosis, so actual pinned network runs will use
+the repository's hosted Linux workflow. Local native tests and harness
+regressions remain independently executable. No historical or superficial
+smoke result will be relabeled as a current feature E2E pass.

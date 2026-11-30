@@ -29,3 +29,11 @@ this source-bound local snapshot does not pre-claim a hosted outcome.
 The completed audit is [NORMATIVE_SCOPE.md](NORMATIVE_SCOPE.md). Completion means
 this review's checks were performed, not that unresolved upstream composition
 or experimental-artifact gates have been closed.
+
+## Comprehensive devnet E2E campaign
+
+- [ ] Inventory every Hegota A–E feature and legacy feature profile, identify existing real-network consumers, missing assertions and unsupported compositions.
+- [ ] Make E2E admission fail closed: no absent verifier, empty stimulus, inactive fork, missing endpoint or skipped assertion may count as feature success.
+- [ ] Add meaningful signed-transaction/state/receipt and negative controls to supported native devnet feature lanes without inventing uncertain consensus rules.
+- [ ] Execute the complete native regression/source checks and real pinned devnets; retain exact-source peer, finality, restart and cleanup evidence.
+- [ ] Document reproducible commands, per-feature results and remaining specification/infrastructure blockers; commit/push owned changes and English PR updates.

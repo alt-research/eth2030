@@ -110,3 +110,14 @@ A62/B79/C106/D55/E53 consumer also passes the fresh 36-package race run with
 differential cases, 125 source-tool tests in each Python mode and 86 devnet
 harness tests in each mode pass. Source records are refreshed with explicit
 historical proof/control identities; no old network run qualifies the new matrix.
+
+Tool-only follow-ups now pass 90 devnet harness tests in each Python mode.
+Rollback stimuli write distinct application values. The qualification wrapper
+also handles the pinned package's actual native `--override.genesis=PATH` or
+split startup interface, preserves the original genesis, forwards termination
+to the proxy/native process group, and cleans its temporary copy. The immutable
+[launcher source](https://github.com/ethpandaops/ethereum-package/blob/c4a8e15d40f0965f3728f776d72f1954440ad96b/src/el/geth/geth_launcher.star)
+establishes that startup route; intercepting only positional init was insufficient.
+Joined/split/missing/duplicate arguments, passthrough, exit and signal regressions
+cover the repair. All Go files remain byte-identical to the qualified native
+source; the hosted matrix must execute the repaired wrapper before qualification.

@@ -6,12 +6,12 @@ Review-only branch: `codex/hegota-composition-audit`, based on published PR
 head `4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a`. This audit does not change
 the published implementation or select unmerged proposal rules.
 
-- [ ] Confirm repository/upstream revisions and distinguish selected rules from discussion-only alternatives.
-- [ ] Inspect activation, transaction encoding/signing, fee and gas boundaries shared by Groups A–E.
-- [ ] Inspect code adoption/recovery dependencies, assertion rollback and canonical paymaster isolation.
-- [ ] Inspect omission/build/import decisions, retained Engine views, witness transport and Profile 2 gates.
-- [ ] Reproduce suspected contradictions with focused native tests or independent review probes.
-- [ ] Record confirmed conflicts, intentionally gated compositions and non-conflicting behavior separately; verify builds and commit owned review evidence.
+- [x] Confirm repository/upstream revisions and distinguish selected rules from discussion-only alternatives.
+- [x] Inspect activation, transaction encoding/signing, fee and gas boundaries shared by Groups A–E.
+- [x] Inspect code adoption/recovery dependencies, assertion rollback and canonical paymaster isolation.
+- [x] Inspect omission/build/import decisions, retained Engine views, witness transport and Profile 2 gates.
+- [x] Reproduce suspected contradictions with focused native tests or independent review probes.
+- [x] Record confirmed conflicts, intentionally gated compositions and non-conflicting behavior separately; verify builds and commit owned review evidence.
 
 Baseline: merged PR #171 at `cc31afffaa12919bbc08dc854c03af1e1928dc3c`.
 Branch: `codex/hegota-e-integration`. Read-only refs and independent A/B/C/D

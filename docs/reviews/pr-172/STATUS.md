@@ -1,5 +1,26 @@
 # Group E status
 
+## Cross-group composition review — November 30, 2026
+
+Separate review branch `codex/hegota-composition-audit`, based on published
+head `4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a`. Production source, expected
+oracles, references and the published PR branch are unchanged. The
+[composition review](COMPOSITION_CONFLICTS.md) distinguishes the general-Frame
+and byte-capacity FOCIL conflicts, the runtime omitted-witness gate, retained
+Engine view lifecycle risk, open code-adoption alternatives, sponsor rollback
+economics, inactive Profile 2 model mismatch and IL selection diversity.
+
+Two fresh native overlay probes reproduce retained verdict replacement and
+verify that a bad PQ witness does not poison a correct copy on another
+connection. All registered A 62/B 79/C 102/D 55/E 45 consumers pass. The
+ten-package full run has 6,540 named passes and 74 inventoried optional skips;
+no required consumer skips. The focused ten-package race run has 577 named
+passes, including both probes, with no skips or failures. Additional missing
+consumers, full build, targeted vet, the 12/12 differential baseline and the
+unchanged pinned-worktree A–E evidence/source checkers pass. Details and exact
+log identities are in [the evidence record](COMPOSITION_CONFLICTS_EVIDENCE.json).
+This is not a new hosted CI, external CL or public release qualification.
+
 ## Current final builder publication correction
 
 Further review reproduced a Bogota MUST-satisfy violation: a requested Frame

@@ -679,5 +679,24 @@
     ],
     "old_network_outcomes_relabelled": false
   },
-  "public_complete": false
+  "public_complete": false,
+  "qualification_sources": {
+    "native_go": "0614ed6813ea3731a1a272f9964220a4e67eb15a",
+    "tool_follow_up": "a3d694df1b0108d90a65fe7e848e36cd14287755",
+    "go_files_unchanged": true
+  },
+  "tool_only_follow_up": {
+    "source_revision": "a3d694df1b0108d90a65fe7e848e36cd14287755",
+    "scope": "Fresh rollback-state stimuli/admission regressions; native full/race logs retain their original byte-identical Go identity",
+    "python": {
+      "python": {
+        "tests": 87,
+        "log_sha256": "009a196189c977bf9281311529099af9dbb136103a262f615aa16ba901aa2644"
+      },
+      "python-optimized": {
+        "tests": 87,
+        "log_sha256": "74578fa2f27d042c582748a7ad2943cacb0fdfe63f4780f33555ea18a59eab92"
+      }
+    }
+  }
 }

@@ -287,11 +287,13 @@ class MatrixAdmissionTests(unittest.TestCase):
     manifest = {"sender": "0x1", "sponsor": "0x2", "paymaster": "0x3", "store": "store",
                 "reverter": "reverter", "reverter_initial_value": 7, "coded_signer": "0x4", "adopter": "adopter",
                 "adopted_code": "0x42", "accounts": {"adopter": {"code": "0x1234"}}}
-    def complete(self):
-        profile = "base"
+    def complete(self, profile="base"):
         evidence = {"profile": profile, "source": "native", "consensus_source": suite.external.CL_REVISION,
                     "package_source": suite.base.PACKAGE_REV, "result": "pass", "enclave_removed": True, "public_complete": False, "remaining_containers": [], "remaining_volumes": []}
-        cases = ["store", "sponsored-store", "paid-revert", "atomic-revert", "expiry", "recover", "adopt", "publish-root", "recent-root", "sponsored-store", "paid-revert"]
+        cases = ["store", "sponsored-store", "paid-revert", "atomic-revert", "expiry", "recover", "adopt", "publish-root", "recent-root"]
+        if profile == "extensions": cases += ["assert-events", "assert-revert"]
+        if profile == "keyed": cases += ["keyed-store", "single-use", "keyed-store"]
+        else: cases += ["sponsored-store", "paid-revert"]
         records, journals = [], [[], []]
         for i, case in enumerate(cases):
             signed, receipt, block = ReceiptAdmissionTests().value(case)
@@ -299,29 +301,39 @@ class MatrixAdmissionTests(unittest.TestCase):
             receipt["blockHash"] = block["hash"] = "block" + str(i)
             receipt["blockNumber"] = block["number"] = hex(i + 1)
             block["transactions"] = [signed["transaction"]]
-            if case == "adopt":
+            if case == "adopt" and profile != "extensions":
                 receipt["frameResults"][-1]["status"] = "0x0"
                 receipt["status"] = "0x0"
             block.update(baseFeePerGas="0x1", stateRoot="root"+str(i), timestamp=hex(100+i))
             sponsor = case in ("sponsored-store", "paid-revert")
-            receipt["payer"] = "0x2" if sponsor else "0x1"
+            receipt["payer"] = ("0x3" if profile in ("local-v1", "pr12041") else "0x2") if sponsor else "0x1"
             charge = 256 * 1000000001
             read = {"receipt": receipt, "block": block, "state_root": block["stateRoot"], "timestamp": block["timestamp"],
                     "payer_balances": [str(charge), "0"], "charge": str(charge), "sender_nonces": [i, i+1],
                     "sender_balances": ["0x0", "0x0"] if sponsor else [hex(charge), "0x0"], "application_storage": ["42", "42"]}
             if case in ("paid-revert", "atomic-revert"): read["reverter_storage"] = ["0x7", "0x7"]
-            if case == "recover": read["recovered"] = "0x4"
-            if case == "adopt": read.update(adopter_codes=["0x1234", "0x1234"], adopter_storage=["0x0", "0x0"])
-            record = {"origin": "cli" if i >= 9 else "fixture", "signed": signed, "readback": read,
+            if case == "recover": read["recovered"] = "0x0" if profile == "extensions" else "0x4"
+            if case == "adopt": read.update(adopter_codes=["0x1234", "0x42" if profile == "extensions" else "0x1234"], adopter_storage=["0x0", "0x2a" if profile == "extensions" else "0x0"])
+            if case in ("keyed-store", "single-use"):
+                sequence = 1 if i == 11 else 0
+                signed["sequence"] = sequence
+                read["sender_nonces"] = [i, i]
+                read["nonce_words"] = [hex(2**64-1 if case == "single-use" else sequence+1)] * 2
+            cli = profile != "keyed" and i >= len(cases)-2
+            record = {"origin": "cli" if cli else "fixture", "signed": signed, "readback": read,
                       "peer_readbacks": [copy.deepcopy(read), copy.deepcopy(read)]}
-            if i >= 9:
+            if cli:
                 record.update(cli_report={"receipt": receipt}, cli_exit_code=1 if case == "paid-revert" else 0,
                               cli_error="Frame included and gas charged" if case == "paid-revert" else "")
             records.append(record)
             for journal in journals:
                 journal.append({"method": "engine_newPayloadV6", "block_hash": block["hash"], "result": {"status": "VALID", "inclusionListSatisfied": True}})
         negatives = []
-        for case in ("bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root", "keyed-store", "assert-events", "sponsored-store", "cli-missing-grant", "cli-insufficient-cap"):
+        required = {"bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root"}
+        required |= {"store", "keyed-store", "single-use", "assert-events"} if profile == "keyed" else {"keyed-store", "cli-missing-grant", "cli-insufficient-cap"}
+        if profile != "extensions": required.add("assert-events")
+        if profile in ("base", "extensions"): required.add("sponsored-store")
+        for case in sorted(required):
             negatives.append({"case": case, "nonce_unchanged": True, "both_rejected": True, "absent_from_pools_and_chain": True,
                               "errors": [{"code": -32000, "message": "rejected"}] * 2, "rejected_before_signing": True,
                               "exit_code": 1, "error": "explicit uncompensated grant" if case == "cli-missing-grant" else "exceeds",
@@ -345,6 +357,17 @@ class MatrixAdmissionTests(unittest.TestCase):
 
     def test_complete_artifacts_and_required_cases_are_admitted(self):
         self.assertEqual(suite.admit(*self.complete(), "base", "native", self.manifest)["result"], "pass")
+
+    def test_each_profile_requires_its_exact_scenarios_and_keyed_words(self):
+        for profile in ("base", "extensions", "keyed", "local-v1", "pr12041"):
+            with self.subTest(profile=profile):
+                self.assertEqual(suite.admit(*self.complete(profile), profile, "native", self.manifest)["result"], "pass")
+        for mutation in ("successor-substitution", "nonce-word"):
+            evidence, details, journals = self.complete("keyed")
+            if mutation == "successor-substitution": details["positive_cases"][-1]["signed"]["case"] = "store"
+            else: details["positive_cases"][-1]["readback"]["nonce_words"] = ["0x1", "0x1"]
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                suite.admit(evidence, details, journals, "keyed", "native", self.manifest)
 
     def test_missing_case_negative_peer_finality_cleanup_or_source_cannot_pass(self):
         for mutation in ("positive", "negative", "peer", "finality", "cleanup", "source", "cli", "restart", "duplicate", "execution-finality", "unrelated-bid", "unfinalized-case", "missing-binding"):

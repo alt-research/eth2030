@@ -18,9 +18,13 @@ concurrency:
 
 jobs:
   external-heze:
-    name: Native EL and independent Heze CL acceptance
+    name: Native EL and independent Heze CL acceptance (${{ matrix.profile }})
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [heze, base, extensions, keyed, local-v1, pr12041, history]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -81,14 +85,39 @@ jobs:
           docker build -f tools/hegota/Dockerfile.interop --build-arg SOURCE_REVISION="$(git rev-parse HEAD)" -t eth2030:frame-control .
           cd pkg
           go build -o "$RUNNER_TEMP/hegota-e-fixture" ./cmd/hegota-e-fixture
+          go build -o "$RUNNER_TEMP/hegota-feature-fixture" ./cmd/hegota-feature-fixture
+          go build -tags goethkzg -o "$RUNNER_TEMP/send-frame" ./cmd/send-frame
+      - name: Build explicit private feature image without changing the native binary
+        if: matrix.profile != 'heze' && matrix.profile != 'history'
+        run: |
+          docker build -f pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features --build-arg FEATURE_PROFILE="${{ matrix.profile }}" -t "eth2030:feature-${{ matrix.profile }}" .
+      - name: Install digest-pinned historical-envelope hash and signing utility
+        if: matrix.profile == 'history'
+        run: |
+          curl --fail --location --retry 3 https://github.com/foundry-rs/foundry/releases/download/v1.5.1/foundry_v1.5.1_linux_amd64.tar.gz -o "$RUNNER_TEMP/foundry.tar.gz"
+          echo '73640b01bd9ed29fdb4965085099371f8cf0dbbec3e2086cf54564efc4dcfe88  '"$RUNNER_TEMP/foundry.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/foundry.tar.gz" -C "$RUNNER_TEMP" cast
+          sudo install "$RUNNER_TEMP/cast" /usr/local/bin/cast
       - name: Run actual signed gossip, omission, fork choice, restart and PQ transport measurements
+        if: matrix.profile == 'heze'
         run: |
           mkdir -p "$RUNNER_TEMP/hegota-e"
           nproc > "$RUNNER_TEMP/hegota-e/cpus.txt"
           free -h > "$RUNNER_TEMP/hegota-e/memory.txt"
           docker version > "$RUNNER_TEMP/hegota-e/docker.txt"
           python3 tools/hegota/run_external_heze.py --package .interop-package --fixture-tool "$RUNNER_TEMP/hegota-e-fixture" --output "$RUNNER_TEMP/hegota-e/network"
+      - name: Execute actual feature transactions, negative controls, finality and historical restart
+        if: matrix.profile != 'heze' && matrix.profile != 'history'
+        run: |
+          mkdir -p "$RUNNER_TEMP/hegota-e"
+          python3 pkg/devnet/kurtosis/scripts/run-hegota-features.py --profile "${{ matrix.profile }}" --package .interop-package --fixture-tool "$RUNNER_TEMP/hegota-feature-fixture" --frame-tool "$RUNNER_TEMP/send-frame" --output "$RUNNER_TEMP/hegota-e/network"
+      - name: Execute actual sponsored/blob Frames and independent observer history
+        if: matrix.profile == 'history'
+        run: |
+          mkdir -p "$RUNNER_TEMP/hegota-e"
+          python3 pkg/devnet/kurtosis/scripts/run-frame-history-control.py --package .interop-package --frame-tool "$RUNNER_TEMP/send-frame" --output "$RUNNER_TEMP/hegota-e/network"
       - name: Require actual complete acceptance and owned-resource cleanup
+        if: matrix.profile == 'heze'
         run: |
           python3 - <<'PY'
           import json,os
@@ -105,11 +134,43 @@ jobs:
           assert result['pq_transport']['transaction_bytes']<=8192
           assert result['public_complete'] is False
           PY
+      - name: Independently admit complete source-bound feature artifacts
+        if: matrix.profile != 'heze' && matrix.profile != 'history'
+        env:
+          FEATURE_PROFILE: ${{ matrix.profile }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util,json,os
+          from pathlib import Path
+          path=Path('pkg/devnet/kurtosis/scripts/run-hegota-features.py')
+          spec=importlib.util.spec_from_file_location('feature_admission',path)
+          suite=importlib.util.module_from_spec(spec);spec.loader.exec_module(suite)
+          root=Path(os.environ['RUNNER_TEMP'])/'hegota-e/network'
+          result=suite.admit(json.loads((root/'evidence.json').read_text()),json.loads((root/'features.json').read_text()),[json.loads((root/f'engine-{i}.json').read_text()) for i in range(2)],os.environ['FEATURE_PROFILE'],os.environ['GITHUB_SHA'])
+          print(json.dumps(result))
+          PY
+      - name: Require actual canonical/blob history and owned cleanup
+        if: matrix.profile == 'history'
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads((Path(os.environ['RUNNER_TEMP'])/'hegota-e/network/evidence.json').read_text())
+          assert r['source']==r['execution_source']==os.environ['GITHUB_SHA']
+          assert r['consensus_source']=='bc56927fdb0c31f908286ec39013e4452864dc18'
+          assert r['result']=='pass' and r['enclave_removed'] is True
+          assert r['sponsored']['finalized_on_both_pairs'] is True
+          assert r['after_restart']==r['sponsored']['frame']
+          assert len(r['observer']['historical_envelopes'])==2
+          assert r['blob_after_restart']['receipt']==r['blob']['receipt']
+          assert r['blob_after_restart']['storage']==[0,1]
+          assert int(r['blob']['receipt']['blobGasUsed'],16)==131072
+          PY
       - name: Retain complete results and exact source identities
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: hegota-e-independent-heze-${{ github.sha }}
+          name: hegota-e-independent-${{ matrix.profile }}-${{ github.sha }}
           path: ${{ runner.temp }}/hegota-e
           if-no-files-found: error
           retention-days: 90

@@ -1,0 +1,7 @@
+# The base contains the exact native EL and qualification-only Engine proxy.
+FROM eth2030:frame-control
+ARG FEATURE_PROFILE
+ENV ETH2030_QUALIFICATION_PROFILE=${FEATURE_PROFILE}
+COPY pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py /usr/local/lib/eth2030/hegota_feature_genesis.py
+RUN mv /usr/local/bin/geth /usr/local/bin/geth-engine-proxy && printf '#!/bin/sh\nexec python3 /usr/local/lib/eth2030/hegota_feature_genesis.py "$@"\n' > /usr/local/bin/geth && chmod +x /usr/local/bin/geth
+LABEL qualification="private-hegota-feature-e2e" feature_profile="${FEATURE_PROFILE}"

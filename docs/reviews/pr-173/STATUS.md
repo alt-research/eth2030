@@ -88,3 +88,17 @@ host has neither Docker nor Kurtosis, so actual pinned network runs will use
 the repository's hosted Linux workflow. Local native tests and harness
 regressions remain independently executable. No historical or superficial
 smoke result will be relabeled as a current feature E2E pass.
+
+The campaign adds five explicit native feature profiles plus separate existing
+Heze and blob/observer-history lanes. Public-key-only signed stimuli pass 75
+named native execution regressions, including actual recent-root publication
+then verification, paid rollback, assertion/event opcodes, adoption/recovery and
+keyed replay domains. Harness admission independently requires all occurrences,
+both peer verdicts, finality, CLI receipt retention and cleanup. Legacy scripts
+cannot promote missing RPC/verifiers or absent Frame stimulus to a feature pass.
+The old PASS table is reclassified as unqualified smoke descriptions; the
+40-profile inventory is [LEGACY_SMOKE_AUDIT.json](LEGACY_SMOKE_AUDIT.json).
+
+[DEVNET_TESTING.md](DEVNET_TESTING.md) documents exact pins, isolated topology,
+each profile's assertions, commands and unresolved public composition gates.
+Network qualification remains pending actual hosted execution at the new source.

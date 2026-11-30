@@ -22,6 +22,14 @@ BLOB_TARGET = "0x0000000000000000000000000000000000007101"
 KEY1, KEY2 = "0x" + "0" * 63 + "1", "0x" + "0" * 63 + "2"
 
 
+def private_history_profile():
+    text = (SCRIPTS.parent / "configs/frame-paymaster-history.yaml").read_text()
+    marker = '"--rpc.rate_limit=0"'
+    if text.count(marker) != 2:
+        raise ValueError("unexpected private history profile")
+    return text.replace(marker, marker + ', "--rpc.allow-insecure", "--experimental-frame-paymaster-v1"')
+
+
 def payload(record):
     return record["data"]["message"]["payload"]
 
@@ -206,9 +214,11 @@ def main():
     signal.signal(signal.SIGTERM, control.interrupt)
     evidence = {"enclave": enclave, "source": control.run("git", "-C", str(base.REPO), "rev-parse", "HEAD"), "package": control.PACKAGE_REV}
     try:
+        profile = args.output / "private-history-profile.yaml"
+        profile.write_text(private_history_profile())
         with (args.output / "launch.log").open("w") as log:
-            control.run_job(["bash", str(SCRIPTS / "run-devnet.sh"), "frame-paymaster-history", enclave], log, 420,
-                env={**os.environ, "KURTOSIS_PACKAGE": str(args.package.resolve()), "SKIP_EL_IMAGE_BUILD": "1"})
+            control.run_job(["kurtosis", "run", str(args.package.resolve()), "--args-file", str(profile), "--enclave", enclave], log, 600,
+                env=dict(os.environ))
         evidence["enclave_id"] = control.enclave_id("kt-" + enclave)
         evidence["nodes"] = control.collect_images(enclave)
         evidence["execution_source"] = control.run("docker", "image", "inspect", "eth2030:frame-control", "--format", '{{index .Config.Labels "commit"}}')
@@ -217,6 +227,11 @@ def main():
         beacons = [control.endpoint(enclave, name, "http") for name in control.CL]
         evidence["sponsored"] = verifier.verify(enclave, 900, args.frame_tool.resolve(), args.output, PAYMASTER)
         verify_history(enclave, evidence, rpcs, beacons, args.frame_tool.resolve(), args.output)
+        evidence["result"] = "pass"
+    except BaseException as error:
+        evidence["result"] = "fail"
+        evidence["error"] = type(error).__name__ + ": " + str(error)
+        raise
     finally:
         try:
             # Docker inspection never starts a stopped Kurtosis engine. Preserve
@@ -235,6 +250,8 @@ def main():
                 control.cleanup(enclave, evidence, was_running)
             finally:
                 (args.output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    if evidence.get("result") != "pass" or evidence.get("enclave_removed") is not True:
+        raise RuntimeError("incomplete Frame history qualification")
     print("Verified paymaster, blob and observer history; removed", enclave, flush=True)
 
 

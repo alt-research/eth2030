@@ -1,0 +1,242 @@
+import copy
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SCRIPTS = Path(__file__).resolve().parent
+
+
+def load(name, filename):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+suite = load("feature_suite_test", "run-hegota-features.py")
+genesis = suite.genesis
+
+
+class GenesisSelectionTests(unittest.TestCase):
+    def test_selects_only_declared_existing_rules_without_mutating_input(self):
+        for profile in genesis.PROFILES:
+            original = {"config": {"chainId": 3151908, "bogotaTime": 100}, "alloc": {"fixture": {"balance": "1"}}}
+            before = copy.deepcopy(original)
+            selected = genesis.select_genesis(original, profile)
+            self.assertEqual(original, before)
+            self.assertEqual(selected["alloc"], before["alloc"])
+            wanted = {"eip8151Time", "eip8298Time", "eip7906Time"} if profile == "extensions" else {"eip8250Time"} if profile == "keyed" else set()
+            self.assertEqual(set(selected["config"]) - set(original["config"]), wanted)
+            self.assertTrue(all(selected["config"][name] == 100 for name in wanted))
+            self.assertNotIn("eip8504Time", selected["config"])
+
+    def test_rejects_ambiguous_unpinned_and_precomposed_genesis(self):
+        good = {"config": {"chainId": 3151908, "bogotaTime": 100}}
+        for change in ({"chainId": 1}, {"bogotaTime": None}, {"hogotaTime": 100}, {"eip8504Time": 100}, {"eip8250Time": 100}, {"bogotaTime": True}):
+            value = copy.deepcopy(good)
+            value["config"].update(change)
+            with self.assertRaises(ValueError):
+                genesis.select_genesis(value, "extensions")
+        with self.assertRaises(ValueError):
+            genesis.select_genesis(good, "proof-and-ssz")
+
+    def test_generated_profiles_keep_private_rpc_and_mutually_exclusive_paymasters(self):
+        for profile in genesis.PROFILES:
+            text = suite.profile_text(profile, {"accounts": {"0xfixture": {"code": "0x00"}}})
+            self.assertEqual(text.count('"--rpc.allow-insecure"'), 2)
+            self.assertEqual(text.count("eth2030:feature-" + profile), 2)
+            self.assertEqual(text.count("--experimental-frame-paymaster-v1"), 2 if profile == "local-v1" else 0)
+            self.assertEqual(text.count("--experimental-frame-paymaster-12041"), 2 if profile == "pr12041" else 0)
+            line = next(line for line in text.splitlines() if "additional_preloaded_contracts:" in line)
+            self.assertIn("0xfixture", json.loads(line.split(":", 1)[1]))
+
+
+class ReceiptAdmissionTests(unittest.TestCase):
+    def value(self, case="store"):
+        signed = {"case": case, "transaction": "0xabc", "value": 42}
+        statuses = suite.statuses(case, "extensions") or [1] * (3 if case in ("expiry", "recent-root", "assert-events", "sponsored-store") else 2)
+        frames = [{"status": hex(status), "gasUsed": "0x0" if status == 2 else "0x64", "stateGasUsed": "0x0"} for status in statuses]
+        logs = [{"address": "0x0000000000000000000000000000000000007400", "data": "0x2a"}] if case in ("store", "sponsored-store", "expiry", "recent-root", "assert-events", "keyed-store", "single-use") else []
+        receipt = {"type": "0x6", "transactionHash": "0xabc", "blockHash": "0xdef", "frameResults": frames,
+                   "status": "0x0" if 0 in statuses else "0x1", "gasUsed": "0x100", "logs": logs}
+        return signed, receipt, {"hash": "0xdef", "transactions": ["0xabc"]}
+
+    def test_accepts_real_outcome_shapes_including_paid_failure_and_skips(self):
+        for case in ("store", "expiry", "recent-root", "assert-events", "atomic-revert", "assert-revert", "paid-revert"):
+            signed, receipt, block = self.value(case)
+            suite.check_receipt(receipt, block, signed, "extensions")
+
+    def test_rejects_smoke_only_empty_foreign_or_unanchored_receipts(self):
+        for field, value in (("type", "0x0"), ("transactionHash", "0xother"), ("blockHash", "0xother"), ("frameResults", []), ("gasUsed", "0x0"), ("logs", []), ("status", "0x0")):
+            signed, receipt, block = self.value()
+            receipt[field] = value
+            with self.assertRaises(ValueError):
+                suite.check_receipt(receipt, block, signed, "base")
+        signed, receipt, block = self.value()
+        block["transactions"].append("0xanother")
+        with self.assertRaises(ValueError):
+            suite.check_receipt(receipt, block, signed, "base")
+
+    def test_rejects_refunded_state_gas_or_logs_leaking_after_rollback(self):
+        for case in ("atomic-revert", "assert-revert"):
+            for mutation in ("state", "logs", "skip"):
+                signed, receipt, block = self.value(case)
+                if mutation == "state":
+                    receipt["frameResults"][1]["stateGasUsed"] = "0x1"
+                elif mutation == "logs":
+                    receipt["logs"] = [{"data": "0x2a"}]
+                else:
+                    receipt["frameResults"][-1]["gasUsed"] = "0x1"
+                with self.assertRaises(ValueError):
+                    suite.check_receipt(receipt, block, signed, "extensions")
+
+    def test_negative_control_requires_error_and_absence_from_pool_and_chain(self):
+        signed = {"case": "wrong-chain", "transaction": "0xabc", "raw": "0x06c0"}
+        for response in ({"result": "0xabc"}, {"error": {}}, {"error": {"code": -32000, "message": "invalid"}}):
+            def rpc(url, method, *params):
+                if method == "eth_getTransactionCount":
+                    return "0x1"
+                return None
+            with patch.object(suite.network, "fetch", return_value=response), patch.object(suite.network, "rpc", side_effect=rpc):
+                if response.get("error", {}).get("message"):
+                    self.assertTrue(suite.rejected(["a", "b"], signed, {"sender": "sender"})["both_rejected"])
+                else:
+                    with self.assertRaises(ValueError):
+                        suite.rejected(["a", "b"], signed, {"sender": "sender"})
+        with patch.object(suite.network, "fetch", return_value={"error": {"code": -32000, "message": "invalid"}}), patch.object(suite.network, "rpc", return_value="0x1"):
+            with self.assertRaises(ValueError):
+                suite.rejected(["a", "b"], signed, {"sender": "sender"})
+
+    def test_peer_state_disagreement_is_not_accepted_as_one_peer_success(self):
+        with patch.object(suite, "readback", side_effect=[{"root": "a"}, {"root": "b"}]), patch.object(suite.base, "wait_for", side_effect=lambda f, *_: f()):
+            with self.assertRaises(ValueError):
+                suite.await_both(["a", "b"], {}, "base", {})
+
+
+class LegacyRunnerTests(unittest.TestCase):
+    def test_assertion_based_historical_reference_rejects_optimized_execution(self):
+        program = "import importlib.util; s=importlib.util.spec_from_file_location('r'," + repr(str(SCRIPTS / "reference_fast_confirmation_window.py")) + "); m=importlib.util.module_from_spec(s); s.loader.exec_module(m); m.verify(None)"
+        result = subprocess.run([sys.executable, "-O", "-c", program], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("requires assertion-enabled Python", result.stderr)
+
+    def isolated_runner(self, *, verifier, endpoint):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scripts = root / "pkg/devnet/kurtosis/scripts"
+            (scripts / "features").mkdir(parents=True)
+            (scripts.parent / "configs/features").mkdir(parents=True)
+            (scripts.parent / "configs/features/epbs.yaml").write_text("participants: []\n")
+            shutil.copyfile(SCRIPTS / "run-feature-tests.sh", scripts / "run-feature-tests.sh")
+            (scripts / "check-consensus.sh").write_text("exit 0\n")
+            if verifier:
+                (scripts / "features/verify-epbs.sh").write_text("exit 0\n")
+            binaries = root / "bin"
+            binaries.mkdir()
+            for name, program in {
+                "docker": "exit 0",
+                "git": "echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "sleep": "exit 0",
+                "kurtosis": '''echo "$*" >> "$COMMANDS_FILE"
+if [[ "$1 $2" == "enclave inspect" ]]; then echo 'uuid el-1-geth-lighthouse'; fi
+if [[ "$1 $2" == "port print" && "${@: -1}" == "rpc" && "$TEST_RPC" == "yes" ]]; then echo 127.0.0.1:8545; fi
+exit 0''',
+            }.items():
+                path = binaries / name
+                path.write_text("#!/usr/bin/env bash\n" + program + "\n")
+                path.chmod(0o755)
+            environment = {**os.environ, "PATH": str(binaries) + os.pathsep + os.environ["PATH"],
+                           "TEST_RPC": "yes" if endpoint else "no", "COMMANDS_FILE": str(root / "commands")}
+            result = subprocess.run(["bash", str(scripts / "run-feature-tests.sh"), "epbs"], capture_output=True, text=True, env=environment, timeout=10)
+            commands = (root / "commands").read_text()
+            summary = (scripts.parent / "results/summary.txt").read_text()
+            return result, commands, summary
+
+    def test_missing_endpoint_or_verifier_cannot_be_smoke_success(self):
+        for verifier, endpoint, message in ((False, True, "Missing feature verifier"), (True, False, "Could not resolve RPC")):
+            result, commands, summary = self.isolated_runner(verifier=verifier, endpoint=endpoint)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn(message, result.stdout)
+            self.assertNotIn("SMOKE_PASS", summary)
+            self.assertNotIn("enclave rm -f eth2030-epbs\n", commands)
+
+    def test_smoke_result_never_claims_complete_feature_e2e(self):
+        result, commands, summary = self.isolated_runner(verifier=True, endpoint=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("SMOKE_PASS", summary)
+        self.assertIn("feature_e2e_qualified=false", summary)
+        self.assertNotIn("enclave rm -f eth2030-epbs\n", commands)
+
+    def test_unknown_feature_fails_before_launch_even_without_docker(self):
+        result = subprocess.run(["bash", str(SCRIPTS / "run-feature-tests.sh"), "not-a-feature"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unknown feature", result.stderr)
+
+    def test_list_is_offline_and_labels_legacy_scope(self):
+        result = subprocess.run(["bash", str(SCRIPTS / "run-feature-tests.sh"), "--list"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("frame-mempool", result.stdout)
+
+
+class MatrixAdmissionTests(unittest.TestCase):
+    def complete(self):
+        profile = "base"
+        evidence = {"profile": profile, "source": "native", "consensus_source": suite.external.CL_REVISION,
+                    "package_source": suite.base.PACKAGE_REV, "result": "pass", "enclave_removed": True, "public_complete": False}
+        cases = ["store", "sponsored-store", "paid-revert", "atomic-revert", "expiry", "recover", "adopt", "publish-root", "recent-root", "sponsored-store", "paid-revert"]
+        records, journals = [], [[], []]
+        for i, case in enumerate(cases):
+            signed, receipt, block = ReceiptAdmissionTests().value(case)
+            signed["transaction"] = receipt["transactionHash"] = "tx" + str(i)
+            receipt["blockHash"] = block["hash"] = "block" + str(i)
+            block["transactions"] = [signed["transaction"]]
+            if case == "adopt":
+                receipt["frameResults"][-1]["status"] = "0x0"
+                receipt["status"] = "0x0"
+            record = {"signed": signed, "readback": {"receipt": receipt, "block": block, "timestamp": "0x64"}}
+            if i >= 9:
+                record.update(cli_report={"receipt": receipt}, cli_exit_code=1 if case == "paid-revert" else 0,
+                              cli_error="Frame included and gas charged" if case == "paid-revert" else "")
+            records.append(record)
+            for journal in journals:
+                journal.append({"method": "engine_newPayloadV6", "block_hash": block["hash"], "result": {"status": "VALID", "inclusionListSatisfied": True}})
+        negatives = []
+        for case in ("bad-signature", "wrong-chain", "insufficient-fee", "no-payment", "expired", "wrong-root", "keyed-store", "assert-events", "sponsored-store", "cli-missing-grant", "cli-insufficient-cap"):
+            negatives.append({"case": case, "nonce_unchanged": True, "both_rejected": True, "absent_from_pools_and_chain": True,
+                              "errors": [{"code": -32000, "message": "rejected"}] * 2, "rejected_before_signing": True})
+        checkpoint = {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": "100"}}}
+        details = {"profile": profile, "positive_cases": records, "negative_cases": negatives,
+                   "all_cases_finalized_on_both_pairs": True, "finalized_checkpoints": [checkpoint, copy.deepcopy(checkpoint)],
+                   "genesis_time": 0, "seconds_per_slot": 1,
+                   "restart": {"before": {"execution_hash": "head"}, "after": {"execution_hash": "head"},
+                               "all_tested_receipts_and_state_retained": True, "live_chain_catchup_qualified": False}}
+        return evidence, details, journals
+
+    def test_complete_artifacts_and_required_cases_are_admitted(self):
+        self.assertEqual(suite.admit(*self.complete(), "base", "native")["result"], "pass")
+
+    def test_missing_case_negative_peer_finality_cleanup_or_source_cannot_pass(self):
+        for mutation in ("positive", "negative", "peer", "finality", "cleanup", "source", "cli", "restart", "duplicate"):
+            evidence, details, journals = self.complete()
+            if mutation == "positive": details["positive_cases"].pop(0)
+            if mutation == "negative": details["negative_cases"].pop(0)
+            if mutation == "peer": journals[1] = []
+            if mutation == "finality": details["finalized_checkpoints"][1]["execution_optimistic"] = True
+            if mutation == "cleanup": evidence["enclave_removed"] = False
+            if mutation == "source": evidence["source"] = "old"
+            if mutation == "cli": details["positive_cases"][-1]["cli_exit_code"] = 0
+            if mutation == "restart": details["restart"]["after"] = {"execution_hash": "different"}
+            if mutation == "duplicate": details["positive_cases"][0] = details["positive_cases"][1]
+            with self.subTest(mutation=mutation), self.assertRaises(ValueError):
+                suite.admit(evidence, details, journals, "base", "native")
+
+
+if __name__ == "__main__":
+    unittest.main()

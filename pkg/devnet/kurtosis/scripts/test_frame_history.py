@@ -10,6 +10,12 @@ spec.loader.exec_module(history)
 
 
 class FrameHistoryTests(unittest.TestCase):
+    def test_history_profile_explicitly_selects_private_rpc_and_only_local_paymaster(self):
+        text = history.private_history_profile()
+        self.assertEqual(text.count('"--rpc.allow-insecure"'), 2)
+        self.assertEqual(text.count('"--experimental-frame-paymaster-v1"'), 2)
+        self.assertNotIn("--experimental-frame-paymaster-12041", text)
+
     def fixture(self):
         return {"version": "heze", "execution_optimistic": False, "finalized": True,
                 "data": {"message": {"beacon_block_root": "beacon", "payload": {"block_hash": "execution", "transactions": ["0x06"]}}, "signature": "signature"}}

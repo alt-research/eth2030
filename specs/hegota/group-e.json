@@ -926,6 +926,20 @@
     "docs/reviews/pr-172/LATEST_7805_QUALIFICATION.json",
     "docs/reviews/pr-172/LATEST_2718.md",
     "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json",
-    "pkg/engine/README.md"
+    "pkg/engine/README.md",
+    "pkg/cmd/hegota-feature-fixture/main.go",
+    "pkg/cmd/hegota-feature-fixture/main_test.go",
+    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py",
+    "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py",
+    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py",
+    "pkg/devnet/kurtosis/scripts/test_frame_history.py",
+    "pkg/devnet/kurtosis/scripts/run-feature-tests.sh",
+    "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh",
+    "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh",
+    "pkg/devnet/kurtosis/README.md",
+    "docs/reviews/pr-173/DEVNET_TESTING.md",
+    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py"
   ]
 }

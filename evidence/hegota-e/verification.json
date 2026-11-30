@@ -1,7 +1,7 @@
 {
   "date": "2026-11-30",
   "timezone": "Asia/Shanghai",
-  "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
+  "source_revision": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -18,7 +18,7 @@
     ".github/workflows/hegota-e-interop.yml": "06c07719f275b4011f5b66f86eb63e6efbde64c1ec5e1bb3fe3a54cbc5aca490",
     "docs/plans/hegota-e/COMPOSITION.md": "c0e89ce2acdfdb03070e82782b99a8991ea12370039cbbe838d470e516e6d932",
     "docs/plans/hegota-e/PLAN.md": "d6c5ac0f5b889b13cc4e11d04d8917e2fb216872bb2ba3193699cd4ee0b0ef7d",
-    "docs/reviews/pr-172/EXTERNAL_HEZE.md": "c86ef16498f6dd58f35a89066b7f17e643c7a5a36e1936fd33a2d7f580848942",
+    "docs/reviews/pr-172/EXTERNAL_HEZE.md": "1355bb6fe1acaa0616d408f44434d0ba02f8034fbb99e39dc09e3df1b1f1c537",
     "docs/reviews/pr-172/LATEST_2718.md": "a9ddb36c360fad0529eb989d6b21095152fd0921c6341084d1a7e109e2594679",
     "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json": "46a9f73cc38e6833781029a2f32f0d8f36f03e03c4c75cbb6d3c24a6d086adee",
     "docs/reviews/pr-172/LATEST_7805.md": "bfba787145f34c79bdfed105ad8719dc2422781ca3f72b6b6134a0c541f3033e",
@@ -139,12 +139,12 @@
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
-    "tools/hegota/run_external_heze.py": "cba252a8c35a6f82dd381b4518235b64449540e7c6fa8acee0a812d7cd72f7ee",
+    "tools/hegota/run_external_heze.py": "50f0432006c3307176a3aeacbcfa132a4f6d7fde37376a080476d9675f1efea1",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
-    "tools/hegota/test_external_heze.py": "a8a15c159d4cdbf948faf1833ac046f6a38ef0ca35fd5bd5b6489c225e42d33e",
+    "tools/hegota/test_external_heze.py": "9a0bd361959bafdc02bb6031b4689ad569454e95c78a2c080eb41b73cea86b9b",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
   },
-  "source_fingerprint_sha256": "3f73b0ec5200680446cffd551449de51c13e775bce179fbf7fb9b81f045e21b3",
+  "source_fingerprint_sha256": "9d9aca7500e57b1948f8aaba3211c3989f1f2ffd0fb9d28d52912c89f1567708",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -218,8 +218,10 @@
     "scope": "Historical source-specific evidence remains at this immutable revision; no old run is relabeled as a current run."
   },
   "additional_qualification": {
-    "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
-    "record": "docs/reviews/pr-173/QUALIFICATION.json"
+    "source_revision": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
+    "record": "docs/reviews/pr-173/CI_RESTART_FIX.json",
+    "go_byte_identical_to": "c5b1610a5019e330b223504b9183c12a943edf5b",
+    "original_go_qualification": "docs/reviews/pr-173/QUALIFICATION.json"
   },
   "race_scope": {
     "mandatory_consumers_passed": [

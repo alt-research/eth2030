@@ -1,0 +1,38 @@
+{
+  "source_revision": "20a37b9f0dc85af22a1e2cf47ee193433803f405",
+  "failed_pr_head": "c5b1610a5019e330b223504b9183c12a943edf5b",
+  "failed_tested_merge": "3dd7bfd3c374db1cb9c920495a7dd16bc108be0c",
+  "failed_run": "https://github.com/alt-research/eth2030/actions/runs/46346145370",
+  "failed_step": "Run actual signed gossip, omission, fork choice, restart and PQ transport measurements",
+  "failure": "TimeoutError: invalid IL was not tolerated independently by both CL/EL pairs: no matching result",
+  "artifacts": {
+    "evidence.json": "7844a43388f255d516a70be4453381cbc06abb485c741fb353401b1b00267e03",
+    "engine-0.json": "8a21ff9f86373b28d688e2689c29a7f2601246c60f51686e8319d4f0d7bc2445",
+    "engine-1.json": "7720244876e90bd6f97a5e656786574470399f47ce35afff2b232fa4da8d05e9",
+    "omission.json": "26ec2b494766aa91fea90b0eb437257f3aa250977c9de60cf00536128071e079",
+    "el-1-geth-lighthouse.log": "01fd843d9424eb3751d7fb54ff4482561f46b0fab4e0865f1708b5f2e6ef3acc",
+    "cl-1-lighthouse-geth.log": "572f8d11e30a4b463cd50c7aa60c0c66b8f14bae754ce3066b8aa7ae38df09c8"
+  },
+  "prior_controls": {
+    "signed_inclusion_and_common_finality": "pass",
+    "independent_valid_false_omission_and_cl_restart_retention": "pass",
+    "later_invalid_IL_control": "fail; not excused"
+  },
+  "observed_cause": "After the CL restart the isolated EL missed parent payloads and correctly returned SYNCING; it had no EL peers because the private fixture deliberately uses different network IDs. The peer continued importing. No shared independently VALID/true payload could be observed.",
+  "repair": "Pause both validator services, wait for matching non-optimistic CL and EL heads to remain stable for a slot, restart CL, require retained unsatisfied decision and unchanged heads, resume both validator services on success or failure.",
+  "qualification_scope": "Quiescent CL verdict persistence; live-chain catchup with isolated ELs remains unqualified. No Engine responses, missing-parent rules, consensus rules, expected oracles or reference pins changed.",
+  "go_source_byte_identical_to": "c5b1610a5019e330b223504b9183c12a943edf5b",
+  "preserved_go_qualification": "docs/reviews/pr-173/QUALIFICATION.json",
+  "fresh_python": {
+    "normal": 125,
+    "optimized": 125,
+    "normal_log_sha256": "d824624b654c104059ac53781716cdb14621874dc7a113a7ee06259c6efafc15",
+    "optimized_log_sha256": "3c14e0437a58309395b4251afcd4bcb2c32d719174250c86694aff7f0d51a44c"
+  },
+  "fresh_go_build": {
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "hosted_outcome": "New exact-head rerun required; actual results are maintained in the English PR description.",
+  "sensitive_logs": "launch.log was neither read nor published; only selected evidence/log digests are recorded."
+}

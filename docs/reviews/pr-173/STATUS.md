@@ -46,3 +46,9 @@ unchanged heads after restart, then resumes producers, including on failures.
 Live-chain catchup is explicitly unqualified. The frozen Go qualification
 remains byte-identical; fresh Python and source checks qualify this harness
 change, followed by a new publication-head network run.
+
+Fresh harness qualification passes 125 Python tests in each mode, the complete
+local build and all A–E source checks. [CI_RESTART_FIX.json](CI_RESTART_FIX.json)
+records the failed run, selected artifact digests, precise repair and preserved
+Go-source equivalence. A new exact-head hosted run is required; it is not
+pre-claimed here.

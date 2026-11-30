@@ -9,3 +9,11 @@
 
 Publication-head CI completion is recorded in the live English PR description;
 this source-bound local snapshot does not pre-claim a hosted outcome.
+
+## Hosted restart-fixture repair
+
+- [x] Retain the failed exact-head run and diagnose actual missing-parent/SYNCING responses from peer journals and service logs.
+- [x] Quiesce both validator services for the retained-verdict restart check; require verified, matching, stable heads before restart and unchanged heads afterward.
+- [x] Cover optimistic/divergent/missing heads, producer pause/resume ordering and failure cleanup; pass 125 tool tests in both modes.
+- [x] Preserve all Go qualification identities and explicit protocol gates; refresh source checks and publish the harness-only fix.
+- [x] Track the replacement exact-head network/proof outcomes in the English PR without treating a pending run as a pass.

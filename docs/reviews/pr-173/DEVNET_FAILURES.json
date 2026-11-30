@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "attempts": [
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751533591",
+      "profile": "extensions",
+      "outcome": "failed before transaction execution during EL startup",
+      "native_error": "invalid genesis fork schedule: EIP8151 requires prior or simultaneous EIP-8038 activation",
+      "cause": "The package supplies Amsterdam/Bogota but omits the client-specific private gas-repricing schedule. Selecting 8151 without that existing prerequisite was invalid. Frame feature profiles must also select 8141 prerequisite gas rules explicitly.",
+      "classification": "test genesis dependency selection; native validation correctly rejected it; not a new EIP conflict",
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15364555438,
+        "sha256": "85734e8c90fe0ab20e28ac2ecc61cd66f90f6492c8d596249413e61eca3ce456",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15364555438",
+        "files": {
+          "evidence.json": {
+            "sha256": "d7af21de94823f97e563a1b3306af350c71e7abc7092606a92166ebcd20d3dc7",
+            "bytes": 923
+          },
+          "launch.log": {
+            "sha256": "d372ee6faa429cd41e2d5edd20c327b8fcca7d0591b603599d6abf0bb20af7fa",
+            "bytes": 33121
+          },
+          "private-profile.yaml": {
+            "sha256": "fe7ff882df77cf3beb9e75bef58b7d040744d92d034896f971ca019ae8378879",
+            "bytes": 7672
+          }
+        }
+      },
+      "repair": "Select the existing prior/simultaneous Glamsterdam gas schedule for private Frame profiles, preserve compatible explicit schedules and reject late/conflicting ones; use the same local-v1 qualification image for history. Native consensus/config validation remains unchanged.",
+      "repaired_run": "pending; never relabel this failed attempt as a pass"
+    }
+  ]
+}

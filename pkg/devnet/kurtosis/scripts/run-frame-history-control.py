@@ -27,6 +27,9 @@ def private_history_profile():
     marker = '"--rpc.rate_limit=0"'
     if text.count(marker) != 2:
         raise ValueError("unexpected private history profile")
+    if text.count("eth2030:frame-control") != 2:
+        raise ValueError("unexpected history execution image")
+    text = text.replace("eth2030:frame-control", "eth2030:feature-local-v1")
     return text.replace(marker, marker + ', "--rpc.allow-insecure", "--experimental-frame-paymaster-v1"')
 
 
@@ -221,7 +224,7 @@ def main():
                 env=dict(os.environ))
         evidence["enclave_id"] = control.enclave_id("kt-" + enclave)
         evidence["nodes"] = control.collect_images(enclave)
-        evidence["execution_source"] = control.run("docker", "image", "inspect", "eth2030:frame-control", "--format", '{{index .Config.Labels "commit"}}')
+        evidence["execution_source"] = control.run("docker", "image", "inspect", "eth2030:feature-local-v1", "--format", '{{index .Config.Labels "commit"}}')
         evidence["consensus_source"] = control.run("docker", "image", "inspect", "eth2030cl:frame-control", "--format", '{{index .Config.Labels "source_commit"}}')
         rpcs = [control.endpoint(enclave, name, "rpc") for name in control.EL]
         beacons = [control.endpoint(enclave, name, "http") for name in control.CL]

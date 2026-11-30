@@ -88,9 +88,11 @@ jobs:
           go build -o "$RUNNER_TEMP/hegota-feature-fixture" ./cmd/hegota-feature-fixture
           go build -tags goethkzg -o "$RUNNER_TEMP/send-frame" ./cmd/send-frame
       - name: Build explicit private feature image without changing the native binary
-        if: matrix.profile != 'heze' && matrix.profile != 'history'
+        if: matrix.profile != 'heze'
+        env:
+          FEATURE_IMAGE_PROFILE: ${{ matrix.profile == 'history' && 'local-v1' || matrix.profile }}
         run: |
-          docker build -f pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features --build-arg FEATURE_PROFILE="${{ matrix.profile }}" -t "eth2030:feature-${{ matrix.profile }}" .
+          docker build -f pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features --build-arg FEATURE_PROFILE="$FEATURE_IMAGE_PROFILE" -t "eth2030:feature-$FEATURE_IMAGE_PROFILE" .
       - name: Install digest-pinned historical-envelope hash and signing utility
         if: matrix.profile == 'history'
         run: |

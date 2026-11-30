@@ -15,6 +15,7 @@ class FrameHistoryTests(unittest.TestCase):
         self.assertEqual(text.count('"--rpc.allow-insecure"'), 2)
         self.assertEqual(text.count('"--experimental-frame-paymaster-v1"'), 2)
         self.assertNotIn("--experimental-frame-paymaster-12041", text)
+        self.assertEqual(text.count("eth2030:feature-local-v1"), 2)
 
     def fixture(self):
         return {"version": "heze", "execution_optimistic": False, "finalized": True,

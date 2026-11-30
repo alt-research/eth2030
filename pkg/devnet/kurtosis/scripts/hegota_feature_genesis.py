@@ -31,6 +31,15 @@ def select_genesis(original, profile):
         raise ValueError("input already selects an optional composition")
     if config.get("chainId") != 3151908:
         raise ValueError("feature wrapper requires the prefunded private chain")
+    # EIP-8141 depends on the selected 2780/7778/7976/8037 schedule; EIP-8151
+    # additionally requires 8038. The pinned package emits Amsterdam/Bogota,
+    # not this client's separate private gas-repricing timestamp. Select the
+    # existing prerequisite explicitly instead of bypassing native validation.
+    parents = [config[name] for name in ("glamsterdamTime", "glamsterdanTime") if config.get(name) is not None]
+    if any(type(value) is not int or value < 0 or value > times[0] for value in parents) or len(set(parents)) > 1:
+        raise ValueError("private Frame profile requires a prior or simultaneous selected gas schedule")
+    if not parents:
+        config["glamsterdamTime"] = times[0]
     if profile == "extensions":
         for key in ("eip8151Time", "eip8298Time", "eip7906Time"):
             config[key] = times[0]

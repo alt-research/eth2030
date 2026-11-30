@@ -79,10 +79,18 @@ class GenesisSelectionTests(unittest.TestCase):
             selected = genesis.select_genesis(original, profile)
             self.assertEqual(original, before)
             self.assertEqual(selected["alloc"], before["alloc"])
-            wanted = {"eip8151Time", "eip8298Time", "eip7906Time"} if profile == "extensions" else {"eip8250Time"} if profile == "keyed" else set()
+            wanted = {"glamsterdamTime"} | ({"eip8151Time", "eip8298Time", "eip7906Time"} if profile == "extensions" else {"eip8250Time"} if profile == "keyed" else set())
             self.assertEqual(set(selected["config"]) - set(original["config"]), wanted)
             self.assertTrue(all(selected["config"][name] == 100 for name in wanted))
             self.assertNotIn("eip8504Time", selected["config"])
+
+    def test_frame_prerequisite_is_preserved_and_late_or_conflicting_parent_rejected(self):
+        for parent in (0, 100):
+            original = {"config": {"chainId": 3151908, "bogotaTime": 100, "glamsterdamTime": parent}}
+            self.assertEqual(genesis.select_genesis(original, "extensions")["config"]["glamsterdamTime"], parent)
+        for fields in ({"glamsterdamTime": 101}, {"glamsterdamTime": True}, {"glamsterdamTime": 0, "glamsterdanTime": 1}):
+            with self.assertRaises(ValueError):
+                genesis.select_genesis({"config": {"chainId": 3151908, "bogotaTime": 100, **fields}}, "base")
 
     def test_rejects_ambiguous_unpinned_and_precomposed_genesis(self):
         good = {"config": {"chainId": 3151908, "bogotaTime": 100}}

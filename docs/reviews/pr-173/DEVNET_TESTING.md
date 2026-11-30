@@ -29,6 +29,10 @@ All lanes use chain 3151908, public fixture keys 1/2, independent Lighthouse
 `bc56927fdb0c31f908286ec39013e4452864dc18`, ethereum-package
 `c4a8e15d40f0965f3728f776d72f1954440ad96b` and the existing digest-pinned genesis
 generator. Images bind the actual source and profile. Both EL pools are isolated.
+Frame feature/history lanes explicitly select the existing private Glamsterdam
+gas schedule no later than Hegota: EIP-8141 requires 2780/7778/7976/8037, and
+EIP-8151 also requires 8038. The package's Amsterdam/Bogota timestamps alone do
+not select that client schedule. Missing prerequisites must fail native validation.
 Feature fixtures are explicitly submitted to both ELs; the CLI submits to one.
 Only the separate Heze lane proves committee-to-proposer delivery without pool
 propagation.

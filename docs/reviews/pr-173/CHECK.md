@@ -20,8 +20,12 @@ this source-bound local snapshot does not pre-claim a hosted outcome.
 
 ## Normative scope and duplicate-work audit
 
-- [ ] Verify latest upstream source/discussion identities against the selected immutable rules without adopting pending alternatives.
-- [ ] Classify every production change as normative implementation, EIP-permitted local policy, diagnostic, research-only model or test infrastructure.
-- [ ] Inspect A–E activation/defaults and outstanding composition gates; identify any public claim that exceeds selected specifications.
-- [ ] Compare PR-only changes with current master and existing implementations for duplicate paths or repeated work.
-- [ ] Recheck meaningful consumers/source gates and local build, document precise findings, commit and push owned audit changes with English PR content.
+- [x] Verify latest upstream source/discussion identities against the selected immutable rules without adopting pending alternatives.
+- [x] Classify every production change as normative implementation, EIP-permitted local policy, diagnostic, research-only model or test infrastructure.
+- [x] Inspect A–E activation/defaults and outstanding composition gates; identify any public claim that exceeds selected specifications.
+- [x] Compare PR-only changes with current master and existing implementations for duplicate paths or repeated work.
+- [x] Recheck meaningful consumers/source gates and local build, document precise findings, commit and push owned audit changes with English PR content.
+
+The completed audit is [NORMATIVE_SCOPE.md](NORMATIVE_SCOPE.md). Completion means
+this review's checks were performed, not that unresolved upstream composition
+or experimental-artifact gates have been closed.

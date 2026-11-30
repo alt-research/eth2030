@@ -3,9 +3,9 @@
 Baseline: `26b35a5886734f3d0e98a19275a4e6b255439ee5`, targeting merged
 PR #172 master `7c3e2036288468ca47116e5f6fefb36880ea605e`.
 
-Review is in progress. The initial remote snapshot is mergeable: nine checks
-have passed and seven remain running, with no observed failures. Running checks
-are not counted as successful qualification. This review preserves C01/C02
+At the initial remote snapshot the PR was mergeable: nine checks had passed
+and seven remained running, with no observed failures. That historical snapshot
+was not counted as completed qualification. This review preserves C01/C02
 rule-composition boundaries, C03/C04 unspecified lifecycle/witness contracts,
 unselected C05 semantics and the Profile 2/canonical-paymaster activation gates.
 
@@ -52,3 +52,30 @@ local build and all A–E source checks. [CI_RESTART_FIX.json](CI_RESTART_FIX.js
 records the failed run, selected artifact digests, precise repair and preserved
 Go-source equivalence. A new exact-head hosted run is required; it is not
 pre-claimed here.
+
+## Completed runtime qualification and normative-scope audit
+
+The replacement runtime head `6fa7437b61b35b90aab9b49818c6a964648c07c5`
+subsequently passed all 17 hosted checks, including all actual-proof families
+and independent Heze acceptance. The English PR retains links, tested merge
+identity, artifact digests and the earlier failed attempt separately.
+
+The subsequent [normative-scope audit](NORMATIVE_SCOPE.md) found no additional
+consensus defect or duplicate active executor in PR #173. All seven production
+changes are classified by authority and scope. Fresh upstream file comparisons
+reconcile historical 8250/8037/8038 references and explicitly separate the old
+8369 research model from current Informational text. Unmerged proposals remain
+unselected as consensus replacements. Mainnet defaults and experimental
+recognition gates are unchanged; existing optional experiments are not claimed
+to be finalized specifications or safe in every custom composition.
+
+Fresh local validation passes 90 named tests in 12 packages with no skips or
+failures, full build and all A–E source checks. This audit changes only scoped
+review documents; runtime, tests, tooling, specifications, website and workflows
+remain byte-identical to `6fa7437b`. Source hashes, test identities, open upstream
+states and qualification limits are recorded in
+[NORMATIVE_SCOPE_EVIDENCE.json](NORMATIVE_SCOPE_EVIDENCE.json) and
+[NORMATIVE_UPSTREAM.json](NORMATIVE_UPSTREAM.json). Earlier hosted outcomes are
+not relabeled as checks of later documentation commits. C01/C02, missing
+lifecycle/witness contracts and the Profile 2/canonical-artifact release gates
+remain open; this is not blanket Hegota release approval.

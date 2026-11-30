@@ -1,0 +1,563 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "qualified_source": "33ab248ffeb977372c4c44a15c496a51c9e2773c",
+  "baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
+  "scope": "Client-owned signing, research isolation, local selection and diagnostics only; no consensus or expected-oracle changes.",
+  "full_suite": {
+    "log_sha256": "9bf79d180dc3eaa94c5c2bd26725ba8d363589926896451ab86da2042f869b0f",
+    "named_test_or_subtest_events": {
+      "pass": 24292,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 225,
+      "fail": 0,
+      "skip": 20
+    },
+    "started_packages": 245,
+    "completed_packages": 245,
+    "exit_code": 0
+  },
+  "required_consumer_race": {
+    "log_sha256": "1c101a5d56c98f2a9be0cce360e4a157e76c5270a2cb0e88fdc38d8fa52b0021",
+    "named_test_or_subtest_events": {
+      "pass": 953,
+      "fail": 0,
+      "skip": 0
+    },
+    "package_events": {
+      "pass": 35,
+      "fail": 0,
+      "skip": 0
+    },
+    "started_packages": 35,
+    "completed_packages": 35,
+    "exit_code": 0
+  },
+  "focused_race_with_review_probes": {
+    "log_sha256": "5c2482f0e8f79563c336ca9cf913f4b27219c3099205f62a97d4b51fe004d3af",
+    "named_test_or_subtest_events": {
+      "pass": 83,
+      "fail": 0,
+      "skip": 0
+    },
+    "package_events": {
+      "pass": 7,
+      "fail": 0,
+      "skip": 0
+    },
+    "started_packages": 7,
+    "completed_packages": 7,
+    "exit_code": 0
+  },
+  "required_consumers": {
+    "b": 79,
+    "c": 105,
+    "d": 55,
+    "e": 53,
+    "a": 62
+  },
+  "required_skips": 0,
+  "python_tests": {
+    "normal": 123,
+    "optimized": 123,
+    "devnet": 70
+  },
+  "differential_baseline": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+  },
+  "build": {
+    "all_packages": true,
+    "entrypoints": [
+      "native",
+      "upstream-geth-wrapper"
+    ]
+  },
+  "vet": {
+    "all_packages": true,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "compiled_controls": [
+    {
+      "name": "BLS-authentication",
+      "failed_consumer": "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeAuthenticatedGossipAndFailureAtomicity",
+      "log_sha256": "6279fdcff7501146560e57a15f302f18983a3cc9205acdab1724f6f4fa9c4351",
+      "overlay_sources": {
+        "pkg/focil/heze/validation.go": "428a2b66f4047b0eb563a8dcb3e7b9a87f3687b515e551bb9e8c550c86190dc6"
+      }
+    },
+    {
+      "name": "strict-timeliness",
+      "failed_consumer": "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeBranchTimelinessEquivocationAndOwnership",
+      "log_sha256": "30d5c69067f2c7d2e0d7ec94761519bd7e567f713c409410fde362b655a17433",
+      "overlay_sources": {
+        "pkg/focil/heze/types.go": "02031e474cfc0a6bb6459ff6b4491ad375d79c1ba1f162723dc4c76094503b6a"
+      }
+    },
+    {
+      "name": "nonce-cascade",
+      "failed_consumer": "github.com/eth2030/eth2030/core/block::TestGroupEBuilderReverseNonceILCascade",
+      "log_sha256": "3ce4d6bf6d41c848e5a130cd331b0c62e91f83094c4e39d6e2ca17f22434ecce",
+      "overlay_sources": {
+        "pkg/core/block/inclusion_queue.go": "9432bef4130b990fdc74f7602fe585673cc3d1f76e7e3ffe68be6abc83aa6df0"
+      }
+    },
+    {
+      "name": "RLP-byte-cap",
+      "failed_consumer": "github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback",
+      "log_sha256": "5c01264650725fbbe15c3ecfb57a2d42907c9b6037d76dbce5054d3eab66c7ab",
+      "overlay_sources": {
+        "pkg/core/block/inclusion_size.go": "1dca9cbad911e28d4d238f305ef22c954ce4626a51c0387dfea96320b03367c6"
+      }
+    },
+    {
+      "name": "signature-budget",
+      "failed_consumer": "github.com/eth2030/eth2030/focil::TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure",
+      "log_sha256": "cdcd0cd5c4a2757fbf4b081e994821c4c0bf56e41aa3aa91caf9be848758457a",
+      "overlay_sources": {
+        "pkg/focil/vops_reference.go": "fbcf857109f9c8a1da907b6a7e49dd4bcd918f7bb36b9a0106ad0b10b33c7f11"
+      }
+    },
+    {
+      "name": "omission-verdict",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEHezeGossipNativeEngineForkchoiceAndRestart",
+      "log_sha256": "dff4ec5ccbb5312a9ff31badc5e22b90c44ae7b2f59e042b69ad864c6bae03e2",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "20a23be880c243b61adb1cfbe79a9d7fa1ad76ffd440581688afef21c6f44372"
+      }
+    },
+    {
+      "name": "pooled-IL-witness",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
+      "log_sha256": "f1d0cf0bfc657df7561081987a9a06089f070cb3b0c9b702d0abcf1ffe07daf0",
+      "overlay_sources": {
+        "pkg/node/backend/engine_backend.go": "a8fa547e223406bd2fd473bbd92b10061920d20a62559efb184d39c130e9fc9e"
+      }
+    },
+    {
+      "name": "expired-cache-pruning",
+      "failed_consumer": "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeRequestsRetentionAndReauthenticatedRestart",
+      "log_sha256": "b658ba93a142dc1c00cdb365251a8b9601a115e79100b330269a70f6a54d97cb",
+      "overlay_sources": {
+        "pkg/focil/heze/store.go": "3dee795f74ee824b0611206d6bb64e9c352677125e36e8947bfa52251b60c17e"
+      }
+    },
+    {
+      "name": "ignored-type3",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability",
+      "log_sha256": "bb3d6b0bbe8917b74eda62faa849e6d30d31c39dbbeb8eb8b516fcd5118a67cb",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "f57eb80d21d18ba77e27bffa5a81134a4eab8fb2c154c4d6cc35be81a4cd98ba"
+      }
+    },
+    {
+      "name": "failed-id-retry",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
+      "log_sha256": "b68625e69dbeec2368cf5d7bc1df99a7a79c41d7b706aac5c18016abd303907d",
+      "overlay_sources": {
+        "pkg/node/backend/engine_fcu.go": "34421f0b77f74149eea78ab874b07cc42dcc52753fc2d0b61c2896171b6caba4"
+      }
+    },
+    {
+      "name": "IL-type3-cannot-stall-builder",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability",
+      "log_sha256": "f09cd8654969a6aa798238e0c0c81d7e6a8a0987df65321f05f253729940ba5d",
+      "overlay_sources": {
+        "pkg/core/block/inclusion_queue.go": "236c5551a9960ee2b0411556ea2fc0e989d78e5e3ae4b9f15700dea561b724ad"
+      }
+    },
+    {
+      "name": "malformed-proof-tolerance",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
+      "log_sha256": "349bb28d8928b87a732d9761e64b0ec2b624e831bc85e8bb5ecf6e6e19bc3eca",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "0a8dbb23fb995746a5142993ef40ab63bf988afe919bf17e7f09bb534819639b",
+        "pkg/core/execution/frame_preconditions_8141.go": "495345ddd0897830a539de2ad11e8ea0245e9bea13c0135b586df6e718ba1a76"
+      }
+    },
+    {
+      "name": "append-header-metadata",
+      "failed_consumer": "github.com/eth2030/eth2030/core/types::TestGroupEExactAppendRLPAllPrefixAndGasBoundaries",
+      "log_sha256": "2d04cd72b29397dd76f1c21f56df782f04ee4c13416cb3bbd2270d4610ec47ed",
+      "overlay_sources": {
+        "pkg/core/types/block_append_size.go": "6b6f6cd308d40e568a612398fbc7de29ad8c76a30d0d3354f51e198e4f8867d4"
+      }
+    },
+    {
+      "name": "finalized-verdict",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
+      "log_sha256": "c7dc229ac3f541f594c197f6ce3901d05fd9bb731ed3467038b727c106852f77",
+      "overlay_sources": {
+        "pkg/core/chain/bogota_payload.go": "8c9ab51dc8e130fbc2825fe3db1d68354895a0a35daa8f857d4b8ed3579d306d"
+      }
+    },
+    {
+      "name": "reconfigured-authentication",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEHezeReconfigureReauthenticatesMemoryAtomically",
+      "log_sha256": "88408cad31d1bc534365ecf07d868b0675edc9dd07bde092926108e516e6f9b8",
+      "overlay_sources": {
+        "pkg/node/heze_inclusion.go": "3470542743550984501e2e31864d6ae951866aa578f1dbb367408ca89114a209"
+      }
+    },
+    {
+      "name": "transaction-end-accounts",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "log_sha256": "3883991a23b7dec768db1331e9902e00b16ca1b6b585c5cdd7fd6331f72239a6",
+      "overlay_sources": {
+        "pkg/node/backend/inclusion_state.go": "2a13ce20e70b515fca8d66d822808ae46c6befef305835e6ae4b89f6c6c520a6"
+      }
+    },
+    {
+      "name": "pre-execution-Frame-enforcement",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration",
+      "log_sha256": "e460810e3608daf1d6e1768e5f40017b272b8f943f537e1141be077503cf3b27",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "be81d0d3727773bcd41577a82c11de43fc3a0819e72a206b0bf67c3f51870bd2"
+      }
+    },
+    {
+      "name": "transaction-end-prefix",
+      "failed_consumer": "github.com/eth2030/eth2030/core/execution::TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems",
+      "log_sha256": "a09846a418f6a0e8945af6e09ef30b655773ef2088780e2cf79b9e150c6a7a82",
+      "overlay_sources": {
+        "pkg/core/execution/processor.go": "3c4398ee88053504b3380eb9164e412b0b181d51b03c0ded58ef31a3535da8a1"
+      }
+    },
+    {
+      "name": "pruned-BAL-boundary",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "log_sha256": "6d09770e0d66345a1de63b2e084dd172ca1b98c77da98c34806952c9614a4a29",
+      "overlay_sources": {
+        "pkg/node/backend/inclusion_state.go": "201deed55383954015f0ada1a5697712dd7ebfa8c32403b4cb9f3a78ae6d0054"
+      }
+    },
+    {
+      "name": "legacy-live-boundary",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "log_sha256": "fc581547b45ef94321b4a5ac186909487ca36c8aa803f1e90c5a982c5b85ae1d",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "d26cfd677f0852744493d65874f2ef1e09d3b7a5572f1a42732612105a5740b3"
+      }
+    },
+    {
+      "name": "legacy-compact-boundary",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "log_sha256": "ded9c7084503dd6980d2e2045faa7f5374fba1134b85a0d7e68e23e6d7fba34a",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "7b57fa6e4588acdd9541c6ce3ccc7d7bab9e681bce5804faf64ebc6e67364d99"
+      }
+    },
+    {
+      "name": "compact-boundary-version",
+      "failed_consumer": "github.com/eth2030/eth2030/core/chain::TestBogotaPayloadStorageRetainsFinalizedAndPendingViews",
+      "log_sha256": "9a8cf8f943faa9f20418b8b168165210eac9c432c325fbfe395477ceb68eac53",
+      "overlay_sources": {
+        "pkg/core/chain/bogota_payload.go": "74fd9742de3520cff27f46e2cdba9e06204ca5cc792248890817034282cab1dc"
+      }
+    },
+    {
+      "name": "header-only-ancestry",
+      "failed_consumer": "github.com/eth2030/eth2030/node/backend::TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies",
+      "log_sha256": "abc349f73b64156b15914c67c17f61d8cfbd53ac11d2c9fe9314dc99b735bb26",
+      "overlay_sources": {
+        "pkg/node/backend/inclusion_state.go": "457b7f99ab511fa1b1f9392b940a38d123a023da5e5ecea519b70e4bbbc55f1a"
+      }
+    },
+    {
+      "name": "missing-header-verdict",
+      "failed_consumer": "github.com/eth2030/eth2030/node/backend::TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies",
+      "log_sha256": "38941076a82aa68ca782065c027d5fe49c58045c1a78fc1a8d316ba6a7bc9e65",
+      "overlay_sources": {
+        "pkg/node/backend/inclusion_state.go": "ed7a67e6a1b9a1dbd56b1f43dd117ff7645f56b75eab42570778225e544b7326"
+      }
+    },
+    {
+      "name": "foreign-context-omission",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
+      "log_sha256": "aefab0cc10ed1585efe98af3f221b7512d45798fad80f4974fd487f1a933635a",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "a6ff254e57c4dfb49e853a353668cc052dbc877597cab6828fffa304d3c33d43",
+        "pkg/core/execution/frame_preconditions_8141.go": "495345ddd0897830a539de2ad11e8ea0245e9bea13c0135b586df6e718ba1a76"
+      }
+    },
+    {
+      "name": "foreign-context-build",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
+      "log_sha256": "0baf6bebc8a0dc558db69a578f0132fc739ed98d8016defabc065a9667aa1f51",
+      "overlay_sources": {
+        "pkg/core/block/builder.go": "e303f4bd30c7c8353a012889eba18a22123f6835c0853286fb8a2f1d65da3a6d",
+        "pkg/core/execution/frame_preconditions_8141.go": "495345ddd0897830a539de2ad11e8ea0245e9bea13c0135b586df6e718ba1a76"
+      }
+    },
+    {
+      "name": "frame-preconditions-omission",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness",
+      "log_sha256": "d8cbd3fb18fb22e1fc5840019dfa6a81f008552e4acbbb96b99597730edd0924",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "2aafd7e8d73e0d0cf274912507531428ecca3c1062064607a8dea7a608764890"
+      }
+    },
+    {
+      "name": "frame-preconditions-build",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness",
+      "log_sha256": "c9f1095a754e11d6c6c8d5c19b23a93632d406f06f1fc8bf10f0f0135f2d97c4",
+      "overlay_sources": {
+        "pkg/core/block/builder.go": "4a44b0809eb649ecf2dcbd62b3905dffb1da2f2143f4a11af4513b4c8d9023bb"
+      }
+    },
+    {
+      "name": "ordinary-state-capacity",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
+      "log_sha256": "e16b48d228a4aa438b1547c71f55a68f4c611e7b6aba43dd5eaea8b78b2eb110",
+      "overlay_sources": {
+        "pkg/core/types/receipt.go": "2e212cbb65f61e25189a2310cdfebe925f218658ea699b564ad6da256e28d086"
+      }
+    },
+    {
+      "name": "Amsterdam-capacity-replay",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
+      "log_sha256": "c79f9764fbd0afd9fdb4fb8b110d240bba44711e0f24d9092da9a04e807ff8bf",
+      "overlay_sources": {
+        "pkg/node/backend/inclusion_state.go": "5fb18afab5a75a95c46e8d46343ba4be6e385859904a12d84d16294da9bafe71"
+      }
+    },
+    {
+      "name": "predicate-version-three",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration",
+      "log_sha256": "f7d5e536c298af14bd37659e83a1efec66193365c6c5f69d0ba50db0b58059a3",
+      "overlay_sources": {
+        "pkg/core/chain/bogota_payload.go": "542843173b4a067b6df3e0a127ac4b46435695030b3bede38c4e11173f216b00"
+      }
+    },
+    {
+      "name": "preconditions-read-only",
+      "failed_consumer": "github.com/eth2030/eth2030/core/execution::TestGroupEFramePreconditionsAreReadOnlyAndFailClosed",
+      "log_sha256": "00788e1127051cf665a454c7f59cb65978a81bb032ee27683c29c023556b2989",
+      "overlay_sources": {
+        "pkg/core/execution/frame_preconditions_8141.go": "08a5885ebc289f359e3a39032e14f429b360c3a5d018371d5055f055b51aa0d7"
+      }
+    },
+    {
+      "name": "preconditions-read-error",
+      "failed_consumer": "github.com/eth2030/eth2030/core/execution::TestGroupEFramePreconditionsAreReadOnlyAndFailClosed",
+      "log_sha256": "06412744c9ac70da85b756d780ffb379e628f59a597ca68679e61b649e633daf",
+      "overlay_sources": {
+        "pkg/core/execution/frame_preconditions_8141.go": "00fb6dd9a84a17cf2b4d0046e979379f7b75e92c7a1af54f77529cb8f41a1711"
+      }
+    },
+    {
+      "name": "dimensional-RLP",
+      "failed_consumer": "github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPIndependentGasPools",
+      "log_sha256": "a7173d54c90417414d192c075c76e0bb10b8add983a8e41d013522d7e6a5c736",
+      "overlay_sources": {
+        "pkg/core/gaspool/gas_pool.go": "0c028b80c33ac7711ebdf79af6602f651fd2671da18041e9ec9af1887dc01471"
+      }
+    },
+    {
+      "name": "ingress-publish-after-persist",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEHezeIngressCommitsAfterPersistence",
+      "log_sha256": "6e9b15633d231712b1c48c56a5ac3195d982b5c12e0ffdd00fc8a413681fffad",
+      "overlay_sources": {
+        "pkg/node/heze_inclusion.go": "54093b6c3aac59ae36b408ed28e0d5ec8f25dcfc082fcfba1711c1585a7a8d30"
+      }
+    },
+    {
+      "name": "ingress-one-clock",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEHezeIngressCommitsAfterPersistence",
+      "log_sha256": "1485d586549bc8424e2ef5ca9439b1812621145c82491a57967e201c00f149bf",
+      "overlay_sources": {
+        "pkg/node/heze_inclusion.go": "9574c3dca91faf5f2536a1e42cd203a7d14b6ee02a62b9b534aeca2dd0ba7770"
+      }
+    },
+    {
+      "name": "unmerged-size-exemption",
+      "failed_consumer": "github.com/eth2030/eth2030/node/backend::TestGroupELatest7805SizeIsNotAnOmissionExcuse",
+      "log_sha256": "aa29c10bd7435cf71cf65cd1f9f3ed624b1e28888001e25fb9ae459884d6bcbc",
+      "overlay_sources": {
+        "pkg/node/backend/engine_bogota.go": "a87e152c1f9f165da0da15bd662fd4144c8f0d655604451b69006299c451fa6f"
+      }
+    },
+    {
+      "name": "independent-ordinary-reservation",
+      "failed_consumer": "github.com/eth2030/eth2030/focil::TestGroupELatest7805IndependentOrdinaryGasReservations",
+      "log_sha256": "df3f50140ef3cebcb4c56db2de39253aa0d897bc21c3bb89297ef4a1b0b75dd9",
+      "overlay_sources": {
+        "pkg/focil/profile1.go": "22eb497aa216fe8f9172ad117722b17e3bdcdbcd8189a3e71d9d41c03d28a2fa"
+      }
+    },
+    {
+      "name": "IL-generation-no-blob",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability",
+      "log_sha256": "479e51efc1126aef1cce39f35f84f3c953c8c697ed11f6c833c4f3bcd14713f5",
+      "overlay_sources": {
+        "pkg/core/eips/inclusion_list.go": "2b38d933b12744d478d3ff6971d67dc974eac2a601428cc3b0c7a6fd73baa9a8",
+        "pkg/core/eips/inclusion_selection.go": "345b72bc5a810557f117bb8d1fedc41688d3ac7feda507f31628794ccd7589ce"
+      }
+    },
+    {
+      "name": "EIP2718-no-block-wrapper-budget",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
+      "log_sha256": "1711cbb53a1aea8da46ff3343d5bd893a3d4567515d345188b461ef955c77d15",
+      "overlay_sources": {
+        "pkg/core/eips/inclusion_list.go": "bbb5d1cd793665b14f84d3a18d2ef4be71fe1cbb1aef6f450012c45757a4289d"
+      }
+    },
+    {
+      "name": "EIP2718-canonical-not-pooled",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
+      "log_sha256": "bae5cfbde1cee250a11a45b979857e1e599926880cf2af54a73f82a0a031ecd3",
+      "overlay_sources": {
+        "pkg/core/eips/inclusion_list.go": "62b4176142b9288b0e6aea1cccb3b1e1fe445f84d25d8354152fb1af9f7c062d"
+      }
+    },
+    {
+      "name": "EIP2718-one-over-rejected",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
+      "log_sha256": "1e09ca0fc3d62f1b68f687576a55bba079036956e63d7a9b723a365e990b21e1",
+      "overlay_sources": {
+        "pkg/core/eips/inclusion_list.go": "e95bd8591051316cf8af2cf588467fdaea2d2ca6ed66b170d9fe31b042049628"
+      }
+    },
+    {
+      "name": "builder-must-satisfy-publication",
+      "failed_consumer": "github.com/eth2030/eth2030/node::TestGroupEBuilderRejectsUnsatisfiedViewAndRetries",
+      "log_sha256": "08c78da3ea4af7505968621c6729fac2c7406e85c509dcc59728f814e73d7939",
+      "overlay_sources": {
+        "pkg/node/backend/engine_fcu.go": "65c7e8952fac928ca7f73143f34189f853a02dd0af20b3f6029d1c037c9eab56"
+      }
+    },
+    {
+      "name": "sponsor-explicit-grant",
+      "failed_consumer": "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant",
+      "log_sha256": "a20b06d3992f18c322b7553e2ac16dea4533e12266bf5bcfb7e16caa4e8698ed",
+      "overlay_sources": {
+        "pkg/core/framepay/sponsorship.go": "08e0ba7a5630ee1f9202ad3c3bbccbf9ab88e6dcd1a6ee20531959726eac609e"
+      }
+    },
+    {
+      "name": "sponsor-signed-fee-cap",
+      "failed_consumer": "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant",
+      "log_sha256": "9d5f027c631b448b30860955822566f85a5ad5eceb683fe76e02504a252c8c0e",
+      "overlay_sources": {
+        "pkg/core/framepay/sponsorship.go": "38ee6bec44902cda768572eccb1ca4feca572bc530524cee7577cff5983c8041"
+      }
+    },
+    {
+      "name": "sponsor-cli-policy",
+      "failed_consumer": "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning",
+      "log_sha256": "64e8bf616863a0a9690bd3ed1f0caa1cdbab1e5dd5c98a276e06518d74a4d8d0",
+      "overlay_sources": {
+        "pkg/cmd/send-frame/main.go": "bf2f3b23b214aca15dd5a4394d0159eccffad9c3afeb373546502635627aec6e"
+      }
+    },
+    {
+      "name": "research-explicit-model",
+      "failed_consumer": "github.com/eth2030/eth2030/focil::TestProfile2ResearchRequiresVersionAndPreservesIsolation",
+      "log_sha256": "b26fed52ff6a8b79ffc5bf5d8f63c328eb97c70fbf5e8ac5e20c86b67139168d",
+      "overlay_sources": {
+        "pkg/focil/vops_reference.go": "a8d5b344d99283e5e70aa4c82cbfe085027248a98b75adcae7cb01f5c65c352b"
+      }
+    },
+    {
+      "name": "local-IL-fresh-entropy",
+      "failed_consumer": "github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure",
+      "log_sha256": "c3bdc8497fe6dd0c51fb47b9bf0a96580ac38069dae41ebd232e52e51f304a6d",
+      "overlay_sources": {
+        "pkg/node/backend/engine_backend.go": "1cfa12db0818b42f6d8a161117b5d93abf9618cc0211d1b70e419aaadfd18da1"
+      }
+    },
+    {
+      "name": "local-IL-round-robin",
+      "failed_consumer": "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors",
+      "log_sha256": "0c800e311289bd4fe7e4fb88e58a1a519d1a5451b48dcf495f6ce6900f0f977f",
+      "overlay_sources": {
+        "pkg/core/eips/inclusion_selection.go": "fae495541af684c379dc9a0a653bdee1462cd4e818af982a7da5130caf50e447"
+      }
+    },
+    {
+      "name": "retained-view-diagnostic",
+      "failed_consumer": "github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics",
+      "log_sha256": "c42d5b09910538b7dabc2cbd20538b365d486d2bc9381e7e742e265420455bed",
+      "overlay_sources": {
+        "pkg/node/backend/inclusion_view_diagnostics.go": "88faac482925ccaa259eff8569c1fa96515eb0705b9c540746892cf642c6ef78"
+      }
+    }
+  ],
+  "historical_network": "The existing source-specific external-network and proof records are preserved; no new external network run is claimed.",
+  "website": {
+    "build_log_sha256": "eadc5fd20430e0463244960e0d91cdb2d724b9dc0649f2372be2fa05502d4e11",
+    "export_log_sha256": "69570420c161210ae4e9571fe02f7bcc50110271a97a5fdab4bc905361d9ebb5",
+    "claim": "Local source/build/export updated; GitHub Pages deploys through the existing post-merge workflow. No fresh visual or hosted-deployment claim.",
+    "tracker_log_sha256": "bd0a3699c09b581a5ae4c9e0dc6bece990aa3f87853c84c82b6f656809e4d007"
+  },
+  "superseded_attempts": [
+    {
+      "log_sha256": "aa3f0f821e2f5860490404dc89ca32e23e1a60d3895a8d377b752ef59137f561",
+      "result": "failed",
+      "reason": "New required-consumer register initially used an undefined dictionary key variable; corrected before both complete 123-case reruns."
+    }
+  ],
+  "required_race_command": [
+    "env",
+    "-u",
+    "GOROOT",
+    "GOFLAGS=-p=4",
+    "go",
+    "test",
+    "-race",
+    "-json",
+    "./bal",
+    "./cmd/eth2030",
+    "./cmd/hegota-e-fixture",
+    "./cmd/send-frame",
+    "./core",
+    "./core/block",
+    "./core/chain",
+    "./core/config",
+    "./core/eftest",
+    "./core/eips",
+    "./core/execution",
+    "./core/framepay",
+    "./core/frameproof",
+    "./core/types",
+    "./core/vm",
+    "./crypto/bls",
+    "./crypto/leansphincs",
+    "./crypto/pqc",
+    "./eiptest",
+    "./engine",
+    "./engine/blobsbundle",
+    "./engine/payload",
+    "./epbs",
+    "./eth",
+    "./focil",
+    "./focil/heze",
+    "./node",
+    "./node/backend",
+    "./p2p/ethproto",
+    "./proofs",
+    "./rpc/ethapi",
+    "./rpc/types",
+    "./sync/inserter",
+    "./txpool",
+    "./zkvm",
+    "-run",
+    "^(TestAATxDisabled|TestAmsterdamActualSystemStateMargin|TestAmsterdamSlotCommitmentAcrossEngineAndRestart|TestAssertion7906ActualEscrowAndPrefixPrestateTrace|TestAssertion7906AdoptionCreationDestructionAndBodyRollback|TestAssertion7906AllSelectorsAndFullWidthBounds|TestAssertion7906CaughtChildApprovalIsOrdinaryStaticFailure|TestAssertion7906EventCopyBoundsAndGas|TestAssertion7906FailureWithoutPayerInvalidatesTransaction|TestAssertion7906NativeLogTopicsDataCopyAndRollback|TestAssertion7906PaymasterTokenFalseReturnRetryAndAtomic|TestAssertion7906PrestateNetDiffSortedAndLazy|TestAssertion7906TraceCacheSurvivesReadOnlyReverts|TestAssertion7906TraceCacheTracksObservableMutations|TestAssertion7906TraceOpcodesExecuteAgainstPaidPrefix|TestAssertion7906WholeBodyRollbackAndPrefixSettlement|TestBALItemCostLimitExceeded|TestBaselineRejectsInvalidOrUnsupportedEvidence|TestBlobsBundleMissingVerifierFailsClosed|TestBogotaDeferredWireAcrossRestart|TestBogotaPayloadStorageRetainsFinalizedAndPendingViews|TestBogotaViewDiagnosticsPreserveRetainedSemantics|TestBuilderBidNeverAcceptsUnauthenticatedInput|TestCanonicalFrame8141ApprovalCannotWrapNonceAfterDefaultCalls|TestCanonicalFrame8141ArbitrarySignatureIntrospection|TestCanonicalFrame8141AtomicBALRetainsReadsAndNetChanges|TestCanonicalFrame8141BinaryOverlayAndTransactionOriginalSlots|TestCanonicalFrame8141BuildImportReorgAndRestart|TestCanonicalFrame8141ClippedTipUsesActualEscrowSettlement|TestCanonicalFrame8141CodedPaymasterExposureLimit|TestCanonicalFrame8141CreationChargesAndCodeDeposit|TestCanonicalFrame8141CrossFrameRefillAndAtomicRevert|TestCanonicalFrame8141DelegatedApprovalAndNestedRollback|TestCanonicalFrame8141DeployPrefixConsumesCurrentSenderNonce|TestCanonicalFrame8141DiskReceiptMetadataAndLogIndices|TestCanonicalFrame8141FailureRestoresApprovalsAndFunds|TestCanonicalFrame8141IntrospectionOnExecutedState|TestCanonicalFrame8141PersistentBackendJournals|TestCanonicalFrame8141PoolAggregateExposureAndRevalidation|TestCanonicalFrame8141PoolExpiryAndFeeChanges|TestCanonicalFrame8141PoolPrefixDoesNotExecuteBody|TestCanonicalFrame8141PoolReplacementChangesPayerAtomically|TestCanonicalFrame8141PoolRequiresOneCombinedApproval|TestCanonicalFrame8141PoolTraceRestrictions|TestCanonicalFrame8141PoolUsesCanonicalHeadFees|TestCanonicalFrame8141PrefundedCreateBuildImport|TestCanonicalFrame8141ReceiptPages|TestCanonicalFrame8141SponsoredSenderCreation|TestCanonicalFrame8141SponsorshipAndRollback|TestCanonicalFrame8141StateExhaustionAndTransientIsolation|TestCanonicalFrame8141ThroughEngineAndRestart|TestCanonicalFrame8141ZeroValuePrecompileDoesNotCreateState|TestCanonicalFrameAdmissionTracksForkTimeAndReorg|TestCanonicalFramePrefixUsesHeadBlockPrerequisites|TestCanonicalFrameProcessorForkTimeBeforeMutation|TestCanonicalFramesSurviveLegacyGateReset|TestCanonicalPreBlockSystemsAgainstIndependentSDK|TestCodeAdoption8298CanonicalWireAndAvailability|TestColdDiskReceiptDerivedFieldsMatchIndependentSDK|TestConfigCompatibilityRejectsRetroactiveRemoteActivation|TestConsensusBLSIndependentBlstVector|TestConsensusBackendSelection|TestDependency8504ActualRPCSimulationEngineBodiesAndRestart|TestDependency8504BlobSubmissionWrapperAdmissionAndLookup|TestDependency8504BlockBodiesPreserveActiveEmptyAndBytes|TestDependency8504CanonicalSigningHashWalletBaseAndKeyed|TestDependency8504EmptyBlockCommitment|TestDependency8504ExpiryAndActualWrapperByteBudget|TestDependency8504GloasReconstructsAndChecksWitnessCommitment|TestDependency8504IndependentGloasProgressivePayload|TestDependency8504IndependentSubmissionWrapperAndBlock|TestDependency8504LegacyGuestRejectsUnsupportedBlockBeforeExecution|TestDependency8504LegacyProofHelpersRejectUnsupportedBlocks|TestDependency8504MissingTamperedAndWrapperControls|TestDependency8504NativeBuildImportInvalidControlsAndRestart|TestDependency8504NativePeerRequestAdmissionAndIsolation|TestDependency8504PayloadAndBodyJSONPresence|TestDependency8504PeerDrainsBoundedAnnouncementQueue|TestDependency8504PeerRejectsWrongProfileAndUnsolicitedResponse|TestDependency8504PoolAdmissionLifecycleAndBytes|TestDependency8504PoolRejectsBodyWitnessBeforeSimulation|TestDependency8504ReplacementWrapperAtomicAccounting|TestDependency8504STFBoundariesRejectUnsupportedInputs|TestDependency8504SyncPipelinesCheckWitnessesBeforeDelegation|TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads|TestDiverseILSelectionCoverageAndNoncePrefixes|TestDiverseILSelectionKeepsKeyedReplayIndependent|TestDiverseILSelectionRoundRobinBeforeSuccessors|TestEIP7610CompleteCurrentStorageRoot|TestEIP7708CallTransferEmitsLog|TestEIP7778BlockGasPoolCorrectness|TestEIP7928WireEncoding|TestEIP8151CallFamiliesAndOuterRevert|TestEIP8151RecoveryCodeClassGasAndUnpaidAccess|TestEIP8282NativeRecordsFeesAndRequestHash|TestEIP8504IndependentEthLibVerificationVectors|TestEIP8504VerifierRejectsEveryTruncationBeforeHashing|TestFrame8141ApprovalScopeMatrix|TestFrame8141ApproveEmptyReturnIgnoresOffset|TestFrame8141ApproveReturnMemoryBoundaries|TestFrame8141BudgetAndFeeSettlement|TestFrame8141DefaultCodeDoesNotAuthenticateArbitraryWitness|TestFrame8141DelegatedCallGasAndForwarding|TestFrame8141DelegationBALBeforeFailedChildChecks|TestFrame8141DelegationWarmnessSurvivesChildRevert|TestFrame8141DirectPrecompileBALGasBoundary|TestFrame8141EnvelopeAndSigningVector|TestFrame8141IndependentWireGoldens|TestFrame8141IntrospectionBoundaries|TestFrame8141InvalidProtocolSignatureBeforeExecution|TestFrame8141P256NativeValidationAndDefaultCode|TestFrame8141PrefundedCreationBAL|TestFrame8141PrefundedCreationRollbackBAL|TestFrame8141ProtocolSignatures|TestFrame8141PublicRootGrammar|TestFrame8141PublicSixteenPrefixShapes|TestFrame8141ReceiptReadBack|TestFrame8141ReceiptRejectsImpossibleFrameEffects|TestFrame8141ReceiptVector|TestFrame8141RejectsNoncanonicalIntegerRLP|TestFrame8141SelfdestructBALPreStateBoundary|TestFrame8141SstoreBALReadSurvivesPostStateFailure|TestFrame8141StaticRejections|TestFrame8141StaticSstoreHasNoStorageAccess|TestFrame8141TransactionJSONPreservesEnvelope|TestFrame8141WarmnessFollowsFrameAndBatchRollback|TestFrame8151ActivationInvalidatesPrefixCache|TestFrame8151PayRecoveriesCountDistinctPaymasters|TestFrame8151ReservedAndOtherDigestShares|TestFrame8151SignerClassesReorgAndSeparateHelperDependency|TestFrame8250BuildImportReorgAndRestart|TestFrame8250BuilderOrderingKeepsKeyedDomainsIndependent|TestFrame8250DeltaApprovalAndBodyRollback|TestFrame8250DeltaCodecAndSigningCommitments|TestFrame8250DeltaCreateAndLegacyIntrospection|TestFrame8250DeltaDataAndAccessPricing|TestFrame8250DeltaIndependentWireGoldens|TestFrame8250DeltaKeyedSponsorDoesNotCreateLegacySender|TestFrame8250DeltaNativeNonceDomains|TestFrame8250DeltaOverlapAndDisjointSets|TestFrame8250DeltaRejectsMalformedNonceSets|TestFrame8250DeltaRevertedApprovalCanBeRetried|TestFrame8250DeltaSequenceExhaustionAndWholeSetAtomicity|TestFrame8250NativePeersPoolBuildSimulationAndRestart|TestFrame8250PublicCopyAndUint256ChainID|TestFrame8250PublicExecutionSchemaBoundary|TestFrame8250PublicIdentityDependenciesAndForkEviction|TestFrame8250TxPoolMapDoesNotAliasLegacyNonce|TestFrameActivationPreservesOtherForkTables|TestFrameAdmissionTracksCanonicalHeadAndReorg|TestFrameBlobSidecarThroughActualHTTPAdmission|TestFrameBlockRLPByteLimitBoundary|TestFrameCAllSixteenPrefixesExecuteAndCaptureDependencies|TestFrameCAnnouncementFetchMetadataAndBounds|TestFrameCBlobAndOrdinarySenderOrdering|TestFrameCBuildContextAndUnpaidRetryBound|TestFrameCBuilderOrdersSenderHeadsAtBlobFee|TestFrameCCaughtInvalidOpcodeCannotApprovePublicPrefix|TestFrameCConfiguredReplacementAndSidecarBytes|TestFrameCCreationCollisionForkBoundary|TestFrameCCreationStorageCollisionAndRollback|TestFrameCDeploymentStorageRootCacheAndCandidate|TestFrameCDerivedReceiptStatusIsNotConsensusRLP|TestFrameCEvictedAnnouncementSuppression|TestFrameCEvictionIncludesNonTailScalarFrame|TestFrameCExpiryQueuesReplacementAndRemoval|TestFrameCExposureUsesValidatedPayPrefixClassification|TestFrameCFailedAdmissionAndByteReplacementAreAtomic|TestFrameCIsolatedKeyedCachedDimensionalLimits|TestFrameCIsolatedKeyedPolicyIdentityDependenciesAndExhaustion|TestFrameCIsolatedKeyedSponsorCodeAdoptionCapsPaymaster|TestFrameCLatestDelegationRecipientWarming|TestFrameCLatestSelfdestructAccountWrite|TestFrameCLocalPaymasterRequiresExplicitProfile|TestFrameCNativePeersPoolBuildSimulationAndRestart|TestFrameCPendingAndMinedQueryLocations|TestFrameCPublicFactoryFundingDependencyScope|TestFrameCPublicRecentRootSlotAndReorg|TestFrameCPublicTransientStorageScope|TestFrameCPublicVerifierPermissionsAreExactAndTopLevel|TestFrameCPublicWorkBudgetEquality|TestFrameCRemovalReconcilesScalarSuccessors|TestFrameCRevalidationDropsInvalidBeforeSharedExposure|TestFrameCSTFCallUsesNativeCreationRules|TestFrameCSenderDefaultCodeCallException|TestFrameCSharedPayerRevalidationEvictsByPolicy|TestFrameCSignerRevalidationUsesOneHeadSnapshot|TestFrameCSimulationAuthenticationOverridesAndCancellation|TestFrameCSimulationOverrideErrorsThroughRPC|TestFrameCSimulationTraceLimitIsExplicit|TestFrameCStructuredReceiptThroughHandler|TestFrameCValidationDependencyCache|TestFrameCZeroFeeBudgetDoesNotPanic|TestFrameDDependenciesSortDeduplicateAndUnion|TestFrameDIndependentProofFrameWireHashAndGas|TestFrameDOptionalActivationAndCompatibility|TestFrameDProofConstraintsAndAssertComposition|TestFrameDProofExecutionHasNoCallOrAccountAccess|TestFrameDProofPrefixPositionsAndExcludedWork|TestFrameExtensionActivationAndCompatibility|TestFrameInstructionsRejectNonFrameContext|TestFramePaymasterV1ReplacementMovesWithdrawalAdjustedExposure|TestFramePaymasterV1ReservationsIncludeDelayedWithdrawal|TestFrameSystemContractsOrdinaryKeylessDeployment|TestFrameTx2DNonceRoundTrip|TestFrameTxReceiptRLPRoundTrip|TestFrameTxRoundTripDefaultMode|TestFrameTxRoundTripVerifyMode|TestGroupEBogotaSatisfactionStatusNullability|TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities|TestGroupEBuilderCancellationIsNotAnOmissionExcuse|TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback|TestGroupEBuilderExactRLPIndependentGasPools|TestGroupEBuilderPoolFundingReopensILAndDeduplicates|TestGroupEBuilderRejectsUnsatisfiedViewAndRetries|TestGroupEBuilderReverseNonceILCascade|TestGroupECanonicalPQILUsesAuthenticatedPoolWitness|TestGroupEEngineBuildReplacementOwnershipDeadlineAndClose|TestGroupEExactAppendRLPAllPrefixAndGasBoundaries|TestGroupEExternalFixtureIsCanonicalAndDomainBound|TestGroupEFrameCapacityIncludesOrdinaryStateGas|TestGroupEFramePreconditionsAreReadOnlyAndFailClosed|TestGroupEFramePreconditionsBeforeMissingWitness|TestGroupEHezeAuthenticatedGossipAndFailureAtomicity|TestGroupEHezeBranchTimelinessEquivocationAndOwnership|TestGroupEHezeConcurrentQuotaAndCommittee|TestGroupEHezeGossipNativeEngineForkchoiceAndRestart|TestGroupEHezeIndependentSSZRootsAndDomain|TestGroupEHezeIngressCommitsAfterPersistence|TestGroupEHezePayloadForkchoiceAndOptimisticTransitions|TestGroupEHezeReconfigureReauthenticatesMemoryAtomically|TestGroupEHezeRequestsRetentionAndReauthenticatedRestart|TestGroupEHezeSizeAndOffsetBoundaries|TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies|TestGroupELatest2718ExactEnvelopeBudget|TestGroupELatest7805FramePreExecutionAndVersionMigration|TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission|TestGroupELatest7805IndependentOrdinaryGasReservations|TestGroupELatest7805SizeIsNotAnOmissionExcuse|TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability|TestGroupELighthouseProgressiveSSZRejectsInvalidOffsets|TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline|TestGroupEProfile1AuthenticatedAccountsWithoutExecution|TestGroupEProfile1InvalidSignatureFeeCodeNonceAndResources|TestGroupEProfile1OutsideProfilesAndUnavailableContext|TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems|TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate|TestGroupEVOPSFourShapesExpiryAndNoMempoolBudgetCoupling|TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure|TestGroupEWithdrawalDoesNotFundSameBlockOmission|TestHegotaGasOracleGoldens|TestHegotaGenesisAliases|TestHegotaIndependentEncodingGoldens|TestHegotaSemanticGoldens|TestILSatisfactionUnrecoverableSenderUnavailable|TestILSatisfaction_FrameTx_NoVerifier_Unavailable|TestILSatisfaction_NilPostState|TestLegacyFrameConfigChangeAfterActivationIsIncompatible|TestLegacyTxRoundTrip|TestLoadGenesisFile_ScheduledForksRoundTrip|TestLocalTx_DefaultConfigDisallows|TestLockedNativeReferenceBaseline|TestMakeFrameEnforcesSponsorPolicyBeforeSigning|TestMakeFramePR12041Interface|TestMigration8151PermitMultisigAndFaultProofAuthorization|TestMigration8298AssertionJournalsPreserve8151SignerClass|TestMigration8298NativeDelegationAdoptionRetirementAndFrameControl|TestMigration8298PoolEvictsRetiredOriginsAndAllowsFrames|TestMigration8298ProxyDependencyLimitReplacementEvictionAndReorg|TestNativeBlockchainRejectsMissingAmsterdamSlot|TestNativeForkchoiceRefreshesFrameActivationAndReorg|TestNativeGetILDiversityAndEntropyFailure|TestNativeRuntimePathAndVersionedBogotaAPI|TestNativeSnapRejectsUnknownStateRoots|TestPR12041AuthorizationBindsEntireTransaction|TestPR12041BuildRechecksWithdrawalAvailability|TestPR12041FlagSelection|TestPR12041KeyedNativePeersPoolBuildSimulationAndRestart|TestPR12041LayoutAndProfileIsolation|TestPR12041NativeDeployment|TestPR12041NativePaymentAuthorization|TestPR12041NativePeersPoolBuildSimulationAndRestart|TestPR12041NativeTreasuryAndAdministration|TestPR12041OrdinaryCallerAdministration|TestPR12041PaymasterRecognitionIsFrameBounded|TestPR12041PoolExactSelectionAndUsage|TestPR12041PoolReplacementMovesExposure|TestPR12041PoolTracksAllSlotsAndRotation|TestPR12041PoolWithdrawalReservationAndLifecycle|TestPR12041PublicPolicyDoesNotChangeConsensus|TestPR12041ReproducesUpstreamAssembly|TestParseDepositLogs|TestProcessRequests_RejectsMalformedMatchingDeposit|TestProcessRequests_RevertsEarlierQueueIfLaterCallFails|TestProcessorFrameGateBeforeStateMutation|TestProcessorOptedInLegacyFrameExecutesAtFork|TestProfile2ResearchHasNoProductionCallers|TestProfile2ResearchRequiresVersionAndPreservesIsolation|TestReceiptCodecEncodeDecode_Legacy|TestRecentRoot8272CanonicalForkSwitch|TestRecentRoot8272NativeWriteVerifyAndReorg|TestRecentRoot8272NormativeRuntimeBoundaries|TestRecentRoot8272OverwriteAndStorageContext|TestRecentRoot8272ReferenceVector|TestRecentRoot8272SixteenColdKeysAndExactGas|TestSetCodeFrom8298ContextsCreationAndRollback|TestSetCodeFrom8298EarlyGuardsAndImmediateScan|TestSetCodeFrom8298GasValidityAndPaidAccess|TestSetCodeFrom8298LoadedCodeReentryAndPersistentAvailability|TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess|TestSponsorshipPolicyRequiresExplicitCappedGrant|TestStarkFrames_EnabledRequiresProvider|TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody|TestVerifyRegistration)$",
+    "-count=1"
+  ],
+  "go_run_start_revision": "3ee17b66837fdbd359f8b3cf671b2a4bc6a334ef",
+  "go_sources_unchanged_through_qualification": true,
+  "source_checks": {
+    "a": 62,
+    "b": 79,
+    "c": 105,
+    "d": 55,
+    "e": 53,
+    "required_skipped": 0
+  }
+}

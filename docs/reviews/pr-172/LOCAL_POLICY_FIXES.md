@@ -61,3 +61,5 @@ tests provides no pool, consensus, claim transport or ePBS activation authority.
 No expected oracle, reference submodule, consensus rule, fee settlement, ASSERT
 rollback or public-pool acceptance rule is changed. Qualification for these
 edits is recorded separately from the earlier review-only evidence.
+
+Fresh current-source results are recorded in [LOCAL_POLICY_QUALIFICATION.json](LOCAL_POLICY_QUALIFICATION.json): complete full-suite and mandatory-consumer race runs, 50 compiled controls, tool/devnet checks, builds/vet/baseline and local site build/export. Earlier network/proof runs are not relabeled as this source.

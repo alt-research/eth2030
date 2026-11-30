@@ -1,7 +1,7 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-30",
   "timezone": "Asia/Shanghai",
-  "source_revision": "33e133cbc11e494b6ebf47f0beb2f2060e1459fe",
+  "source_revision": "33ab248ffeb977372c4c44a15c496a51c9e2773c",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -14,13 +14,13 @@
     "docs/plans/hegota-c/COMPOSITION.md": "d13beb21fe8338b34b96252c1075588a5a20a8fa0ccc025e8a620c0e26c95824",
     "docs/plans/hegota-c/PLAN.md": "1ebdc69aeba807a0bbf87c75af8dedbe47e38d5f843862468f60ff40601302e9",
     "docs/plans/hegota-c/RPC_PROFILE.md": "a3a5058e25333a3457af0d071e94251d866645eaa8a1a45b65f7274e5f4b1da0",
-    "docs/reviews/pr-170/CANONICAL_PAYMASTER.md": "42b27fcf83a56a8a6427836de8c1ecaccde7cd49ee698c798ba789fe100a2070",
+    "docs/reviews/pr-170/CANONICAL_PAYMASTER.md": "62f0e0182a281aeb141777e669af45ac6394165523cdf5aae3f17000c7388163",
     "docs/reviews/pr-170/LATEST_DEPENDENCIES.md": "9aa561646545280514303898dc43511674e79e68948633b59430b3356e87401c",
     "docs/reviews/pr-170/RECHECK.md": "9c9317e52ef6c88294a084e4c0c000e8b9e14b88f4f787d22d78a407974e0fd3",
     "pkg/cmd/eth2030/main.go": "019095a89383321c095148ada159aa1fbf4e8f2718a2c999378aa1dd9c3107e2",
     "pkg/cmd/eth2030/main_test.go": "e88b5eba89a0f6d94001bc45b8b17f2869a82b67eb476297493fa5490c42e1c5",
-    "pkg/cmd/send-frame/main.go": "f483efa608e564e258563fdebecc4f333dce8a25405c3c50ea983f626d4bf9eb",
-    "pkg/cmd/send-frame/main_test.go": "013c2956f6d830e387a515e3d0f6c8f937e4c5da25a1489c555b8ba439414383",
+    "pkg/cmd/send-frame/main.go": "fbcd7337c2f8a11e3ba913a8d7eed6f0f75fe68a32e41a78461df15094901fb6",
+    "pkg/cmd/send-frame/main_test.go": "e33150ded2afe17f9be6185c6228b2a0ea733a1740e746160882d8d15ce4351c",
     "pkg/core/block/builder.go": "121324bc5ccc32be9bdcf14fdc2c2e3d4457420703b3b64223fe02807031b71d",
     "pkg/core/block/frame_8141_integration_test.go": "f9de489ace1bc37dfe26b98a5331a34851b40438f4b8342847a2fda0d066b335",
     "pkg/core/block/frame_mixed_ordering_test.go": "70aad6b139671a9108c2910e44bd8b01343ba639d2859170ed53be5e9fc3f9cf",
@@ -44,12 +44,14 @@
     "pkg/core/execution/frame_public_prefix_test.go": "7eaf44bf388a619bcab78b8ebed805d315c1fc62caa143f22962821b9c0759ce",
     "pkg/core/execution/frame_public_transient_test.go": "565fd1d125acc803004d5cdb3a130c319d322c30447b441a3633cf5d11a80b80",
     "pkg/core/execution/hegota_semantic_goldens_test.go": "5b5d3541138f7e3da75bac47c067aa6639021f9ec6bdade303ea0ef5c3ea21b2",
-    "pkg/core/framepay/README.md": "da16bd5e822368913d61039e39eb0051f8e9d08b95bf31c49411540ad0d942e0",
+    "pkg/core/framepay/README.md": "84b491808cfdc7c6e50b6bddd66b704841846f7f9a1994c2ea48cbd8fc166897",
     "pkg/core/framepay/contracts/pr12041.asm": "787580ef937aff505e1fb0afc25e8f2840d5f81a48b4ec56c4639be008a6489f",
     "pkg/core/framepay/contracts/pr12041.hex": "18c983f15a3b81edd1cb61f776e15ec7b853bb389c825d43ce47bb2cb26d857e",
     "pkg/core/framepay/paymaster.go": "71a38170cdcd2d5bf928cab6148e2d819a7bd9291f6468fa18698e70b3ca2473",
     "pkg/core/framepay/paymaster_12041.go": "9b979bf861f59403914df55011e469da94eb11ce5f13ce9ce71a01ab1763f009",
     "pkg/core/framepay/paymaster_12041_test.go": "dd107db2feccb9f62112fb30ae3c89cd6068ddaa4bdb8c5476005badd962e37e",
+    "pkg/core/framepay/sponsorship.go": "0b5471492e70cde80debff2d1e6f58eca0e0bdbf85a9e30c2254b7ecac0b2bff",
+    "pkg/core/framepay/sponsorship_test.go": "4df023d609f70d4db8b58a5d5252eb94bc75073acd03dd473683ca6937fbddf5",
     "pkg/core/types/frame_8141.go": "a5d26316dc51315ebdc2bdcb08198a1a10e744263991f750745824b229fc7db1",
     "pkg/core/types/frame_8141_network.go": "d36e69673cfa8f6e276845b3e2cebb69eeb47d3cdca6edfcac42e1edbd7baa93",
     "pkg/core/types/frame_8141_pool.go": "f70708698aa0f8d717930eebc5a773db71fe7ed0606eb17cc2b48ab1a7a84da1",
@@ -70,7 +72,7 @@
     "pkg/eth/frame_c_protocol_test.go": "5493b5a2172013dfc208307973d3304d79ade082244a6ee8abe6264a5dfef16b",
     "pkg/eth/handler.go": "aecfd1b2216321685e94b43bdf3ff799dd1fa9ee6fec9675f7c0f9e76ffbe637",
     "pkg/eth/sparse_relay.go": "3d5ae122c40f1d4bb765f8291c084452cbef154dcf2663ca13f9a43b809752af",
-    "pkg/node/backend/engine_backend.go": "f7c571c889c71125b28fa9cbbab0bb662e541a005303503bfbb69ceb7a16c883",
+    "pkg/node/backend/engine_backend.go": "6f83cd4d96ecd02ab2e8e797fa93fedf6cedc14df1390c61c409d90141ee85ae",
     "pkg/node/backend/engine_fcu.go": "68a4e218fa1bef2093d12e7bdee876b2e93cbe406505f53c25ee7a514b5bf035",
     "pkg/node/backend/frame_simulation.go": "8352e4b6630a8d07d36acf84f971061d0769ac3737abc341980e5a6401577f60",
     "pkg/node/backend/frame_simulation_rpc_test.go": "9b69315d9c15f9ae108fc35ca702ca346bfb831bec2b07f0021852477f515b2d",
@@ -123,19 +125,20 @@
     "refs/EIPs/EIPS/eip-8250.md": "70f7f2d6153e27a109c755a601dbf2e1193063cfb3105a2a5fd0601ecf5a9dc9",
     "refs/EIPs/EIPS/eip-8272.md": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae",
     "refs/EIPs/assets/eip-8141/CanonicalPaymaster.sol": "8040050a46ea8b02f8444de464cd2a0a83d8250648600e6504b9a46648a165f1",
-    "specs/hegota/group-c.json": "8a242d946b38f8f5ec17847a5e405cafff281fa0f03b92fd807dc28351d83493",
+    "specs/hegota/group-c.json": "6504d54fcf26f28d7451bf71dab79ee576b31bfd29cc48bbaa5b508ddc97790b",
     "specs/hegota/profiles.json": "16cd980dcccfbda39a3be6c4b694931a40c9dfbb22ff85cffde0edccd49990f7",
     "specs/hegota/upstream/2026-11-27/eip-2780.md": "1c6b65ea16676301a01f277aa28875f34677cd65e4cc834b26c2802940329a3b",
     "specs/hegota/upstream/2026-11-27/eip-8037.md": "507571f4cf33c2f6eb782c7286a47da3d346b43b59e3fbd9047c4f9aa7c4a76a",
     "specs/hegota/upstream/2026-11-27/eip-8038.md": "efa4bc1f7aba5272022b1278d784e77bfe336282db400164279592015148d864",
-    "tools/hegota/README.md": "14855669b4f571695f1ec0c567b36f18f9fe87cbe67e4a99b1b1c657f681cb6f",
+    "tools/hegota/README.md": "cc1e68d5b824bff8014fa094fa31fcb190e636144239eba5c597f01bb254e9ec",
     "tools/hegota/check_b.py": "f3f4d3e5f13aab6f63b0d6db446fe07ef058fbedf5b7bf418231030107eee92c",
-    "tools/hegota/check_c.py": "9aad746a0558b594fa07d04fa78e59f84cda3e997a0ac65f53a3ebde6697faee",
-    "tools/hegota/test_group_c.py": "8974094c46ce754e06b6046da08f72e4519384d18a9e25a1d362a816ade230f3"
+    "tools/hegota/check_c.py": "9791be90e29483f2bc100435865b18dc15c0a467e2c3504213230e10c2a6f114",
+    "tools/hegota/test_group_c.py": "5ad924852e154a925df9f4c0ae60d355ec37b679fb24bba8410a88a55e6f22b6"
   },
-  "source_fingerprint_sha256": "332191d6cba91d0b29a79a3ed6fbc712c74a9654c296cb6173d64b96b2e3bb9c",
+  "source_fingerprint_sha256": "a4321d807856efd1a6b5bb064b5770d15d971e743df0e44523ec0df7a8f468ce",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
+    "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFramePR12041Interface": "pass",
     "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
     "github.com/eth2030/eth2030/core/block::TestFrame8250BuildImportReorgAndRestart": "pass",
@@ -165,6 +168,8 @@
     "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272SixteenColdKeysAndExactGas": "pass",
     "github.com/eth2030/eth2030/core/framepay::TestPR12041LayoutAndProfileIsolation": "pass",
     "github.com/eth2030/eth2030/core/framepay::TestPR12041ReproducesUpstreamAssembly": "pass",
+    "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess": "pass",
+    "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant": "pass",
     "github.com/eth2030/eth2030/core/types::TestFrame8141PublicRootGrammar": "pass",
     "github.com/eth2030/eth2030/core/types::TestFrame8141PublicSixteenPrefixShapes": "pass",
     "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaIndependentWireGoldens": "pass",
@@ -239,9 +244,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "590d87cca82719c3e6bc7884f40beabe9545378657c1222c5b21be5e9d9ea958",
+    "log_sha256": "9bf79d180dc3eaa94c5c2bd26725ba8d363589926896451ab86da2042f869b0f",
     "named": {
-      "pass": 24281,
+      "pass": 24292,
       "skip": 124
     },
     "packages": {
@@ -251,214 +256,18 @@
     "completed_packages": 245
   },
   "previous_qualification": {
-    "revision": "e271f83c3e46bff141677c3d8e8e1a76f26911dd",
-    "verification": "https://github.com/alt-research/eth2030/blob/e271f83c3e46bff141677c3d8e8e1a76f26911dd/evidence/hegota-c/verification.json",
-    "scope": "Prior source preserved; independent expected oracles unchanged. Shared runtime freshly qualified with the current canonical-byte consumer and source locks."
+    "revision": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a",
+    "record": "https://github.com/alt-research/eth2030/blob/4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a/evidence/hegota-c/verification.json",
+    "scope": "Historical source-specific evidence remains at this immutable revision; no old run is relabeled as a current run."
   },
   "additional_qualification": {
-    "source_revision": "33e133cbc11e494b6ebf47f0beb2f2060e1459fe",
-    "record": "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json",
-    "commands": [
-      {
-        "step": "full",
-        "command": [
-          "go",
-          "test",
-          "-json",
-          "./...",
-          "-count=1"
-        ],
-        "exit_code": 0,
-        "seconds": 173.585,
-        "log_sha256": "590d87cca82719c3e6bc7884f40beabe9545378657c1222c5b21be5e9d9ea958",
-        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "race",
-        "command": [
-          "go",
-          "test",
-          "-race",
-          "-json",
-          "./cmd/hegota-e-fixture",
-          "./core/block",
-          "./core/chain",
-          "./core/execution",
-          "./core/types",
-          "./engine",
-          "./focil",
-          "./focil/heze",
-          "./node",
-          "./node/backend",
-          "-run",
-          "^(TestBogotaDeferredWireAcrossRestart|TestBogotaPayloadStorageRetainsFinalizedAndPendingViews|TestCanonicalFrame8141ThroughEngineAndRestart|TestGroupEBogotaSatisfactionStatusNullability|TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities|TestGroupEBuilderCancellationIsNotAnOmissionExcuse|TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback|TestGroupEBuilderExactRLPIndependentGasPools|TestGroupEBuilderPoolFundingReopensILAndDeduplicates|TestGroupEBuilderRejectsUnsatisfiedViewAndRetries|TestGroupEBuilderReverseNonceILCascade|TestGroupECanonicalPQILUsesAuthenticatedPoolWitness|TestGroupEEngineBuildReplacementOwnershipDeadlineAndClose|TestGroupEExactAppendRLPAllPrefixAndGasBoundaries|TestGroupEExternalFixtureIsCanonicalAndDomainBound|TestGroupEFrameCapacityIncludesOrdinaryStateGas|TestGroupEFramePreconditionsAreReadOnlyAndFailClosed|TestGroupEFramePreconditionsBeforeMissingWitness|TestGroupEHezeAuthenticatedGossipAndFailureAtomicity|TestGroupEHezeBranchTimelinessEquivocationAndOwnership|TestGroupEHezeConcurrentQuotaAndCommittee|TestGroupEHezeGossipNativeEngineForkchoiceAndRestart|TestGroupEHezeIndependentSSZRootsAndDomain|TestGroupEHezeIngressCommitsAfterPersistence|TestGroupEHezePayloadForkchoiceAndOptimisticTransitions|TestGroupEHezeReconfigureReauthenticatesMemoryAtomically|TestGroupEHezeRequestsRetentionAndReauthenticatedRestart|TestGroupEHezeSizeAndOffsetBoundaries|TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies|TestGroupELatest2718ExactEnvelopeBudget|TestGroupELatest7805FramePreExecutionAndVersionMigration|TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission|TestGroupELatest7805IndependentOrdinaryGasReservations|TestGroupELatest7805SizeIsNotAnOmissionExcuse|TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability|TestGroupELighthouseProgressiveSSZRejectsInvalidOffsets|TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline|TestGroupEProfile1AuthenticatedAccountsWithoutExecution|TestGroupEProfile1InvalidSignatureFeeCodeNonceAndResources|TestGroupEProfile1OutsideProfilesAndUnavailableContext|TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems|TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate|TestGroupEVOPSFourShapesExpiryAndNoMempoolBudgetCoupling|TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure|TestGroupEWithdrawalDoesNotFundSameBlockOmission)$",
-          "-count=1"
-        ],
-        "exit_code": 0,
-        "seconds": 42.123,
-        "log_sha256": "23392f8af60b6d2db2e149400b4040e1c41a243f277babcecf377a8805cba8fa",
-        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "python",
-        "command": [
-          "python3",
-          "-m",
-          "unittest",
-          "discover",
-          "-s",
-          "tools/hegota",
-          "-p",
-          "test_*.py"
-        ],
-        "exit_code": 0,
-        "seconds": 54.066,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "stderr_sha256": "cee3ebff79c532391b9997ea8d03ddd2b33dcc760c4db83883410bfa4e6ca6af"
-      },
-      {
-        "step": "optimized-python",
-        "command": [
-          "python3",
-          "-O",
-          "-m",
-          "unittest",
-          "discover",
-          "-s",
-          "tools/hegota",
-          "-p",
-          "test_*.py"
-        ],
-        "exit_code": 0,
-        "seconds": 45.419,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "stderr_sha256": "b6339ca470f0182377eb0127c15471a29d91343789c74182f735b486a900d6cc"
-      },
-      {
-        "step": "race",
-        "command": [
-          "go",
-          "test",
-          "-race",
-          "-json",
-          "./bal",
-          "./core/types",
-          "./core/config",
-          "./core/vm",
-          "./core/execution",
-          "./core/block",
-          "./core/chain",
-          "./core/state",
-          "./core/framepay",
-          "./core/frameproof",
-          "./core/rawdb",
-          "./crypto/leansphincs",
-          "./focil/...",
-          "./txpool/...",
-          "./eth",
-          "./node/...",
-          "./rpc/...",
-          "./engine/...",
-          "./p2p/ethproto",
-          "./sync/statesync",
-          "./sync/inserter",
-          "./proofs",
-          "./zkvm",
-          "./cmd/eth2030",
-          "./cmd/send-frame",
-          "./eiptest",
-          "./cmd/hegota-e-fixture",
-          "-count=1"
-        ],
-        "exit_code": 0,
-        "seconds": 197.085,
-        "log_sha256": "35a79c4482da4abcf98342fef7e19f844f10f79b8712cd7d78089d9908aa3cc6"
-      },
-      {
-        "step": "build",
-        "command": [
-          "go",
-          "build",
-          "./..."
-        ],
-        "exit_code": 0,
-        "seconds": 23.03,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "native-build",
-        "command": [
-          "go",
-          "build",
-          "-o",
-          "/tmp/hegota-e-publish-native",
-          "./cmd/eth2030"
-        ],
-        "exit_code": 0,
-        "seconds": 8.431,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "wrapper-build",
-        "command": [
-          "go",
-          "build",
-          "-o",
-          "/tmp/hegota-e-publish-geth",
-          "./cmd/eth2030-geth"
-        ],
-        "exit_code": 0,
-        "seconds": 4.716,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "vet",
-        "command": [
-          "go",
-          "vet",
-          "./..."
-        ],
-        "exit_code": 0,
-        "seconds": 6.38,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "baseline",
-        "command": [
-          "go",
-          "run",
-          "./cmd/eth2030-baseline"
-        ],
-        "exit_code": 0,
-        "seconds": 1.109,
-        "log_sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
-      }
-    ],
-    "race": {
-      "log_sha256": "35a79c4482da4abcf98342fef7e19f844f10f79b8712cd7d78089d9908aa3cc6",
-      "named": {
-        "pass": 12127,
-        "skip": 87
-      },
-      "packages": {
-        "pass": 74,
-        "skip": 3
-      },
-      "completed_packages": 77
-    },
-    "historical_baseline": {
-      "expected": 12,
-      "passed": 12,
-      "failed": 0,
-      "skipped": 0
-    },
-    "python_regressions": 121,
-    "optimized_python_regressions": 121,
-    "required_native_consumer_skips": 0
+    "source_revision": "33ab248ffeb977372c4c44a15c496a51c9e2773c",
+    "record": "docs/reviews/pr-172/LOCAL_POLICY_QUALIFICATION.json"
   },
   "race_scope": {
     "mandatory_consumers_passed": [
       "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection",
+      "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning",
       "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFramePR12041Interface",
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart",
       "github.com/eth2030/eth2030/core/block::TestFrame8250BuildImportReorgAndRestart",
@@ -488,6 +297,8 @@
       "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272SixteenColdKeysAndExactGas",
       "github.com/eth2030/eth2030/core/framepay::TestPR12041LayoutAndProfileIsolation",
       "github.com/eth2030/eth2030/core/framepay::TestPR12041ReproducesUpstreamAssembly",
+      "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess",
+      "github.com/eth2030/eth2030/core/framepay::TestSponsorshipPolicyRequiresExplicitCappedGrant",
       "github.com/eth2030/eth2030/core/types::TestFrame8141PublicRootGrammar",
       "github.com/eth2030/eth2030/core/types::TestFrame8141PublicSixteenPrefixShapes",
       "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaIndependentWireGoldens",
@@ -561,7 +372,6 @@
       "github.com/eth2030/eth2030/txpool::TestPR12041PoolTracksAllSlotsAndRotation",
       "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle"
     ],
-    "outside_selected_race_packages": [],
-    "note": "Every mandatory full consumer passed; B fixture-only eftest is explicitly outside selected runtime race packages."
+    "outside_selected_race_packages": []
   }
 }

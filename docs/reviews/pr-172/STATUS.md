@@ -16,10 +16,20 @@ unspecified protocol boundaries, and proposed C05 semantics remain unselected.
 No consensus, expected oracle or read-only reference change is made.
 
 The branch incorporates merged PR #172 (`7c3e2036`) with no source drift or
-merge conflicts. Qualification is in progress; its fresh results will be
-recorded separately from the historical review-only evidence below. Earlier
-network/proof results retain their original source identities. Website source
-is updated locally; GitHub Pages publishes through the existing merge workflow.
+merge conflicts. Fresh [qualification](LOCAL_POLICY_QUALIFICATION.json) passes:
+245 completed Go packages / 24,292 named passes; all mandatory A–E consumers
+in 35 race packages / 953 named passes, zero required skips; seven focused race
+packages including both independent review probes; 50 compiled semantic-removal
+controls; 123 Python tooling tests in both modes and 70 devnet tests. Full builds,
+both entrypoint binaries, full vet, the 12/12 differential baseline, all A–E
+source checks, and site build/export/tracker checks pass. The initial Python
+registration failure and its corrected complete reruns are retained explicitly.
+
+Optional full-suite skips are inventoried, and no expected oracle was updated.
+Earlier network/proof results retain their original source identities. Website
+source is updated locally; GitHub Pages publishes through the existing merge
+workflow. No fresh hosted-head CI, external-network run, visual QA or public
+activation is claimed by this local qualification.
 
 ## Specification conflict classification — November 30, 2026
 

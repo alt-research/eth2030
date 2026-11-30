@@ -17,3 +17,11 @@ this source-bound local snapshot does not pre-claim a hosted outcome.
 - [x] Cover optimistic/divergent/missing heads, producer pause/resume ordering and failure cleanup; pass 125 tool tests in both modes.
 - [x] Preserve all Go qualification identities and explicit protocol gates; refresh source checks and publish the harness-only fix.
 - [x] Track the replacement exact-head network/proof outcomes in the English PR without treating a pending run as a pass.
+
+## Normative scope and duplicate-work audit
+
+- [ ] Verify latest upstream source/discussion identities against the selected immutable rules without adopting pending alternatives.
+- [ ] Classify every production change as normative implementation, EIP-permitted local policy, diagnostic, research-only model or test infrastructure.
+- [ ] Inspect A–E activation/defaults and outstanding composition gates; identify any public claim that exceeds selected specifications.
+- [ ] Compare PR-only changes with current master and existing implementations for duplicate paths or repeated work.
+- [ ] Recheck meaningful consumers/source gates and local build, document precise findings, commit and push owned audit changes with English PR content.

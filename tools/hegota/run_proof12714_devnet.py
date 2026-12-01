@@ -79,9 +79,12 @@ def admit(evidence,details,events,source,manifest):
     retained=restart['retained_cases'];need(len(retained)==len(records) and {x['transaction'] for x in retained}==hashes and all(x['readback']==by_hash[x['transaction']]['readback'] for x in retained),'incomplete retained historical state')
     return {'result':'pass','positive_cases':len(records),'negative_cases':len(details['negative_cases']),'independent_el':False,'official_release':False}
 
+def native_ready(heads):
+    return len(heads)==2 and all(h.get('version')=='heze' and h.get('execution_optimistic') is False for h in heads)
+
 def run_cases(enclave,fixture,profile,manifest,output):
     rpcs=[base.endpoint(enclave,s,'rpc') for s in base.EL];beacons=[base.endpoint(enclave,s,'http') for s in base.CL]
-    def ready():return all(network.fetch(cl+'/eth/v2/beacon/blocks/head').get('execution_optimistic') is False for cl in beacons)
+    def ready():return native_ready([network.fetch(cl+'/eth/v2/beacon/blocks/head') for cl in beacons])
     base.wait_for(ready,420,'independent CLs did not verify execution')
     need(all(int(network.rpc(r,'eth_chainId'),16)==3151908 for r in rpcs),'wrong chain')
     spec=network.fetch(beacons[0]+'/eth/v1/config/spec')['data'];seconds=int(spec['SECONDS_PER_SLOT']);genesis_time=int(network.fetch(beacons[0]+'/eth/v1/beacon/genesis')['data']['genesis_time'])

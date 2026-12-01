@@ -283,7 +283,7 @@
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
     "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh": "051b4201c5c52dcd5842642c241802e623fc3c8d491c5cfd90a860b3df9f76e2",
     "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "a7a2dd70833fa6ba7b9d4be2aec968a80f50bd55db8ba334cb6524a2366cadd9",
-    "pkg/devnet/kurtosis/scripts/hegota_proof_genesis.py": "01ddb6282041ededb8a1b7ba4fad89355e2ae9d7fbb0c829202db3d7b3fbfc9f",
+    "pkg/devnet/kurtosis/scripts/hegota_proof_genesis.py": "913abf8e6bcf9bc874fa92be584443ab1b778ab26426b3b843e1801d8e869dfe",
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "a209f6133057fd66ecc25f9d7ea7b56c49484c9f6e367d3146f12084ef812e4f",
@@ -461,7 +461,7 @@
     "tools/hegota/proof12714_cases.py": "79f7e671f03e3a716147905bd66c4be66733af4d3caee5c5662c4ae2f453bd1f",
     "tools/hegota/proof12714_goldens.py": "dbdab859c68140c954f20dfd4b5ba4fbf4774a1866218092d9c164f13fc1c60f",
     "tools/hegota/run_external_heze.py": "561d9481708e51c0ac8258d815ca21d117b42b30fa1d9a0bf9bcb3fbb287adf3",
-    "tools/hegota/run_proof12714_devnet.py": "be21fe44050b91fe5af8be010cdab27f54d15f2458eb7e7a8afd593373ac9d9c",
+    "tools/hegota/run_proof12714_devnet.py": "cc420747b50f63d44a8cfce690ac0e05151a3b8f174d5bebb82627806ee2c16c",
     "tools/hegota/semantic_goldens.py": "333354afcc092dbeae79a71498952f88d8d1025de0594285870fee71ed533a6e",
     "tools/hegota/test_acceptance.py": "1c4ff3a94bbae9515a58a65e1c95a3525476fbafd82e26db6f2d666390903faf",
     "tools/hegota/test_check.py": "b732fec4fa61b9bf0bb0e6f19b78e674cd30e4e6bace009e4485eba58652b53b",
@@ -472,10 +472,10 @@
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb",
     "tools/hegota/test_m0_m1.py": "86547372616a11e7eb5e3f57492f616d8db69e6637bf4908e1e6e4dededc03a0",
-    "tools/hegota/test_proof12714_devnet.py": "5eb61bf42db3f50860ec6aeb97a01119ea2b5bd7ebed449ad80ae9d3a6b82173",
+    "tools/hegota/test_proof12714_devnet.py": "0aa2a2b2a768ab0ba19fc52b3e024931f75e13df3a61d9fc354e783641c5f2ee",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
   },
-  "source_fingerprint": "574c97faf4b92bd68df805618aeffff40e858d7e04960805e59dba64e8e32bd0",
+  "source_fingerprint": "59e08afc39511aeb9ef87f7c78833c5c94ffe0cc7fd4cfccc6f7c0fff4bb749c",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,
@@ -484,5 +484,12 @@
     "unselected companion and FOCIL/witness compositions",
     "independent EL network qualification; the two-pair control uses two ETH2030 ELs",
     "general production PQ wallet/key-management qualification is separate from protocol/account-fixture tests"
-  ]
+  ],
+  "tool_follow_up": {
+    "go_sources_unchanged_from": "4a880467cc099214525ec16cafaf76bf026ad51e",
+    "scope": "Devnet wrapper installation and fork-readiness controls only; current complete normal/optimized Python suites each pass 139 tests.",
+    "normal_log_sha256": "5fd15f978ec9b52f4de351939a00edd12dfdc0a55337410f76b2673ce75d7f23",
+    "optimized_log_sha256": "5b1c3109566687aea2aa5a654b9360ed10fe637d922f803dff5ae504903118b6",
+    "failed_hosted_attempts": "docs/reviews/pr-175/DEVNET_ATTEMPTS.json"
+  }
 }

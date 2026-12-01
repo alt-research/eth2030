@@ -114,3 +114,9 @@ Local development here has no running Docker daemon or Kurtosis CLI; actual
 network qualification runs on the hosted Docker runners. Two native ELs plus
 an independent CL are not an independent-EL network. Official release pins,
 released fixtures and unresolved composition rules remain separate gates.
+
+
+The private wrapper preserves the original selector's profile registry when
+installing the PROOF adapters. Readiness requires two non-optimistic Heze heads,
+not merely a reachable beacon endpoint. `test_proof12714_devnet.py` exercises
+both the real wrapper entrypoint and pre-fork/optimistic negative controls.

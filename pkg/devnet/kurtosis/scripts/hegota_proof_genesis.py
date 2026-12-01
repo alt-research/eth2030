@@ -14,6 +14,11 @@ def select_genesis(original,profile):
     config['eip8298Time']=timestamp
     if profile=='proof-deferred':config['eip8298DeferredTime']=timestamp
     return result
+def install():
+    # BASE_SELECT reads the original module globals; preserve its base profile.
+    wrapper.PROFILES=tuple(dict.fromkeys((*wrapper.PROFILES,*PROFILES)))
+    wrapper.select_genesis=select_genesis
+
 if __name__=='__main__':
-    wrapper.PROFILES=PROFILES;wrapper.select_genesis=select_genesis
+    install()
     raise SystemExit(wrapper.main())

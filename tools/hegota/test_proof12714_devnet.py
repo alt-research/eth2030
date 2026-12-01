@@ -18,3 +18,27 @@ class ProofDevnetControls(unittest.TestCase):
  def test_failed_or_incomplete_campaign_cannot_pass(self):
   for evidence in [{'result':'fail','enclave_removed':True},{'result':'pass','enclave_removed':False}]:
    with self.assertRaises(ValueError):suite.admit(evidence,{},[],'source',{})
+
+ def test_readiness_requires_both_nonoptimistic_heze_heads(self):
+  good={'version':'heze','execution_optimistic':False}
+  self.assertTrue(suite.native_ready([good,good]))
+  for heads in [[],[good],[good,{'version':'gloas','execution_optimistic':False}],[good,{'version':'heze','execution_optimistic':True}],[good,{'version':'heze'}]]:
+   self.assertFalse(suite.native_ready(heads))
+
+ def test_actual_genesis_entrypoint_preserves_base_selector(self):
+  import importlib.util,json,os,sys,tempfile
+  from pathlib import Path
+  from unittest import mock
+  scripts=suite.ROOT/'pkg/devnet/kurtosis/scripts'
+  original=suite.feature.genesis
+  spec=importlib.util.spec_from_file_location('proof_wrapper_regression',scripts/'hegota_proof_genesis.py');module=importlib.util.module_from_spec(spec)
+  with mock.patch.dict(sys.modules,{'hegota_feature_genesis':original}):spec.loader.exec_module(module)
+  for profile in ('proof-immediate','proof-deferred'):
+   with tempfile.TemporaryDirectory() as d:
+    path=Path(d)/'genesis.json';raw={'config':{'chainId':3151908,'bogotaTime':0},'alloc':{}};path.write_text(json.dumps(raw));observed=[]
+    def invoke(_proxy,arguments):
+     selected=Path(next(a.split('=',1)[1] for a in arguments if a.startswith('--override.genesis=')));observed.append(json.loads(selected.read_text()));return 0
+    with mock.patch.object(original,'PROFILES',original.PROFILES),mock.patch.object(original,'select_genesis',original.select_genesis),mock.patch.object(original,'invoke_proxy',side_effect=invoke),mock.patch.object(sys,'argv',['geth','--override.genesis='+str(path)]),mock.patch.dict(os.environ,{'ETH2030_QUALIFICATION_PROFILE':profile}):
+     module.install();self.assertEqual(original.main(),0)
+    self.assertEqual(json.loads(path.read_text()),raw)
+    cfg=observed[0]['config'];self.assertEqual(cfg['proof12714Time'],0);self.assertEqual(cfg['eip8298Time'],0);self.assertEqual(cfg.get('eip8298DeferredTime'),0 if profile=='proof-deferred' else None)

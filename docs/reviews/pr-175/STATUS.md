@@ -54,7 +54,7 @@ was fixed with keyed fields before final verification.
 A-E qualification was refreshed using complete actual logs, retaining all
 normative pins, oracles and release gates. Historical evidence remains in Git;
 no old log was relabelled as a current execution. Python tooling currently has
-137 tests, including devnet false-positive controls.
+139 tests, including devnet false-positive controls.
 
 All 17 checks for the previously pushed launch head `550b47c6` passed, including
 the seven original independent-CL lanes. Results for the native campaign head
@@ -72,7 +72,10 @@ ETH2030 ELs with an independently pinned Lighthouse CL. It does not qualify an
 independent EL. The ethrex A2 M1 prototype is an independent implementation at
 `af1dc758683ff2adab621dc75077361ef2978db7`, but the published comparison states
 that it has no multi-node/CL-driven network evidence and retains gas-regression
-caveats. Its measurements do not substitute for our cross-client acceptance.
+caveats. Its measurements do not substitute for our cross-client acceptance. The pinned
+source also uses different temporary verifier assignments and advertises older
+newPayload/forkchoice versions than this Heze CL campaign. See the concrete
+[compatibility audit](INDEPENDENT_EL.md).
 
 Official verifier/helper addresses, devnet-3 release pin and released EELS
 vectors remain unassigned. 8250/7906/8272, FOCIL invalid-VERIFY/omission, omitted
@@ -82,3 +85,20 @@ private network acceptance and a public release have separate evidence.
 
 See [reproduction](../../plans/hegota-m0-m1/REPRODUCTION.md),
 [plan](../../plans/hegota-m0-m1/PLAN.md), and the [checklist](CHECK.md).
+
+
+## First hosted campaign and repair
+
+Run `46582990931` at native source `4a880467` failed both PROOF lanes during
+private-genesis adaptation, before a node or transaction test started. The
+wrapper had replaced the original module's profile registry, breaking its own
+delegated base-selector call. Installation now preserves those base entries,
+and a regression exercises the actual `wrapper.main()` path, temporary genesis
+copy and both candidate selectors. A separate readiness regression requires
+both heads to be non-optimistic Heze before transaction submission.
+
+The failed artifacts and cleanup outcomes are retained in
+[DEVNET_ATTEMPTS.json](DEVNET_ATTEMPTS.json). No transaction/network pass is
+inferred from that run. The final normal/optimized Python suites each pass
+139 tests. Go runtime sources are unchanged from `4a880467`; the repair changes
+the private harness and its evidence only. Hosted rerun remains required.

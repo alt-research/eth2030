@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "source_base_commit": "b4c171585e79d2f3b67b02c2d1989263141ab804",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "8987101730188b6bcf5e7f65d9943584814bfb42204358da8cf293d50552ff05",
+  "source_fingerprint_sha256": "4b8ad70114fddf008c09b5e3ddfec72cb8420ce8db09e089663840d6ef33f270",
   "host": {
     "os": "Darwin",
     "architecture": "arm64",
@@ -81,7 +81,7 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "8987101730188b6bcf5e7f65d9943584814bfb42204358da8cf293d50552ff05",
+    "source_fingerprint_sha256": "4b8ad70114fddf008c09b5e3ddfec72cb8420ce8db09e089663840d6ef33f270",
     "test_log_sha256": "89b8a997b7025813162871e40590b8135cad9d8468ea08eb070816d70fc56b61",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
@@ -193,7 +193,7 @@
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "2b88addc1691114fcd4969030968ea2cc63bb9036b6e5324a2cb0f3647c7321f",
+    "evidence/hegota-a/runtime.json": "0c00c964e265bd3d4613f2f5f193f82866a646397d4a19ae513c8af28a2e6d38",
     "evidence/hegota-a/skipped-tests.json": "c40b56da80808e50e1ea19141331746e6ba33dc40bfc4b405cc8262c48d96eaf",
     "evidence/hegota-b/verification.json": "42337f3c539cdfcc63972536dcf38961acf1e11407f398583b61caca4fae8e35",
     "evidence/hegota-c/verification.json": "0317eee0fbc54913e04cf4c7556b33ecd56e15cea73487d4597ef352c688f42d",
@@ -700,5 +700,12 @@
       "pass": 6
     },
     "completed_packages": 6
+  },
+  "m1_tool_follow_up": {
+    "go_sources_unchanged_from": "4a880467cc099214525ec16cafaf76bf026ad51e",
+    "scope": "Devnet wrapper installation and fork-readiness controls only; current complete normal/optimized Python suites each pass 139 tests.",
+    "normal_log_sha256": "5fd15f978ec9b52f4de351939a00edd12dfdc0a55337410f76b2673ce75d7f23",
+    "optimized_log_sha256": "5b1c3109566687aea2aa5a654b9360ed10fe637d922f803dff5ae504903118b6",
+    "failed_hosted_attempts": "docs/reviews/pr-175/DEVNET_ATTEMPTS.json"
   }
 }

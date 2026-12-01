@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "attempts": [
+    {
+      "source": "4a880467cc099214525ec16cafaf76bf026ad51e",
+      "workflow_run": 46582990931,
+      "conclusion": "failure",
+      "phase": "private genesis wrapper before node startup",
+      "transactions_executed": 0,
+      "cause": "The proof adapter replaced the original PROFILES global, so BASE_SELECT(original, base) rejected the base profile.",
+      "fix": "Preserve original profiles when installing the proof adapter; exercise wrapper.main through the actual genesis argument and temporary-copy flow.",
+      "independent_audit_fix": "Require both non-optimistic Heze heads before sending PROOF transactions; this was not the cause of the launch failure.",
+      "profiles": {
+        "proof-immediate": {
+          "result": "fail",
+          "enclave_removed": true,
+          "launch_log_sha256": "74e104278b4745f08a31cc928460b5c4915008e02bdace5ee0c48739b080ab90",
+          "profile_sha256": "0d3d1db80d99cadfcb9bcd2aa4a795b7774cbaaa8602db090a769c6fcb596808",
+          "evidence_sha256": "adf0e1eb12f477051b02f92516bcf715e0f88f286928a7717cc07f20dc2672c5"
+        },
+        "proof-deferred": {
+          "result": "fail",
+          "enclave_removed": true,
+          "launch_log_sha256": "045e6151b811d3c035ac2f04a67bd2a73f3eed6afcf208b9e5eb39747163d263",
+          "profile_sha256": "40c870bc41970045c6ddce1df9d6a70987696dd11cc9e0a60b58001007f5d9d7",
+          "evidence_sha256": "b3d876c46a9bb51d479b066a6c8dca47e58e568598a8604bfd825d5620e9a9ee"
+        }
+      }
+    }
+  ],
+  "current_result": "pending rerun",
+  "independent_el_qualified": false,
+  "official_release": false
+}

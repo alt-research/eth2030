@@ -23,6 +23,7 @@ var scheduledConfigFields = []string{
 	"ShanghaiTime", "CancunTime", "PragueTime", "OsakaTime", "AmsterdamTime",
 	"GlamsterdanTime", "HogotaTime", "EIP8250Time", "EIP8151Time", "IPlusTime", "SSZBlockTime", "BPO1Time", "BPO2Time",
 	"EIP8298Time", "EIP7906Time", "EIP8504Time",
+	"Proof12714Time", "EIP8298DeferredTime",
 }
 
 func checkPersistedChainConfig(db rawdb.Database, incoming *config.ChainConfig) error {

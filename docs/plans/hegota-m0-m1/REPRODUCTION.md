@@ -1,4 +1,4 @@
-# Reproduce the M0 launch and M1 primitive slice
+# Reproduce the M0 launch and M1 native experiments
 
 Run from the repository root. A Go toolchain compatible with `pkg/go.mod` and
 Python 3.9+ suffice for the new offline tools. The existing complete tooling
@@ -60,3 +60,57 @@ Before reporting a broader result, record the tested source tree, exact binary
 or image digest, configuration and original machine-readable outputs. Preserve
 failed attempts separately. M1 runtime and devnet results need their own cases
 and admission rules; these primitive results cannot be promoted into them.
+
+
+## Native execution and private network campaign
+
+The historical launch qualification remains in `QUALIFICATION.json` at PR #175.
+Current native evidence is `docs/reviews/pr-175/NATIVE_QUALIFICATION.json`; never
+use the offline runner's result as account or transaction authorization.
+
+```sh
+env -u GOROOT go -C pkg test -race -count=1 ./core/config ./core/vm ./core/execution ./node ./txpool ./cmd/hegota-feature-fixture ./research/hegota/proof12714
+python3 tools/hegota/check_native_m1.py
+SOLC=/path/to/solc-0.8.38 python3 pkg/core/framepay/contracts/proof12714/generate.py --check
+```
+
+To obtain a fresh criterion report, capture the native tests as Go JSON and pass
+`--log` to `check_native_m1.py`. Multiple complete logs are supported so an
+explicit final changed-package run can supplement a complete regression run;
+failed/incomplete logs and missing criteria are rejected. `--write` updates
+source-bound evidence only after those checks succeed.
+
+The private genesis selects `proof12714Time` plus explicit 20-byte addresses
+for `secp256k1`, `p256` and `leansphincs` in `proof12714Verifiers`. The two network
+fixtures use `0x1001`, `0x1002`, `0x1003`; the local canonical helper is at
+`0x7410`. These are experiment assignments. `eip8298Time` selects adoption, and
+`eip8298DeferredTime` at the same timestamp selects #12716 instead of the
+immediate revision. A transition between adoption revisions is not selected.
+All required prior fork/gas rules must also be scheduled. Never reuse this
+private genesis as a public-network configuration.
+
+`.github/workflows/hegota-m1-devnet.yml` builds the actual native binary,
+reuses the SHA-pinned independent Lighthouse image and pinned ethereum-package,
+and runs `proof-immediate` and `proof-deferred` separately. The qualification
+wrapper edits an owned private genesis copy; the native node enforces the
+configuration and execution rules. No proxy manufactures Engine verdicts.
+
+For a Docker/Kurtosis host with those images and package checkout available:
+
+```sh
+env -u GOROOT go -C pkg build -o /tmp/hegota-feature-fixture ./cmd/hegota-feature-fixture
+python3 tools/hegota/run_proof12714_devnet.py --profile proof-deferred --package /path/to/pinned-ethereum-package --fixture-tool /tmp/hegota-feature-fixture --output /tmp/proof-deferred-evidence
+```
+
+Run from the repository so the fixture can locate the pinned leanSPHINCS KAT.
+The harness requires ten positive cases and nine negatives, both native peers,
+exact proof charges, payer balance deltas, storage/log rollback, consumed nonce,
+real finalized beacon-bid bindings and restart retention. Typed RPC errors and
+pool/chain absence are required for rejected inputs; replay must preserve the
+already included historical transaction. The saved artifacts are re-admitted
+in a separate workflow step. Missing observations are failures.
+
+Local development here has no running Docker daemon or Kurtosis CLI; actual
+network qualification runs on the hosted Docker runners. Two native ELs plus
+an independent CL are not an independent-EL network. Official release pins,
+released fixtures and unresolved composition rules remain separate gates.

@@ -131,6 +131,8 @@ type EVM struct {
 	StateDB              StateDB
 	depth                int
 	readOnly             bool
+	pureProof12714       bool
+	proofSecp12714       types.Address
 	jumpTable            JumpTable
 	precompiles          map[types.Address]PrecompiledContract
 	returnData           []byte // return data from the last CALL/CREATE
@@ -273,31 +275,33 @@ func runPrecompile(p PrecompiledContract, input []byte, gas uint64) ([]byte, uin
 // the correct jump table. The caller (processor) converts ChainConfig.Rules
 // into this struct to avoid a circular import.
 type ForkRules struct {
-	IsEIP8298        bool
-	IsEIP7906        bool
-	IsEIP8504        bool
-	IsHogota         bool // selected latest EIP-8037/7610 creation composition
-	IsEIP8151        bool // raw-code restricted ecRecover
-	IsVerkle         bool // EIP-4762: statelessness gas cost changes
-	IsGlamsterdan    bool
-	IsLegacyFrames   bool
-	IsAmsterdam      bool
-	IsPrague         bool
-	IsOsaka          bool
-	IsCancun         bool
-	IsShanghai       bool
-	IsMerge          bool
-	IsLondon         bool
-	IsBerlin         bool
-	IsIstanbul       bool
-	IsConstantinople bool
-	IsByzantium      bool
-	IsHomestead      bool
-	IsEIP158         bool // EIP-158: empty account cleanup
-	IsEIP7708        bool // EIP-7708: ETH transfers emit a log
-	IsEIP7954        bool // EIP-7954: increased max contract code size
-	IsIPlus          bool // I+ fork: NTT/NII precompiles (EIP-7885)
-	LegacyNativeBLS  bool
+	IsEIP8298         bool
+	IsEIP7906         bool
+	IsEIP8504         bool
+	IsProof12714      bool
+	IsEIP8298Deferred bool
+	IsHogota          bool // selected latest EIP-8037/7610 creation composition
+	IsEIP8151         bool // raw-code restricted ecRecover
+	IsVerkle          bool // EIP-4762: statelessness gas cost changes
+	IsGlamsterdan     bool
+	IsLegacyFrames    bool
+	IsAmsterdam       bool
+	IsPrague          bool
+	IsOsaka           bool
+	IsCancun          bool
+	IsShanghai        bool
+	IsMerge           bool
+	IsLondon          bool
+	IsBerlin          bool
+	IsIstanbul        bool
+	IsConstantinople  bool
+	IsByzantium       bool
+	IsHomestead       bool
+	IsEIP158          bool // EIP-158: empty account cleanup
+	IsEIP7708         bool // EIP-7708: ETH transfers emit a log
+	IsEIP7954         bool // EIP-7954: increased max contract code size
+	IsIPlus           bool // I+ fork: NTT/NII precompiles (EIP-7885)
+	LegacyNativeBLS   bool
 }
 
 // SelectPrecompiles returns the correct precompile map for the given fork rules.
@@ -446,6 +450,9 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 		if operation == nil || operation.execute == nil {
 			return nil, ErrInvalidOpCode
 		}
+		if evm.pureProof12714 && !pureOpcode12714(op) {
+			return nil, ErrWriteProtection
+		}
 
 		// Stack validation
 		sLen := stack.Len()
@@ -461,7 +468,7 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 			return nil, err
 		}
 
-		if op == SETCODEFROM && evm.systemContracts8298[contract.Address] {
+		if op == SETCODEFROM && (evm.systemContracts8298[contract.Address] || !evm.ownCode8298(contract)) {
 			return nil, ErrWriteProtection
 		}
 
@@ -599,6 +606,13 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 
 // Call executes a message call to the given address with the given input, gas, and value.
 func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas uint64, value *big.Int) (ret []byte, gasLeft uint64, err error) {
+	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
+		defer func() {
+			if err == nil {
+				evm.flushPending8298()
+			}
+		}()
+	}
 	evm.returnData = nil // EIP-211: a new call-like operation starts with an empty buffer.
 
 	if trace := evm.traceFrame(CALL, caller, addr, input, gas, value); trace != nil {
@@ -758,6 +772,9 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 	}
 	contract.Code = code
 	contract.CodeHash = evm.StateDB.GetCodeHash(addr)
+	if evm.forkRules.IsEIP8298Deferred {
+		contract.CodeHash = types.BytesToHash(crypto.Keccak256(code))
+	}
 
 	// GAP-1.2: forward parent's state-creation reservoir to child (full amount, not 63/64).
 	if meter == nil {
@@ -796,6 +813,13 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 
 // CallCode executes a CALLCODE operation. Runs the callee's code in the caller's context.
 func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte, gas uint64, value *big.Int) (ret []byte, gasLeft uint64, err error) {
+	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
+		defer func() {
+			if err == nil {
+				evm.flushPending8298()
+			}
+		}()
+	}
 	evm.returnData = nil // EIP-211: a new call-like operation starts with an empty buffer.
 
 	if trace := evm.traceFrame(CALLCODE, caller, addr, input, gas, value); trace != nil {
@@ -838,6 +862,9 @@ func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte,
 	}
 	contract.Code = code
 	contract.CodeHash = evm.StateDB.GetCodeHash(addr)
+	if evm.forkRules.IsEIP8298Deferred {
+		contract.CodeHash = types.BytesToHash(crypto.Keccak256(code))
+	}
 
 	evm.depth++
 	ret, err = evm.Run(contract, input)
@@ -900,6 +927,9 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 	}
 	contract.Code = code
 	contract.CodeHash = evm.StateDB.GetCodeHash(addr)
+	if evm.forkRules.IsEIP8298Deferred {
+		contract.CodeHash = types.BytesToHash(crypto.Keccak256(code))
+	}
 
 	evm.depth++
 	ret, err = evm.Run(contract, input)
@@ -919,6 +949,13 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 
 // StaticCall executes a read-only message call. Any state modifications will cause an error.
 func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byte, gas uint64) (ret []byte, gasLeft uint64, err error) {
+	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
+		defer func() {
+			if err == nil {
+				evm.flushPending8298()
+			}
+		}()
+	}
 	evm.returnData = nil // EIP-211: a new call-like operation starts with an empty buffer.
 
 	if trace := evm.traceFrame(STATICCALL, caller, addr, input, gas, nil); trace != nil {
@@ -970,6 +1007,9 @@ func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byt
 	}
 	contract.Code = code
 	contract.CodeHash = evm.StateDB.GetCodeHash(addr)
+	if evm.forkRules.IsEIP8298Deferred {
+		contract.CodeHash = types.BytesToHash(crypto.Keccak256(code))
+	}
 
 	evm.depth++
 	ret, err = evm.Run(contract, input)
@@ -1145,6 +1185,13 @@ func gasEIP2929SlotCheck(evm *EVM, addr types.Address, slot types.Hash) uint64 {
 
 // create is the shared implementation for Create and Create2.
 func (evm *EVM) create(caller types.Address, code []byte, gas uint64, value *big.Int, contractAddr types.Address, kind OpCode) (ret []byte, created types.Address, left uint64, err error) {
+	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
+		defer func() {
+			if err == nil {
+				evm.flushPending8298()
+			}
+		}()
+	}
 	if evm.amsterdamStateGasActive() {
 		return evm.createAmsterdam(caller, code, gas, value, contractAddr, kind)
 	}
@@ -1244,6 +1291,8 @@ func (evm *EVM) create(caller types.Address, code []byte, gas uint64, value *big
 	// Parent retention remains outside the child, including code deposit.
 	contract := NewContract(caller, contractAddr, value, gas)
 	contract.Code = code
+	contract.creation8298 = true
+	contract.CodeHash = types.BytesToHash(crypto.Keccak256(code))
 
 	// Execute init code
 	evm.depth++
@@ -1259,6 +1308,10 @@ func (evm *EVM) create(caller types.Address, code []byte, gas uint64, value *big
 		return ret, types.Address{}, contract.Gas, err
 	}
 	gas = contract.Gas
+	if evm.forkRules.IsEIP8298Deferred && evm.hasPending8298(contractAddr) && len(ret) != 0 {
+		evm.revertCreationSnapshot(snapshot, createdSnapshot)
+		return nil, types.Address{}, 0, ErrWriteProtection
+	}
 	if adopted, ok := evm.adoptedCreationCode(contractAddr); ok {
 		return adopted, contractAddr, gas, nil
 	}

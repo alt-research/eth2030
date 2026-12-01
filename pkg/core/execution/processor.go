@@ -12,6 +12,7 @@ import (
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/gaspool"
+	"github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -757,30 +758,32 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 		}
 		rules := config.Rules(header.Number, config.IsMerge(), header.Time)
 		forkRules := vm.ForkRules{
-			IsEIP8298:        config.IsEIP8298(header.Time),
-			IsEIP7906:        config.IsEIP7906(header.Time),
-			IsEIP8504:        config.IsEIP8504(header.Time),
-			IsHogota:         rules.IsHogota,
-			IsEIP8151:        config.IsEIP8151(header.Time),
-			IsGlamsterdan:    rules.IsGlamsterdan,
-			IsLegacyFrames:   config.IsLegacyFrameEnabledAt(header.Number, header.Time),
-			IsAmsterdam:      rules.IsAmsterdam,
-			IsPrague:         rules.IsPrague,
-			IsOsaka:          rules.IsOsaka,
-			IsCancun:         rules.IsCancun,
-			IsShanghai:       rules.IsShanghai,
-			IsMerge:          rules.IsMerge,
-			IsLondon:         rules.IsLondon,
-			IsBerlin:         rules.IsBerlin,
-			IsIstanbul:       rules.IsIstanbul,
-			IsConstantinople: rules.IsConstantinople,
-			IsByzantium:      rules.IsByzantium,
-			IsHomestead:      rules.IsHomestead,
-			IsEIP158:         rules.IsEIP158,
-			IsEIP7708:        rules.IsEIP7708,
-			IsEIP7954:        rules.IsEIP7954,
-			IsIPlus:          rules.IsIPlus,
-			LegacyNativeBLS:  rules.LegacyNativeBLS,
+			IsEIP8298:         config.IsEIP8298(header.Time),
+			IsEIP7906:         config.IsEIP7906(header.Time),
+			IsEIP8504:         config.IsEIP8504(header.Time),
+			IsProof12714:      config.IsProof12714(header.Time),
+			IsEIP8298Deferred: config.IsEIP8298Deferred(header.Time),
+			IsHogota:          rules.IsHogota,
+			IsEIP8151:         config.IsEIP8151(header.Time),
+			IsGlamsterdan:     rules.IsGlamsterdan,
+			IsLegacyFrames:    config.IsLegacyFrameEnabledAt(header.Number, header.Time),
+			IsAmsterdam:       rules.IsAmsterdam,
+			IsPrague:          rules.IsPrague,
+			IsOsaka:           rules.IsOsaka,
+			IsCancun:          rules.IsCancun,
+			IsShanghai:        rules.IsShanghai,
+			IsMerge:           rules.IsMerge,
+			IsLondon:          rules.IsLondon,
+			IsBerlin:          rules.IsBerlin,
+			IsIstanbul:        rules.IsIstanbul,
+			IsConstantinople:  rules.IsConstantinople,
+			IsByzantium:       rules.IsByzantium,
+			IsHomestead:       rules.IsHomestead,
+			IsEIP158:          rules.IsEIP158,
+			IsEIP7708:         rules.IsEIP7708,
+			IsEIP7954:         rules.IsEIP7954,
+			IsIPlus:           rules.IsIPlus,
+			LegacyNativeBLS:   rules.LegacyNativeBLS,
 		}
 		evm.SetJumpTable(vm.SelectJumpTable(forkRules))
 		precompileAddrs = vm.SelectPrecompiles(forkRules)
@@ -807,6 +810,17 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 				precompileAddrs, pq.SigRecover, pq.MLDSA, pq.MLDSAETH,
 				pqDraftReservedAddresses(config)...,
 			)
+			if err != nil {
+				return nil, err
+			}
+		}
+		if forkRules.IsProof12714 {
+			if err := config.Validate(); err != nil {
+				return nil, err
+			}
+			v := config.Proof12714Verifiers
+			var err error
+			precompileAddrs, err = evm.ConfigureProof12714(precompileAddrs, proof12714.Verifiers{Secp256k1: v.Secp256k1, P256: v.P256, LeanSPHINCS: v.LeanSPHINCS})
 			if err != nil {
 				return nil, err
 			}

@@ -1,6 +1,7 @@
 package node
 
 import (
+	"bytes"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
@@ -10,6 +11,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine/payload"
@@ -24,7 +26,12 @@ func TestCanonicalFrame8141ThroughEngineAndRestart(t *testing.T) {
 	}
 }
 
-func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
+func TestProof12714ThroughEngineAndRestart(t *testing.T) {
+	canonicalFrameThroughEngineAndRestart(t, 0, true)
+}
+
+func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProfile ...bool) {
+	useProof := len(proofProfile) > 0 && proofProfile[0]
 	const token = "canonical-frame-integration"
 	var genesis map[string]any
 	if err := json.Unmarshal(builderRequestGenesisJSON(1337), &genesis); err != nil {
@@ -33,6 +40,10 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
 	genesis["gasLimit"] = "0x186a0"
 	spec := genesis["config"].(map[string]any)
 	spec["terminalTotalDifficulty"], spec["amsterdamTime"], spec["bogotaTime"] = 0, 0, 0
+	if useProof {
+		spec["glamsterdamTime"], spec["proof12714Time"] = 0, 0
+		spec["proof12714Verifiers"] = map[string]string{"secp256k1": "0x0000000000000000000000000000000000001001", "p256": "0x0000000000000000000000000000000000001002", "leansphincs": "0x0000000000000000000000000000000000001003"}
+	}
 	alloc := genesis["alloc"].(map[string]any)
 	keys := []string{fmt.Sprintf("%064x", 1), fmt.Sprintf("%064x", 2)}
 	addresses := make([]types.Address, 2)
@@ -62,6 +73,15 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
 	producer := newTestNode(t, config())
 	receiverConfig := config()
 	receiver := newTestNode(t, receiverConfig)
+	if useProof {
+		if err := producer.Start(); err != nil {
+			t.Fatal(err)
+		}
+		if err := receiver.Start(); err != nil {
+			t.Fatal(err)
+		}
+		connectSyncNodes(t, producer, receiver)
+	}
 	source, destination := track4NodeRPC(t, producer, token), track4NodeRPC(t, receiver, token)
 	frame := &types.FrameTx8141{ChainID: big.NewInt(1337), Sender: addresses[0], Nonce: nonce,
 		Fees: types.FrameFeeBudget{MaxFee: big.NewInt(100_000_000_000_000_000), MaxPriorityFeePerGas: big.NewInt(1_000_000_000)},
@@ -86,6 +106,31 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
 		}
 		frame.Signatures[i].Signature = append([]byte{signature[64]}, signature[:64]...)
 	}
+	if useProof {
+		proofs := make([]types.Frame8141, 2)
+		secp := types.HexToAddress("0x1001")
+		for i := range proofs {
+			data := make([]byte, 129)
+			copy(data[12:32], addresses[i][:])
+			proofs[i] = types.Frame8141{Mode: types.ModeProof12714, Target: &secp, Data: data, Limits: types.FrameGasLimits{Execution: 3100}}
+			frame.Frames[i].Data = []byte{byte(i)}
+		}
+		p := &types.FrameProof12714{ChainID: frame.ChainID, Nonce: nonce, Sender: frame.Sender, Frames: append(proofs, frame.Frames...), Fees: frame.Fees}
+		hash, err := p.SigningHash()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i, text := range keys {
+			key, _ := gethcrypto.HexToECDSA(text)
+			sig, err := gethcrypto.Sign(hash[:], key)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p.Frames[i].Data[64] = sig[64]
+			copy(p.Frames[i].Data[65:], sig[:64])
+		}
+		frame = types.NewFrameTransaction12714(p).Inner().(*types.FrameTx8141)
+	}
 	raw, err := types.EncodeFrameTx8141(frame)
 	if err != nil {
 		t.Fatal(err)
@@ -108,6 +153,20 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
 	}
 	destination.call(t, "engine_forkchoiceUpdatedV5", &emptyFC, payload.ForkchoiceStateV1{HeadBlockHash: receiver.Blockchain().Genesis().Hash()}, nil)
 	source.call(t, "eth_sendRawTransaction", &txHash, rawHex)
+	if useProof {
+		deadline := time.Now().Add(5 * time.Second)
+		for receiver.TxPool().Get(txHash) == nil && time.Now().Before(deadline) {
+			time.Sleep(time.Millisecond)
+		}
+		peer := receiver.TxPool().Get(txHash)
+		if peer == nil {
+			t.Fatal("six-field envelope did not traverse public P2P")
+		}
+		wire, err := peer.EncodeRLP()
+		if err != nil || !bytes.Equal(wire, raw) {
+			t.Fatal("P2P changed PROOF bytes", err)
+		}
+	}
 	if txHash != types.NewTransaction(frame).Hash() {
 		t.Fatal("pool changed Frame identity")
 	}
@@ -146,7 +205,7 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
 			t.Fatalf("missing Frame RPC receipt: %+v", receipt)
 		}
 		frames, ok := receipt["frameResults"].([]any)
-		if !ok || len(frames) != 3 || frames[2].(map[string]any)["stateGasUsed"] != "0x17e80" {
+		if !ok || len(frames) != len(frame.Frames) || frames[len(frames)-1].(map[string]any)["stateGasUsed"] != "0x17e80" {
 			t.Fatalf("split Frame receipt: %+v", receipt)
 		}
 		var value types.Hash
@@ -188,6 +247,28 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64) {
 		return receipt
 	}
 	expected := read(source)
+	if useProof {
+		var status bogotaIntegrationStatus
+		source.call(t, "engine_newPayloadV6", &status, empty.ExecutionPayload, []types.Hash{}, beacon, empty.ExecutionRequests, []string{})
+		if status.Status != "VALID" {
+			t.Fatal("empty sibling rejected", status)
+		}
+		for _, rpc := range []track4RPC{source, destination} {
+			rpc.call(t, "engine_forkchoiceUpdatedV5", &fc, payload.ForkchoiceStateV1{HeadBlockHash: empty.ExecutionPayload.BlockHash}, nil)
+			if fc.PayloadStatus.Status != "VALID" {
+				t.Fatal("proof reorg failed", fc)
+			}
+			var n string
+			rpc.call(t, "eth_getTransactionCount", &n, addresses[0].Hex(), "latest")
+			if n != fmt.Sprintf("0x%x", nonce) {
+				t.Fatal("reorg did not restore nonce", n)
+			}
+			rpc.call(t, "engine_forkchoiceUpdatedV5", &fc, payload.ForkchoiceStateV1{HeadBlockHash: envelope.ExecutionPayload.BlockHash}, nil)
+			if fc.PayloadStatus.Status != "VALID" || !reflect.DeepEqual(expected, read(rpc)) {
+				t.Fatal("reorg restoration changed receipt", fc)
+			}
+		}
+	}
 	if !reflect.DeepEqual(expected, read(destination)) {
 		t.Fatal("Engine peers returned different receipts")
 	}

@@ -3,6 +3,7 @@ package vm
 import (
 	"bytes"
 	"maps"
+	"slices"
 
 	"github.com/eth2030/eth2030/core/types"
 )
@@ -13,29 +14,36 @@ const SETCODEFROM OpCode = 0xa7
 
 type codeAdoptionJournal struct {
 	StateDB
-	origins   map[types.Address]types.Hash
-	snapshots map[int]map[types.Address]types.Hash
+	origins          map[types.Address]types.Hash
+	pending          map[types.Address]pendingCode8298
+	pendingSnapshots map[int]map[types.Address]pendingCode8298
+	snapshots        map[int]map[types.Address]types.Hash
 }
 
 func (s *codeAdoptionJournal) SetCode(a types.Address, code []byte) {
 	delete(s.origins, a)
+	delete(s.pending, a)
 	s.StateDB.SetCode(a, code)
 }
 func (s *codeAdoptionJournal) CreateAccount(a types.Address) {
 	delete(s.origins, a)
+	delete(s.pending, a)
 	s.StateDB.CreateAccount(a)
 }
 func (s *codeAdoptionJournal) Snapshot() int {
 	id := s.StateDB.Snapshot()
 	s.snapshots[id] = maps.Clone(s.origins)
+	s.pendingSnapshots[id] = maps.Clone(s.pending)
 	return id
 }
 func (s *codeAdoptionJournal) RevertToSnapshot(id int) {
 	s.StateDB.RevertToSnapshot(id)
 	s.origins = maps.Clone(s.snapshots[id])
+	s.pending = maps.Clone(s.pendingSnapshots[id])
 	for key := range s.snapshots {
 		if key >= id {
 			delete(s.snapshots, key)
+			delete(s.pendingSnapshots, key)
 		}
 	}
 }
@@ -59,7 +67,7 @@ func (evm *EVM) SetSystemContracts8298(addresses []types.Address) {
 
 func (evm *EVM) installCodeAdoptionJournal() {
 	if evm.forkRules.IsEIP8298 && evm.StateDB != nil && evm.codeAdoptions == nil {
-		journal := &codeAdoptionJournal{StateDB: evm.StateDB, origins: make(map[types.Address]types.Hash), snapshots: make(map[int]map[types.Address]types.Hash)}
+		journal := &codeAdoptionJournal{StateDB: evm.StateDB, origins: make(map[types.Address]types.Hash), snapshots: make(map[int]map[types.Address]types.Hash), pending: make(map[types.Address]pendingCode8298), pendingSnapshots: make(map[int]map[types.Address]pendingCode8298)}
 		evm.codeAdoptions, evm.StateDB = journal, journal
 	}
 }
@@ -92,7 +100,13 @@ func gasSetCodeFrom8298(evm *EVM, contract *Contract, stack *Stack, _ *Memory, _
 	if evm.balTracker != nil {
 		evm.balTracker.RecordAddressTouch(contract.Address)
 	}
-	if hash != evm.StateDB.GetCodeHash(contract.Address) {
+	current := evm.StateDB.GetCodeHash(contract.Address)
+	if evm.forkRules.IsEIP8298Deferred {
+		if p, ok := evm.codeAdoptions.pending[contract.Address]; ok {
+			current = p.hash
+		}
+	}
+	if hash != current {
 		cost += 9000
 	}
 	return cost, nil
@@ -103,6 +117,11 @@ func opSetCodeFrom8298(_ *uint64, evm *EVM, contract *Contract, _ *Memory, stack
 	hash, code := evm.StateDB.GetCodeHash(source), evm.StateDB.GetCode(source)
 	if !evm.StateDB.Exist(source) || hash == (types.Hash{}) || hash == types.EmptyCodeHash || len(code) == 0 || code[0] == 0xef || evm.createdInTransaction(source) {
 		stack.Peek().SetUint64(0)
+		return nil, nil
+	}
+	if evm.forkRules.IsEIP8298Deferred {
+		evm.codeAdoptions.pending[contract.Address] = pendingCode8298{hash: hash, code: bytes.Clone(code)}
+		stack.Peek().SetUint64(1)
 		return nil, nil
 	}
 	old := evm.StateDB.GetCode(contract.Address)
@@ -123,6 +142,14 @@ func opSetCodeFrom8298(_ *uint64, evm *EVM, contract *Contract, _ *Memory, stack
 func (evm *EVM) adoptedCreationCode(address types.Address) ([]byte, bool) {
 	if !evm.forkRules.IsEIP8298 {
 		return nil, false
+	}
+	if evm.forkRules.IsEIP8298Deferred {
+		p, ok := evm.codeAdoptions.pending[address]
+		if !ok {
+			return nil, false
+		}
+		evm.writePending8298(address, p)
+		return bytes.Clone(p.code), true
 	}
 	hash := evm.StateDB.GetCodeHash(address)
 	if hash == (types.Hash{}) || hash == types.EmptyCodeHash {
@@ -165,4 +192,59 @@ func (s *codeAdoptionJournal) FrameRecoveryCode8151(a types.Address) []byte {
 		return reader.FrameRecoveryCode8151(a)
 	}
 	return s.StateDB.GetCode(a)
+}
+
+// Candidate #12716 is selected independently; the merged immediate profile is unchanged.
+type pendingCode8298 struct {
+	hash types.Hash
+	code []byte
+}
+
+func (evm *EVM) hasPending8298(a types.Address) bool {
+	if evm.codeAdoptions == nil {
+		return false
+	}
+	_, ok := evm.codeAdoptions.pending[a]
+	return ok
+}
+func (evm *EVM) ownCode8298(c *Contract) bool {
+	if !evm.forkRules.IsEIP8298Deferred {
+		return true
+	}
+	code := evm.StateDB.GetCode(c.Address)
+	if len(code) == 0 {
+		return c.creation8298
+	}
+	expected := evm.StateDB.GetCodeHash(c.Address)
+	if delegate, ok := types.ParseDelegation(code); ok {
+		expected = evm.StateDB.GetCodeHash(delegate)
+	}
+	return c.CodeHash == expected
+}
+func (evm *EVM) writePending8298(a types.Address, p pendingCode8298) {
+	old := evm.StateDB.GetCode(a)
+	if evm.StateDB.GetCodeHash(a) != p.hash {
+		evm.StateDB.SetCode(a, bytes.Clone(p.code))
+		if tracker, ok := evm.balTracker.(interface {
+			RecordCodeAdoption(types.Address, []byte, types.Hash)
+		}); ok {
+			tracker.RecordCodeAdoption(a, old, p.hash)
+		}
+	}
+	evm.codeAdoptions.origins[a] = p.hash
+	delete(evm.codeAdoptions.pending, a)
+}
+func (evm *EVM) flushPending8298() {
+	if evm.codeAdoptions == nil {
+		return
+	}
+	// Writes are independent. Sort addresses so observer ordering is reproducible.
+	addresses := make([]types.Address, 0, len(evm.codeAdoptions.pending))
+	for a := range evm.codeAdoptions.pending {
+		addresses = append(addresses, a)
+	}
+	slices.SortFunc(addresses, func(a, b types.Address) int { return bytes.Compare(a[:], b[:]) })
+	for _, a := range addresses {
+		evm.writePending8298(a, evm.codeAdoptions.pending[a])
+	}
 }

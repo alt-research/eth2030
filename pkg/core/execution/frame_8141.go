@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"math/big"
@@ -9,6 +10,7 @@ import (
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gaspool"
+	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -47,6 +49,42 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 	if !ok || header == nil {
 		return nil, errors.New("not a canonical Frame validation context")
 	}
+	if p := frame.ProofProfile12714(); p != nil {
+		if config == nil || !config.IsProof12714(header.Time) {
+			return nil, errors.New("PROOF profile is not selected")
+		}
+		if err := config.Validate(); err != nil {
+			return nil, err
+		}
+		if paymasterProfile != framepay.NoPaymaster && paymasterProfile != framepay.Proof12714 {
+			return nil, errors.New("historical paymaster recognition is incompatible with PROOF")
+		}
+		if config.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 {
+			paymasterProfile = framepay.Proof12714
+		}
+		v := config.Proof12714Verifiers
+		verifiers := proof.Verifiers{Secp256k1: v.Secp256k1, P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}
+		digest, err := p.SigningHash()
+		if err != nil {
+			return nil, err
+		}
+		for i, f := range p.Frames {
+			if f.Mode != types.ModeProof12714 {
+				break
+			}
+			claim, _ := p.Claim(i)
+			scheme, err := verifiers.Scheme(claim.Verifier)
+			if err != nil {
+				continue
+			}
+			if f.Limits.Execution < 100 {
+				return nil, vm.ErrOutOfGas
+			}
+			if _, _, err := proof.VerifyBuiltin(scheme, claim.Input(digest), f.Limits.Execution-100); err != nil {
+				return nil, err
+			}
+		}
+	}
 	if err := frameproof.VerifyTransaction(tx, config.FrameExtensions(header.Time), true); err != nil {
 		return nil, err
 	}
@@ -61,6 +99,10 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 			target = *f.Target
 		}
 		if f.Mode == types.ModeVerify && f.Flags == types.FrameApprovePayment && paymasterProfile.Matches(copied.GetCode(target)) {
+			if paymasterProfile == framepay.Proof12714 && !bytes.Equal(copied.GetCode(framepay.ProofHelper12714), framepay.HelperProof12714()) {
+				return nil, errors.New("PROOF paymaster helper runtime mismatch")
+			}
+
 			if err := paymasterProfile.ValidatePayUsage(f); err != nil {
 				return nil, err
 			}
@@ -223,7 +265,7 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		}
 		if frameErr != nil {
 			result.Status = types.ReceiptStatusFailed
-			if frame.Mode == types.ModeVerify || prefixOnly {
+			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == types.ModeProof12714) || prefixOnly {
 				return nil, 0, fmt.Errorf("EIP-8141 verify frame %d: %w", i, frameErr)
 			}
 		} else {

@@ -18,6 +18,11 @@ func callGasForWord(available, base uint64, requested *big.Int) uint64 {
 // Delegation is resolved after the recipient's known pre-state costs pass,
 // before balance/depth checks. The extra target has its own access gas check.
 func gasDelegationResolution(evm *EVM, c *Contract, address types.Address, cost uint64) (uint64, error) {
+	// A pure STATICCALL has already required an active precompile. Deployed
+	// bytes at that address cannot affect its behavior or forwarding charge.
+	if evm.pureProof12714 {
+		return cost, nil
+	}
 	if evm.StateDB == nil || !(evm.frame8141 != nil || evm.forkRules.IsPrague || evm.forkRules.IsAmsterdam || evm.forkRules.IsGlamsterdan) {
 		return cost, nil
 	}

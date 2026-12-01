@@ -42,10 +42,13 @@ type ChainConfig struct {
 	// EIP8151Time opts into account-code-restricted ecRecover.
 	EIP8151Time *uint64 `json:",omitempty"`
 	// Optional Group D draft profiles; all remain inactive by default.
-	EIP8298Time *uint64 `json:",omitempty"`
-	EIP7906Time *uint64 `json:",omitempty"`
-	EIP8504Time *uint64 `json:",omitempty"`
-	IPlusTime   *uint64
+	EIP8298Time         *uint64                   `json:",omitempty"`
+	EIP7906Time         *uint64                   `json:",omitempty"`
+	EIP8504Time         *uint64                   `json:",omitempty"`
+	EIP8298DeferredTime *uint64                   `json:",omitempty"`
+	Proof12714Time      *uint64                   `json:",omitempty"`
+	Proof12714Verifiers *Proof12714VerifierConfig `json:",omitempty"`
+	IPlusTime           *uint64
 	// SSZBlockTime activates EIP-7807 SSZ execution blocks: from this time
 	// the Engine API serves and accepts SSZ-encoded payloads with the
 	// SSZ block hash (hash_tree_root of the ExecutionBlockHeader).
@@ -655,5 +658,5 @@ func (c *ChainConfig) IsEIP8504(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.EIP8504Time, time)
 }
 func (c *ChainConfig) FrameExtensions(time uint64) types.FrameExtensions {
-	return types.FrameExtensions{Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
+	return types.FrameExtensions{Proof12714: c.IsProof12714(time), Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
 }

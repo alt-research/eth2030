@@ -140,6 +140,10 @@ func (evm *EVM) SetFrameTransaction(tx *types.FrameTx8141, payment *types.FrameP
 	evm.jumpTable[0xb4] = &operation{execute: opSigParam8141, constantGas: 2, minStack: 2, maxStack: 1024}
 	evm.jumpTable[0xb5] = &operation{execute: opSigDataCopy8141, constantGas: 3, minStack: 4, maxStack: 1024,
 		memorySize: memoryCalldataCopy, dynamicGas: gasFrameCopy8141}
+	if tx.ProofProfile12714() != nil {
+		evm.jumpTable[0xb4] = &operation{execute: opProofParam12714, constantGas: 2, minStack: 2, maxStack: 1024}
+		evm.jumpTable[0xb5] = nil
+	}
 	for _, op := range []OpCode{CALL, CALLCODE, DELEGATECALL, STATICCALL} {
 		call := *evm.jumpTable[op]
 		call.constantGas = 0
@@ -239,6 +243,9 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 		}()
 	}
 	evm.returnData = nil
+	if ctx.Tx.ProofProfile12714() != nil && frame.Mode == types.ModeProof12714 {
+		return evm.runProof12714(index)
+	}
 	if frame.Mode == types.ModeProof8504 {
 		if !evm.forkRules.IsEIP8504 {
 			return 0, errors.New("proof frame before EIP-8504 activation")
@@ -303,6 +310,9 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 	defer func() { evm.readOnly = previousStatic }()
 	if _, precompile := evm.precompile(target); !precompile && len(evm.StateDB.GetCode(target)) == 0 {
 		if frame.Mode == types.ModeVerify {
+			if ctx.Tx.ProofProfile12714() != nil {
+				return gasLeft, evm.defaultProofAuthorization12714(target, frame)
+			}
 			scope := frame.Flags & 3
 			sigIndex := 0
 			if scope&types.FrameApproveExecution == 0 {
@@ -449,6 +459,9 @@ func opTxParam8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([
 		value = new(big.Int).SetUint64(uint64(ctx.Index))
 	case 11:
 		value = new(big.Int).SetUint64(uint64(len(tx.Signatures)))
+		if tx.ProofProfile12714() != nil {
+			value.SetUint64(uint64(tx.ProofCount12714()))
+		}
 	case 12:
 		value = new(big.Int).SetUint64(ctx.Left)
 	case 13, 14, 15, 16:
@@ -586,6 +599,12 @@ func opFrameDataLoad8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Sta
 	}
 	out := make([]byte, 32)
 	data := evm.frame8141.Tx.Frames[frame].Data
+	if p := evm.frame8141.Tx.ProofProfile12714(); p != nil {
+		data, err = p.FrameData(evm.frame8141.Index, frame)
+		if err != nil {
+			return nil, ErrWriteProtection
+		}
+	}
 	if offset.IsUint64() && offset.Uint64() < uint64(len(data)) {
 		copy(out, data[offset.Uint64():])
 	}
@@ -618,7 +637,14 @@ func opFrameDataCopy8141(_ *uint64, evm *EVM, _ *Contract, memory *Memory, stack
 	if err != nil {
 		return nil, err
 	}
-	copyFrameData8141(memory, stack, evm.frame8141.Tx.Frames[index].Data)
+	data := evm.frame8141.Tx.Frames[index].Data
+	if p := evm.frame8141.Tx.ProofProfile12714(); p != nil {
+		data, err = p.FrameData(evm.frame8141.Index, index)
+		if err != nil {
+			return nil, ErrWriteProtection
+		}
+	}
+	copyFrameData8141(memory, stack, data)
 	stack.Pop()
 	return nil, nil
 }
@@ -649,6 +675,11 @@ func (evm *EVM) CheckFrameApproval8141() (types.Address, error) {
 // and computes EIP-150 forwarding after the remaining execution-only costs.
 func gasFrameCall8141(op OpCode, evm *EVM, contract *Contract, stack *Stack, mem *Memory, size uint64) (uint64, error) {
 	address := types.BytesToAddress(stack.Back(1).Bytes())
+	if evm.pureProof12714 {
+		if _, ok := evm.precompile(address); op != STATICCALL || !ok {
+			return 0, ErrWriteProtection
+		}
+	}
 	cost := frameAccountAccess8141(evm, address)
 	if (op == CALL || op == CALLCODE) && stack.Back(2).Sign() != 0 {
 		cost += 9000 + CallStipend
@@ -725,6 +756,9 @@ func (evm *EVM) checkFrameValidation(op OpCode, contract *Contract, stack *Stack
 			return errors.New("Frame public validation timestamp is not the expiry verifier")
 		}
 	case GAS:
+		if f.Tx.ProofProfile12714() != nil && frame.Mode == types.ModeProof12714 {
+			return nil
+		}
 		next := contract.GetOp(pc + 1)
 		if next != CALL && next != CALLCODE && next != DELEGATECALL && next != STATICCALL {
 			return errors.New("Frame public validation observed GAS")

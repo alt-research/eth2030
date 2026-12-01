@@ -8,6 +8,7 @@ package config
 import (
 	"fmt"
 	"math/big"
+	"reflect"
 )
 
 // ForkID identifies a fork by name and activation point (block or timestamp).
@@ -74,6 +75,8 @@ func (c *ChainConfig) ForkSchedule() []ForkID {
 		{Name: "EIP8298", Timestamp: c.EIP8298Time},
 		{Name: "EIP7906", Timestamp: c.EIP7906Time},
 		{Name: "EIP8504", Timestamp: c.EIP8504Time},
+		{Name: "EIP8298Deferred", Timestamp: c.EIP8298DeferredTime},
+		{Name: "Proof12714", Timestamp: c.Proof12714Time},
 		{Name: "IPlus", Timestamp: c.IPlusTime},
 		{Name: "SSZBlocks", Timestamp: c.SSZBlockTime},
 	}
@@ -196,6 +199,9 @@ func (e *ConfigCompatError) Error() string {
 func CheckConfigCompatible(local, remote *ChainConfig, headNum uint64, headTime uint64) *ConfigCompatError {
 	if local == nil || remote == nil {
 		return nil
+	}
+	if !reflect.DeepEqual(local.Proof12714Verifiers, remote.Proof12714Verifiers) && (local.IsProof12714(headTime) || remote.IsProof12714(headTime)) {
+		return &ConfigCompatError{ForkName: "Proof12714Verifiers", LocalVal: fmt.Sprint(local.Proof12714Verifiers), RemoteVal: fmt.Sprint(remote.Proof12714Verifiers), HeadBlock: headNum, HeadTime: headTime}
 	}
 
 	if local.ExperimentalLegacyFrames != remote.ExperimentalLegacyFrames && (local.IsHogota(headTime) || remote.IsHogota(headTime)) {

@@ -148,11 +148,11 @@ func checkVerifierFailure(t *testing.T, s Scheme, input []byte, gas uint64) {
 }
 
 func TestExplicitAddressesAndUnsupportedContractVerifier(t *testing.T) {
-	v := Verifiers{types.BytesToAddress([]byte{0x10, 1}), types.BytesToAddress([]byte{0x10, 2}), types.BytesToAddress([]byte{0x10, 3})}
+	v := Verifiers{Secp256k1: types.BytesToAddress([]byte{0x10, 1}), P256: types.BytesToAddress([]byte{0x10, 2}), LeanSPHINCS: types.BytesToAddress([]byte{0x10, 3})}
 	if e := v.Validate(); e != nil {
 		t.Fatal(e)
 	}
-	bad := []Verifiers{{}, {v.Secp256k1, v.Secp256k1, v.LeanSPHINCS}, {types.BytesToAddress([]byte{1}), v.P256, v.LeanSPHINCS}, {types.BytesToAddress([]byte{1, 0}), v.P256, v.LeanSPHINCS}, {types.BytesToAddress([]byte{1, 0, 0}), v.P256, v.LeanSPHINCS}}
+	bad := []Verifiers{{}, {Secp256k1: v.Secp256k1, P256: v.Secp256k1, LeanSPHINCS: v.LeanSPHINCS}, {Secp256k1: types.BytesToAddress([]byte{1}), P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}, {Secp256k1: types.BytesToAddress([]byte{1, 0}), P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}, {Secp256k1: types.BytesToAddress([]byte{1, 0, 0}), P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}}
 	for _, b := range bad {
 		if b.Validate() == nil {
 			t.Fatal("invalid local address profile accepted")
@@ -161,7 +161,7 @@ func TestExplicitAddressesAndUnsupportedContractVerifier(t *testing.T) {
 	tx := sample()
 	target := types.BytesToAddress([]byte{0x20, 0})
 	tx.Frames[0].Target = &target
-	if _, e := tx.VerifyBuiltins(v); e == nil {
+	if _, e := VerifyBuiltins(tx, v); e == nil {
 		t.Fatal("unknown contract verifier became success")
 	}
 	if _, _, e := VerifyBuiltin("unknown", nil, 10000); e == nil {
@@ -183,8 +183,8 @@ func TestBuiltinClaimsDoNotGrantAccountAuthorization(t *testing.T) {
 	sig, _ := gethcrypto.Sign(h[:], key)
 	tx.Frames[0].Data[64] = sig[64]
 	copy(tx.Frames[0].Data[65:], sig[:64])
-	v := Verifiers{*tx.Frames[0].Target, types.BytesToAddress([]byte{0x10, 2}), types.BytesToAddress([]byte{0x10, 3})}
-	results, e := tx.VerifyBuiltins(v)
+	v := Verifiers{Secp256k1: *tx.Frames[0].Target, P256: types.BytesToAddress([]byte{0x10, 2}), LeanSPHINCS: types.BytesToAddress([]byte{0x10, 3})}
+	results, e := VerifyBuiltins(tx, v)
 	if e != nil || len(results) != 1 {
 		t.Fatal(e)
 	}
@@ -193,7 +193,7 @@ func TestBuiltinClaimsDoNotGrantAccountAuthorization(t *testing.T) {
 		t.Fatal("control does not test a foreign key")
 	}
 	tx.Frames[1].Data = []byte{1}
-	if _, e = tx.VerifyBuiltins(v); e == nil {
+	if _, e = VerifyBuiltins(tx, v); e == nil {
 		t.Fatal("changed signed envelope retained proof validity")
 	}
 }

@@ -18,8 +18,8 @@
     },
     {
       "id": "proof-12714-9c7074e0",
-      "role": "offline experiment",
-      "selection": "explicit case profile; standalone hegota-lab only",
+      "role": "pinned experiment with offline and explicitly selected native adapters",
+      "selection": "hegota-lab case profile, or private proof12714Time plus explicit verifier assignments",
       "revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
       "envelope_fields": 6,
       "proof_mode": 4,
@@ -55,7 +55,7 @@
       "role": "source-pinned candidate",
       "selection": "not implemented or activated",
       "revision": "761fc8a1dd5b1637cacdd09c7704594aeda62f5a",
-      "qualification": "comparison plan only"
+      "qualification": "native isolated candidate; selected only by eip8298DeferredTime at the same activation as eip8298Time"
     }
   ],
   "sources": [
@@ -217,6 +217,22 @@
       "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/tests/cryptography/sphincs/verify/verify_valid_known_answer/data.yaml",
       "sha256": "e7507b8190ba85f8427ee73a4c91aa9a983f99545b552cd4ba0cf222b2e8b0cf",
       "git_blob": "a7c01276a692422912f7b081aba98161423e986f"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/CanonicalPaymaster.sol",
+      "upstream_path": "assets/eip-8141/CanonicalPaymaster.sol",
+      "revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+      "url": "https://github.com/ethereum/EIPs/blob/9c7074e01b8698e057aa46363761a902f4e3edd8/assets/eip-8141/CanonicalPaymaster.sol",
+      "sha256": "f69ff0e7dd48eeaa13cf99de9efd8684f84f4ee08c3be6a6173371b7ce1b2310",
+      "git_blob": "660c35d1463c705386fe66e59e51de61b5dc8585"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/CanonicalPaymasterPay.yul",
+      "upstream_path": "assets/eip-8141/CanonicalPaymasterPay.yul",
+      "revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+      "url": "https://github.com/ethereum/EIPs/blob/9c7074e01b8698e057aa46363761a902f4e3edd8/assets/eip-8141/CanonicalPaymasterPay.yul",
+      "sha256": "5d8217ac75621cb5a80017d1d7fdff7dd4425c4aaf1c241222f3c7d379c06ae3",
+      "git_blob": "3ce17806d8de81d044209b58922a96c9a45f952c"
     }
   ],
   "preserved_baselines": [
@@ -275,5 +291,11 @@
       "sha256": "e8ca247a5565f78af284f1211f3e24d37813f892b73058c79c53562914204859",
       "scope": "Referenced primitive parameter; read-only reference pin"
     }
-  ]
+  ],
+  "native_campaign": {
+    "review": "docs/reviews/pr-175/STATUS.md",
+    "qualification": "docs/reviews/pr-175/NATIVE_QUALIFICATION.json",
+    "public_activation": false,
+    "independent_el": false
+  }
 }

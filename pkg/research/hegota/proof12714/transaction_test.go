@@ -79,14 +79,22 @@ func TestIndependentWireHashPricing(t *testing.T) {
 			if e != nil || b != v.Budget {
 				t.Fatalf("budget %+v want %+v: %v", b, v.Budget, e)
 			}
-			if _, e = types.DecodeFrameTx8141(wire[1:]); e == nil {
-				t.Fatal("legacy decoder accepted six-field experiment")
-			}
-			if _, e = types.DecodeTxRLP(wire); e == nil {
-				t.Fatal("node decoder accepted unselected PROOF envelope")
-			}
-			if _, e = types.DecodePooledTransaction(wire); e == nil {
-				t.Fatal("pool decoder accepted unselected PROOF envelope")
+			for _, decode := range []func([]byte) (*types.Transaction, error){types.DecodeTxRLP, types.DecodePooledTransaction} {
+				native, err := decode(wire)
+				if err != nil {
+					t.Fatal("native historical reader", err)
+				}
+				frame, ok := native.Inner().(*types.FrameTx8141)
+				if !ok || frame.ProofProfile12714() == nil {
+					t.Fatal("profile discriminator lost")
+				}
+				if frame.ValidateWithExtensions(types.FrameExtensions{}) == nil {
+					t.Fatal("unselected profile admitted")
+				}
+				roundtrip, err := native.EncodeRLP()
+				if err != nil || !bytes.Equal(roundtrip, wire) {
+					t.Fatal("native wire mismatch", err)
+				}
 			}
 		})
 	}

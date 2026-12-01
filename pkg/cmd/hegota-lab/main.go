@@ -139,7 +139,7 @@ func evaluate(raw []byte) (result, error) {
 		return out, err
 	}
 	if in.VerifyBuiltins {
-		proofs, e := tx.VerifyBuiltins(v)
+		proofs, e := proof12714.VerifyBuiltins(tx, v)
 		if e != nil {
 			return out, e
 		}

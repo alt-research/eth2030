@@ -2,7 +2,7 @@
 
 Started December 1, 2026 (Asia/Shanghai). Integration baseline:
 `28506ab19e61f33198d24028a54c53060f9c3269`, including merged PRs #173 and #174.
-The protocol runtime is unchanged from PR #173. The original checkout and
+The launch preserved the PR #173 runtime; the native campaign adds explicitly selected experiment adapters. The original checkout and
 other feature worktrees are not implementation targets for this branch.
 
 ## Milestones and authority
@@ -34,10 +34,10 @@ observations. Existing A-E source locks and read-only `refs/` retain their pins.
 | Cryptography | Real secp256k1/P-256 libraries and Go leanSPHINCS verifier | Named verifier envelopes, low-s, key binding, full failure gas; TBD addresses remain explicit local choices |
 | Frame fields | `types.Frame8141`, fee and gas-budget result structures | Six-field encoding removes `signatures`; proof signing data becomes an RLP list |
 | Proof data | Existing hash primitives | Leading mode-4 claims, length/digest commitment, zero-message resolution, readable encoded-data predicate |
-| Native EVM | Existing frame approval, journals, 2D gas, BAL and ordinary calls | Pure execution, isolated access sets, PROOFPARAM, new default code and full frame charging remain to integrate |
-| Public pool | Existing prefix tracing, payer reservation and invalidation | Leading proofs, proof verifier dependencies and new paymaster/helper semantics remain to integrate |
-| Network / storage | Existing typed envelopes, native Engine, receipts and DB replay | Profile-selected six-field decoding through all consumers; official devnet vectors and transition rules |
-| Migration | Existing immediate adoption and 8151 controls | Independently selected #12716 behavior and lost-ECDSA-key compatibility experiments |
+| Native EVM | Existing frame approval, journals, 2D gas, BAL and ordinary calls | Pure execution, isolated access sets, PROOFPARAM, new default code and full frame charging are implemented under an explicit private profile |
+| Public pool | Existing prefix tracing, payer reservation and invalidation | Leading proofs, proof verifier dependencies and new paymaster/helper semantics are implemented under an explicit private profile |
+| Network / storage | Existing typed envelopes, native Engine, receipts and DB replay | Native consumers support explicit six-field profiles; official devnet vectors and transition rules remain external gates |
+| Migration | Existing immediate adoption and 8151 controls | Independent #12716 selector and lost-key failure cases; no protocol bypass |
 
 The standalone research package is the adapter for the new wire semantics;
 it does not add a second authoritative node decoder or executor. Never infer
@@ -114,3 +114,14 @@ reproducible. M1 is complete only after sequence items 1-5 qualify, including
 all required account scenarios, selected revisions and independent devnet
 evidence. Track actual results and remaining work in the scoped
 [review status](../../reviews/pr-175/STATUS.md).
+
+
+## Native campaign progress
+
+The native execution, account-fixture, admission, persistence and separate
+adoption-revision adapters are implemented and locally tested. The current
+[status](../../reviews/pr-175/STATUS.md) and source-bound native qualification
+record supersede the launch-only implementation inventory. The offline CLI
+continues to report primitive-only scope. Private two-pair devnet evidence is
+tracked separately, and independent-EL/official-release acceptance remains
+required before the full M1 milestone can be marked complete.

@@ -55,7 +55,7 @@ def validate_manifest(root=ROOT,manifest=None):
             need(hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==source['git_blob'],'Git blob mismatch')
             need(re.fullmatch('[0-9a-f]{40}',source['revision']) is not None,'mutable source revision')
             need('/blob/'+source['revision']+'/' in source['url'],'source URL is not immutable')
-    needed={'upstream/eip-8141-proof.md','upstream/eip-8298-deferred.md','upstream/ethlib/LICENSE','upstream/ethlib/verify_valid_known_answer.yaml',
+    needed={'upstream/eip-8141-proof.md','upstream/eip-8298-deferred.md','upstream/CanonicalPaymaster.sol','upstream/CanonicalPaymasterPay.yul','upstream/ethlib/LICENSE','upstream/ethlib/verify_valid_known_answer.yaml',
             'observations/proof-pr.json','observations/adoption-pr.json','observations/devnet3.json'}
     needed.update('upstream/ethlib/'+x+'.lean' for x in ('Address','Constants','Digest','Encoding','Errors','Fors','Ots','Serialization','Tree','TweakableHash','Types','Verify'))
     need({str(BASE/x) for x in needed}==set(paths),'required normative source/observation inventory differs')

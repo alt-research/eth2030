@@ -1,71 +1,84 @@
-# Hegota M0/M1 status
+# PR #175 status
 
-Published as [Draft PR #175](https://github.com/alt-research/eth2030/pull/175).
-The draft tracks the launched M0 baseline and partial M1 scope, not a release.
+Updated December 1, 2026 (Asia/Shanghai). The native implementation campaign
+extends the M0 launch at `550b47c6ffa0a7e39f773a1e87bfafd6e9d6674d`.
+Public activation and unresolved combinations remain disabled.
 
-Started December 1, 2026 (Asia/Shanghai), from merged PRs #173/#174 at
-`28506ab19e61f33198d24028a54c53060f9c3269`. Protocol runtime remains based on
-PR #173 at `511cbbc768bbc0f8bdc5487a5cb89fcd504cc856`.
+## Implemented and locally verified
 
-M0's launch baseline is delivered. M1 targets EIPs PR #12714 at
-`9c7074e01b8698e057aa46363761a902f4e3edd8`, as a pinned experimental proposal.
-The devnet-3 tracker records the ACDT #105 direction toward PROOF frames, but
-the PR is open and the EELS release baseline remains unassigned. Existing
-signature-list and EIP-8504 profiles are not replaced by that observation.
+- A shared six-field native codec and signing/gas rules, with the research CLI
+  using aliases rather than a second authoritative implementation. Historical
+  readers preserve bytes; admission and execution require the explicit profile.
+- Pure EVM execution, opcode allowlist, active-precompile-only STATICCALL,
+  private access sets, delegation rejection, full proof charges, PROOFPARAM,
+  proof visibility and proof-index default authorization. Precompile forwarding
+  does not read deployed delegation bytes in the pure context.
+- Explicit `proof12714Time` and three verifier assignments, configuration,
+  persisted identity and incompatible-composition checks. Public presets stay
+  unscheduled. 8504, keyed nonce, ASSERT, SSZ, state-dependent recovery and
+  later experimental precompile combinations are rejected by this profile.
+- Real signed default/self/sponsor execution, failed approval and invalid proof
+  rollback, paid body failure, canonical helper matching, reservation/withdrawal
+  accounting, replacement/removal and helper-change revalidation.
+- The exact #12714 Solidity/Yul sources are archived. Compiler 0.8.38, optimizer
+  200 and Osaka reproduce local paymaster/helper artifacts with explicit private
+  addresses. Solidity CBOR metadata is disabled to keep non-code metadata out
+  of the instruction-based mutable-code classifier. This is a private artifact
+  assignment, not an upstream canonical-address announcement. Old #12041
+  recognition remains a separate profile and cannot be selected with PROOF.
+- Separate immediate and #12716 deferred adoption: own-code checks, immutable
+  pending-code capture, repeated-write pricing, top-level/per-frame boundaries,
+  creation completion and nonempty-return rejection, normal revert semantics,
+  and net BAL hash origins. The deferred candidate removes the immediate
+  profile's extra proxy-dependency cap. Lost-key/module bypass remains rejected.
+- An authenticated account fixture migrates from 7702 delegation to regular
+  wallet code, switches to P-256 authorization, rejects its retired primary key
+  and replays, and rotates through a separate recovery signer. This is an EVM
+  account-policy test, not a production wallet/security-level qualification.
+- Actual native RPC, public P2P, pool, Engine build/import, historical bodies,
+  receipts/state, sibling reorg/restoration and disk restart are exercised.
 
-## Delivered scope
+## Validation and CI
 
-The manifest preserves immutable PROOF/adoption/EthLib source bytes, dated
-upstream observations, existing baseline digests and reference dependencies.
-Three profiles and ten decision entries distinguish implemented baseline,
-offline PROOF primitives and the unselected deferred-adoption candidate.
-Case/result schemas, independent expectations and a strict runner make the
-first experiment portable. See the [plan](../../plans/hegota-m0-m1/PLAN.md) and
-[reproduction guide](../../plans/hegota-m0-m1/REPRODUCTION.md).
+`NATIVE_QUALIFICATION.json` binds 20 required native criteria and the actual
+complete/race logs to source fingerprints. The complete module run passed
+24,589 named tests/subtests across 249 completed packages; the required race
+campaign passed 9,538 and the final changed-package race campaign passed 4,880.
+Existing optional-fixture skips retain their exact reasons in the A inventory;
+none of the 20 required M1 criteria is skipped. Build, both binary version
+checks and vet pass. The historical failed race invocation naming nonexistent
+`p2p/eth` was replaced with the actual `p2p/ethproto` package and is not used
+as qualification evidence. A vet failure from newly external alias literals
+was fixed with keyed fields before final verification.
 
-M1's first slice is a standalone research package and `hegota-lab`, with actual
-six-field RLP, signature/wire hashes, static constraints, proof-byte gas pricing,
-claim resolution, data-visibility predicate and builtin secp256k1/P-256/
-leanSPHINCS verification. Native transaction/pool decoders reject the new wire
-format. No native runtime imports this research package. Existing A-E rules,
-read-only reference pins and qualification files are unchanged.
+A-E qualification was refreshed using complete actual logs, retaining all
+normative pins, oracles and release gates. Historical evidence remains in Git;
+no old log was relabelled as a current execution. Python tooling currently has
+137 tests, including devnet false-positive controls.
 
-EthLib f0e41b61's constants, types and verifier blobs match the older pin;
-other module changes are individually recorded. All 26 verification-case
-subtrees match, and the new-pin KAT YAML matches the reused mirror's SHA-256.
-That supports reference-vector reuse, not an independent formal proof check.
+All 17 checks for the previously pushed launch head `550b47c6` passed, including
+the seven original independent-CL lanes. Results for the native campaign head
+must be tracked independently; launch success is not native devnet evidence.
+The new workflow runs both adoption variants with actual signed secp256k1,
+P-256 and leanSPHINCS claims, pure-contract verification, sponsorship, canonical
+paymaster, paid/atomic rollback, expiry, adoption and negative/replay/schema
+controls. It checks both ELs, real finalized CL bids, historical state and
+restart retention. Current hosted campaign results are pending publication.
 
-## Validation
+## Remaining qualification and isolated gates
 
-- Go 1.26.8: full `go -C pkg build ./...` succeeds.
-- Two new packages: 86 named race passes, zero failures/skips; vet succeeds.
-- Codec fuzz: 3,520,754 executions in 15 seconds, no failure.
-- 14 independent Python wire/hash/pricing goldens and four compiled-CLI cases
-  pass, including actual valid/invalid leanSPHINCS and unsupported-verifier rejection.
-- Complete existing/new tooling suite: 134 passes in normal and optimized
-  Python 3.14; final scoped source/contract checks pass in both modes.
-- Existing A/B/C/D/E source qualification checks all pass unchanged.
+The full M1 plan is not marked complete. The actual two-pair network uses two
+ETH2030 ELs with an independently pinned Lighthouse CL. It does not qualify an
+independent EL. The ethrex A2 M1 prototype is an independent implementation at
+`af1dc758683ff2adab621dc75077361ef2978db7`, but the published comparison states
+that it has no multi-node/CL-driven network evidence and retains gas-regression
+caveats. Its measurements do not substitute for our cross-client acceptance.
 
-An initial attempt to extend the existing CI file correctly failed historical
-source-bound A/C/E checks. The launch now uses a separate workflow; the original
-CI file is byte-identical to the baseline, and all existing checks pass. No
-frozen evidence or oracle was regenerated to hide that failure.
+Official verifier/helper addresses, devnet-3 release pin and released EELS
+vectors remain unassigned. 8250/7906/8272, FOCIL invalid-VERIFY/omission, omitted
+PQ witnesses and Profile 2 compositions remain isolated. No consensus exception
+or lost-key migration bypass is invented. Protocol execution, account fixtures,
+private network acceptance and a public release have separate evidence.
 
-Source fingerprints, local log digests and commands are in
-[QUALIFICATION.json](QUALIFICATION.json). Hosted outcomes, if any, must be
-reported separately for the published head.
-
-## Remaining M1 work
-
-Pure EVM execution and isolated access sets; PROOFPARAM and default account
-authorization; payment/receipt execution; public-prefix admission; native
-RPC/P2P/Engine/DB consumers; explicit companion compositions; actual migration,
-recovery, sponsorship, adoption-revision comparison, reorg/restart and independent
-EL/CL devnet qualification remain required. Canonical paymaster/helper artifacts
-in #12714 are not the old #12041 runtime. Official verifier addresses and devnet
-release pins remain upstream gates.
-
-Every portable result states authorization and transaction validity are
-`not_evaluated`. M1 is not complete; no new native runtime, cross-client,
-real-devnet, cryptographic-security-level or public-activation qualification is
-claimed by this launch.
+See [reproduction](../../plans/hegota-m0-m1/REPRODUCTION.md),
+[plan](../../plans/hegota-m0-m1/PLAN.md), and the [checklist](CHECK.md).

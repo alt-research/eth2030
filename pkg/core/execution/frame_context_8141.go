@@ -22,6 +22,9 @@ func validateFrameContext8141(cfg *config.ChainConfig, header *types.Header, tx 
 	if cfg.ChainID == nil || tx.ChainID == nil || tx.ChainID.Cmp(cfg.ChainID) != 0 {
 		return errors.New("EIP-8141 chain ID mismatch")
 	}
+	if (tx.ProofProfile12714() != nil) != cfg.IsProof12714(header.Time) {
+		return errors.New("Frame proof schema does not match selected profile")
+	}
 	// Independent research profile callers retain their explicit context. Public
 	// consensus/admission/IL consumers always enforce the selected live schema.
 	if !explicitNonceProfile && (tx.NonceProfile8250() != nil) != cfg.IsEIP8250(header.Time) {

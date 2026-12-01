@@ -1,4 +1,4 @@
-name: Hegota M0 and M1 primitives
+name: Hegota M0 and M1 native qualification
 
 on:
   pull_request:
@@ -55,11 +55,22 @@ jobs:
           python3 tools/hegota/check_m0_m1.py --binary "$RUNNER_TEMP/hegota-lab" > "$RUNNER_TEMP/m0-m1-result.json"
           sha256sum "$RUNNER_TEMP/hegota-lab" > "$RUNNER_TEMP/m0-m1-binary.sha256"
           git rev-parse HEAD > "$RUNNER_TEMP/m0-m1-source.txt"
+      - name: Reproduce the exact private paymaster and helper artifacts
+        run: |
+          curl --fail --location --retry 3 https://raw.githubusercontent.com/ethereum/solc-bin/gh-pages/linux-amd64/solc-linux-amd64-v0.8.38+commit.1835d247 -o "$RUNNER_TEMP/m1-solc"
+          printf '%s  %s\n' '65c3180a336eabb6bdc4bbd49cc405aeb233976964ae6c11fba2a6c8be8f3243' "$RUNNER_TEMP/m1-solc" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/m1-solc"
+          SOLC="$RUNNER_TEMP/m1-solc" python3 pkg/core/framepay/contracts/proof12714/generate.py --check
+      - name: Execute native protocol and node lifecycle criteria
+        run: |
+          env -u GOROOT go -C pkg test -json -race -count=1 -run 'TestProof|TestDeferred|TestIndependentWireHashPricing|TestSecpVerifier|TestP256Verifier|TestLeanSPHINCSIndependentEthLibCases' ./core/config ./core/vm ./core/execution ./node ./txpool ./cmd/hegota-feature-fixture ./research/hegota/proof12714 > "$RUNNER_TEMP/m1-native-tests.jsonl"
+          python3 tools/hegota/check_native_m1.py --log "$RUNNER_TEMP/m1-native-tests.jsonl"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: hegota-m0-m1-offline-primitives
           path: |
+            ${{ runner.temp }}/m1-native-tests.jsonl
             ${{ runner.temp }}/m0-m1-tests.jsonl
             ${{ runner.temp }}/m0-m1-result.json
             ${{ runner.temp }}/m0-m1-binary.sha256

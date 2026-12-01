@@ -11,10 +11,10 @@ remain independently reproducible. Public activation is not selected.
 - [x] Review selected primitive clauses and referenced parameters; inventory reusable paths and genuine native deltas.
 - [x] Implement a separately selected offline PROOF primitive profile without changing existing default semantics.
 - [x] Cover six-field encoding, hashes, static constraints, builtin verification, visibility predicate and gas reservation.
-- [ ] Integrate native pure execution, PROOFPARAM/default authorization and admission under an explicit private profile.
-- [ ] Exercise real account authorization/migration, failure, replay, recovery, sponsorship and upgrade boundaries.
+- [x] Integrate native pure execution, PROOFPARAM/default authorization and admission under an explicit private profile.
+- [x] Exercise real account authorization/migration, failure, replay, recovery, sponsorship and upgrade boundaries.
 - [x] Pin both SETCODEFROM revision identities and define the migration comparison matrix; retain unresolved gates.
-- [ ] Execute that comparison in the native EVM without mixing revision semantics.
+- [x] Execute that comparison in the native EVM without mixing revision semantics.
 - [x] Add 14 independent goldens, actual builtin verification/negative cases and source/evidence controls.
 - [x] Run focused race/vet, full local build, fuzz, tooling regressions and existing A-E source checks.
 - [x] Record exact results, remaining M1 qualification work and public release gates in STATUS.md.
@@ -26,13 +26,20 @@ qualification is inferred from this checklist.
 
 ## M1 completion campaign
 
-- [ ] Recheck latest PR/spec/devnet identities and all PR #175 CI outcomes.
-- [ ] Share pinned primitives with native types while preserving old offline evidence.
-- [ ] Add explicit private PROOF schedule/address configuration and incompatible-composition rejection.
-- [ ] Implement pure-context execution, access isolation, introspection, default accounts and fixed proof charges.
-- [ ] Connect prefix tracing, pool admission, native RPC/P2P, Engine, storage/replay and receipts.
-- [ ] Qualify signed account migration, sponsorship, recovery, paid failures, replay and reorg/restart.
-- [ ] Compare the separate adoption revisions and retain unresolved lost-key paths.
+- [x] Recheck latest PR/spec/devnet identities and all PR #175 CI outcomes.
+- [x] Share pinned primitives with native types while preserving old offline evidence.
+- [x] Add explicit private PROOF schedule/address configuration and incompatible-composition rejection.
+- [x] Implement pure-context execution, access isolation, introspection, default accounts and fixed proof charges.
+- [x] Connect prefix tracing, pool admission, native RPC/P2P, Engine, storage/replay and receipts.
+- [x] Qualify signed account migration, sponsorship, recovery, paid failures, replay and reorg/restart.
+- [x] Compare the separate adoption revisions and retain unresolved lost-key paths.
 - [ ] Run actual signed devnet cases and independent checks; document unavailable upstream qualification separately.
-- [ ] Refresh source-bound A-E qualification for changed native consumers without changing oracles.
+- [x] Refresh source-bound A-E qualification for changed native consumers without changing oracles.
 - [ ] Repair CI, update English PR scope/results, commit and push the completed campaign.
+
+
+Native execution/account/consumer criteria are qualified in
+`NATIVE_QUALIFICATION.json`. The campaign's remaining network/release items
+are not inferred from checked native items. The P-256 lifecycle fixture and
+leanSPHINCS verification cases are distinct; production PQ key management and
+independent-EL qualification are not claimed.

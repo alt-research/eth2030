@@ -113,4 +113,4 @@ portable contracts, independent goldens and checker controls are committed and
 reproducible. M1 is complete only after sequence items 1-5 qualify, including
 all required account scenarios, selected revisions and independent devnet
 evidence. Track actual results and remaining work in the scoped
-[review status](../../reviews/hegota-m0-m1/STATUS.md).
+[review status](../../reviews/pr-175/STATUS.md).

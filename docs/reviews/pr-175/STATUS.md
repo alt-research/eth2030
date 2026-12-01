@@ -1,5 +1,8 @@
 # Hegota M0/M1 status
 
+Published as [Draft PR #175](https://github.com/alt-research/eth2030/pull/175).
+The draft tracks the launched M0 baseline and partial M1 scope, not a release.
+
 Started December 1, 2026 (Asia/Shanghai), from merged PRs #173/#174 at
 `28506ab19e61f33198d24028a54c53060f9c3269`. Protocol runtime remains based on
 PR #173 at `511cbbc768bbc0f8bdc5487a5cb89fcd504cc856`.

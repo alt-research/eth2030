@@ -2,7 +2,7 @@
   "date": "2026-12-01",
   "source_base_commit": "b4c171585e79d2f3b67b02c2d1989263141ab804",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "774c0f0fa314d609831753c7442923181e3c3d5a4d8332e2ef05a0016bd3aea5",
+  "source_fingerprint_sha256": "2e7c8e38e1ff15b4bbbcee4c04f943be5ab1148a80171b56c84b44ff1eb041cf",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
@@ -388,13 +388,13 @@
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
     "tools/hegota/generate_d_pq_wallet.py": "57a9d1fa7fe1caf3c7a6fe73305d11ba76751f500e463a91b770b364e0d7ceab",
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
-    "tools/hegota/run_external_heze.py": "561d9481708e51c0ac8258d815ca21d117b42b30fa1d9a0bf9bcb3fbb287adf3",
+    "tools/hegota/run_external_heze.py": "92131ac3a9333dd7e3cac1b5c512f419711c28f33a6197837445b5005aea081f",
     "tools/hegota/run_proof12714_devnet.py": "cc420747b50f63d44a8cfce690ac0e05151a3b8f174d5bebb82627806ee2c16c",
     "tools/hegota/semantic_goldens.py": "333354afcc092dbeae79a71498952f88d8d1025de0594285870fee71ed533a6e",
     "tools/hegota/test_acceptance.py": "1c4ff3a94bbae9515a58a65e1c95a3525476fbafd82e26db6f2d666390903faf",
     "tools/hegota/test_check.py": "b732fec4fa61b9bf0bb0e6f19b78e674cd30e4e6bace009e4485eba58652b53b",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
-    "tools/hegota/test_external_heze.py": "1c419881abd6cda5b75f98e31bff4187497e37fd1f26dec029b9e1ec02bdc71d",
+    "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
     "tools/hegota/test_group_b.py": "da76d39f9087cbcd79a91243c9b769dbaf44a2a246fc34997fccd2dd07ad0ef0",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
@@ -468,5 +468,11 @@
       "log_sha256": "f1832ae946db38546b87f212da60039f9399d74c085f2042e9ad1bf3712badd1",
       "reason": "The initial new regression used 10000 body execution gas, below entry plus SSTORE execution costs; the fixture budget is 20000 and the actual complete corrected run is fresh."
     }
+  },
+  "m1_heze_tool_follow_up": {
+    "record": "docs/reviews/pr-175/HEZE_CI_REPAIR.json",
+    "go_source_equivalent_to": "797046a688b7144f0d7c1ae2ae1689005e0de203",
+    "python_normal": 141,
+    "python_optimized": 141
   }
 }

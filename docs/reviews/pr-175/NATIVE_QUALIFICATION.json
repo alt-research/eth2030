@@ -449,13 +449,13 @@
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
     "tools/hegota/proof12714_cases.py": "79f7e671f03e3a716147905bd66c4be66733af4d3caee5c5662c4ae2f453bd1f",
     "tools/hegota/proof12714_goldens.py": "dbdab859c68140c954f20dfd4b5ba4fbf4774a1866218092d9c164f13fc1c60f",
-    "tools/hegota/run_external_heze.py": "561d9481708e51c0ac8258d815ca21d117b42b30fa1d9a0bf9bcb3fbb287adf3",
+    "tools/hegota/run_external_heze.py": "92131ac3a9333dd7e3cac1b5c512f419711c28f33a6197837445b5005aea081f",
     "tools/hegota/run_proof12714_devnet.py": "cc420747b50f63d44a8cfce690ac0e05151a3b8f174d5bebb82627806ee2c16c",
     "tools/hegota/semantic_goldens.py": "333354afcc092dbeae79a71498952f88d8d1025de0594285870fee71ed533a6e",
     "tools/hegota/test_acceptance.py": "1c4ff3a94bbae9515a58a65e1c95a3525476fbafd82e26db6f2d666390903faf",
     "tools/hegota/test_check.py": "b732fec4fa61b9bf0bb0e6f19b78e674cd30e4e6bace009e4485eba58652b53b",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
-    "tools/hegota/test_external_heze.py": "1c419881abd6cda5b75f98e31bff4187497e37fd1f26dec029b9e1ec02bdc71d",
+    "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
     "tools/hegota/test_group_b.py": "da76d39f9087cbcd79a91243c9b769dbaf44a2a246fc34997fccd2dd07ad0ef0",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
@@ -464,7 +464,7 @@
     "tools/hegota/test_proof12714_devnet.py": "0aa2a2b2a768ab0ba19fc52b3e024931f75e13df3a61d9fc354e783641c5f2ee",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
   },
-  "source_fingerprint": "736b319821d325b530e52edfb86b506743fd05efd7065fc62766665b0daadd4b",
+  "source_fingerprint": "fd04239f98d504e31b65e03b556c7bb68d8551dab6f9b8b20c17fceaa48a5a39",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,
@@ -473,5 +473,11 @@
     "unselected companion and FOCIL/witness compositions",
     "independent EL network qualification; the two-pair control uses two ETH2030 ELs",
     "general production PQ wallet/key-management qualification is separate from protocol/account-fixture tests"
-  ]
+  ],
+  "m1_heze_tool_follow_up": {
+    "record": "docs/reviews/pr-175/HEZE_CI_REPAIR.json",
+    "go_source_equivalent_to": "797046a688b7144f0d7c1ae2ae1689005e0de203",
+    "python_normal": 141,
+    "python_optimized": 141
+  }
 }

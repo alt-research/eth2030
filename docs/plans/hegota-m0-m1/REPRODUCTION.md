@@ -141,3 +141,15 @@ checks all finality/restart bindings and rejects 32 evidence mutations. The
 archive's source identity is fixed to the actual tested checkout. A subsequent
 ordinary-body/prefix isolation correction is qualified by fresh native tests
 and current-head CI rather than by relabelling this archived run.
+
+
+## Existing Heze live controls and isolated restart
+
+The existing Heze campaign deliberately isolates the EL network IDs. Run
+invalid-IL, full-capacity and PQ transport/resource live controls before the
+final omission control, which includes a quiescent CL restart. That restart
+qualifies retained verdicts; it does not qualify live-chain catchup without EL
+peers. `followup_controls()` enforces the order and propagates any failed
+control. No control or acceptance assertion is optional. The observed failure
+and the normal/optimized 141-test repair qualification are recorded in
+`docs/reviews/pr-175/HEZE_CI_REPAIR.json`.

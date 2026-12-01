@@ -531,6 +531,22 @@ def admit_external(evidence, output, expected_source):
     return {"result": "pass", "schema_version": 2, "source": expected_source, "pq_samples": actual["samples"]}
 
 
+def followup_controls(enclave, fixture, output):
+    """Keep all live controls before the isolated CL restart in omission().
+
+    The fixture deliberately has no EL peers. Its quiescent restart proves
+    retained verdicts, not later live-chain catchup. No later control may rely
+    on producers recovering that unsupported path.
+    """
+    results = {}
+    for name, control in (("invalid_exemptions", invalid_exemptions),
+                          ("full_exemption", full_exemption),
+                          ("pq_transport", resources),
+                          ("negative", omission)):
+        results[name] = control(enclave, fixture, output)
+    return results
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--package", type=Path, required=True)
@@ -564,10 +580,7 @@ def main():
         evidence["enclave_id"] = base.enclave_id("kt-" + enclave)
         evidence["nodes"] = base.collect_images(enclave)
         evidence["positive"] = focil.verify(enclave, 900, evidence_dir=output, fixture_tool=fixture)
-        evidence["negative"] = omission(enclave, fixture, output)
-        evidence["invalid_exemptions"] = invalid_exemptions(enclave, fixture, output)
-        evidence["full_exemption"] = full_exemption(enclave, fixture, output)
-        evidence["pq_transport"] = resources(enclave, fixture, output)
+        evidence.update(followup_controls(enclave, fixture, output))
         evidence["result"] = "pass"
     except BaseException as error:
         evidence["result"] = "fail"

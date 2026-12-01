@@ -138,3 +138,20 @@ Current-head CI is evaluated through the required checks on
 that live campaign belongs to its actual source. The archive and this dated
 review retain their fixed tested identities. Documentation-only follow-ups do
 not alter the qualified Go source fingerprints or the archived observations.
+
+
+## Final Heze CI ordering repair
+
+At source `853457e5`, all native PROOF lanes and six of seven existing Heze
+lanes passed. The remaining Heze lane continued live controls after its
+isolated, quiescent CL restart. One unpeered EL then lacked a parent and
+returned SYNCING, while the other returned VALID/true for the invalid-IL
+control. This fixture qualifies retained restart verdicts, not live catchup.
+
+All live invalid-IL, full-capacity and PQ transport controls now run before
+the final omission/restart control. No assertions or consensus rules change.
+Two regressions enforce the phase order and failure propagation. Both Python
+modes pass 141 tests; Go source remains identical to `797046a6`, with its
+24,597 full-suite and 9,546 race test passes. The failure identity, artifact
+digest and test-log hashes are retained in [HEZE_CI_REPAIR.json](HEZE_CI_REPAIR.json).
+The resulting PR head must pass the hosted campaign before acceptance.

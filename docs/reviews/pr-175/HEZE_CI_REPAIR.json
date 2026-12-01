@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-01",
+  "scope": "Private Heze campaign ordering only; no Go or consensus rule changes",
+  "failed_source": "853457e54537bb3bb682c4d1119fbd505c87fe8f",
+  "failed_run": 46590227145,
+  "failed_job": 142446109448,
+  "failed_artifact": {
+    "digest": "sha256:3097819b57be4d06fe57e6fa02c58ab6b4b63550b6340f69d8613eb93db0e877",
+    "id": 15459816645,
+    "name": "hegota-e-independent-heze-963294f0999a64df822db15d4d6f8d8da6e4b187"
+  },
+  "failure": "After the quiescent CL restart, the isolated first EL returned SYNCING for a missing parent; the second EL returned VALID and ilSatisfaction=true for the malformed-IL control. The fixture has no EL peers and does not qualify live-chain catchup after that restart.",
+  "repair": "Keep invalid-IL, full-capacity and PQ resource live controls before the final omission/restart control. All original verdict, finality and retention assertions remain required.",
+  "regressions": [
+    "Every live control runs before the isolated restart",
+    "A failed live control propagates and cannot be replaced by a later successful restart"
+  ],
+  "go_source_equivalent_to": "797046a688b7144f0d7c1ae2ae1689005e0de203",
+  "python": {
+    "normal": {
+      "passed": 141,
+      "log_sha256": "b682813bb029266d469847ee15d69e2710c05bc26541a01d144632b9772a33d5"
+    },
+    "optimized": {
+      "passed": 141,
+      "log_sha256": "b682813bb029266d469847ee15d69e2710c05bc26541a01d144632b9772a33d5"
+    }
+  },
+  "hosted_revalidation": "Required on the resulting PR head; earlier passes retain their own source identities"
+}

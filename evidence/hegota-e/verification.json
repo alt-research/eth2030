@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
   "timezone": "Asia/Shanghai",
-  "source_revision": "a71f8fa44308c235295f50cc07ee396d9ef60872",
+  "source_revision": "853457e54537bb3bb682c4d1119fbd505c87fe8f",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -161,12 +161,12 @@
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
-    "tools/hegota/run_external_heze.py": "561d9481708e51c0ac8258d815ca21d117b42b30fa1d9a0bf9bcb3fbb287adf3",
+    "tools/hegota/run_external_heze.py": "92131ac3a9333dd7e3cac1b5c512f419711c28f33a6197837445b5005aea081f",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
-    "tools/hegota/test_external_heze.py": "1c419881abd6cda5b75f98e31bff4187497e37fd1f26dec029b9e1ec02bdc71d",
+    "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
   },
-  "source_fingerprint_sha256": "d908c5e5e65b04235bd6be1164ec82b6ceba5fb8e7ed657fcba028ad5ff34b29",
+  "source_fingerprint_sha256": "689ccff26917512011cab61385c17bd9bba5aa9091766a7933a8424b03bd8b0a",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -234,5 +234,5 @@
     },
     "completed_packages": 249
   },
-  "qualification_note": "Fresh full regression after narrowing the PROOF-only recent-root public-prefix gate; existing normative profiles and oracles unchanged."
+  "qualification_scope": "Fresh complete Go log; Go source unchanged from 797046a6. Private Heze harness ordering repaired with 141 normal/optimized Python regressions; current-head hosted verification remains required."
 }

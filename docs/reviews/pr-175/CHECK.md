@@ -49,3 +49,5 @@ independent-EL qualification are not claimed.
 - [x] Keep ordinary paid recent-root-address calls outside the unselected validation-prefix gate; prove both allowed-body and rejected-prefix behavior.
 - Current-head hosted verification is a live acceptance condition on [PR #175](https://github.com/alt-research/eth2030/pull/175/checks). Its required checks are authoritative; no previous run is relabelled as a new-head result.
 - [ ] Qualify a genuinely independent EL at a mutually agreed API/address/adoption profile; this remains an external acceptance gate.
+
+- [x] Repair the observed isolated-restart/live-control ordering error without weakening any verdict assertion; add phase-order and failure-propagation regressions (141 passes in each Python mode).

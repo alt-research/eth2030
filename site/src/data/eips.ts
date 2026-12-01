@@ -643,14 +643,17 @@ export const EIPS: EipEntry[] = [
       'IL nonce/funding cascades, cancellation/deadlines and exact complete-block RLP capacity',
       'Profile 1 authenticated account-only eligibility; explicit non-enforcing 8369 reference predicates',
       'Two native nodes connect authenticated IL ingress, private builds, import verdicts and fork-choice predicates',
+      'Merged PR #173: source-bound schema-2 independent Heze control, exact finalized bids, raw omission/restart/exemption evidence and 64 matched signed PQ-byte samples',
     ],
     gaps: [
       'Profile 2 stays disabled: enforcing Standards Track claims/diffs/replay/budget/ePBS rules are unspecified',
-      'External Heze beacon transport, fork-digest and independent CL/ePBS qualification remain HGT-070/080 prerequisites',
+      'Exhaustive Heze reqresp / BeaconBlocksByHead fork contexts and mixed-client/ePBS release qualification remain HGT-070/080 work; the selected two-pair control passed',
       'Omitted PQ witness transport and network tail latency are unqualified; no IL/committee bound is increased',
       'Dora production consumer and later service cutover retain their independent acceptance gates',
     ],
     summary: 'CL headliner of Hegotá. Fork-choice enforced inclusion lists for censorship resistance.',
+    verificationRevision: '511cbbc768bbc0f8bdc5487a5cb89fcd504cc856',
+    verification: ['docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md', 'docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json', 'docs/reviews/pr-173/DEVNET_TESTING.md'],
   },
   {
     id: 'eip-8141',
@@ -674,14 +677,17 @@ export const EIPS: EipEntry[] = [
       'EIP-7594 blob wrappers, KZG validation, Engine import and canonical receipt/BAL persistence',
       'Finalized coded sponsorship at slot 66 and blob Frame at slot 165 in the paired control',
       'New CL joined at slot 256 and read both original finalized envelopes; receiver restart preserved receipts, storage and payer balances',
+      'Merged PR #173: five explicit Frame profiles pass 58 positive scenarios and 51 rejection controls; schema-2 admission checks exact fixture/CLI roles, fees, state, nonce domains and both peer readbacks',
     ],
     gaps: [
       'Independent-client agreement on the pinned draft and paymaster runtime/witness ABI remains open',
       'The fresh CL shares a synchronized EL; independent EL late join/state sync is not qualified by that control',
       'Dora production epoch/receipt consumers and service restart still need migration',
-      'Keyed nonces in newer Geth experiments are a separate protocol variant',
+      'EIP-8250 keyed nonces are an explicit qualified profile; unsupported combinations stay isolated',
     ],
-    summary: 'PR 61 merged native execution of the pinned EIP-8141 draft. The local implementation and paired history control passed; independent-client and service promotion remain separate.',
+    summary: 'PR 61 merged native execution of the pinned EIP-8141 draft. PR #173 adds source-bound A–E devnet qualification; independent-client agreement and service promotion remain separate.',
+    verificationRevision: '511cbbc768bbc0f8bdc5487a5cb89fcd504cc856',
+    verification: ['docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md', 'docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json', 'docs/reviews/pr-173/DEVNET_TESTING.md'],
   },
 
   // ── Hegotá — CL ──────────────────────────────────────────────────────

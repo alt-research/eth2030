@@ -23,3 +23,16 @@ remain independently reproducible. Public activation is not selected.
 M0's launch baseline and M1's initial primitive slice are delivered. Unchecked
 items remain required for full M1 completion; no native-account or network
 qualification is inferred from this checklist.
+
+## M1 completion campaign
+
+- [ ] Recheck latest PR/spec/devnet identities and all PR #175 CI outcomes.
+- [ ] Share pinned primitives with native types while preserving old offline evidence.
+- [ ] Add explicit private PROOF schedule/address configuration and incompatible-composition rejection.
+- [ ] Implement pure-context execution, access isolation, introspection, default accounts and fixed proof charges.
+- [ ] Connect prefix tracing, pool admission, native RPC/P2P, Engine, storage/replay and receipts.
+- [ ] Qualify signed account migration, sponsorship, recovery, paid failures, replay and reorg/restart.
+- [ ] Compare the separate adoption revisions and retain unresolved lost-key paths.
+- [ ] Run actual signed devnet cases and independent checks; document unavailable upstream qualification separately.
+- [ ] Refresh source-bound A-E qualification for changed native consumers without changing oracles.
+- [ ] Repair CI, update English PR scope/results, commit and push the completed campaign.

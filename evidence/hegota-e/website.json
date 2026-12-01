@@ -77,5 +77,12 @@
     "desktop.png": "bbd5311de2b48d41105d966d330c14913a266f5849f05fbd42f6711b5c5217a6",
     "mobile.png": "bd4a7e08a998d9a2a296476961487c2f91686fe99281ca27f12bb32c487cd064"
   },
-  "scope": "Fresh local build/export/tracker/Playwright review; final publication-head hosted results tracked in the English PR; Pages deploys after merge. Network measurements keep their source-specific historical identity."
+  "scope": "Fresh local build/export/tracker/Playwright review; final publication-head hosted results tracked in the English PR; Pages deploys after merge. Network measurements keep their source-specific historical identity.",
+  "merged_pr173_follow_up": {
+    "source_revision": "e5b11d88508b81708486375b160728fd9019136e",
+    "merged_runtime_source": "511cbbc768bbc0f8bdc5487a5cb89fcd504cc856",
+    "record": "docs/reviews/roadmap-pr173-progress/RESULTS.json",
+    "qualification_snapshot": "site/src/data/hegota-qualification.json",
+    "historical_fields_preserved": true
+  }
 }

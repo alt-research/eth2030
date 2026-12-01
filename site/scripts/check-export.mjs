@@ -435,3 +435,68 @@ for (const [name,html] of [['home',home],['roadmap',roadmap]]) {
     assert.ok(html.includes(term), `${name}: missing Group E implementation/gate: ${term}`);
   }
 }
+
+// PR #173 facts remain tied to its tested merge and preserve public-release gates.
+const hegota = readRecord('site/src/data/hegota-qualification.json');
+const nativeQualification = readRecord(hegota.localRecord);
+assert.equal(hegota.mergedPr, 173);
+assert.equal(hegota.schemaVersion, 2);
+assert.equal(hegota.publicComplete, false);
+assert.equal(hegota.mergedTreeMatchesTestedTree, true);
+for (const revision of [hegota.mergedRevision, hegota.qualifiedHead, hegota.testedRevision, hegota.qualifiedTree]) assert.match(revision, /^[a-f0-9]{40}$/);
+assert.equal(new Set(hegota.checks.map(check => check.name)).size, 23);
+assert.ok(hegota.checks.every(check => check.state === 'SUCCESS'));
+assert.equal(hegota.native.namedPasses, nativeQualification.full_suite.named.pass);
+assert.equal(hegota.native.optionalSkips, nativeQualification.full_suite.named.skip);
+assert.equal(hegota.native.completedPackages, nativeQualification.full_suite.completed_packages);
+assert.equal(hegota.native.requiredRacePasses, nativeQualification.required_race.named.pass);
+assert.equal(hegota.native.requiredRaceSkips, 0);
+assert.deepEqual(hegota.groups.map(group => group.id), ['A', 'B', 'C', 'D', 'E']);
+for (const group of hegota.groups) assert.equal(group.consumers, nativeQualification.groups[group.id.toLowerCase()].required_consumers);
+assert.deepEqual(hegota.profiles.map(profile => profile.id).sort(), ['heze', 'base', 'extensions', 'keyed', 'local-v1', 'pr12041', 'history'].sort());
+assert.ok(hegota.profiles.every(profile => profile.result === 'pass'));
+assert.equal(hegota.profiles.reduce((sum, profile) => sum + (profile.positive_cases ?? 0), 0), 58);
+assert.equal(hegota.profiles.reduce((sum, profile) => sum + (profile.negative_cases ?? 0), 0), 51);
+assert.equal(hegota.actualArtifactMutationsRejected, 88);
+assert.equal(hegota.pqMeasurements.samples, hegota.pqMeasurements.directions.reduce((a,b) => a+b, 0));
+assert.ok(hegota.pqMeasurements.directions.every(count => count >= 8));
+assert.ok(hegota.pqMeasurements.transactionBytes <= 8192);
+assert.equal(hegota.pqMeasurements.publicNetworkTailQualified, false);
+assert.equal(hegota.history.envelopes, 2);
+assert.ok(hegota.history.originalSlots.every(slot => slot < hegota.history.observerJoinSlot));
+assert.equal(hegota.history.liveCatchupQualified, false);
+assert.equal(hegota.proofs.requiredCases, 11);
+assert.equal(hegota.proofs.requiredSkips, 0);
+for (const [artifacts, profiles] of [[hegota.networkArtifacts, hegota.profiles.map(profile => profile.id)], [hegota.proofArtifacts, ['executor', 'stf', 'bridge-backend', 'native-vectors']]]) {
+  assert.deepEqual(artifacts.map(artifact => artifact.profile).sort(), [...profiles].sort());
+  assert.equal(new Set(artifacts.map(artifact => artifact.id)).size, profiles.length);
+  for (const artifact of artifacts) assert.match(artifact.sha256, /^[a-f0-9]{64}$/);
+}
+const qualificationSection = html => html.match(/<aside[^>]*data-hegota-qualification="schema-2"[^>]*>(.*?)<\/aside>/s)?.[1];
+assert.ok(qualificationSection(home));
+assert.equal(qualificationSection(home), qualificationSection(roadmap), 'Home/roadmap Hegota facts diverged');
+for (const html of [home, roadmap]) {
+  const section = qualificationSection(html).replaceAll('<!-- -->', '');
+  for (const group of hegota.groups) assert.equal((section.match(new RegExp(`data-hegota-group="${group.id}"`, 'g')) ?? []).length, 1);
+  for (const profile of hegota.profiles) assert.equal((section.match(new RegExp(`data-hegota-profile="${profile.id}"`, 'g')) ?? []).length, 1);
+  for (const gate of hegota.gates) assert.ok(section.includes(`data-hegota-gate="${gate.id}"`));
+  for (const claim of ['7/7', '58 / 51', '88', '23/23', '24,380', '124 inventoried optional skips', '11 required producer/consumer cases', 'Public release gates remain open', 'Earlier schema-1 results', 'BeaconBlocksByHead']) assert.ok(section.includes(claim), `Missing source-qualified Hegota disclosure: ${claim}`);
+  assert.ok(section.includes('data-hegota-release="blocked"'));
+  for (const path of [hegota.localRecord, hegota.auditRecord, hegota.sourceRecord, hegota.testingGuide]) {
+    assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)));
+    assert.ok(section.includes(`/blob/${hegota.mergedRevision}/${path}`));
+  }
+  for (const run of [hegota.networkRun, hegota.proofRun]) assert.ok(section.includes(`/actions/runs/${run}`));
+}
+for (const id of ['eip-7805', 'eip-8141']) {
+  const entry = EIPS.find(entry => entry.id === id);
+  assert.equal(entry.verificationRevision, hegota.mergedRevision);
+  const page = readFileSync(new URL(`../out/eips/${id}/index.html`, import.meta.url), 'utf8');
+  assert.ok(page.includes(`/blob/${hegota.mergedRevision}/${hegota.auditRecord}`));
+  assert.match(page, /Merged PR #173/);
+}
+assert.doesNotMatch(framePage, /Keyed nonces in newer Geth experiments are a separate protocol variant/);
+console.log('Merged Hegota A-E profiles, source identities, artifact inventory and open gates verified.');
+assert.match(roadmap, /href="#hegota-group-e"[^>]*>.*?HEGOTÁ A–E UPDATE/s);
+assert.ok(roadmap.includes(hegota.reviewed));
+assert.match(qualificationSection(roadmap), /<details[^>]*><summary[^>]*>Group E implementation detail<\/summary>/);

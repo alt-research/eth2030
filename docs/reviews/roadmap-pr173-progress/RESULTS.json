@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-01",
+  "source_revision": "e5b11d88508b81708486375b160728fd9019136e",
+  "merged_runtime_source": "511cbbc768bbc0f8bdc5487a5cb89fcd504cc856",
+  "qualified_head": "40b1122d596e46b1c097e74ca56cb8e69aff6608",
+  "tested_merge": "3b4d87f0b9e7ea422c91798c929c11a922a9620a",
+  "tree_at_merge": "ee2d693ac443445db35482b48499e5a5b90748cd",
+  "go_and_references_unchanged": true,
+  "build": {
+    "exit_code": 0,
+    "log_sha256": "4e033b4b7e59a644b8c0175f654885a9eed3567d00c3b8bc70d4f356c751f1ff"
+  },
+  "export_checks": {
+    "exit_code": 0,
+    "log_sha256": "1dd6554341a43d0b47a01e524383260f515215f57b855428b9ef8c06a4e28f7d"
+  },
+  "eip_link_checks": {
+    "exit_code": 0,
+    "log_sha256": "bd0a3699c09b581a5ae4c9e0dc6bece990aa3f87853c84c82b6f656809e4d007"
+  },
+  "rendered_html": {
+    "index.html": "4689667d6df834f1bb66186f53192b6e4948e8b1dcd35680ba88316a12908ac8",
+    "roadmap/index.html": "310b23279af0d30b081e398b397858ab52cc62b9723072f80a9e1f49f8622a3b",
+    "eips/eip-7805/index.html": "645c5addb01c94fcb31483d7d5a4ba0e91e31a1e5689e8dc25d43ef17dfba44f",
+    "eips/eip-8141/index.html": "c464442f39a03d326028b693aacc93a0b3b3b5b9a9098ac7230d0c46ad6a4044"
+  },
+  "browser_review": {
+    "desktop": {
+      "width": 1440,
+      "height": 1000,
+      "card_width": 1290.609375,
+      "horizontal_overflow": false
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "card_width": 345.609375,
+      "horizontal_overflow": false
+    },
+    "technical_details_collapsed_by_default": true,
+    "mobile_expand_interaction_passed": true,
+    "release_gates_outside_collapsed_details": true,
+    "console_errors": 0,
+    "console_warnings": 0
+  },
+  "network_or_proof_runs_relabelled": false,
+  "publication": "Existing GitHub Pages workflow deploys after merge; this local record does not claim a live deployment."
+}

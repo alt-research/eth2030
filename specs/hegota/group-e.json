@@ -947,6 +947,7 @@
     "specs/hegota/upstream/2026-11-30/pr-173/eip-7928.md",
     "specs/hegota/upstream/2026-11-30/pr-173/eip-8250.md",
     "specs/hegota/upstream/2026-11-30/pr-173/eip-8369.md",
-    "specs/hegota/upstream/2026-11-30/pr-173/heze-p2p-interface.md"
+    "specs/hegota/upstream/2026-11-30/pr-173/heze-p2p-interface.md",
+    "site/src/data/hegota-qualification.json"
   ]
 }

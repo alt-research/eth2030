@@ -1,0 +1,321 @@
+{
+  "reviewed": "December 1, 2026",
+  "mergedPr": 173,
+  "mergedAt": "2026-12-01T02:34:36Z",
+  "mergedRevision": "511cbbc768bbc0f8bdc5487a5cb89fcd504cc856",
+  "qualifiedHead": "40b1122d596e46b1c097e74ca56cb8e69aff6608",
+  "testedRevision": "3b4d87f0b9e7ea422c91798c929c11a922a9620a",
+  "qualifiedTree": "ee2d693ac443445db35482b48499e5a5b90748cd",
+  "mergedTreeMatchesTestedTree": true,
+  "schemaVersion": 2,
+  "publicComplete": false,
+  "checks": [
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886123/job/141940664159",
+      "name": "real-proof-success",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886123/job/141900824524",
+      "name": "real-proof (bridge-backend)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886123/job/141900823574",
+      "name": "real-proof (native-vectors)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886123/job/141900823650",
+      "name": "real-proof (stf)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886123/job/141900823584",
+      "name": "real-proof (executor)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900743795",
+      "name": "Native EL and independent Heze CL acceptance (keyed)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900742853",
+      "name": "Native EL and independent Heze CL acceptance (base)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900743603",
+      "name": "Native EL and independent Heze CL acceptance (extensions)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900734095",
+      "name": "Go tests (goethkzg)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900734150",
+      "name": "Go tests (race)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900733763",
+      "name": "Consensus fixture and control regressions",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900743508",
+      "name": "Native EL and independent Heze CL acceptance (local-v1)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900743823",
+      "name": "Native EL and independent Heze CL acceptance (pr12041)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900743714",
+      "name": "Native EL and independent Heze CL acceptance (history)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900734299",
+      "name": "Go tests (blst)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886136/job/141900743596",
+      "name": "Native EL and independent Heze CL acceptance (heze)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900734006",
+      "name": "Go tests (integration)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900733627",
+      "name": "Native signed Osaka and Amsterdam state tests",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900733535",
+      "name": "Geth-backed EF state tests",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900733217",
+      "name": "Published wallet and DEX application sequences",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886092/job/141900733586",
+      "name": "Build, Vet, Lint, Test",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886230/job/141900571782",
+      "name": "Site build and evidence checks",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/alt-research/eth2030/actions/runs/46433886118/job/141900570913",
+      "name": "native-geth-snap2",
+      "state": "SUCCESS"
+    }
+  ],
+  "networkRun": 46433886136,
+  "proofRun": 46433886123,
+  "localRecord": "docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json",
+  "auditRecord": "docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md",
+  "sourceRecord": "docs/reviews/pr-173/LATEST_SOURCES.json",
+  "testingGuide": "docs/reviews/pr-173/DEVNET_TESTING.md",
+  "native": {
+    "completedPackages": 246,
+    "namedPasses": 24380,
+    "optionalSkips": 124,
+    "requiredRacePackages": 36,
+    "requiredRacePasses": 1039,
+    "requiredRaceSkips": 0
+  },
+  "actualArtifactMutationsRejected": 88,
+  "groups": [
+    {
+      "id": "A",
+      "title": "Specifications, baseline and startup",
+      "consumers": 62,
+      "detail": "Pinned source and image identities, activation boundaries, startup, finalized chain checks and owned cleanup."
+    },
+    {
+      "id": "B",
+      "title": "Canonical Frame execution",
+      "consumers": 79,
+      "detail": "Actual signing, storage and events, payer charges, paid revert, atomic rollback, keyed/single-use replay and recent-root controls."
+    },
+    {
+      "id": "C",
+      "title": "Mempool, sponsorship and RPC",
+      "consumers": 106,
+      "detail": "CLI success and paid failure, capped uncompensated grant, blob sidecars, third-CL envelope history and EL restart readback. EL gossip and simulation boundaries retain native coverage."
+    },
+    {
+      "id": "D",
+      "title": "Explicit extension profiles",
+      "consumers": 55,
+      "detail": "ASSERT / trace / event checks, immediate SETCODEFROM self-call visibility and code-restricted recovery. Full independent PQ witness transport remains open."
+    },
+    {
+      "id": "E",
+      "title": "FOCIL and Engine integration",
+      "consumers": 53,
+      "detail": "Signed committee delivery, VALID/false omission, fork-choice exclusion, invalid/gas-capacity exemptions, restart and bounded PQ-byte carriage."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "heze",
+      "result": "pass"
+    },
+    {
+      "id": "base",
+      "result": "pass",
+      "positive_cases": 11,
+      "negative_cases": 11
+    },
+    {
+      "id": "extensions",
+      "result": "pass",
+      "positive_cases": 13,
+      "negative_cases": 10
+    },
+    {
+      "id": "keyed",
+      "result": "pass",
+      "positive_cases": 12,
+      "negative_cases": 10
+    },
+    {
+      "id": "local-v1",
+      "result": "pass",
+      "positive_cases": 11,
+      "negative_cases": 10
+    },
+    {
+      "id": "pr12041",
+      "result": "pass",
+      "positive_cases": 11,
+      "negative_cases": 10
+    },
+    {
+      "id": "history",
+      "result": "pass"
+    }
+  ],
+  "networkArtifacts": [
+    {
+      "id": 15388540659,
+      "profile": "history",
+      "sha256": "d2c91803aa53a15c6bedecd98dc3748f82e180d75767336d01f70c7c573b32d6"
+    },
+    {
+      "id": 15388495331,
+      "profile": "local-v1",
+      "sha256": "273a46c8ddc3540e804d92ee596e7582721a3cd5cb5a7bac77cfed6dab48dd6a"
+    },
+    {
+      "id": 15387915194,
+      "profile": "heze",
+      "sha256": "24c01a162701a0b3e3e0f443ca6c854500b67bae4f239d9abbb7d8e930baf1f1"
+    },
+    {
+      "id": 15386938893,
+      "profile": "base",
+      "sha256": "32fb0dbc6075f2d6d64249be55c93a6fd73187e4b52b8a5c8d5217e277e20971"
+    },
+    {
+      "id": 15386144769,
+      "profile": "extensions",
+      "sha256": "bfd77e5d70c450ad30671d61587c92c4166f47916d6111d985f0f4280318e6b4"
+    },
+    {
+      "id": 15385824722,
+      "profile": "keyed",
+      "sha256": "684bbd3d10d1ae76080cb0dc40feb458142d79b1ae34219e53838f89f8f92ace"
+    },
+    {
+      "id": 15385719525,
+      "profile": "pr12041",
+      "sha256": "242a13ffe8ee9dff43defdbcfba5d0b74b0a01cc45c30bcc658fb1f9c35f1b7a"
+    }
+  ],
+  "proofArtifacts": [
+    {
+      "id": 15390703279,
+      "profile": "stf",
+      "sha256": "e429bc341909052b834e1b872aee941e778f8285bfea9e7dc6363ad3d20f19b0"
+    },
+    {
+      "id": 15390571168,
+      "profile": "executor",
+      "sha256": "dcecf9a48e5a522bc72efc028876039bec921c1603c4816946c9fb778e8a1995"
+    },
+    {
+      "id": 15387004832,
+      "profile": "bridge-backend",
+      "sha256": "e19a21af724fc3c11ab4306f5901cfb3bb726165f91b583d779c483beae9808b"
+    },
+    {
+      "id": 15386658494,
+      "profile": "native-vectors",
+      "sha256": "34df2bd57a82008de16a612ad4cf251989475297634592583501fb99aa7a0c50"
+    }
+  ],
+  "gates": [
+    {
+      "id": "composition",
+      "title": "Protocol composition",
+      "detail": "C01/C02 conflicts and C03/C04 lifecycle / omitted-witness contracts remain unresolved. No new consensus rule is selected by this website update."
+    },
+    {
+      "id": "profile2",
+      "title": "Profile 2 and paymaster standardization",
+      "detail": "Informational EIP-8369 requires an enforcing Standards Track extension. The local-v1 and unmerged PR-12041 paymasters are explicit experiments; canonical-paymaster standardization remains open."
+    },
+    {
+      "id": "external",
+      "title": "Wider interoperability and release",
+      "detail": "Exhaustive Heze reqresp / BeaconBlocksByHead fork contexts, mixed-client qualification, full independent PQ witness transport, public-network tails and live-chain restart catchup remain open. Public release remains blocked."
+    },
+    {
+      "id": "proofs",
+      "title": "Later proof composition",
+      "detail": "Aggregate-proof and deferred-adoption composition remain unselected. A canonical Ethereum STF guest remains later research; the 11 actual proof cases qualify their stated program-execution consumers."
+    }
+  ],
+  "pqMeasurements": {
+    "samples": 64,
+    "directions": [
+      35,
+      29
+    ],
+    "transactionBytes": 8183,
+    "publicNetworkTailQualified": false
+  },
+  "history": {
+    "observerJoinSlot": 256,
+    "originalSlots": [
+      66,
+      165
+    ],
+    "envelopes": 2,
+    "historicalRestartPassed": true,
+    "liveCatchupQualified": false
+  },
+  "proofs": {
+    "requiredCases": 11,
+    "requiredSkips": 0,
+    "imageId": "48b22fafa4f7f1759ab61bed7d1386ea61d61fdc7c186b6162be09838a67447a"
+  }
+}

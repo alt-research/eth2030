@@ -8,7 +8,7 @@ import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
 import RemainingRoadmapWork from '@/components/RemainingRoadmapWork';
 import { type Layer } from '@/data/eips';
-import { roadmapStages, roadmapStatuses, roadmapStatusNames, roadmapLayer, roadmapProgress, groupRoadmapNodes } from '@/lib/roadmap';
+import { hegotaQualification, roadmapStages, roadmapStatuses, roadmapStatusNames, roadmapLayer, roadmapProgress, groupRoadmapNodes } from '@/lib/roadmap';
 import styles from './roadmap.module.css';
 
 const layerNames: Record<Layer, string> = { CL: 'Consensus layer', DL: 'Data layer', EL: 'Execution layer', cross: 'Cross-layer' };
@@ -79,7 +79,7 @@ export default function RoadmapPage() {
         <div className={styles.heroAside}><span>THE BIG PICTURE</span><strong>G* <i>→</i> L*</strong><p>Six upgrades. One evolving map.</p><a href={source} target="_blank" rel="noreferrer">View the original EF drawing ↗</a></div>
       </section>
 
-      <div className={styles.intro}><div><span>01 / PROTOCOL ROADMAP</span><h2>Six upgrades. One view.</h2><p>Glamsterdam follows the official scheduled core list; later cards retain project planning labels.</p></div><div className={styles.snapshot}><i /> REVIEWED UPDATE <b>{officialScope.reviewed}</b></div></div>
+      <div className={styles.intro}><div><span>01 / PROTOCOL ROADMAP</span><h2>Six upgrades. One view.</h2><p>Glamsterdam follows the official scheduled core list; later cards retain project planning labels.</p></div><a className={styles.snapshot} style={{ fontSize: '0.875rem', whiteSpace: 'normal', lineHeight: 1.6 }} href="#hegota-group-e"><i /> HEGOTÁ A–E UPDATE <b>{hegotaQualification.reviewed}</b></a></div>
       <section className={styles.cards} aria-label="Ethereum roadmap upgrades">{roadmapStages.map((phase, index) => <PhaseCard key={phase.id} phase={phase} index={index} />)}</section>
       <HegotaProgress />
       <LaterProofWork />

@@ -54,7 +54,7 @@ was fixed with keyed fields before final verification.
 A-E qualification was refreshed using complete actual logs, retaining all
 normative pins, oracles and release gates. Historical evidence remains in Git;
 no old log was relabelled as a current execution. Python tooling currently has
-139 tests, including devnet false-positive controls.
+141 tests, including devnet false-positive and phase-order controls.
 
 All 17 checks for the previously pushed launch head `550b47c6` passed, including
 the seven original independent-CL lanes. Results for the native campaign head
@@ -101,8 +101,8 @@ both heads to be non-optimistic Heze before transaction submission.
 
 The failed artifacts and cleanup outcomes are retained in
 [DEVNET_ATTEMPTS.json](DEVNET_ATTEMPTS.json). No transaction/network pass is
-inferred from that run. The final normal/optimized Python suites each pass
-139 tests. Go runtime sources are unchanged from `4a880467`; the repair changes
+inferred from that run. The wrapper-repair normal/optimized Python suites each passed
+139 tests at that historical source. Go runtime sources are unchanged from `4a880467`; the repair changes
 the private harness and its evidence only. The corrected hosted run passed both variants; that observation remains bound
 to its tested source rather than being relabelled as a later runtime execution.
 

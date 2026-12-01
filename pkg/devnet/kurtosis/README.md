@@ -61,43 +61,48 @@ Each test: start devnet -> wait 30s for blocks -> consensus check -> assertoor c
 
 | # | Feature | Config | EIP(s) | Key Tools | Status |
 |---|---------|--------|--------|-----------|--------|
-| 1 | ePBS | `features/epbs.yaml` | EIP-7732 | spamoor, assertoor, dora | PASS |
-| 2 | FOCIL | `features/focil.yaml` | EIP-7805 | spamoor, assertoor, dora | PASS |
-| 3 | BALs | `features/bal.yaml` | EIP-7928 | spamoor, assertoor | PASS |
-| 4 | Native AA | `features/native-aa.yaml` | EIP-7702 | spamoor (setcodetx), assertoor | PASS |
-| 5 | Gas Repricing | `features/gas-repricing.yaml` | 18 EIPs | spamoor, assertoor | PASS |
-| 6 | Blobs | `features/blobs.yaml` | EIP-4844/8070 | spamoor (blob-combined), assertoor | PASS |
-| 7 | Multidim Gas | `features/multidim-gas.yaml` | EIP-7706 | spamoor, assertoor | PASS |
-| 8 | SSZ | `features/ssz.yaml` | EIP-6404/7807 | spamoor, assertoor | PASS |
-| 9 | Native Rollups | `features/native-rollups.yaml` | EIP-8079 | spamoor, assertoor | PASS |
-| 10 | PeerDAS | `features/peerdas.yaml` | EIP-7594 | spamoor, assertoor | PASS |
-| 11 | 3SF/Quick Slots | `features/consensus-3sf.yaml` | — | assertoor, dora | PASS |
-| 12 | PQ Crypto | `features/pq-crypto.yaml` | — | spamoor, assertoor | PASS |
-| 13 | Encrypted Mempool | `features/encrypted-mempool.yaml` | — | spamoor, assertoor | PASS |
-| 14 | Shielded Transfers | `features/shielded-transfers.yaml` | — | spamoor, assertoor | PASS |
+| 1 | ePBS | `features/epbs.yaml` | EIP-7732 | spamoor, assertoor, dora | Unqualified smoke |
+| 2 | FOCIL | `features/focil.yaml` | EIP-7805 | spamoor, assertoor, dora | Unqualified smoke |
+| 3 | BALs | `features/bal.yaml` | EIP-7928 | spamoor, assertoor | Unqualified smoke |
+| 4 | Native AA | `features/native-aa.yaml` | EIP-7702 | spamoor (setcodetx), assertoor | Unqualified smoke |
+| 5 | Gas Repricing | `features/gas-repricing.yaml` | 18 EIPs | spamoor, assertoor | Unqualified smoke |
+| 6 | Blobs | `features/blobs.yaml` | EIP-4844/8070 | spamoor (blob-combined), assertoor | Unqualified smoke |
+| 7 | Multidim Gas | `features/multidim-gas.yaml` | EIP-7706 | spamoor, assertoor | Unqualified smoke |
+| 8 | SSZ | `features/ssz.yaml` | EIP-6404/7807 | spamoor, assertoor | Unqualified smoke |
+| 9 | Native Rollups | `features/native-rollups.yaml` | EIP-8079 | spamoor, assertoor | Unqualified smoke |
+| 10 | PeerDAS | `features/peerdas.yaml` | EIP-7594 | spamoor, assertoor | Unqualified smoke |
+| 11 | 3SF/Quick Slots | `features/consensus-3sf.yaml` | — | assertoor, dora | Unqualified smoke |
+| 12 | PQ Crypto | `features/pq-crypto.yaml` | — | spamoor, assertoor | Unqualified smoke |
+| 13 | Encrypted Mempool | `features/encrypted-mempool.yaml` | — | spamoor, assertoor | Unqualified smoke |
+| 14 | Shielded Transfers | `features/shielded-transfers.yaml` | — | spamoor, assertoor | Unqualified smoke |
 
 **Layer Group Tests** (16 additional configs covering remaining roadmap items):
 
 | # | Feature Group | Config | Items Covered | Status |
 |---|---------------|--------|---------------|--------|
-| 15 | CL Finality | `features/cl-finality.yaml` | fast confirm, 1-epoch finality, endgame finality | PASS |
-| 16 | CL Validators | `features/cl-validators.yaml` | attester cap, 128K cap, APS, 1 ETH includers | PASS |
-| 17 | CL Attestations | `features/cl-attestations.yaml` | 1M attestations, jeanVM aggregation, PQ attestations | PASS |
-| 18 | CL Security | `features/cl-security.yaml` | 51% attack recovery, secret proposers | PASS |
-| 19 | CL Infrastructure | `features/cl-infrastructure.yaml` | beacon specs, tech debt reset, VDF randomness | PASS |
-| 20 | DL Blob Advanced | `features/dl-blob-advanced.yaml` | PQ blobs, variable-size blobs, teragas L2 | PASS |
-| 21 | DL Reconstruction | `features/dl-reconstruction.yaml` | local blob reconstruction, sample size optimization | PASS |
-| 22 | DL Futures | `features/dl-futures.yaml` | blob futures, custody proofs | PASS |
-| 23 | DL Broadcast | `features/dl-broadcast.yaml` | cell messages, 7702 broadcast, blob streaming | PASS |
-| 24 | EL Gas Schedule | `features/el-gas-schedule.yaml` | 3x/year gas limit, Hegotá repricing | PASS |
-| 25 | EL Payload | `features/el-payload.yaml` | payload chunking, block-in-blobs, announce nonce | PASS |
-| 26 | EL Proofs | `features/el-proofs.yaml` | optional proofs, mandatory 3-of-5, proof aggregation | PASS |
-| 27 | EL zkVM | `features/el-zkvm.yaml` | canonical guest, canonical zkVM, STF in zkISA, zkISA bridge | PASS |
-| 28 | EL State | `features/el-state.yaml` | binary tree, VOPS, endgame state | PASS |
-| 29 | EL Tx Advanced | `features/el-tx-advanced.yaml` | native AA, purges, tx assertions, NTT precompile | PASS |
-| 30 | EL Gas Futures | `features/el-gas-futures.yaml` | gas futures, sharded mempool, gigagas L1 | PASS |
+| 15 | CL Finality | `features/cl-finality.yaml` | fast confirm, 1-epoch finality, endgame finality | Unqualified smoke |
+| 16 | CL Validators | `features/cl-validators.yaml` | attester cap, 128K cap, APS, 1 ETH includers | Unqualified smoke |
+| 17 | CL Attestations | `features/cl-attestations.yaml` | 1M attestations, jeanVM aggregation, PQ attestations | Unqualified smoke |
+| 18 | CL Security | `features/cl-security.yaml` | 51% attack recovery, secret proposers | Unqualified smoke |
+| 19 | CL Infrastructure | `features/cl-infrastructure.yaml` | beacon specs, tech debt reset, VDF randomness | Unqualified smoke |
+| 20 | DL Blob Advanced | `features/dl-blob-advanced.yaml` | PQ blobs, variable-size blobs, teragas L2 | Unqualified smoke |
+| 21 | DL Reconstruction | `features/dl-reconstruction.yaml` | local blob reconstruction, sample size optimization | Unqualified smoke |
+| 22 | DL Futures | `features/dl-futures.yaml` | blob futures, custody proofs | Unqualified smoke |
+| 23 | DL Broadcast | `features/dl-broadcast.yaml` | cell messages, 7702 broadcast, blob streaming | Unqualified smoke |
+| 24 | EL Gas Schedule | `features/el-gas-schedule.yaml` | 3x/year gas limit, Hegotá repricing | Unqualified smoke |
+| 25 | EL Payload | `features/el-payload.yaml` | payload chunking, block-in-blobs, announce nonce | Unqualified smoke |
+| 26 | EL Proofs | `features/el-proofs.yaml` | optional proofs, mandatory 3-of-5, proof aggregation | Unqualified smoke |
+| 27 | EL zkVM | `features/el-zkvm.yaml` | canonical guest, canonical zkVM, STF in zkISA, zkISA bridge | Unqualified smoke |
+| 28 | EL State | `features/el-state.yaml` | binary tree, VOPS, endgame state | Unqualified smoke |
+| 29 | EL Tx Advanced | `features/el-tx-advanced.yaml` | native AA, purges, tx assertions, NTT precompile | Unqualified smoke |
+| 30 | EL Gas Futures | `features/el-gas-futures.yaml` | gas futures, sharded mempool, gigagas L1 | Unqualified smoke |
 
-All 30 features pass consensus checks. Each config uses 2 eth2030-geth nodes + 2 Lighthouse CLs with `genesis_delay: 10` for fast startup.
+These historical profile descriptions do not qualify complete feature behavior.
+Block production and accessible RPC endpoints do not prove activation or execution.
+The runner now labels successful smoke checks `SMOKE_PASS`; the current inventory
+contains 40 profiles. Use the [Hegota A–E E2E campaign](../../../docs/reviews/pr-173/DEVNET_TESTING.md)
+for source-bound native consumers, actual transactions, peer/finality evidence and
+explicit specification gates.
 
 ### General Configs
 

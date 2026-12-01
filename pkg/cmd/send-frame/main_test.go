@@ -14,6 +14,7 @@ func TestMakeCanonicalFrame(t *testing.T) {
 			opts := options{key: fmt.Sprintf("%064x", 1), data: "0x1234", value: "7", execution: 50000, state: 200000}
 			if sponsored {
 				opts.sponsor = fmt.Sprintf("%064x", 2)
+				opts.sponsorGrant, opts.sponsorMaxFee = true, "1000000000000000000"
 			}
 			tx, err := makeFrame(opts, big.NewInt(1337), 4, big.NewInt(10), big.NewInt(1))
 			if err != nil {
@@ -64,6 +65,7 @@ func TestMakeFrameRejectsInvalidInputs(t *testing.T) {
 
 func TestMakeFrameUsesPaymasterOwnerMetadata(t *testing.T) {
 	opts := options{key: fmt.Sprintf("%064x", 1), sponsor: fmt.Sprintf("%064x", 2), paymaster: "0x0000000000000000000000000000000000007300", data: "0x", value: "0", execution: 30000, state: 97920}
+	opts.sponsorGrant, opts.sponsorMaxFee = true, "1000000000000000000"
 	tx, err := makeFrame(opts, big.NewInt(1337), 0, big.NewInt(1), big.NewInt(1))
 	if err != nil {
 		t.Fatal(err)
@@ -80,6 +82,7 @@ func TestMakeFrameUsesPaymasterOwnerMetadata(t *testing.T) {
 
 func TestMakeFramePR12041Interface(t *testing.T) {
 	opts := options{key: fmt.Sprintf("%064x", 1), sponsor: fmt.Sprintf("%064x", 2), paymaster: "0x0000000000000000000000000000000000000093", paymaster12041: true, data: "0x", value: "0", execution: 30000, state: 97920}
+	opts.sponsorGrant, opts.sponsorMaxFee = true, "1000000000000000000"
 	tx, err := makeFrame(opts, big.NewInt(1337), 0, big.NewInt(1), big.NewInt(1))
 	if err != nil {
 		t.Fatal(err)
@@ -91,5 +94,23 @@ func TestMakeFramePR12041Interface(t *testing.T) {
 	opts.paymaster = ""
 	if _, err := makeFrame(opts, big.NewInt(1337), 0, big.NewInt(1), big.NewInt(1)); err == nil {
 		t.Fatal("proposal flag without instance")
+	}
+}
+
+func TestMakeFrameEnforcesSponsorPolicyBeforeSigning(t *testing.T) {
+	base := options{key: fmt.Sprintf("%064x", 1), sponsor: fmt.Sprintf("%064x", 2), data: "0x", value: "0", execution: 30000}
+	for _, change := range []func(*options){
+		func(o *options) {},
+		func(o *options) { o.sponsorGrant = true },
+		func(o *options) { o.sponsorMaxFee = "1000000000000000000" },
+		func(o *options) { o.sponsorGrant, o.sponsorMaxFee = true, "1" },
+		func(o *options) { o.sponsorGrant, o.sponsorMaxFee = true, "-1" },
+		func(o *options) { o.sponsorGrant, o.sponsorMaxFee, o.sponsor = true, "1", "" },
+	} {
+		opts := base
+		change(&opts)
+		if tx, err := makeFrame(opts, big.NewInt(1337), 0, big.NewInt(1), big.NewInt(1)); err == nil || tx != nil {
+			t.Fatal("unsafe sponsorship produced a signed envelope", opts.sponsorGrant, opts.sponsorMaxFee)
+		}
 	}
 }

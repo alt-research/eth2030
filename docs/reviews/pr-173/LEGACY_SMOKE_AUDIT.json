@@ -1,0 +1,375 @@
+{
+  "scope": "Inventory and false-positive review, not a claim that historical research features were executed in this Hegota campaign",
+  "profiles": [
+    {
+      "feature": "epbs",
+      "config": "pkg/devnet/kurtosis/configs/features/epbs.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-epbs.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "focil",
+      "config": "pkg/devnet/kurtosis/configs/features/focil.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-focil.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "bal",
+      "config": "pkg/devnet/kurtosis/configs/features/bal.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-bal.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "native-aa",
+      "config": "pkg/devnet/kurtosis/configs/features/native-aa.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-native-aa.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "gas-repricing",
+      "config": "pkg/devnet/kurtosis/configs/features/gas-repricing.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-gas-repricing.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "blobs",
+      "config": "pkg/devnet/kurtosis/configs/features/blobs.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-blobs.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "multidim-gas",
+      "config": "pkg/devnet/kurtosis/configs/features/multidim-gas.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-multidim-gas.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "ssz",
+      "config": "pkg/devnet/kurtosis/configs/features/ssz.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-ssz.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "native-rollups",
+      "config": "pkg/devnet/kurtosis/configs/features/native-rollups.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-native-rollups.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "peerdas",
+      "config": "pkg/devnet/kurtosis/configs/features/peerdas.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-peerdas.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "consensus-3sf",
+      "config": "pkg/devnet/kurtosis/configs/features/consensus-3sf.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-consensus-3sf.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "pq-crypto",
+      "config": "pkg/devnet/kurtosis/configs/features/pq-crypto.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-pq-crypto.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "encrypted-mempool",
+      "config": "pkg/devnet/kurtosis/configs/features/encrypted-mempool.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-encrypted-mempool.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "shielded-transfers",
+      "config": "pkg/devnet/kurtosis/configs/features/shielded-transfers.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-shielded-transfers.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "cl-finality",
+      "config": "pkg/devnet/kurtosis/configs/features/cl-finality.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-cl-finality.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "cl-validators",
+      "config": "pkg/devnet/kurtosis/configs/features/cl-validators.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-cl-validators.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "cl-attestations",
+      "config": "pkg/devnet/kurtosis/configs/features/cl-attestations.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-cl-attestations.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "cl-security",
+      "config": "pkg/devnet/kurtosis/configs/features/cl-security.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-cl-security.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "cl-infrastructure",
+      "config": "pkg/devnet/kurtosis/configs/features/cl-infrastructure.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-cl-infrastructure.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "dl-blob-advanced",
+      "config": "pkg/devnet/kurtosis/configs/features/dl-blob-advanced.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-dl-blob-advanced.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "dl-reconstruction",
+      "config": "pkg/devnet/kurtosis/configs/features/dl-reconstruction.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-dl-reconstruction.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "dl-futures",
+      "config": "pkg/devnet/kurtosis/configs/features/dl-futures.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-dl-futures.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "dl-broadcast",
+      "config": "pkg/devnet/kurtosis/configs/features/dl-broadcast.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-dl-broadcast.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-gas-schedule",
+      "config": "pkg/devnet/kurtosis/configs/features/el-gas-schedule.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-gas-schedule.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-payload",
+      "config": "pkg/devnet/kurtosis/configs/features/el-payload.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-payload.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-proofs",
+      "config": "pkg/devnet/kurtosis/configs/features/el-proofs.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-proofs.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-zkvm",
+      "config": "pkg/devnet/kurtosis/configs/features/el-zkvm.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-zkvm.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-state",
+      "config": "pkg/devnet/kurtosis/configs/features/el-state.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-state.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-tx-advanced",
+      "config": "pkg/devnet/kurtosis/configs/features/el-tx-advanced.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-tx-advanced.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "el-gas-futures",
+      "config": "pkg/devnet/kurtosis/configs/features/el-gas-futures.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-el-gas-futures.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "frame-mempool",
+      "config": "pkg/devnet/kurtosis/configs/features/frame-mempool.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "riscv-precompile",
+      "config": "pkg/devnet/kurtosis/configs/features/riscv-precompile.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-riscv-precompile.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "stark-frames",
+      "config": "pkg/devnet/kurtosis/configs/features/stark-frames.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-stark-frames.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "mixnet",
+      "config": "pkg/devnet/kurtosis/configs/features/mixnet.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-mixnet.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "local-tx",
+      "config": "pkg/devnet/kurtosis/configs/features/local-tx.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-local-tx.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "il-satisfaction",
+      "config": "pkg/devnet/kurtosis/configs/features/il-satisfaction.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "bal-feasibility",
+      "config": "pkg/devnet/kurtosis/configs/features/bal-feasibility.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-bal-feasibility.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "bal-retention",
+      "config": "pkg/devnet/kurtosis/configs/features/bal-retention.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-bal-retention.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "multidim-fee-tx",
+      "config": "pkg/devnet/kurtosis/configs/features/multidim-fee-tx.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-multidim-fee-tx.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    },
+    {
+      "feature": "gas-vectors-3d",
+      "config": "pkg/devnet/kurtosis/configs/features/gas-vectors-3d.yaml",
+      "verifier": "pkg/devnet/kurtosis/scripts/features/verify-gas-vectors-3d.sh",
+      "config_exists": true,
+      "verifier_exists": true,
+      "classification": "legacy-smoke-only",
+      "complete_feature_e2e_qualified": false
+    }
+  ],
+  "count": 40,
+  "remediated": [
+    "unknown requests rejected before resource operations",
+    "missing configuration/verifier/RPC fails rather than passes or skips",
+    "success explicitly labeled SMOKE_PASS",
+    "unique owned enclave names; no deletion of fixed-name prior runs",
+    "Frame smoke requires actual included Frame/receipt/payer",
+    "IL smoke delegates to real signed-list/two-pair verification; VALID/false is legitimate"
+  ],
+  "remaining_limit": "General historical research smoke verifiers do not establish feature activation or complete semantics; excluded from Hegota all-feature qualification"
+}

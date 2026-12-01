@@ -1,12 +1,12 @@
 {
-  "date": "2026-11-28",
+  "date": "2026-11-30",
   "timezone": "Asia/Shanghai",
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "590d87cca82719c3e6bc7884f40beabe9545378657c1222c5b21be5e9d9ea958",
+    "log_sha256": "618cd0a58cbb423b0c0b9af99beee1a3e666a3ad96454db24c1a9ce10ddd7d7d",
     "named": {
-      "pass": 24281,
+      "pass": 24303,
       "skip": 124
     },
     "packages": {
@@ -173,210 +173,13 @@
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
   "previous_qualification": {
-    "revision": "e271f83c3e46bff141677c3d8e8e1a76f26911dd",
-    "verification": "https://github.com/alt-research/eth2030/blob/e271f83c3e46bff141677c3d8e8e1a76f26911dd/evidence/hegota-b/verification.json",
-    "scope": "Prior source preserved; independent expected oracles unchanged. Shared runtime freshly qualified with the current canonical-byte consumer and source locks."
+    "revision": "26b35a5886734f3d0e98a19275a4e6b255439ee5",
+    "record": "https://github.com/alt-research/eth2030/blob/26b35a5886734f3d0e98a19275a4e6b255439ee5/evidence/hegota-b/verification.json",
+    "scope": "Historical source-specific evidence remains at this immutable revision; no old run is relabeled as a current run."
   },
   "additional_qualification": {
-    "source_revision": "33e133cbc11e494b6ebf47f0beb2f2060e1459fe",
-    "record": "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json",
-    "commands": [
-      {
-        "step": "full",
-        "command": [
-          "go",
-          "test",
-          "-json",
-          "./...",
-          "-count=1"
-        ],
-        "exit_code": 0,
-        "seconds": 173.585,
-        "log_sha256": "590d87cca82719c3e6bc7884f40beabe9545378657c1222c5b21be5e9d9ea958",
-        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "race",
-        "command": [
-          "go",
-          "test",
-          "-race",
-          "-json",
-          "./cmd/hegota-e-fixture",
-          "./core/block",
-          "./core/chain",
-          "./core/execution",
-          "./core/types",
-          "./engine",
-          "./focil",
-          "./focil/heze",
-          "./node",
-          "./node/backend",
-          "-run",
-          "^(TestBogotaDeferredWireAcrossRestart|TestBogotaPayloadStorageRetainsFinalizedAndPendingViews|TestCanonicalFrame8141ThroughEngineAndRestart|TestGroupEBogotaSatisfactionStatusNullability|TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities|TestGroupEBuilderCancellationIsNotAnOmissionExcuse|TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback|TestGroupEBuilderExactRLPIndependentGasPools|TestGroupEBuilderPoolFundingReopensILAndDeduplicates|TestGroupEBuilderRejectsUnsatisfiedViewAndRetries|TestGroupEBuilderReverseNonceILCascade|TestGroupECanonicalPQILUsesAuthenticatedPoolWitness|TestGroupEEngineBuildReplacementOwnershipDeadlineAndClose|TestGroupEExactAppendRLPAllPrefixAndGasBoundaries|TestGroupEExternalFixtureIsCanonicalAndDomainBound|TestGroupEFrameCapacityIncludesOrdinaryStateGas|TestGroupEFramePreconditionsAreReadOnlyAndFailClosed|TestGroupEFramePreconditionsBeforeMissingWitness|TestGroupEHezeAuthenticatedGossipAndFailureAtomicity|TestGroupEHezeBranchTimelinessEquivocationAndOwnership|TestGroupEHezeConcurrentQuotaAndCommittee|TestGroupEHezeGossipNativeEngineForkchoiceAndRestart|TestGroupEHezeIndependentSSZRootsAndDomain|TestGroupEHezeIngressCommitsAfterPersistence|TestGroupEHezePayloadForkchoiceAndOptimisticTransitions|TestGroupEHezeReconfigureReauthenticatesMemoryAtomically|TestGroupEHezeRequestsRetentionAndReauthenticatedRestart|TestGroupEHezeSizeAndOffsetBoundaries|TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies|TestGroupELatest2718ExactEnvelopeBudget|TestGroupELatest7805FramePreExecutionAndVersionMigration|TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission|TestGroupELatest7805IndependentOrdinaryGasReservations|TestGroupELatest7805SizeIsNotAnOmissionExcuse|TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability|TestGroupELighthouseProgressiveSSZRejectsInvalidOffsets|TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline|TestGroupEProfile1AuthenticatedAccountsWithoutExecution|TestGroupEProfile1InvalidSignatureFeeCodeNonceAndResources|TestGroupEProfile1OutsideProfilesAndUnavailableContext|TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems|TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate|TestGroupEVOPSFourShapesExpiryAndNoMempoolBudgetCoupling|TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure|TestGroupEWithdrawalDoesNotFundSameBlockOmission)$",
-          "-count=1"
-        ],
-        "exit_code": 0,
-        "seconds": 42.123,
-        "log_sha256": "23392f8af60b6d2db2e149400b4040e1c41a243f277babcecf377a8805cba8fa",
-        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "python",
-        "command": [
-          "python3",
-          "-m",
-          "unittest",
-          "discover",
-          "-s",
-          "tools/hegota",
-          "-p",
-          "test_*.py"
-        ],
-        "exit_code": 0,
-        "seconds": 54.066,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "stderr_sha256": "cee3ebff79c532391b9997ea8d03ddd2b33dcc760c4db83883410bfa4e6ca6af"
-      },
-      {
-        "step": "optimized-python",
-        "command": [
-          "python3",
-          "-O",
-          "-m",
-          "unittest",
-          "discover",
-          "-s",
-          "tools/hegota",
-          "-p",
-          "test_*.py"
-        ],
-        "exit_code": 0,
-        "seconds": 45.419,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "stderr_sha256": "b6339ca470f0182377eb0127c15471a29d91343789c74182f735b486a900d6cc"
-      },
-      {
-        "step": "race",
-        "command": [
-          "go",
-          "test",
-          "-race",
-          "-json",
-          "./bal",
-          "./core/types",
-          "./core/config",
-          "./core/vm",
-          "./core/execution",
-          "./core/block",
-          "./core/chain",
-          "./core/state",
-          "./core/framepay",
-          "./core/frameproof",
-          "./core/rawdb",
-          "./crypto/leansphincs",
-          "./focil/...",
-          "./txpool/...",
-          "./eth",
-          "./node/...",
-          "./rpc/...",
-          "./engine/...",
-          "./p2p/ethproto",
-          "./sync/statesync",
-          "./sync/inserter",
-          "./proofs",
-          "./zkvm",
-          "./cmd/eth2030",
-          "./cmd/send-frame",
-          "./eiptest",
-          "./cmd/hegota-e-fixture",
-          "-count=1"
-        ],
-        "exit_code": 0,
-        "seconds": 197.085,
-        "log_sha256": "35a79c4482da4abcf98342fef7e19f844f10f79b8712cd7d78089d9908aa3cc6"
-      },
-      {
-        "step": "build",
-        "command": [
-          "go",
-          "build",
-          "./..."
-        ],
-        "exit_code": 0,
-        "seconds": 23.03,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "native-build",
-        "command": [
-          "go",
-          "build",
-          "-o",
-          "/tmp/hegota-e-publish-native",
-          "./cmd/eth2030"
-        ],
-        "exit_code": 0,
-        "seconds": 8.431,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "wrapper-build",
-        "command": [
-          "go",
-          "build",
-          "-o",
-          "/tmp/hegota-e-publish-geth",
-          "./cmd/eth2030-geth"
-        ],
-        "exit_code": 0,
-        "seconds": 4.716,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "vet",
-        "command": [
-          "go",
-          "vet",
-          "./..."
-        ],
-        "exit_code": 0,
-        "seconds": 6.38,
-        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-      },
-      {
-        "step": "baseline",
-        "command": [
-          "go",
-          "run",
-          "./cmd/eth2030-baseline"
-        ],
-        "exit_code": 0,
-        "seconds": 1.109,
-        "log_sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
-      }
-    ],
-    "race": {
-      "log_sha256": "35a79c4482da4abcf98342fef7e19f844f10f79b8712cd7d78089d9908aa3cc6",
-      "named": {
-        "pass": 12127,
-        "skip": 87
-      },
-      "packages": {
-        "pass": 74,
-        "skip": 3
-      },
-      "completed_packages": 77
-    },
-    "historical_baseline": {
-      "expected": 12,
-      "passed": 12,
-      "failed": 0,
-      "skipped": 0
-    },
-    "python_regressions": 121,
-    "optimized_python_regressions": 121,
-    "required_native_consumer_skips": 0
+    "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
+    "record": "docs/reviews/pr-173/QUALIFICATION.json"
   },
   "race_scope": {
     "mandatory_consumers_passed": [
@@ -389,6 +192,7 @@
       "github.com/eth2030/eth2030/core/chain::TestCanonicalFrame8141DiskReceiptMetadataAndLogIndices",
       "github.com/eth2030/eth2030/core/chain::TestColdDiskReceiptDerivedFieldsMatchIndependentSDK",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody",
+      "github.com/eth2030/eth2030/core/eftest::TestHegotaIndependentEncodingGoldens",
       "github.com/eth2030/eth2030/core/execution::TestAmsterdamActualSystemStateMargin",
       "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ApprovalCannotWrapNonceAfterDefaultCalls",
       "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ArbitrarySignatureIntrospection",
@@ -459,9 +263,6 @@
       "github.com/eth2030/eth2030/core/types::TestRecentRoot8272ReferenceVector",
       "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext"
     ],
-    "outside_selected_race_packages": [
-      "github.com/eth2030/eth2030/core/eftest::TestHegotaIndependentEncodingGoldens"
-    ],
-    "note": "Every mandatory full consumer passed; B fixture-only eftest is explicitly outside selected runtime race packages."
+    "outside_selected_race_packages": []
   }
 }

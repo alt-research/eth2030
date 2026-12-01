@@ -1,7 +1,8 @@
 package focil
 
-// This file implements determinate predicates of the Informational EIP-8369
-// reference model. It deliberately exposes no consensus activation switch.
+// This file preserves an explicitly versioned local research model inspired by
+// Informational EIP-8369. Its accounting and grammar are not an enforcing
+// profile. It deliberately exposes no consensus activation switch.
 import (
 	"errors"
 	"math/bits"
@@ -11,6 +12,33 @@ import (
 )
 
 var ErrProfile2NotSpecified = errors.New("EIP-8369 Profile 2 enforcement unavailable: enforcing Standards Track extension required")
+
+// Profile2ReferenceModel identifies a frozen research experiment. Zero and
+// unknown values are rejected; none selects native or consensus enforcement.
+type Profile2ReferenceModel uint8
+
+const LegacyProfile2Reference20261127 Profile2ReferenceModel = 1
+
+type Profile2ReferenceInfo struct {
+	ID, SourceRevision string
+	Limitations        []string
+}
+
+func (m Profile2ReferenceModel) Info() (Profile2ReferenceInfo, error) {
+	if m != LegacyProfile2Reference20261127 {
+		return Profile2ReferenceInfo{}, errors.New("explicit frozen Profile 2 research model required")
+	}
+	return Profile2ReferenceInfo{
+		ID:             "legacy-profile2-research-20261127",
+		SourceRevision: "ade9e9cab7e148bba4cd293f916a4a189cd7a8aa",
+		Limitations: []string{
+			"execution plus state limits are local research accounting, not the enforcing VERIFY work rule",
+			"only expiry is stripped for historical four-prefix matching; recent-root/PROOF shapes are not admitted",
+			"no stateful replay, current fee predicate, committed claims or post-reveal enforcement",
+			"not public mempool admission or pending EIPs #12394/#12396 conformance",
+		},
+	}, nil
+}
 
 // Profile2Prerequisites enumerates unresolved upstream requirements, rather
 // than letting callers self-certify completeness with a boolean feature flag.
@@ -45,6 +73,7 @@ func ClaimedIndex(index *uint64, malformed bool, transactionCount uint64) uint64
 
 type ReferenceBudget struct{ PerIL, PerTransaction uint64 }
 type ReferenceOccurrence struct {
+	Model                     string
 	Admitted                  bool
 	SignatureCost, PrefixCost uint64
 	Reason                    string
@@ -54,7 +83,11 @@ type ReferenceOccurrence struct {
 // Caps are explicit research inputs; the candidate 2**20 is not a constant here.
 // Prefix cost counts both declared gas dimensions; this convention is local
 // research only until the enforcing extension selects its composed gas model.
-func FillProfile2Reference(occurrences []*types.FrameTx8141, cap ReferenceBudget, extensions types.FrameExtensions) ([]ReferenceOccurrence, uint64, error) {
+func FillProfile2Reference(model Profile2ReferenceModel, occurrences []*types.FrameTx8141, cap ReferenceBudget, extensions types.FrameExtensions) ([]ReferenceOccurrence, uint64, error) {
+	info, err := model.Info()
+	if err != nil {
+		return nil, 0, err
+	}
 	if cap.PerIL == 0 || cap.PerTransaction == 0 || cap.PerTransaction > cap.PerIL {
 		return nil, 0, errors.New("invalid reference budget")
 	}
@@ -62,6 +95,7 @@ func FillProfile2Reference(occurrences []*types.FrameTx8141, cap ReferenceBudget
 	out := make([]ReferenceOccurrence, len(occurrences))
 	for i, tx := range occurrences {
 		r := &out[i]
+		r.Model = info.ID
 		if tx == nil || tx.ValidateStructure8141(extensions) != nil || len(tx.BlobVersionedHashes) != 0 {
 			r.Reason = "not structurally eligible"
 			continue

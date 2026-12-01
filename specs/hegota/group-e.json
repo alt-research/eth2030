@@ -322,11 +322,17 @@
             "pkg/core/eips/inclusion_list.go",
             "pkg/core/types/transaction_rlp.go",
             "pkg/core/types/frame_8141_network.go",
-            "pkg/node/backend/engine_backend.go"
+            "pkg/node/backend/engine_backend.go",
+            "pkg/core/eips/inclusion_selection.go"
           ],
           "tests": [
             "github.com/eth2030/eth2030/engine::TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities",
-            "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget"
+            "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionKeepsKeyedReplayIndependent",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors",
+            "github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure"
           ]
         },
         {
@@ -631,7 +637,8 @@
             "pkg/node/heze_inclusion.go",
             "pkg/node/node.go",
             "pkg/node/sync_runtime.go",
-            "pkg/core/types/receipt.go"
+            "pkg/core/types/receipt.go",
+            "pkg/node/backend/inclusion_view_diagnostics.go"
           ],
           "tests": [
             "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
@@ -639,7 +646,8 @@
             "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
             "github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission",
             "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration"
+            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration",
+            "github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics"
           ]
         },
         {
@@ -723,7 +731,9 @@
             "pkg/focil/vops_reference.go"
           ],
           "tests": [
-            "github.com/eth2030/eth2030/focil::TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate"
+            "github.com/eth2030/eth2030/focil::TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate",
+            "github.com/eth2030/eth2030/focil::TestProfile2ResearchRequiresVersionAndPreservesIsolation",
+            "github.com/eth2030/eth2030/focil::TestProfile2ResearchHasNoProductionCallers"
           ]
         }
       ]
@@ -915,6 +925,28 @@
     "docs/reviews/pr-172/LATEST_7805.md",
     "docs/reviews/pr-172/LATEST_7805_QUALIFICATION.json",
     "docs/reviews/pr-172/LATEST_2718.md",
-    "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json"
+    "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json",
+    "pkg/engine/README.md",
+    "pkg/cmd/hegota-feature-fixture/main.go",
+    "pkg/cmd/hegota-feature-fixture/main_test.go",
+    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py",
+    "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py",
+    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py",
+    "pkg/devnet/kurtosis/scripts/test_frame_history.py",
+    "pkg/devnet/kurtosis/scripts/run-feature-tests.sh",
+    "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh",
+    "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh",
+    "pkg/devnet/kurtosis/README.md",
+    "docs/reviews/pr-173/DEVNET_TESTING.md",
+    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py",
+    "pkg/core/execution/request_bal_latest_test.go",
+    "docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md",
+    "docs/reviews/pr-173/LATEST_SOURCES.json",
+    "specs/hegota/upstream/2026-11-30/pr-173/eip-7928.md",
+    "specs/hegota/upstream/2026-11-30/pr-173/eip-8250.md",
+    "specs/hegota/upstream/2026-11-30/pr-173/eip-8369.md",
+    "specs/hegota/upstream/2026-11-30/pr-173/heze-p2p-interface.md"
   ]
 }

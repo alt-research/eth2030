@@ -1,0 +1,60 @@
+{
+  "scope": "Local actual CLI against a deterministic HTTP unit fixture, not live-devnet evidence",
+  "binary_sha256": "7d9b0952cbca2cb80401a95c51f6e851f3919951a156119a592f9340849d1fb5",
+  "public_fixture_keys": [
+    1,
+    2
+  ],
+  "results": [
+    {
+      "case": "original-double-missing",
+      "policy_arguments": [
+        "--dry-run"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "sponsor-max-fee must be an explicit positive wei budget",
+      "rpc_methods": [
+        "eth_chainId",
+        "eth_getTransactionCount",
+        "eth_getBlockByNumber"
+      ],
+      "submissions": 0
+    },
+    {
+      "case": "isolated-missing-grant",
+      "policy_arguments": [
+        "--dry-run",
+        "--sponsor-max-fee",
+        "1000000000000000000"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "sponsorship requires an explicit uncompensated grant; body repayment is not guaranteed",
+      "rpc_methods": [
+        "eth_chainId",
+        "eth_getTransactionCount",
+        "eth_getBlockByNumber"
+      ],
+      "submissions": 0
+    },
+    {
+      "case": "isolated-low-cap",
+      "policy_arguments": [
+        "--dry-run",
+        "--sponsor-grant",
+        "--sponsor-max-fee",
+        "1"
+      ],
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "signed max_fee exceeds the sponsor's authorized grant",
+      "rpc_methods": [
+        "eth_chainId",
+        "eth_getTransactionCount",
+        "eth_getBlockByNumber"
+      ],
+      "submissions": 0
+    }
+  ]
+}

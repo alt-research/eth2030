@@ -1,0 +1,123 @@
+{
+  "upstream_proposals": [
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12723",
+      "state": "open",
+      "merged": false,
+      "head": "b495152d31a9a77d0c1c3ea40c954edcca40b9c6",
+      "updated_at": "2026-11-28T15:14:24Z",
+      "issue_comments": 7,
+      "review_comments": 13
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12394",
+      "state": "open",
+      "merged": false,
+      "head": "d747e566cfe5b581fc069448537df0128472cac3",
+      "updated_at": "2026-11-28T08:56:03Z",
+      "issue_comments": 3,
+      "review_comments": 17
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12716",
+      "state": "open",
+      "merged": false,
+      "head": "1978129c8b320046c683ed8c189c96b26489b5bd",
+      "updated_at": "2026-11-26T22:50:24Z",
+      "issue_comments": 5,
+      "review_comments": 11
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12672",
+      "state": "open",
+      "merged": false,
+      "head": "96da3c17047ad31608c40bfe75049db78dc4417d",
+      "updated_at": "2026-11-25T18:41:37Z",
+      "issue_comments": 4,
+      "review_comments": 1
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12041",
+      "state": "open",
+      "merged": false,
+      "head": "4a98fcefa5c6f02a25289bf55b9d92902d02b4c6",
+      "updated_at": "2026-10-07T09:34:42Z",
+      "issue_comments": 1,
+      "review_comments": 0
+    },
+    {
+      "url": "https://github.com/ethereum/execution-apis/issues/1025",
+      "state": "open",
+      "merged": null,
+      "head": null,
+      "updated_at": "2026-11-23T09:38:55Z",
+      "issue_comments": 0,
+      "review_comments": null
+    },
+    {
+      "url": "https://github.com/ethereum/execution-apis/issues/1027",
+      "state": "open",
+      "merged": null,
+      "head": null,
+      "updated_at": "2026-11-23T09:48:03Z",
+      "issue_comments": 0,
+      "review_comments": null
+    }
+  ],
+  "discussions": [
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12723",
+      "reviewed_timeline_entries": 29,
+      "last_substantive_links": [
+        "https://github.com/ethereum/EIPs/pull/12723#issuecomment-7236462802",
+        "https://github.com/ethereum/EIPs/pull/12723#issuecomment-7238108219",
+        "https://github.com/ethereum/EIPs/pull/12723#issuecomment-7239268793"
+      ]
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12394",
+      "reviewed_timeline_entries": 32,
+      "last_substantive_links": [
+        "https://github.com/ethereum/EIPs/pull/12394#discussion_r4726288170",
+        "https://github.com/ethereum/EIPs/pull/12394#pullrequestreview-6096852092",
+        "https://github.com/ethereum/EIPs/pull/12394#discussion_r4726288171"
+      ]
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12041",
+      "reviewed_timeline_entries": 2,
+      "last_substantive_links": []
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12716",
+      "reviewed_timeline_entries": 21,
+      "last_substantive_links": [
+        "https://github.com/ethereum/EIPs/pull/12716#discussion_r4713934610",
+        "https://github.com/ethereum/EIPs/pull/12716#issuecomment-7204994701",
+        "https://github.com/ethereum/EIPs/pull/12716#issuecomment-7205029422"
+      ]
+    },
+    {
+      "url": "https://github.com/ethereum/EIPs/pull/12672",
+      "reviewed_timeline_entries": 6,
+      "last_substantive_links": [
+        "https://github.com/ethereum/EIPs/pull/12672#discussion_r4651585354",
+        "https://github.com/ethereum/EIPs/pull/12672#issuecomment-7167511507",
+        "https://github.com/ethereum/EIPs/pull/12672#issuecomment-7169444856"
+      ]
+    }
+  ],
+  "selected_current_interface_blobs": {
+    "heze": {
+      "beacon-chain.md": "968253fb36b755386b36a7818266645f88a6d02c",
+      "builder.md": "362da2affbc53286a7fd78a41478bb65d952c10d",
+      "fork-choice.md": "5d2a62ba543eb6327bd24440822e2d4671430367",
+      "fork.md": "7c7fa35fbb1d1615f7e72d8a6851495b57161943",
+      "inclusion-list.md": "b6f6e4e06a3fe1ae50ae71199318e6928f169835",
+      "optimistic-sync.md": "a5b149a97634cb08c18e2914027b165e169cd5c8",
+      "p2p-interface.md": "1f543491bfc9489be35bd6b341f903b8831821c1",
+      "validator.md": "40b66dbf5a4c03da89eb75b0b07db4b792acc4ad"
+    },
+    "bogota": "b7708522d8dfdf499ca4af27d80babef526ef9e9"
+  }
+}

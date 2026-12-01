@@ -1,0 +1,249 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "attempts": [
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751533591",
+      "profile": "extensions",
+      "outcome": "failed before transaction execution during EL startup",
+      "native_error": "invalid genesis fork schedule: EIP8151 requires prior or simultaneous EIP-8038 activation",
+      "cause": "The package supplies Amsterdam/Bogota but omits the client-specific private gas-repricing schedule. Selecting 8151 without that existing prerequisite was invalid. Frame feature profiles must also select 8141 prerequisite gas rules explicitly.",
+      "classification": "test genesis dependency selection; native validation correctly rejected it; not a new EIP conflict",
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15364555438,
+        "sha256": "85734e8c90fe0ab20e28ac2ecc61cd66f90f6492c8d596249413e61eca3ce456",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15364555438",
+        "files": {
+          "evidence.json": {
+            "sha256": "d7af21de94823f97e563a1b3306af350c71e7abc7092606a92166ebcd20d3dc7",
+            "bytes": 923
+          },
+          "launch.log": {
+            "sha256": "d372ee6faa429cd41e2d5edd20c327b8fcca7d0591b603599d6abf0bb20af7fa",
+            "bytes": 33121
+          },
+          "private-profile.yaml": {
+            "sha256": "fe7ff882df77cf3beb9e75bef58b7d040744d92d034896f971ca019ae8378879",
+            "bytes": 7672
+          }
+        }
+      },
+      "repair": "Select the existing prior/simultaneous Glamsterdam gas schedule for private Frame profiles, preserve compatible explicit schedules and reject late/conflicting ones; use the same local-v1 qualification image for history. Native consensus/config validation remains unchanged.",
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "extensions",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
+    },
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751534396",
+      "profile": "base",
+      "outcome": "failed CLI negative-control expectation after actual native peer execution; not qualified finality",
+      "observed_error": "ValueError: CLI silently authorized a grant",
+      "cause": "The missing-grant test also omitted the mandatory cap. The actual CLI correctly rejected the cap first; the harness incorrectly required the grant-specific error. Reproduced with the actual CLI against a deterministic HTTP unit fixture; no transaction was submitted.",
+      "classification": "test negative-control preconditions, not a CLI authorization bypass or consensus defect",
+      "actual_peer_execution_cases_before_failure": [
+        "adopt",
+        "atomic-revert",
+        "expiry",
+        "paid-revert",
+        "publish-root",
+        "recent-root",
+        "recover",
+        "sponsored-store",
+        "store"
+      ],
+      "finality_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15365275921,
+        "sha256": "b0eafe4e4ff193ab23d3f255ee208f08a0000a96d17efe36eb7acad25a7442ba",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15365275921",
+        "evidence_json_sha256": "02a179cb69484e43d2393cf3bcc362e2a33ee6a3ce9b6be75455f6d71c5353c6"
+      },
+      "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
+      "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "base",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
+    },
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751534075",
+      "profile": "local-v1",
+      "outcome": "failed CLI negative-control expectation after actual native peer execution; not qualified finality",
+      "observed_error": "ValueError: CLI silently authorized a grant",
+      "cause": "The missing-grant test also omitted the mandatory cap. The actual CLI correctly rejected the cap first; the harness incorrectly required the grant-specific error. Reproduced with the actual CLI against a deterministic HTTP unit fixture; no transaction was submitted.",
+      "classification": "test negative-control preconditions, not a CLI authorization bypass or consensus defect",
+      "actual_peer_execution_cases_before_failure": [
+        "adopt",
+        "atomic-revert",
+        "expiry",
+        "paid-revert",
+        "publish-root",
+        "recent-root",
+        "recover",
+        "sponsored-store",
+        "store"
+      ],
+      "finality_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15365315823,
+        "sha256": "641d675369415b6a8dddccccf99bf50ca2de5183192719d097e7e22793ae6d3c",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15365315823",
+        "evidence_json_sha256": "6c7f1c2011eaa29e52ec3c7ac5d869cf309ca356c8178781c12408ed7ec579b9"
+      },
+      "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
+      "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "local-v1",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
+    },
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46390471862",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46390471862/job/141751534246",
+      "profile": "pr12041",
+      "outcome": "failed CLI negative-control expectation after actual native peer execution; not qualified finality",
+      "observed_error": "ValueError: CLI silently authorized a grant",
+      "cause": "The missing-grant test also omitted the mandatory cap. The actual CLI correctly rejected the cap first; the harness incorrectly required the grant-specific error. Reproduced with the actual CLI against a deterministic HTTP unit fixture; no transaction was submitted.",
+      "classification": "test negative-control preconditions, not a CLI authorization bypass or consensus defect",
+      "actual_peer_execution_cases_before_failure": [
+        "adopt",
+        "atomic-revert",
+        "expiry",
+        "paid-revert",
+        "publish-root",
+        "recent-root",
+        "recover",
+        "sponsored-store",
+        "store"
+      ],
+      "finality_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15364166833,
+        "sha256": "24f9e3479e47181e30cf6077ce82d735594562fe71b2add17115312e3ecf4457",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46390471862/artifacts/15364166833",
+        "evidence_json_sha256": "03acca8da421fd993f09a38960266412a73e4c17793737f0ca1a3681fdf0936f"
+      },
+      "repair": "Supply a valid cap while omitting grant; separately grant permission with an insufficient cap. Still require specific authorization errors, nonzero exit, empty signed output and unchanged nonce; retain both stderr/exit records.",
+      "local_reproduction": "docs/reviews/pr-173/DEVNET_CLI_REPRO.json",
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+        "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+        "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+        "profile": "pr12041",
+        "outcome": "pass; artifact ZIP digest verified and raw records re-admitted locally"
+      }
+    },
+    {
+      "pr_head": "ab7c03652290d785ad67708d3603565192b6fed5",
+      "tested_merge_source": "f38db0000c0380ba465df60d68258c63310e6a9b",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46393970290",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46393970290/job/141763289385",
+      "profile": "history",
+      "outcome": "failed independent observer historical backfill; sponsored and blob inclusion/settlement completed",
+      "observed_error": "TimeoutError: new CL did not backfill original Frame envelope: HTTP Error 404: Not Found",
+      "classification": "pinned external CL predates an existing trusted-checkpoint envelope fix; not an EL transaction failure or new EIP conflict",
+      "cause": "The observer joins at slot 256 from trusted slot 192. The CL tries to look up slot 191 while processing the trusted anchor envelope, repeatedly producing MissingBeaconBlock. The selected Heze get_forkchoice_store initializes only the trusted anchor as IL-satisfied. The already-published d8a064bf fix (qualified runtime a4ceb86e) handles that boundary while preserving live-parent, signature, bid, data and EL checks.",
+      "sponsored_slot": 68,
+      "blob_slot": 162,
+      "observer_join_slot": "256",
+      "anchor_slot": "192",
+      "historical_envelopes_qualified": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15368671002,
+        "sha256": "4d6a40e32f4d17237f7c9ef74f7c9331966344a3557176da415cedb1bde5f589",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46393970290/artifacts/15368671002",
+        "evidence_json_sha256": "58e19a606a31a00d2fc801718b5e93313eb3431cb5d67dc5ab5d7d0159632296"
+      },
+      "repair": "Pin only history to the existing independently built a4ceb86ebcb8925a195ad575605ae3748e302af5 reference; preserve the other six reference pins, native sources, raw-history requirements and failure record.",
+      "repaired_run": {
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+        "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+        "tested_merge_source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+        "outcome": "pass; ZIP digest verified, original envelopes and restart readbacks admitted",
+        "artifact_id": 15370067856,
+        "artifact_sha256": "be84c3d75e5b3ec028c6a66c515aa824612d98340ea932dd889bb8dfb1e3b9e5"
+      }
+    },
+    {
+      "pr_head": "958e58177a92b4662bde21b5a048574612e0db91",
+      "tested_merge_source": "940a4c6cc98ab24424159256efd4625ea2e311db",
+      "workflow_run": "https://github.com/alt-research/eth2030/actions/runs/46398627755",
+      "job": "https://github.com/alt-research/eth2030/actions/runs/46398627755/job/141778986216",
+      "profile": "heze",
+      "outcome": "signed inclusion/finality, omission/fork-choice/restart and invalid/capacity exemptions pass; overall lane fails insufficient bidirectional PQ-byte samples",
+      "observed_error": "ValueError: insufficient actual bidirectional signed-IL samples",
+      "observed_engine_pq_callbacks": [
+        0,
+        28
+      ],
+      "observed_all_injected_callbacks": [
+        0,
+        56
+      ],
+      "last_peer_zero_il_callback_utc": "10:30:50, before quiescent restart; none through measurement end",
+      "classification": "post-restart source callback readiness/sampling failure; not evidence of peer packet loss; original raw SSE capture was not saved on admission failure",
+      "cause_scope": "Exact signed-event count cannot be reconstructed because raw PQ observations were written only after successful admission. Engine journals independently show zero PQ source callbacks from peer 0. Duty-cache warmup is a hypothesis, not a proven consensus defect.",
+      "raw_pq_capture_retained": false,
+      "enclave_removed": true,
+      "remaining_containers": [],
+      "remaining_volumes": [],
+      "artifact": {
+        "id": 15368939404,
+        "sha256": "0c6dc2a3ec42826e564a808a12e2920774a4a9e57240659277592b3091abef70",
+        "url": "https://github.com/alt-research/eth2030/actions/runs/46398627755/artifacts/15368939404",
+        "evidence_json_sha256": "bad64d46cb284f15bbeb7904570523b3fd309306c50953ecbd606ef931664f2b"
+      },
+      "repair": "Keep at least eight slots and allow at most 32 slots for actual bidirectional callbacks/messages. Keep minimum eight samples per direction and 32 total, exact peer bytes and callback binding. Final admission remains strict for every authenticated source message. Persist raw observations/journals in failure cleanup and report actual direction/count diagnostics.",
+      "repaired_run": "pending actual replacement execution",
+      "replacement_tracking": "Current-head outcome is maintained in the English PR; this failed attempt remains immutable"
+    }
+  ],
+  "cancelled_attempts": [
+    {
+      "pr_head": "f2b71dfba36551294d690207f8340363d6dba866",
+      "tested_merge_source": "5c5d0406d7a0a8e7abd6874acb6c97e5553d7683",
+      "run_id": 46390471862,
+      "profile": "history",
+      "job_id": 141751533917,
+      "outcome": "cancelled by replacement push; no final evidence/cleanup record in artifact; not qualified",
+      "artifact_id": 15365033395,
+      "artifact_sha256": "3cef5ae1848670f24a586c334eec9c87e766af19ca6012dbcb393bcf1493c9eb"
+    }
+  ]
+}

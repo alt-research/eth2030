@@ -15,8 +15,10 @@ def canonical_ancestry(parents, tip, genesis):
     result = set()
     current = tip
     while current != genesis:
-        assert current not in result, "cyclic captured ancestry"
-        assert current in parents, "missing captured parent block"
+        if current in result:
+            raise AssertionError("cyclic captured ancestry")
+        if current not in parents:
+            raise AssertionError("missing captured parent block")
         result.add(current)
         current = parents[current]
     result.add(genesis)
@@ -24,6 +26,8 @@ def canonical_ancestry(parents, tip, genesis):
 
 
 def verify(args):
+    if not __debug__:
+        raise RuntimeError("independent consensus qualification requires assertion-enabled Python")
     from eth_consensus_specs.gloas import mainnet as spec
     from eth_consensus_specs.utils import bls
     sys.path.insert(0, str(Path(__file__).parents[1] / "qualification/reference"))

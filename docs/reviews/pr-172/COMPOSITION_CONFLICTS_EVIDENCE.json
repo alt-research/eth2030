@@ -1,0 +1,897 @@
+{
+  "date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "review_type": "cross-group composition review; no production changes",
+  "production_revision": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a",
+  "base_master_revision": "cc31afffaa12919bbc08dc854c03af1e1928dc3c",
+  "production_pkg_tree": "239e55fd0c71fd9ad9050e552927d09059863707",
+  "review_probe_commit": "12a5e49d",
+  "upstream_eips_revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+  "production_diff_paths": [],
+  "groups": {
+    "A": {
+      "required_count": 62,
+      "passed_count": 62,
+      "passed_under_race": 4,
+      "missing": [],
+      "passed_required_consumers": [
+        "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart",
+        "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody",
+        "github.com/eth2030/eth2030/core/config::TestConfigCompatibilityRejectsRetroactiveRemoteActivation",
+        "github.com/eth2030/eth2030/core/config::TestLegacyFrameConfigChangeAfterActivationIsIncompatible",
+        "github.com/eth2030/eth2030/core/eftest::TestBaselineRejectsInvalidOrUnsupportedEvidence",
+        "github.com/eth2030/eth2030/core/eftest::TestHegotaIndependentEncodingGoldens",
+        "github.com/eth2030/eth2030/core/eftest::TestLockedNativeReferenceBaseline",
+        "github.com/eth2030/eth2030/core/eftest::TestNativeBlockchainRejectsMissingAmsterdamSlot",
+        "github.com/eth2030/eth2030/core/eips::TestParseDepositLogs",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ArbitrarySignatureIntrospection",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141AtomicBALRetainsReadsAndNetChanges",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ClippedTipUsesActualEscrowSettlement",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141CreationChargesAndCodeDeposit",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141CrossFrameRefillAndAtomicRevert",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141DelegatedApprovalAndNestedRollback",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141SponsoredSenderCreation",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141SponsorshipAndRollback",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrameProcessorForkTimeBeforeMutation",
+        "github.com/eth2030/eth2030/core/execution::TestEIP8282NativeRecordsFeesAndRequestHash",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens/gas-clipped-tip-blob",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens/gas-floor-state",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens/gas-refund-capped",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens/gas-refund-floor",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens/gas-standard",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/approval-once",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/approval-payment-first",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/approval-wrong-target",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/approval-zero",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/atomic-body-rollback",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/cross-frame-refill-rollback",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens/verify-rollback",
+        "github.com/eth2030/eth2030/core/execution::TestProcessorFrameGateBeforeStateMutation",
+        "github.com/eth2030/eth2030/core/execution::TestProcessorOptedInLegacyFrameExecutesAtFork",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141BudgetAndFeeSettlement",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141StaticRejections",
+        "github.com/eth2030/eth2030/core/vm::TestEIP7708CallTransferEmitsLog",
+        "github.com/eth2030/eth2030/core/vm::TestFrameActivationPreservesOtherForkTables",
+        "github.com/eth2030/eth2030/core::TestEIP7778BlockGasPoolCorrectness",
+        "github.com/eth2030/eth2030/core::TestProcessRequests_RejectsMalformedMatchingDeposit",
+        "github.com/eth2030/eth2030/core::TestProcessRequests_RevertsEarlierQueueIfLaterCallFails",
+        "github.com/eth2030/eth2030/crypto/bls::TestConsensusBLSIndependentBlstVector",
+        "github.com/eth2030/eth2030/crypto/bls::TestConsensusBackendSelection",
+        "github.com/eth2030/eth2030/crypto/pqc::TestVerifyRegistration",
+        "github.com/eth2030/eth2030/engine/blobsbundle::TestBlobsBundleMissingVerifierFailsClosed",
+        "github.com/eth2030/eth2030/epbs::TestBuilderBidNeverAcceptsUnauthenticatedInput",
+        "github.com/eth2030/eth2030/focil::TestILSatisfactionUnrecoverableSenderUnavailable",
+        "github.com/eth2030/eth2030/focil::TestILSatisfaction_FrameTx_NoVerifier_Unavailable",
+        "github.com/eth2030/eth2030/focil::TestILSatisfaction_NilPostState",
+        "github.com/eth2030/eth2030/node::TestAmsterdamSlotCommitmentAcrossEngineAndRestart",
+        "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
+        "github.com/eth2030/eth2030/node::TestCanonicalFrame8141ThroughEngineAndRestart",
+        "github.com/eth2030/eth2030/node::TestHegotaGenesisAliases",
+        "github.com/eth2030/eth2030/node::TestNativeForkchoiceRefreshesFrameActivationAndReorg",
+        "github.com/eth2030/eth2030/node::TestNativeRuntimePathAndVersionedBogotaAPI",
+        "github.com/eth2030/eth2030/node::TestNativeSnapRejectsUnknownStateRoots",
+        "github.com/eth2030/eth2030/node::TestStarkFrames_EnabledRequiresProvider",
+        "github.com/eth2030/eth2030/txpool::TestAATxDisabled",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrameAdmissionTracksForkTimeAndReorg",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFramePrefixUsesHeadBlockPrerequisites",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFramesSurviveLegacyGateReset",
+        "github.com/eth2030/eth2030/txpool::TestFrameAdmissionTracksCanonicalHeadAndReorg",
+        "github.com/eth2030/eth2030/txpool::TestLocalTx_DefaultConfigDisallows"
+      ]
+    },
+    "B": {
+      "required_count": 79,
+      "passed_count": 79,
+      "passed_under_race": 50,
+      "missing": [],
+      "passed_required_consumers": [
+        "github.com/eth2030/eth2030/bal::TestBALItemCostLimitExceeded",
+        "github.com/eth2030/eth2030/bal::TestEIP7928WireEncoding",
+        "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart",
+        "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141PrefundedCreateBuildImport",
+        "github.com/eth2030/eth2030/core/block::TestFrameBlockRLPByteLimitBoundary",
+        "github.com/eth2030/eth2030/core/block::TestRecentRoot8272CanonicalForkSwitch",
+        "github.com/eth2030/eth2030/core/chain::TestCanonicalFrame8141DiskReceiptMetadataAndLogIndices",
+        "github.com/eth2030/eth2030/core/chain::TestColdDiskReceiptDerivedFieldsMatchIndependentSDK",
+        "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody",
+        "github.com/eth2030/eth2030/core/eftest::TestHegotaIndependentEncodingGoldens",
+        "github.com/eth2030/eth2030/core/execution::TestAmsterdamActualSystemStateMargin",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ApprovalCannotWrapNonceAfterDefaultCalls",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ArbitrarySignatureIntrospection",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141AtomicBALRetainsReadsAndNetChanges",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141BinaryOverlayAndTransactionOriginalSlots",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ClippedTipUsesActualEscrowSettlement",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141CreationChargesAndCodeDeposit",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141CrossFrameRefillAndAtomicRevert",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141DelegatedApprovalAndNestedRollback",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141DeployPrefixConsumesCurrentSenderNonce",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141FailureRestoresApprovalsAndFunds",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141IntrospectionOnExecutedState",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141PersistentBackendJournals",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141SponsorshipAndRollback",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141StateExhaustionAndTransientIsolation",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141ZeroValuePrecompileDoesNotCreateState",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrameProcessorForkTimeBeforeMutation",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalPreBlockSystemsAgainstIndependentSDK",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141ApprovalScopeMatrix",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141ApproveEmptyReturnIgnoresOffset",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141ApproveReturnMemoryBoundaries",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141DefaultCodeDoesNotAuthenticateArbitraryWitness",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141DelegatedCallGasAndForwarding",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141DelegationBALBeforeFailedChildChecks",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141DelegationWarmnessSurvivesChildRevert",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141DirectPrecompileBALGasBoundary",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141IntrospectionBoundaries",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141InvalidProtocolSignatureBeforeExecution",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141P256NativeValidationAndDefaultCode",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141PrefundedCreationBAL",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141PrefundedCreationRollbackBAL",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141SelfdestructBALPreStateBoundary",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141SstoreBALReadSurvivesPostStateFailure",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141StaticSstoreHasNoStorageAccess",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8141WarmnessFollowsFrameAndBatchRollback",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaApprovalAndBodyRollback",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaCreateAndLegacyIntrospection",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaKeyedSponsorDoesNotCreateLegacySender",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaNativeNonceDomains",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaOverlapAndDisjointSets",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaRevertedApprovalCanBeRetried",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaSequenceExhaustionAndWholeSetAtomicity",
+        "github.com/eth2030/eth2030/core/execution::TestFrameSystemContractsOrdinaryKeylessDeployment",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaSemanticGoldens",
+        "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272NativeWriteVerifyAndReorg",
+        "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272NormativeRuntimeBoundaries",
+        "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272OverwriteAndStorageContext",
+        "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272SixteenColdKeysAndExactGas",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141BudgetAndFeeSettlement",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141EnvelopeAndSigningVector",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141IndependentWireGoldens",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141ProtocolSignatures",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141ReceiptRejectsImpossibleFrameEffects",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141ReceiptVector",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141RejectsNoncanonicalIntegerRLP",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141StaticRejections",
+        "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaCodecAndSigningCommitments",
+        "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaDataAndAccessPricing",
+        "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaIndependentWireGoldens",
+        "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaRejectsMalformedNonceSets",
+        "github.com/eth2030/eth2030/core/types::TestFrameTx2DNonceRoundTrip",
+        "github.com/eth2030/eth2030/core/types::TestFrameTxReceiptRLPRoundTrip",
+        "github.com/eth2030/eth2030/core/types::TestFrameTxRoundTripDefaultMode",
+        "github.com/eth2030/eth2030/core/types::TestFrameTxRoundTripVerifyMode",
+        "github.com/eth2030/eth2030/core/types::TestLegacyTxRoundTrip",
+        "github.com/eth2030/eth2030/core/types::TestReceiptCodecEncodeDecode_Legacy",
+        "github.com/eth2030/eth2030/core/types::TestRecentRoot8272ReferenceVector",
+        "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext"
+      ]
+    },
+    "C": {
+      "required_count": 102,
+      "passed_count": 102,
+      "passed_under_race": 80,
+      "missing": [],
+      "passed_required_consumers": [
+        "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection",
+        "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFramePR12041Interface",
+        "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart",
+        "github.com/eth2030/eth2030/core/block::TestFrame8250BuildImportReorgAndRestart",
+        "github.com/eth2030/eth2030/core/block::TestFrame8250BuilderOrderingKeepsKeyedDomainsIndependent",
+        "github.com/eth2030/eth2030/core/block::TestFrameCBlobAndOrdinarySenderOrdering",
+        "github.com/eth2030/eth2030/core/block::TestFrameCBuilderOrdersSenderHeadsAtBlobFee",
+        "github.com/eth2030/eth2030/core/config::TestFrameExtensionActivationAndCompatibility",
+        "github.com/eth2030/eth2030/core/execution::TestCanonicalFrame8141PersistentBackendJournals",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaApprovalAndBodyRollback",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250DeltaNativeNonceDomains",
+        "github.com/eth2030/eth2030/core/execution::TestFrame8250PublicExecutionSchemaBoundary",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCAllSixteenPrefixesExecuteAndCaptureDependencies",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCCreationCollisionForkBoundary",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCCreationStorageCollisionAndRollback",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCLatestDelegationRecipientWarming",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCLatestSelfdestructAccountWrite",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCPublicFactoryFundingDependencyScope",
+        "github.com/eth2030/eth2030/core/execution::TestFrameCPublicTransientStorageScope",
+        "github.com/eth2030/eth2030/core/execution::TestHegotaGasOracleGoldens",
+        "github.com/eth2030/eth2030/core/execution::TestPR12041AuthorizationBindsEntireTransaction",
+        "github.com/eth2030/eth2030/core/execution::TestPR12041NativeDeployment",
+        "github.com/eth2030/eth2030/core/execution::TestPR12041NativePaymentAuthorization",
+        "github.com/eth2030/eth2030/core/execution::TestPR12041NativeTreasuryAndAdministration",
+        "github.com/eth2030/eth2030/core/execution::TestPR12041OrdinaryCallerAdministration",
+        "github.com/eth2030/eth2030/core/execution::TestPR12041PublicPolicyDoesNotChangeConsensus",
+        "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272NormativeRuntimeBoundaries",
+        "github.com/eth2030/eth2030/core/execution::TestRecentRoot8272SixteenColdKeysAndExactGas",
+        "github.com/eth2030/eth2030/core/framepay::TestPR12041LayoutAndProfileIsolation",
+        "github.com/eth2030/eth2030/core/framepay::TestPR12041ReproducesUpstreamAssembly",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141PublicRootGrammar",
+        "github.com/eth2030/eth2030/core/types::TestFrame8141PublicSixteenPrefixShapes",
+        "github.com/eth2030/eth2030/core/types::TestFrame8250DeltaIndependentWireGoldens",
+        "github.com/eth2030/eth2030/core/types::TestFrame8250PublicCopyAndUint256ChainID",
+        "github.com/eth2030/eth2030/core/types::TestFrameCPublicWorkBudgetEquality",
+        "github.com/eth2030/eth2030/core/vm::TestEIP7610CompleteCurrentStorageRoot",
+        "github.com/eth2030/eth2030/core/vm::TestEIP8151CallFamiliesAndOuterRevert",
+        "github.com/eth2030/eth2030/core/vm::TestEIP8151RecoveryCodeClassGasAndUnpaidAccess",
+        "github.com/eth2030/eth2030/core/vm::TestFrameCPublicVerifierPermissionsAreExactAndTopLevel",
+        "github.com/eth2030/eth2030/core/vm::TestFrameCSenderDefaultCodeCallException",
+        "github.com/eth2030/eth2030/core/vm::TestPR12041PaymasterRecognitionIsFrameBounded",
+        "github.com/eth2030/eth2030/eiptest::TestFrameCSTFCallUsesNativeCreationRules",
+        "github.com/eth2030/eth2030/eth::TestFrameCAnnouncementFetchMetadataAndBounds",
+        "github.com/eth2030/eth2030/eth::TestFrameCEvictedAnnouncementSuppression",
+        "github.com/eth2030/eth2030/eth::TestFrameCStructuredReceiptThroughHandler",
+        "github.com/eth2030/eth2030/node/backend::TestFrameCSimulationAuthenticationOverridesAndCancellation",
+        "github.com/eth2030/eth2030/node/backend::TestFrameCSimulationOverrideErrorsThroughRPC",
+        "github.com/eth2030/eth2030/node/backend::TestFrameCSimulationTraceLimitIsExplicit",
+        "github.com/eth2030/eth2030/node::TestCanonicalFrame8141ThroughEngineAndRestart",
+        "github.com/eth2030/eth2030/node::TestFrame8250NativePeersPoolBuildSimulationAndRestart",
+        "github.com/eth2030/eth2030/node::TestFrameBlobSidecarThroughActualHTTPAdmission",
+        "github.com/eth2030/eth2030/node::TestFrameCNativePeersPoolBuildSimulationAndRestart",
+        "github.com/eth2030/eth2030/node::TestLoadGenesisFile_ScheduledForksRoundTrip",
+        "github.com/eth2030/eth2030/node::TestPR12041KeyedNativePeersPoolBuildSimulationAndRestart",
+        "github.com/eth2030/eth2030/node::TestPR12041NativePeersPoolBuildSimulationAndRestart",
+        "github.com/eth2030/eth2030/p2p/ethproto::TestCanonicalFrame8141ReceiptPages",
+        "github.com/eth2030/eth2030/rpc/ethapi::TestFrame8250TxPoolMapDoesNotAliasLegacyNonce",
+        "github.com/eth2030/eth2030/rpc/ethapi::TestFrameCPendingAndMinedQueryLocations",
+        "github.com/eth2030/eth2030/rpc/types::TestFrame8141ReceiptReadBack",
+        "github.com/eth2030/eth2030/rpc/types::TestFrame8141TransactionJSONPreservesEnvelope",
+        "github.com/eth2030/eth2030/rpc/types::TestFrameCDerivedReceiptStatusIsNotConsensusRLP",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141CodedPaymasterExposureLimit",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolAggregateExposureAndRevalidation",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolExpiryAndFeeChanges",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolPrefixDoesNotExecuteBody",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolReplacementChangesPayerAtomically",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolRequiresOneCombinedApproval",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolTraceRestrictions",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrame8141PoolUsesCanonicalHeadFees",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFrameAdmissionTracksForkTimeAndReorg",
+        "github.com/eth2030/eth2030/txpool::TestCanonicalFramePrefixUsesHeadBlockPrerequisites",
+        "github.com/eth2030/eth2030/txpool::TestFrame8151ActivationInvalidatesPrefixCache",
+        "github.com/eth2030/eth2030/txpool::TestFrame8151PayRecoveriesCountDistinctPaymasters",
+        "github.com/eth2030/eth2030/txpool::TestFrame8151ReservedAndOtherDigestShares",
+        "github.com/eth2030/eth2030/txpool::TestFrame8151SignerClassesReorgAndSeparateHelperDependency",
+        "github.com/eth2030/eth2030/txpool::TestFrame8250PublicIdentityDependenciesAndForkEviction",
+        "github.com/eth2030/eth2030/txpool::TestFrameCBuildContextAndUnpaidRetryBound",
+        "github.com/eth2030/eth2030/txpool::TestFrameCCaughtInvalidOpcodeCannotApprovePublicPrefix",
+        "github.com/eth2030/eth2030/txpool::TestFrameCConfiguredReplacementAndSidecarBytes",
+        "github.com/eth2030/eth2030/txpool::TestFrameCDeploymentStorageRootCacheAndCandidate",
+        "github.com/eth2030/eth2030/txpool::TestFrameCEvictionIncludesNonTailScalarFrame",
+        "github.com/eth2030/eth2030/txpool::TestFrameCExpiryQueuesReplacementAndRemoval",
+        "github.com/eth2030/eth2030/txpool::TestFrameCExposureUsesValidatedPayPrefixClassification",
+        "github.com/eth2030/eth2030/txpool::TestFrameCFailedAdmissionAndByteReplacementAreAtomic",
+        "github.com/eth2030/eth2030/txpool::TestFrameCIsolatedKeyedCachedDimensionalLimits",
+        "github.com/eth2030/eth2030/txpool::TestFrameCIsolatedKeyedPolicyIdentityDependenciesAndExhaustion",
+        "github.com/eth2030/eth2030/txpool::TestFrameCIsolatedKeyedSponsorCodeAdoptionCapsPaymaster",
+        "github.com/eth2030/eth2030/txpool::TestFrameCLocalPaymasterRequiresExplicitProfile",
+        "github.com/eth2030/eth2030/txpool::TestFrameCPublicRecentRootSlotAndReorg",
+        "github.com/eth2030/eth2030/txpool::TestFrameCRemovalReconcilesScalarSuccessors",
+        "github.com/eth2030/eth2030/txpool::TestFrameCRevalidationDropsInvalidBeforeSharedExposure",
+        "github.com/eth2030/eth2030/txpool::TestFrameCSharedPayerRevalidationEvictsByPolicy",
+        "github.com/eth2030/eth2030/txpool::TestFrameCSignerRevalidationUsesOneHeadSnapshot",
+        "github.com/eth2030/eth2030/txpool::TestFrameCValidationDependencyCache",
+        "github.com/eth2030/eth2030/txpool::TestFrameCZeroFeeBudgetDoesNotPanic",
+        "github.com/eth2030/eth2030/txpool::TestFramePaymasterV1ReplacementMovesWithdrawalAdjustedExposure",
+        "github.com/eth2030/eth2030/txpool::TestFramePaymasterV1ReservationsIncludeDelayedWithdrawal",
+        "github.com/eth2030/eth2030/txpool::TestPR12041BuildRechecksWithdrawalAvailability",
+        "github.com/eth2030/eth2030/txpool::TestPR12041PoolExactSelectionAndUsage",
+        "github.com/eth2030/eth2030/txpool::TestPR12041PoolReplacementMovesExposure",
+        "github.com/eth2030/eth2030/txpool::TestPR12041PoolTracksAllSlotsAndRotation",
+        "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle"
+      ]
+    },
+    "D": {
+      "required_count": 55,
+      "passed_count": 55,
+      "passed_under_race": 46,
+      "missing": [],
+      "passed_required_consumers": [
+        "github.com/eth2030/eth2030/bal::TestCodeAdoption8298CanonicalWireAndAvailability",
+        "github.com/eth2030/eth2030/core/block::TestDependency8504NativeBuildImportInvalidControlsAndRestart",
+        "github.com/eth2030/eth2030/core/config::TestFrameDOptionalActivationAndCompatibility",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906ActualEscrowAndPrefixPrestateTrace",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906AdoptionCreationDestructionAndBodyRollback",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906CaughtChildApprovalIsOrdinaryStaticFailure",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906FailureWithoutPayerInvalidatesTransaction",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906NativeLogTopicsDataCopyAndRollback",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906PaymasterTokenFalseReturnRetryAndAtomic",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906PrestateNetDiffSortedAndLazy",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906TraceCacheSurvivesReadOnlyReverts",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906TraceCacheTracksObservableMutations",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906TraceOpcodesExecuteAgainstPaidPrefix",
+        "github.com/eth2030/eth2030/core/execution::TestAssertion7906WholeBodyRollbackAndPrefixSettlement",
+        "github.com/eth2030/eth2030/core/execution::TestDependency8504CanonicalSigningHashWalletBaseAndKeyed",
+        "github.com/eth2030/eth2030/core/execution::TestMigration8298NativeDelegationAdoptionRetirementAndFrameControl",
+        "github.com/eth2030/eth2030/core/frameproof::TestDependency8504EmptyBlockCommitment",
+        "github.com/eth2030/eth2030/core/frameproof::TestDependency8504IndependentSubmissionWrapperAndBlock",
+        "github.com/eth2030/eth2030/core/frameproof::TestDependency8504MissingTamperedAndWrapperControls",
+        "github.com/eth2030/eth2030/core/types::TestDependency8504GloasReconstructsAndChecksWitnessCommitment",
+        "github.com/eth2030/eth2030/core/types::TestDependency8504IndependentGloasProgressivePayload",
+        "github.com/eth2030/eth2030/core/types::TestFrameDDependenciesSortDeduplicateAndUnion",
+        "github.com/eth2030/eth2030/core/types::TestFrameDIndependentProofFrameWireHashAndGas",
+        "github.com/eth2030/eth2030/core/types::TestFrameDProofConstraintsAndAssertComposition",
+        "github.com/eth2030/eth2030/core/types::TestFrameDProofPrefixPositionsAndExcludedWork",
+        "github.com/eth2030/eth2030/core/vm::TestAssertion7906AllSelectorsAndFullWidthBounds",
+        "github.com/eth2030/eth2030/core/vm::TestAssertion7906EventCopyBoundsAndGas",
+        "github.com/eth2030/eth2030/core/vm::TestEIP8151CallFamiliesAndOuterRevert",
+        "github.com/eth2030/eth2030/core/vm::TestEIP8151RecoveryCodeClassGasAndUnpaidAccess",
+        "github.com/eth2030/eth2030/core/vm::TestFrameDProofExecutionHasNoCallOrAccountAccess",
+        "github.com/eth2030/eth2030/core/vm::TestMigration8151PermitMultisigAndFaultProofAuthorization",
+        "github.com/eth2030/eth2030/core/vm::TestSetCodeFrom8298ContextsCreationAndRollback",
+        "github.com/eth2030/eth2030/core/vm::TestSetCodeFrom8298EarlyGuardsAndImmediateScan",
+        "github.com/eth2030/eth2030/core/vm::TestSetCodeFrom8298GasValidityAndPaidAccess",
+        "github.com/eth2030/eth2030/core/vm::TestSetCodeFrom8298LoadedCodeReentryAndPersistentAvailability",
+        "github.com/eth2030/eth2030/crypto/leansphincs::TestEIP8504IndependentEthLibVerificationVectors",
+        "github.com/eth2030/eth2030/crypto/leansphincs::TestEIP8504VerifierRejectsEveryTruncationBeforeHashing",
+        "github.com/eth2030/eth2030/engine/payload::TestDependency8504PayloadAndBodyJSONPresence",
+        "github.com/eth2030/eth2030/eth::TestDependency8504NativePeerRequestAdmissionAndIsolation",
+        "github.com/eth2030/eth2030/eth::TestDependency8504PeerDrainsBoundedAnnouncementQueue",
+        "github.com/eth2030/eth2030/eth::TestDependency8504PeerRejectsWrongProfileAndUnsolicitedResponse",
+        "github.com/eth2030/eth2030/node::TestDependency8504ActualRPCSimulationEngineBodiesAndRestart",
+        "github.com/eth2030/eth2030/p2p/ethproto::TestDependency8504BlockBodiesPreserveActiveEmptyAndBytes",
+        "github.com/eth2030/eth2030/proofs::TestDependency8504LegacyProofHelpersRejectUnsupportedBlocks",
+        "github.com/eth2030/eth2030/sync/inserter::TestDependency8504SyncPipelinesCheckWitnessesBeforeDelegation",
+        "github.com/eth2030/eth2030/txpool::TestDependency8504BlobSubmissionWrapperAdmissionAndLookup",
+        "github.com/eth2030/eth2030/txpool::TestDependency8504ExpiryAndActualWrapperByteBudget",
+        "github.com/eth2030/eth2030/txpool::TestDependency8504PoolAdmissionLifecycleAndBytes",
+        "github.com/eth2030/eth2030/txpool::TestDependency8504PoolRejectsBodyWitnessBeforeSimulation",
+        "github.com/eth2030/eth2030/txpool::TestDependency8504ReplacementWrapperAtomicAccounting",
+        "github.com/eth2030/eth2030/txpool::TestMigration8298AssertionJournalsPreserve8151SignerClass",
+        "github.com/eth2030/eth2030/txpool::TestMigration8298PoolEvictsRetiredOriginsAndAllowsFrames",
+        "github.com/eth2030/eth2030/txpool::TestMigration8298ProxyDependencyLimitReplacementEvictionAndReorg",
+        "github.com/eth2030/eth2030/zkvm::TestDependency8504LegacyGuestRejectsUnsupportedBlockBeforeExecution",
+        "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs"
+      ]
+    },
+    "E": {
+      "required_count": 45,
+      "passed_count": 45,
+      "passed_under_race": 43,
+      "missing": [],
+      "passed_required_consumers": [
+        "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound",
+        "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse",
+        "github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback",
+        "github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPIndependentGasPools",
+        "github.com/eth2030/eth2030/core/block::TestGroupEBuilderPoolFundingReopensILAndDeduplicates",
+        "github.com/eth2030/eth2030/core/block::TestGroupEBuilderReverseNonceILCascade",
+        "github.com/eth2030/eth2030/core/chain::TestBogotaPayloadStorageRetainsFinalizedAndPendingViews",
+        "github.com/eth2030/eth2030/core/execution::TestGroupEFramePreconditionsAreReadOnlyAndFailClosed",
+        "github.com/eth2030/eth2030/core/execution::TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems",
+        "github.com/eth2030/eth2030/core/types::TestGroupEExactAppendRLPAllPrefixAndGasBoundaries",
+        "github.com/eth2030/eth2030/engine::TestGroupEBogotaSatisfactionStatusNullability",
+        "github.com/eth2030/eth2030/engine::TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities",
+        "github.com/eth2030/eth2030/engine::TestGroupELighthouseProgressiveSSZRejectsInvalidOffsets",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeAuthenticatedGossipAndFailureAtomicity",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeBranchTimelinessEquivocationAndOwnership",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeConcurrentQuotaAndCommittee",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeIndependentSSZRootsAndDomain",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezePayloadForkchoiceAndOptimisticTransitions",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeRequestsRetentionAndReauthenticatedRestart",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEHezeSizeAndOffsetBoundaries",
+        "github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline",
+        "github.com/eth2030/eth2030/focil::TestGroupELatest7805IndependentOrdinaryGasReservations",
+        "github.com/eth2030/eth2030/focil::TestGroupEProfile1AuthenticatedAccountsWithoutExecution",
+        "github.com/eth2030/eth2030/focil::TestGroupEProfile1InvalidSignatureFeeCodeNonceAndResources",
+        "github.com/eth2030/eth2030/focil::TestGroupEProfile1OutsideProfilesAndUnavailableContext",
+        "github.com/eth2030/eth2030/focil::TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate",
+        "github.com/eth2030/eth2030/focil::TestGroupEVOPSFourShapesExpiryAndNoMempoolBudgetCoupling",
+        "github.com/eth2030/eth2030/focil::TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure",
+        "github.com/eth2030/eth2030/node/backend::TestGroupEEngineBuildReplacementOwnershipDeadlineAndClose",
+        "github.com/eth2030/eth2030/node/backend::TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies",
+        "github.com/eth2030/eth2030/node/backend::TestGroupELatest7805SizeIsNotAnOmissionExcuse",
+        "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
+        "github.com/eth2030/eth2030/node::TestCanonicalFrame8141ThroughEngineAndRestart",
+        "github.com/eth2030/eth2030/node::TestGroupEBuilderRejectsUnsatisfiedViewAndRetries",
+        "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
+        "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
+        "github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness",
+        "github.com/eth2030/eth2030/node::TestGroupEHezeGossipNativeEngineForkchoiceAndRestart",
+        "github.com/eth2030/eth2030/node::TestGroupEHezeIngressCommitsAfterPersistence",
+        "github.com/eth2030/eth2030/node::TestGroupEHezeReconfigureReauthenticatesMemoryAtomically",
+        "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
+        "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration",
+        "github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission",
+        "github.com/eth2030/eth2030/node::TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability",
+        "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission"
+      ]
+    }
+  },
+  "runs": {
+    "full_selected_packages": {
+      "log_path": "/tmp/hegota-composition-audit-tests.jsonl",
+      "log_sha256": "6964e6572c310d8ec0b1998c718bd7dac71de45480aef929de36e91b1864b9d1",
+      "exit_code": 0,
+      "named_events": {
+        "pass": 6540,
+        "skip": 74
+      },
+      "packages": {
+        "github.com/eth2030/eth2030/core/config": "pass",
+        "github.com/eth2030/eth2030/core/types": "pass",
+        "github.com/eth2030/eth2030/core/execution": "pass",
+        "github.com/eth2030/eth2030/core/vm": "pass",
+        "github.com/eth2030/eth2030/txpool": "pass",
+        "github.com/eth2030/eth2030/engine": "pass",
+        "github.com/eth2030/eth2030/node/backend": "pass",
+        "github.com/eth2030/eth2030/focil": "pass",
+        "github.com/eth2030/eth2030/eth": "pass",
+        "github.com/eth2030/eth2030/node": "pass"
+      },
+      "skip_inventory": [
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAdd",
+          "output": "=== RUN   TestJsonAdd\n    json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonAdd (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSub",
+          "output": "=== RUN   TestJsonSub\n    json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n--- SKIP: TestJsonSub (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonMul",
+          "output": "=== RUN   TestJsonMul\n    json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n--- SKIP: TestJsonMul (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonDiv",
+          "output": "=== RUN   TestJsonDiv\n    json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n--- SKIP: TestJsonDiv (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSdiv",
+          "output": "=== RUN   TestJsonSdiv\n    json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n--- SKIP: TestJsonSdiv (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonMod",
+          "output": "=== RUN   TestJsonMod\n    json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n--- SKIP: TestJsonMod (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSmod",
+          "output": "=== RUN   TestJsonSmod\n    json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n--- SKIP: TestJsonSmod (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonExp",
+          "output": "=== RUN   TestJsonExp\n    json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonExp (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAnd",
+          "output": "=== RUN   TestJsonAnd\n    json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n--- SKIP: TestJsonAnd (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonOr",
+          "output": "=== RUN   TestJsonOr\n    json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n--- SKIP: TestJsonOr (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonXor",
+          "output": "=== RUN   TestJsonXor\n    json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n--- SKIP: TestJsonXor (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonByte",
+          "output": "=== RUN   TestJsonByte\n    json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n--- SKIP: TestJsonByte (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSHL",
+          "output": "=== RUN   TestJsonSHL\n    json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n--- SKIP: TestJsonSHL (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSHR",
+          "output": "=== RUN   TestJsonSHR\n    json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n--- SKIP: TestJsonSHR (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSAR",
+          "output": "=== RUN   TestJsonSAR\n    json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n--- SKIP: TestJsonSAR (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonLt",
+          "output": "=== RUN   TestJsonLt\n    json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n--- SKIP: TestJsonLt (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonGt",
+          "output": "=== RUN   TestJsonGt\n    json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n--- SKIP: TestJsonGt (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSlt",
+          "output": "=== RUN   TestJsonSlt\n    json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n--- SKIP: TestJsonSlt (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSgt",
+          "output": "=== RUN   TestJsonSgt\n    json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n--- SKIP: TestJsonSgt (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonEq",
+          "output": "=== RUN   TestJsonEq\n    json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n--- SKIP: TestJsonEq (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonSignExtend",
+          "output": "=== RUN   TestJsonSignExtend\n    json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n--- SKIP: TestJsonSignExtend (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/ADD",
+          "output": "=== RUN   TestJsonAllOpcodes/ADD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/ADD (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SUB",
+          "output": "=== RUN   TestJsonAllOpcodes/SUB\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SUB (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/MUL",
+          "output": "=== RUN   TestJsonAllOpcodes/MUL\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/MUL (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/DIV",
+          "output": "=== RUN   TestJsonAllOpcodes/DIV\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/DIV (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SDIV",
+          "output": "=== RUN   TestJsonAllOpcodes/SDIV\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SDIV (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/MOD",
+          "output": "=== RUN   TestJsonAllOpcodes/MOD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/MOD (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SMOD",
+          "output": "=== RUN   TestJsonAllOpcodes/SMOD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SMOD (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/EXP",
+          "output": "=== RUN   TestJsonAllOpcodes/EXP\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EXP (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/AND",
+          "output": "=== RUN   TestJsonAllOpcodes/AND\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/AND (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/OR",
+          "output": "=== RUN   TestJsonAllOpcodes/OR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/OR (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/XOR",
+          "output": "=== RUN   TestJsonAllOpcodes/XOR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/XOR (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/BYTE",
+          "output": "=== RUN   TestJsonAllOpcodes/BYTE\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/BYTE (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SHL",
+          "output": "=== RUN   TestJsonAllOpcodes/SHL\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SHL (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SHR",
+          "output": "=== RUN   TestJsonAllOpcodes/SHR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SHR (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SAR",
+          "output": "=== RUN   TestJsonAllOpcodes/SAR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SAR (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/LT",
+          "output": "=== RUN   TestJsonAllOpcodes/LT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/LT (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/GT",
+          "output": "=== RUN   TestJsonAllOpcodes/GT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/GT (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SLT",
+          "output": "=== RUN   TestJsonAllOpcodes/SLT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SLT (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SGT",
+          "output": "=== RUN   TestJsonAllOpcodes/SGT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SGT (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/EQ",
+          "output": "=== RUN   TestJsonAllOpcodes/EQ\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EQ (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonAllOpcodes/SIGNEXTEND",
+          "output": "=== RUN   TestJsonAllOpcodes/SIGNEXTEND\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SIGNEXTEND (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonVectorCounts",
+          "output": "=== RUN   TestJsonVectorCounts\n    json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonVectorCounts (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonEcRecover",
+          "output": "=== RUN   TestJsonEcRecover\n    precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout\n--- SKIP: TestJsonEcRecover (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBN256Add",
+          "output": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBN256ScalarMul",
+          "output": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBN256Pairing",
+          "output": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBlake2F",
+          "output": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonModExp",
+          "output": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonModExpEIP2565",
+          "output": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonP256Verify",
+          "output": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSG1Add",
+          "output": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSG1Mul",
+          "output": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSG1MultiExp",
+          "output": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSG2Add",
+          "output": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSG2Mul",
+          "output": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSG2MultiExp",
+          "output": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSPairing",
+          "output": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSMapG1",
+          "output": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonBLSMapG2",
+          "output": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBlake2F",
+          "output": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSG1Add",
+          "output": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSG1MultiExp",
+          "output": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSG2Add",
+          "output": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSG2MultiExp",
+          "output": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSPairing",
+          "output": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSMapG1",
+          "output": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/core/vm::TestJsonFailBLSMapG2",
+          "output": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/node::TestLoadGenesisFile_Kurtosis",
+          "output": "=== RUN   TestLoadGenesisFile_Kurtosis\n    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/node::TestLoadGenesisFile_Kurtosis_AllocDetails",
+          "output": "=== RUN   TestLoadGenesisFile_Kurtosis_AllocDetails\n    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis_AllocDetails (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/node::TestNodeWithGenesisFile_Kurtosis",
+          "output": "=== RUN   TestNodeWithGenesisFile_Kurtosis\n    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestNodeWithGenesisFile_Kurtosis (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/node::TestNativeCommitStallDiagnostic",
+          "output": "=== RUN   TestNativeCommitStallDiagnostic\n    native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage\n--- SKIP: TestNativeCommitStallDiagnostic (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/node::TestNativeMatureImportReplay",
+          "output": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)"
+        },
+        {
+          "test": "github.com/eth2030/eth2030/node::TestTrack4LiveDevnet",
+          "output": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)"
+        }
+      ]
+    },
+    "native_review_probes": {
+      "log_path": "/tmp/hegota-composition-review-probes.jsonl",
+      "log_sha256": "1b3f7ff9bd9f49b078138344cb9589c4d5b3005f3020bf88cacfc9a5a706ad77",
+      "exit_code": 0,
+      "named_events": {
+        "pass": 2
+      },
+      "packages": {
+        "github.com/eth2030/eth2030/eth": "pass",
+        "github.com/eth2030/eth2030/node": "pass"
+      },
+      "skip_inventory": []
+    },
+    "focused_race_with_probes": {
+      "log_path": "/tmp/hegota-composition-audit-race.jsonl",
+      "log_sha256": "2dbf41637720169e12146bf3ae0fb086985b4a0b683f0612c255cd592df7fc54",
+      "exit_code": 0,
+      "named_events": {
+        "pass": 577
+      },
+      "packages": {
+        "github.com/eth2030/eth2030/core/types": "pass",
+        "github.com/eth2030/eth2030/core/config": "pass",
+        "github.com/eth2030/eth2030/core/vm": "pass",
+        "github.com/eth2030/eth2030/core/execution": "pass",
+        "github.com/eth2030/eth2030/engine": "pass",
+        "github.com/eth2030/eth2030/eth": "pass",
+        "github.com/eth2030/eth2030/txpool": "pass",
+        "github.com/eth2030/eth2030/node/backend": "pass",
+        "github.com/eth2030/eth2030/focil": "pass",
+        "github.com/eth2030/eth2030/node": "pass"
+      },
+      "skip_inventory": []
+    },
+    "additional_required_race": {
+      "log_path": "/tmp/hegota-composition-audit-remaining-race.jsonl",
+      "log_sha256": "10f9f9938573afa41f24de932af7a5edb35d0a7a3087598c5d8d62816f54226d",
+      "exit_code": 0,
+      "named_events": {
+        "pass": 143
+      },
+      "packages": {
+        "github.com/eth2030/eth2030/bal": "pass",
+        "github.com/eth2030/eth2030/cmd/send-frame": "pass",
+        "github.com/eth2030/eth2030/cmd/eth2030": "pass",
+        "github.com/eth2030/eth2030/cmd/hegota-e-fixture": "pass",
+        "github.com/eth2030/eth2030/core/framepay": "pass",
+        "github.com/eth2030/eth2030/core/frameproof": "pass",
+        "github.com/eth2030/eth2030/core/chain": "pass",
+        "github.com/eth2030/eth2030/crypto/leansphincs": "pass",
+        "github.com/eth2030/eth2030/engine/payload": "pass",
+        "github.com/eth2030/eth2030/eiptest": "pass",
+        "github.com/eth2030/eth2030/focil/heze": "pass",
+        "github.com/eth2030/eth2030/core/block": "pass",
+        "github.com/eth2030/eth2030/p2p/ethproto": "pass",
+        "github.com/eth2030/eth2030/proofs": "pass",
+        "github.com/eth2030/eth2030/rpc/ethapi": "pass",
+        "github.com/eth2030/eth2030/rpc/types": "pass",
+        "github.com/eth2030/eth2030/sync/inserter": "pass",
+        "github.com/eth2030/eth2030/zkvm": "pass"
+      },
+      "skip_inventory": []
+    },
+    "fixture_oracle": {
+      "log_path": "/tmp/hegota-composition-audit-remaining-oracle.jsonl",
+      "log_sha256": "83122923dd55cdd2afe77ef8fe04419c7f15e9202295834184382049c400e869",
+      "exit_code": 0,
+      "named_events": {
+        "pass": 8
+      },
+      "packages": {
+        "github.com/eth2030/eth2030/core/eftest": "pass"
+      },
+      "skip_inventory": []
+    },
+    "additional_a_consumers": {
+      "log_path": "/tmp/hegota-composition-audit-a-consumers.jsonl",
+      "log_sha256": "2fca80f19e6820d07ecf2e8bdec3f49fe7dafe501e175e778b8ffb817ef98676",
+      "exit_code": 0,
+      "named_events": {
+        "pass": 30
+      },
+      "packages": {
+        "github.com/eth2030/eth2030/core": "pass",
+        "github.com/eth2030/eth2030/crypto/bls": "pass",
+        "github.com/eth2030/eth2030/core/eips": "pass",
+        "github.com/eth2030/eth2030/core/eftest": "pass",
+        "github.com/eth2030/eth2030/crypto/pqc": "pass",
+        "github.com/eth2030/eth2030/engine/blobsbundle": "pass",
+        "github.com/eth2030/eth2030/epbs": "pass"
+      },
+      "skip_inventory": []
+    }
+  },
+  "commands": {
+    "environment": "env -u GOROOT GOFLAGS=-p=4",
+    "full_selected_packages": "go -C pkg test -json ./core/config ./core/types ./core/vm ./core/execution ./txpool ./eth ./engine ./node/backend ./node ./focil",
+    "native_review_probes": "go -C pkg test -overlay /tmp/hegota-composition-review-overlay.json -json ./node ./eth -run '^TestCompositionReview' -count=1",
+    "focused_race_with_probes": "go -C pkg test -race -overlay /tmp/hegota-composition-review-overlay.json -json ./core/config ./core/types ./core/vm ./core/execution ./txpool ./eth ./engine ./node/backend ./node ./focil -run '^(TestCompositionReview|TestGroupE|TestFrame8250|TestRecentRoot8272|TestEIP8151|TestMigration8151|TestSetCodeFrom8298|TestAssertion7906|TestPR12041|TestFrame8141|TestFrameExtension|TestFrameDOptional|TestFrameC|TestDependency8504)' -count=1",
+    "additional_required": "Exact missing consumer names grouped by their manifest package; additional_required_race uses -race; core/eftest runs normally.",
+    "build": "go -C pkg build ./...",
+    "vet": "go -C pkg vet ./core/config ./core/types ./core/vm ./core/execution ./txpool ./eth ./engine ./node/backend ./node ./focil",
+    "baseline": "go -C pkg run ./cmd/eth2030-baseline",
+    "source_checks": "python3 tools/hegota/check.py; check_b.py; check_c.py; check_d.py; check_e.py, separately without --write in the original pinned-reference worktree"
+  },
+  "build": {
+    "exit_code": 0,
+    "log_path": "/tmp/hegota-composition-audit-build.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "vet": {
+    "exit_code": 0,
+    "log_path": "/tmp/hegota-composition-audit-vet.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline": {
+    "expected": 12,
+    "executed": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "log_path": "/tmp/hegota-composition-audit-baseline.json",
+    "log_sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+  },
+  "source_checks": {
+    "A": {
+      "exit_code": 0,
+      "log_path": "/tmp/hegota-composition-audit-source-a.log",
+      "log_sha256": "f264b129ad0ffcccfacc93132885c2d0ab09bb29af6ea63ba2c6f2f4b64ff493",
+      "output": "{\"result\": \"pass\", \"scope_eips\": 72, \"local_source_hashes_checked\": 99, \"source_files_locked\": 108, \"profiles\": 9, \"decisions\": 9, \"codec_goldens\": 7, \"acceptance\": {\"complete\": true, \"tasks\": 7, \"criteria\": 26}}",
+      "worktree": "/Users/fy/Projects/eth2030-e-reaudit",
+      "head": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a"
+    },
+    "B": {
+      "exit_code": 0,
+      "log_path": "/tmp/hegota-composition-audit-source-b.log",
+      "log_sha256": "adc55e5adb521df5f61561f0fa785b2838393823e350ef912561f9218790ff6e",
+      "output": "{\"result\": \"pass\", \"tasks\": 12, \"criteria\": 36, \"native_tests\": 79, \"8250_oracle\": \"isolated; historical D01-open provenance; public composition qualified in Group C\"}",
+      "worktree": "/Users/fy/Projects/eth2030-e-reaudit",
+      "head": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a"
+    },
+    "C": {
+      "exit_code": 0,
+      "log_path": "/tmp/hegota-composition-audit-source-c.log",
+      "log_sha256": "6d5a2718086ffb7dc20ed8fa4a67821fc047453f8530b66f8e051879cd2442d0",
+      "output": "{\"result\": \"pass\", \"tasks\": 10, \"criteria\": 40, \"native_consumers\": 102, \"public_complete\": false, \"public_gates\": {\"PAYMASTER-CODE\": \"Upstream standardization/fork pin: exact PR-12041 proposal is implemented and explicitly selectable, but remains unmerged.\"}}",
+      "worktree": "/Users/fy/Projects/eth2030-e-reaudit",
+      "head": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a"
+    },
+    "D": {
+      "exit_code": 0,
+      "log_path": "/tmp/hegota-composition-audit-source-d.log",
+      "log_sha256": "dbe79cb3835427bc0f12ac464cc2b6e697817a7c8213bd33897ac4eb60ac090f",
+      "output": "{\"result\": \"pass\", \"tasks\": 8, \"criteria\": 32, \"native_consumers\": 55, \"public_complete\": false}",
+      "worktree": "/Users/fy/Projects/eth2030-e-reaudit",
+      "head": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a"
+    },
+    "E": {
+      "exit_code": 0,
+      "log_path": "/tmp/hegota-composition-audit-source-e.log",
+      "log_sha256": "7ff40a1bc553ebd8bf8b702a5f88653c17d78cf435b26dc3af6f9b1268d9f198",
+      "output": "{\"result\": \"pass\", \"tasks\": 9, \"criteria\": 36, \"native_consumers\": 45, \"public_complete\": false}",
+      "worktree": "/Users/fy/Projects/eth2030-e-reaudit",
+      "head": "4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a"
+    }
+  },
+  "probe_source_sha256": {
+    "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
+    "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef"
+  },
+  "observed_native_probe_results": {
+    "repeated_payload": "One unchanged payload returns VALID/false, VALID/true, VALID/false for view A, empty, A; FCU follows the most recently retained view.",
+    "witness_isolation": "Real corrupted leanSPHINCS witness rejected; correct witness for the identical canonical transaction admitted on a subsequent connection."
+  },
+  "qualification_limits": [
+    "No new hosted CI or independent CL network run",
+    "No full public Profile 2 or omitted-witness activation",
+    "No independent reproduction of upstream sudoswap/Safe exploit reports",
+    "No 16-node IL diversity/economic benchmark",
+    "All optional skips are inventoried; none of the required registered consumers skipped"
+  ]
+}

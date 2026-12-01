@@ -1,5 +1,69 @@
 # Group E status
 
+## Client-owned composition fixes — November 30, 2026
+
+The follow-up implements the local work identified by C06–C08 and the operator
+diagnostics for C03. Sponsor signatures now require explicit capped grants;
+Profile 2 research requires a frozen model identity with a production-use guard;
+native IL selection uses fresh entropy and round-robin sender queues. Changed
+retained IL sets are logged without changing last-submitted-view semantics.
+Both sponsored devnet callers and website roadmap/progress are updated.
+
+See [LOCAL_POLICY_FIXES.md](LOCAL_POLICY_FIXES.md) for behavior, required tests
+and operator instructions. The source register now requires A62/B79/C105/D55/E53
+native consumers. C01/C02 remain upstream rule-composition issues, C03/C04 retain
+unspecified protocol boundaries, and proposed C05 semantics remain unselected.
+No consensus, expected oracle or read-only reference change is made.
+
+The branch incorporates merged PR #172 (`7c3e2036`) with no source drift or
+merge conflicts. Fresh [qualification](LOCAL_POLICY_QUALIFICATION.json) passes:
+245 completed Go packages / 24,292 named passes; all mandatory A–E consumers
+in 35 race packages / 953 named passes, zero required skips; seven focused race
+packages including both independent review probes; 50 compiled semantic-removal
+controls; 123 Python tooling tests in both modes and 70 devnet tests. Full builds,
+both entrypoint binaries, full vet, the 12/12 differential baseline, all A–E
+source checks, and site build/export/tracker checks pass. The initial Python
+registration failure and its corrected complete reruns are retained explicitly.
+
+Optional full-suite skips are inventoried, and no expected oracle was updated.
+Earlier network/proof results retain their original source identities. Website
+source is updated locally; GitHub Pages publishes through the existing merge
+workflow. No fresh hosted-head CI, external-network run, visual QA or public
+activation is claimed by this local qualification.
+
+## Specification conflict classification — November 30, 2026
+
+The [root-cause triage](SPEC_CONFLICT_CLASSIFICATION.md) narrows the eight review
+findings. C02 is directly acknowledged upstream; C01 is a locally reproduced
+conditional conflict under joint Frame/base-FOCIL activation. C03/C04 concern
+unspecified protocol contracts, C05 an incompatible proposed revision, and
+C06-C08 sponsor economics or local research/selection policy. No unconditional
+chain-halt claim or blanket attribution of all findings to EIPs is made.
+The upstream EIPs head remains `b747d44e`; Engine main's new historical nullable
+withdrawals clarification does not resolve the open Bogota lifecycle questions.
+Production and the existing source-bound native evidence remain unchanged.
+
+## Cross-group composition review — November 30, 2026
+
+Separate review branch `codex/hegota-composition-audit`, based on published
+head `4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a`. Production source, expected
+oracles, references and the published PR branch are unchanged. The
+[composition review](COMPOSITION_CONFLICTS.md) distinguishes the general-Frame
+and byte-capacity FOCIL conflicts, the runtime omitted-witness gate, retained
+Engine view lifecycle risk, open code-adoption alternatives, sponsor rollback
+economics, inactive Profile 2 model mismatch and IL selection diversity.
+
+Two fresh native overlay probes reproduce retained verdict replacement and
+verify that a bad PQ witness does not poison a correct copy on another
+connection. All registered A 62/B 79/C 102/D 55/E 45 consumers pass. The
+ten-package full run has 6,540 named passes and 74 inventoried optional skips;
+no required consumer skips. The focused ten-package race run has 577 named
+passes, including both probes, with no skips or failures. Additional missing
+consumers, full build, targeted vet, the 12/12 differential baseline and the
+unchanged pinned-worktree A–E evidence/source checkers pass. Details and exact
+log identities are in [the evidence record](COMPOSITION_CONFLICTS_EVIDENCE.json).
+This is not a new hosted CI, external CL or public release qualification.
+
 ## Current final builder publication correction
 
 Further review reproduced a Bogota MUST-satisfy violation: a requested Frame

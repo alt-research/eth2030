@@ -33,6 +33,15 @@ class GroupEAcceptanceTests(unittest.TestCase):
         self.manifest['tasks'][0]['criteria'][0]['tests'] = []
         with self.assertRaises(ValueError): validate_manifest(ROOT, self.manifest)
 
+    def test_local_policy_consumers_cannot_be_omitted(self):
+        for task, criterion in [('HGT-042', 'E42.1'), ('HGT-045', 'E45.3'), ('HGT-046', 'E46.4')]:
+            for boundary in REQUIRED[task][criterion]:
+                manifest = copy.deepcopy(self.manifest)
+                for row in manifest['tasks']:
+                    for c in row['criteria']:
+                        c['tests'] = [name for name in c['tests'] if name != boundary]
+                with self.assertRaises(ValueError): validate_manifest(ROOT, manifest)
+
     def test_source_digest_tampering(self):
         self.manifest['normative_sources'][0]['sha256'] = '0'*64
         with self.assertRaises(ValueError): validate_manifest(ROOT, self.manifest)

@@ -101,6 +101,14 @@ canonical diffs, isolated replay, final bounds, vectors and post-reveal duties.
 Historical full-state omission experiments do not select the native merged
 EIP-7805 predicate or certify partial-stateless replay.
 
+Every occurrence-budget call must select `LegacyProfile2Reference20261127`;
+zero and unknown model identities fail. Results identify the frozen model, and
+its metadata explicitly excludes pending enforcing-profile conformance. The
+historical matcher strips expiry only, without admitting recent-root/PROOF
+prefix shapes. A package-wide AST regression rejects production references to
+this research helper, including function aliases. This isolation does not
+change any selected native eligibility or transaction-validity rule.
+
 The PQ measurement uses real canonical EIP-8504 transaction bytes and uncached
 leanSPHINCS verification, then the signed SSZ/BLS/store/union pipeline. A 167-byte
 sample fits 49 times in the 8192-byte transaction sum; these repeated occurrences
@@ -163,3 +171,20 @@ Native Bogota publication checks the completed block against its immutable
 requested IL before exposing a result. An execution-valid but unsatisfied
 build fails; adding a real pool state transition can make the same payload ID
 retry successfully. Candidate runtime failure is not an omission excuse.
+
+## Client-owned policies and diagnostics
+
+Native GetIL uses fresh OS entropy for seeded, round-robin sender traversal.
+Account-nonce prefixes stay ordered; oversized/unencodable heads and nonce gaps
+block successors. Keyed replay domains are independent. Canonical encoding and
+the 8192-byte limit remain unchanged. Entropy failure logs an error and returns
+an explicit empty list. This is local selection policy permitted by EIP-7805,
+not an eligibility extension or a public-network diversity guarantee.
+
+Use one authoritative CL view per EL. Changed retained IL byte sets produce a
+local warning; last-submitted-view persistence and fork choice remain unchanged.
+The unresolved upstream lifecycle contract is not replaced with first-view-wins
+or a new Engine error. Sponsor signatures separately require explicit capped
+uncompensated grants, without relying on rollbackable execution-body repayment.
+See [the client policy record](../../reviews/pr-172/LOCAL_POLICY_FIXES.md) for
+tests, CLI instructions and the unresolved C01–C05 protocol boundaries.

@@ -6,6 +6,7 @@ satisfaction response. PQ measurements concern canonical bytes carried in BLS
 signed ILs; they do not assign a transport for omitted dependency witnesses.
 """
 import argparse
+from contextlib import ExitStack
 import importlib.util
 import json
 import math
@@ -21,6 +22,7 @@ from uuid import uuid4
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPTS = ROOT / "pkg/devnet/kurtosis/scripts"
 CL_REVISION = "bc56927fdb0c31f908286ec39013e4452864dc18"
+VALIDATOR_SERVICES = ("vc-1-geth-lighthouse", "vc-2-geth-lighthouse")
 
 
 def load(name, path):
@@ -104,6 +106,50 @@ def valid_root(snapshot, execution_hash, satisfied):
 
 def unsatisfied_valid_root(snapshot, execution_hash):
     return valid_root(snapshot, execution_hash, False)
+
+
+def quiescent_heads(cls, els):
+    headers = [focil.fetch(cl + "/eth/v1/beacon/headers/head") for cl in cls]
+    blocks = [focil.rpc(el, "eth_getBlockByNumber", "latest", False) for el in els]
+    if any(header.get("execution_optimistic") is not False for header in headers):
+        return None
+    roots = [header["data"]["root"] for header in headers]
+    hashes = [block["hash"] for block in blocks if block is not None]
+    if len(hashes) != len(els) or len(set(roots)) != 1 or len(set(hashes)) != 1:
+        return None
+    return {"beacon_root": roots[0], "execution_hash": hashes[0]}
+
+
+def restart_omission_view(enclave, cls, els, execution_hash, duration):
+    # EL network IDs intentionally differ: live-chain catchup during a CL
+    # outage is unavailable in this isolation fixture. Quiesce producers so
+    # restarting the CL tests retained verdicts, without losing parent payloads.
+    with ExitStack() as resume:
+        for service in VALIDATOR_SERVICES:
+            base.run("kurtosis", "service", "stop", enclave, service, timeout=75)
+            resume.callback(base.run, "kurtosis", "service", "start", enclave, service, timeout=75)
+        previous, since = None, time.monotonic()
+
+        def settled():
+            nonlocal previous, since
+            current = quiescent_heads(cls, els)
+            if current != previous:
+                previous, since = current, time.monotonic()
+            return current if current and time.monotonic() - since >= duration else None
+
+        before = base.wait_for(settled, 90, "isolated pairs did not settle before CL restart")
+        base.run("kurtosis", "service", "stop", enclave, base.CL[0], timeout=75)
+        base.run("kurtosis", "service", "start", enclave, base.CL[0], timeout=75)
+        cls[0] = base.endpoint(enclave, base.CL[0], "http")
+        root = base.wait_for(
+            lambda: unsatisfied_valid_root(focil.fetch(cls[0] + "/lighthouse/proto_array"), execution_hash),
+            90, "CL lost its valid-but-unsatisfied decision after restart")
+        after = base.wait_for(lambda: quiescent_heads(cls, els), 90,
+                              "isolated pairs did not recover after quiescent CL restart")
+        if before != after:
+            raise ValueError("chain advanced while all validators were paused for restart")
+        return {"retained_beacon_root": root, "validators_paused": list(VALIDATOR_SERVICES),
+                "before": before, "after": after, "live_chain_catchup_qualified": False}
 
 
 def native_verdicts(events, raw, satisfied, execution_hash=None):
@@ -297,12 +343,8 @@ def omission(enclave, fixture, output):
         return blocks
     result["later_blocks"] = base.wait_for(not_extended, 30, "no later CL fork-choice observation")
     configure(ids, {"mode": "off"})
-    base.run("kurtosis", "service", "stop", enclave, base.CL[0], timeout=75)
-    base.run("kurtosis", "service", "start", enclave, base.CL[0], timeout=75)
-    cls[0] = base.endpoint(enclave, base.CL[0], "http")
-    result["after_cl_restart"] = base.wait_for(
-        lambda: unsatisfied_valid_root(focil.fetch(cls[0] + "/lighthouse/proto_array"), result["execution_hash"]),
-        90, "CL lost its valid-but-unsatisfied decision after restart")
+    result["restart"] = restart_omission_view(enclave, cls, els, result["execution_hash"], duration)
+    result["after_cl_restart"] = result["restart"]["retained_beacon_root"]
     result["fixture"] = selected
     (output / "omission.json").write_text(json.dumps(result, indent=2) + "\n")
     return {"execution_hash": result["execution_hash"], "beacon_root": result["beacon_root"],
@@ -314,7 +356,7 @@ def percentile(values, ratio):
     return sorted(values)[max(0, math.ceil(len(values) * ratio) - 1)]
 
 
-def network_measurements(observations, engine_events, transactions, genesis, duration):
+def network_measurements(observations, engine_events, transactions, genesis, duration, *, pending=False):
     expected = [tx.lower() for tx in transactions]
     first = {}
     for origin, events in enumerate(engine_events):
@@ -341,6 +383,8 @@ def network_measurements(observations, engine_events, transactions, genesis, dur
         if origin not in (0, 1) or origin not in peers or (origin, key[0]) not in first:
             continue
         if 1-origin not in peers:
+            if pending:
+                continue
             raise ValueError("an authenticated source IL did not reach its peer")
         if peers[origin][1] != peers[1-origin][1]:
             raise ValueError("peer IL bytes/signature differ")
@@ -350,7 +394,9 @@ def network_measurements(observations, engine_events, transactions, genesis, dur
         directions[origin] += 1
         latencies.append(elapsed)
     if min(directions) < 8 or len(latencies) < 32:
-        raise ValueError("insufficient actual bidirectional signed-IL samples")
+        if pending:
+            return None
+        raise ValueError(f"insufficient actual bidirectional signed-IL samples: directions={directions}, total={len(latencies)}")
     size = sum(len(bytes.fromhex(tx[2:])) for tx in transactions)
     if size > 8192:
         raise ValueError("measurement exceeded the normative IL bound")
@@ -374,6 +420,7 @@ def resources(enclave, fixture, output):
     raw = sample["raw"]
     count = 8192 // len(bytes.fromhex(raw[2:]))
     transactions = [raw] * count
+    (output / "pq-gossip-stimulus.json").write_text(json.dumps({"fixture": sample, "transactions": transactions}, indent=2) + "\n")
     observations, errors = [], []
     stop = threading.Event()
     def listen(peer, endpoint):
@@ -390,24 +437,98 @@ def resources(enclave, fixture, output):
     for i, endpoint in enumerate(cls):
         threading.Thread(target=listen, args=(i, endpoint), daemon=True).start()
     time.sleep(1)
-    configure(ids, {"mode": "inject", "transactions": transactions})
     try:
-        # Ignore the two partial boundary slots and measure six complete slots.
-        deadline = time.monotonic() + duration * 8
+        configure(ids, {"mode": "inject", "transactions": transactions})
+        # Keep the original eight-slot minimum, but allow a bounded collection
+        # window for enough actual callbacks and matching signed peer events.
+        started = time.monotonic()
+        deadline = started + duration * 32
         while time.monotonic() < deadline:
             if errors:
                 raise ValueError("CL event stream failed: " + str(errors))
-            time.sleep(.2)
+            if time.monotonic() - started >= duration * 8 and network_measurements(
+                    list(observations), journals(ids), transactions, genesis, duration, pending=True):
+                break
+            time.sleep(1)
     finally:
-        configure(ids, {"mode": "off"})
-        time.sleep(duration)
-        stop.set()
-    events = journals(ids)
+        try:
+            configure(ids, {"mode": "off"})
+        finally:
+            try:
+                time.sleep(duration)
+            finally:
+                stop.set()
+                # Retain raw observations even when collection or admission fails.
+                observations = list(observations)
+                (output / "pq-gossip-observations.json").write_text(json.dumps(observations) + "\n")
+                events = journals(ids)
+                (output / "pq-gossip-engine.json").write_text(json.dumps(events) + "\n")
     result = network_measurements(observations, events, transactions, genesis, duration)
-    (output / "pq-gossip-observations.json").write_text(json.dumps(observations) + "\n")
-    (output / "pq-gossip-engine.json").write_text(json.dumps(events) + "\n")
     (output / "pq-gossip-measurements.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
+
+
+def admit_external(evidence, output, expected_source):
+    """Recheck actual retained controls, not the runner's summary flags."""
+    def require(ok, message):
+        if not ok:
+            raise ValueError(message)
+    def read(name):
+        return json.loads((output / name).read_text())
+    require(evidence.get("schema_version") == 2 and evidence.get("source") == expected_source
+            and evidence.get("consensus_source") == CL_REVISION and evidence.get("package_source") == base.PACKAGE_REV,
+            "foreign source/schema in Heze evidence")
+    require(evidence.get("result") == "pass" and evidence.get("public_complete") is False
+            and evidence.get("enclave_removed") is True and evidence.get("remaining_containers") == []
+            and evidence.get("remaining_volumes") == [], "failed qualification or incomplete cleanup")
+    positive = evidence["positive"]
+    proof = positive["finality"]
+    require(int(positive["committee_el"]) != int(positive["proposer_el"])
+            and positive["raw_transaction"] in positive["signed_inclusion_list"]["message"]["transactions"]
+            and int(positive["signed_inclusion_list"]["message"]["slot"]) + 1 == positive["proposal_slot"], "missing compulsory peer inclusion")
+    require(all(len(proof[key]) == 2 for key in ("beacon_blocks", "receipts", "execution_blocks", "execution_heads")), "missing peer finality")
+    require(proof["receipts"][0] == proof["receipts"][1], "different positive peer receipts")
+    for block, receipt, execution, head in zip(proof["beacon_blocks"], proof["receipts"], proof["execution_blocks"], proof["execution_heads"]):
+        require(block.get("finalized") is True and block.get("execution_optimistic") is False
+                and int(block["data"]["message"]["slot"]) == positive["proposal_slot"]
+                and block["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == positive["block_hash"]
+                and receipt["transactionHash"] == positive["transaction"] and receipt["status"] == "0x1"
+                and receipt["blockHash"] == execution["hash"] == positive["block_hash"]
+                and positive["transaction"] in execution["transactions"] and execution["number"] == receipt["blockNumber"]
+                and head and int(head["number"], 16) >= int(receipt["blockNumber"], 16), "positive transaction not exactly finalized on both pairs")
+    def verdict(record, raw, satisfied):
+        require(len(record["native_responses"]) == len(record["cl_snapshots"]) == 2, "missing peer verdicts")
+        for responses, snapshot in zip(record["native_responses"], record["cl_snapshots"]):
+            require(bool(native_verdicts(responses, raw, satisfied, record["execution_hash"]))
+                    and valid_root(snapshot, record["execution_hash"], satisfied) == record["beacon_root"], "raw Engine verdict or CL view disagrees")
+    omitted = read("omission.json")
+    verdict(omitted, omitted["fixture"]["raw"], False)
+    restart = omitted["restart"]
+    require(restart["before"] and restart["before"] == restart["after"] and restart["retained_beacon_root"] == omitted["beacon_root"]
+            and restart["validators_paused"] == list(VALIDATOR_SERVICES) and restart["live_chain_catchup_qualified"] is False,
+            "omission restart lost retained view or overclaimed catchup")
+    require(len(omitted["later_blocks"]) == 2 and all(int(block["data"]["message"]["slot"]) > omitted["fixture"]["slot"] + 1
+            and block["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["parent_block_hash"] != omitted["execution_hash"]
+            for block in omitted["later_blocks"]), "unsatisfied FULL parent extended")
+    invalid = read("invalid-exemptions.json")
+    require(set(invalid) == {"malformed", "nonce"} and invalid["malformed"]["inclusion_transaction"] == "0xff", "missing invalid exemption")
+    for record in invalid.values():
+        verdict(record, record["inclusion_transaction"], True)
+    full = read("full-exemption.json")
+    verdict(full, full["fixture"]["candidate"]["raw"], True)
+    require(len(full["blocks"]) == 2 and all(block["hash"] == full["execution_hash"]
+            and full["fixture"]["filler"]["transaction"] in block["transactions"]
+            and full["fixture"]["candidate"]["transaction"] not in block["transactions"]
+            and full["fixture"]["gas_limit"] > int(block["gasLimit"], 16) - int(block["gasUsed"], 16)
+            for block in full["blocks"]), "gas-fit exemption lacks actual omitted candidate/filler/capacity")
+    measurements = read("pq-gossip-measurements.json")
+    events = read("pq-gossip-engine.json")
+    stimulus = read("pq-gossip-stimulus.json")
+    transactions = stimulus["transactions"]
+    require(transactions and transactions == [stimulus["fixture"]["raw"]] * len(transactions), "missing/substituted PQ stimulus")
+    actual = network_measurements(read("pq-gossip-observations.json"), events, transactions, measurements["genesis_time"], measurements["seconds_per_slot"])
+    require(actual == measurements == evidence["pq_transport"], "PQ transport report differs from raw authenticated observations")
+    return {"result": "pass", "schema_version": 2, "source": expected_source, "pq_samples": actual["samples"]}
 
 
 def main():
@@ -428,7 +549,7 @@ def main():
     enclave = "hegota-e-" + uuid4().hex[:8]
     was_running = base.engine_running()
     signal.signal(signal.SIGTERM, base.interrupt)
-    evidence = {"source": base.run("git", "-C", str(ROOT), "rev-parse", "HEAD"),
+    evidence = {"schema_version": 2, "source": base.run("git", "-C", str(ROOT), "rev-parse", "HEAD"),
                 "consensus_source": CL_REVISION, "package_source": base.PACKAGE_REV,
                 "enclave": enclave, "public_complete": False}
     try:
@@ -465,6 +586,13 @@ def main():
                 (output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
     if evidence.get("result") != "pass" or evidence.get("enclave_removed") is not True:
         raise RuntimeError("incomplete external Heze qualification")
+    try:
+        admission = admit_external(evidence, output, evidence["source"])
+        (output / "admission.json").write_text(json.dumps(admission, indent=2) + "\n")
+    except BaseException as error:
+        evidence.update(result="fail", error=type(error).__name__ + ": " + str(error))
+        (output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        raise
     print(json.dumps(evidence))
 
 

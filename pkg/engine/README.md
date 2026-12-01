@@ -74,8 +74,19 @@ canonical EIP-8282 execution requests. No unsigned local auction is a substitute
 
 ### FOCIL Inclusion List API
 
-- `engine_newInclusionListV1` — CL submits an inclusion list for EL-side storage
-- `engine_getInclusionListV1` — EL returns stored ILs for a given slot
+The selected Bogotá `engine_getInclusionListV1` takes no parameters and returns
+an array of canonical EIP-2718 transaction DATA generated from the local pool.
+Its 8 KiB budget excludes block/SSZ framing and external witnesses. The native
+backend uses fresh entropy and round-robin sender traversal; this local policy
+does not change transaction validity or omission rules. Empty results are `[]`.
+
+`engine_forkchoiceUpdatedV5` receives the immutable requested build view, and
+`engine_newPayloadV6` receives the submitted payload's view. The legacy
+`engine_newInclusionListV1` helper is not canonical Heze gossip/storage ingress;
+the native backend rejects its nonempty submissions. Heze uses authenticated
+branch/committee context through the node's CL adapter. Different retained views
+for one payload produce local diagnostics while preserving last-submitted-view
+behavior; unspecified lifecycle and omitted-witness compositions remain gated.
 
 ### Payload Bodies
 

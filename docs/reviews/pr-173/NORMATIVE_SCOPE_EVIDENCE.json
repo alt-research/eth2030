@@ -1,0 +1,527 @@
+{
+  "review_date": "2026-11-30",
+  "timezone": "Asia/Shanghai",
+  "upstream_observations": "NORMATIVE_UPSTREAM.json",
+  "runtime_source": "6fa7437b61b35b90aab9b49818c6a964648c07c5",
+  "master_source": "7c3e2036288468ca47116e5f6fefb36880ea605e",
+  "audit_checklist_source": "378fd04183d0a980a201a12a2e3fcc061b96f6be",
+  "scope": "PR #173 changed production paths, selected B-E source drift, A-E activation gates and duplicate-work review; not proof of finalized or universally compatible Hegota rules",
+  "upstream_heads": {
+    "ethereum/EIPs": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+    "ethereum/consensus-specs": "acd70e61537f6522662df0a1c96304a0de59b9f7",
+    "ethereum/execution-apis": "1159cb0b4a5e3be2b11ffc6dc2d19d8a13432d0a"
+  },
+  "eip_file_comparisons": [
+    {
+      "eip": 2718,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "83a19b0fa865dc31b483cd97f35c417928792d7c",
+      "sha256": "876de14066ad67c9a1c0a87dc3bd18695325dcfc7d4b8326734de0bc174e4bf4",
+      "status": "Final",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-2718.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-2718.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "e",
+          "path": "refs/EIPs/EIPS/eip-2718.md",
+          "blob": "83a19b0fa865dc31b483cd97f35c417928792d7c",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 2780,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "5810f375698717ec92251f37505fba2d815bc684",
+      "sha256": "1c6b65ea16676301a01f277aa28875f34677cd65e4cc834b26c2802940329a3b",
+      "status": "Last Call",
+      "selected_sources": [
+        {
+          "group": "c",
+          "path": "specs/hegota/upstream/2026-11-27/eip-2780.md",
+          "blob": "5810f375698717ec92251f37505fba2d815bc684",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 7610,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "5e96d303039e4bf1d9ee1d597ca70baadfa5822b",
+      "sha256": "e934db8fded813da2d2cf231dbdcd0f829418b5394db3750fb31292d3dbfacd6",
+      "status": "Last Call",
+      "selected_sources": [
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-7610.md",
+          "blob": null,
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 7805,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "de1d4c69ea5dc83561434d3a8c27e6a1b16b6bbf",
+      "sha256": "eb5b0b72001278ba3476d4cdb8ef01f8d8662110ed2fe4f6372e01abbfdbd0b1",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "e",
+          "path": "specs/hegota/upstream/2026-11-28/group-e/2718-update/eip-7805.md",
+          "blob": "de1d4c69ea5dc83561434d3a8c27e6a1b16b6bbf",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 7906,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "2eff6bf25be056fc3c3342d376865e0f684bc16b",
+      "sha256": "fcde21b02c0c7c04b9e787fbfb5bc33e9fa3cbef419b53b47d979a7451777fea",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "d",
+          "path": "refs/EIPs/EIPS/eip-7906.md",
+          "blob": "2eff6bf25be056fc3c3342d376865e0f684bc16b",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 7934,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "c18cb0def4fa9ef731f358912f228d30470a85cd",
+      "sha256": "99528dc7d4af27ac450b6d845f5617f395036a98222bc523e1af88255dcd62a9",
+      "status": "Final",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-7934.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "e",
+          "path": "refs/EIPs/EIPS/eip-7934.md",
+          "blob": "c18cb0def4fa9ef731f358912f228d30470a85cd",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 7976,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "15abf8001a4296864141700add3bf66c9f1b8721",
+      "sha256": "e8ca247a5565f78af284f1211f3e24d37813f892b73058c79c53562914204859",
+      "status": "Last Call",
+      "selected_sources": [
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-7976.md",
+          "blob": null,
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 7981,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "aaf7a767fe5ccbd6699099ff39fcbda1195b48e7",
+      "sha256": "f7dc9e4c9b137619ecdc029d0a294d94664a368d52e842175716fd43eb6219fd",
+      "status": "Last Call",
+      "selected_sources": [
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-7981.md",
+          "blob": null,
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8037,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "43cb2b4fb8c72a66d42a06e21a75b70f0539ccbc",
+      "sha256": "507571f4cf33c2f6eb782c7286a47da3d346b43b59e3fbd9047c4f9aa7c4a76a",
+      "status": "Last Call",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-8037.md",
+          "blob": null,
+          "same_current_bytes": false
+        },
+        {
+          "group": "c",
+          "path": "specs/hegota/upstream/2026-11-27/eip-8037.md",
+          "blob": "43cb2b4fb8c72a66d42a06e21a75b70f0539ccbc",
+          "same_current_bytes": true
+        },
+        {
+          "group": "d",
+          "path": "specs/hegota/upstream/2026-11-27/eip-8037.md",
+          "blob": "43cb2b4fb8c72a66d42a06e21a75b70f0539ccbc",
+          "same_current_bytes": true
+        },
+        {
+          "group": "e",
+          "path": "specs/hegota/upstream/2026-11-27/eip-8037.md",
+          "blob": "43cb2b4fb8c72a66d42a06e21a75b70f0539ccbc",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8038,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "2953df7781f6dd4ccbd03cc8eaea23a77fd17ba5",
+      "sha256": "efa4bc1f7aba5272022b1278d784e77bfe336282db400164279592015148d864",
+      "status": "Last Call",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-8038.md",
+          "blob": null,
+          "same_current_bytes": false
+        },
+        {
+          "group": "c",
+          "path": "specs/hegota/upstream/2026-11-27/eip-8038.md",
+          "blob": "2953df7781f6dd4ccbd03cc8eaea23a77fd17ba5",
+          "same_current_bytes": true
+        },
+        {
+          "group": "d",
+          "path": "specs/hegota/upstream/2026-11-27/eip-8038.md",
+          "blob": "2953df7781f6dd4ccbd03cc8eaea23a77fd17ba5",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8141,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "9bc38a368881fa52e1a1a9970274e6511874d13f",
+      "sha256": "1c0fe44b0829f587a20c2e7575b55498f579a17b92d683bb73be94395ea16639",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-8141.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-8141.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "d",
+          "path": "refs/EIPs/EIPS/eip-8141.md",
+          "blob": "9bc38a368881fa52e1a1a9970274e6511874d13f",
+          "same_current_bytes": true
+        },
+        {
+          "group": "e",
+          "path": "refs/EIPs/EIPS/eip-8141.md",
+          "blob": "9bc38a368881fa52e1a1a9970274e6511874d13f",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8151,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "bfd0db906f55033442a064357d8e6768490b8fd5",
+      "sha256": "1e3e93955e86fb29b729385f1a8925663a5f016fd5e9f7d7a78ce481b3a65c80",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-8151.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "d",
+          "path": "refs/EIPs/EIPS/eip-8151.md",
+          "blob": "bfd0db906f55033442a064357d8e6768490b8fd5",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8250,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "36174657719efcb0ea777a52a287f90dd3388c85",
+      "sha256": "61520c09dd0ed4c03bb8ba768a0d375a230b8d9dddfb927ed98695043a7da9ae",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-8250.md",
+          "blob": null,
+          "same_current_bytes": false
+        },
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-8250.md",
+          "blob": null,
+          "same_current_bytes": false
+        },
+        {
+          "group": "d",
+          "path": "refs/EIPs/EIPS/eip-8250.md",
+          "blob": "10bd1d84c9534c9db65f9ccbffcf8d5902b9c1ae",
+          "same_current_bytes": false
+        },
+        {
+          "group": "e",
+          "path": "refs/EIPs/EIPS/eip-8250.md",
+          "blob": "10bd1d84c9534c9db65f9ccbffcf8d5902b9c1ae",
+          "same_current_bytes": false
+        }
+      ]
+    },
+    {
+      "eip": 8272,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "0acc21ad8359be83c0929c7cc70e45326be8acff",
+      "sha256": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "b",
+          "path": "refs/EIPs/EIPS/eip-8272.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "c",
+          "path": "refs/EIPs/EIPS/eip-8272.md",
+          "blob": null,
+          "same_current_bytes": true
+        },
+        {
+          "group": "e",
+          "path": "refs/EIPs/EIPS/eip-8272.md",
+          "blob": "0acc21ad8359be83c0929c7cc70e45326be8acff",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8298,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "94f01555581bef0588f71aa8520b6c289c468890",
+      "sha256": "9c05ea1f17f5726b793388e7d61e38a6a2af1adc7ff134f2c80de5b399214d13",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "d",
+          "path": "refs/EIPs/EIPS/eip-8298.md",
+          "blob": "94f01555581bef0588f71aa8520b6c289c468890",
+          "same_current_bytes": true
+        }
+      ]
+    },
+    {
+      "eip": 8369,
+      "revision": "b747d44e474129ddc4f70e34eb1e61e7e97f5d8a",
+      "blob": "1536045a10f4bb2db5f3b90ac236fad615250af8",
+      "sha256": "97e1b20a934b9779c896765f7ddf13316da4cbcbbefb992c0ff4a36ed8e75e37",
+      "status": "Draft",
+      "selected_sources": [
+        {
+          "group": "e",
+          "path": "specs/hegota/upstream/2026-11-27/group-e/eip-8369.md",
+          "blob": "f76c4c162c40865ab48b7c8f7007953d72177841",
+          "same_current_bytes": false
+        }
+      ]
+    }
+  ],
+  "production_go_changes_vs_master": [
+    "pkg/cmd/send-frame/main.go",
+    "pkg/core/eips/inclusion_selection.go",
+    "pkg/core/framepay/sponsorship.go",
+    "pkg/focil/vops_reference.go",
+    "pkg/node/backend/engine_backend.go",
+    "pkg/node/backend/engine_bogota.go",
+    "pkg/node/backend/inclusion_view_diagnostics.go"
+  ],
+  "post_runtime_committed_changes": [
+    "docs/reviews/pr-173/CHECK.md"
+  ],
+  "post_runtime_scope": "Only docs/reviews/pr-173 audit records; production, tests, tools, specs, refs, website and workflows unchanged",
+  "git_cherry_equivalent_master_patches": 0,
+  "fresh_tests": [
+    {
+      "log_sha256": "f411028715d84a052f13658e896c53ead6d02203f603022307bdee830c229d73",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "named_passes": 49,
+      "failures": 0,
+      "skips": 0,
+      "packages": [
+        "github.com/eth2030/eth2030/core/config",
+        "github.com/eth2030/eth2030/cmd/eth2030",
+        "github.com/eth2030/eth2030/txpool",
+        "github.com/eth2030/eth2030/focil",
+        "github.com/eth2030/eth2030/core/framepay",
+        "github.com/eth2030/eth2030/cmd/send-frame",
+        "github.com/eth2030/eth2030/core/eips",
+        "github.com/eth2030/eth2030/node/backend",
+        "github.com/eth2030/eth2030/node"
+      ],
+      "root_consumers": [
+        "TestFrameExtensionActivationAndCompatibility",
+        "TestFrameDOptionalActivationAndCompatibility",
+        "TestParseFlags_Defaults",
+        "TestPR12041FlagSelection",
+        "TestProfile2ResearchRequiresVersionAndPreservesIsolation",
+        "TestFrameCLocalPaymasterRequiresExplicitProfile",
+        "TestProfile2ResearchHasNoProductionCallers",
+        "TestGroupEVOPSAccessCodeAndClaimedIndexActivationGate",
+        "TestSponsorshipPolicyRequiresExplicitCappedGrant",
+        "TestSponsorshipPolicyDoesNotTrustBodyOrAssertionSuccess",
+        "TestMakeFrameEnforcesSponsorPolicyBeforeSigning",
+        "TestSendFrameRetainsPaidFailureReceipt",
+        "TestDiverseILSelectionCoverageAndNoncePrefixes",
+        "TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads",
+        "TestDiverseILSelectionKeepsKeyedReplayIndependent",
+        "TestDiverseILSelectionRoundRobinBeforeSuccessors",
+        "TestNativeGetILDiversityAndEntropyFailure",
+        "TestGroupELatest7805SizeIsNotAnOmissionExcuse",
+        "TestBogotaViewDiagnosticsPreserveRetainedSemantics",
+        "TestGroupEFramePreconditionsBeforeMissingWitness",
+        "TestGroupEBuilderRejectsUnsatisfiedViewAndRetries",
+        "TestGroupELatest7805FramePreExecutionAndVersionMigration"
+      ]
+    },
+    {
+      "log_sha256": "cb5decf70a9baaf28c8012c9bcea0aff9b37924b5d468c9fa7f0fe7997a35107",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "named_passes": 41,
+      "failures": 0,
+      "skips": 0,
+      "packages": [
+        "github.com/eth2030/eth2030/core/types",
+        "github.com/eth2030/eth2030/core/vm",
+        "github.com/eth2030/eth2030/core/execution"
+      ],
+      "root_consumers": [
+        "TestFrame8250DeltaIndependentWireGoldens",
+        "TestFrame8250PublicCopyAndUint256ChainID",
+        "TestEIP7610CompleteCurrentStorageRoot",
+        "TestFrameCCreationStorageCollisionAndRollback",
+        "TestFrameCCreationCollisionForkBoundary",
+        "TestFrameCLatestSelfdestructAccountWrite",
+        "TestFrameCLatestDelegationRecipientWarming"
+      ]
+    }
+  ],
+  "local_build": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg build ./...",
+    "exit_code": 0,
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "source_checks": [
+    {
+      "checker": "check.py",
+      "result": {
+        "result": "pass",
+        "scope_eips": 72,
+        "local_source_hashes_checked": 99,
+        "source_files_locked": 108,
+        "profiles": 9,
+        "decisions": 9,
+        "codec_goldens": 7,
+        "acceptance": {
+          "complete": true,
+          "tasks": 7,
+          "criteria": 26
+        }
+      },
+      "log_sha256": "f264b129ad0ffcccfacc93132885c2d0ab09bb29af6ea63ba2c6f2f4b64ff493"
+    },
+    {
+      "checker": "check_b.py",
+      "result": {
+        "result": "pass",
+        "tasks": 12,
+        "criteria": 36,
+        "native_tests": 79,
+        "8250_oracle": "isolated; historical D01-open provenance; public composition qualified in Group C"
+      },
+      "log_sha256": "adc55e5adb521df5f61561f0fa785b2838393823e350ef912561f9218790ff6e"
+    },
+    {
+      "checker": "check_c.py",
+      "result": {
+        "result": "pass",
+        "tasks": 10,
+        "criteria": 40,
+        "native_consumers": 106,
+        "public_complete": false,
+        "public_gates": {
+          "PAYMASTER-CODE": "Upstream standardization/fork pin: exact PR-12041 proposal is implemented and explicitly selectable, but remains unmerged."
+        }
+      },
+      "log_sha256": "9304aca46e68f1e9b4c8dcc8133b0a814dafee9ca488f3d904a0b843d6affe87"
+    },
+    {
+      "checker": "check_d.py",
+      "result": {
+        "result": "pass",
+        "tasks": 8,
+        "criteria": 32,
+        "native_consumers": 55,
+        "public_complete": false
+      },
+      "log_sha256": "dbe79cb3835427bc0f12ac464cc2b6e697817a7c8213bd33897ac4eb60ac090f"
+    },
+    {
+      "checker": "check_e.py",
+      "result": {
+        "result": "pass",
+        "tasks": 9,
+        "criteria": 36,
+        "native_consumers": 53,
+        "public_complete": false
+      },
+      "log_sha256": "c238006d97d4eb1fd14f11edfaf1965eb2a08a140a4c24f75744246bcf340901"
+    }
+  ],
+  "preserved_release_boundaries": [
+    "C01: base FOCIL versus execution-dependent Frame validity",
+    "C02: gas-fit versus block byte cap",
+    "C03: repeated payload/different IL lifecycle unspecified",
+    "C04: authenticated omitted-witness carriage unspecified",
+    "C05: deferred adoption revision unselected",
+    "Profile 2: enforcing extension unavailable",
+    "8504: explicitly experimental, incomplete combined protocol",
+    "12041: explicitly selected proposal, canonical artifact standardization unresolved"
+  ],
+  "hosted_qualification": {
+    "qualified_pr_head": "6fa7437b61b35b90aab9b49818c6a964648c07c5",
+    "tested_merge_source": "ececbd1bbbe88d7119a33c2da4295490f41da531",
+    "passed_checks": 17,
+    "proof_run": "https://github.com/alt-research/eth2030/actions/runs/46348719389",
+    "heze_run": "https://github.com/alt-research/eth2030/actions/runs/46348719395",
+    "later_documentation_heads": "Not qualified by relabeling the earlier hosted runs; see live English PR"
+  }
+}

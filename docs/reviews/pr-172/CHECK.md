@@ -1,5 +1,35 @@
 # Group E development checklist
 
+## Client-owned composition fixes — November 30, 2026
+
+- [x] Pin the selected rules and keep C01/C02/C04 and unspecified Engine lifecycle changes isolated.
+- [x] C06: enforce explicit, capped, uncompensated sponsorship authorization before the local CLI signs; reject assumptions about durable body repayment and cover policy boundaries.
+- [x] C07: require an explicit frozen research-model identity, prevent production callers, and test historical shape/work semantics without activating Profile 2.
+- [x] C08: diversify local IL selection with fresh entropy and fair sender ordering while preserving canonical bytes, nonce prefixes and blob exclusion; test diversity and native RPC behavior.
+- [x] C03 local boundary: diagnose changes to the retained raw-byte IL set without changing validity, satisfaction or Engine error codes; test set equivalence and preserve the native lifecycle probe.
+- [x] Update source-bound registers, tests, operator/developer documentation and scoped status; distinguish fixed local work from unresolved protocol gates.
+- [x] Run meaningful new regressions, A–E mandatory consumers, full build/vet/tests and relevant race checks; refresh evidence and commit only owned changes.
+
+## Root-cause classification — November 30, 2026
+
+- [x] Reconfirm current EIP/Engine heads and relevant proposal/issue states.
+- [x] Pair the actual rules and reproduction conditions for C01/C02; distinguish local evidence from upstream acknowledgment.
+- [x] Separate missing specifications, alternative revisions, economic consequences and client-owned policies from cross-EIP rule conflicts.
+- [x] Preserve prior execution evidence, references and production code; verify the documentation-only tree and local build.
+
+## Cross-group composition audit — November 30, 2026
+
+Review-only branch: `codex/hegota-composition-audit`, based on published PR
+head `4d8fc5c556c00461fb8e4b34e71b28ca62b2c43a`. This audit does not change
+the published implementation or select unmerged proposal rules.
+
+- [x] Confirm repository/upstream revisions and distinguish selected rules from discussion-only alternatives.
+- [x] Inspect activation, transaction encoding/signing, fee and gas boundaries shared by Groups A–E.
+- [x] Inspect code adoption/recovery dependencies, assertion rollback and canonical paymaster isolation.
+- [x] Inspect omission/build/import decisions, retained Engine views, witness transport and Profile 2 gates.
+- [x] Reproduce suspected contradictions with focused native tests or independent review probes.
+- [x] Record confirmed conflicts, intentionally gated compositions and non-conflicting behavior separately; verify builds and commit owned review evidence.
+
 Baseline: merged PR #171 at `cc31afffaa12919bbc08dc854c03af1e1928dc3c`.
 Branch: `codex/hegota-e-integration`. Read-only refs and independent A/B/C/D
 expected oracles are preserved. Completion requires production consumers and

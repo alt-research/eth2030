@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# run-feature-tests.sh — Run devnet tests for ETH2030 features one by one.
+# run-feature-tests.sh — Run legacy devnet SMOKE checks one by one.
+# These checks do not qualify feature semantics. Use the pinned Hegota E2E
+# campaign for actual signed transactions, peer state, finality and negatives.
 #
 # Usage:
-#   ./run-feature-tests.sh              # Run all 35 feature tests
+#   ./run-feature-tests.sh              # Run all legacy smoke profiles
 #   ./run-feature-tests.sh epbs focil   # Run specific features
 #   ./run-feature-tests.sh --list       # List available features
 #
@@ -133,6 +135,19 @@ if [[ "${1:-}" == "--help" || "${1:-}" == "-h" ]]; then
   exit 0
 fi
 
+# Validate every requested name before starting or deleting any resources.
+for requested in "$@"; do
+  found=0
+  for known in "${FEATURES[@]}"; do
+    if [[ "$requested" == "$known" ]]; then found=1; break; fi
+  done
+  if [[ "$found" -eq 0 ]]; then
+    echo "Error: unknown feature: $requested" >&2
+    exit 2
+  fi
+done
+echo "Legacy smoke checks only: no result qualifies complete feature E2E behavior."
+
 # Check prerequisites
 if ! command -v kurtosis &>/dev/null; then
   echo "Error: kurtosis CLI not found. Install: https://docs.kurtosis.com/install/"
@@ -157,16 +172,26 @@ PASS=0
 FAIL=0
 SKIP=0
 RESULTS=()
+RUN_ID="$(python3 -c 'from uuid import uuid4; print(uuid4().hex[:12])')"
+ACTIVE_ENCLAVE=""
+cleanup_owned() {
+  if [[ -n "$ACTIVE_ENCLAVE" ]]; then
+    kurtosis enclave rm -f "$ACTIVE_ENCLAVE" 2>/dev/null || true
+  fi
+}
+trap cleanup_owned EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 for feature in "${SELECTED[@]}"; do
   CONFIG_FILE="$CONFIG_DIR/$feature.yaml"
-  ENCLAVE="eth2030-${feature}"
+  ENCLAVE="eth2030-${feature}-${RUN_ID}"
   LOG_FILE="$RESULTS_DIR/${feature}.log"
 
   if [ ! -f "$CONFIG_FILE" ]; then
-    echo "=== SKIP: $feature (config not found) ==="
-    SKIP=$((SKIP + 1))
-    RESULTS+=("SKIP $feature — config not found")
+    echo "=== FAIL: $feature (config not found) ==="
+    FAIL=$((FAIL + 1))
+    RESULTS+=("FAIL $feature — config not found")
     continue
   fi
 
@@ -174,8 +199,8 @@ for feature in "${SELECTED[@]}"; do
   echo "=== FEATURE: $feature"
   echo "========================================"
 
-  # Clean up any previous enclave
-  kurtosis enclave rm -f "$ENCLAVE" 2>/dev/null || true
+  # A unique enclave is owned by this invocation; never remove another run.
+  ACTIVE_ENCLAVE="$ENCLAVE"
 
   # Start devnet
   echo "Starting devnet..."
@@ -212,9 +237,9 @@ for feature in "${SELECTED[@]}"; do
   fi
 
   # Feature-specific verification — run before assertoor to avoid EL service timeout.
-  FEATURE_CHECK="N/A"
+  FEATURE_CHECK="FAIL"
   FEATURE_SCRIPT="$SCRIPT_DIR/features/verify-${feature}.sh"
-  if [ -x "$FEATURE_SCRIPT" ]; then
+  if [ -f "$FEATURE_SCRIPT" ]; then
     echo "Running feature verification..."
     RPC_URL="$EARLY_RPC_URL"
     if [ -n "$RPC_URL" ]; then
@@ -225,9 +250,10 @@ for feature in "${SELECTED[@]}"; do
         FEATURE_CHECK="FAIL"
       fi
     else
-      echo "  Could not resolve RPC URL — skipping feature check"
-      FEATURE_CHECK="N/A"
+      echo "  FAIL: Could not resolve RPC URL — feature check cannot run"
     fi
+  else
+    echo "  FAIL: Missing feature verifier: $FEATURE_SCRIPT"
   fi
 
   # Check assertoor (if available — informational, not blocking)
@@ -246,6 +272,7 @@ for feature in "${SELECTED[@]}"; do
   # Cleanup
   echo "Cleaning up..."
   kurtosis enclave rm -f "$ENCLAVE" 2>/dev/null || true
+  ACTIVE_ENCLAVE=""
 
   # Record result — consensus is the primary gate; assertoor timeout is OK for quick tests.
   if [[ "$CONSENSUS" == "FAIL" || "$FEATURE_CHECK" == "FAIL" ]]; then
@@ -253,7 +280,7 @@ for feature in "${SELECTED[@]}"; do
     STATUS="FAIL"
   else
     PASS=$((PASS + 1))
-    STATUS="PASS"
+    STATUS="SMOKE_PASS"
   fi
 
   RESULTS+=("$STATUS $feature — consensus:$CONSENSUS assertoor:$ASSERTOOR feature:$FEATURE_CHECK")
@@ -263,7 +290,7 @@ done
 # Print summary
 echo ""
 echo "========================================"
-echo "=== FEATURE TEST RESULTS"
+echo "=== LEGACY SMOKE RESULTS (NOT FEATURE E2E QUALIFICATION)"
 echo "========================================"
 echo ""
 for result in "${RESULTS[@]}"; do
@@ -274,7 +301,8 @@ echo "Total: $((PASS + FAIL + SKIP)) | Pass: $PASS | Fail: $FAIL | Skip: $SKIP"
 
 # Write summary to file
 SUMMARY_FILE="$RESULTS_DIR/summary.txt"
-echo "ETH2030 Feature Test Results — $(date -u '+%Y-%m-%d %H:%M:%S UTC')" > "$SUMMARY_FILE"
+echo "ETH2030 Legacy Smoke Results — $(date -u '+%Y-%m-%d %H:%M:%S UTC')" > "$SUMMARY_FILE"
+echo "feature_e2e_qualified=false; workspace source: $(git -C "$ROOT_DIR" rev-parse HEAD)" >> "$SUMMARY_FILE"
 echo "" >> "$SUMMARY_FILE"
 for result in "${RESULTS[@]}"; do
   echo "$result" >> "$SUMMARY_FILE"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Verify Frame Mempool: check EIP-8141 frame transaction infrastructure
+# Legacy Frame smoke verifier; not complete public-pool conformance.
 set -euo pipefail
 ENCLAVE="${1:-eth2030-frame-mempool}"
 if [ -n "${2:-}" ]; then
@@ -10,7 +10,7 @@ else
 fi
 
 echo "=== Frame Mempool (EIP-8141) Verification ==="
-echo "Covers: frame tx type-0x6, conservative/aggressive gas caps, paymaster registry, VERIFY simulation"
+echo "Scope: observed type-0x6 receipts and API availability; use the pinned campaign for prefix work, recognition and VERIFY semantics"
 
 # Check block production
 BLOCK=$(curl -sf -X POST "$RPC_URL" -H "Content-Type: application/json" \
@@ -80,7 +80,11 @@ TX_RESP=$(curl -sf -X POST "$RPC_URL" -H "Content-Type: application/json" \
   | jq -r '.error.message // empty')
 echo "Response to type-0x06 raw tx: $TX_RESP"
 if echo "$TX_RESP" | grep -qi "unknown.*type\|not supported\|unsupported"; then
-  echo "  WARN: Node does not recognize frame tx type 0x06 — response: $TX_RESP"
+  echo "FAIL: Node does not recognize canonical Frame transactions: $TX_RESP"
+  exit 1
+elif [ -z "$TX_RESP" ]; then
+  echo "FAIL: Malformed Frame was not explicitly rejected"
+  exit 1
 else
   echo "  Frame tx type-0x6 recognized: rejected with structural error (not 'unknown tx type')"
 fi
@@ -88,12 +92,12 @@ fi
 # --- Conservative gas cap validation ---
 
 echo ""
-echo "--- Conservative gas cap (default: 50,000 VERIFY gas limit) ---"
-# Confirm chain is still advancing — conservative tier is the default and must not break block production
+echo "--- Nondecreasing chain-height smoke check ---"
+# A height read does not qualify public-prefix work limits or VERIFY simulation.
 BLOCK2=$(curl -sf -X POST "$RPC_URL" -H "Content-Type: application/json" \
   -d '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":1}' | jq -r '.result')
 [ "$((BLOCK2))" -ge "$((BLOCK))" ] || { echo "FAIL: Chain stopped producing blocks"; exit 1; }
-echo "Chain advancing: block $((BLOCK)) -> $((BLOCK2)) (conservative tier active)"
+echo "Nondecreasing height: block $((BLOCK)) -> $((BLOCK2))"
 
 # --- Verify txpool module exposes frame-tx fields ---
 
@@ -162,24 +166,28 @@ if [ "$FRAME_TOTAL" -gt 0 ]; then
         if [ "$RX_TYPE" == "0x6" ]; then
           echo "  PASS: Receipt type is correct (0x6 = FrameTx)"
         else
-          echo "  WARN: Receipt type mismatch, expected 0x6, got $RX_TYPE"
+          echo "FAIL: Receipt type mismatch, expected 0x6, got $RX_TYPE"
+          exit 1
         fi
         # Verify payer field is present for FrameTx
         if [ -n "$RX_PAYER" ] && [ "$RX_PAYER" != "null" ]; then
           echo "  PASS: Payer field is present in FrameTx receipt"
         else
-          echo "  INFO: Payer field not present (may be zero address or not set)"
+          echo "FAIL: Canonical Frame receipt is missing its gas payer"
+          exit 1
         fi
       else
-        echo "  WARN: Could not fetch receipt for FrameTx $FRAME_TX_HASH"
+        echo "FAIL: Could not fetch receipt for FrameTx $FRAME_TX_HASH"
+        exit 1
       fi
       break
     fi
   done
 else
-  echo "  No FrameTx transactions found in blocks — skipping receipt verification"
-  echo "  Use spamoor or manual tx submission to test FrameTx receipt fields"
+  echo "FAIL: No actual Frame was included; ordinary eoatx traffic does not test Frames"
+  echo "Use the pinned Hegota feature E2E campaign."
+  exit 1
 fi
 
 echo ""
-echo "PASS: Frame Mempool — chain advancing, txpool API healthy, EntryPoint accessible, frame tx type-0x6 recognized"
+echo "SMOKE_PASS: observed Frame receipt and API availability; complete feature E2E remains unqualified"

@@ -84,6 +84,30 @@ controls.append(('builder-must-satisfy-publication','pkg/node/backend/engine_fcu
 entry='func ValidateFramePreconditions8141(cfg *config.ChainConfig, db state.StateDB, header *types.Header, tx *types.FrameTx8141, gp *gaspool.GasPool) error {'
 extra_targets={name:[('pkg/core/execution/frame_preconditions_8141.go',entry,entry+'\n if gp != nil { return nil }')] for name in ['malformed-proof-tolerance','foreign-context-omission','foreign-context-build']}
 
+
+# Selection deliberately retains blob exclusion in both queue preparation and
+# canonical encoding. Remove both protections for the original semantic control.
+extra_targets['IL-generation-no-blob'] = [('pkg/core/eips/inclusion_selection.go',
+ 'if tx == nil || tx.Type() == types.BlobTxType || len(tx.BlobHashes()) != 0 {',
+ 'if tx == nil {')]
+controls.extend([
+('sponsor-explicit-grant', 'pkg/core/framepay/sponsorship.go', 'if !p.UncompensatedGrant {', 'if false && !p.UncompensatedGrant {', './core/framepay', 'TestSponsorshipPolicyRequiresExplicitCappedGrant'),
+('sponsor-signed-fee-cap', 'pkg/core/framepay/sponsorship.go', 'if tx.Fees.MaxFee.Cmp(p.MaxFee) > 0 {', 'if false && tx.Fees.MaxFee.Cmp(p.MaxFee) > 0 {', './core/framepay', 'TestSponsorshipPolicyRequiresExplicitCappedGrant'),
+('sponsor-cli-policy', 'pkg/cmd/send-frame/main.go', 'if err := policy.Authorize(frame, payer, types.FrameExtensions{}); err != nil {', 'if err := policy.Authorize(frame, payer, types.FrameExtensions{}); false && err != nil {', './cmd/send-frame', 'TestMakeFrameEnforcesSponsorPolicyBeforeSigning'),
+('research-explicit-model', 'pkg/focil/vops_reference.go', 'if m != LegacyProfile2Reference20261127 {', 'if false && m != LegacyProfile2Reference20261127 {', './focil', 'TestProfile2ResearchRequiresVersionAndPreservesIsolation'),
+('local-IL-fresh-entropy', 'pkg/node/backend/engine_backend.go', 'io.ReadFull(entropy, seed[:])', 'io.ReadFull(entropy, seed[:0])', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('local-IL-round-robin', 'pkg/core/eips/inclusion_selection.go', 'queues = remaining', 'queues = nil', './core/eips', 'TestDiverseILSelectionRoundRobinBeforeSuccessors'),
+('retained-view-diagnostic', 'pkg/node/backend/inclusion_view_diagnostics.go', 'if previous.HasInclusionListView() &&', 'if false && previous.HasInclusionListView() &&', './node/backend', 'TestBogotaViewDiagnosticsPreserveRetainedSemantics'),
+])
+
+
+controls.extend([
+('local-IL-short-entropy', 'pkg/node/backend/engine_backend.go', 'io.ReadFull(entropy, seed[:])', 'entropy.Read(seed[:])', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('local-IL-request-entropy-lock', 'pkg/node/backend/engine_backend.go', 'b.ilEntropyMu.Lock()\n\tentropy := b.ilEntropy\n\tif entropy == nil {\n\t\tentropy = rand.Reader\n\t}\n\t_, err := io.ReadFull(entropy, seed[:])\n\tb.ilEntropyMu.Unlock()', '// request-wide entropy lock removed\n\tentropy := b.ilEntropy\n\tif entropy == nil {\n\t\tentropy = rand.Reader\n\t}\n\t_, err := io.ReadFull(entropy, seed[:])\n\t// request-wide entropy unlock removed', './node/backend', 'TestNativeGetILDiversityAndEntropyFailure'),
+('paid-failure-receipt', 'pkg/cmd/send-frame/main.go', '(status != "0x0" && status != "0x1")', 'status != "0x1"', './cmd/send-frame', 'TestSendFrameRetainsPaidFailureReceipt'),
+('submitted-receipt-identity', 'pkg/cmd/send-frame/main.go', 'if !ok || !strings.EqualFold(receiptHash, hash) {', 'if false && (!ok || !strings.EqualFold(receiptHash, hash)) {', './cmd/send-frame', 'TestSendFrameRetainsPaidFailureReceipt'),
+])
+
 if args.only:
  requested=set(args.only); known={c[0] for c in controls}
  if not requested<=known:raise ValueError(('unknown control',sorted(requested-known)))

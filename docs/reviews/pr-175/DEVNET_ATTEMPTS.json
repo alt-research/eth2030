@@ -27,9 +27,34 @@
           "evidence_sha256": "b3d876c46a9bb51d479b066a6c8dca47e58e568598a8604bfd825d5620e9a9ee"
         }
       }
+    },
+    {
+      "source": "a71f8fa44308c235295f50cc07ee396d9ef60872",
+      "tested_checkout": "19e7327f34fb8057dc33732cf8332900ea21ac8f",
+      "workflow_run": 46584206859,
+      "conclusion": "success",
+      "profiles": {
+        "proof-immediate": {
+          "positive_cases": 10,
+          "negative_cases": 9,
+          "finalized_cases": 10,
+          "restart_cases": 10,
+          "enclave_removed": true
+        },
+        "proof-deferred": {
+          "positive_cases": 10,
+          "negative_cases": 9,
+          "finalized_cases": 10,
+          "restart_cases": 10,
+          "enclave_removed": true
+        }
+      },
+      "qualification": "DEVNET_QUALIFICATION.json",
+      "archive_falsification_controls_rejected": 32,
+      "independent_el_qualified": false
     }
   ],
-  "current_result": "pending rerun",
+  "current_result": "private two-pair campaign passed; subsequent recent-root pool-boundary correction requires current-head CI",
   "independent_el_qualified": false,
   "official_release": false
 }

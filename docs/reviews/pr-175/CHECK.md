@@ -33,7 +33,7 @@ qualification is inferred from this checklist.
 - [x] Connect prefix tracing, pool admission, native RPC/P2P, Engine, storage/replay and receipts.
 - [x] Qualify signed account migration, sponsorship, recovery, paid failures, replay and reorg/restart.
 - [x] Compare the separate adoption revisions and retain unresolved lost-key paths.
-- [ ] Run actual signed devnet cases and independent checks; document unavailable upstream qualification separately.
+- [x] Run actual signed devnet cases and independent checks; document unavailable upstream qualification separately.
 - [x] Refresh source-bound A-E qualification for changed native consumers without changing oracles.
 - [ ] Repair CI, update English PR scope/results, commit and push the completed campaign.
 
@@ -43,3 +43,9 @@ Native execution/account/consumer criteria are qualified in
 are not inferred from checked native items. The P-256 lifecycle fixture and
 leanSPHINCS verification cases are distinct; production PQ key management and
 independent-EL qualification are not claimed.
+
+
+- [x] Preserve complete private observations and selected exact Engine events; independently re-admit both profiles and reject 32 archive mutations.
+- [x] Keep ordinary paid recent-root-address calls outside the unselected validation-prefix gate; prove both allowed-body and rejected-prefix behavior.
+- [ ] Complete current-head hosted CI after the final pool-boundary correction.
+- [ ] Qualify a genuinely independent EL at a mutually agreed API/address/adoption profile; this remains an external acceptance gate.

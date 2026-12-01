@@ -120,3 +120,24 @@ The private wrapper preserves the original selector's profile registry when
 installing the PROOF adapters. Readiness requires two non-optimistic Heze heads,
 not merely a reachable beacon endpoint. `test_proof12714_devnet.py` exercises
 both the real wrapper entrypoint and pre-fork/optimistic negative controls.
+
+
+## Preserve and independently re-admit the actual campaign
+
+Run `46584206859` tested PR head `a71f8fa4` at merge checkout `19e7327f`.
+`docs/reviews/pr-175/DEVNET_QUALIFICATION.json` records the two original artifact
+IDs/digests, merge parents, image identities and retained file digests. Raw
+feature observations and exact selected Engine events are committed under its
+`devnet/` directory, so artifact expiry does not remove the required evidence.
+
+```sh
+env -u GOROOT go -C pkg build -o /tmp/hegota-feature-fixture ./cmd/hegota-feature-fixture
+python3 docs/reviews/pr-175/verify_devnet.py --fixture-tool /tmp/hegota-feature-fixture
+python3 -O docs/reviews/pr-175/verify_devnet.py --fixture-tool /tmp/hegota-feature-fixture
+```
+
+The verifier requires both profiles' 20 positive/18 negative observations,
+checks all finality/restart bindings and rejects 32 evidence mutations. The
+archive's source identity is fixed to the actual tested checkout. A subsequent
+ordinary-body/prefix isolation correction is qualified by fresh native tests
+and current-head CI rather than by relabelling this archived run.

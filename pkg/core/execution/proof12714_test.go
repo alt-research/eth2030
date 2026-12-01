@@ -352,3 +352,31 @@ func TestProof12714NativeIntrospectionAndDataVisibility(t *testing.T) {
 		}
 	}
 }
+
+func TestProof12714RecentRootBodyDoesNotAcquirePrefixException(t *testing.T) {
+	p, db, cfg, h := proofFixture12714(t)
+	target := types.RecentRootAddress
+	// This address remains ordinary EVM code outside a VERIFY prefix. It need
+	// not match a protocol verifier runtime to execute a paid body operation.
+	db.SetCode(target, []byte{0x60, 1, 0x5f, 0x55, 0x00})
+	p.Frames = append(p.Frames, types.Frame8141{Mode: types.ModeSender, Target: &target, Limits: types.FrameGasLimits{Execution: 20000, State: 100000}})
+	tx := signProof12714(t, p)
+	if _, err := ValidateFrame8141Dependencies(cfg, db, h, tx, nil, false); err != nil {
+		t.Fatal("ordinary body incorrectly isolated", err)
+	}
+	if db.GetState(target, types.Hash{}) != (types.Hash{}) {
+		t.Fatal("prefix executed the body")
+	}
+	if _, _, err := ApplyTransaction(cfg, db, h, tx, new(gaspool.GasPool).AddGas(h.GasLimit)); err != nil {
+		t.Fatal(err)
+	}
+	if db.GetState(target, types.Hash{}) != (types.Hash{31: 1}) {
+		t.Fatal("ordinary paid body did not execute")
+	}
+	p.Nonce = 1
+	p.Frames = p.Frames[:2]
+	p.Frames = append(p.Frames[:1], append([]types.Frame8141{{Mode: types.ModeVerify, Target: &target, Limits: types.FrameGasLimits{Execution: 5000}}}, p.Frames[1:]...)...)
+	if _, err := ValidateFrame8141Dependencies(cfg, db, h, signProof12714(t, p), nil, false); err == nil {
+		t.Fatal("unselected recent-root prefix admitted")
+	}
+}

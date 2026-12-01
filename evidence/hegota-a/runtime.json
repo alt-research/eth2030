@@ -2,7 +2,7 @@
   "date": "2026-12-01",
   "source_base_commit": "b4c171585e79d2f3b67b02c2d1989263141ab804",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "4b8ad70114fddf008c09b5e3ddfec72cb8420ce8db09e089663840d6ef33f270",
+  "source_fingerprint_sha256": "774c0f0fa314d609831753c7442923181e3c3d5a4d8332e2ef05a0016bd3aea5",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
@@ -110,7 +110,7 @@
     "pkg/core/execution/parallel.go": "8fead9573846e7e9e1537f0d95c991204d881177e9462ff97d72f6fe92ee1737",
     "pkg/core/execution/processor.go": "1e706fb4b091c8132b715cb18db0cac074a976380c98d6bde815cf4acd0ea42c",
     "pkg/core/execution/proof12714_lifecycle_test.go": "4714afbfda34cfa6ba7d0aa0bd400e1cc2552c5e3437b4b42aa5130b66e09f0b",
-    "pkg/core/execution/proof12714_test.go": "f7b432a43e1f2960e9b08bce97ed33b641399f02d49337769bfe78069dc27d74",
+    "pkg/core/execution/proof12714_test.go": "6d8d82ba0ae6bd513d97fa90b6a8217e0cb4dcb4c6a23fff8379e869388d975a",
     "pkg/core/execution/requests.go": "c1ede7cd7b431eea81c06565a437ab9ff382913f7013e35b4eb858dcbe881a83",
     "pkg/core/framepay/contracts/proof12714/generate.py": "553218e80a43b5d215d05a3d65fbac9d99d7e2425c99e7e2516797a7b6dc2fa6",
     "pkg/core/framepay/paymaster.go": "71a38170cdcd2d5bf928cab6148e2d819a7bd9291f6468fa18698e70b3ca2473",
@@ -152,7 +152,7 @@
     "pkg/core/types/frame_extensions_d.go": "68541de09ec4e4a500c20e71caaf30a3664f12d2288b3f7f3eb2ec812ccb1748",
     "pkg/core/types/frame_extensions_d_test.go": "483ace78f92325515b126e043ba9833392045cdf1dcbef43f014b20d27b6e9c8",
     "pkg/core/types/frame_proof12714.go": "4e4cd4730013e2acc88b6087216875d49905200540932363b8daf117a7032b9b",
-    "pkg/core/types/frame_proof12714_native.go": "787f2eb4d23ec5f40af016da0e261ce997e23ebd81507863eda8e7ec332113f4",
+    "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
     "pkg/core/types/header.go": "7adead67e100dbee6bce96c7bd1265bd816ca0473e6e0509b00ce264686f000b",
     "pkg/core/types/header_rlp.go": "f2efb61f61757b650d1670d01aee137490363c6311219be84432775682a114bb",
     "pkg/core/types/receipt.go": "86ca053d1d7c25da0aa512ccdec2bcb9dab53317ad0f10a329e43acbe7d05ca1",
@@ -382,7 +382,7 @@
     "tools/hegota/check_d.py": "2384ae1a08226d6bbfd31923f66c9896d918695dcd65212968dc79719ebb5737",
     "tools/hegota/check_e.py": "04334acacbeb3a320acfb3e3981316adb33b85737c634572878b50858c6b1c63",
     "tools/hegota/check_m0_m1.py": "228dc73b859c8755c04611de38b569e73c8465fe3567d195d380de0dc1c5640d",
-    "tools/hegota/check_native_m1.py": "d57121f1e61b6c35bde4a816c8daee79970dacfdbe7a1b31a65c7b14436db887",
+    "tools/hegota/check_native_m1.py": "c33e4b1154ead478a736b44719491ecd6aa73c5b9d64ae13cb7bc456d40e97e1",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
@@ -406,16 +406,16 @@
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "017b7f6e56d621d67a87ab21e31caaae0b4f74f9995e240e8f08aef6563326b0",
+      "sha256": "64c31ebbba95a81a5f30592a16acd2daf85e9f74564522314ba16f89d78b6398",
       "version_output": "eth2030 v0.1.0-dev (commit unknown)",
-      "run": "Fresh host build and --version; current complete suites plus changed-package race. Native PROOF devnet campaign tracked separately."
+      "run": "Fresh full build and both entrypoints following final PROOF prefix-boundary correction."
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "b68ddd67227bed0e72d870d35571cb8d320bb8ebc2e1e965d35d2e0581d3673b",
+      "sha256": "1ded516da28d7ef4126896076e7d0a8d2447909fed8f10fa760c981cce06a823",
       "version_output": "eth2030-geth v0.2.0 (commit unknown)",
-      "run": "Fresh host build and --version; current complete suites plus changed-package race. Native PROOF devnet campaign tracked separately."
+      "run": "Fresh full build and both entrypoints following final PROOF prefix-boundary correction."
     }
   ],
   "native_runtime_identity": "hegota_backend_test.go:43: runtime=native node=*node.Node engine=*backend.EngineBackend processor=core/execution.StateProcessor",
@@ -459,11 +459,14 @@
     "source_revision": "b4c171585e79d2f3b67b02c2d1989263141ab804",
     "record": "docs/reviews/pr-173/SECOND_DEVNET_LOCAL.json"
   },
-  "m1_tool_follow_up": {
-    "go_sources_unchanged_from": "4a880467cc099214525ec16cafaf76bf026ad51e",
-    "scope": "Devnet wrapper installation and fork-readiness controls only; current complete normal/optimized Python suites each pass 139 tests.",
-    "normal_log_sha256": "5fd15f978ec9b52f4de351939a00edd12dfdc0a55337410f76b2673ce75d7f23",
-    "optimized_log_sha256": "5b1c3109566687aea2aa5a654b9360ed10fe637d922f803dff5ae504903118b6",
-    "failed_hosted_attempts": "docs/reviews/pr-175/DEVNET_ATTEMPTS.json"
+  "m1_boundary_follow_up": {
+    "scope": "Only the optional PROOF public-prefix gate is narrowed: ordinary paid bodies do not acquire recent-root verifier exceptions. No consensus execution rule changes.",
+    "tested_worktree_base": "a71f8fa44308c235295f50cc07ee396d9ef60872",
+    "full_log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "race_log_sha256": "5bf48446e5429eb3ed5e1fa4b66022c4ad5789510841c44cbc0c61352b409cd9",
+    "historical_fixture_failure": {
+      "log_sha256": "f1832ae946db38546b87f212da60039f9399d74c085f2042e9ad1bf3712badd1",
+      "reason": "The initial new regression used 10000 body execution gas, below entry plus SSTORE execution costs; the fixture budget is 20000 and the actual complete corrected run is fresh."
+    }
   }
 }

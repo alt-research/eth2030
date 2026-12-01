@@ -1,7 +1,7 @@
 {
   "date": "2026-12-01",
   "timezone": "Asia/Shanghai",
-  "source_revision": "9778a8abdad2d7267cd49cd798e6260f47e1556a",
+  "source_revision": "a71f8fa44308c235295f50cc07ee396d9ef60872",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -214,9 +214,9 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "89b8a997b7025813162871e40590b8135cad9d8468ea08eb070816d70fc56b61",
+    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
     "named": {
-      "pass": 24589,
+      "pass": 24597,
       "skip": 124
     },
     "packages": {
@@ -225,5 +225,5 @@
     },
     "completed_packages": 249
   },
-  "qualification_note": "Fresh complete native log; changed M1 consumers additionally rerun under race in docs/reviews/pr-175/NATIVE_QUALIFICATION.json. Historical oracles and gates unchanged."
+  "qualification_note": "Fresh full regression after narrowing the PROOF-only recent-root public-prefix gate; existing normative profiles and oracles unchanged."
 }

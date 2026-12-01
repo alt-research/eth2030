@@ -4,9 +4,9 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "89b8a997b7025813162871e40590b8135cad9d8468ea08eb070816d70fc56b61",
+    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
     "named": {
-      "pass": 24589,
+      "pass": 24597,
       "skip": 124
     },
     "packages": {
@@ -172,5 +172,5 @@
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
-  "qualification_note": "Fresh complete native log; changed M1 consumers additionally rerun under race in docs/reviews/pr-175/NATIVE_QUALIFICATION.json. Historical oracles and gates unchanged."
+  "qualification_note": "Fresh full regression after narrowing the PROOF-only recent-root public-prefix gate; existing normative profiles and oracles unchanged."
 }

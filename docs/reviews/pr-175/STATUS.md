@@ -40,12 +40,12 @@ Public activation and unresolved combinations remain disabled.
 
 ## Validation and CI
 
-`NATIVE_QUALIFICATION.json` binds 20 required native criteria and the actual
+`NATIVE_QUALIFICATION.json` binds 21 required native criteria and the actual
 complete/race logs to source fingerprints. The complete module run passed
-24,589 named tests/subtests across 249 completed packages; the required race
-campaign passed 9,538 and the final changed-package race campaign passed 4,880.
+24,597 named tests/subtests across 249 completed packages; the required race
+campaign passed 9,546 across 48 completed packages.
 Existing optional-fixture skips retain their exact reasons in the A inventory;
-none of the 20 required M1 criteria is skipped. Build, both binary version
+none of the 21 required M1 criteria is skipped. Build, both binary version
 checks and vet pass. The historical failed race invocation naming nonexistent
 `p2p/eth` was replaced with the actual `p2p/ethproto` package and is not used
 as qualification evidence. A vet failure from newly external alias literals
@@ -63,7 +63,9 @@ The new workflow runs both adoption variants with actual signed secp256k1,
 P-256 and leanSPHINCS claims, pure-contract verification, sponsorship, canonical
 paymaster, paid/atomic rollback, expiry, adoption and negative/replay/schema
 controls. It checks both ELs, real finalized CL bids, historical state and
-restart retention. Current hosted campaign results are pending publication.
+restart retention. The corrected private campaign passed at PR head `a71f8fa4`, tested merge
+`19e7327f`; its saved raw observations are independently re-admitted in
+[DEVNET_QUALIFICATION.json](DEVNET_QUALIFICATION.json).
 
 ## Remaining qualification and isolated gates
 
@@ -101,4 +103,31 @@ The failed artifacts and cleanup outcomes are retained in
 [DEVNET_ATTEMPTS.json](DEVNET_ATTEMPTS.json). No transaction/network pass is
 inferred from that run. The final normal/optimized Python suites each pass
 139 tests. Go runtime sources are unchanged from `4a880467`; the repair changes
-the private harness and its evidence only. Hosted rerun remains required.
+the private harness and its evidence only. The corrected hosted run passed both variants; that observation remains bound
+to its tested source rather than being relabelled as a later runtime execution.
+
+
+## Private campaign evidence and final boundary correction
+
+Run [46584206859](https://github.com/alt-research/eth2030/actions/runs/46584206859)
+passed ten positive and nine negative cases per candidate, including real
+secp256k1/P-256/leanSPHINCS verification, pure contract verification,
+self/sponsored/canonical payment, paid/atomic rollback, expiry and adoption.
+All twenty tested payloads have exact non-optimistic finalized beacon-bid
+bindings and complete restarted historical readbacks. Both enclaves were
+removed. Downloaded ZIP SHA-256 matches GitHub's published artifact digests.
+
+The [preserved archive](devnet/) includes complete feature observations and
+exact selected native Engine verdicts. Its [independent re-admission script](verify_devnet.py)
+passes in normal and optimized Python and rejects 32 mutations covering missing
+cases, changed proof gas/fees/nonce/storage, missing Engine acceptance, stale
+finality/restart, wrong source/profile/images and inflated qualification claims.
+
+Final review found an overbroad local gate: a paid ordinary body targeting the
+recent-root address was rejected as though it were a recent-root validation
+prefix. The guard now applies to VERIFY frames only. A new native regression
+requires ordinary body state effects, ensures prefix simulation does not execute
+the body, and keeps the unselected VERIFY composition rejected. Consensus
+execution rules are unchanged. Complete module and required race suites were
+rerun after this correction; current-head hosted acceptance is tracked separately
+from the successful `a71f8fa4` network baseline.

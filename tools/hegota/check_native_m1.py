@@ -8,7 +8,7 @@ ROOT=Path(__file__).resolve().parents[2]
 REPORT=ROOT/'docs/reviews/pr-175/NATIVE_QUALIFICATION.json'
 REQUIRED={
  'core/config':['TestProof12714ConfigurationIsolationAndCompatibility'],
- 'core/execution':['TestProof12714NativeDefaultPrefixReplayAndSelection','TestProof12714NativeInvalidClaimsRollback','TestProof12714NativePureContextAndColdEntry','TestProof12714NativeSponsorshipPaidBodyFailure','TestProof12714CanonicalPaymasterAndHelperIdentity','TestProof12714PaymasterWithdrawalDelayAndDirectHelper','TestProof12714NativeIntrospectionAndDataVisibility','TestProof12714AccountMigrationP256RecoveryAndAuthority'],
+ 'core/execution':['TestProof12714NativeDefaultPrefixReplayAndSelection','TestProof12714NativeInvalidClaimsRollback','TestProof12714NativePureContextAndColdEntry','TestProof12714NativeSponsorshipPaidBodyFailure','TestProof12714CanonicalPaymasterAndHelperIdentity','TestProof12714PaymasterWithdrawalDelayAndDirectHelper','TestProof12714NativeIntrospectionAndDataVisibility','TestProof12714AccountMigrationP256RecoveryAndAuthority','TestProof12714RecentRootBodyDoesNotAcquirePrefixException'],
  'core/vm':['TestProof12714PureCallsAndAccessIsolation','TestDeferred8298VisibilityOwnCodeAndRollback','TestDeferred8298CreationReturnAndPendingJournal','TestDeferred8298PendingGasCaptureAndCancellation'],
  'node':['TestProof12714ThroughEngineAndRestart'],
  'txpool':['TestProof12714PoolHelperReservationAndRevalidation'],

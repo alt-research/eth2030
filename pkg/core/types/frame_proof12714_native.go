@@ -33,7 +33,7 @@ func (tx *FrameTx8141) validationPrefix12714(timestamp uint64) (int, error) {
 	logical.Frames = tx.Frames[start:]
 	// No companion recent-root profile is selected by the six-field proposal.
 	for _, f := range logical.Frames {
-		if f.Target != nil && *f.Target == RecentRootAddress {
+		if f.Mode == ModeVerify && f.Target != nil && *f.Target == RecentRootAddress {
 			return 0, errors.New("PROOF/recent-root public prefix composition is not selected")
 		}
 	}

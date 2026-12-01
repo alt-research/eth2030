@@ -35,7 +35,7 @@ qualification is inferred from this checklist.
 - [x] Compare the separate adoption revisions and retain unresolved lost-key paths.
 - [x] Run actual signed devnet cases and independent checks; document unavailable upstream qualification separately.
 - [x] Refresh source-bound A-E qualification for changed native consumers without changing oracles.
-- [ ] Repair CI, update English PR scope/results, commit and push the completed campaign.
+- [x] Repair the observed CI launch failure, update the English PR scope/results, and commit/push the native campaign and its evidence.
 
 
 Native execution/account/consumer criteria are qualified in
@@ -47,5 +47,5 @@ independent-EL qualification are not claimed.
 
 - [x] Preserve complete private observations and selected exact Engine events; independently re-admit both profiles and reject 32 archive mutations.
 - [x] Keep ordinary paid recent-root-address calls outside the unselected validation-prefix gate; prove both allowed-body and rejected-prefix behavior.
-- [ ] Complete current-head hosted CI after the final pool-boundary correction.
+- Current-head hosted verification is a live acceptance condition on [PR #175](https://github.com/alt-research/eth2030/pull/175/checks). Its required checks are authoritative; no previous run is relabelled as a new-head result.
 - [ ] Qualify a genuinely independent EL at a mutually agreed API/address/adoption profile; this remains an external acceptance gate.

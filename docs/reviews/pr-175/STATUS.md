@@ -131,3 +131,10 @@ the body, and keeps the unselected VERIFY composition rejected. Consensus
 execution rules are unchanged. Complete module and required race suites were
 rerun after this correction; current-head hosted acceptance is tracked separately
 from the successful `a71f8fa4` network baseline.
+
+
+Current-head CI is evaluated through the required checks on
+[PR #175](https://github.com/alt-research/eth2030/pull/175/checks). The result of
+that live campaign belongs to its actual source. The archive and this dated
+review retain their fixed tested identities. Documentation-only follow-ups do
+not alter the qualified Go source fingerprints or the archived observations.

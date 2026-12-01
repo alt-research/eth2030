@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "baseline_revision": "28506ab19e61f33198d24028a54c53060f9c3269",
+  "baseline_protocol_revision": "511cbbc768bbc0f8bdc5487a5cb89fcd504cc856",
+  "profiles": [
+    {
+      "id": "merged-pr173-native",
+      "role": "preserved implemented baseline",
+      "selection": "existing explicit native schedules",
+      "sources": [
+        "specs/hegota/group-c.json",
+        "specs/hegota/group-d.json",
+        "specs/hegota/group-e.json"
+      ],
+      "qualification": "existing records only; no transfer to new experiment"
+    },
+    {
+      "id": "proof-12714-9c7074e0",
+      "role": "offline experiment",
+      "selection": "explicit case profile; standalone hegota-lab only",
+      "revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+      "envelope_fields": 6,
+      "proof_mode": 4,
+      "proof_placement": "inline",
+      "local_verifier_addresses": "required caller-supplied local assignments; no official address claimed",
+      "implemented_scope": [
+        "wire",
+        "signature-hash",
+        "static-constraints",
+        "gas-budget",
+        "claim-resolution",
+        "frame-data-visibility-predicate",
+        "builtin-verifiers"
+      ],
+      "not_qualified": [
+        "pure-EVM execution",
+        "account authorization",
+        "payment/body execution",
+        "pool admission",
+        "RPC/P2P/Engine",
+        "reorg/restart",
+        "multi-client devnet",
+        "public activation"
+      ],
+      "incompatible_with": [
+        "signature-list envelope",
+        "EIP-8504 mode-4 semantics",
+        "unselected keyed PROOF composition"
+      ]
+    },
+    {
+      "id": "adoption-12716-761fc8a1",
+      "role": "source-pinned candidate",
+      "selection": "not implemented or activated",
+      "revision": "761fc8a1dd5b1637cacdd09c7704594aeda62f5a",
+      "qualification": "comparison plan only"
+    }
+  ],
+  "sources": [
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/eip-8141-proof.md",
+      "repository": "ethereum/EIPs",
+      "revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+      "upstream_path": "EIPS/eip-8141.md",
+      "url": "https://github.com/ethereum/EIPs/blob/9c7074e01b8698e057aa46363761a902f4e3edd8/EIPS/eip-8141.md",
+      "sha256": "76c22e4eb9f64ad01a12a0dc39907cc37073e11a9ed60aae8c01c0afc19dd9d1",
+      "git_blob": "34c100b527b88e46de9991478c48c3263c626bb1"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/eip-8298-deferred.md",
+      "repository": "ethereum/EIPs",
+      "revision": "761fc8a1dd5b1637cacdd09c7704594aeda62f5a",
+      "upstream_path": "EIPS/eip-8298.md",
+      "url": "https://github.com/ethereum/EIPs/blob/761fc8a1dd5b1637cacdd09c7704594aeda62f5a/EIPS/eip-8298.md",
+      "sha256": "364c0fbf2a48c80edbd23a661ca0cb981669d59021c9916966e5b197f5f83364",
+      "git_blob": "72f38a5cec4fae16fd0c9de1f9ccbfa4f1423b2e"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Address.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Address.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Address.lean",
+      "sha256": "3f8e5c013649b8fb55a53485c5d82aeb847af8433056eeaa42f429b4246043cf",
+      "git_blob": "fecf80c59662b4b351da1f0044e1cf18aed44953"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Constants.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Constants.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Constants.lean",
+      "sha256": "9c64094dad723f5e3b1cfadecd1aa9d7c84c5a2c9e94daaa5497da5850b70d85",
+      "git_blob": "a4f16b861aee2213ce8ff1c7750ac4985d07c86e"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Digest.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Digest.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Digest.lean",
+      "sha256": "541d4821385a3404d44e82108b7623be709b9fd384d9676772f88f323c2bb5bd",
+      "git_blob": "fadc82fc165fd656e764eb3495bb39ec45794422"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Encoding.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Encoding.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Encoding.lean",
+      "sha256": "cbd787250e88c26203d28a945fe0eda07ce7c63a198020d02f8535a006c38099",
+      "git_blob": "a84f3cfa8b1b7a858b61a46db7c1dc66980e7854"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Errors.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Errors.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Errors.lean",
+      "sha256": "a8a07678b16646fbc2a144fcf3023d972c64a2b6bf01d15659bb0ac848c980f8",
+      "git_blob": "d10800d1f242483a1bd657ea2065e6355cd365ec"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Fors.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Fors.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Fors.lean",
+      "sha256": "6d3c35d8b86795ae2d4e52d2b168c08e8c9c040212e6c3207d23a65771879f53",
+      "git_blob": "a0ead586879bcbed0eb721cee59894a86c8e3931"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/LICENSE",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "LICENSE",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/LICENSE",
+      "sha256": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
+      "git_blob": "670154e3538863b2d9891fd5483160fbdfc89164"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Ots.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Ots.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Ots.lean",
+      "sha256": "2855fe6807a241b7afb84aa04addadf2ef3eb91df95877599da1460f89b0c3e8",
+      "git_blob": "ca82795bf444955b67dfc47c787eb315be09e024"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Serialization.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Serialization.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Serialization.lean",
+      "sha256": "1a95e4c46e8717ebbe17a0936ec21d15c08ca02e63c6495c2bdc8728e437cb78",
+      "git_blob": "d7d3fc79b84c7f3eb7f183f017010e42dde80048"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Tree.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Tree.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Tree.lean",
+      "sha256": "c9f775f5b65afe41ffb45745675a83d4a6142c626a505aa42bc5ed24f00bb1ff",
+      "git_blob": "88a88825790140a7417c85f287d3df3cde89778f"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/TweakableHash.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/TweakableHash.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/TweakableHash.lean",
+      "sha256": "b184626730400299f6381a85bccd318e5bb9cc487b8234cbf1fd6387f20f35c4",
+      "git_blob": "a885549a35bd08a703f459dce1a7eedc05d8cfe7"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Types.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Types.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Types.lean",
+      "sha256": "d9005a76ab6b7fde1c3422b737fbf095ab2c32703df9df8950b5182aea4fa41e",
+      "git_blob": "af56885e96c7d920b7096e1185a30572497f488c"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/Verify.lean",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "EthLib/Cryptography/Sphincs/Verify.lean",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/EthLib/Cryptography/Sphincs/Verify.lean",
+      "sha256": "5e493d4b22183c9bee7b9566623322aa540e1389dc6f0cd2d399e25da3985112",
+      "git_blob": "4be4164b3a9fe37dcdc0e35e2ba9d0153eedbd54"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/observations/adoption-pr.json",
+      "role": "dated mutable-upstream observation, not normative text",
+      "sha256": "758ffb33f288ea682ed5aa7b1ec97f1be9a970d644b11f476a0b0a1e85659b5b"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/observations/devnet3.json",
+      "role": "dated mutable-upstream observation, not normative text",
+      "sha256": "04e6ace23b8b8483923f139d1c278c591a41f3b1cbf2cb4ad270ce9a33e4a664"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/observations/proof-pr.json",
+      "role": "dated mutable-upstream observation, not normative text",
+      "sha256": "269168d327dafb3c759d6b4eb2d1b4afcf29e0665efb9ad1d07566626e23a4ec"
+    },
+    {
+      "path": "specs/hegota/experiments/m0-m1/upstream/ethlib/verify_valid_known_answer.yaml",
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "upstream_path": "tests/cryptography/sphincs/verify/verify_valid_known_answer/data.yaml",
+      "url": "https://github.com/ethereum/EthLib/blob/f0e41b61ed6349f7ae35e8a4528c7da847bf27a8/tests/cryptography/sphincs/verify/verify_valid_known_answer/data.yaml",
+      "sha256": "e7507b8190ba85f8427ee73a4c91aa9a983f99545b552cd4ba0cf222b2e8b0cf",
+      "git_blob": "a7c01276a692422912f7b081aba98161423e986f"
+    }
+  ],
+  "preserved_baselines": [
+    {
+      "path": "specs/hegota/group-c.json",
+      "sha256": "672e4d277e3c2083659aa6199a7f87882ba1d2ce7d0294ca4884cbd33f266923",
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+    },
+    {
+      "path": "specs/hegota/group-d.json",
+      "sha256": "3e246ed5b97ba72664b6ee988e5012962f3270083cd74673828480f183e6565d",
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+    },
+    {
+      "path": "specs/hegota/group-e.json",
+      "sha256": "d1b0fe33fa6e196519d5a7198e5b36ea0ba652da9cccded1118ce5159655f3fe",
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+    },
+    {
+      "path": "docs/reviews/pr-173/NORMATIVE_SCOPE.md",
+      "sha256": "0734ab45513abe933cd5efe599f1f0a6d255caf64ef7967cf2850eedb843e951",
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+    },
+    {
+      "path": "docs/reviews/pr-173/DEVNET_TESTING.md",
+      "sha256": "dc2cf76004af0066136ab774dd81e2bcae0fb80f3460d03d67544b7b8008070f",
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+    }
+  ],
+  "public_activation": false,
+  "release_gates": [
+    "official verifier addresses and fork pin",
+    "complete native PROOF runtime and public prefix integration",
+    "8250/7906/8272 composition authority and vectors",
+    "selected adoption semantics and ecosystem migration",
+    "canonical paymaster source/runtime/helper artifacts",
+    "FOCIL/Engine/witness composition",
+    "independent-client and network qualification"
+  ],
+  "reference_dependencies": [
+    {
+      "path": "refs/EIPs/EIPS/eip-7594.md",
+      "revision": "ade9e9cab7e148bba4cd293f916a4a189cd7a8aa",
+      "sha256": "34b8426335cfd3f6f335ac2e3d3d0ef42bd0b007b0cc653fef130e29e3b212e4",
+      "scope": "Referenced primitive parameter; read-only reference pin"
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-7825.md",
+      "revision": "ade9e9cab7e148bba4cd293f916a4a189cd7a8aa",
+      "sha256": "86e82af6cfba9593efb3f8cc16ccc23f13bb0e82c4e7782679cf71b95fcc2fe3",
+      "scope": "Referenced primitive parameter; read-only reference pin"
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-7976.md",
+      "revision": "ade9e9cab7e148bba4cd293f916a4a189cd7a8aa",
+      "sha256": "e8ca247a5565f78af284f1211f3e24d37813f892b73058c79c53562914204859",
+      "scope": "Referenced primitive parameter; read-only reference pin"
+    }
+  ]
+}

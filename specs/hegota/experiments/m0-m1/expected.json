@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "profile": "proof-12714-9c7074e0",
+  "scope": "offline-proof-primitives",
+  "cases": [
+    {
+      "case_id": "lean-kat",
+      "path": "cases/lean-kat.json",
+      "request_sha256": "3a9ef283c6d5991cb03d30b52c58ab76b9ce40159801f98410705082411b2990",
+      "outcome": "completed",
+      "transaction_hash": "0x052c916f03f5438653bf9dd781be3d546b3e1e3f437551c87669cf779854354d",
+      "signing_hash": "0x737aa27817ec5cece4cd688c3db3d0f78001bd917bc8276bbc4358a7af2314c6",
+      "budget": {
+        "Intrinsic": 137818,
+        "CalldataFloor": 512470,
+        "ExecutionReservation": 512470,
+        "StateReservation": 0,
+        "MaxGas": 512470
+      },
+      "builtin_verification": "passed",
+      "proof_count": 1
+    },
+    {
+      "case_id": "lean-invalid",
+      "path": "cases/lean-invalid.json",
+      "request_sha256": "1bc6c580012a04a15c7c9236c8e7a123d83956af174cbac32b2c14d5cac899a4",
+      "outcome": "rejected",
+      "transaction_hash": "0xbf25ec50c2bbbaef4ab7e0338376f68fc644a9d911525afd825ed4756bec433d",
+      "signing_hash": "0x737aa27817ec5cece4cd688c3db3d0f78001bd917bc8276bbc4358a7af2314c6",
+      "budget": {
+        "Intrinsic": 137818,
+        "CalldataFloor": 512470,
+        "ExecutionReservation": 512470,
+        "StateReservation": 0,
+        "MaxGas": 512470
+      },
+      "builtin_verification": "failed",
+      "proof_count": 0
+    },
+    {
+      "case_id": "unknown-verifier",
+      "path": "cases/unknown-verifier.json",
+      "request_sha256": "9a414fee79cac95a1d5a91e4dd437cde6519db25d5ebce05e63e9f6b31bd75fa",
+      "outcome": "rejected",
+      "transaction_hash": "0x578980ddfbc24e9f4ada00f94cde76c627f2c173bddb42194eacff82b097489d",
+      "signing_hash": "0xc3d9a09bdfe2185e4022e41ef4e0ce0f3385c34f1f0c049292367cdb0abfa1e0",
+      "budget": {
+        "Intrinsic": 137818,
+        "CalldataFloor": 512470,
+        "ExecutionReservation": 512470,
+        "StateReservation": 0,
+        "MaxGas": 512470
+      },
+      "builtin_verification": "failed",
+      "proof_count": 0
+    },
+    {
+      "case_id": "inspection-only",
+      "path": "cases/inspection-only.json",
+      "request_sha256": "256821bea80ffac45893146c4607003d960bdff974e10225d6e9bc06c1751f8f",
+      "outcome": "completed",
+      "transaction_hash": "0x052c916f03f5438653bf9dd781be3d546b3e1e3f437551c87669cf779854354d",
+      "signing_hash": "0x737aa27817ec5cece4cd688c3db3d0f78001bd917bc8276bbc4358a7af2314c6",
+      "budget": {
+        "Intrinsic": 137818,
+        "CalldataFloor": 512470,
+        "ExecutionReservation": 512470,
+        "StateReservation": 0,
+        "MaxGas": 512470
+      },
+      "builtin_verification": "not_requested",
+      "proof_count": 0
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "observed_date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "url": "https://github.com/ethereum/EIPs/pull/12714",
+  "title": "Update EIP-8141: Add `PROOF` frame mode",
+  "state": "open",
+  "updated_at": "2026-11-30T23:54:48Z",
+  "head": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+  "merged_at": null,
+  "body": "For a while now we have been going back and forth on whether the `signature_list` is sufficient and future compatible or if we should describe signatures (and proofs generally) via a specific frame mode.\n\nAfter a lot of contemplation, I think I am leaning towards introducing an explicit mode for expressing certain cryptographic claims. This was a core idea in EIP-8288 and I have attempted to back port the thinking here into EIP-8141, but with a slightly more generalized take.\n\nA consistent point of feedback on frames that I have received is that the signature list is not easily extensible by other EVM chains. I think I agree that the frame mode version feels more permissionless. It also clears up a longstanding wart of the original design: the ARBITRARY signature type.\n\nI've also added leanSPHINCS as a protocol verifier into the mix, since it sounds like the scheme will be finalized in time to be included with Hegota and I think it is valuable for frames to ship with a good PQ signature scheme from day 1.\n\nThe named verifier precompiles work directly as targets for proof frames as they consume the expected (key, msg, proof) data. Any contract can implement this interface and become a verifier. In the future, something like leanPCS+a glue verifier could also become the target of PROOF frames allow for generalized aggregatable claims."
+}

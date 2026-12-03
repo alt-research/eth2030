@@ -12,3 +12,12 @@
 - [x] Commit, push and prepare an English PR with validated scope.
 
 This branch does not activate unresolved 8141/8288 compositions, change public consensus presets, or claim a devnet run.
+
+## Follow-up bug review
+
+- [ ] Reproduce and close qualification false positives, including a successful no-op verifier.
+- [ ] Bound RLP list parsing before allocating attacker-selected item counts.
+- [ ] Align Go/Python evidence schema and fresh-case admission controls.
+- [ ] Serialize native child allocation with proving and preflight resource bounds.
+- [ ] Add regression tests, repeat native/disabled builds and record review evidence.
+- [ ] Commit and push fixes; verify the resulting PR checks.

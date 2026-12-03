@@ -1,2 +1,3 @@
 # Preserve upstream snapshots byte-for-byte, including original whitespace.
 specs/hegota/experiments/m0-m1/upstream/** -whitespace
+specs/hegota/experiments/pq-8288-i0-i2/** -whitespace

@@ -8,7 +8,7 @@ The [source lock](../../../specs/hegota/experiments/pq-8288-i0-i2/source-lock.js
 
 The new module is [pkg/research/pq8288](../../../pkg/research/pq8288/README.md). Its Go dependency and checksum locks are independent. The main client module's go.mod/go.sum, node config, generic transaction identity,8504 witness schema and existing public presets are unchanged. The main module exposes only a standalone experimental policy evaluator, never installed by node fork selection.
 
-PR #176's security fixes and PR #177's FOCIL follow-up remain separate open work at the recorded snapshot. This branch does not copy their changes or enable Frame inclusion lists. Implementation started from merged master81ad019f in an isolated worktree.
+PR #176's security fixes and PR #177's FOCIL follow-up remain separate open work at the recorded snapshot. This branch does not copy their changes or enable Frame inclusion lists. Implementation started from merged master81ad019f in an isolated worktree and rebased cleanly onto master0cbd16b4 (PR #178, website/domain changes only). The tested client Go tree and dependency lock are identical between those bases.
 
 ## I1: authentic signing and account-policy prerequisites
 
@@ -76,3 +76,9 @@ The module README gives build and artifact-generation commands. The dedicated [w
 The checker rejects stale/missing tests, skipped/failed/truncated logs, wrong package owners, altered sources, wrong algorithms/profiles, dropped cases and inflated scope. The Go bundle tests additionally mutate valid-digest cryptographic artifacts to ensure checks are not merely hashing bytes. Python uses a separate RLP/Keccak implementation and rejects duplicate JSON keys.
 
 Local results are in [VALIDATION.json](VALIDATION.json). Hosted results belong to the actual pushed source and are tracked separately. Historical PR #175 evidence was not rewritten to claim new experiments.
+
+## Preliminary measurements
+
+On an Apple M5 with24GiB RAM and2 native threads, the256-case component exercise produced214,100aggregate bytes versus1,981,440raw signature bytes alone. Two-case aggregation produced155,472bytes, exceeding its15,480raw signature bytes. These are proof-byte comparisons, not total network savings. The256-case aggregate proving step took about3.45seconds; fresh signing/key generation and Go policy checks took about61.37seconds separately. The complete process peaked near3.59GiB RSS; verification-only peaked near284MiB. Native allocators retain peak pages, which supports using a bounded worker before network service integration.
+
+The three one-operation microbench samples are preliminary local observations, not slot-budget or production throughput qualification. Full raw/builder/mempool network comparisons remain I4/I5 work.

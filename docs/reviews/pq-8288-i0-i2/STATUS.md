@@ -1,6 +1,6 @@
 # I0–I2 status
 
-Updated 3 December 2026 (Asia/Shanghai). Based on upstream master81ad019f.
+Updated 3 December 2026 (Asia/Shanghai). Started from upstream master81ad019f; rebased cleanly onto website-only master0cbd16b4.
 
 The independently verifiable source-lock, fresh PQ signature/policy and real leanVM aggregation components are implemented and locally validated. This is a nonactivated component delivery. Full latest I1 node/pool/RPC/persisted-profile integration remains gated; I3–I6 and new devnets are not claimed complete.
 

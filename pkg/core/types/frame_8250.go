@@ -215,7 +215,7 @@ func (tx *FrameTx8141) NonceProfile8250() *FrameTx8250Delta {
 
 // SameReplayIdentity compares the exact public replacement identity.
 func (tx *FrameTx8141) SameReplayIdentity(other *FrameTx8141) bool {
-	if tx.Sender != other.Sender || tx.Nonce != other.Nonce || tx.nonce8250 != other.nonce8250 || len(tx.nonceKeys8250) != len(other.nonceKeys8250) {
+	if tx.Sender != other.Sender || tx.Nonce != other.Nonce || tx.proof12714 != other.proof12714 || tx.nonce8250 != other.nonce8250 || len(tx.nonceKeys8250) != len(other.nonceKeys8250) {
 		return false
 	}
 	for i, key := range tx.nonceKeys8250 {

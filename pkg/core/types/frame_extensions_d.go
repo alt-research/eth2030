@@ -9,6 +9,7 @@ import (
 // FrameExtensions selects explicit fork rules without changing transaction
 // bytes or mutating shared transactions during head/candidate revalidation.
 type FrameExtensions struct {
+	Proof12714 bool
 	Proof8504  bool
 	Assert7906 bool
 }
@@ -80,6 +81,9 @@ func SortDependencies8504(deps []Dependency8504) []Dependency8504 {
 }
 
 func (tx *FrameTx8141) HasProofFrames8504() bool {
+	if tx.proof12714 {
+		return false
+	}
 	for _, f := range tx.Frames {
 		if f.Mode == ModeProof8504 {
 			return true
@@ -97,6 +101,9 @@ func (tx *FrameTx8141) Dependencies8504() ([]Dependency8504, error) {
 }
 
 func (tx *FrameTx8141) dependencies8504(signingHash Hash) ([]Dependency8504, error) {
+	if tx.proof12714 {
+		return nil, nil
+	}
 	var out []Dependency8504
 	for _, f := range tx.Frames {
 		if f.Mode != ModeProof8504 {

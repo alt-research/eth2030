@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:eth2030:hegota:result:1",
+  "title": "Scoped offline PROOF primitive result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "profile",
+    "source_revision",
+    "scope",
+    "request_sha256",
+    "transaction_hash",
+    "signing_hash",
+    "budget",
+    "builtin_verification",
+    "proofs",
+    "transaction_validity",
+    "account_authorization",
+    "public_activation",
+    "outcome"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "case_id": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "source_revision": {
+      "const": "9c7074e01b8698e057aa46363761a902f4e3edd8"
+    },
+    "scope": {
+      "const": "offline-proof-primitives"
+    },
+    "request_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "transaction_hash": {
+      "type": "string"
+    },
+    "signing_hash": {
+      "type": "string"
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Intrinsic",
+        "CalldataFloor",
+        "ExecutionReservation",
+        "StateReservation",
+        "MaxGas"
+      ],
+      "properties": {
+        "Intrinsic": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "CalldataFloor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "ExecutionReservation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "StateReservation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "MaxGas": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        }
+      }
+    },
+    "builtin_verification": {
+      "enum": [
+        "not_requested",
+        "failed",
+        "passed"
+      ]
+    },
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "index",
+          "scheme",
+          "precompile_gas_used"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "scheme": {
+            "enum": [
+              "secp256k1",
+              "p256",
+              "leansphincs"
+            ]
+          },
+          "precompile_gas_used": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "transaction_validity": {
+      "const": "not_evaluated"
+    },
+    "account_authorization": {
+      "const": "not_evaluated"
+    },
+    "public_activation": {
+      "const": false
+    },
+    "outcome": {
+      "enum": [
+        "rejected",
+        "completed"
+      ]
+    },
+    "error": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

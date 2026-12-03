@@ -23,6 +23,9 @@ func (tx *FrameTx8141) ValidationPrefix8141WithExtensions(timestamp uint64, exte
 }
 
 func (tx *FrameTx8141) validationPrefix8141(timestamp uint64) (int, error) {
+	if tx.proof12714 {
+		return tx.validationPrefix12714(timestamp)
+	}
 	if len(tx.Frames) == 0 {
 		return 0, errors.New("Frame validation prefix is missing")
 	}
@@ -102,6 +105,17 @@ func (tx *FrameTx8141) validationPrefix8141(timestamp uint64) (int, error) {
 // ValidationDeployIndex8141 skips the protocol verifiers. Call only after
 // ValidationPrefix8141 has accepted the grammar.
 func (tx *FrameTx8141) ValidationDeployIndex8141() int {
+	if tx.proof12714 {
+		n := tx.ProofCount12714()
+		logical := *tx
+		logical.proof12714 = false
+		logical.Frames = tx.Frames[n:]
+		i := logical.ValidationDeployIndex8141()
+		if i < 0 {
+			return -1
+		}
+		return n + i
+	}
 	if tx.HasProofFrames8504() {
 		logical, indices := tx.withoutProofFrames8504()
 		index := logical.ValidationDeployIndex8141()

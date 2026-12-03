@@ -60,6 +60,33 @@ class ExternalHezeTests(unittest.TestCase):
             self.assertEqual(actions[2:4], [("stop", external.base.CL[0]), ("start", external.base.CL[0])])
             self.assertEqual(actions[-2:], [("start", v) for v in reversed(validators)])
 
+    def test_isolated_restart_is_last_after_every_live_control(self):
+        order = []
+        def control(name):
+            def run(*args):
+                self.assertEqual(args, ("owned", "fixture", "output"))
+                order.append(name)
+                return {"observed": name}
+            return run
+        with patch.object(external, "invalid_exemptions", side_effect=control("invalid")), \
+             patch.object(external, "full_exemption", side_effect=control("full")), \
+             patch.object(external, "resources", side_effect=control("transport")), \
+             patch.object(external, "omission", side_effect=control("restart")):
+            result = external.followup_controls("owned", "fixture", "output")
+        self.assertEqual(order, ["invalid", "full", "transport", "restart"])
+        self.assertEqual(set(result), {"invalid_exemptions", "full_exemption", "pq_transport", "negative"})
+
+    def test_failed_live_control_cannot_be_replaced_by_restart_success(self):
+        with patch.object(external, "invalid_exemptions", side_effect=ValueError("missing native verdict")), \
+             patch.object(external, "full_exemption") as full, \
+             patch.object(external, "resources") as transport, \
+             patch.object(external, "omission") as restart:
+            with self.assertRaisesRegex(ValueError, "missing native verdict"):
+                external.followup_controls("owned", "fixture", "output")
+            full.assert_not_called()
+            transport.assert_not_called()
+            restart.assert_not_called()
+
     def test_peer_diagnostics_survive_one_unavailable_service(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory)

@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "baseline": "28506ab19e61f33198d24028a54c53060f9c3269",
+  "decisions": [
+    {
+      "id": "R01",
+      "question": "PROOF container and encoding",
+      "classification": "selected_experiment",
+      "authority": "EIPs PR #12714 at 9c7074e0; ACDT direction recorded by EELS #4069",
+      "current_boundary": "wire/hash/static/pricing primitives implemented; pure execution and native consumers pending",
+      "next_evidence": "Six-field versus signature-list decoding; leading claims and exact byte/hash results",
+      "public_activation": false
+    },
+    {
+      "id": "R02",
+      "question": "Verifier addresses and pure context",
+      "classification": "incomplete_assignment",
+      "authority": "EIPs PR #12714; three addresses TBD",
+      "current_boundary": "explicit local builtin addresses only; no installed node precompiles",
+      "next_evidence": "Pure opcode restrictions, nested precompile calls, delegation rejection, isolated access sets and entry/full-frame charging",
+      "public_activation": false
+    },
+    {
+      "id": "R03",
+      "question": "SETCODEFROM immediate/deferred revisions",
+      "classification": "candidate_unselected",
+      "authority": "EIPs PR #12716 at 761fc8a1 versus existing selected EIP-8298",
+      "current_boundary": "source snapshots and comparison matrix; immediate native baseline preserved",
+      "next_evidence": "Same account/module scenarios, per-frame visibility and rollback, lost-key migration limitations",
+      "public_activation": false
+    },
+    {
+      "id": "R04",
+      "question": "FOCIL / Frame omission obligation",
+      "classification": "conditional_composition_conflict",
+      "authority": "Existing C01; EIPs #12394 remains a candidate",
+      "current_boundary": "M2; no eligibility exception added",
+      "next_evidence": "Fixed-payload omission/insertion counterexample and bounded candidate validation",
+      "public_activation": false
+    },
+    {
+      "id": "R05",
+      "question": "FOCIL / byte capacity",
+      "classification": "conditional_composition_conflict",
+      "authority": "Existing C02; EIPs #12723 remains a candidate",
+      "current_boundary": "M2; no size exemption selected",
+      "next_evidence": "EL/CL/BAL/requests/witness dimensions and bound/censorship cost",
+      "public_activation": false
+    },
+    {
+      "id": "R06",
+      "question": "IL view binding and lifetime",
+      "classification": "missing_contract",
+      "authority": "Engine issues #1025/#1027",
+      "current_boundary": "M2; existing last-view behavior remains documented",
+      "next_evidence": "Retry, pruning, changed view, restart, optimistic validation and multiple CL callers",
+      "public_activation": false
+    },
+    {
+      "id": "R07",
+      "question": "PQ data / omitted IL",
+      "classification": "missing_contract",
+      "authority": "Existing C04; re-evaluate under inline PROOF and future elision",
+      "current_boundary": "No missing-data success or consensus exemption",
+      "next_evidence": "Authenticate omitted claim/proof bytes, availability, budget and CL/Engine obligations",
+      "public_activation": false
+    },
+    {
+      "id": "R08",
+      "question": "Canonical paymaster versions",
+      "classification": "artifact_and_interface_selection",
+      "authority": "PR #12714 replaces SIGPARAM with proof-index authorization and introduces a helper; #12041 is a distinct open artifact",
+      "current_boundary": "No old runtime relabeled compatible with PROOF",
+      "next_evidence": "Exact runtime/helper/compiler artifacts, code matching, admin/auth paths, reservation and dependency revalidation",
+      "public_activation": false
+    },
+    {
+      "id": "R09",
+      "question": "Keyed nonce / ASSERT / recent-root composition",
+      "classification": "composition_not_selected",
+      "authority": "Current selected companion EIPs versus PR #12714 changes to frame/signature representation",
+      "current_boundary": "No keyed PROOF, ASSERT or recent-root composition inferred from six-field base",
+      "next_evidence": "Explicit delta, decoder disambiguation, opcodes, signing hashes and independent vectors",
+      "public_activation": false
+    },
+    {
+      "id": "R10",
+      "question": "PQ assumptions and aggregation",
+      "classification": "separate_security_qualification",
+      "authority": "Selected EthLib f0e41b61; EIP-8288 aggregation remains independently gated",
+      "current_boundary": "Builtin verification only; no aggregate security or benchmark claim",
+      "next_evidence": "Concrete scheme/parameter lifetime, proof-system assumptions, extraction losses and realistic proving deadlines",
+      "public_activation": false
+    }
+  ]
+}

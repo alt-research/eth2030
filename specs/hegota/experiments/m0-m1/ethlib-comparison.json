@@ -1,0 +1,219 @@
+{
+  "selected_revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+  "prior_revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+  "modules": [
+    {
+      "path": "EthLib/Cryptography/Sphincs/Address.lean",
+      "selected_blob": "fecf80c59662b4b351da1f0044e1cf18aed44953",
+      "prior_blob": "96ce8c1434ccbd916316f771f3c6c916d8a832e1"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Constants.lean",
+      "selected_blob": "a4f16b861aee2213ce8ff1c7750ac4985d07c86e",
+      "prior_blob": "a4f16b861aee2213ce8ff1c7750ac4985d07c86e"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Digest.lean",
+      "selected_blob": "fadc82fc165fd656e764eb3495bb39ec45794422",
+      "prior_blob": "1a8bd9b06f34dc5ed277e20cd5745c5d2ef83fee"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Encoding.lean",
+      "selected_blob": "a84f3cfa8b1b7a858b61a46db7c1dc66980e7854",
+      "prior_blob": "dad9def3af7d8e222f07363c127c7af8f53167f6"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Errors.lean",
+      "selected_blob": "d10800d1f242483a1bd657ea2065e6355cd365ec",
+      "prior_blob": "d10800d1f242483a1bd657ea2065e6355cd365ec"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Fors.lean",
+      "selected_blob": "a0ead586879bcbed0eb721cee59894a86c8e3931",
+      "prior_blob": "b8f11d16cd28907398e1f94bf8c1b5550855aeb5"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/KeyGen.lean",
+      "selected_blob": "4260504e3d1886d684bfe2d4b3531da476530d2c",
+      "prior_blob": "914ab341df364fe37bb60204737feb1daa812c3f"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Ots.lean",
+      "selected_blob": "ca82795bf444955b67dfc47c787eb315be09e024",
+      "prior_blob": "c3ac893d5fe32535345a659b2f435cd7ad233805"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/README.md",
+      "selected_blob": "5264335c77d3b1bb1817ce507b57802f0649f544",
+      "prior_blob": "8d92208dc030c2d49e88b3235827d1443b376f79"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Serialization.lean",
+      "selected_blob": "d7d3fc79b84c7f3eb7f183f017010e42dde80048",
+      "prior_blob": "d100eefd5b81d293c9274000b56fe44eddd98b86"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Sign.lean",
+      "selected_blob": "7f8769646e26a8ac242ec58933f4ef762d546520",
+      "prior_blob": "3dcedca71e0a0f7a12c278cfaa4737dd807afa16"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Tree.lean",
+      "selected_blob": "88a88825790140a7417c85f287d3df3cde89778f",
+      "prior_blob": "94efd72cdbef6d47ca5326b0548f56c4eeff12aa"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/TweakableHash.lean",
+      "selected_blob": "a885549a35bd08a703f459dce1a7eedc05d8cfe7",
+      "prior_blob": "08b53cb1086951d7ef9cbd3e397ab198b5e69386"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Types.lean",
+      "selected_blob": "af56885e96c7d920b7096e1185a30572497f488c",
+      "prior_blob": "af56885e96c7d920b7096e1185a30572497f488c"
+    },
+    {
+      "path": "EthLib/Cryptography/Sphincs/Verify.lean",
+      "selected_blob": "4be4164b3a9fe37dcdc0e35e2ba9d0153eedbd54",
+      "prior_blob": "4be4164b3a9fe37dcdc0e35e2ba9d0153eedbd54"
+    }
+  ],
+  "verification_vectors": [
+    {
+      "path": "tests/cryptography/sphincs/verify/format.md",
+      "selected_tree": "6b635cbeaef4466d08cbfc2e8fccb58760202d6e",
+      "prior_tree": "6b635cbeaef4466d08cbfc2e8fccb58760202d6e"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_long_signature",
+      "selected_tree": "d454b7b9640f0d4d797dd712f30fc8ff32cd75c2",
+      "prior_tree": "d454b7b9640f0d4d797dd712f30fc8ff32cd75c2"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_other_key",
+      "selected_tree": "76eab7283e599de9393558544b03cef4abdcf425",
+      "prior_tree": "76eab7283e599de9393558544b03cef4abdcf425"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_short_message",
+      "selected_tree": "4ee2d66aa3af236d52a63313112c8be91ea748e5",
+      "prior_tree": "4ee2d66aa3af236d52a63313112c8be91ea748e5"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_short_public_key",
+      "selected_tree": "b6e8cb1ce9011028ae5f5c238503632bf269c82f",
+      "prior_tree": "b6e8cb1ce9011028ae5f5c238503632bf269c82f"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_short_signature",
+      "selected_tree": "c959f16b98b24bb26c4ba9e9dd0d3a5c5ca0e189",
+      "prior_tree": "c959f16b98b24bb26c4ba9e9dd0d3a5c5ca0e189"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_bottom_chain_value",
+      "selected_tree": "7f904a1e98f59b089e98279c8ac90cbdd5f6b145",
+      "prior_tree": "7f904a1e98f59b089e98279c8ac90cbdd5f6b145"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_bottom_counter",
+      "selected_tree": "11fe8c44fede035a47a8d6e2c7af223298cae539",
+      "prior_tree": "11fe8c44fede035a47a8d6e2c7af223298cae539"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_bottom_sibling",
+      "selected_tree": "39ae23d38d230b1572064b8edf410f29d6effdaa",
+      "prior_tree": "39ae23d38d230b1572064b8edf410f29d6effdaa"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_fors_path_node",
+      "selected_tree": "a2992312c16720af4c4b2614c8f01f529947fcb9",
+      "prior_tree": "a2992312c16720af4c4b2614c8f01f529947fcb9"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_fors_secret",
+      "selected_tree": "25396e958f2e8cb2200e93d7c48126043e45f672",
+      "prior_tree": "25396e958f2e8cb2200e93d7c48126043e45f672"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_middle_chain_value",
+      "selected_tree": "81ace92322ec5095ed62fd0a21e84f2f1fc657f2",
+      "prior_tree": "81ace92322ec5095ed62fd0a21e84f2f1fc657f2"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_middle_counter",
+      "selected_tree": "911da5ed2a98c8009c206f44f362f88296bf4e22",
+      "prior_tree": "911da5ed2a98c8009c206f44f362f88296bf4e22"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_middle_sibling",
+      "selected_tree": "954a162b21a46c8b2bead811b8ec9df4f70ed935",
+      "prior_tree": "954a162b21a46c8b2bead811b8ec9df4f70ed935"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_randomizer",
+      "selected_tree": "83bae034ba3262e547769266219dfc3d02bbf18f",
+      "prior_tree": "83bae034ba3262e547769266219dfc3d02bbf18f"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_top_chain_value",
+      "selected_tree": "c01eedb034ea2ae675dcf2d77eab716447608311",
+      "prior_tree": "c01eedb034ea2ae675dcf2d77eab716447608311"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_top_counter",
+      "selected_tree": "8f482701a0a61e4d99a6809031cec879208003e3",
+      "prior_tree": "8f482701a0a61e4d99a6809031cec879208003e3"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_top_last_sibling",
+      "selected_tree": "f9113d547eeaecf5a1331bf629ca2f3f9c0d9eb2",
+      "prior_tree": "f9113d547eeaecf5a1331bf629ca2f3f9c0d9eb2"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_tampered_top_sibling",
+      "selected_tree": "a32d3b8909bd07a373ad717cde68ee41986bce3d",
+      "prior_tree": "a32d3b8909bd07a373ad717cde68ee41986bce3d"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_valid_known_answer",
+      "selected_tree": "0c6883785f8ecd997937ad7cb99aa35bc45e7847",
+      "prior_tree": "0c6883785f8ecd997937ad7cb99aa35bc45e7847"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_valid_zero_message",
+      "selected_tree": "e0525d1950fb138b9d1046c588d0c167aebc6b4d",
+      "prior_tree": "e0525d1950fb138b9d1046c588d0c167aebc6b4d"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_valid_zero_seed",
+      "selected_tree": "be320760336666b3601213f6dfd2cbd3f9bb5ad7",
+      "prior_tree": "be320760336666b3601213f6dfd2cbd3f9bb5ad7"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_wrong_message",
+      "selected_tree": "96df93392d9b99b206042cf11c6cf2ce776ea5ae",
+      "prior_tree": "96df93392d9b99b206042cf11c6cf2ce776ea5ae"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_wrong_pk_seed",
+      "selected_tree": "c149132ae404ad0d809e5b32a884750a92e647fb",
+      "prior_tree": "c149132ae404ad0d809e5b32a884750a92e647fb"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_wrong_root",
+      "selected_tree": "c9e9d8abb8ebee30f7d50f484270fe0c414851c6",
+      "prior_tree": "c9e9d8abb8ebee30f7d50f484270fe0c414851c6"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_zeroed_fors_secret",
+      "selected_tree": "ef09bb6904d9bf804ef331242e8ac0c9cd17e892",
+      "prior_tree": "ef09bb6904d9bf804ef331242e8ac0c9cd17e892"
+    },
+    {
+      "path": "tests/cryptography/sphincs/verify/verify_zeroed_top_last_sibling",
+      "selected_tree": "265eacc877d92b31d3ab7e13ebcbb3d29202741e",
+      "prior_tree": "265eacc877d92b31d3ab7e13ebcbb3d29202741e"
+    }
+  ],
+  "scope": "Git object comparison; not a Lean proof check or executable-equivalence proof"
+}

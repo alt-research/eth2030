@@ -1,0 +1,2 @@
+# Preserve upstream snapshots byte-for-byte, including original whitespace.
+specs/hegota/experiments/m0-m1/upstream/** -whitespace

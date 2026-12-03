@@ -17,6 +17,7 @@ import (
 // FrameTx8141 holds the common Frame fields. The private nonce profile selects
 // the EIP-8250 replacement envelope; it is never encoded as an extra RLP field.
 type FrameTx8141 struct {
+	proof12714          bool
 	nonce8250           bool
 	nonceKeys8250       []*big.Int
 	ChainID             *big.Int
@@ -136,6 +137,9 @@ func (tx *FrameTx8141) copy() TxData {
 
 // EncodeFrameTx8141 encodes the canonical EIP-2718 envelope.
 func EncodeFrameTx8141(tx *FrameTx8141) ([]byte, error) {
+	if profile := tx.ProofProfile12714(); profile != nil {
+		return profile.Encode()
+	}
 	if profile := tx.NonceProfile8250(); profile != nil {
 		return profile.Encode()
 	}
@@ -159,6 +163,9 @@ func DecodeFrameTx8141(payload []byte) (*FrameTx8141, error) {
 
 // SigningHash commits to the signature length for entries using this signing hash.
 func (tx *FrameTx8141) SigningHash() (Hash, error) {
+	if profile := tx.ProofProfile12714(); profile != nil {
+		return profile.SigningHash()
+	}
 	if profile := tx.NonceProfile8250(); profile != nil {
 		return profile.SigningHash()
 	}
@@ -185,6 +192,15 @@ func (tx *FrameTx8141) Validate() error {
 }
 
 func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error {
+	if tx.proof12714 {
+		if !extensions.Proof12714 || extensions.Proof8504 || extensions.Assert7906 || tx.nonce8250 || len(tx.Signatures) != 0 {
+			return errors.New("PROOF profile is inactive or has an unspecified composition")
+		}
+		return tx.ProofProfile12714().Validate()
+	}
+	if extensions.Proof12714 {
+		return errors.New("signature-list envelope after PROOF profile activation")
+	}
 	if profile := tx.NonceProfile8250(); profile != nil {
 		return profile.ValidateWithExtensions(extensions)
 	}
@@ -201,6 +217,9 @@ func (tx *FrameTx8141) validateFrameFields(extensions FrameExtensions, signingHa
 // ValidateStructure8141 checks state-independent envelope constraints without
 // doing cryptographic work. IL budget fill must debit before verification.
 func (tx *FrameTx8141) ValidateStructure8141(extensions FrameExtensions) error {
+	if tx.proof12714 || extensions.Proof12714 {
+		return tx.ValidateWithExtensions(extensions)
+	}
 	if p := tx.NonceProfile8250(); p != nil {
 		if err := ValidateNonceKeys8250(p.NonceKeys, p.NonceSeq); err != nil {
 			return err
@@ -384,6 +403,9 @@ func (tx *FrameTx8141) GasBudget() (FrameGasBudget, error) {
 }
 
 func (tx *FrameTx8141) frameGasBudget(signingHash *Hash) (FrameGasBudget, error) {
+	if profile := tx.ProofProfile12714(); profile != nil {
+		return profile.GasBudget()
+	}
 	// The input byte lengths are bounded before multiplication by the execution cap.
 	common := uint64(frame8141IntrinsicCost)
 	var intrinsicData, bytesForFloor uint64
@@ -486,6 +508,12 @@ func decodeFrameEnvelope(payload []byte) (*Transaction, error) {
 		return nil, fmt.Errorf("decode frame envelope: %w", err)
 	}
 	switch count {
+	case 6:
+		profile, err := DecodeProof12714(append([]byte{FrameTxType}, payload...))
+		if err != nil {
+			return nil, err
+		}
+		return NewFrameTransaction12714(profile), nil
 	case 7:
 		tx, err := DecodeFrameTx8141(payload)
 		if err != nil {

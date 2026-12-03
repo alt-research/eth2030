@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"github.com/eth2030/eth2030/core/types"
+	"github.com/eth2030/eth2030/crypto"
 	"math/big"
 )
 
@@ -91,9 +92,14 @@ func (evm *EVM) createAmsterdam(caller types.Address, code []byte, gas uint64, v
 		evm.recordETHTransfer(caller, address, value)
 	}
 	frame.Code = code
+	frame.creation8298 = true
+	frame.CodeHash = types.BytesToHash(crypto.Keccak256(code))
 	evm.depth++
 	ret, err = evm.Run(frame, nil)
 	evm.depth--
+	if err == nil && evm.forkRules.IsEIP8298Deferred && evm.hasPending8298(address) && len(ret) != 0 {
+		err = ErrWriteProtection
+	}
 	if err == nil {
 		if adopted, ok := evm.adoptedCreationCode(address); ok {
 			return adopted, address, frame.Gas, nil

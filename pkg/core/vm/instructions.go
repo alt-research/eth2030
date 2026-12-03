@@ -943,6 +943,11 @@ func opDelegateCall(pc *uint64, evm *EVM, contract *Contract, memory *Memory, st
 // opStaticCall implements the STATICCALL opcode.
 // Stack: gas, addr, argsOffset, argsLength, retOffset, retLength (no value)
 func opStaticCall(pc *uint64, evm *EVM, contract *Contract, memory *Memory, stack *Stack) ([]byte, error) {
+	if evm.pureProof12714 {
+		if _, ok := evm.precompile(bigToAddress(stack.Back(1))); !ok {
+			return nil, ErrWriteProtection
+		}
+	}
 	// Pop gas from stack (already accounted for by dynamic gas function).
 	_ = stack.Pop()
 	addr := bigToAddress(stack.Pop())

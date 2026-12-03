@@ -1,0 +1,106 @@
+{
+  "revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+  "compiler": "0.8.38+commit.1835d247",
+  "settings": {
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "osaka",
+    "outputSelection": {
+      "*": {
+        "*": [
+          "evm.bytecode.object",
+          "evm.deployedBytecode.object",
+          "evm.deployedBytecode.immutableReferences"
+        ]
+      }
+    }
+  },
+  "artifacts": {
+    "CanonicalPaymasterPay.yul": {
+      "compiler_settings": {
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "evmVersion": "osaka",
+        "outputSelection": {
+          "*": {
+            "*": [
+              "evm.bytecode.object",
+              "evm.deployedBytecode.object",
+              "evm.deployedBytecode.immutableReferences"
+            ]
+          }
+        }
+      },
+      "source_sha256": "5d8217ac75621cb5a80017d1d7fdff7dd4425c4aaf1c241222f3c7d379c06ae3",
+      "immutable_references": {
+        "self": [
+          {
+            "length": 32,
+            "start": 1
+          }
+        ]
+      },
+      "local_values": {
+        "self": 29712
+      },
+      "runtime_sha256": "3244f4cac39e49144a72912dd400a076c2fe985a5bd44bf33ffdf0118a7b4ba4",
+      "runtime_bytes": 102
+    },
+    "CanonicalPaymaster.sol": {
+      "compiler_settings": {
+        "optimizer": {
+          "enabled": true,
+          "runs": 200
+        },
+        "evmVersion": "osaka",
+        "outputSelection": {
+          "*": {
+            "*": [
+              "evm.bytecode.object",
+              "evm.deployedBytecode.object",
+              "evm.deployedBytecode.immutableReferences"
+            ]
+          }
+        },
+        "metadata": {
+          "bytecodeHash": "none",
+          "appendCBOR": false
+        }
+      },
+      "source_sha256": "f69ff0e7dd48eeaa13cf99de9efd8684f84f4ee08c3be6a6173371b7ce1b2310",
+      "immutable_references": {
+        "7": [
+          {
+            "length": 32,
+            "start": 181
+          },
+          {
+            "length": 32,
+            "start": 630
+          }
+        ],
+        "9": [
+          {
+            "length": 32,
+            "start": 278
+          },
+          {
+            "length": 32,
+            "start": 504
+          }
+        ]
+      },
+      "local_values": {
+        "7": 29712,
+        "9": 4097
+      },
+      "runtime_sha256": "a4c39afe05260125ff3fa1c756a59ab573002ad23c699182008f248508840bd2",
+      "runtime_bytes": 1424
+    }
+  },
+  "qualification": "explicit local helper/verifier assignments; no official canonical address selected"
+}

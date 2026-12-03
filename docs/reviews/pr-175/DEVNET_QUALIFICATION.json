@@ -1,0 +1,183 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-01",
+  "timezone": "Asia/Shanghai",
+  "workflow_run": 46584206859,
+  "workflow_url": "https://github.com/alt-research/eth2030/actions/runs/46584206859",
+  "pull_request_head": "a71f8fa44308c235295f50cc07ee396d9ef60872",
+  "verified_checkout": "19e7327f34fb8057dc33732cf8332900ea21ac8f",
+  "checkout_tree": "fae8f1cd8b45fe91ecd8946ccf0dbf0dc47afdbe",
+  "checkout_parents": [
+    "28506ab19e61f33198d24028a54c53060f9c3269",
+    "a71f8fa44308c235295f50cc07ee396d9ef60872"
+  ],
+  "consensus_source": "bc56927fdb0c31f908286ec39013e4452864dc18",
+  "package_source": "c4a8e15d40f0965f3728f776d72f1954440ad96b",
+  "verifier_sha256": "25daeb6101f4c2a1064fe5812f337f721a4e5c0a3e373f7cc66e928f2043addf",
+  "profiles": {
+    "proof-immediate": {
+      "archive": "devnet/proof-immediate.json",
+      "archive_sha256": "fc9b27f4a98b1fc140b8d2ccd25de8fc22974320bbcdd28097638f6ed970dd7c",
+      "admission": {
+        "result": "pass",
+        "positive_cases": 10,
+        "negative_cases": 9,
+        "independent_el": false,
+        "official_release": false
+      },
+      "files": {
+        "admission.json": "6c125475fa93cfe8c97a88862eb5d4d380b729596eb7f4c853a8eadfe38d220e",
+        "case-adopt.json": "2e74be9d326409da6d21f61de004180639740c0b2b20e94385b1f7a02fb3c4aa",
+        "case-atomic-revert.json": "3c74bc8a03b7f7f3f8f859cb5194c7af8842ccc69bef6ec7ff1093fc27a0e0da",
+        "case-canonical-paymaster.json": "d85e0c327c8f6fa19531000024d5ef6f2b9b86c833840f9b0d35212ae2b233e3",
+        "case-expiry.json": "08f66309d054e3dc6a73ba7b13c55e0f08b563f1bd67742d51fcdc31f7f6eb97",
+        "case-lean-kat.json": "8f0405f0e44a596002fa1d1be778b9d6ccd43f77a2f2db65072cae21a4a45046",
+        "case-p256.json": "c0a14b67227196a4603e7560a92b4afcdcc87c528a7fd9e5aa2d5c0573ac1773",
+        "case-paid-revert.json": "8b5fddd09cdfe60f7c7806b291b368bf62493b2999b4c632987f4af4e203119a",
+        "case-pure-valid.json": "a5ffe99e53f23189fd48e7d25315ea9013766436ea357e0a32c368c093b98786",
+        "case-sponsored-store.json": "1df26d2e9af101e5f77513a335e1fdccf871fed1dfcee95bcb4163bcf6103009",
+        "case-store.json": "63e76115498ad3d851fae09d5fa102580b527791f61b78dc24518cb9b15247a4",
+        "cl-1-lighthouse-geth.log": "b90bc0bdd88e8188ba0cbcae4a972a27d8377e60df9c7852ec1684ccec82a0ee",
+        "cl-2-lighthouse-geth.log": "5660b4b1f411c032257ac5f189310c623bdf9d760e9af3ff66c07bcf3fdc8f12",
+        "el-1-geth-lighthouse.log": "491e1f9552916c902b5c99831dc11825b60178550cc36ac53c7df995f484c194",
+        "el-2-geth-lighthouse.log": "82d998d838bf03c325d2ffb895449dc1f988d53fdc5405c658b6881d0bbdeff3",
+        "engine-0.json": "34e6e12929dfa4799083f1c98f5694fa50e60013db1d36a344acdbeda13bfcb7",
+        "engine-1.json": "0b522f09c9963d8a6c6c3a5db49a26d889bc395f36c377924183411677196a81",
+        "evidence.json": "6d151cb58e49b3c2a24db602c901d8acbb4c2c1ca10500075cd788e745f74f94",
+        "features.json": "dd1980cc829f0ca7e8f33ad683616dc00634193262bec5a068a6c92e0fd0e281",
+        "launch.log": "2dc4b7d5860bafa3618c47586c4c0ae404bae03a1833ec6af5055d2ce13ee7c2",
+        "private-profile.yaml": "0d3d1db80d99cadfcb9bcd2aa4a795b7774cbaaa8602db090a769c6fcb596808",
+        "vc-1-geth-lighthouse.log": "5a7916c8b290c08c36e5e65d9a1b28b875cfa45b1c577915f98b26115d417d9a",
+        "vc-2-geth-lighthouse.log": "99e25f7ca61ee279414fd8681ac09ac87e40fec2bbb52516d8c17e1c28c2d442"
+      },
+      "case_transactions": [
+        "0x270d89b0108651c9005bd8baa8094e3e8280332395e4c51fb09ddecb9713ce3c",
+        "0x09c72b3b9de903190d4d76a48435ac0db2eb0da16bcb22f2f29140a176023868",
+        "0x09745e5f6a0a9362dc67bcdf0ca9c6626894eab289d8129c8f5338526deedf3d",
+        "0x9bb1079441d78beba18bf4bbd2c9534bac37665645f95590abb66af70bcedb00",
+        "0xfca60a2ab0f2701e761c017d08be8abdfd4cd57672717a914b1514aa33f9b6c5",
+        "0x7cfa135a2acea174540669f38744213b88f2bcf22347baf77188ee0fde1fd841",
+        "0x073f2d7f1a6f92e6e1dddf35c691ac488bd354e46e34cc27fea4ade1a3fca6aa",
+        "0xbc657e88cfb8437aad6df0778a51a2a1aa01aa826a2e60672a12c4e8c216606d",
+        "0xc0fefe44fac11d2407ab404aaad4be07a47dcfb962d848148c7a84f145d8089d",
+        "0x3ef964b11370b94ba8dc62ca354f7d87735c9c0e70020a44aa1533a1c535206f"
+      ],
+      "engine_events": [
+        1143,
+        1120
+      ],
+      "finalized_cases": 10,
+      "restart_cases": 10,
+      "enclave_removed": true,
+      "runtime_images": {
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-proof-immediate",
+          "image_id": "sha256:d46a5a93b867a7cfebcf927a95b63b72a362ef0f44b10887c00ea2dc3ff4f9a6",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-proof-immediate",
+          "image_id": "sha256:d46a5a93b867a7cfebcf927a95b63b72a362ef0f44b10887c00ea2dc3ff4f9a6",
+          "memory": 2048000000
+        }
+      },
+      "artifact_id": 15457077183,
+      "artifact_zip_sha256": "07f74732c7ef18bcb1aabae993072b35570e2406da368951186b1564a4fec78c"
+    },
+    "proof-deferred": {
+      "archive": "devnet/proof-deferred.json",
+      "archive_sha256": "82dabc58f3c198204404936f809f7e0fa60470ae73fa2ff6320910b28def4379",
+      "admission": {
+        "result": "pass",
+        "positive_cases": 10,
+        "negative_cases": 9,
+        "independent_el": false,
+        "official_release": false
+      },
+      "files": {
+        "admission.json": "6c125475fa93cfe8c97a88862eb5d4d380b729596eb7f4c853a8eadfe38d220e",
+        "case-adopt.json": "213d4cb8258d882f9a8b6e78236cd6b9d7c1369582f7e22a46fed60eda6998ce",
+        "case-atomic-revert.json": "56699584391320d98506224d8a3016aaaaf3e1b9b7cdb61f4ff59a4a4cbb2b36",
+        "case-canonical-paymaster.json": "1ae303b65d49295dc62c9eaeb99cf9573f8ef967b6df17817ea91f1ee497a161",
+        "case-expiry.json": "f487fc3d5f0dd5f53ce4928272bcb6fdd6ba98a9c1203196a656d00223a6608d",
+        "case-lean-kat.json": "eddfb106c33129b27ae1d74b9a0d9c7de948f4419e7227b3d5753be5f3303e66",
+        "case-p256.json": "7204689435fbb4c0275f55e127e9dfbbedf4b2dc9e8586599abf10d4d9742ec3",
+        "case-paid-revert.json": "ef343f0adc3ef21b8ebf3456a3563ce08118d62f47a4965c5920d0dab68c2f3d",
+        "case-pure-valid.json": "a7e8c6e9020fbc941a78eb57acd5d80958cb10cf3260ae834d18020c8ae6f868",
+        "case-sponsored-store.json": "bfb204d2ecf546eed1e658f31263b4f6f30881726ccd35a68e5ea2675a687eaa",
+        "case-store.json": "bc303ce0c7a42671b2bb1c684322a4a0098af7737adf5967b0b30b749b68c7bb",
+        "cl-1-lighthouse-geth.log": "4679fc9635aeaea8bd1bf7bddcfa06c11711aa136b818c9c9e0b93adf6ecb27a",
+        "cl-2-lighthouse-geth.log": "314f3e5697396c0fcf8f7a41b06576d688e73da5003dc838a41a49ac161dea49",
+        "el-1-geth-lighthouse.log": "9c0efb58672a29d6d2c927ea54f1dee785236192a1b44a9d2f3f447c6e3de3da",
+        "el-2-geth-lighthouse.log": "d09eeb38fd23ce265f89627420ee71c703299c8daa40c8c22852f8c51178345a",
+        "engine-0.json": "8f899ebee7db52b30655e61204696080478956c67a2615e68bcc64bec4543e2d",
+        "engine-1.json": "3e3e2e5f9b9c3675a2274cc407409b73bb02a5248026d986b650056cc8b3258c",
+        "evidence.json": "7a3154263690dcae8f6a48f6c2ffcaf8f8b1b7c80dba70f41d7f715a7f96fb54",
+        "features.json": "1f1d16861072692ebd8d2f7c772217ce79399d8eb999f69a8137e9b67d8d31a1",
+        "launch.log": "676e8c9f3b6986f6d43a4f14e044947ac3cbae802166f2df90eda8ede2a7c1b5",
+        "private-profile.yaml": "40c870bc41970045c6ddce1df9d6a70987696dd11cc9e0a60b58001007f5d9d7",
+        "vc-1-geth-lighthouse.log": "3ffe0c4eb78f77c1c5907f6bae161581db654578b08bd997f19c8f727bc20853",
+        "vc-2-geth-lighthouse.log": "005f514e1486df8542a28c3fe8567756fe92d8ec178d4265e8c8a952dcb54096"
+      },
+      "case_transactions": [
+        "0x270d89b0108651c9005bd8baa8094e3e8280332395e4c51fb09ddecb9713ce3c",
+        "0x09c72b3b9de903190d4d76a48435ac0db2eb0da16bcb22f2f29140a176023868",
+        "0x09745e5f6a0a9362dc67bcdf0ca9c6626894eab289d8129c8f5338526deedf3d",
+        "0x9bb1079441d78beba18bf4bbd2c9534bac37665645f95590abb66af70bcedb00",
+        "0xfca60a2ab0f2701e761c017d08be8abdfd4cd57672717a914b1514aa33f9b6c5",
+        "0x57ded589d9774053610df44bcd5cd2cba6ab853ba82b1d62be905d656b595fcd",
+        "0x073f2d7f1a6f92e6e1dddf35c691ac488bd354e46e34cc27fea4ade1a3fca6aa",
+        "0x430b377f627acf9ff642209eba6ebda4cfcfd5c74168b382ea25eef06f339735",
+        "0xc0fefe44fac11d2407ab404aaad4be07a47dcfb962d848148c7a84f145d8089d",
+        "0x3ef964b11370b94ba8dc62ca354f7d87735c9c0e70020a44aa1533a1c535206f"
+      ],
+      "engine_events": [
+        1120,
+        1131
+      ],
+      "finalized_cases": 10,
+      "restart_cases": 10,
+      "enclave_removed": true,
+      "runtime_images": {
+        "cl-2-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "cl-1-lighthouse-geth": {
+          "image": "eth2030cl:frame-control",
+          "image_id": "sha256:ab536d69c12d4bbe81ce6b898fc8a6c9416e955d2e0d084b3d6e5678b679b1d4",
+          "memory": 2048000000
+        },
+        "el-2-geth-lighthouse": {
+          "image": "eth2030:feature-proof-deferred",
+          "image_id": "sha256:8db5d057adbf693d0f801358254196592a0e46121bd320f9bcc2cd95c5e79e36",
+          "memory": 2048000000
+        },
+        "el-1-geth-lighthouse": {
+          "image": "eth2030:feature-proof-deferred",
+          "image_id": "sha256:8db5d057adbf693d0f801358254196592a0e46121bd320f9bcc2cd95c5e79e36",
+          "memory": 2048000000
+        }
+      },
+      "artifact_id": 15457535416,
+      "artifact_zip_sha256": "f6906348ab70ff5d2355de37060e5091170e91e7eb4c6342a5f8a46bb15b3e93"
+    }
+  },
+  "independent_el_qualified": false,
+  "public_release_qualified": false,
+  "m1_complete": false,
+  "scope": "Actual two-native-EL / independent-CL private acceptance, including full finalized and restarted historical readbacks. Original artifacts remain authoritative for unfiltered service and Engine logs.",
+  "archive_mutations_rejected": 32,
+  "artifact_zip_digests_locally_verified": true
+}

@@ -12,6 +12,7 @@ import (
 	"math"
 	"math/big"
 	"os"
+	"strings"
 
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/types"
@@ -90,6 +91,22 @@ func contracts(profile string) map[types.Address][]byte {
 	if profile == "pr12041" {
 		c[paymaster] = framepay.Runtime12041()
 	}
+	if strings.HasPrefix(profile, "proof-") {
+		c[paymaster] = framepay.RuntimeProof12714()
+		c[framepay.ProofHelper12714] = framepay.HelperProof12714()
+		c[types.HexToAddress("0x7411")] = []byte{0x54, 0}
+		c[types.HexToAddress("0x7412")] = []byte{0x60, 0x54, 0x50, 0}
+		// Observe EXTCODESIZE before the top-level adoption boundary.
+		code := append([]byte{0x73}, source[:]...)
+		code = append(code, byte(vm.SETCODEFROM), 0x50, 0x30, 0x3b, 0x60, 0)
+		expect := len(c[source])
+		if profile == "proof-deferred" {
+			expect = len(code) + 9
+		}
+		code[len(code)-1] = byte(expect)
+		code = require(append(code, 0x14))
+		c[adopter] = append(code, 0x00)
+	}
 	return c
 }
 
@@ -124,6 +141,9 @@ type options struct {
 }
 
 func fixture(o options) (*types.Transaction, error) {
+	if strings.HasPrefix(o.profile, "proof-") {
+		return proofFixture(o)
+	}
 	f := &types.FrameTx8141{ChainID: big.NewInt(chainID), Nonce: o.nonce, Sender: address(1),
 		Fees:   types.FrameFeeBudget{MaxFee: big.NewInt(100000000000000000), MaxPriorityFeePerGas: big.NewInt(1000000000)},
 		Frames: []types.Frame8141{{Mode: types.ModeVerify, Flags: 3, Limits: types.FrameGasLimits{Execution: 4000}}}}
@@ -296,7 +316,7 @@ func main() {
 	flag.Parse()
 	var result any
 	var err error
-	if *profile != "base" && *profile != "extensions" && *profile != "keyed" && *profile != "local-v1" && *profile != "pr12041" {
+	if *profile != "base" && *profile != "extensions" && *profile != "keyed" && *profile != "local-v1" && *profile != "pr12041" && *profile != "proof-immediate" && *profile != "proof-deferred" {
 		err = errors.New("unknown private profile")
 	} else if *canonical != "" {
 		var data []byte

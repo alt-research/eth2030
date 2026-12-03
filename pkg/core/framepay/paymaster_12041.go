@@ -63,6 +63,7 @@ const (
 	NoPaymaster Profile = iota
 	LocalV1
 	PR12041
+	Proof12714
 )
 
 func SelectProfile(localV1, proposal12041 bool) (Profile, error) {
@@ -78,9 +79,11 @@ func SelectProfile(localV1, proposal12041 bool) (Profile, error) {
 	return NoPaymaster, nil
 }
 
-func (p Profile) Valid() bool { return p <= PR12041 }
+func (p Profile) Valid() bool { return p <= Proof12714 }
 func (p Profile) Matches(code []byte) bool {
 	switch p {
+	case Proof12714:
+		return IsProof12714(code)
 	case LocalV1:
 		return IsV1(code)
 	case PR12041:
@@ -91,6 +94,10 @@ func (p Profile) Matches(code []byte) bool {
 }
 
 func (p Profile) PendingWithdrawal(db StorageReader, payer types.Address) *big.Int {
+	if p == Proof12714 {
+		amount := db.GetState(payer, types.Hash{31: 2})
+		return new(big.Int).SetBytes(amount[:])
+	}
 	if p == LocalV1 {
 		return PendingWithdrawal(db, payer)
 	}
@@ -104,6 +111,9 @@ func (p Profile) PendingWithdrawal(db StorageReader, payer types.Address) *big.I
 // ValidatePayUsage applies the proposal's empty-data interface and its optional
 // local 15,000 execution-gas bound, without imposing either on consensus.
 func (p Profile) ValidatePayUsage(frame types.Frame8141) error {
+	if p == Proof12714 && len(frame.Data) != 1 {
+		return errors.New("PROOF paymaster requires one proof-index byte")
+	}
 	if p == PR12041 {
 		if len(frame.Data) != 0 {
 			return errors.New("PR-12041 PAY requires empty data")

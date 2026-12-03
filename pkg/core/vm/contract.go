@@ -12,6 +12,7 @@ type Contract struct {
 	Address       types.Address
 	Code          []byte
 	CodeHash      types.Hash
+	creation8298  bool
 	Input         []byte
 	Gas           uint64
 	// StateGasReservoir holds the state-creation gas budget (GAP-1). SSTORE

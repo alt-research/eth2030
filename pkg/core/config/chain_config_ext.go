@@ -43,6 +43,9 @@ func (c *ChainConfig) Validate() error {
 	if c == nil {
 		return errors.New("chain config is nil")
 	}
+	if err := c.validateProof12714(); err != nil {
+		return err
+	}
 	if c.ChainID == nil || c.ChainID.Sign() <= 0 {
 		return errors.New("invalid chain ID: must be positive")
 	}

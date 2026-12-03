@@ -94,7 +94,15 @@ func DecodePooledTransaction(raw []byte) (*Transaction, error) {
 		if err := rlp.DecodeBytes(raw[1:], &fields); err != nil {
 			return nil, err
 		}
-		if len(fields) == 2 || len(fields) == 6 {
+		dependencySubmission := len(fields) == 2
+		if len(fields) == 6 {
+			kind, _, _, err := rlp.Split(fields[0])
+			if err != nil {
+				return nil, err
+			}
+			dependencySubmission = kind == rlp.List
+		}
+		if dependencySubmission {
 			return decodeDependencySubmission8504(raw, fields)
 		}
 	}

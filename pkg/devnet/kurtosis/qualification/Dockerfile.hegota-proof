@@ -1,0 +1,6 @@
+FROM eth2030:frame-control
+ARG FEATURE_PROFILE
+ENV ETH2030_QUALIFICATION_PROFILE=${FEATURE_PROFILE}
+COPY pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py pkg/devnet/kurtosis/scripts/hegota_proof_genesis.py /usr/local/lib/eth2030/
+RUN mv /usr/local/bin/geth /usr/local/bin/geth-engine-proxy && printf '#!/bin/sh\nexec python3 /usr/local/lib/eth2030/hegota_proof_genesis.py "$@"\n' > /usr/local/bin/geth && chmod +x /usr/local/bin/geth
+LABEL qualification="private-proof-12714-e2e" feature_profile="${FEATURE_PROFILE}"

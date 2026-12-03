@@ -1,3 +1,13 @@
+## Merged EIP-7805 follow-up (2026-12-03)
+
+Implementation in progress on upstream master 81ad019f. Adopt the merged
+EIP-7805 fa75b0dd (EIPs #12723): base FOCIL skips Frame/blob transactions and
+checks the finished payload's transaction/BAL/request byte budget. Historical
+C01/C02 reproductions describe older selected rules; this work updates native
+consumers and tests. Frame enforcement, omitted-witness composition, Profile 2
+and unresolved Engine lifecycle semantics remain isolated. See
+docs/reviews/eip7805-merged-20261203/PLAN.md.
+
 ## Current Glamsterdam conformance delivery (2026-11-25)
 
 All confirmed G01–G05 development repairs have passing finite qualification. EL #160–165 target master and remain independently reviewable; no EL merge is performed. Lighthouse #18–23 are merged into eth2030 at `e021d1bb17c16579432aa402441c82ed375a93ef`, each after successful latest source checks. The complete native EL corpus passes 43,790 cases/52,620 block checks (45,221 accepted, 7,399 expected rejections). The current-source CL campaign passes 12,195 cases with real/synthetic crypto profiles explicitly separated; actual independent wire consumers and the combined real-blst node build pass.

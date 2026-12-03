@@ -44,12 +44,12 @@
     {
       "eip": 8298,
       "url": "https://github.com/ethereum/EIPs/pull/12716",
-      "revision": "716c7df04ad000c57b7914eaadd45a0b12a2531a",
+      "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
       "state": "open",
       "draft": true,
-      "file": "eip-8298-716c7df.md",
-      "authority": "unmerged adoption candidate; also reconcile newer master code-availability changes",
-      "sha256": "5047a337844203bae3287ce5c1674d09fe50d4eeb46837a6a8f784e21eacff80"
+      "file": "eip-8298-8e888ebe.md",
+      "authority": "Latest unmerged adoption candidate; code availability, system-call grouping and source-gas clarifications; runtime composition remains gated",
+      "sha256": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae"
     },
     {
       "api": "engine-8288",
@@ -204,7 +204,8 @@
     "ethlib-previous/Verify.lean": "5e493d4b22183c9bee7b9566623322aa540e1389dc6f0cd2d399e25da3985112",
     "leanvm-bindings-README.md": "f958f164b228f4b17061dfaa6c5df37b9cb1a669dcca686b354773ff10b3a766",
     "leanvm-go-README.md": "3020bae1b1158f685c6d6e59e65594c73df61a6ce7906dc7bdd4b96ad47e872d",
-    "transaction-hash-vectors.json": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39"
+    "transaction-hash-vectors.json": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39",
+    "eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae"
   },
   "activation": {
     "enabled": false,
@@ -490,6 +491,23 @@
       "path": "assets/eip-8141/transaction-hash-vectors.json",
       "git_blob": "49cbb08cd8321eddfde0ce8f2186d99705c67fd7",
       "bytes": 5774
+    },
+    "eip-8298-8e888ebe.md": {
+      "repository": "CPerezz/EIPs",
+      "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
+      "path": "EIPS/eip-8298.md",
+      "git_blob": "4614b6e9d8e3e1082717c4f07971e7f1b6385cb8",
+      "bytes": 42423
     }
-  }
+  },
+  "superseded_candidates": [
+    {
+      "eip": 8298,
+      "revision": "716c7df04ad000c57b7914eaadd45a0b12a2531a",
+      "file": "eip-8298-716c7df.md",
+      "superseded_by": "8e888ebe08b05a45f217ab066331962cc1104a34",
+      "reason": "Candidate updated during this audit; old source retained for historical comparison and isolated profiles"
+    }
+  ],
+  "latest_candidate_recheck_utc": "2026-12-03T15:56:36Z"
 }

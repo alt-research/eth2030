@@ -22,7 +22,7 @@ SPEC = Path('specs/hegota/experiments/pq-8288-i0-i2')
 PINS = {8141: '040e94a488a536414436b5a574ccca9355f088ce',
         8288: '87000095e49d539ea818daadcfaacc42fdb8df6e',
         8437: 'acf1d0bd530e2cc5fe88c0aa231677e357fbb778',
-        8298: '716c7df04ad000c57b7914eaadd45a0b12a2531a'}
+        8298: '8e888ebe08b05a45f217ab066331962cc1104a34'}
 BACKEND = '17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b'
 ENGINE = 'd2a7534cdd4a3e64487dc30a68f9dc4d6261c700'
 ETHLIB = 'f0e41b61ed6349f7ae35e8a4528c7da847bf27a8'
@@ -81,7 +81,7 @@ def sources(root=ROOT):
     require(lock['crypto']['go_module_sum'] == MODULE_SUM, 'module digest pin')
     require(lock['activation']['enabled'] is False and sorted(lock['blockers']) == [f'B{i:02}' for i in range(1, 9)], 'activation gate')
     inventory = {str(p.relative_to(directory)) for p in directory.rglob('*') if p.is_file() and p.name != 'source-lock.json'}
-    require(set(lock['archived_file_sha256']) == inventory and len(inventory) == 41, 'archived source inventory')
+    require(set(lock['archived_file_sha256']) == inventory and len(inventory) == 42, 'archived source inventory')
     provenance = lock['upstream_file_provenance']
     require(set(provenance) == inventory-{'ethlib-comparison.json'}, 'upstream provenance inventory')
     for entry in lock['candidates']:

@@ -1,12 +1,12 @@
 ## Merged EIP-7805 follow-up (2026-12-03)
 
 - [x] Isolate work from upstream master 81ad019f and read merged EIP-7805 fa75b0dd.
-- [ ] Apply shared Frame/blob exclusions to IL selection, build obligations and omission checks.
-- [ ] Check the complete payload byte budget, including final BAL and non-empty requests.
-- [ ] Invalidate old cached satisfaction verdicts without inventing Engine lifecycle rules.
-- [ ] Replace outdated expectations and cover exact boundaries, independent candidates and native RPC/restart.
-- [ ] Update current source/status documentation; preserve historical qualification and closed composition gates.
-- [ ] Pass affected/full tests, race checks, vet, builds and relevant tooling; commit, push and publish an English PR.
+- [x] Apply shared Frame/blob exclusions to IL selection, build obligations and omission checks.
+- [x] Check the complete payload byte budget, including final BAL and non-empty requests.
+- [x] Invalidate old cached satisfaction verdicts without inventing Engine lifecycle rules.
+- [x] Replace outdated expectations and cover exact boundaries, independent candidates and native RPC/restart.
+- [x] Update current source/status documentation; preserve historical qualification and closed composition gates.
+- [x] Pass affected/full tests, race checks, vet, builds and relevant tooling; prepare the verified branch and English PR for publication. Hosted delivery and CI are tracked in the PR.
 
 ## Current Glamsterdam conformance closure (2026-11-25)
 

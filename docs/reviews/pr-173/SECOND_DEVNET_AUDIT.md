@@ -1,5 +1,7 @@
 # Second A–E devnet and specification audit
 
+> Superseded scope notice (December 3, 2026): merged EIPs #12723 now adds byte-capacity checks and excludes Frames/blob carriers from base FOCIL. The [current follow-up](../eip7805-merged-20261203/README.md) updates native consumers and cache version 4. The dated rules, results and C01/C02 reproductions below remain historical; they are not current unresolved base-rule conflicts. Frame enforcement, omitted-witness composition and Engine lifecycle gaps remain separate.
+
 Reviewed November 30, 2026. This audit supersedes the **artifact-admission
 strength** of the earlier campaign, not its original run identities. Historical
 ZIPs remain evidence of what their original source actually checked. They do

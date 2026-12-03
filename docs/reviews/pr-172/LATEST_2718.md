@@ -1,5 +1,7 @@
 # Current Group E completeness audit after EIP-2718 clarification
 
+> Superseded scope notice (December 3, 2026): merged EIPs #12723 now adds byte-capacity checks and excludes Frames/blob carriers from base FOCIL. The [current follow-up](../eip7805-merged-20261203/README.md) updates native consumers and cache version 4. The dated rules, results and C01/C02 reproductions below remain historical; they are not current unresolved base-rule conflicts. Frame enforcement, omitted-witness composition and Engine lifecycle gaps remain separate.
+
 Starting review head: `7d06fc8a6b7d50895cb6d148651f73cbcb47fae5`.
 Baseline master: `cc31afffaa12919bbc08dc854c03af1e1928dc3c`.
 The starting head's 17 checks, all 11 actual proof cases and independent CL

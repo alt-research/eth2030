@@ -98,9 +98,9 @@ func TestGroupELatest2718ExactEnvelopeBudget(t *testing.T) {
 			rpc.call(t, "eth_sendRawTransaction", &submitted, "0x"+hex.EncodeToString(pooled))
 			var selected []string
 			rpc.call(t, "engine_getInclusionListV1", &selected)
-			if kind == "typed_one_over" {
+			if kind == "typed_one_over" || kind == "pooled_witness" {
 				if len(selected) != 0 {
-					t.Fatal("8193 canonical bytes admitted into one IL")
+					t.Fatal("oversized or excluded envelope selected into an IL")
 				}
 				if n.TxPool().Count() != 1 {
 					t.Fatal("IL limit was incorrectly applied to mempool admission")

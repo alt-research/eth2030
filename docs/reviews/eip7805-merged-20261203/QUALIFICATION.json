@@ -1,0 +1,536 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "normative_revision": "fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac",
+  "normative_blob": "4cb16f55ecb24d368d8f8a907b25857c34e9277e",
+  "tested_base": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
+  "source_fingerprint_sha256": "9109d0106201d22b2afde1963aa4f42627c9ba316d217a10dff089c70b178894",
+  "source_manifest": "evidence/hegota-a/runtime.json",
+  "host": {
+    "os": "darwin",
+    "architecture": "arm64",
+    "go": "go1.26.8"
+  },
+  "full_suite": {
+    "log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
+    "named_test_or_subtest_events": {
+      "pass": 24603,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 228,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 249,
+    "completed_packages": 249,
+    "exit_code": 0,
+    "command": "env -u GOROOT go test -json ./... -count=1 -timeout=10m"
+  },
+  "affected_race": {
+    "log_sha256": "e0b2d068d5813b81d7a0f1758e102bfb0adb86c639ec1eefb4c8996c5e56b5ed",
+    "named_test_or_subtest_events": {
+      "pass": 122,
+      "fail": 0,
+      "skip": 0
+    },
+    "package_events": {
+      "pass": 26,
+      "fail": 0,
+      "skip": 2
+    },
+    "started_packages": 28,
+    "completed_packages": 28,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go test -race -json ./core/types ./core/eips ./core/chain ./core/block ./focil/... ./node/backend ./node ./engine/... -run 'Test(Merged7805|DiverseIL|NativeGetILDiversity|BogotaView|GroupE|Profile2Research|Dependency8504ActualRPC|CanonicalFrame8141ThroughEngine|Proof12714ThroughEngine)' -count=1 -timeout=10m",
+    "additional_final_types_run": {
+      "log_sha256": "60e0c146f30b45d0f053866adfe1fcf9c8050c58e3ead3ab06f06951473897a7",
+      "command": "go test -race -json ./core/types -run TestMerged7805 -count=1",
+      "exit_code": 0,
+      "scope": "Three final byte/class/boundary tests after adding a normal-pool Frame accounting fixture."
+    },
+    "additional_selection_run": {
+      "log_sha256": "3d4ba5f8b48ded15d79893f8edc3d2b7c14c89038f9603e574bee776595d657b",
+      "command": "go test -race -json ./core/eips -run TestDiverseIL -count=1",
+      "exit_code": 0,
+      "scope": "Final diverse selection tests including the legacy pool helper byte/class regression."
+    }
+  },
+  "group_e_required_consumers": 59,
+  "compiled_semantic_controls": [
+    {
+      "name": "BLS-authentication",
+      "package": "./focil/heze",
+      "consumer": "TestGroupEHezeAuthenticatedGossipAndFailureAtomicity",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "9b72e72c5a202529b2e12cac5c446a7ac3bcfca9badb8cba809b72ddf6dd1744"
+    },
+    {
+      "name": "strict-timeliness",
+      "package": "./focil/heze",
+      "consumer": "TestGroupEHezeBranchTimelinessEquivocationAndOwnership",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "2a76d1c7a60f89388f880332344e6c6123ac3f4650ed62d729d31dee66f0ece7"
+    },
+    {
+      "name": "nonce-cascade",
+      "package": "./core/block",
+      "consumer": "TestGroupEBuilderReverseNonceILCascade",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "209f438d6216f279a78b1ad79ee3c7bb748aea2bca9bf52986ee84dde4d459ca"
+    },
+    {
+      "name": "RLP-byte-cap",
+      "package": "./core/block",
+      "consumer": "TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "998c32671b159a488a9b9c8c7297ecc881312d0c8c4078c0a09143b3cafc4da7"
+    },
+    {
+      "name": "signature-budget",
+      "package": "./focil",
+      "consumer": "TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "4102170c47199c0631d902c38ba9e187a8fca29cb9d02225a1f783dbd6b7234f"
+    },
+    {
+      "name": "omission-verdict",
+      "package": "./node",
+      "consumer": "TestGroupEHezeGossipNativeEngineForkchoiceAndRestart",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "d5246569c495bce53c5ca0a626e5872a8da8fc4473b62839a5586f612d6a4bc8"
+    },
+    {
+      "name": "expired-cache-pruning",
+      "package": "./focil/heze",
+      "consumer": "TestGroupEHezeRequestsRetentionAndReauthenticatedRestart",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "9bd6a59663c4aa53db42ad260ff22900f65dfed163c4fb8fe24580ee5321d658"
+    },
+    {
+      "name": "ignored-type3",
+      "package": "./core/types",
+      "consumer": "TestMerged7805ExcludedTransactionClasses",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "068f7a2ebab861ea8656a7b00dc8d1791b7f608aece1970a56612748352d4663"
+    },
+    {
+      "name": "IL-type3-cannot-stall-builder",
+      "package": "./core/block",
+      "consumer": "TestMerged7805BuilderFiltersObligationsNotPool",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "a2fedd5da98cffb872c58719e5d3165fe7b11db9fa34d4cda9ab515a1444eba0"
+    },
+    {
+      "name": "append-header-metadata",
+      "package": "./core/types",
+      "consumer": "TestGroupEExactAppendRLPAllPrefixAndGasBoundaries",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "ba56d8992568ebcc746866bf658a73e98dc6d544908cc9f83c6727a34e43d324"
+    },
+    {
+      "name": "finalized-verdict",
+      "package": "./node",
+      "consumer": "TestBogotaDeferredWireAcrossRestart",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "4d750e9bb72bf58010d9090b1739e029a9c2ea9dac88351d01b8339a326a6550"
+    },
+    {
+      "name": "reconfigured-authentication",
+      "package": "./node",
+      "consumer": "TestGroupEHezeReconfigureReauthenticatesMemoryAtomically",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "78694f5e0eb37399c0e5d06727963971b601e7281ff5f6ecf15bdbac9043c5a0"
+    },
+    {
+      "name": "transaction-end-accounts",
+      "package": "./node",
+      "consumer": "TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "1a58ca1f83b4fc4d60efbb8acb76a9d2e555d2fcad7cfad6e803d743d80c29bd"
+    },
+    {
+      "name": "transaction-end-prefix",
+      "package": "./core/execution",
+      "consumer": "TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "cf72c4245a04d866acd8f437ac697a5fade0fb37ccee294f59e5aa4546f58d6a"
+    },
+    {
+      "name": "pruned-BAL-boundary",
+      "package": "./node",
+      "consumer": "TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "09a2ac6cbc4ddc45562eb46900f5170174d5b8b668cc11d1c4a13bb54b2a4b15"
+    },
+    {
+      "name": "legacy-live-boundary",
+      "package": "./node",
+      "consumer": "TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "07206f3012788003672c30538151c4b6cfd8608d3b2853ba4e6e2d313b2b2fbd"
+    },
+    {
+      "name": "legacy-compact-boundary",
+      "package": "./node",
+      "consumer": "TestGroupEWithdrawalDoesNotFundSameBlockOmission",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "c061fe9dd45578f2f5cbab9fbbb50eb5ee8fb65e5d8e668d052daca0872a7365"
+    },
+    {
+      "name": "compact-boundary-version",
+      "package": "./core/chain",
+      "consumer": "TestBogotaPayloadStorageRetainsFinalizedAndPendingViews",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "ab4d960b06b279f975db7a494bdca2e8dbb4ffc56b283eb1fde48df00fb6c2fc"
+    },
+    {
+      "name": "header-only-ancestry",
+      "package": "./node/backend",
+      "consumer": "TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "d652b2553bacdf064b262ca0041c27b6edcee612bf218ae23d9600919c6936e6"
+    },
+    {
+      "name": "missing-header-verdict",
+      "package": "./node/backend",
+      "consumer": "TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "461c9042664a2397c82e0e3a6c3f17fed05c2eb1ade09af0d9ff66fc71d9d9fb"
+    },
+    {
+      "name": "predicate-version-four",
+      "package": "./node",
+      "consumer": "TestMerged7805FrameExclusionAndVersionMigration",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "fca9345ddf0b70545daaf9d14071df419292c1054492e3ed598ae552acf22c82"
+    },
+    {
+      "name": "preconditions-read-only",
+      "package": "./core/execution",
+      "consumer": "TestGroupEFramePreconditionsAreReadOnlyAndFailClosed",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "694a25dc3718e0f193e81a1113ea1c74465e369c8dc1d8b999028a04c037d69b"
+    },
+    {
+      "name": "preconditions-read-error",
+      "package": "./core/execution",
+      "consumer": "TestGroupEFramePreconditionsAreReadOnlyAndFailClosed",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "6732917b84a0a2aa28f1aa0e1484c1525116ef63ffc3964e929de2b34dc587d7"
+    },
+    {
+      "name": "dimensional-RLP",
+      "package": "./core/block",
+      "consumer": "TestGroupEBuilderExactRLPIndependentGasPools",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "f496aabf432e7ea3b2609230f08cfa1e98aaadcdfd40eaf5b0fb8b0b459df054"
+    },
+    {
+      "name": "ingress-publish-after-persist",
+      "package": "./node",
+      "consumer": "TestGroupEHezeIngressCommitsAfterPersistence",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "af432eac36d25ea7acec604025337318175ebe2e1d387340d4ca6f5e13b72c8f"
+    },
+    {
+      "name": "ingress-one-clock",
+      "package": "./node",
+      "consumer": "TestGroupEHezeIngressCommitsAfterPersistence",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "7562fe4270b9733e5d0369b984b137ee087bbd663a5bfef054ba4a0184b2446f"
+    },
+    {
+      "name": "independent-ordinary-reservation",
+      "package": "./focil",
+      "consumer": "TestGroupELatest7805IndependentOrdinaryGasReservations",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "058e276d74ca667a008b8ea0d56349dfcffd342d7e9fc98902f5053d5b842c8c"
+    },
+    {
+      "name": "EIP2718-no-block-wrapper-budget",
+      "package": "./node",
+      "consumer": "TestGroupELatest2718ExactEnvelopeBudget",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "360e0475bff0047853b78c7a980f8965f11da1ebc3acc6e2abe7a2abfa1bacb8"
+    },
+    {
+      "name": "EIP2718-one-over-rejected",
+      "package": "./node",
+      "consumer": "TestGroupELatest2718ExactEnvelopeBudget",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "9418acaa2051f48c93eb34df3e7a93e96d2ae02033cfae514533947689ef5a3d"
+    },
+    {
+      "name": "sponsor-explicit-grant",
+      "package": "./core/framepay",
+      "consumer": "TestSponsorshipPolicyRequiresExplicitCappedGrant",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "465ef9e608d075ad36ef02566e40ba5d0d0b13c12c96d830450877960a4cf0e9"
+    },
+    {
+      "name": "sponsor-signed-fee-cap",
+      "package": "./core/framepay",
+      "consumer": "TestSponsorshipPolicyRequiresExplicitCappedGrant",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "c951f053ec9beeae9bf31396f4ee7bba11482380c74be2ee4796e821a7836108"
+    },
+    {
+      "name": "sponsor-cli-policy",
+      "package": "./cmd/send-frame",
+      "consumer": "TestMakeFrameEnforcesSponsorPolicyBeforeSigning",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "f55291d890fc6f7c0765386ff49ac895252c52c29ae90573c1ab84f6669d5885"
+    },
+    {
+      "name": "research-explicit-model",
+      "package": "./focil",
+      "consumer": "TestProfile2ResearchRequiresVersionAndPreservesIsolation",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "4e55d498959a9ecff451f7ce79a7b4872609258b43a04447af15f652cd1f7837"
+    },
+    {
+      "name": "local-IL-fresh-entropy",
+      "package": "./node/backend",
+      "consumer": "TestNativeGetILDiversityAndEntropyFailure",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "1ae78cf30e0338b459a30681def97a1f41630aa0e220726e84f41c067f764089"
+    },
+    {
+      "name": "local-IL-round-robin",
+      "package": "./core/eips",
+      "consumer": "TestDiverseILSelectionRoundRobinBeforeSuccessors",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "6190c4a51be7add09828d52721357b04960a3712d3461ea4cb3ecfe252553a07"
+    },
+    {
+      "name": "retained-view-diagnostic",
+      "package": "./node/backend",
+      "consumer": "TestBogotaViewDiagnosticsPreserveRetainedSemantics",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "f8a0f7d560d4458edae3d6d8525aab1316972d9a918988a72f6defe64f072303"
+    },
+    {
+      "name": "local-IL-short-entropy",
+      "package": "./node/backend",
+      "consumer": "TestNativeGetILDiversityAndEntropyFailure",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "b9d368ad9e981e9c9d35b82df48acb4a50b4ca122b60a067d871127092c1c05b"
+    },
+    {
+      "name": "local-IL-request-entropy-lock",
+      "package": "./node/backend",
+      "consumer": "TestNativeGetILDiversityAndEntropyFailure",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "130fca1b22aab0b27875b4ae4fdf4028623d0c311b3bdb341f7b437128f84d67"
+    },
+    {
+      "name": "paid-failure-receipt",
+      "package": "./cmd/send-frame",
+      "consumer": "TestSendFrameRetainsPaidFailureReceipt",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "53efb3e0b70238b570deed06d597a12d0bb5a5a8965f1162974a38c8c07aa73a"
+    },
+    {
+      "name": "submitted-receipt-identity",
+      "package": "./cmd/send-frame",
+      "consumer": "TestSendFrameRetainsPaidFailureReceipt",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "195749a02170cf7d310f1d9ef7ba46d0e33ede5e96212423209dc976d07f703b"
+    },
+    {
+      "name": "Frame-base-exclusion",
+      "package": "./core/types",
+      "consumer": "TestMerged7805ExcludedTransactionClasses",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "61e811bad9c2c0867f5e01fac9afb5522e5afcc9c31e6adecc7ccfd83d68de4c"
+    },
+    {
+      "name": "pool-Frame-exclusion",
+      "package": "./core/eips",
+      "consumer": "TestDiverseILSelectionExcludesKeyedFrames",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "0f7cb85b0fcd34bea2c457a95486d76dd930f8e00b10a5dd0e6c4147195ac244"
+    },
+    {
+      "name": "payload-byte-exemption",
+      "package": "./node/backend",
+      "consumer": "TestMerged7805SizeExcusesOmission",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "74446d6a24c94d160a6c1a0ceb03668be3d63cb13259dc324eb7572724ed772f"
+    },
+    {
+      "name": "payload-exact-boundary",
+      "package": "./core/types",
+      "consumer": "TestMerged7805IndependentByteCapacityBoundaries",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "b1d76b008a4c31a7cdff961aa16e47d8e14b459c2f5fd4d73426d3364a16223b"
+    },
+    {
+      "name": "candidate-framing",
+      "package": "./core/types",
+      "consumer": "TestMerged7805IndependentByteCapacityBoundaries",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "00bc0d675407aeaf957ee98dc901b4fc14d1125aef0975f49ffed2891958a69e"
+    },
+    {
+      "name": "payload-BAL-bytes",
+      "package": "./node/backend",
+      "consumer": "TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "d892f890f6910daa4147260a73228d18090b76b8a5a34cead9c336457f55401e"
+    },
+    {
+      "name": "payload-request-bytes",
+      "package": "./node/backend",
+      "consumer": "TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "bf3fdb92961d8ce391c3d576f4de875ef426a6dd32aeb5893b0f3ac1cdfc6fa0"
+    },
+    {
+      "name": "payload-empty-request",
+      "package": "./core/types",
+      "consumer": "TestMerged7805PayloadByteAccounting",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "5c44770a3b3a718d747fe364f3f04aa94b1c872acc1741000667cb0880673aa0"
+    },
+    {
+      "name": "transaction-framing",
+      "package": "./core/types",
+      "consumer": "TestMerged7805PayloadByteAccounting",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "2fd6eb9e6a58da1ca8b679d1bc0b850281321f80c2471a951eaaf2c9266d19ba"
+    },
+    {
+      "name": "missing-request-data",
+      "package": "./node/backend",
+      "consumer": "TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "a759b91fd5a7138e5c6cfa441f21fe07b49b54c95479ee9734c19a121b58c156"
+    },
+    {
+      "name": "request-commitment",
+      "package": "./core/chain",
+      "consumer": "TestMerged7805ValidatedFinalRequestsStorage",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "93f4658016ca7bc58168ac14c81231194610bb3d9c2f46e9c6fae9476e260120"
+    },
+    {
+      "name": "request-persistence",
+      "package": "./core/chain",
+      "consumer": "TestMerged7805ValidatedFinalRequestsStorage",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "38bb2289adfd9a3e1bdb3e1931b13e055f19bd34d094aacfbf30a7aa6dfc337c"
+    },
+    {
+      "name": "final-system-size",
+      "package": "./node/backend",
+      "consumer": "TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "log_sha256": "9c490dfd6ae4b819519a1e93ea27b24b0231269c5f25bed09e8646c23ff06100"
+    }
+  ],
+  "control_script_sha256": "1bb5667441d9c139098e3630fac9833ef37ef6723be258338e1c80ff1901a4c2",
+  "native_reference_baseline": {
+    "expected": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+  },
+  "build": {
+    "scope": "Full module and both native/wrapper entrypoints",
+    "exit_code": 0
+  },
+  "vet": {
+    "scope": "Full module",
+    "exit_code": 0
+  },
+  "site_build": {
+    "command": "npm ci --ignore-scripts && npm run build",
+    "exit_code": 0,
+    "log_sha256": "c9349e85b176a55ea4ae0a241ec78d9d52b266cfcf54fc9bba3612d6717724d2"
+  },
+  "scope_limits": [
+    "No new Docker/Kurtosis or independent-client network campaign",
+    "Optional module fixture skips remain explicit; mandatory selected consumers did not skip",
+    "No activation of Frame enforcement, Profile 2, omitted-witness or aggregate compositions",
+    "Existing Engine lifecycle behavior retained without inventing new rules"
+  ],
+  "historical_controls": "Fourteen former controls required superseded Frame-IL/witness or failure/retry behavior and were retired. Thirteen current byte/exclusion/storage controls were added. Prior source-bound results remain in Git.",
+  "python_checks": {
+    "normal": {
+      "tests": 141,
+      "log_sha256": "d5639ac50f7aea9d31396ab2e7fa911b8adc26780d082e780b86e421c8306bf5"
+    },
+    "optimized": {
+      "tests": 141,
+      "log_sha256": "bcb81a5bd25cd68d5f078dc2f94b172f663ab25d690b0887be95a96517f8d122"
+    },
+    "devnet_normal": {
+      "python": "3.14.7",
+      "tests": 98,
+      "log_sha256": "21907194eba1bfdad2afed17fe28e5f86a82c3de2b69a2781835d3f058d640e7"
+    },
+    "devnet_optimized": {
+      "python": "3.14.7",
+      "tests": 98,
+      "log_sha256": "c85c8baa259377c6f8616dbdebfa053291c118e271d4a37c0a7663534ce1b979"
+    },
+    "record": "docs/reviews/eip7805-merged-20261203/VALIDATION.md"
+  }
+}

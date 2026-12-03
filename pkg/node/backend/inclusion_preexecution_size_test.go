@@ -19,8 +19,8 @@ import (
 )
 
 // This is an actually built, imported EIP-7934-sized block, not padding in an
-// invalid header. PR #12723's proposed byte-budget omission excuse is unmerged.
-func TestGroupELatest7805SizeIsNotAnOmissionExcuse(t *testing.T) {
+// invalid header. Merged PR #12723 excuses the byte-ineligible omission.
+func TestMerged7805SizeExcusesOmission(t *testing.T) {
 	const limit = uint64(1000000000)
 	cfg := *config.TestConfigHogota
 	cfg.ChainID = big.NewInt(1337)
@@ -149,7 +149,7 @@ func TestGroupELatest7805SizeIsNotAnOmissionExcuse(t *testing.T) {
 		t.Fatal("counterfactual append must exceed RLP size", projected)
 	}
 	satisfied, err := b.CheckPayloadInclusionList(block.Hash(), [][]byte{raw})
-	if err != nil || satisfied {
-		t.Fatal("unmerged byte-size rule excused a pre-execution-valid omission", satisfied, err)
+	if err != nil || !satisfied {
+		t.Fatal("merged byte-size rule did not excuse a byte-ineligible omission", satisfied, err)
 	}
 }

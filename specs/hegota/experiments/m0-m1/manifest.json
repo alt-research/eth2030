@@ -12,7 +12,7 @@
       "sources": [
         "specs/hegota/group-c.json",
         "specs/hegota/group-d.json",
-        "specs/hegota/group-e.json"
+        "specs/hegota/experiments/m0-m1/baselines/group-e-pr173.json"
       ],
       "qualification": "existing records only; no transfer to new experiment"
     },
@@ -247,7 +247,7 @@
       "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
     },
     {
-      "path": "specs/hegota/group-e.json",
+      "path": "specs/hegota/experiments/m0-m1/baselines/group-e-pr173.json",
       "sha256": "d1b0fe33fa6e196519d5a7198e5b36ea0ba652da9cccded1118ce5159655f3fe",
       "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
     },

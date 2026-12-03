@@ -289,6 +289,9 @@ func CheckBlockSatisfiesInclusionList(
 			continue
 		}
 
+		if types.IsFOCILExcluded(ilTx) {
+			continue
+		}
 		txHash := ilTx.Hash()
 
 		// Case 1: Transaction is included in the block.
@@ -374,6 +377,7 @@ func GetInclusionListFromPool(
 	il := &types.InclusionList{}
 	senders := make(map[types.Address]struct{})
 	var totalGas uint64
+	var totalBytes int
 
 	for _, tx := range pending {
 		if len(il.Transactions) >= types.MaxTransactionsPerInclusionList {
@@ -381,7 +385,7 @@ func GetInclusionListFromPool(
 		}
 
 		// Skip blob transactions (not suitable for inclusion lists).
-		if tx.Type() == types.BlobTxType {
+		if types.IsFOCILExcluded(tx) {
 			continue
 		}
 
@@ -418,6 +422,10 @@ func GetInclusionListFromPool(
 		if err != nil {
 			continue
 		}
+		if len(encoded) > MaxBytesPerInclusionList-totalBytes {
+			continue
+		}
+		totalBytes += len(encoded)
 		il.Transactions = append(il.Transactions, encoded)
 
 		entry := types.InclusionListEntry{
@@ -442,7 +450,7 @@ func GetInclusionListFromPool(
 // be considered.
 func SelectTransactionsForInclusionList(pending []*types.Transaction, maxBytes int) (selected [][]byte, totalSize int) {
 	for _, tx := range pending {
-		if tx == nil || tx.Type() == types.BlobTxType || len(tx.BlobHashes()) > 0 {
+		if types.IsFOCILExcluded(tx) {
 			continue
 		}
 		encoded, err := tx.EncodeRLP()

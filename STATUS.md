@@ -1,12 +1,21 @@
 ## Merged EIP-7805 follow-up (2026-12-03)
 
-Implementation in progress on upstream master 81ad019f. Adopt the merged
-EIP-7805 fa75b0dd (EIPs #12723): base FOCIL skips Frame/blob transactions and
-checks the finished payload's transaction/BAL/request byte budget. Historical
-C01/C02 reproductions describe older selected rules; this work updates native
-consumers and tests. Frame enforcement, omitted-witness composition, Profile 2
-and unresolved Engine lifecycle semantics remain isolated. See
-docs/reviews/eip7805-merged-20261203/PLAN.md.
+Implemented merged EIP-7805 `fa75b0dd` (EIPs #12723) from upstream master
+`81ad019f`: shared base Frame/blob exclusions, independent final-payload byte
+capacity, authenticated request persistence/historical reconstruction and cache
+version 4. Normal pool Frame/PQ execution and EIP-7934 block validation remain
+fully checked. Historical C01/C02 cases are addressed by the selected upstream
+revision; Frame enforcement, omitted-witness composition, Profile 2 and unresolved
+Engine lifecycle semantics remain isolated.
+
+Local qualification passed: complete module (228 passing packages; 21 without
+runnable tests), 24,603 passing test/subtest events, 124 inventoried optional
+skips; affected race plus final byte/selection regressions; 53 compiled semantic
+controls; 12-case independent historical baseline; build/vet and website build.
+Current source-bound A-E evidence is refreshed, while the M0 baseline retains its
+original bytes/digest. No new Kurtosis or independent-client network run is
+claimed. See docs/reviews/eip7805-merged-20261203/README.md and VALIDATION.md;
+publication and hosted checks are tracked in the English GitHub PR.
 
 ## Current Glamsterdam conformance delivery (2026-11-25)
 

@@ -1,21 +1,21 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "timezone": "Asia/Shanghai",
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
     "named": {
-      "pass": 24597,
+      "pass": 24603,
       "skip": 124
     },
     "packages": {
-      "pass": 228,
-      "skip": 21
+      "skip": 21,
+      "pass": 228
     },
     "completed_packages": 249
   },
-  "source_fingerprint_sha256": "ac41d537dac81391814e006de4dfab479e94c542735855798aec6ef227a13a23",
+  "source_fingerprint_sha256": "dafdb31fc4396f0d66fc7a10ba25ce939670e83fced9e3466f77512fb4f5d5dd",
   "artifacts": {
     "evidence/hegota-b/deployments.json": "98692332cc4ea5c6c4f2a3b65ba5592eceb44222bb690853153662004bddeefb",
     "pkg/bal/hash_test.go": "c1ee38defd1806d692866386a8e00911ee93177f0959f1b39f7d008c334c5f70",
@@ -26,7 +26,7 @@
     "pkg/core/block/frame_size_conformance_test.go": "6b291a196a5246bebf62a039fc449b7631ccfe72f34a373a30e51c01d1eb5bab",
     "pkg/core/block/validator.go": "6934a49da3e9f5311d0cab4ee7bcaa5b2e9476c1d4d4979d0aa46e15fd6e2c09",
     "pkg/core/chain/block_access_list_test.go": "c38ba72af267e96086ebcc86148abf07c05ff547ae63cd8e9c9850bfaeb2944e",
-    "pkg/core/chain/blockchain.go": "d8b892317c2f954ae439d13294b911d9aca19bc91ac29ff677ce0b72f7bea445",
+    "pkg/core/chain/blockchain.go": "90c40d355c0cc4d1a2f4535616d428a4ef0fc24336841c20399f1d70e1c497d1",
     "pkg/core/chain/frame_8141_receipt_test.go": "ac453acc6fbc70fcb4bec0fc8f3df33b8c2233939459caccaeb8084114a8a961",
     "pkg/core/chain/receipt_readback_test.go": "e62d5c7b6b7cca6f95a3d3371e195870012d10e001f09f366699db8071e0c3e9",
     "pkg/core/chain/transaction_readback.go": "49bd254fbeae2ca8e253e4ac9ee9d999aae4a4a2249f6b64544a51b79004fedb",
@@ -171,6 +171,5 @@
     "github.com/eth2030/eth2030/core/types::TestRecentRoot8272ReferenceVector": "pass",
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
-  "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
-  "qualification_note": "Fresh full regression after narrowing the PROOF-only recent-root public-prefix gate; existing normative profiles and oracles unchanged."
+  "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C."
 }

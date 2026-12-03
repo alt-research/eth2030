@@ -1,20 +1,20 @@
 {
   "version": 1,
   "baseline": "cc31afffaa12919bbc08dc854c03af1e1928dc3c",
-  "selected_profile": "Merged EIP-7805 c24e3301 pre-execution-only predicate and EIP-2718 canonical-byte bound; Heze 36888ee8 / Bogota 9e85b16c; informational 8369 reference predicates and explicit draft-8504 omitted-witness gate",
+  "selected_profile": "Merged EIP-7805 fa75b0dd base Frame/blob exclusions, independent pre-execution omission and final transaction/BAL/request byte capacity; Heze 36888ee8 / Bogota 9e85b16c; frozen informational 8369 reference only",
   "public_gates": [
     "8369 is Informational; Profile 2 enforcement requires a Standards Track extension",
     "8369 claim encoding/commitment/limits, canonical diffs, replay/code-load bounds, final slots/budgets and ePBS duties remain undefined",
     "8504 omitted-IL witness transport and validity composition remain unspecified",
     "Exhaustive external Heze reqresp/fork-digest, mixed-client/ePBS release qualification and public-network tails remain HGT-070/080 work; selected two-pair control is qualified, no public activation claimed",
-    "EIPs PR 12723 byte-budget omission policy remains unmerged; no RLP or proposed payload-size exemption is activated; high-gas release composition requires upstream resolution"
+    "Base FOCIL excludes Frame transactions; enabling Frame enforcement requires a selected Standards Track extension and qualification"
   ],
   "normative_sources": [
     {
-      "path": "specs/hegota/upstream/2026-11-28/group-e/2718-update/eip-7805.md",
-      "revision": "c24e33014288b5e712da2629c185c91327c24c69",
-      "sha256": "eb5b0b72001278ba3476d4cdb8ef01f8d8662110ed2fe4f6372e01abbfdbd0b1",
-      "blob": "de1d4c69ea5dc83561434d3a8c27e6a1b16b6bbf"
+      "path": "specs/hegota/upstream/2026-12-03/eip-7805.md",
+      "revision": "fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac",
+      "sha256": "a4eea64d8497bdf67fe9952a271c3aed67b5e9e0e3d314fe6941a531341c9b62",
+      "blob": "4cb16f55ecb24d368d8f8a907b25857c34e9277e"
     },
     {
       "path": "specs/hegota/upstream/2026-11-27/group-e/eip-7916.md",
@@ -308,7 +308,7 @@
       "criteria": [
         {
           "id": "E42.1",
-          "statement": "exact Bogota methods/required fields/capabilities and EIP-2718 canonical 8192-byte GetIL accounting",
+          "statement": "exact Bogota methods/required fields/capabilities, canonical 8192-byte GetIL accounting and base Frame/blob exclusions",
           "clauses": [
             "Engine Bogota NewPayloadV6; ForkchoiceUpdatedV5; GetInclusionListV1; PayloadStatusV2",
             "EIP-7805 IL Building after PR 12702; EIP-2718 Transactions; Bogota getInclusionListV1 Response/Specification"
@@ -330,9 +330,11 @@
             "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget",
             "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes",
             "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads",
-            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionKeepsKeyedReplayIndependent",
+            "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionExcludesKeyedFrames",
             "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors",
-            "github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure"
+            "github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure",
+            "github.com/eth2030/eth2030/core/types::TestMerged7805ExcludedTransactionClasses",
+            "github.com/eth2030/eth2030/core/block::TestMerged7805BuilderFiltersObligationsNotPool"
           ]
         },
         {
@@ -383,7 +385,7 @@
           ],
           "tests": [
             "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration"
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndVersionMigration"
           ]
         }
       ]
@@ -395,7 +397,7 @@
       "criteria": [
         {
           "id": "E43.1",
-          "statement": "all IL and pool funding/nonce cascades reach a fixed point",
+          "statement": "eligible base IL and pool funding/nonce cascades reach a fixed point; excluded IL envelopes do not enter the obligation queue",
           "clauses": [
             "EIP-7805 construction; Bogota immutable payload attributes; EIP-7778 block gas; EIP-7934 size"
           ],
@@ -432,7 +434,7 @@
         },
         {
           "id": "E43.3",
-          "statement": "request ownership/build-ID/rebuild isolation and no publication of an unsatisfied own IL view",
+          "statement": "immutable request/build ownership and no publication of an unsatisfied eligible IL view; excluded Frames cannot block a build",
           "clauses": [
             "EIP-7805 construction; Bogota immutable payload attributes; EIP-7778 block gas; EIP-7934 size",
             "Bogota Payload building MUST satisfy the requested immutable IL; failed-build retry after changed pool state"
@@ -443,7 +445,7 @@
           ],
           "tests": [
             "github.com/eth2030/eth2030/node/backend::TestGroupEEngineBuildReplacementOwnershipDeadlineAndClose",
-            "github.com/eth2030/eth2030/node::TestGroupEBuilderRejectsUnsatisfiedViewAndRetries"
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameDoesNotBlockPayloadConstruction"
           ]
         },
         {
@@ -508,15 +510,15 @@
             "github.com/eth2030/eth2030/focil::TestGroupEProfile1InvalidSignatureFeeCodeNonceAndResources",
             "github.com/eth2030/eth2030/core/execution::TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems",
             "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission",
-            "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionIgnoresRuntimeStorage",
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndStateCacheMigration",
             "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration"
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndVersionMigration"
           ]
         },
         {
           "id": "E44.3",
-          "statement": "independent declared execution/state reservations; no unmerged omission size excuse; exact RLP limits remain builder/block validity",
+          "statement": "independent execution/state reservations and merged final transaction/BAL/request byte capacity; EIP-7934 remains block validity",
           "clauses": [
             "EIP-7805 inclusion satisfaction; EIP-8369 Profile 1; EIP-7934 complete RLP size",
             "EIP-8037 header gas_used is max(execution,state); EIP-7934 projected integer width and safe lower bound"
@@ -534,14 +536,18 @@
           "tests": [
             "github.com/eth2030/eth2030/core/types::TestGroupEExactAppendRLPAllPrefixAndGasBoundaries",
             "github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPIndependentGasPools",
-            "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndStateCacheMigration",
             "github.com/eth2030/eth2030/focil::TestGroupELatest7805IndependentOrdinaryGasReservations",
-            "github.com/eth2030/eth2030/node/backend::TestGroupELatest7805SizeIsNotAnOmissionExcuse"
+            "github.com/eth2030/eth2030/node/backend::TestMerged7805SizeExcusesOmission",
+            "github.com/eth2030/eth2030/core/types::TestMerged7805PayloadByteAccounting",
+            "github.com/eth2030/eth2030/core/types::TestMerged7805IndependentByteCapacityBoundaries",
+            "github.com/eth2030/eth2030/node/backend::TestMerged7805FinalBytesAndHistoricalReconstruction",
+            "github.com/eth2030/eth2030/core/chain::TestMerged7805ValidatedFinalRequestsStorage"
           ]
         },
         {
           "id": "E44.4",
-          "statement": "malformed bytes and type-3 entries ignored; Frame pre-execution constraints and explicit undefined-composition errors",
+          "statement": "malformed bytes, Frames and every blob carrier are skipped; unknown research types and unspecified enforcement remain isolated",
           "clauses": [
             "EIP-7805 inclusion satisfaction; EIP-8369 Profile 1; EIP-7934 complete RLP size",
             "EIP-2935 unchanged BLOCKHASH window; authenticated header-only ancestry and unavailable-context error",
@@ -571,8 +577,8 @@
             "github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback",
             "github.com/eth2030/eth2030/node::TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability",
             "github.com/eth2030/eth2030/node/backend::TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies",
-            "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
-            "github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness",
+            "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion",
+            "github.com/eth2030/eth2030/node::TestMerged7805PQFramesExcludedWithoutWitness",
             "github.com/eth2030/eth2030/core/execution::TestGroupEFramePreconditionsAreReadOnlyAndFailClosed"
           ]
         }
@@ -603,7 +609,7 @@
           "tests": [
             "github.com/eth2030/eth2030/node::TestGroupEHezeGossipNativeEngineForkchoiceAndRestart",
             "github.com/eth2030/eth2030/node::TestGroupEHezeIngressCommitsAfterPersistence",
-            "github.com/eth2030/eth2030/node::TestGroupEBuilderRejectsUnsatisfiedViewAndRetries"
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameDoesNotBlockPayloadConstruction"
           ]
         },
         {
@@ -644,9 +650,9 @@
             "github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart",
             "github.com/eth2030/eth2030/core/chain::TestBogotaPayloadStorageRetainsFinalizedAndPendingViews",
             "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission",
-            "github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas",
-            "github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration",
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionIgnoresRuntimeStorage",
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndStateCacheMigration",
+            "github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndVersionMigration",
             "github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics"
           ]
         },
@@ -816,7 +822,7 @@
       "criteria": [
         {
           "id": "E48.1",
-          "statement": "actual canonical PQ transaction/witness sizes and 8KiB capacity",
+          "statement": "canonical byte limits and PQ Frame exclusion from base GetIL; normal authenticated PQ pool execution stays available",
           "clauses": [
             "EIP-7805 byte bound; EIP-8504 direct profile; EIP-8369 full-pipeline benchmark prerequisites",
             "EIP-8141 chain-ID validity; selected EIP-8250 nonce schema checked before undefined omitted-witness handling",
@@ -836,8 +842,8 @@
           ],
           "tests": [
             "github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline",
-            "github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness",
-            "github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness",
+            "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion",
+            "github.com/eth2030/eth2030/node::TestMerged7805PQFramesExcludedWithoutWitness",
             "github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget"
           ]
         },
@@ -875,7 +881,7 @@
         },
         {
           "id": "E48.4",
-          "statement": "unchanged limits and explicit unsupported PQ omission/CL deployment",
+          "statement": "unchanged limits; future PQ omission enforcement and public CL deployment remain unqualified",
           "clauses": [
             "EIP-7805 byte bound; EIP-8504 direct profile; EIP-8369 full-pipeline benchmark prerequisites"
           ],
@@ -893,61 +899,69 @@
     }
   ],
   "additional_artifacts": [
-    "docs/plans/hegota-e/PLAN.md",
-    "docs/plans/hegota-e/COMPOSITION.md",
-    "pkg/focil/heze/testdata/ssz.json",
-    "tools/hegota/generate_e_heze_vectors.py",
-    "pkg/core/types/header.go",
-    "site/src/components/HegotaProgress.tsx",
-    "site/src/lib/roadmap.ts",
-    "site/src/lib/data.ts",
-    "site/src/data/eips.ts",
-    "site/src/components/DevelopmentProgress.tsx",
-    "site/src/app/roadmap/page.tsx",
     ".github/workflows/ci.yml",
-    "site/src/components/RoadmapTimeline.tsx",
-    "site/scripts/check-export.mjs",
-    "evidence/hegota-e/source-review.json",
-    "tools/hegota/e_negative_controls.py",
-    "docs/reviews/pr-172/REAUDIT.md",
-    "docs/reviews/pr-172/TRANSACTION_BOUNDARY.md",
-    "docs/reviews/pr-172/RUNTIME_BOUNDARIES.md",
-    "pkg/cmd/hegota-e-fixture/main.go",
-    "tools/hegota/engine_fault_proxy.py",
-    "tools/hegota/run_external_heze.py",
-    "tools/hegota/test_engine_fault_proxy.py",
-    "tools/hegota/test_external_heze.py",
-    "tools/hegota/Dockerfile.interop",
     ".github/workflows/hegota-e-interop.yml",
+    "docs/plans/hegota-e/COMPOSITION.md",
+    "docs/plans/hegota-e/PLAN.md",
     "docs/reviews/pr-172/EXTERNAL_HEZE.md",
-    "pkg/devnet/kurtosis/scripts/verify-heze-focil.py",
-    "evidence/hegota-e/external-network.json",
-    "docs/reviews/pr-172/LATEST_7805.md",
-    "docs/reviews/pr-172/LATEST_7805_QUALIFICATION.json",
     "docs/reviews/pr-172/LATEST_2718.md",
     "docs/reviews/pr-172/LATEST_2718_QUALIFICATION.json",
-    "pkg/engine/README.md",
+    "docs/reviews/pr-172/LATEST_7805.md",
+    "docs/reviews/pr-172/LATEST_7805_QUALIFICATION.json",
+    "docs/reviews/pr-172/REAUDIT.md",
+    "docs/reviews/pr-172/RUNTIME_BOUNDARIES.md",
+    "docs/reviews/pr-172/TRANSACTION_BOUNDARY.md",
+    "docs/reviews/pr-173/DEVNET_TESTING.md",
+    "docs/reviews/pr-173/LATEST_SOURCES.json",
+    "docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md",
+    "evidence/hegota-e/external-network.json",
+    "evidence/hegota-e/source-review.json",
+    "pkg/cmd/hegota-e-fixture/main.go",
     "pkg/cmd/hegota-feature-fixture/main.go",
     "pkg/cmd/hegota-feature-fixture/main_test.go",
-    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py",
+    "pkg/core/block/inclusion_filter_test.go",
+    "pkg/core/chain/blockchain.go",
+    "pkg/core/chain/execution_requests.go",
+    "pkg/core/chain/execution_requests_test.go",
+    "pkg/core/execution/request_bal_latest_test.go",
+    "pkg/core/types/header.go",
+    "pkg/core/types/inclusion_capacity.go",
+    "pkg/core/types/inclusion_capacity_test.go",
+    "pkg/devnet/kurtosis/README.md",
     "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py",
-    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py",
-    "pkg/devnet/kurtosis/scripts/test_frame_history.py",
-    "pkg/devnet/kurtosis/scripts/run-feature-tests.sh",
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh",
     "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh",
-    "pkg/devnet/kurtosis/README.md",
-    "docs/reviews/pr-173/DEVNET_TESTING.md",
+    "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py",
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py",
-    "pkg/core/execution/request_bal_latest_test.go",
-    "docs/reviews/pr-173/SECOND_DEVNET_AUDIT.md",
-    "docs/reviews/pr-173/LATEST_SOURCES.json",
+    "pkg/devnet/kurtosis/scripts/run-feature-tests.sh",
+    "pkg/devnet/kurtosis/scripts/run-frame-history-control.py",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py",
+    "pkg/devnet/kurtosis/scripts/test_frame_history.py",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py",
+    "pkg/devnet/kurtosis/scripts/verify-heze-focil.py",
+    "pkg/engine/README.md",
+    "pkg/focil/heze/testdata/ssz.json",
+    "pkg/node/backend/inclusion_capacity.go",
+    "pkg/node/backend/inclusion_capacity_test.go",
+    "site/scripts/check-export.mjs",
+    "site/src/app/roadmap/page.tsx",
+    "site/src/components/DevelopmentProgress.tsx",
+    "site/src/components/HegotaProgress.tsx",
+    "site/src/components/RoadmapTimeline.tsx",
+    "site/src/data/eips.ts",
+    "site/src/data/hegota-qualification.json",
+    "site/src/lib/data.ts",
+    "site/src/lib/roadmap.ts",
     "specs/hegota/upstream/2026-11-30/pr-173/eip-7928.md",
     "specs/hegota/upstream/2026-11-30/pr-173/eip-8250.md",
     "specs/hegota/upstream/2026-11-30/pr-173/eip-8369.md",
     "specs/hegota/upstream/2026-11-30/pr-173/heze-p2p-interface.md",
-    "site/src/data/hegota-qualification.json"
+    "tools/hegota/Dockerfile.interop",
+    "tools/hegota/e_negative_controls.py",
+    "tools/hegota/engine_fault_proxy.py",
+    "tools/hegota/generate_e_heze_vectors.py",
+    "tools/hegota/run_external_heze.py",
+    "tools/hegota/test_engine_fault_proxy.py",
+    "tools/hegota/test_external_heze.py"
   ]
 }

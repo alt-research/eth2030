@@ -1,7 +1,7 @@
 {
   "observed_utc": "2026-12-03 15:23:27 UTC",
   "scope": "Published text and latest unmerged candidate check; no consensus activation",
-  "published_revision": "c00232c690242448ae15469acd4f2dcd550bc306",
+  "published_revision": "e8e0f37581d4e38def47171092b5c09a29e124e0",
   "candidates": [
     {
       "name": "8141",
@@ -145,11 +145,11 @@
     {
       "name": "8298",
       "url": "https://github.com/ethereum/EIPs/pull/12716",
-      "head": "716c7df04ad000c57b7914eaadd45a0b12a2531a",
+      "head": "8e888ebe08b05a45f217ab066331962cc1104a34",
       "repository": "CPerezz/EIPs",
       "state": "open",
       "merged_at": null,
-      "updated_at": "2026-12-03T05:22:23Z",
+      "updated_at": "2026-12-03T15:39:17Z",
       "github_pr_draft": true,
       "discussions": [
         {
@@ -239,9 +239,9 @@
       ]
     }
   ],
-  "source_lock_sha256": "5e0bdfd1cccad53e10db2b4a2e91b4f24b017fbb378a3e0977fb1877080f3e95",
-  "candidate_heads_changed": false,
-  "verified_upstream_git_blobs": 40,
+  "source_lock_sha256": "a1e29d8f39cd250f4b47c52897e7262bbf8f6cfb29667782857235bf47190820",
+  "candidate_heads_changed": true,
+  "verified_upstream_git_blobs": 41,
   "derived_archive": "ethlib-comparison.json",
   "archive_corrections": [
     {
@@ -315,35 +315,42 @@
     "State-gas starvation and EIP-1930 suggestions in forum post 190; no local gas fallback/cap invented"
   ],
   "activation_enabled": false,
-  "upstream_candidate_semantic_changes": false,
+  "upstream_candidate_semantic_changes": true,
   "runtime_consensus_changes": false,
   "research_component_changes": [
     "Bound blob hash list before typed decoding",
     "Separate MAX_SIGS_PER_TX public-pool dependency check from block decoding",
-    "Bind forty upstream archive Git blobs/sizes and strict Engine/SDK/EthLib metadata"
+    "Bind forty upstream archive Git blobs/sizes and strict Engine/SDK/EthLib metadata",
+    "Shared six-field decoder preflights existing frame/blob limits before allocation",
+    "Atomic signature-cache lookup/promotion/copying",
+    "Exclusive protection for announcement-trie hash cache updates"
   ],
   "validation": {
     "qualification": {
       "scope": "I0-I2-component-qualification",
       "crypto_qualified": true,
       "activation_enabled": false,
-      "archived_sources": 41,
+      "archived_sources": 42,
       "cases": 2,
       "distinct_dependencies": 2,
       "block_deps_hash": "0xe1663a2687a7d258b737f1628cfb540b78bc25567bdd49c08a861e12d6e7e47a",
       "wire_coverage_digest": "0x4b2cc71bf388eb336ea466aa93a8d661d62da7f12ab9f9830099554328c784c4",
-      "passed_test_events": 102,
+      "passed_test_events": 109,
       "binary_matches_current_build": true,
       "native_negative_probes": 2,
-      "binary_sha256": "f7e6295f4c77bf8aeca32ec656622235e0aeb31e221d27f8c26b03534bd773b8",
-      "native_log_sha256": "1b1dd54e41e798fbd0320fc5d837baa9bada9dd2e1d8ff9c6631bf8dd4ca4074",
+      "binary_sha256": "636a7c9275afb637cafad9e621abfb33807b56e0a0ac6c8b6856f98fe90fbb0f",
+      "native_log_sha256": "54c1411b2c4853d457fa3396a46429cefd255843e246d06f12c38dd3c32d6214",
       "bundle_manifest_sha256": "2e1e7804e70627bc7225226d5fdef116a2546503b8bc462068ac90790f19719e",
       "source_sha256": {
         "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
-        "pkg/core/types/frame_proof12714.go": "4e4cd4730013e2acc88b6087216875d49905200540932363b8daf117a7032b9b",
+        "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+        "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+        "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
         "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
         "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
         "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+        "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+        "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
         "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
         "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
         "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "a6e413bf9de59dca9c7f4446e625ad507cbbf38d3af25ecb8c58bc3c72e70a6d",
@@ -363,12 +370,14 @@
         "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
         "pkg/research/pq8288/go.mod": "890276fd5f3f7eed4bd2021c0b195daa8de36c82f7cc3b0bd005948de5265f85",
         "pkg/research/pq8288/go.sum": "3e4f6cdc3d8af06fb892b625d6c30144902e6121b38cbbc8de2aa247cca7a1ec",
-        "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017"
+        "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017",
+        "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+        "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
       },
-      "spec_lock_sha256": "5e0bdfd1cccad53e10db2b4a2e91b4f24b017fbb378a3e0977fb1877080f3e95",
-      "generator_sha256": "4b5a4935b7dcaf1b102ad56bb5d296125687bf764237d6942415084818ec1e66"
+      "spec_lock_sha256": "a1e29d8f39cd250f4b47c52897e7262bbf8f6cfb29667782857235bf47190820",
+      "generator_sha256": "113070b5a5264150ce88161b47feb2ef5caa7fbe2d310361695388f658872dc3"
     },
-    "native_vm_named_passes": 102,
+    "native_vm_named_passes": 109,
     "native_vm_failures": 0,
     "native_vm_skips": 0,
     "python_tooling_normal": 151,
@@ -384,11 +393,69 @@
       "isolated HASCLAIM VM",
       "two-case and 256-case artifact readmission"
     ],
-    "new_256_case_proving_claimed": false
+    "new_256_case_proving_claimed": false,
+    "native_vm_packages": 8,
+    "main_normal_named_passes": 24603,
+    "main_race_named_passes": 24603,
+    "main_optional_skips_each_mode": 124,
+    "shared_safety_record": "SHARED_SAFETY_VALIDATION.json",
+    "completed_utc": "2026-12-03T16:12:04.109234+00:00"
   },
   "historical_evidence_preserved": [
     "VALIDATION.json",
     "REVIEW_VALIDATION.json"
   ],
-  "hosted_checks": "Current-head results: https://github.com/alt-research/eth2030/pull/179/checks; earlier green checks are historical."
+  "hosted_checks": "Current-head results: https://github.com/alt-research/eth2030/pull/179/checks; earlier green checks are historical.",
+  "initial_candidate_heads": {
+    "8141": "040e94a488a536414436b5a574ccca9355f088ce",
+    "8288": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+    "8437": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+    "8298": "716c7df04ad000c57b7914eaadd45a0b12a2531a",
+    "engine": "d2a7534cdd4a3e64487dc30a68f9dc4d6261c700"
+  },
+  "final_upstream_recheck": [
+    {
+      "name": "8141",
+      "url": "https://api.github.com/repos/ethereum/EIPs/pulls/12714",
+      "head": "040e94a488a536414436b5a574ccca9355f088ce",
+      "unchanged": true,
+      "state": "open",
+      "updated_at": "2026-12-03T11:41:56Z"
+    },
+    {
+      "name": "8288",
+      "url": "https://api.github.com/repos/ethereum/EIPs/pulls/12787",
+      "head": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+      "unchanged": true,
+      "state": "open",
+      "updated_at": "2026-12-02T09:51:16Z"
+    },
+    {
+      "name": "8437",
+      "url": "https://api.github.com/repos/ethereum/EIPs/pulls/12784",
+      "head": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+      "unchanged": true,
+      "state": "open",
+      "updated_at": "2026-12-02T00:51:31Z"
+    },
+    {
+      "name": "8298",
+      "url": "https://api.github.com/repos/ethereum/EIPs/pulls/12716",
+      "head": "8e888ebe08b05a45f217ab066331962cc1104a34",
+      "unchanged": false,
+      "state": "open",
+      "updated_at": "2026-12-03T15:39:17Z"
+    },
+    {
+      "name": "Engine",
+      "url": "https://api.github.com/repos/ethereum/execution-apis/pulls/1028",
+      "head": "d2a7534cdd4a3e64487dc30a68f9dc4d6261c700",
+      "unchanged": true,
+      "state": "open",
+      "updated_at": "2026-12-01T19:38:09Z"
+    }
+  ],
+  "final_recheck_utc": "2026-12-03T15:56:36Z",
+  "initial_published_revision": "c00232c690242448ae15469acd4f2dcd550bc306",
+  "published_change_note": "Only Draft EIP-8483 was added relative to initial published snapshot; no change to the four audited published EIPs. Registration is not activated."
 }

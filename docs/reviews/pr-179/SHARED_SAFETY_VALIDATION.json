@@ -1,0 +1,182 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "runtime_source_commit": "9e0f38ef",
+  "evidence_worktree_base": "becf10053c66163ea8ead495c5bfd774e20498ed",
+  "scope": "Implementation-only parser/cache safety fixes; no new EIP execution or public activation",
+  "previous_qualification": {
+    "revision": "cb1c35456891f2df9aeb32f5a4f8a88be36eab05",
+    "reports": {
+      "evidence/hegota-a/runtime.json": "88a14fc805473d16d1aed2be13c7eb0b69211efdfb8abba4271984a968fcec5d",
+      "evidence/hegota-a/verification.json": "576f2f5eacabb6fe1b4706412188bbd28725cfa57929673eb9f2a378fed749a5",
+      "evidence/hegota-a/skipped-tests.json": "0bb517017ed4b76665161982daf8aa66c845d89034571b77a790d4e8b348f554",
+      "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "84436d79e71d02e1e35789515d3794208a40fe7c3d44427b3efe03fb480f5f68"
+    }
+  },
+  "full_suite": {
+    "log_sha256": "22a9af1d61c8e9986adbe4514528e34f34a2b417adc20c2d6ad374c50ffed80d",
+    "named_test_or_subtest_events": {
+      "pass": 24603,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 228,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 249,
+    "completed_packages": 249,
+    "exit_code": 0,
+    "command": "env -u GOROOT go test -p=4 -json -count=1 ./..."
+  },
+  "race_suite": {
+    "log_sha256": "1f27ea4567bc0d33b80583f1e800aa4e80081a3d07a890a3cf6427cae66f935a",
+    "named_test_or_subtest_events": {
+      "pass": 24603,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 228,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 249,
+    "completed_packages": 249,
+    "exit_code": 0,
+    "command": "env -u GOROOT go test -p=4 -race -json -count=1 ./..."
+  },
+  "initial_failed_race": {
+    "log_sha256": "81ae6ba7a46fab9b3df67bbc75b4318a8c7bd5ece5b2ab7410eba30292d15c8f",
+    "scope": "Reproduction only; never promoted as current qualification",
+    "findings": [
+      "SignatureCache Get/Add race and stale LRU promotion",
+      "AnnounceBinaryTrie hash cache writes under read locks"
+    ]
+  },
+  "targeted_repeat_controls": {
+    "signature_cache_race_repetitions": 10,
+    "announce_tree_race_repetitions": 10
+  },
+  "main_build": "pass",
+  "main_vet": "pass",
+  "changed_sources": {
+    "pkg/core/types/frame_proof12714.go": {
+      "previous_sha256": "4e4cd4730013e2acc88b6087216875d49905200540932363b8daf117a7032b9b",
+      "current_sha256": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9"
+    },
+    "tools/hegota/check_native_m1.py": {
+      "previous_sha256": "c33e4b1154ead478a736b44719491ecd6aa73c5b9d64ae13cb7bc456d40e97e1",
+      "current_sha256": "d56d86b600d978a01515c37ad7249e9bc1503b50f81dc28cf068cb4cc4a649ea"
+    },
+    "pkg/core/types/frame_proof12714_decode_test.go": {
+      "previous_sha256": null,
+      "current_sha256": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad"
+    },
+    "pkg/crypto/signature_cache.go": {
+      "previous_sha256": null,
+      "current_sha256": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874"
+    },
+    "pkg/crypto/signature_cache_test.go": {
+      "previous_sha256": null,
+      "current_sha256": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3"
+    },
+    "pkg/trie/announce/binary_announce.go": {
+      "previous_sha256": null,
+      "current_sha256": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be"
+    },
+    "pkg/trie/announce/binary_announce_test.go": {
+      "previous_sha256": null,
+      "current_sha256": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
+    }
+  },
+  "binaries": [
+    {
+      "path_role": "native",
+      "entrypoint": "pkg/cmd/eth2030",
+      "sha256": "92ab9adf4def8f16384571fc795351940e5ec98d0aedf0e46756bcf19baef124",
+      "version_output": "eth2030 v0.1.0-dev (commit unknown)",
+      "run": "Fresh build and --version following shared decoder/cache safety fixes; see SHARED_SAFETY_VALIDATION.json"
+    },
+    {
+      "path_role": "upstream_geth_wrapper",
+      "entrypoint": "pkg/cmd/eth2030-geth",
+      "sha256": "802032cef457a7da5dbcc6cb6722e6bd8735f71af98cbaf0b8f076c596855900",
+      "version_output": "eth2030-geth v0.2.0 (commit unknown)",
+      "run": "Fresh build and --version following shared decoder/cache safety fixes; see SHARED_SAFETY_VALIDATION.json"
+    }
+  ],
+  "source_fingerprint_sha256": "452ca0ed0a748a6c6a2912cf86413957d091bc1df534ec5750541ced9e9ab841",
+  "m1_native": {
+    "named_passes": 174,
+    "packages": 7,
+    "required_parent_tests": 21,
+    "log_sha256": "c2cc4c59b38b687409d24be08e8a860ef868b011cebb8583830eb0fc38598ea5"
+  },
+  "current_reports": {
+    "evidence/hegota-a/runtime.json": "1f6e0a937d95e09361dacf027f445a3b6050c4f8357612bec4926ce66521bd02",
+    "evidence/hegota-a/verification.json": "1c955e61bc0f77ea9c803d6b11fa164da921443cefe11a816136ac97b627f9de",
+    "evidence/hegota-a/skipped-tests.json": "69edea89a9a257776d4f85714e8a7b161c7501cc51a06f5db2f541130e9f7aea",
+    "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "f910a07bb344a16a2f86bfe689e93469b70ed1488f0027ab871ade8a8589c319"
+  },
+  "historical_runs_relabelled": false,
+  "pq_qualification": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "archived_sources": 42,
+    "cases": 2,
+    "distinct_dependencies": 2,
+    "block_deps_hash": "0xe1663a2687a7d258b737f1628cfb540b78bc25567bdd49c08a861e12d6e7e47a",
+    "wire_coverage_digest": "0x4b2cc71bf388eb336ea466aa93a8d661d62da7f12ab9f9830099554328c784c4",
+    "passed_test_events": 109,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "636a7c9275afb637cafad9e621abfb33807b56e0a0ac6c8b6856f98fe90fbb0f",
+    "native_log_sha256": "54c1411b2c4853d457fa3396a46429cefd255843e246d06f12c38dd3c32d6214",
+    "bundle_manifest_sha256": "2e1e7804e70627bc7225226d5fdef116a2546503b8bc462068ac90790f19719e",
+    "source_sha256": {
+      "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+      "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+      "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+      "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
+      "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+      "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+      "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+      "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+      "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+      "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+      "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "a6e413bf9de59dca9c7f4446e625ad507cbbf38d3af25ecb8c58bc3c72e70a6d",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "c7afce6e74f8dd56bcada4aacd4fea95e92852e0924a2cb426d9dc541f479654",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+      "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+      "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+      "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+      "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+      "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+      "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+      "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+      "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+      "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+      "pkg/research/pq8288/draft/transaction.go": "54b0a3b01276ad783552cb08acd963ff368da3105855a8b12b7092b9277185e8",
+      "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
+      "pkg/research/pq8288/go.mod": "890276fd5f3f7eed4bd2021c0b195daa8de36c82f7cc3b0bd005948de5265f85",
+      "pkg/research/pq8288/go.sum": "3e4f6cdc3d8af06fb892b625d6c30144902e6121b38cbbc8de2aa247cca7a1ec",
+      "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017",
+      "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+      "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
+    },
+    "spec_lock_sha256": "a1e29d8f39cd250f4b47c52897e7262bbf8f6cfb29667782857235bf47190820",
+    "generator_sha256": "113070b5a5264150ce88161b47feb2ef5caa7fbe2d310361695388f658872dc3"
+  },
+  "python_tooling": {
+    "normal": 151,
+    "optimized": 151,
+    "normal_log_sha256": "24679a04be838306c2a9ec28f4dfc3cc1937a273916c3cce41fea26ad87f8328",
+    "optimized_log_sha256": "1c19fb41b6c7bf601f42eb5b8b47b6ce888f4e893bee944209a56ff1ffb48c63"
+  },
+  "a_to_e_and_m1_checkers": "pass"
+}

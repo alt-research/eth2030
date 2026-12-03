@@ -1,8 +1,8 @@
 {
-  "date": "2026-12-01",
-  "source_base_commit": "b4c171585e79d2f3b67b02c2d1989263141ab804",
+  "date": "2026-12-04",
+  "source_base_commit": "becf10053c66163ea8ead495c5bfd774e20498ed",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "2e7c8e38e1ff15b4bbbcee4c04f943be5ab1148a80171b56c84b44ff1eb041cf",
+  "source_fingerprint_sha256": "452ca0ed0a748a6c6a2912cf86413957d091bc1df534ec5750541ced9e9ab841",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
@@ -151,7 +151,7 @@
     "pkg/core/types/frame_8272_test.go": "780497f8768da9ecbacc5c2a3fb751f6e6ae63a8ac2d61afe0ea085b5ca43dec",
     "pkg/core/types/frame_extensions_d.go": "68541de09ec4e4a500c20e71caaf30a3664f12d2288b3f7f3eb2ec812ccb1748",
     "pkg/core/types/frame_extensions_d_test.go": "483ace78f92325515b126e043ba9833392045cdf1dcbef43f014b20d27b6e9c8",
-    "pkg/core/types/frame_proof12714.go": "4e4cd4730013e2acc88b6087216875d49905200540932363b8daf117a7032b9b",
+    "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
     "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
     "pkg/core/types/header.go": "7adead67e100dbee6bce96c7bd1265bd816ca0473e6e0509b00ce264686f000b",
     "pkg/core/types/header_rlp.go": "f2efb61f61757b650d1670d01aee137490363c6311219be84432775682a114bb",
@@ -382,7 +382,7 @@
     "tools/hegota/check_d.py": "2384ae1a08226d6bbfd31923f66c9896d918695dcd65212968dc79719ebb5737",
     "tools/hegota/check_e.py": "04334acacbeb3a320acfb3e3981316adb33b85737c634572878b50858c6b1c63",
     "tools/hegota/check_m0_m1.py": "228dc73b859c8755c04611de38b569e73c8465fe3567d195d380de0dc1c5640d",
-    "tools/hegota/check_native_m1.py": "c33e4b1154ead478a736b44719491ecd6aa73c5b9d64ae13cb7bc456d40e97e1",
+    "tools/hegota/check_native_m1.py": "d56d86b600d978a01515c37ad7249e9bc1503b50f81dc28cf068cb4cc4a649ea",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
@@ -400,22 +400,27 @@
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb",
     "tools/hegota/test_proof12714_devnet.py": "0aa2a2b2a768ab0ba19fc52b3e024931f75e13df3a61d9fc354e783641c5f2ee",
-    "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
+    "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40",
+    "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+    "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+    "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+    "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+    "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
   },
   "binaries": [
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "64c31ebbba95a81a5f30592a16acd2daf85e9f74564522314ba16f89d78b6398",
+      "sha256": "92ab9adf4def8f16384571fc795351940e5ec98d0aedf0e46756bcf19baef124",
       "version_output": "eth2030 v0.1.0-dev (commit unknown)",
-      "run": "Fresh full build and both entrypoints following final PROOF prefix-boundary correction."
+      "run": "Fresh build and --version following shared decoder/cache safety fixes; see SHARED_SAFETY_VALIDATION.json"
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "1ded516da28d7ef4126896076e7d0a8d2447909fed8f10fa760c981cce06a823",
+      "sha256": "802032cef457a7da5dbcc6cb6722e6bd8735f71af98cbaf0b8f076c596855900",
       "version_output": "eth2030-geth v0.2.0 (commit unknown)",
-      "run": "Fresh full build and both entrypoints following final PROOF prefix-boundary correction."
+      "run": "Fresh build and --version following shared decoder/cache safety fixes; see SHARED_SAFETY_VALIDATION.json"
     }
   ],
   "native_runtime_identity": "hegota_backend_test.go:43: runtime=native node=*node.Node engine=*backend.EngineBackend processor=core/execution.StateProcessor",
@@ -474,5 +479,10 @@
     "go_source_equivalent_to": "797046a688b7144f0d7c1ae2ae1689005e0de203",
     "python_normal": 141,
     "python_optimized": 141
+  },
+  "shared_safety_follow_up": {
+    "record": "docs/reviews/pr-179/SHARED_SAFETY_VALIDATION.json",
+    "runtime_source_commit": "9e0f38ef",
+    "historical_logs_relabelled": false
   }
 }

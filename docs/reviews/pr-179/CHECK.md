@@ -35,12 +35,13 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 
 - [x] Reproduce over-allocation through both direct and node-facing six-field decoding.
 - [x] Preflight the existing frame/blob limits before shared typed decoding; retain valid boundary encodings.
-- [ ] Run the full main suite/build/vet, native M1 criteria and shared-safety PQ qualification.
-- [ ] Bind changed shared sources to fresh evidence without relabeling old runs.
-- [ ] Push the shared fix and verify the new head's CI.
+- [x] Run the full main suite/build/vet, native M1 criteria and shared-safety PQ qualification.
+- [x] Bind changed shared sources to fresh evidence without relabeling old runs.
+- [x] Push the shared fix and monitor the new head's CI.
 
 ## Race-detector follow-up
 
 - [x] Reproduce signature-cache Get/Add data race and identify stale-node promotion after Remove/Purge.
 - [x] Make lookup/promotion/value copying atomic; add concurrent churn and LRU integrity regression.
-- [ ] Re-run complete normal/race suites and bind fresh evidence, retaining the failed-run identity.
+- [x] Fix announcement-trie hash-cache writes under shared read locks; exercise Root/Prove/export concurrently.
+- [x] Re-run complete normal/race suites and bind fresh evidence, retaining the failed-run identity.

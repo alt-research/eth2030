@@ -65,8 +65,10 @@ attestation or a cryptographic audit. Source-only checks remain unqualified.
 Changing the bindings or draft pin requires source-lock updates, semantic review and new test/evidence runs. No historical database/hash/cache upgrade is implemented. Broader parameter/security qualification and formal EthLib execution remain separate from finite Go/native differential tests. No devnet, independent EL, mainnet activation or generalized STARK scheme is qualified.
 
 The 3 December latest-spec audit independently re-fetched candidate heads,
-published drafts and discussion records. Forty upstream archives are bound to
+published drafts and discussion records. Forty-one upstream archives are bound to
 their original Git blob IDs and sizes; the remaining archive is the derived
-EthLib comparison. Four accidental extra EOF newlines were removed. Earlier
+EthLib comparison. Four accidental extra EOF newlines were removed. The final recheck advanced the
+8298 candidate to 8e888ebe and published master to e8e0f375; the older source is
+retained and adoption execution remains gated. Earlier
 validation records retain their original source-lock digest; see
 `docs/reviews/pr-179/LATEST_SPEC_AUDIT.md` and its JSON record for this follow-up.

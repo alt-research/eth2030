@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_base_commit": "b4c171585e79d2f3b67b02c2d1989263141ab804",
+  "source_base_commit": "becf10053c66163ea8ead495c5bfd774e20498ed",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "2e7c8e38e1ff15b4bbbcee4c04f943be5ab1148a80171b56c84b44ff1eb041cf",
+  "source_fingerprint_sha256": "452ca0ed0a748a6c6a2912cf86413957d091bc1df534ec5750541ced9e9ab841",
   "host": {
     "os": "Darwin",
     "architecture": "arm64",
@@ -18,9 +18,9 @@
     "exit_code": 0
   },
   "full_suite": {
-    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "log_sha256": "22a9af1d61c8e9986adbe4514528e34f34a2b417adc20c2d6ad374c50ffed80d",
     "named_test_or_subtest_events": {
-      "pass": 24597,
+      "pass": 24603,
       "fail": 0,
       "skip": 124
     },
@@ -32,24 +32,24 @@
     "started_packages": 249,
     "completed_packages": 249,
     "exit_code": 0,
-    "command": "env -u GOROOT GOFLAGS=-p=4 go test -json -count=1; final complete native and required race scopes"
+    "command": "env -u GOROOT go test -p=4 -json -count=1 ./..."
   },
   "race_suite": {
-    "log_sha256": "5bf48446e5429eb3ed5e1fa4b66022c4ad5789510841c44cbc0c61352b409cd9",
+    "log_sha256": "1f27ea4567bc0d33b80583f1e800aa4e80081a3d07a890a3cf6427cae66f935a",
     "named_test_or_subtest_events": {
-      "pass": 9546,
+      "pass": 24603,
       "fail": 0,
-      "skip": 83
+      "skip": 124
     },
     "package_events": {
-      "pass": 46,
+      "pass": 228,
       "fail": 0,
-      "skip": 2
+      "skip": 21
     },
-    "started_packages": 48,
-    "completed_packages": 48,
+    "started_packages": 249,
+    "completed_packages": 249,
     "exit_code": 0,
-    "command": "env -u GOROOT GOFLAGS=-p=4 go test -race -json -count=1; final complete native and required race scopes"
+    "command": "env -u GOROOT go test -p=4 -race -json -count=1 ./..."
   },
   "baseline": {
     "reference_backend": "upstream/go-ethereum@v1.17.10/tests.StateTest.RunNoVerify",
@@ -81,8 +81,8 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "2e7c8e38e1ff15b4bbbcee4c04f943be5ab1148a80171b56c84b44ff1eb041cf",
-    "test_log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "source_fingerprint_sha256": "452ca0ed0a748a6c6a2912cf86413957d091bc1df534ec5750541ced9e9ab841",
+    "test_log_sha256": "22a9af1d61c8e9986adbe4514528e34f34a2b417adc20c2d6ad374c50ffed80d",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody": "pass",
@@ -193,8 +193,8 @@
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "88a14fc805473d16d1aed2be13c7eb0b69211efdfb8abba4271984a968fcec5d",
-    "evidence/hegota-a/skipped-tests.json": "0bb517017ed4b76665161982daf8aa66c845d89034571b77a790d4e8b348f554",
+    "evidence/hegota-a/runtime.json": "1f6e0a937d95e09361dacf027f445a3b6050c4f8357612bec4926ce66521bd02",
+    "evidence/hegota-a/skipped-tests.json": "69edea89a9a257776d4f85714e8a7b161c7501cc51a06f5db2f541130e9f7aea",
     "evidence/hegota-b/verification.json": "b1c6b5200ba3e3146e88abda5479699eb1aa39ded341b23ade6eb04b276c4809",
     "evidence/hegota-c/verification.json": "6449512eca71ad780abe45f3fa376f9a31e469547793b1f3e1def33352d5efd0",
     "evidence/hegota-d/verification.json": "ec93d79fa10c5b867a9ef45d30928fbcec20d01258641eb4f23fd32ec511fbce",
@@ -625,7 +625,12 @@
     "pkg/devnet/kurtosis/README.md": "241cec65bc79756ed9130c5da8a770930da830a5af557ef92257475c0c85c910",
     "docs/reviews/pr-173/DEVNET_TESTING.md": "dc2cf76004af0066136ab774dd81e2bcae0fb80f3460d03d67544b7b8008070f",
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382",
-    "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85"
+    "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85",
+    "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+    "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+    "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+    "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+    "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
   },
   "group_b_qualification": {
     "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
@@ -712,5 +717,10 @@
     "native_run_identity_preserved": true,
     "scope": "Fresh website-only checks; existing Go test/run records retain their historical source identities",
     "dependent_group_e_website_fingerprint_refreshed": true
+  },
+  "shared_safety_follow_up": {
+    "record": "docs/reviews/pr-179/SHARED_SAFETY_VALIDATION.json",
+    "historical_logs_relabelled": false,
+    "scope": "Fresh full main normal/race suites after parser and cache fixes; open EIP gates unchanged"
   }
 }

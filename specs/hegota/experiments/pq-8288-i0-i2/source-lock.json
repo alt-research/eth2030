@@ -64,8 +64,9 @@
   ],
   "published_draft_snapshot": {
     "repository": "https://github.com/ethereum/EIPs",
-    "revision": "c00232c690242448ae15469acd4f2dcd550bc306",
-    "note": "Published draft differs from candidate rewrites. Master merge is not mainnet activation."
+    "revision": "e8e0f37581d4e38def47171092b5c09a29e124e0",
+    "note": "Latest master adds Draft EIP-8483 only relative to the initial snapshot; audited 8141/8288/8298/8437 text unchanged. Published drafts differ from candidate rewrites. No mainnet activation.",
+    "initial_revision": "c00232c690242448ae15469acd4f2dcd550bc306"
   },
   "crypto": {
     "leanvm_repository": "https://github.com/leanEthereum/leanVM",

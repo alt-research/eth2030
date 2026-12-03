@@ -92,4 +92,3 @@ contract CanonicalPaymaster {
         emit WithdrawalExecuted(to, amount);
     }
 }
-

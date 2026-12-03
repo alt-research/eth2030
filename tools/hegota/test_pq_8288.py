@@ -22,7 +22,13 @@ class SourceAndOracleControls(unittest.TestCase):
             changes = [lambda r: r.update(archived_file_sha256={}),
                        lambda r: r.update(blockers=['B01']*8),
                        lambda r: r['candidates'].append(r['candidates'][0]),
-                       lambda r: r['candidates'][0].update(sha256='0'*64)]
+                       lambda r: r['candidates'][0].update(sha256='0'*64),
+                       lambda r: r['candidates'].pop(),
+                       lambda r: r['candidates'][-1].update(revision='0'*40),
+                       lambda r: r['crypto'].update(ethlib_target='0'*40),
+                       lambda r: r['crypto'].update(bindings='unversioned'),
+                       lambda r: r.update(upstream_file_provenance={}),
+                       lambda r: r['upstream_file_provenance']['CanonicalPaymaster.sol'].update(git_blob='0'*40)]
             for change in changes:
                 with self.subTest(change=changes.index(change)):
                     lock = copy.deepcopy(original)
@@ -30,6 +36,22 @@ class SourceAndOracleControls(unittest.TestCase):
                     path.write_text(json.dumps(lock))
                     with self.assertRaises(ValueError):
                         check.sources(root)
+
+    def test_self_consistent_archive_hash_cannot_hide_upstream_byte_drift(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            shutil.copytree(check.ROOT/check.SPEC, root/check.SPEC)
+            (root/'pkg/research/pq8288').mkdir(parents=True)
+            for name in ('go.mod', 'go.sum'):
+                shutil.copyfile(check.ROOT/'pkg/research/pq8288'/name, root/'pkg/research/pq8288'/name)
+            archive = root/check.SPEC/'CanonicalPaymaster.sol'
+            archive.write_bytes(archive.read_bytes()+b'\n')
+            path = root/check.SPEC/'source-lock.json'
+            lock = check.read_json(path)
+            lock['archived_file_sha256']['CanonicalPaymaster.sol'] = check.digest(archive)
+            path.write_text(json.dumps(lock))
+            with self.assertRaisesRegex(ValueError, 'upstream Git blob'):
+                check.sources(root)
 
     def test_no_op_executable_cannot_qualify(self):
         # Real executable identity parsing, not a mocked exit code.

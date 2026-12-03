@@ -19,7 +19,7 @@
       "draft": true,
       "file": "eip-8141-040e94a.md",
       "authority": "unmerged candidate",
-      "sha256": "3b6e895abc5ab8a5377d8b65d03fce5180f07b3ad456076f3c8995c1e58789dc"
+      "sha256": "e83b7bc5243b7fdc1e9377d2121d2b686e99de277261bc488df5ee4da3523be9"
     },
     {
       "eip": 8288,
@@ -49,7 +49,7 @@
       "draft": true,
       "file": "eip-8298-716c7df.md",
       "authority": "unmerged adoption candidate; also reconcile newer master code-availability changes",
-      "sha256": "2c2dfd86600f3cbad0de5020fea7621665720abc5f4ac247c38d1390ce8a85f0"
+      "sha256": "5047a337844203bae3287ce5c1674d09fe50d4eeb46837a6a8f784e21eacff80"
     },
     {
       "api": "engine-8288",
@@ -164,12 +164,12 @@
   ],
   "delivery_boundary": "Opt-in I0-I2 component laboratory; no core composition activation; see per-PR STATUS.md",
   "archived_file_sha256": {
-    "CanonicalPaymaster.sol": "7cb2624e84f92df6c40a8f4d54e5a1f6ae202185709ef8fde42ca76bda8ff27a",
-    "CanonicalPaymasterPay.yul": "30e104631c4d18a8000f155bd1e7e0de1211691e0a906d74d764e8c615d0a3f4",
+    "CanonicalPaymaster.sol": "e7ebfc76bcd2810ba47be18fd0e934be87575af2e4d1b8d726939b563c519344",
+    "CanonicalPaymasterPay.yul": "3f7b9b8c8d2fde339c78992bf27bb0c62f102c2cb82926af949b53e87d15facb",
     "ETHLIB-LICENSE": "36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673",
-    "eip-8141-040e94a.md": "3b6e895abc5ab8a5377d8b65d03fce5180f07b3ad456076f3c8995c1e58789dc",
+    "eip-8141-040e94a.md": "e83b7bc5243b7fdc1e9377d2121d2b686e99de277261bc488df5ee4da3523be9",
     "eip-8288-87000095.md": "8abee06239427bbe41c7c38a4dc36eb8f5ff29ac09ba258bc11bd81c5965ab52",
-    "eip-8298-716c7df.md": "2c2dfd86600f3cbad0de5020fea7621665720abc5f4ac247c38d1390ce8a85f0",
+    "eip-8298-716c7df.md": "5047a337844203bae3287ce5c1674d09fe50d4eeb46837a6a8f784e21eacff80",
     "eip-8437-acf1d0bd.md": "b4431790db90ff392a37c75007a20244d4b01f2a8e62401cf686ee341118879b",
     "eip-8512-c00232c6.md": "0405984e098019083924cf106bb0ac0bb7c09e70a8475eda974f289b77c253b0",
     "engine-8288-d2a7534c.md": "698539fb1e9c530df13398704b796941877e619387932484cb3685ef1a539842",
@@ -209,5 +209,287 @@
   "activation": {
     "enabled": false,
     "reason": "B01/B02/B03/B04/B05/B06/B07/B08 remain explicitly gated; no consensus profile selected"
+  },
+  "upstream_file_provenance": {
+    "CanonicalPaymaster.sol": {
+      "repository": "lightclient/EIPs",
+      "revision": "040e94a488a536414436b5a574ccca9355f088ce",
+      "path": "assets/eip-8141/CanonicalPaymaster.sol",
+      "git_blob": "d6a8ee289a010b39d6942bb181704ffc0d4680b8",
+      "bytes": 4227
+    },
+    "CanonicalPaymasterPay.yul": {
+      "repository": "lightclient/EIPs",
+      "revision": "040e94a488a536414436b5a574ccca9355f088ce",
+      "path": "assets/eip-8141/CanonicalPaymasterPay.yul",
+      "git_blob": "2c82429b5269dce57b7fa5df2585bec72f4f9a2f",
+      "bytes": 1871
+    },
+    "ETHLIB-LICENSE": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "LICENSE",
+      "git_blob": "670154e3538863b2d9891fd5483160fbdfc89164",
+      "bytes": 6555
+    },
+    "eip-8141-040e94a.md": {
+      "repository": "lightclient/EIPs",
+      "revision": "040e94a488a536414436b5a574ccca9355f088ce",
+      "path": "EIPS/eip-8141.md",
+      "git_blob": "a2db636f922dc54652c9f446136c8ced3aea2c5f",
+      "bytes": 146121
+    },
+    "eip-8288-87000095.md": {
+      "repository": "Marchhill/EIPs",
+      "revision": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+      "path": "EIPS/eip-8288.md",
+      "git_blob": "2d5bd34853879a742987fc5fd3159c21f99c64b0",
+      "bytes": 23830
+    },
+    "eip-8298-716c7df.md": {
+      "repository": "CPerezz/EIPs",
+      "revision": "716c7df04ad000c57b7914eaadd45a0b12a2531a",
+      "path": "EIPS/eip-8298.md",
+      "git_blob": "239561b3a139dba627d9f163d040dbf6259bc26b",
+      "bytes": 40014
+    },
+    "eip-8437-acf1d0bd.md": {
+      "repository": "Marchhill/EIPs",
+      "revision": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+      "path": "EIPS/eip-8437.md",
+      "git_blob": "bf8c6591ffdc17e405d2b9780b8e9814c6a31b30",
+      "bytes": 28874
+    },
+    "eip-8512-c00232c6.md": {
+      "repository": "ethereum/EIPs",
+      "revision": "c00232c690242448ae15469acd4f2dcd550bc306",
+      "path": "EIPS/eip-8512.md",
+      "git_blob": "c18cb54024dda4fb4a85d2b03926c88cc9a41719",
+      "bytes": 8702
+    },
+    "engine-8288-d2a7534c.md": {
+      "repository": "Marchhill/execution-apis",
+      "revision": "d2a7534cdd4a3e64487dc30a68f9dc4d6261c700",
+      "path": "src/engine/eip-8288.md",
+      "git_blob": "471ec2954b120e10a7b273a15066da2330b656ee",
+      "bytes": 6381
+    },
+    "ethlib-previous/Address.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Address.lean",
+      "git_blob": "96ce8c1434ccbd916316f771f3c6c916d8a832e1",
+      "bytes": 5533
+    },
+    "ethlib-previous/Constants.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Constants.lean",
+      "git_blob": "a4f16b861aee2213ce8ff1c7750ac4985d07c86e",
+      "bytes": 6853
+    },
+    "ethlib-previous/Digest.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Digest.lean",
+      "git_blob": "1a8bd9b06f34dc5ed277e20cd5745c5d2ef83fee",
+      "bytes": 5331
+    },
+    "ethlib-previous/Encoding.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Encoding.lean",
+      "git_blob": "dad9def3af7d8e222f07363c127c7af8f53167f6",
+      "bytes": 2063
+    },
+    "ethlib-previous/Errors.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Errors.lean",
+      "git_blob": "d10800d1f242483a1bd657ea2065e6355cd365ec",
+      "bytes": 2180
+    },
+    "ethlib-previous/Fors.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Fors.lean",
+      "git_blob": "b8f11d16cd28907398e1f94bf8c1b5550855aeb5",
+      "bytes": 6481
+    },
+    "ethlib-previous/KeyGen.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/KeyGen.lean",
+      "git_blob": "914ab341df364fe37bb60204737feb1daa812c3f",
+      "bytes": 3005
+    },
+    "ethlib-previous/Ots.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Ots.lean",
+      "git_blob": "c3ac893d5fe32535345a659b2f435cd7ad233805",
+      "bytes": 5732
+    },
+    "ethlib-previous/Serialization.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Serialization.lean",
+      "git_blob": "d100eefd5b81d293c9274000b56fe44eddd98b86",
+      "bytes": 5888
+    },
+    "ethlib-previous/Sign.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Sign.lean",
+      "git_blob": "3dcedca71e0a0f7a12c278cfaa4737dd807afa16",
+      "bytes": 5189
+    },
+    "ethlib-previous/Tree.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Tree.lean",
+      "git_blob": "94efd72cdbef6d47ca5326b0548f56c4eeff12aa",
+      "bytes": 3334
+    },
+    "ethlib-previous/TweakableHash.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/TweakableHash.lean",
+      "git_blob": "08b53cb1086951d7ef9cbd3e397ab198b5e69386",
+      "bytes": 3314
+    },
+    "ethlib-previous/Types.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Types.lean",
+      "git_blob": "af56885e96c7d920b7096e1185a30572497f488c",
+      "bytes": 5449
+    },
+    "ethlib-previous/Verify.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+      "path": "EthLib/Cryptography/Sphincs/Verify.lean",
+      "git_blob": "4be4164b3a9fe37dcdc0e35e2ba9d0153eedbd54",
+      "bytes": 5112
+    },
+    "ethlib/Address.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Address.lean",
+      "git_blob": "fecf80c59662b4b351da1f0044e1cf18aed44953",
+      "bytes": 5601
+    },
+    "ethlib/Constants.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Constants.lean",
+      "git_blob": "a4f16b861aee2213ce8ff1c7750ac4985d07c86e",
+      "bytes": 6853
+    },
+    "ethlib/Digest.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Digest.lean",
+      "git_blob": "fadc82fc165fd656e764eb3495bb39ec45794422",
+      "bytes": 6002
+    },
+    "ethlib/Encoding.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Encoding.lean",
+      "git_blob": "a84f3cfa8b1b7a858b61a46db7c1dc66980e7854",
+      "bytes": 2251
+    },
+    "ethlib/Errors.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Errors.lean",
+      "git_blob": "d10800d1f242483a1bd657ea2065e6355cd365ec",
+      "bytes": 2180
+    },
+    "ethlib/Fors.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Fors.lean",
+      "git_blob": "a0ead586879bcbed0eb721cee59894a86c8e3931",
+      "bytes": 7506
+    },
+    "ethlib/KeyGen.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/KeyGen.lean",
+      "git_blob": "4260504e3d1886d684bfe2d4b3531da476530d2c",
+      "bytes": 3569
+    },
+    "ethlib/Ots.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Ots.lean",
+      "git_blob": "ca82795bf444955b67dfc47c787eb315be09e024",
+      "bytes": 5951
+    },
+    "ethlib/Serialization.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Serialization.lean",
+      "git_blob": "d7d3fc79b84c7f3eb7f183f017010e42dde80048",
+      "bytes": 6086
+    },
+    "ethlib/Sign.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Sign.lean",
+      "git_blob": "7f8769646e26a8ac242ec58933f4ef762d546520",
+      "bytes": 5067
+    },
+    "ethlib/Tree.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Tree.lean",
+      "git_blob": "88a88825790140a7417c85f287d3df3cde89778f",
+      "bytes": 4003
+    },
+    "ethlib/TweakableHash.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/TweakableHash.lean",
+      "git_blob": "a885549a35bd08a703f459dce1a7eedc05d8cfe7",
+      "bytes": 3433
+    },
+    "ethlib/Types.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Types.lean",
+      "git_blob": "af56885e96c7d920b7096e1185a30572497f488c",
+      "bytes": 5449
+    },
+    "ethlib/Verify.lean": {
+      "repository": "ethereum/EthLib",
+      "revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+      "path": "EthLib/Cryptography/Sphincs/Verify.lean",
+      "git_blob": "4be4164b3a9fe37dcdc0e35e2ba9d0153eedbd54",
+      "bytes": 5112
+    },
+    "leanvm-bindings-README.md": {
+      "repository": "leanEthereum/leanVM",
+      "revision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+      "path": "bindings/README.md",
+      "git_blob": "8a0225de0e237b694a661e83a6a64cb56f471978",
+      "bytes": 4125
+    },
+    "leanvm-go-README.md": {
+      "repository": "leanEthereum/leanVM",
+      "revision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+      "path": "bindings/go/README.md",
+      "git_blob": "ba80ee3a24b978c13909b9fcf4d9bffc9f36093d",
+      "bytes": 5367
+    },
+    "transaction-hash-vectors.json": {
+      "repository": "lightclient/EIPs",
+      "revision": "040e94a488a536414436b5a574ccca9355f088ce",
+      "path": "assets/eip-8141/transaction-hash-vectors.json",
+      "git_blob": "49cbb08cd8321eddfde0ce8f2186d99705c67fd7",
+      "bytes": 5774
+    }
   }
 }

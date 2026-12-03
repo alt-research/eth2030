@@ -19,6 +19,8 @@ const (
 	Proof040        Revision = "8141-040e94a488a536414436b5a574ccca9355f088ce"
 	Aggregation870  Revision = "8288-87000095e49d539ea818daadcfaacc42fdb8df6e"
 	VerifierCallGas uint64   = 13300
+	// This is a public-pool rule in the 8288 candidate, not a block limit.
+	MaxPublicMempoolDependencies = 16
 )
 
 type Context uint8
@@ -96,6 +98,11 @@ func Decode(raw []byte, revision Revision, context Context, verifier types.Addre
 	}
 	if len(fields) != 6 {
 		return nil, errors.New("expected shared six-field envelope")
+	}
+	// Enforce the same existing blob-count limit as the shared codec, before
+	// asking its typed decoder to allocate a caller-sized hash array.
+	if _, err := boundedList(fields[5], types.FrameMaxBlobs); err != nil {
+		return nil, err
 	}
 	frameItems, err := boundedList(fields[3], 64)
 	if err != nil {
@@ -273,6 +280,24 @@ func (t *Transaction) Dependencies(verifier types.Address) ([]leanvm.Claim, erro
 		}
 	}
 	return leanvm.CanonicalClaims(cs)
+}
+
+// CheckPublicMempoolDependencyLimit checks only MAX_SIGS_PER_TX after claim
+// resolution and deduplication. It does not establish pool validity, which also
+// requires EIP-8141 validation, code/state checks and authenticated witnesses.
+// Block construction and format decoding deliberately do not call this policy.
+func (t *Transaction) CheckPublicMempoolDependencyLimit(verifier types.Address) error {
+	if t == nil || t.revision != Aggregation870 || verifier.IsZero() {
+		return ErrComposition
+	}
+	cs, err := t.Dependencies(verifier)
+	if err != nil {
+		return err
+	}
+	if len(cs) > MaxPublicMempoolDependencies {
+		return errors.New("public mempool distinct dependency limit exceeded")
+	}
+	return nil
 }
 
 // Strip only constructs the draft representation; it does NOT authenticate it.

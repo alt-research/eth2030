@@ -24,12 +24,14 @@ PINS = {8141: '040e94a488a536414436b5a574ccca9355f088ce',
         8437: 'acf1d0bd530e2cc5fe88c0aa231677e357fbb778',
         8298: '716c7df04ad000c57b7914eaadd45a0b12a2531a'}
 BACKEND = '17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b'
+ENGINE = 'd2a7534cdd4a3e64487dc30a68f9dc4d6261c700'
+ETHLIB = 'f0e41b61ed6349f7ae35e8a4528c7da847bf27a8'
 MODULE_SUM = 'h1:e62ov4IW8cRUP5cCsr4arR9S2X3e3zCdj3jZ/7Ff720='
 MODULE = 'github.com/eth2030/eth2030/'
 REQUIRED_BY_PACKAGE = {
     MODULE+'pqlab/crypto': {'TestCanonicalClaimStatement', 'TestRealSignAggregatePrune', 'TestProvePreflightBudget', 'TestRealSignAggregatePrune/concurrent-pruning'} | {
         'TestRealSignAggregatePrune/'+n for n in ('wrong-set-and-artifact', 'invalid-inputs-and-prune', 'merge-tree', 'union-with-new-signature', 'XMSS-claim-is-not-SPHINCS')},
-    MODULE+'pqlab/draft': {'TestDecodeAllocationBounds', 'TestFreshPQHasClaimAuthorization', 'TestFreshPQStrippingExactAggregateAndSharedPrune',
+    MODULE+'pqlab/draft': {'TestDecodeAllocationBounds', 'TestDecodeAllocationBounds/blob-hashes', 'TestBlobCountAndHashBoundaries', 'TestPublicMempoolDependencyLimitIsNotBlockValidity', 'TestFreshPQHasClaimAuthorization', 'TestFreshPQStrippingExactAggregateAndSharedPrune',
         'TestUpstream040HashVectors', 'TestStrippedFormsAndIdentityConflict', 'TestStrippedNegativeBoundaries',
         'TestLatestDefaultAuthorizationUsesEmptyDataAndResolvedClaim'} | {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
@@ -67,17 +69,28 @@ def sources(root=ROOT):
     candidates = {r['eip']: r['revision'] for r in entries}
     require(len(entries) == len(candidates) == len(PINS), 'candidate inventory')
     require(all(candidates.get(n) == rev for n, rev in PINS.items()), 'candidate pin')
+    api_entries = [r for r in lock['candidates'] if 'api' in r]
+    require(len(lock['candidates']) == 5 and len(api_entries) == 1 and api_entries[0]['api'] == 'engine-8288' and api_entries[0]['revision'] == ENGINE, 'Engine candidate pin/inventory')
     require(lock['crypto']['leanvm_revision'] == BACKEND, 'backend pin')
+    require(lock['crypto']['ethlib_target'] == ETHLIB, 'EthLib target pin')
+    require(lock['crypto']['bindings'] == 'bindings-v0.19.2' and lock['crypto']['go_module'] == 'leanvm.org/go@v0.19.2', 'SDK identity pin')
     require(lock['crypto']['aggregation_protocol_version'] == 1, 'protocol pin')
     require(lock['crypto']['go_module_sum'] == MODULE_SUM, 'module digest pin')
     require(lock['activation']['enabled'] is False and sorted(lock['blockers']) == [f'B{i:02}' for i in range(1, 9)], 'activation gate')
     inventory = {str(p.relative_to(directory)) for p in directory.rglob('*') if p.is_file() and p.name != 'source-lock.json'}
     require(set(lock['archived_file_sha256']) == inventory and len(inventory) == 41, 'archived source inventory')
+    provenance = lock['upstream_file_provenance']
+    require(set(provenance) == inventory-{'ethlib-comparison.json'}, 'upstream provenance inventory')
     for entry in lock['candidates']:
         require(entry['sha256'] == lock['archived_file_sha256'].get(entry['file']), 'candidate archive binding')
+        require(provenance[entry['file']]['revision'] == entry['revision'], 'candidate source revision binding')
     for rel, expected in lock['archived_file_sha256'].items():
         path = directory / rel
         require(path.is_file() and digest(path) == expected, f'archived source digest: {rel}')
+        if rel in provenance:
+            data = path.read_bytes()
+            git_blob = hashlib.sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+            require(len(data) == provenance[rel]['bytes'] and git_blob == provenance[rel]['git_blob'], 'upstream Git blob mismatch: '+rel)
     require(re.search(r'^\s*leanvm\.org/go v0\.19\.2\s*$', (root/'pkg/research/pq8288/go.mod').read_text(), re.M), 'Go module version')
     require(f'leanvm.org/go v0.19.2 {MODULE_SUM}' in (root/'pkg/research/pq8288/go.sum').read_text().splitlines(), 'Go module checksum')
     return lock

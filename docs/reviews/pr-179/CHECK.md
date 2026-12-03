@@ -24,9 +24,9 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 
 ## Latest-spec consistency audit
 
-- [ ] Re-fetch published EIPs, candidate heads and latest discussion records.
-- [ ] Compare immutable source bytes and document authority/conflict boundaries.
-- [ ] Audit every implemented 8141/8288 component against the current candidate text.
-- [ ] Fix all independently specified mismatches and add boundary regressions.
-- [ ] Revalidate real native proofs, source qualification and disabled builds.
-- [ ] Commit and push; update the English PR and verify current-head CI.
+- [x] Re-fetch published EIPs, candidate heads and latest discussion records.
+- [x] Compare immutable source bytes and document authority/conflict boundaries.
+- [x] Audit every implemented 8141/8288 component against the current candidate text.
+- [x] Fix all independently specified mismatches and add boundary regressions.
+- [x] Revalidate real native proofs, source qualification and disabled builds.
+- [x] Commit and push; update the English PR and monitor current-head CI.

@@ -1,5 +1,17 @@
 # I0–I2 status
 
+Latest-spec consistency audit: re-fetched the published EIPs and all five
+candidate/Engine heads; revisions remain unchanged. Fixed early blob-count
+validation, added a separate sixteen-distinct-dependency public-pool component
+check, corrected four extra archive EOF newlines and bound forty original Git
+blobs/sizes in the source lock. SDK/EthLib/Engine lock checks are stricter.
+102 native/VM named tests pass with race checks and no skips/failures; all 151
+Python tooling tests pass in both modes. Native build/vet/module verification,
+disabled controls and two-/256-case readmission pass. See LATEST_SPEC_AUDIT.md
+and LATEST_SPEC_AUDIT.json. Current-head CI is tracked at the PR checks link;
+old green runs and source-lock hashes remain historical evidence. No activated
+consensus rule, public pool admission path or canonical-paymaster runtime changed.
+
 Follow-up bug review completed locally: fixed a reproduced no-op-verifier false
 positive, premature RLP/JSON allocations, native child ownership outside the
 proving lock, Go/Python evidence schema disagreement and source-lock omission

@@ -62,7 +62,7 @@ func TestDecodeAllocationBounds(t *testing.T) {
 	for i := range many {
 		many[i] = rlp.RawValue{0x80}
 	}
-	for _, level := range []string{"envelope", "frames", "frame-fields", "stripped-pair"} {
+	for _, level := range []string{"envelope", "frames", "frame-fields", "stripped-pair", "blob-hashes"} {
 		t.Run(level, func(t *testing.T) {
 			fields := append([]rlp.RawValue(nil), base...)
 			switch level {
@@ -75,13 +75,25 @@ func TestDecodeAllocationBounds(t *testing.T) {
 			case "stripped-pair":
 				f := []rlp.RawValue{{4}, {0x80}, {0x80}, {0xc0}, {0xc0}, list(many)}
 				fields[3] = list([]rlp.RawValue{list(f)})
+			case "blob-hashes":
+				hash := make([]byte, 33)
+				hash[0], hash[1] = 0xa0, 1
+				hashes := make([]rlp.RawValue, 10000)
+				for i := range hashes {
+					hashes[i] = hash
+				}
+				fields[5] = list(hashes)
 			}
 			malicious := append([]byte{types.FrameTxType}, list(fields)...)
 			var err error
 			allocs := testing.AllocsPerRun(3, func() {
 				_, err = Decode(malicious, Aggregation870, Block, labVerifier)
 			})
-			if err == nil || allocs > 256 {
+			limit := float64(256)
+			if level == "blob-hashes" {
+				limit = 16
+			}
+			if err == nil || allocs > limit {
 				t.Fatalf("unbounded/reaccepted malformed list: allocations=%v err=%v", allocs, err)
 			}
 			t.Logf("%d-byte hostile list rejected with %.0f allocations", len(malicious), allocs)
@@ -370,6 +382,77 @@ func TestDependencyResolutionOrderAndEligibility(t *testing.T) {
 	}
 	if err := VerifyBlockProof(nil, nil, labVerifier, []byte{1}); err == nil {
 		t.Fatal("nonempty proof without dependencies")
+	}
+}
+
+func TestPublicMempoolDependencyLimitIsNotBlockValidity(t *testing.T) {
+	if err := (*Transaction)(nil).CheckPublicMempoolDependencyLimit(labVerifier); err == nil {
+		t.Fatal("nil transaction passed a policy check")
+	}
+	if err := mustNew(t, fixture(), Proof040).CheckPublicMempoolDependencyLimit(labVerifier); err == nil {
+		t.Fatal("mixed revision passed a policy check")
+	}
+	if err := mustNew(t, fixture(), Aggregation870).CheckPublicMempoolDependencyLimit(types.Address{}); err == nil {
+		t.Fatal("unassigned verifier hid all dependencies")
+	}
+	for _, n := range []int{16, 17} {
+		p := fixture()
+		frames := make([]types.Frame8141, n)
+		indices := make([]int, n)
+		for i := range frames {
+			frames[i] = p.Frames[0]
+			frames[i].Data = bytes.Clone(p.Frames[0].Data)
+			frames[i].Data[31] = byte(i + 1)
+			indices[i] = i
+		}
+		p.Frames = append(frames, p.Frames[1])
+		complete := mustNew(t, p, Aggregation870)
+		stripped, err := complete.Strip(indices, labVerifier)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, x := range []*Transaction{complete, stripped} {
+			if err := x.CheckPublicMempoolDependencyLimit(labVerifier); (err == nil) != (n == 16) {
+				t.Fatalf("%d distinct dependencies: %v", n, err)
+			}
+		}
+		// More than sixteen dependencies is not a block encoding prohibition.
+		if _, err := Decode(rawBytes(t, stripped), Aggregation870, Block, labVerifier); err != nil {
+			t.Fatal(err)
+		}
+		if cs, err := BlockDependencies([]*Transaction{stripped}, labVerifier); err != nil || len(cs) != n {
+			t.Fatal("public policy leaked into block relation", err)
+		}
+		if n == 17 {
+			for i := range p.Frames[:n] {
+				p.Frames[i].Data[31] = 1
+			}
+			shared := mustNew(t, p, Aggregation870)
+			if err := shared.CheckPublicMempoolDependencyLimit(labVerifier); err != nil {
+				t.Fatal("counted frames instead of distinct resolved claims", err)
+			}
+		}
+	}
+}
+
+func TestBlobCountAndHashBoundaries(t *testing.T) {
+	p := fixture()
+	p.BlobVersionedHashes = make([]types.Hash, types.FrameMaxBlobs)
+	for i := range p.BlobVersionedHashes {
+		p.BlobVersionedHashes[i][0] = 1
+	}
+	x := mustNew(t, p, Proof040)
+	if copy, err := x.CompleteCopy(); err != nil || len(copy.BlobVersionedHashes) != types.FrameMaxBlobs {
+		t.Fatal("valid EIP-7594 per-transaction bound rejected", err)
+	}
+	p.BlobVersionedHashes = append(p.BlobVersionedHashes, types.Hash{0: 1})
+	if _, err := New(p, Proof040); err == nil {
+		t.Fatal("oversized blob hash list accepted")
+	}
+	p.BlobVersionedHashes = p.BlobVersionedHashes[:types.FrameMaxBlobs]
+	p.BlobVersionedHashes[0][0] = 0
+	if _, err := New(p, Proof040); err == nil {
+		t.Fatal("blob-count preflight bypassed versioned-hash validation")
 	}
 }
 

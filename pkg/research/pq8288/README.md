@@ -30,6 +30,14 @@ The backend is leanVM bindings 0.19.2, protocol 1, commit 17cb5cc6. Build with `
 
 `Strip` constructs a representation; it does not authenticate it. `VerifyBlockProof` authenticates only the exact stripped claim relation. Neither establishes nonce/payment validity or whole-block validity. Inline proofs remain separate obligations. A proof cannot restore raw signatures.
 
+`CheckPublicMempoolDependencyLimit` separately checks the candidate's sixteen
+distinct resolved dependencies per public-pool transaction. It applies to both
+complete and stripped forms and counts shared claims once. It is not called by
+block decoding or dependency extraction, and does not substitute for full 8141
+pool validation. `PoolAggregate` is an encoding context, not a pool admission
+verdict. The six-blob EIP-7594 transaction limit is preflighted before typed
+decoding; it is not the active fork's separate block blob limit.
+
 The8288 candidate does not define complete/stripped identity compatible with latest EIP-8141's witness-bound ID. The API returns explicit errors rather than choosing a hash locally. Native-verifier/BAL/outside-call and adoption compositions remain gated. There is no contract-verifier shortcut: the offline named-protocol verifier API rejects unknown/custom verifiers.
 
 ## Resource and update boundaries
@@ -55,3 +63,10 @@ assumes a trusted local compiler/host and authentic test logs; it is not a signe
 attestation or a cryptographic audit. Source-only checks remain unqualified.
 
 Changing the bindings or draft pin requires source-lock updates, semantic review and new test/evidence runs. No historical database/hash/cache upgrade is implemented. Broader parameter/security qualification and formal EthLib execution remain separate from finite Go/native differential tests. No devnet, independent EL, mainnet activation or generalized STARK scheme is qualified.
+
+The 3 December latest-spec audit independently re-fetched candidate heads,
+published drafts and discussion records. Forty upstream archives are bound to
+their original Git blob IDs and sizes; the remaining archive is the derived
+EthLib comparison. Four accidental extra EOF newlines were removed. Earlier
+validation records retain their original source-lock digest; see
+`docs/reviews/pr-179/LATEST_SPEC_AUDIT.md` and its JSON record for this follow-up.

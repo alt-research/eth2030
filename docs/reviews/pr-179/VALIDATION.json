@@ -36,7 +36,7 @@
     "pkg/research/pq8288/go.sum": "3e4f6cdc3d8af06fb892b625d6c30144902e6121b38cbbc8de2aa247cca7a1ec",
     "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017"
   },
-  "spec_lock_sha256": "34ea8a4bc323975c9375e2bc861af536a219ba71ad160edbebec5bf20309084c",
+  "spec_lock_sha256": "b004dbd8574aebec459af40698ff30e5c71b4bbb57d23bb4ec8b2724b664d29f",
   "date": "2026-12-03",
   "timezone": "Asia/Shanghai",
   "main_module": {
@@ -92,6 +92,6 @@
     "generation_256_max_rss_bytes": 3858350080
   },
   "generator_sha256": "4652d9abaf58301dd8355c3b9e00ed340d45a59560471357452cf20a02755f42",
-  "integration_base": "0cbd16b4",
+  "integration_base": "0cbd16b46b9ad59058395a9373b18aeb307dc116",
   "integration_note": "Only website/domain changes since the tested81ad019f client Go tree"
 }

@@ -2,7 +2,7 @@
 
 This independent Go module implements I0–I2 component experiments. Its dependencies are separate from the client module. No node configuration imports it, and no EIP-8141/8288 combination is activated.
 
-The source lock is [here](../../../specs/hegota/experiments/pq-8288-i0-i2/source-lock.json). The review [status](../../../docs/reviews/pq-8288-i0-i2/STATUS.md) distinguishes tested components from blocked integration.
+The source lock is [here](../../../specs/hegota/experiments/pq-8288-i0-i2/source-lock.json). The review [status](../../../docs/reviews/pr-179/STATUS.md) distinguishes tested components from blocked integration.
 
 ## Reproduce
 

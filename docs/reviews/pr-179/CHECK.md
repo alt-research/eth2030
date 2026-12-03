@@ -9,6 +9,6 @@
 - [x] Add independent crypto/source conformance, meaningful negative tests and reproducible tooling.
 - [x] Verify build, tests, race/vet where applicable and artifact provenance.
 - [x] Document every I0–I2 task disposition and remaining specification blockers.
-- [ ] Commit, push and prepare an English PR with validated scope.
+- [x] Commit, push and prepare an English PR with validated scope.
 
 This branch does not activate unresolved 8141/8288 compositions, change public consensus presets, or claim a devnet run.

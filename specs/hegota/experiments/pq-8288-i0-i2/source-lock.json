@@ -4,11 +4,10 @@
   "project": {
     "repository": "https://github.com/alt-research/eth2030",
     "master": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
-    "audit_worktree": "/Users/fy/Projects/eth2030-m0-m1",
     "audit_head": "9dd5132d9df4e0f08ace7a7eb5eef6fbd6609427",
     "same_tree": true,
     "implemented_8141": "9c7074e01b8698e057aa46363761a902f4e3edd8",
-    "integration_base": "0cbd16b4",
+    "integration_base": "0cbd16b46b9ad59058395a9373b18aeb307dc116",
     "integration_note": "Rebased onto PR178 website/domain-only merge; client Go source/dependency trees are unchanged from tested81ad019f baseline."
   },
   "candidates": [

@@ -15,7 +15,7 @@
   ],
   "artifacts": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
-    ".github/workflows/hegota-e-interop.yml": "cb07160c1cbfb2e6b741c5303248228ea226239f598695562efe32dc94e137bb",
+    ".github/workflows/hegota-e-interop.yml": "427959127986224a03656907ab1fea4e82ec743cf27bb0cc956a7b6b67a9a034",
     "docs/plans/hegota-e/COMPOSITION.md": "c0e89ce2acdfdb03070e82782b99a8991ea12370039cbbe838d470e516e6d932",
     "docs/plans/hegota-e/PLAN.md": "d6c5ac0f5b889b13cc4e11d04d8917e2fb216872bb2ba3193699cd4ee0b0ef7d",
     "docs/reviews/pr-172/EXTERNAL_HEZE.md": "1355bb6fe1acaa0616d408f44434d0ba02f8034fbb99e39dc09e3df1b1f1c537",
@@ -166,7 +166,7 @@
     "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
   },
-  "source_fingerprint_sha256": "f0da0cb1a2066deac03131b7443fda40ff089b5629b9e934d1026ac578094a2d",
+  "source_fingerprint_sha256": "a2267133a9c7c0246d39a0154a3a753a27924bb58556551707f68831d297c60e",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -234,5 +234,23 @@
     },
     "completed_packages": 249
   },
-  "qualification_scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained."
+  "qualification_scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained.",
+  "ci_matrix_follow_up": {
+    "date": "2026-12-03",
+    "tested_worktree_base": "59c4e1f11ac45d4c2e2408e5a80b0ba8270e6b05",
+    "scope": "User-requested CI scheduling change only; existing native program and passing test logs are unchanged.",
+    "removed_profiles": [
+      "base",
+      "extensions",
+      "heze"
+    ],
+    "retained_profiles": [
+      "keyed",
+      "local-v1",
+      "pr12041",
+      "history"
+    ],
+    "native_go_source_unchanged": true,
+    "existing_native_test_results_preserved": true
+  }
 }

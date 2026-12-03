@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [heze, base, extensions, keyed, local-v1, pr12041, history]
+        profile: [keyed, local-v1, pr12041, history]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

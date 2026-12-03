@@ -162,7 +162,7 @@
   ],
   "artifacts": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
-    ".github/workflows/hegota-e-interop.yml": "cb07160c1cbfb2e6b741c5303248228ea226239f598695562efe32dc94e137bb",
+    ".github/workflows/hegota-e-interop.yml": "427959127986224a03656907ab1fea4e82ec743cf27bb0cc956a7b6b67a9a034",
     "docs/plans/hegota-a/baseline-and-gaps.md": "a8210864f676ce7f2261f01f2b833a6c678592d9ccf5cdbf6f5ffb61c7a12a96",
     "docs/plans/hegota-a/runtime-and-activation.md": "b50c24043325a07c54ae0015c144a0f58e456766dfe6af836dd7c54e9ba8c15d",
     "docs/plans/hegota-a/semantic-adrs.md": "bf6cf254292afdc4e166f468aa1b870eb4b412e540567e3d0ed3a762d89bcd33",
@@ -201,7 +201,7 @@
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "5f2c61613fe9ccdbcf9f11ea6650912376301e4695c824279caeeb2fc8a060f1",
-    "evidence/hegota-e/verification.json": "cb9b8ad1c9ffb4f104898fe321789c6d498e0b51034ece78bc3418888c63a325",
+    "evidence/hegota-e/verification.json": "3441c4a9c913f9738c0adfa969c76e72d3d65a361b576e4b6ebaddc7fff9f1bd",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -759,5 +759,23 @@
     "tested_worktree_base": "52e18eb2316119b40065ae0c8972ce0793050cb1",
     "record": "docs/reviews/pr-176/LOCAL_QUALIFICATION.json",
     "scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained."
+  },
+  "ci_matrix_follow_up": {
+    "date": "2026-12-03",
+    "tested_worktree_base": "59c4e1f11ac45d4c2e2408e5a80b0ba8270e6b05",
+    "scope": "User-requested CI scheduling change only; existing native program and passing test logs are unchanged.",
+    "removed_profiles": [
+      "base",
+      "extensions",
+      "heze"
+    ],
+    "retained_profiles": [
+      "keyed",
+      "local-v1",
+      "pr12041",
+      "history"
+    ],
+    "native_go_source_unchanged": true,
+    "existing_native_test_results_preserved": true
   }
 }

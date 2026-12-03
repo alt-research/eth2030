@@ -57,7 +57,6 @@
   "source_files": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
-    ".github/workflows/hegota-m1-devnet.yml": "26b0cc69220ff35d6d0394dea312133e09e933d15fc0a8c03d4946ba13aa1f92",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
@@ -483,7 +482,7 @@
     "tools/hegota/test_proof12714_devnet.py": "0aa2a2b2a768ab0ba19fc52b3e024931f75e13df3a61d9fc354e783641c5f2ee",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
   },
-  "source_fingerprint": "1b97c1dbc9850edc00bf0e51be7f0ff104a683455ef29647cec2a1823c6dc80e",
+  "source_fingerprint": "e81e2a23e95a7b3696930eb20acd0bbaadc5c6a06581e2a5e3838f779e9546a5",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,
@@ -492,5 +491,48 @@
     "unselected companion and FOCIL/witness compositions",
     "independent EL network qualification; the two-pair control uses two ETH2030 ELs",
     "general production PQ wallet/key-management qualification is separate from protocol/account-fixture tests"
-  ]
+  ],
+  "ci_removal_follow_up": {
+    "date": "2026-12-03",
+    "tested_worktree_base": "e450555e614103f203afe59f67da16f727f6c7ed",
+    "scope": "User-requested workflow removal only; native Go sources and existing passing native logs are unchanged.",
+    "deleted_workflows": [
+      ".github/workflows/hegota-e-interop.yml",
+      ".github/workflows/hegota-m1-devnet.yml"
+    ],
+    "removed_jobs": [
+      "history",
+      "keyed",
+      "local-v1",
+      "pr12041",
+      "proof-deferred",
+      "proof-immediate",
+      "bridge-backend"
+    ],
+    "remaining_real_proof_families": [
+      "executor",
+      "stf",
+      "native-vectors"
+    ],
+    "remaining_real_proof_cases": 9,
+    "native_go_source_unchanged": true,
+    "existing_native_test_results_preserved": true,
+    "preserved_baseline_snapshots": [
+      "specs/hegota/experiments/m0-m1/baselines/group-e.json",
+      "specs/hegota/experiments/m0-m1/baselines/DEVNET_TESTING.md"
+    ],
+    "validation": {
+      "remaining_workflow_yaml": "pass",
+      "aggregate_controls": {
+        "valid_three_families": "pass",
+        "missing_family_rejected": "pass",
+        "removed_fourth_family_rejected": "pass"
+      },
+      "group_e_normal": 9,
+      "group_e_optimized": 9,
+      "m0_m1_normal": 6,
+      "m0_m1_optimized": 6,
+      "local_build_exit_code": 0
+    }
+  }
 }

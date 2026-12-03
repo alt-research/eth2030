@@ -1,5 +1,6 @@
 ## PR #176 CI repair (2026-12-03)
 
+- [x] Remove the remaining six Heze/PROOF devnet jobs and bridge-backend; validate the three-family aggregate, source evidence and local build; request cancellation of retired workflow runs. Publication is tracked on PR #176.
 - [x] Remove only base/extensions/heze from the interop matrix; validate dependent evidence and the local build. Publication is tracked on PR #176.
 - [x] Inspect failed hosted jobs and isolate the PR branch from existing work.
 - [x] Explicitly opt the AA integration fixture into its experimental chain profile and cover default rejection.

@@ -2,11 +2,10 @@
   "date": "2026-12-03",
   "source_base_commit": "52e18eb2316119b40065ae0c8972ce0793050cb1",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "2da6700ddb5384a5c986e99c6d5860b2fdfb03d266eee0ac2e5166c612eefb8c",
+  "source_fingerprint_sha256": "cdb25c8ebc5a64c84176886a3b85b263b638bf249617a9ccaaecde278992c7e1",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
-    ".github/workflows/hegota-m1-devnet.yml": "26b0cc69220ff35d6d0394dea312133e09e933d15fc0a8c03d4946ba13aa1f92",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
@@ -500,5 +499,48 @@
     "tested_worktree_base": "52e18eb2316119b40065ae0c8972ce0793050cb1",
     "record": "docs/reviews/pr-176/LOCAL_QUALIFICATION.json",
     "scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained."
+  },
+  "ci_removal_follow_up": {
+    "date": "2026-12-03",
+    "tested_worktree_base": "e450555e614103f203afe59f67da16f727f6c7ed",
+    "scope": "User-requested workflow removal only; native Go sources and existing passing native logs are unchanged.",
+    "deleted_workflows": [
+      ".github/workflows/hegota-e-interop.yml",
+      ".github/workflows/hegota-m1-devnet.yml"
+    ],
+    "removed_jobs": [
+      "history",
+      "keyed",
+      "local-v1",
+      "pr12041",
+      "proof-deferred",
+      "proof-immediate",
+      "bridge-backend"
+    ],
+    "remaining_real_proof_families": [
+      "executor",
+      "stf",
+      "native-vectors"
+    ],
+    "remaining_real_proof_cases": 9,
+    "native_go_source_unchanged": true,
+    "existing_native_test_results_preserved": true,
+    "preserved_baseline_snapshots": [
+      "specs/hegota/experiments/m0-m1/baselines/group-e.json",
+      "specs/hegota/experiments/m0-m1/baselines/DEVNET_TESTING.md"
+    ],
+    "validation": {
+      "remaining_workflow_yaml": "pass",
+      "aggregate_controls": {
+        "valid_three_families": "pass",
+        "missing_family_rejected": "pass",
+        "removed_fourth_family_rejected": "pass"
+      },
+      "group_e_normal": 9,
+      "group_e_optimized": 9,
+      "m0_m1_normal": 6,
+      "m0_m1_optimized": 6,
+      "local_build_exit_code": 0
+    }
   }
 }

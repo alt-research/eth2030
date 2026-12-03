@@ -69,9 +69,10 @@ remain until those separate prerequisites are actually demonstrated.
 
 ## Execution and evidence
 
-The hosted job is defined in `.github/workflows/hegota-e-interop.yml`. It builds
-the unchanged independent CL and the actual native node, uses a qualification-
-only proxy image, and runs `tools/hegota/run_external_heze.py`. It retains the
+The hosted `hegota-e-interop.yml` workflow was removed from CI at the user's
+request on December 3, 2026. Manual reproduction builds the unchanged independent
+CL and the actual native node, uses a qualification-only proxy image, and runs
+`tools/hegota/run_external_heze.py`. It retains the
 launch log, actual source/image identities, positive/negative observations,
 CL snapshots, Engine responses, resource samples and owned-resource cleanup.
 Failure is a failure, never a successful unsupported/skip result.

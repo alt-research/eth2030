@@ -75,11 +75,10 @@ composed inputs, and never enables EIP-8504, SSZ composition or Profile 2.
 
 ## Reproduction
 
-The complete seven-lane matrix is in
-[hegota-e-interop.yml](../../../.github/workflows/hegota-e-interop.yml). PR pushes
-trigger it; workflow dispatch is also supported. Each job builds the actual EL,
-restores/builds the exact independent CL, executes a network, independently admits
-artifacts, verifies owned cleanup and retains success/failure diagnostics.
+The hosted `hegota-e-interop.yml` matrix was removed from CI at the user's request
+on December 3, 2026. The commands below retain manual reproduction: build the actual
+EL, restore/build the exact independent CL, execute a network, independently admit
+artifacts, verify owned cleanup and retain success/failure diagnostics.
 
 From the repository root, run native/harness checks:
 

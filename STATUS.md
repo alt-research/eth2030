@@ -1,6 +1,6 @@
 ## Website domain migration (2026-12-03)
 
-Updated the public site links, metadata, policy pages, and deployment CNAME to [eth2030.com](https://eth2030.com/). The Node 22 production build and export checks passed. The apex resolves to GitHub Pages, which reports an existing custom-domain claim. The site can move once the domain is released or verified for the organization.
+Updated the public site links, metadata, policy pages, and deployment CNAME to [eth2030.com](https://eth2030.com/). The Node 22 production build and export checks passed. Alt Research verified ownership in GitHub Pages, switched the custom domain to the apex, and enabled HTTPS enforcement. Review and deployment of the updated static export are tracked in PR #178.
 
 ## Current Glamsterdam conformance delivery (2026-11-25)
 

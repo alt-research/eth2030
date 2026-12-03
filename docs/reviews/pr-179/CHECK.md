@@ -57,3 +57,13 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 Publication gate: push this review and inspect the actual head's hosted checks
 at https://github.com/alt-research/eth2030/pull/179/checks. CI results in older
 records apply only to their recorded heads; this checklist is not a CI result.
+
+## PQ integration and end-to-end coverage review
+
+- [ ] Recheck latest EIP text/discussions and PR overlap without changing unselected protocol rules.
+- [ ] Map real PQ signing, policy authorization, execution, aggregation, stripping, pruning and evidence admission to existing tests.
+- [ ] Add missing cross-component integration tests with real signatures/proofs, explicit profile identities and failure/rollback controls.
+- [ ] Add subprocess end-to-end coverage with current binaries, independent readmission and meaningful tamper controls; require it in CI.
+- [ ] Fix reproduced implementation defects and test all supported/disabled backend paths.
+- [ ] Document coverage, source-bound validation and remaining specification/devnet boundaries.
+- [ ] Commit/push the reviewed changes and verify all checks at the actual final head.

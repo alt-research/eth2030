@@ -34,7 +34,9 @@ Machine-readable results and individual control log digests are in
   Native RPC, import, finalization and restart consumers remain exercised.
 - The near-8 MiB test actually builds/imports 128 signed transactions and checks
   the real RLP boundary before testing the new byte-ineligible omission excuse.
-- Exact byte equality fits; one byte over does not. Candidate framing, overflow,
+- The expected limit is independently fixed at 8,384,512 bytes. A compiled
+  one-byte increase of the production limit is detected. Exact byte equality
+  fits; one byte over does not. Candidate framing, overflow,
   independent larger/smaller candidates, ordinary block Frame bytes, final BAL,
   typed/nonempty requests and ignored empty/type-only requests are covered.
 - A real final system call produces withdrawal requests after user transactions.
@@ -43,7 +45,7 @@ Machine-readable results and individual control log digests are in
   cannot become a zero-byte satisfaction result.
 
 The complete run's SHA-256 is
-`ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad`.
+`78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f`.
 Source-bound A-E/native-M1 reports were refreshed from this complete passing
 run; older network and reference-model observations retain their original scope.
 
@@ -84,6 +86,12 @@ python3.14 -O -m unittest discover -s pkg/devnet/kurtosis/scripts -p 'test_*.py'
 npm --prefix site ci --ignore-scripts
 npm --prefix site run build
 ```
+
+All nine primary CI jobs passed for implementation commit `38716c91`
+([run](https://github.com/alt-research/eth2030/actions/runs/47098398317)).
+The final follow-up only strengthens the independent byte-limit test oracle and
+refreshes its complete native/race/control evidence; it changes no production
+rule. Hosted checks for the latest PR head are a separate result.
 
 Hosted CI and publication are recorded on the English GitHub PR. They are
 separate from the local results above.

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-03",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "39a665ad48f84dceff927a0b58d9fac3368b600b",
+  "tested_worktree_base": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -34,24 +34,24 @@
       "skip": 124
     },
     "packages": {
-      "skip": 21,
-      "pass": 228
+      "pass": 228,
+      "skip": 21
     },
     "completed_packages": 249,
     "logs": [
-      "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad"
+      "78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f"
     ]
   },
   "runs": [
     {
-      "log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
+      "log_sha256": "78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f",
       "named": {
         "pass": 24603,
         "skip": 124
       },
       "packages": {
-        "skip": 21,
-        "pass": 228
+        "pass": 228,
+        "skip": 21
       },
       "completed_packages": 249
     }
@@ -217,7 +217,7 @@
     "pkg/core/types/header.go": "7adead67e100dbee6bce96c7bd1265bd816ca0473e6e0509b00ce264686f000b",
     "pkg/core/types/header_rlp.go": "f2efb61f61757b650d1670d01aee137490363c6311219be84432775682a114bb",
     "pkg/core/types/inclusion_capacity.go": "1d9194bf3caea971b407d2c832c62a46d206922ff5c7f278d778265826c201cb",
-    "pkg/core/types/inclusion_capacity_test.go": "080cc4a16e34095d2961e98cb666945dfafa34cfae9296fcae8cafa006210518",
+    "pkg/core/types/inclusion_capacity_test.go": "6d1836a6d4b0624a0304682aa815ee707e78f18c345ea297653c0de838a6f4c7",
     "pkg/core/types/receipt.go": "86ca053d1d7c25da0aa512ccdec2bcb9dab53317ad0f10a329e43acbe7d05ca1",
     "pkg/core/types/testdata/dependency_ssz/generate.py": "48f01f1441749efbbb1bb4d5e6df246354035581fdd85f0c3d578dec26e09140",
     "pkg/core/types/transaction.go": "ccd4def57b3650a32399bb749d761091c0d3da363d62dc3b28259329f517705a",
@@ -472,7 +472,7 @@
     "tools/hegota/test_proof12714_devnet.py": "0aa2a2b2a768ab0ba19fc52b3e024931f75e13df3a61d9fc354e783641c5f2ee",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
   },
-  "source_fingerprint": "34eedc82ae9756823e9cb2b3590ffb6d2f2069fa447db2576e84c9c2eadf90cc",
+  "source_fingerprint": "3a77652e4d37cb74378dd6c2a0f5b3979734587ec24ea26bc5e1816f2e5f90eb",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

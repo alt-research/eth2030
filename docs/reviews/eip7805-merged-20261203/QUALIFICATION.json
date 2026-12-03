@@ -4,7 +4,7 @@
   "normative_revision": "fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac",
   "normative_blob": "4cb16f55ecb24d368d8f8a907b25857c34e9277e",
   "tested_base": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
-  "source_fingerprint_sha256": "9109d0106201d22b2afde1963aa4f42627c9ba316d217a10dff089c70b178894",
+  "source_fingerprint_sha256": "6d16ef0cde601ca006677563e5be3dc4eb3e9563c9b36ad70cdf7b1af92b6237",
   "source_manifest": "evidence/hegota-a/runtime.json",
   "host": {
     "os": "darwin",
@@ -12,7 +12,7 @@
     "go": "go1.26.8"
   },
   "full_suite": {
-    "log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
+    "log_sha256": "78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f",
     "named_test_or_subtest_events": {
       "pass": 24603,
       "fail": 0,
@@ -45,7 +45,7 @@
     "exit_code": 0,
     "command": "env -u GOROOT GOFLAGS=-p=4 go test -race -json ./core/types ./core/eips ./core/chain ./core/block ./focil/... ./node/backend ./node ./engine/... -run 'Test(Merged7805|DiverseIL|NativeGetILDiversity|BogotaView|GroupE|Profile2Research|Dependency8504ActualRPC|CanonicalFrame8141ThroughEngine|Proof12714ThroughEngine)' -count=1 -timeout=10m",
     "additional_final_types_run": {
-      "log_sha256": "60e0c146f30b45d0f053866adfe1fcf9c8050c58e3ead3ab06f06951473897a7",
+      "log_sha256": "16efdf5ad239d6412fc7d14c7dd1d8d380e20100634f54d2a8d9bea14a35f84d",
       "command": "go test -race -json ./core/types -run TestMerged7805 -count=1",
       "exit_code": 0,
       "scope": "Three final byte/class/boundary tests after adding a normal-pool Frame accounting fixture."
@@ -409,7 +409,7 @@
       "consumer": "TestMerged7805IndependentByteCapacityBoundaries",
       "compiled": true,
       "expected_failure_detected": true,
-      "log_sha256": "b1d76b008a4c31a7cdff961aa16e47d8e14b459c2f5fd4d73426d3364a16223b"
+      "log_sha256": "3fe1fc8abf0da4906943dfd05ce154927af09fbb9909c93254e55eb70b37b7d4"
     },
     {
       "name": "candidate-framing",
@@ -417,7 +417,7 @@
       "consumer": "TestMerged7805IndependentByteCapacityBoundaries",
       "compiled": true,
       "expected_failure_detected": true,
-      "log_sha256": "00bc0d675407aeaf957ee98dc901b4fc14d1125aef0975f49ffed2891958a69e"
+      "log_sha256": "32d3d82da742fa12143b72a50a3b38916a384e10ea37634579d0e279f8b23f81"
     },
     {
       "name": "payload-BAL-bytes",
@@ -532,5 +532,19 @@
       "log_sha256": "c85c8baa259377c6f8616dbdebfa053291c118e271d4a37c0a7663534ce1b979"
     },
     "record": "docs/reviews/eip7805-merged-20261203/VALIDATION.md"
+  },
+  "additional_fixed_limit_control": {
+    "consumer": "TestMerged7805IndependentByteCapacityBoundaries",
+    "mutation": "Increase production MAX_IL_PAYLOAD_SIZE by one byte while the independent expected threshold remains 8,384,512",
+    "compiled": true,
+    "expected_failure_detected": true,
+    "log_sha256": "ce66254abeb60e4ec813ba9142283a0fc855b75dd0b7f97bd055a0687a0bcc2c"
+  },
+  "hosted_implementation_ci": {
+    "head": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
+    "run_url": "https://github.com/alt-research/eth2030/actions/runs/47098398317",
+    "jobs": 9,
+    "passed": 9,
+    "scope": "Implementation commit before the final test-oracle-only strengthening and corresponding evidence refresh. Latest PR-head CI remains a separate result."
   }
 }

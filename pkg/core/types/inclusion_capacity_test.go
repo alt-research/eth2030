@@ -38,13 +38,16 @@ func TestMerged7805PayloadByteAccounting(t *testing.T) {
 
 func TestMerged7805IndependentByteCapacityBoundaries(t *testing.T) {
 	const candidate = uint64(8192)
-	at := MaxILPayloadSize - candidate - 4
+	// Independent EIP-7805 oracle: changing the production limit must not move
+	// this test's expected boundary along with it.
+	const maximum = uint64(8_384_512)
+	at := maximum - candidate - 4
 	for _, tc := range []struct {
 		size, length uint64
 		fits         bool
 	}{
 		{at - 1, candidate, true}, {at, candidate, true}, {at + 1, candidate, false},
-		{MaxILPayloadSize, 1, false}, {MaxILPayloadSize + 1, 1, false},
+		{maximum, 1, false}, {maximum + 1, 1, false},
 		{0, math.MaxUint64, false}, {math.MaxUint64, 1, false},
 		// Skipping a larger candidate cannot terminate the check for smaller ones.
 		{at, candidate + 1, false}, {at, candidate - 1, true}, {at, candidate, true},

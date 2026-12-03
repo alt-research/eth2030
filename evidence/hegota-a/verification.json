@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "source_base_commit": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
   "branch_baseline": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
-  "source_fingerprint_sha256": "9109d0106201d22b2afde1963aa4f42627c9ba316d217a10dff089c70b178894",
+  "source_fingerprint_sha256": "6d16ef0cde601ca006677563e5be3dc4eb3e9563c9b36ad70cdf7b1af92b6237",
   "host": {
     "os": "darwin",
     "architecture": "arm64",
@@ -18,7 +18,7 @@
     "exit_code": 0
   },
   "full_suite": {
-    "log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
+    "log_sha256": "78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f",
     "named_test_or_subtest_events": {
       "pass": 24603,
       "fail": 0,
@@ -51,7 +51,7 @@
     "exit_code": 0,
     "command": "env -u GOROOT GOFLAGS=-p=4 go test -race -json ./core/types ./core/eips ./core/chain ./core/block ./focil/... ./node/backend ./node ./engine/... -run 'Test(Merged7805|DiverseIL|NativeGetILDiversity|BogotaView|GroupE|Profile2Research|Dependency8504ActualRPC|CanonicalFrame8141ThroughEngine|Proof12714ThroughEngine)' -count=1 -timeout=10m",
     "additional_final_types_run": {
-      "log_sha256": "60e0c146f30b45d0f053866adfe1fcf9c8050c58e3ead3ab06f06951473897a7",
+      "log_sha256": "16efdf5ad239d6412fc7d14c7dd1d8d380e20100634f54d2a8d9bea14a35f84d",
       "command": "go test -race -json ./core/types -run TestMerged7805 -count=1",
       "exit_code": 0,
       "scope": "Three final byte/class/boundary tests after adding a normal-pool Frame accounting fixture."
@@ -93,8 +93,8 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "9109d0106201d22b2afde1963aa4f42627c9ba316d217a10dff089c70b178894",
-    "test_log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
+    "source_fingerprint_sha256": "6d16ef0cde601ca006677563e5be3dc4eb3e9563c9b36ad70cdf7b1af92b6237",
+    "test_log_sha256": "78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody": "pass",
@@ -205,15 +205,15 @@
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "51392aae608783bc6ebf17a707ba63c65b0beb5856547aa74a60b87b254b05a9",
-    "evidence/hegota-a/skipped-tests.json": "04381c9493666918534e13ca8ac34604df4c8527bf99260119dd6a407f56d7f9",
-    "evidence/hegota-b/verification.json": "d6359b482cbcdc21e47c4f996233bdec56b95036adb326d541d14e2b8dbb0dc4",
-    "evidence/hegota-c/verification.json": "0ec65d6e37931338e7fa73cdaba85eb4d36e2688378b637b3cef6a25bd12c921",
-    "evidence/hegota-d/verification.json": "7d67fa86a157eac4a583bd60145cf1c149ce84f5182908ead5e12546991a75b2",
+    "evidence/hegota-a/runtime.json": "9f7ad60e745f0b8d07b6705651b78b713999035829a9c4e5ab6a107e0a5fb5df",
+    "evidence/hegota-a/skipped-tests.json": "07defaf93eb0a4f1e40e0635c9be65f834deca5c6e0d8af6d47e9bc6242d9e39",
+    "evidence/hegota-b/verification.json": "7e3fd27a8421870914ff35c984c5f68e4ff79e4fa8c4bea85fd01a53a3f8f8cf",
+    "evidence/hegota-c/verification.json": "aa16254cdb2be0c027a299cb934d6e015871e3f68f1a2019778c45b929158400",
+    "evidence/hegota-d/verification.json": "767fdbe847cc18593daae0cad5657fe6f78818487c0617efe83ba306796a972a",
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "29a9fecfcaf3eff99483d6e9568d4a79f375a51f91442d8d2717241d1ea2e299",
-    "evidence/hegota-e/verification.json": "5bb776fd376ef76e7acfecbe61f2e190958948e6c6b1f6af3990767b0971dd51",
+    "evidence/hegota-e/verification.json": "11bf9acf1b1695a420574425cdbf8a6a995f92acd382058a4b64fc9968ad07a8",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -639,7 +639,7 @@
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382"
   },
   "group_b_qualification": {
-    "source_revision": "39a665ad48f84dceff927a0b58d9fac3368b600b",
+    "source_revision": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
     "record": "evidence/hegota-b/verification.json",
     "tasks": 12,
     "criteria": 36,
@@ -647,7 +647,7 @@
     "native_consumers": 79
   },
   "group_c_qualification": {
-    "source_revision": "39a665ad48f84dceff927a0b58d9fac3368b600b",
+    "source_revision": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
     "record": "evidence/hegota-c/verification.json",
     "tasks": 10,
     "criteria": 40,
@@ -656,7 +656,7 @@
     "native_consumers": 106
   },
   "group_d_qualification": {
-    "source_revision": "39a665ad48f84dceff927a0b58d9fac3368b600b",
+    "source_revision": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
     "record": "evidence/hegota-d/verification.json",
     "tasks": 8,
     "criteria": 32,
@@ -665,7 +665,7 @@
     "scope": "Fresh complete-module regression against current source hashes; historical network evidence and public gates remain separate."
   },
   "group_e_qualification": {
-    "source_revision": "39a665ad48f84dceff927a0b58d9fac3368b600b",
+    "source_revision": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
     "record": "evidence/hegota-e/verification.json",
     "tasks": 9,
     "criteria": 36,

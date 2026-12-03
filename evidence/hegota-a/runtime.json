@@ -2,7 +2,7 @@
   "date": "2026-12-03",
   "source_base_commit": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
   "branch_baseline": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
-  "source_fingerprint_sha256": "9109d0106201d22b2afde1963aa4f42627c9ba316d217a10dff089c70b178894",
+  "source_fingerprint_sha256": "6d16ef0cde601ca006677563e5be3dc4eb3e9563c9b36ad70cdf7b1af92b6237",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "987e54770440a79d932ad31f1b28ab5d434e09c0a57743b7464830eb81609582",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
@@ -159,7 +159,7 @@
     "pkg/core/types/header.go": "7adead67e100dbee6bce96c7bd1265bd816ca0473e6e0509b00ce264686f000b",
     "pkg/core/types/header_rlp.go": "f2efb61f61757b650d1670d01aee137490363c6311219be84432775682a114bb",
     "pkg/core/types/inclusion_capacity.go": "1d9194bf3caea971b407d2c832c62a46d206922ff5c7f278d778265826c201cb",
-    "pkg/core/types/inclusion_capacity_test.go": "080cc4a16e34095d2961e98cb666945dfafa34cfae9296fcae8cafa006210518",
+    "pkg/core/types/inclusion_capacity_test.go": "6d1836a6d4b0624a0304682aa815ee707e78f18c345ea297653c0de838a6f4c7",
     "pkg/core/types/receipt.go": "86ca053d1d7c25da0aa512ccdec2bcb9dab53317ad0f10a329e43acbe7d05ca1",
     "pkg/core/types/testdata/dependency_ssz/generate.py": "48f01f1441749efbbb1bb4d5e6df246354035581fdd85f0c3d578dec26e09140",
     "pkg/core/types/transaction.go": "ccd4def57b3650a32399bb749d761091c0d3da363d62dc3b28259329f517705a",
@@ -456,7 +456,7 @@
   },
   "merged_7805_follow_up": {
     "record": "docs/reviews/eip7805-merged-20261203/README.md",
-    "tested_worktree_base": "39a665ad48f84dceff927a0b58d9fac3368b600b",
+    "tested_worktree_base": "38716c9120da3d38091cbf7a151c83cfdc8dc594",
     "scope": "Merged EIP-7805 base rules, final authenticated size data and cache v4; source-file hashes identify the tested working tree. No new public or independent-client activation."
   }
 }

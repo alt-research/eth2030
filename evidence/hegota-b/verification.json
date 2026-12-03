@@ -4,14 +4,14 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "ca8be7ee2e014a9dbbab95a3a0b8bf6cc0766e71881cf2b9b81125c32e26f1ad",
+    "log_sha256": "78707b9b4fc0d288d41b08b7d11f1ef0cc01d7f5e6a0629e8bb67615c418895f",
     "named": {
       "pass": 24603,
       "skip": 124
     },
     "packages": {
-      "skip": 21,
-      "pass": 228
+      "pass": 228,
+      "skip": 21
     },
     "completed_packages": 249
   },

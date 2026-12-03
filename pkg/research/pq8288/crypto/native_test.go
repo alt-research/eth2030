@@ -56,6 +56,23 @@ func TestRealSignAggregatePrune(t *testing.T) {
 		t.Fatal("pruning did not remove a claim")
 	}
 	t.Logf("recursive prune %d bytes, elapsed %v", len(pruned.Proof), time.Since(start))
+	t.Run("concurrent-pruning", func(t *testing.T) {
+		errors := make(chan error, 2)
+		for _, claim := range leaf.Claims {
+			go func(c Claim) {
+				result, err := b.Prove([]Artifact{leaf}, nil, []Claim{c})
+				if err == nil {
+					err = b.Verify(result.Proof, []Claim{c})
+				}
+				errors <- err
+			}(claim)
+		}
+		for range 2 {
+			if err := <-errors; err != nil {
+				t.Fatal(err)
+			}
+		}
+	})
 	t.Run("wrong-set-and-artifact", func(t *testing.T) {
 		for _, claims := range [][]Claim{{a.Claim}, {a.Claim, c.Claim, {Key: [32]byte{3}}}, {{Key: a.Claim.Key, Message: [32]byte{0xff}}}} {
 			if err := b.Verify(leaf.Proof, claims); err == nil {
@@ -159,6 +176,29 @@ func TestRealSignAggregatePrune(t *testing.T) {
 			t.Fatal("accepted hidden XMSS claim")
 		}
 	})
+}
+
+func TestProvePreflightBudget(t *testing.T) {
+	b, err := New(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Invalid proof bytes must never reach native import when the combined
+	// statement already exceeds the local input budget.
+	claims := make([]Claim, MaxClaims+1)
+	for i := range claims {
+		claims[i].Key[0] = 1
+		claims[i].Message[0] = byte(i)
+		claims[i].Message[1] = byte(i >> 8)
+		claims[i].Message[2] = byte(i >> 16)
+	}
+	children := []Artifact{{Proof: []byte{0}, Claims: claims[:MaxClaims/2]}, {Proof: []byte{0}, Claims: claims[MaxClaims/2:]}}
+	if _, err := b.Prove(children, nil, nil); !errors.Is(err, ErrBudget) {
+		t.Fatalf("union budget not checked before native import: %v", err)
+	}
+	if _, err := b.Prove(children[:1], nil, []Claim{{Key: [32]byte{9}}}); !errors.Is(err, ErrStatement) {
+		t.Fatalf("uncovered selection reached native import: %v", err)
+	}
 }
 
 func BenchmarkLeanVM(b *testing.B) {

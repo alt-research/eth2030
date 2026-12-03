@@ -49,7 +49,7 @@ jobs:
           env -u GOROOT CGO_ENABLED=0 go test -tags leanvm ./... -count=1
           env -u GOROOT go vet -tags leanvm ./...
           env -u GOROOT go test -p=1 -race -tags leanvm -json -count=1 ./... > "$RUNNER_TEMP/pq-native.jsonl"
-          env -u GOROOT go build -tags leanvm -o "$RUNNER_TEMP/pq-8288-lab" ./cmd/pq-8288-lab
+          env -u GOROOT go build -buildvcs=false -tags leanvm -o "$RUNNER_TEMP/pq-8288-lab" ./cmd/pq-8288-lab
       - name: Verify isolated HASCLAIM VM semantics
         run: env -u GOROOT go -C pkg test -race -json -count=1 -run '^TestResearchHasClaim8141GasStackAndSelectors$' ./core/vm >> "$RUNNER_TEMP/pq-native.jsonl"
       - name: Generate real proofs and independently re-admit evidence

@@ -154,6 +154,7 @@ func verify(b *leanvm.Backend, r bundle, proof, pruned []byte) error {
 		return errors.New("bundle count/proof digest")
 	}
 	var transactions []*lab.Transaction
+	seen := make(map[leanvm.Claim]bool)
 	for _, row := range r.Cases {
 		raw, err := unhex(row.Raw)
 		if err != nil {
@@ -182,6 +183,20 @@ func verify(b *leanvm.Backend, r bundle, proof, pruned []byte) error {
 		if err != nil {
 			return err
 		}
+		// Schema 1 records the generator's single transaction-bound PQ claim.
+		// This is an evidence format restriction, not an EIP validity rule.
+		if len(p.Frames) != 2 {
+			return errors.New("schema 1 requires one PROOF followed by one VERIFY")
+		}
+		f, v := p.Frames[0], p.Frames[1]
+		if f.Mode != types.ModeProof12714 || f.Flags != 0 || f.Target == nil || *f.Target != verifiers.LeanSPHINCS || f.Limits.Execution < lab.VerifierCallGas || len(f.Data) != 64+leanvm.SignatureBytes || !bytes.Equal(f.Data[:32], pk) || !bytes.Equal(f.Data[32:64], make([]byte, 32)) || v.Mode != types.ModeVerify || v.Flags != 3 || v.Target != nil || len(v.Data) != 0 {
+			return errors.New("schema 1 fresh PQ frame shape")
+		}
+		claim := leanvm.Claim{Key: [32]byte(pk), Message: h}
+		if seen[claim] {
+			return errors.New("duplicate fresh PQ case")
+		}
+		seen[claim] = true
 		a, err := lab.New(p, lab.Aggregation870)
 		if err != nil {
 			return err
@@ -267,14 +282,9 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		var r bundle
-		dec := json.NewDecoder(bytes.NewReader(data))
-		dec.DisallowUnknownFields()
-		if err := dec.Decode(&r); err != nil {
+		r, err := decodeBundle(data)
+		if err != nil {
 			return err
-		}
-		if err := dec.Decode(new(any)); err != io.EOF {
-			return errors.New("trailing bundle JSON")
 		}
 		proof, err := readBounded(filepath.Join(*dir, "aggregate.proof"), leanvm.MaxProofBytes)
 		if err != nil {

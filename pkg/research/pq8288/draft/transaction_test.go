@@ -43,6 +43,52 @@ func rawBytes(t *testing.T, x *Transaction) []byte {
 	return b
 }
 
+func TestDecodeAllocationBounds(t *testing.T) {
+	// Many one-byte RLP items used to be decoded into large slices before
+	// arity checks. Exercise every public parser layer, not just a helper.
+	raw := rawBytes(t, mustNew(t, fixture(), Aggregation870))
+	var base []rlp.RawValue
+	if err := rlp.DecodeBytes(raw[1:], &base); err != nil {
+		t.Fatal(err)
+	}
+	list := func(items []rlp.RawValue) rlp.RawValue {
+		b, err := rlp.EncodeToBytes(items)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	many := make([]rlp.RawValue, 10000)
+	for i := range many {
+		many[i] = rlp.RawValue{0x80}
+	}
+	for _, level := range []string{"envelope", "frames", "frame-fields", "stripped-pair"} {
+		t.Run(level, func(t *testing.T) {
+			fields := append([]rlp.RawValue(nil), base...)
+			switch level {
+			case "envelope":
+				fields = many
+			case "frames":
+				fields[3] = list(many)
+			case "frame-fields":
+				fields[3] = list([]rlp.RawValue{list(many)})
+			case "stripped-pair":
+				f := []rlp.RawValue{{4}, {0x80}, {0x80}, {0xc0}, {0xc0}, list(many)}
+				fields[3] = list([]rlp.RawValue{list(f)})
+			}
+			malicious := append([]byte{types.FrameTxType}, list(fields)...)
+			var err error
+			allocs := testing.AllocsPerRun(3, func() {
+				_, err = Decode(malicious, Aggregation870, Block, labVerifier)
+			})
+			if err == nil || allocs > 256 {
+				t.Fatalf("unbounded/reaccepted malformed list: allocations=%v err=%v", allocs, err)
+			}
+			t.Logf("%d-byte hostile list rejected with %.0f allocations", len(malicious), allocs)
+		})
+	}
+}
+
 func TestUpstream040HashVectors(t *testing.T) {
 	data, err := os.ReadFile("../../../../specs/hegota/experiments/pq-8288-i0-i2/transaction-hash-vectors.json")
 	if err != nil {

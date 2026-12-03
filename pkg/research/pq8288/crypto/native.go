@@ -13,8 +13,8 @@ import (
 	leanpq "leanvm.org/go"
 )
 
-// The native prover permits one job per process. Do not queue unbounded goroutines
-// or pretend cancellation of a Go context has cancelled a native proving job.
+// Serialize the entire proving job, including native child import/ownership.
+// Callers must bound queued goroutines; Go cancellation cannot cancel native work.
 var proving sync.Mutex
 
 func New(threads int) (*Backend, error) {
@@ -110,38 +110,33 @@ func (b *Backend) Prove(children []Artifact, signatures []SignedMessage, keep []
 			return Artifact{}, ErrStatement
 		}
 	}
-	// Native ownership is scoped to this call, including every failure path.
-	nativeChildren := make([]*leanpq.Aggregate, 0, len(children))
+	// Acquire before importing any native children: queued jobs must not retain
+	// expensive verified native objects while another job is proving.
+	proving.Lock()
+	defer proving.Unlock()
 	expectedSet := make(map[Claim]struct{})
-	defer func() {
-		for _, a := range nativeChildren {
-			a.Close()
-		}
-	}()
-	for _, child := range children {
+	childClaims := make([][]Claim, len(children))
+	for i, child := range children {
 		cs, e := checkProof(child.Proof, child.Claims)
 		if e != nil {
 			return Artifact{}, e
 		}
+		childClaims[i] = cs
 		for _, c := range cs {
 			expectedSet[c] = struct{}{}
 		}
-		a, e := leanpq.AggregateFromBytes(child.Proof, nil, nativeClaims(cs))
-		if e != nil {
-			return Artifact{}, fmt.Errorf("invalid child: %w", e)
+		if len(expectedSet) > MaxClaims {
+			return Artifact{}, ErrBudget
 		}
-		nativeChildren = append(nativeChildren, a)
 	}
-	raw := make([]leanpq.SphincsSignedMessage, len(signatures))
-	for i, s := range signatures {
-		if err := b.VerifySignature(s); err != nil {
-			return Artifact{}, err
+	for _, s := range signatures {
+		if len(s.Signature) != SignatureBytes || s.Claim.Key == ([32]byte{}) {
+			return Artifact{}, ErrStatement
 		}
-		raw[i] = leanpq.SphincsSignedMessage{PublicKey: s.Claim.Key, Message: s.Claim.Message, Signature: leanpq.SphincsSignature(s.Signature)}
 		expectedSet[s.Claim] = struct{}{}
-	}
-	if len(expectedSet) > MaxClaims {
-		return Artifact{}, ErrBudget
+		if len(expectedSet) > MaxClaims {
+			return Artifact{}, ErrBudget
+		}
 	}
 	if keep != nil {
 		for _, c := range selected {
@@ -158,8 +153,27 @@ func (b *Backend) Prove(children []Artifact, signatures []SignedMessage, keep []
 			return Artifact{}, err
 		}
 	}
-	proving.Lock()
-	defer proving.Unlock()
+	// Native ownership is scoped to this call, including every failure path.
+	nativeChildren := make([]*leanpq.Aggregate, 0, len(children))
+	defer func() {
+		for _, a := range nativeChildren {
+			a.Close()
+		}
+	}()
+	for i, child := range children {
+		a, e := leanpq.AggregateFromBytes(child.Proof, nil, nativeClaims(childClaims[i]))
+		if e != nil {
+			return Artifact{}, fmt.Errorf("invalid child: %w", e)
+		}
+		nativeChildren = append(nativeChildren, a)
+	}
+	raw := make([]leanpq.SphincsSignedMessage, len(signatures))
+	for i, s := range signatures {
+		if err := b.VerifySignature(s); err != nil {
+			return Artifact{}, err
+		}
+		raw[i] = leanpq.SphincsSignedMessage{PublicKey: s.Claim.Key, Message: s.Claim.Message, Signature: leanpq.SphincsSignature(s.Signature)}
+	}
 	var result *leanpq.Aggregate
 	if keep == nil {
 		result, err = leanpq.AggregateSignatures(nativeChildren, nil, raw)

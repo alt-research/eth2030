@@ -35,6 +35,7 @@ func TestPQBundleReadmissionControls(t *testing.T) {
 		"core":           func(r *bundle) { r.ProofRevision = r.AggregationRevision },
 		"cases":          func(r *bundle) { r.Cases = nil },
 		"dropped-case":   func(r *bundle) { r.Cases = r.Cases[:1] },
+		"duplicate-case": func(r *bundle) { r.Cases[1] = r.Cases[0] },
 		"key":            func(r *bundle) { r.Cases[0].Key = "0x" + string(bytes.Repeat([]byte("00"), 32)) },
 		"signinghash":    func(r *bundle) { r.Cases[0].SigningHash = r.Cases[0].Complete040ID },
 		"identity":       func(r *bundle) { r.Cases[0].Complete040ID = r.Cases[0].SigningHash },

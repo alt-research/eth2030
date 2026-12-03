@@ -8,8 +8,12 @@ import argparse
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
+import re
+import shutil
 import subprocess
+import tempfile
 
 from codec_goldens import encode, keccak, rlp
 
@@ -23,14 +27,14 @@ BACKEND = '17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b'
 MODULE_SUM = 'h1:e62ov4IW8cRUP5cCsr4arR9S2X3e3zCdj3jZ/7Ff720='
 MODULE = 'github.com/eth2030/eth2030/'
 REQUIRED_BY_PACKAGE = {
-    MODULE+'pqlab/crypto': {'TestCanonicalClaimStatement', 'TestRealSignAggregatePrune'} | {
+    MODULE+'pqlab/crypto': {'TestCanonicalClaimStatement', 'TestRealSignAggregatePrune', 'TestProvePreflightBudget', 'TestRealSignAggregatePrune/concurrent-pruning'} | {
         'TestRealSignAggregatePrune/'+n for n in ('wrong-set-and-artifact', 'invalid-inputs-and-prune', 'merge-tree', 'union-with-new-signature', 'XMSS-claim-is-not-SPHINCS')},
-    MODULE+'pqlab/draft': {'TestFreshPQHasClaimAuthorization', 'TestFreshPQStrippingExactAggregateAndSharedPrune',
+    MODULE+'pqlab/draft': {'TestDecodeAllocationBounds', 'TestFreshPQHasClaimAuthorization', 'TestFreshPQStrippingExactAggregateAndSharedPrune',
         'TestUpstream040HashVectors', 'TestStrippedFormsAndIdentityConflict', 'TestStrippedNegativeBoundaries',
         'TestLatestDefaultAuthorizationUsesEmptyDataAndResolvedClaim'} | {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
     MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution'},
-    MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls'} | {
+    MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls', 'TestPQBundleJSONStrict', 'TestPQBundleReadmissionControls/duplicate-case'} | {
         'TestPQBundleReadmissionControls/'+n for n in ('inflated-scope', 'activation', 'dropped-case', 'aggregate-valid-digest-bad-proof', 'pruned-valid-digest-bad-proof')},
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
 }
@@ -51,26 +55,35 @@ def unique(pairs):
     return result
 
 def read_json(path):
-    return json.loads(path.read_text(), object_pairs_hook=unique)
+    with path.open('rb') as stream:
+        data = stream.read((16 << 20)+1)
+    require(len(data) <= 16 << 20, 'JSON size budget')
+    return json.loads(data.decode('utf-8'), object_pairs_hook=unique)
 
 def sources(root=ROOT):
     directory = root / SPEC
     lock = read_json(directory / 'source-lock.json')
-    candidates = {r.get('eip'): r['revision'] for r in lock['candidates']}
+    entries = [r for r in lock['candidates'] if 'eip' in r]
+    candidates = {r['eip']: r['revision'] for r in entries}
+    require(len(entries) == len(candidates) == len(PINS), 'candidate inventory')
     require(all(candidates.get(n) == rev for n, rev in PINS.items()), 'candidate pin')
     require(lock['crypto']['leanvm_revision'] == BACKEND, 'backend pin')
     require(lock['crypto']['aggregation_protocol_version'] == 1, 'protocol pin')
     require(lock['crypto']['go_module_sum'] == MODULE_SUM, 'module digest pin')
-    require(lock['activation']['enabled'] is False and len(lock['blockers']) == 8, 'activation gate')
+    require(lock['activation']['enabled'] is False and sorted(lock['blockers']) == [f'B{i:02}' for i in range(1, 9)], 'activation gate')
+    inventory = {str(p.relative_to(directory)) for p in directory.rglob('*') if p.is_file() and p.name != 'source-lock.json'}
+    require(set(lock['archived_file_sha256']) == inventory and len(inventory) == 41, 'archived source inventory')
+    for entry in lock['candidates']:
+        require(entry['sha256'] == lock['archived_file_sha256'].get(entry['file']), 'candidate archive binding')
     for rel, expected in lock['archived_file_sha256'].items():
         path = directory / rel
         require(path.is_file() and digest(path) == expected, f'archived source digest: {rel}')
-    require('leanvm.org/go v0.19.2' in (root/'pkg/research/pq8288/go.mod').read_text(), 'Go module version')
-    require(f'leanvm.org/go v0.19.2 {MODULE_SUM}' in (root/'pkg/research/pq8288/go.sum').read_text(), 'Go module checksum')
+    require(re.search(r'^\s*leanvm\.org/go v0\.19\.2\s*$', (root/'pkg/research/pq8288/go.mod').read_text(), re.M), 'Go module version')
+    require(f'leanvm.org/go v0.19.2 {MODULE_SUM}' in (root/'pkg/research/pq8288/go.sum').read_text().splitlines(), 'Go module checksum')
     return lock
 
 def unhex(value):
-    require(isinstance(value, str) and value.startswith('0x'), 'hex DATA')
+    require(isinstance(value, str) and re.fullmatch(r'0x(?:[0-9a-fA-F]{2})*', value) is not None, 'hex DATA')
     return bytes.fromhex(value[2:])
 
 def decode(data):
@@ -125,21 +138,32 @@ def identity(payload):
 
 def oracle(directory):
     r = read_json(directory/'bundle.json')
+    require(set(r) == {'Schema', 'Scope', 'ProofRevision', 'AggregationRevision', 'BackendRevision', 'Bindings', 'Protocol', 'GOOS', 'GOARCH', 'ActivationBlocked', 'Cases', 'ProofSHA256', 'PrunedSHA256', 'DurationsNS'}, 'bundle fields')
+    require(type(r['Schema']) is int and r['Schema'] == 1, 'schema')
+    require(type(r['Protocol']) is int, 'protocol type')
+    require(isinstance(r['GOOS'], str) and isinstance(r['GOARCH'], str), 'platform metadata')
+    require(isinstance(r['DurationsNS'], dict) and len(r['DurationsNS']) <= 64 and all(type(v) is int and -(1 << 63) <= v < 1 << 63 for v in r['DurationsNS'].values()), 'timing metadata')
     require(r['Scope'] == 'I0-I2-components-only' and r['ActivationBlocked'] is True, 'scope')
     require(r['BackendRevision'] == BACKEND and r['Protocol'] == 1 and r['Bindings'] == '0.19.2', 'backend identity')
     require(r['ProofRevision'] == '8141-'+PINS[8141] and r['AggregationRevision'] == '8288-'+PINS[8288], 'core identity')
     require(1 <= len(r['Cases']) <= 256, 'case count')
+    for name in ('aggregate.proof', 'pruned.proof'):
+        require(0 < (directory/name).stat().st_size <= 1 << 20, 'proof size budget')
     require(digest(directory/'aggregate.proof') == r['ProofSHA256'], 'aggregate digest')
     require(digest(directory/'pruned.proof') == r['PrunedSHA256'], 'pruned digest')
     deps = set()
     for row in r['Cases']:
+        require(set(row) == {'Raw', 'Stripped', 'Key', 'SigningHash', 'Complete040ID'}, 'case fields')
         raw = unhex(row['Raw'])
-        require(raw[0] == 6, 'type byte')
+        require(0 < len(raw) <= 8 << 20 and raw[0] == 6, 'type byte/size')
         p = decode(raw[1:])
         require(len(p) == 6 and encode(p) == raw, 'shared canonical envelope')
         sig = signing(p)
         require('0x'+sig.hex() == row['SigningHash'], 'independent signing hash')
         require('0x'+identity(p).hex() == row['Complete040ID'], 'independent identifying hash')
+        require(len(p[3]) == 2 and all(len(f) == 6 for f in p[3]), 'schema 1 frame count')
+        f, v = p[3]
+        require(number(f[0]) == 4 and number(v[0]) == 1 and number(v[1]) == 3 and v[2] == '0x' and v[5] == '0x', 'schema 1 frame shape')
         stripped = copy.deepcopy(p)
         for frame in stripped[3]:
             if number(frame[0]) == 4:
@@ -148,7 +172,9 @@ def oracle(directory):
                 require(frame[2] == '0x'+'00'*18+'1003' and len(data) == 7804, 'designated verifier')
                 require(data[:32] == unhex(row['Key']) and data[32:64] == bytes(32), 'fresh transaction-bound claim')
                 frame[5] = ['0x'+data[:64].hex(), 7740]
-                deps.add((sig, data[:32]))
+                dependency = (sig, data[:32])
+                require(dependency not in deps, 'duplicate fresh PQ case')
+                deps.add(dependency)
         require(encode(stripped) == unhex(row['Stripped']), 'independent stripped encoding')
         require(len(raw) > len(encode(stripped)), 'no stripping observed')
     canonical = sorted(deps)
@@ -156,6 +182,46 @@ def oracle(directory):
     wire = keccak(b''.join(bytes(31)+b'\x10'+msg+key for msg, key in canonical))
     return {'cases': len(r['Cases']), 'distinct_dependencies': len(canonical),
             'block_deps_hash': '0x'+header.hex(), 'wire_coverage_digest': '0x'+wire.hex()}
+
+def qualify_binary(binary, directory, root=ROOT):
+    """Bind the runner to this source build and challenge actual proof checking.
+
+    This is reproducible local evidence, not protection against a malicious Go
+    toolchain, forged test log or compromised host.
+    """
+    binary, directory = binary.resolve(), directory.resolve()
+    env = dict(os.environ, GOWORK='off')
+    for name in ('GOROOT', 'GOFLAGS'):
+        env.pop(name, None)
+    def go(*args, cwd=None):
+        return subprocess.run(['go', *args], cwd=cwd, env=env, check=True, capture_output=True, text=True, timeout=180).stdout
+    info = json.loads(go('version', '-m', '-json', str(binary)), object_pairs_hook=unique)
+    require(info.get('Path') == MODULE+'pqlab/cmd/pq-8288-lab', 'verifier executable identity')
+    sdk = [d for d in info.get('Deps', []) if d['Path'] == 'leanvm.org/go']
+    require(len(sdk) == 1 and sdk[0].get('Version') == 'v0.19.2' and sdk[0].get('Sum') == MODULE_SUM and 'Replace' not in sdk[0], 'verifier SDK identity')
+    settings = {s['Key']: s.get('Value', '') for s in info.get('Settings', [])}
+    require(settings.get('CGO_ENABLED') == '1' and settings.get('-tags') == 'leanvm', 'native verifier build settings')
+    go('mod', 'verify', cwd=root/'pkg/research/pq8288')
+    with tempfile.TemporaryDirectory(prefix='pq-8288-qualification-') as tmp:
+        rebuilt = Path(tmp)/'pq-8288-lab'
+        go('build', '-buildvcs=false', '-tags', 'leanvm', '-o', str(rebuilt), './cmd/pq-8288-lab', cwd=root/'pkg/research/pq8288')
+        require(digest(binary) == digest(rebuilt), 'verifier differs from current source build')
+        def run(path):
+            return subprocess.run([str(binary), '-verify', str(path)], capture_output=True, text=True, timeout=120)
+        accepted = run(directory)
+        require(accepted.returncode == 0 and accepted.stdout.startswith('Verified '), 'native bundle readmission')
+        for name, field in (('aggregate.proof', 'ProofSHA256'), ('pruned.proof', 'PrunedSHA256')):
+            probe = Path(tmp)/field
+            probe.mkdir()
+            for filename in ('bundle.json', 'aggregate.proof', 'pruned.proof'):
+                shutil.copyfile(directory/filename, probe/filename)
+            # The digest is updated: rejection must go beyond checksum checking.
+            (probe/name).write_bytes(b'\x00')
+            report = read_json(probe/'bundle.json')
+            report[field] = digest(probe/name)
+            (probe/'bundle.json').write_text(json.dumps(report))
+            require(run(probe).returncode != 0, 'verifier accepted invalid '+name)
+    return {'binary_matches_current_build': True, 'native_negative_probes': 2}
 
 def tests(path):
     passed = set()
@@ -187,7 +253,7 @@ def main():
         require(all((args.bundle, args.binary, args.log)), 'bundle, binary and native test log are all required')
         result.update(oracle(args.bundle))
         result['passed_test_events'] = tests(args.log)
-        subprocess.run([str(args.binary.resolve()), '-verify', str(args.bundle.resolve())], check=True, stdout=subprocess.PIPE, text=True)
+        result.update(qualify_binary(args.binary, args.bundle))
         result.update(scope='I0-I2-component-qualification', crypto_qualified=True,
                       binary_sha256=digest(args.binary), native_log_sha256=digest(args.log),
                       bundle_manifest_sha256=digest(args.bundle/'bundle.json'))

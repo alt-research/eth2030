@@ -1,9 +1,13 @@
 # I0–I2 status
 
-Follow-up review in progress: the qualification wrapper accepted a no-op executable;
-RLP allocation limits, evidence parser agreement and native proving ownership are
-being audited. These are local tooling/resource issues, not permission to resolve
-the B01–B08 consensus composition gates.
+Follow-up bug review completed locally: fixed a reproduced no-op-verifier false
+positive, premature RLP/JSON allocations, native child ownership outside the
+proving lock, Go/Python evidence schema disagreement and source-lock omission
+checks. See BUG_REVIEW.md and REVIEW_VALIDATION.json. The updated run has 99
+native/VM named passes with zero skips/failures and nine PQ Python tests in each
+mode; native build/vet, module verification, disabled controls and two-/256-case
+artifact readmission pass. Hosted checks for this follow-up are pending push.
+The B01–B08 composition gates are unchanged.
 
 Updated 3 December 2026 (Asia/Shanghai). Started from upstream master81ad019f; rebased cleanly onto website-only master0cbd16b4.
 

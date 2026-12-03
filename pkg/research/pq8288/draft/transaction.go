@@ -55,6 +55,31 @@ func New(p *types.FrameProof12714, revision Revision) (*Transaction, error) {
 	return Decode(raw, revision, Complete, types.Address{})
 }
 
+// boundedList rejects excess items before allocating their representations.
+// The envelope byte limit alone does not bound []RawValue allocation overhead.
+func boundedList(raw []byte, limit int) ([]rlp.RawValue, error) {
+	contents, rest, err := rlp.SplitList(raw)
+	if err != nil {
+		return nil, err
+	}
+	if len(rest) != 0 {
+		return nil, errors.New("trailing RLP list bytes")
+	}
+	items := make([]rlp.RawValue, 0, limit)
+	for len(contents) != 0 {
+		if len(items) == limit {
+			return nil, errors.New("RLP list item budget")
+		}
+		_, _, tail, err := rlp.Split(contents)
+		if err != nil {
+			return nil, err
+		}
+		items = append(items, contents[:len(contents)-len(tail)])
+		contents = tail
+	}
+	return items, nil
+}
+
 func Decode(raw []byte, revision Revision, context Context, verifier types.Address) (*Transaction, error) {
 	if revision != Proof040 && revision != Aggregation870 {
 		return nil, errors.New("unknown immutable research revision")
@@ -65,22 +90,28 @@ func Decode(raw []byte, revision Revision, context Context, verifier types.Addre
 	if len(raw) == 0 || raw[0] != types.FrameTxType || len(raw) > 8<<20 {
 		return nil, errors.New("invalid research transaction envelope")
 	}
-	var fields []rlp.RawValue
-	if err := rlp.DecodeBytes(raw[1:], &fields); err != nil {
+	fields, err := boundedList(raw[1:], 6)
+	if err != nil {
 		return nil, err
 	}
 	if len(fields) != 6 {
 		return nil, errors.New("expected shared six-field envelope")
 	}
-	var frames [][]rlp.RawValue
-	if err := rlp.DecodeBytes(fields[3], &frames); err != nil {
+	frameItems, err := boundedList(fields[3], 64)
+	if err != nil {
 		return nil, err
 	}
-	if len(frames) == 0 || len(frames) > 64 {
+	if len(frameItems) == 0 {
 		return nil, errors.New("frame count outside 1..64")
 	}
+	frames := make([][]rlp.RawValue, len(frameItems))
 	stripped := make(map[int]uint64)
-	for i, f := range frames {
+	for i, item := range frameItems {
+		f, err := boundedList(item, 6)
+		if err != nil {
+			return nil, err
+		}
+		frames[i] = f
 		if len(f) != 6 {
 			return nil, errors.New("invalid frame field count")
 		}
@@ -92,8 +123,8 @@ func Decode(raw []byte, revision Revision, context Context, verifier types.Addre
 			if context == Complete || revision != Aggregation870 {
 				return nil, ErrComposition
 			}
-			var pair []rlp.RawValue
-			if err := rlp.DecodeBytes(f[5], &pair); err != nil {
+			pair, err := boundedList(f[5], 2)
+			if err != nil {
 				return nil, err
 			}
 			if len(pair) != 2 {
@@ -118,7 +149,6 @@ func Decode(raw []byte, revision Revision, context Context, verifier types.Addre
 			stripped[i] = n
 		}
 	}
-	var err error
 	fields[3], err = rlp.EncodeToBytes(frames)
 	if err != nil {
 		return nil, err

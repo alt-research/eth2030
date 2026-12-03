@@ -11,7 +11,7 @@ From this directory, with Go1.26.8, cgo and a C compiler:
 ```sh
 env -u GOROOT go mod verify
 env -u GOROOT go test -tags leanvm -race -count=1 ./...
-env -u GOROOT go build -tags leanvm -o /tmp/pq-8288-lab ./cmd/pq-8288-lab
+env -u GOROOT go build -buildvcs=false -tags leanvm -o /tmp/pq-8288-lab ./cmd/pq-8288-lab
 /tmp/pq-8288-lab -out /tmp/pq-8288-example -public-fixture -claims 2
 /tmp/pq-8288-lab -verify /tmp/pq-8288-example
 ```
@@ -37,5 +37,21 @@ The8288 candidate does not define complete/stripped identity compatible with lat
 The 1 MiB proof bound, 87,381 distinct dependencies and 16 children/step are pinned draft inputs.256 raw signatures or256 merge children per job are local proving budgets, not consensus validity limits. Merge builds a tree for more than 16 children. Verification and proving failure never translate directly into an Engine INVALID verdict; this module has no Engine API.
 
 The native prover runs one job per process and retains peak allocator memory. Proving is serialized. Go cancellation does not cancel native work; an eventual bounded worker process is required before service deployment. No unbounded queue or pretend timeout is provided here.
+
+Serialization covers native child import and handle cleanup as well as proving.
+Combined claim budgets and prune coverage are checked before native imports.
+RLP envelope, frame and stripped-pair arities are bounded before allocating lists.
+
+Evidence schema 1 is a deliberately narrow workload: each row has one
+transaction-bound leanSPHINCS PROOF followed by an empty VERIFY, and every row
+adds a distinct resolved claim. This is not a restriction on EIP transactions;
+shared-claim transactions remain supported by the draft library. Go and Python
+reject duplicate/unknown/case-aliased fields and duplicate fresh rows.
+Full Python qualification checks Go build metadata, the pinned unreplaced SDK,
+and a matching rebuild from current sources (`-buildvcs=false -tags leanvm`). It
+then re-admits the bundle and challenges both proof paths with invalid bytes and
+updated digests. A no-op or stale executable cannot qualify. This evidence
+assumes a trusted local compiler/host and authentic test logs; it is not a signed
+attestation or a cryptographic audit. Source-only checks remain unqualified.
 
 Changing the bindings or draft pin requires source-lock updates, semantic review and new test/evidence runs. No historical database/hash/cache upgrade is implemented. Broader parameter/security qualification and formal EthLib execution remain separate from finite Go/native differential tests. No devnet, independent EL, mainnet activation or generalized STARK scheme is qualified.

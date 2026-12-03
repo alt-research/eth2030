@@ -21,3 +21,12 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 - [x] Serialize native child allocation with proving and preflight resource bounds.
 - [x] Add regression tests, repeat native/disabled builds and record review evidence.
 - [x] Commit and push fixes; monitor current-head checks on PR #179.
+
+## Latest-spec consistency audit
+
+- [ ] Re-fetch published EIPs, candidate heads and latest discussion records.
+- [ ] Compare immutable source bytes and document authority/conflict boundaries.
+- [ ] Audit every implemented 8141/8288 component against the current candidate text.
+- [ ] Fix all independently specified mismatches and add boundary regressions.
+- [ ] Revalidate real native proofs, source qualification and disabled builds.
+- [ ] Commit and push; update the English PR and verify current-head CI.

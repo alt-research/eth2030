@@ -41,6 +41,7 @@ REQUIRED_BY_PACKAGE = {
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
     MODULE+'core/types': {'TestProof12714DecodeBounds', 'TestProof12714DecodeBounds/frames', 'TestProof12714DecodeBounds/blob-hashes'},
     MODULE+'crypto': {'TestSignatureCache_ConcurrentAccess', 'TestSignatureCache_ConcurrentChurnPreservesEntriesAndLRU'},
+    MODULE+'trie/announce': {'TestAnnounceBinaryTrie_ThreadSafety', 'TestAnnounceBinaryTrie_ConcurrentReadersHashCaching'},
 }
 REQUIRED = {p+'::'+t for p, names in REQUIRED_BY_PACKAGE.items() for t in names}
 
@@ -278,6 +279,7 @@ def main():
 	         ROOT/'pkg/go.mod', ROOT/'pkg/go.sum',
              ROOT/'pkg/crypto/leansphincs/verify.go', *ROOT.glob('pkg/core/types/frame_proof12714*.go'),
              ROOT/'pkg/crypto/signature_cache.go', ROOT/'pkg/crypto/signature_cache_test.go',
+             ROOT/'pkg/trie/announce/binary_announce.go', ROOT/'pkg/trie/announce/binary_announce_test.go',
              ROOT/'pkg/core/proof12714/verifier.go']
     result['source_sha256'] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(paths)}
     result['spec_lock_sha256'] = digest(ROOT/SPEC/'source-lock.json')

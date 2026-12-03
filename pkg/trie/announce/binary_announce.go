@@ -121,8 +121,9 @@ func (t *AnnounceBinaryTrie) Delete(key []byte) bool {
 
 // Root computes and returns the keccak256 Merkle root of the trie.
 func (t *AnnounceBinaryTrie) Root() types.Hash {
-	t.mu.RLock()
-	defer t.mu.RUnlock()
+	// announceHash updates cached hashes and dirty flags.
+	t.mu.Lock()
+	defer t.mu.Unlock()
 
 	if t.root == nil {
 		return types.Hash{}
@@ -135,8 +136,8 @@ func (t *AnnounceBinaryTrie) Prove(key []byte) (*BinaryProofAnnounce, error) {
 	if key == nil {
 		return nil, ErrNotFound
 	}
-	t.mu.RLock()
-	defer t.mu.RUnlock()
+	t.mu.Lock()
+	defer t.mu.Unlock()
 
 	// Ensure hashes are up to date.
 	if t.root != nil {
@@ -414,8 +415,9 @@ func (as *AnnouncementSet) BuildAnnouncementTree() *AnnounceBinaryTrie {
 // ExportBinaryNode converts the internal trie root to a BinaryNode tree
 // suitable for external inspection.
 func (t *AnnounceBinaryTrie) ExportBinaryNode() *BinaryNode {
-	t.mu.RLock()
-	defer t.mu.RUnlock()
+	// Export computes dirty hashes as well as copying the nodes.
+	t.mu.Lock()
+	defer t.mu.Unlock()
 	return exportNode(t.root)
 }
 

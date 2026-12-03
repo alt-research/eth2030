@@ -51,7 +51,7 @@ jobs:
           env -u GOROOT go test -p=1 -race -tags leanvm -json -count=1 ./... > "$RUNNER_TEMP/pq-native.jsonl"
           env -u GOROOT go build -buildvcs=false -tags leanvm -o "$RUNNER_TEMP/pq-8288-lab" ./cmd/pq-8288-lab
       - name: Verify shared decoding, signature cache and isolated HASCLAIM VM semantics
-        run: env -u GOROOT go -C pkg test -race -json -count=1 -run '^(TestProof12714DecodeBounds|TestResearchHasClaim8141GasStackAndSelectors|TestSignatureCache_Concurrent.*)$' ./core/types ./core/vm ./crypto >> "$RUNNER_TEMP/pq-native.jsonl"
+        run: env -u GOROOT go -C pkg test -race -json -count=1 -run '^(TestProof12714DecodeBounds|TestResearchHasClaim8141GasStackAndSelectors|TestSignatureCache_Concurrent.*|TestAnnounceBinaryTrie_(ThreadSafety|ConcurrentReadersHashCaching))$' ./core/types ./core/vm ./crypto ./trie/announce >> "$RUNNER_TEMP/pq-native.jsonl"
       - name: Generate real proofs and independently re-admit evidence
         run: |
           "$RUNNER_TEMP/pq-8288-lab" -out "$RUNNER_TEMP/pq-bundle" -public-fixture -claims 2

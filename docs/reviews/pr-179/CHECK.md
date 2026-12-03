@@ -30,3 +30,11 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 - [x] Fix all independently specified mismatches and add boundary regressions.
 - [x] Revalidate real native proofs, source qualification and disabled builds.
 - [x] Commit and push; update the English PR and monitor current-head CI.
+
+## Shared decoder follow-up
+
+- [x] Reproduce over-allocation through both direct and node-facing six-field decoding.
+- [x] Preflight the existing frame/blob limits before shared typed decoding; retain valid boundary encodings.
+- [ ] Run the full main suite/build/vet, native M1 criteria and six-package PQ qualification.
+- [ ] Bind changed shared sources to fresh evidence without relabeling old runs.
+- [ ] Push the shared fix and verify the new head's CI.

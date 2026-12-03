@@ -1,5 +1,11 @@
 # I0–I2 status
 
+Additional shared-decoder follow-up: a 90,036-byte six-field envelope caused the
+node-facing route to allocate 10,000 frames before later validation. The shared
+codec now preflights existing frame/blob counts. Both direct and generic entry
+tests reject oversized collections with 3–5 allocations and preserve valid
+boundary bytes. Full main/M1 validation and fresh source evidence are in progress.
+
 Latest-spec consistency audit: re-fetched the published EIPs and all five
 candidate/Engine heads; revisions remain unchanged. Fixed early blob-count
 validation, added a separate sixteen-distinct-dependency public-pool component

@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Bind actual native M1 tests to source; never promote them to a public release."""
 import argparse,hashlib,json,subprocess
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 from check_b import read_events,need
 from check_m0_m1 import validate_manifest,validate_isolation
 ROOT=Path(__file__).resolve().parents[2]
@@ -41,7 +43,7 @@ def main():
         paths=set(json.loads((ROOT/'evidence/hegota-a/runtime.json').read_text())['source_file_sha256'])
         paths.update(str(x.relative_to(ROOT)) for pattern in ('pkg/core/proof12714/*.go','pkg/core/*/proof12714*.go','pkg/core/types/frame_proof12714*.go','pkg/core/vm/setcodefrom_8298_deferred_test.go','pkg/core/framepay/paymaster_proof12714.go','pkg/core/framepay/contracts/proof12714/*','pkg/research/hegota/proof12714/*.go','pkg/cmd/hegota-feature-fixture/proof12714*.go','tools/hegota/*m1*.py','tools/hegota/*proof12714*.py','pkg/devnet/kurtosis/scripts/hegota_proof_genesis.py','pkg/devnet/kurtosis/qualification/Dockerfile.hegota-proof','pkg/txpool/proof12714_test.go','.github/workflows/hegota-m0-m1.yml','.github/workflows/hegota-m1-devnet.yml') for x in ROOT.glob(pattern) if x.is_file())
         files={p:sha((ROOT/p).read_bytes()) for p in sorted(paths)}
-        report={'schema_version':1,'date':'2026-12-01','timezone':'Asia/Shanghai','tested_worktree_base':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'scope':'selected native PROOF and separate adoption candidates; no official release or independent EL qualification','native_selected_profile_passed':True,'passed_tests':{x:'pass' for x in sorted(required())},'run':run,'runs':runs,'source_files':files,'source_fingerprint':sha(json.dumps(files,sort_keys=True).encode()),'public_activation':False,'m1_complete':False,'independent_el_qualified':False,'open_gates':['official verifier/helper addresses and devnet release pin','unselected companion and FOCIL/witness compositions','independent EL network qualification; the two-pair control uses two ETH2030 ELs','general production PQ wallet/key-management qualification is separate from protocol/account-fixture tests']}
+        report={'schema_version':1,'date':datetime.now(ZoneInfo('Asia/Shanghai')).date().isoformat(),'timezone':'Asia/Shanghai','tested_worktree_base':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),'scope':'selected native PROOF and separate adoption candidates; no official release or independent EL qualification','native_selected_profile_passed':True,'passed_tests':{x:'pass' for x in sorted(required())},'run':run,'runs':runs,'source_files':files,'source_fingerprint':sha(json.dumps(files,sort_keys=True).encode()),'public_activation':False,'m1_complete':False,'independent_el_qualified':False,'open_gates':['official verifier/helper addresses and devnet release pin','unselected companion and FOCIL/witness compositions','independent EL network qualification; the two-pair control uses two ETH2030 ELs','general production PQ wallet/key-management qualification is separate from protocol/account-fixture tests']}
         REPORT.write_text(json.dumps(report,indent=2)+'\n')
     verify(json.loads(REPORT.read_text()))
     if args.log:

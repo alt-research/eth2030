@@ -39,6 +39,7 @@ REQUIRED_BY_PACKAGE = {
     MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls', 'TestPQBundleJSONStrict', 'TestPQBundleReadmissionControls/duplicate-case'} | {
         'TestPQBundleReadmissionControls/'+n for n in ('inflated-scope', 'activation', 'dropped-case', 'aggregate-valid-digest-bad-proof', 'pruned-valid-digest-bad-proof')},
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
+    MODULE+'core/types': {'TestProof12714DecodeBounds', 'TestProof12714DecodeBounds/frames', 'TestProof12714DecodeBounds/blob-hashes'},
 }
 REQUIRED = {p+'::'+t for p, names in REQUIRED_BY_PACKAGE.items() for t in names}
 
@@ -274,7 +275,7 @@ def main():
              *ROOT.glob('pkg/core/vm/claim_policy_8141_research*.go'),
              ROOT/'pkg/research/pq8288/go.mod', ROOT/'pkg/research/pq8288/go.sum',
 	         ROOT/'pkg/go.mod', ROOT/'pkg/go.sum',
-             ROOT/'pkg/crypto/leansphincs/verify.go', ROOT/'pkg/core/types/frame_proof12714.go',
+             ROOT/'pkg/crypto/leansphincs/verify.go', *ROOT.glob('pkg/core/types/frame_proof12714*.go'),
              ROOT/'pkg/core/proof12714/verifier.go']
     result['source_sha256'] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(paths)}
     result['spec_lock_sha256'] = digest(ROOT/SPEC/'source-lock.json')

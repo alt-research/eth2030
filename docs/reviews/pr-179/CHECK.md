@@ -48,8 +48,12 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 
 ## Second independent conformance review
 
-- [ ] Recheck upstream heads, published changes, discussions and overlapping PR files.
-- [ ] Audit normalization, artifact ownership, verification paths and evidence admission boundaries.
-- [ ] Fix confirmed gaps without selecting unresolved protocol rules; add regression tests.
-- [ ] Revalidate builds, native/default controls and documentation against current sources.
-- [ ] Commit/push the review and confirm all current-head checks pass.
+- [x] Recheck upstream heads, published changes, discussions and overlapping PR files.
+- [x] Audit normalization, artifact ownership, verification paths and evidence admission boundaries.
+- [x] Fix confirmed gaps without selecting unresolved protocol rules; add regression tests.
+- [x] Revalidate builds, native/default controls and documentation against current sources.
+- [x] Prepare the English review and source-bound validation record for same-branch publication.
+
+Publication gate: push this review and inspect the actual head's hosted checks
+at https://github.com/alt-research/eth2030/pull/179/checks. CI results in older
+records apply only to their recorded heads; this checklist is not a CI result.

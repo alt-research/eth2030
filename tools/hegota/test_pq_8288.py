@@ -120,18 +120,56 @@ class SourceAndOracleControls(unittest.TestCase):
 
     def test_required_log_cannot_omit_skip_or_fail(self):
         # Synthetic records test the validator, never qualify native crypto.
-        rows = [{'Action': 'pass', 'Package': name.split('::')[0], 'Test': name.split('::')[1]} for name in sorted(check.REQUIRED)]
-        rows += [{'Action': 'pass', 'Package': p} for p in check.REQUIRED_BY_PACKAGE]
+        rows = []
+        for package, names in check.REQUIRED_BY_PACKAGE.items():
+            rows.append(dict(Action='start', Package=package))
+            for name in sorted(names):
+                rows += [dict(Action=action, Package=package, Test=name)
+                         for action in ('run', 'output', 'pause', 'cont', 'pass')]
+            rows.append(dict(Action='pass', Package=package))
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'tests.jsonl'
             path.write_text('\n'.join(map(json.dumps, rows)))
             self.assertEqual(check.tests(path), len(check.REQUIRED))
-            variants = [rows[:-1], rows+[{'Action': 'skip', 'Test': 'required'}],
-                        rows+[{'Action': 'fail', 'Package': 'native'}], []]
-            for bad in variants:
-                path.write_text('\n'.join(map(json.dumps, bad)))
-                with self.assertRaises(ValueError):
-                    check.tests(path)
+            variants = {
+                'missing-completion': rows[:-1], 'replayed-log': rows*2,
+                'duplicate-package-pass': rows+[rows[-1]],
+                'duplicate-test-pass': rows[:6]+[rows[5]]+rows[6:],
+                'orphan-pass': [r for r in rows if r['Action'] != 'run'],
+                'missing-start': rows[1:], 'empty': [],
+                'unexpected-package': [dict(Action='start', Package='unrelated')]+rows,
+                'unfinished-test': rows[:-1]+[dict(Action='run', Package=rows[-1]['Package'], Test='TestUnfinished'), rows[-1]],
+                'skip': rows[:-1]+[dict(Action='skip', Package=rows[-1]['Package'], Test='required')],
+                'fail': rows[:-1]+[dict(Action='fail', Package=rows[-1]['Package'])],
+                'unknown-action': rows[:-1]+[dict(Action='ignored', Package=rows[-1]['Package'])],
+                'continue-without-pause': rows[:2]+[dict(rows[2], Action='cont')]+rows[2:],
+                'non-object': rows+[[]],
+            }
+            for label, bad in variants.items():
+                with self.subTest(label=label):
+                    path.write_text('\n'.join(map(json.dumps, bad)))
+                    with self.assertRaises(ValueError):
+                        check.tests(path)
+
+    def test_log_size_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'tests.jsonl'
+            path.write_bytes(b' ' * ((16 << 20)+1))
+            with self.assertRaisesRegex(ValueError, 'size budget'):
+                check.tests(path)
+
+    def test_json_unicode_scalars_match_native_parser(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'report.json'
+            for value in (r'"\ud834\udd1e"', '"𝄞"', r'"\ufffd"', r'"\\ud800"', r'"quoted\"\\ud800"'):
+                for raw in (value, '{'+value+':1}'):
+                    path.write_text(raw)
+                    check.read_json(path)
+            for value in (r'"\ud800"', r'"\udc00"', r'"\ud800\u0041"', r'"\ud800\\udc00"', r'"\ud800\ud800"', r'"\udc00\ud800"'):
+                for raw in (value, '{'+value+':1}', '['+value+']'):
+                    path.write_text(raw)
+                    with self.assertRaisesRegex(ValueError, 'unpaired JSON surrogate'):
+                        check.read_json(path)
 
     def test_duplicate_json_keys_rejected(self):
         with self.assertRaises(ValueError):

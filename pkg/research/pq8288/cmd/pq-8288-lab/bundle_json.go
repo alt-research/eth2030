@@ -6,8 +6,54 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"strconv"
 	"unicode/utf8"
 )
+
+// scalarStrings rejects unpaired UTF-16 escapes. encoding/json replaces them
+// with U+FFFD, whereas Python preserves them, making evidence names ambiguous.
+// JSON syntax is checked by the decoder; this scan only checks string scalars.
+func scalarStrings(data []byte) bool {
+	quoted := false
+	for i := 0; i < len(data); i++ {
+		if data[i] == '"' {
+			quoted = !quoted
+			continue
+		}
+		if !quoted || data[i] != '\\' {
+			continue
+		}
+		i++
+		if i >= len(data) {
+			return false
+		}
+		if data[i] != 'u' {
+			continue // An escaped quote or backslash must not affect the scan.
+		}
+		if i+4 >= len(data) {
+			return false
+		}
+		r, err := strconv.ParseUint(string(data[i+1:i+5]), 16, 16)
+		if err != nil {
+			return false
+		}
+		i += 4
+		if r >= 0xdc00 && r <= 0xdfff {
+			return false
+		}
+		if r >= 0xd800 && r <= 0xdbff {
+			if i+6 >= len(data) || data[i+1] != '\\' || data[i+2] != 'u' {
+				return false
+			}
+			low, err := strconv.ParseUint(string(data[i+3:i+7]), 16, 16)
+			if err != nil || low < 0xdc00 || low > 0xdfff {
+				return false
+			}
+			i += 6
+		}
+	}
+	return true
+}
 
 // object rejects duplicates, case aliases, unknown and missing fields. A nil
 // field list permits arbitrary (but unique) timing names. Go's ordinary struct
@@ -83,6 +129,9 @@ func decodeBundle(data []byte) (bundle, error) {
 	var r bundle
 	if !utf8.Valid(data) {
 		return r, errors.New("bundle JSON must be UTF-8")
+	}
+	if !scalarStrings(data) {
+		return r, errors.New("unpaired JSON surrogate")
 	}
 	fields, err := object(data, []string{"Schema", "Scope", "ProofRevision", "AggregationRevision", "BackendRevision", "Bindings", "Protocol", "GOOS", "GOARCH", "ActivationBlocked", "Cases", "ProofSHA256", "PrunedSHA256", "DurationsNS"})
 	if err != nil {

@@ -3,13 +3,24 @@
 Updated 4 December 2026 (Asia/Shanghai). PR #179 remains a nonactivated component
 laboratory: https://github.com/alt-research/eth2030/pull/179.
 
-The latest-spec audit re-fetched published EIPs and candidate discussions, then
-caught 8298 advancing during the audit. Current pins are 8141 040e94a4,8288
-87000095,8437 acf1d0bd,8298 8e888ebe and Engine d2a7534c. Published master
-advanced to e8e0f375 by adding Draft EIP-8483; that consensus registration path
-was not activated. Forty-one upstream files now match their original Git blobs
+The second independent review rechecked published EIPs, candidate discussions
+and overlapping PRs. Current pins remain 8141 040e94a4,8288 87000095,8437
+acf1d0bd,8298 8e888ebe and Engine d2a7534c. Published master advanced to
+94433ac7 by adding Draft EIP-8530 after EIP-8483; these consensus-layer PQ paths
+are not activated here. Forty-one upstream files match their original Git blobs
 and sizes; four extra archive EOF newlines were corrected, and the prior 8298
-source is retained. See LATEST_SPEC_AUDIT.md and LATEST_SPEC_AUDIT.json.
+source is retained. See SECOND_REVIEW.md/JSON for current evidence and
+LATEST_SPEC_AUDIT.md/JSON for the previous audit.
+
+This review closes two additional evidence defects: replayed/incomplete native
+test logs could qualify, and unpaired Unicode escapes were interpreted
+differently by Go and Python. Admission now requires unique complete package
+and test lifecycles and Unicode scalar strings in both readers. The fresh race
+run has 112 unique named passes across eight packages, with no skips/failures;
+Python normal/optimized suites each pass 153 tests. Real two-case generation,
+two-/256-case readmission, negative proof controls, disabled/native controls,
+build/vet and A–E/M0/M1 record checks pass. No main-client Go source changed in
+this review, and its earlier full-suite evidence is preserved.
 
 The follow-up fixes early allocation in both laboratory and node-facing
 six-field decoding, separates the sixteen-distinct-dependency public-pool check
@@ -19,7 +30,7 @@ signature/trie algorithm, valid transaction encoding or consensus rule changed.
 The earlier no-op-runner false positive, JSON parser disagreement and native
 prover ownership fixes remain covered.
 
-Fresh local validation after all executable changes: 24,603 named main-module
+Previous complete validation at 6bf32936: 24,603 named main-module
 passes in both complete normal and race suites, zero failures, 124 explicit
 optional named skips in each, 228 passing packages and 21 packages without
 tests. Build/vet and both entrypoint builds/version controls pass. The PQ and
@@ -40,6 +51,8 @@ and adoption composition must be resolved before activation. The public-pool
 count helper is not pool admission. State-changing native integration still
 explicitly selects 9c7074e0; no new canonical-paymaster runtime, public schedule
 or FOCIL inclusion exception was installed. PR #176/177 fixes are not duplicated.
+Their shared evidence paths require new combined-tree qualification on merge,
+not choosing a JSON side; see SECOND_REVIEW.md.
 
 Historical initial evidence remains in VALIDATION.json and REVIEW_VALIDATION.json.
 The branch was based on master81ad019f and rebased onto website-only master

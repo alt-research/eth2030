@@ -1,5 +1,10 @@
 # Latest EIP consistency audit
 
+This is the first latest-spec audit's record. The subsequent 4 December review
+is in [SECOND_REVIEW.md](SECOND_REVIEW.md) and `SECOND_REVIEW.json`; it observes
+published master 94433ac7 with unchanged candidate heads. The JSON sibling of
+this document retains its historical source-lock and validation identities.
+
 Observed 3 December 2026 (UTC; Asia/Shanghai local date). This follow-up re-fetched
 published drafts, latest candidate heads, immutable source bytes and recent
 discussion records. Exact observations and validation hashes are in

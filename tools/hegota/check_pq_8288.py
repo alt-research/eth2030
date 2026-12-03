@@ -36,7 +36,7 @@ REQUIRED_BY_PACKAGE = {
         'TestLatestDefaultAuthorizationUsesEmptyDataAndResolvedClaim'} | {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
     MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution'},
-    MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls', 'TestPQBundleJSONStrict', 'TestPQBundleReadmissionControls/duplicate-case'} | {
+    MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls', 'TestPQBundleJSONStrict', 'TestPQBundleJSONUnicodeScalars', 'TestPQBundleReadmissionControls/duplicate-case'} | {
         'TestPQBundleReadmissionControls/'+n for n in ('inflated-scope', 'activation', 'dropped-case', 'aggregate-valid-digest-bad-proof', 'pruned-valid-digest-bad-proof')},
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
     MODULE+'core/types': {'TestProof12714DecodeBounds', 'TestProof12714DecodeBounds/frames', 'TestProof12714DecodeBounds/blob-hashes'},
@@ -63,7 +63,19 @@ def read_json(path):
     with path.open('rb') as stream:
         data = stream.read((16 << 20)+1)
     require(len(data) <= 16 << 20, 'JSON size budget')
-    return json.loads(data.decode('utf-8'), object_pairs_hook=unique)
+    result = json.loads(data.decode('utf-8'), object_pairs_hook=unique)
+    def scalars(value):
+        if isinstance(value, str):
+            require(not any(0xd800 <= ord(c) <= 0xdfff for c in value), 'unpaired JSON surrogate')
+        elif isinstance(value, dict):
+            for key, item in value.items():
+                scalars(key)
+                scalars(item)
+        elif isinstance(value, list):
+            for item in value:
+                scalars(item)
+    scalars(result)
+    return result
 
 def sources(root=ROOT):
     directory = root / SPEC
@@ -240,21 +252,52 @@ def qualify_binary(binary, directory, root=ROOT):
     return {'binary_matches_current_build': True, 'native_negative_probes': 2}
 
 def tests(path):
+    # One complete `go test -json` execution of each selected package. Counting
+    # pass lines alone admits replayed runs and incomplete package executions.
+    with path.open('rb') as stream:
+        data = stream.read((16 << 20)+1)
+    require(len(data) <= 16 << 20, 'native log size budget')
     passed = set()
-    completed = set()
-    counts = 0
-    for line in path.read_text().splitlines():
+    packages = {}
+    for line in data.decode('utf-8').splitlines():
         r = json.loads(line, object_pairs_hook=unique)
-        require(r.get('Action') != 'fail', 'failed Go test/package')
-        require(r.get('Action') != 'skip', 'required qualification cannot skip tests')
-        if r.get('Action') == 'pass' and r.get('Test'):
-            counts += 1
-            passed.add(r.get('Package', '')+'::'+r['Test'])
-        if r.get('Action') == 'pass' and 'Test' not in r:
-            completed.add(r.get('Package'))
+        require(isinstance(r, dict), 'native log record must be an object')
+        action, package, test = r.get('Action'), r.get('Package'), r.get('Test')
+        require(isinstance(package, str) and package in REQUIRED_BY_PACKAGE, 'unexpected native package')
+        require(action in ('start', 'run', 'pause', 'cont', 'output', 'pass'), 'failed, skipped or unknown native event')
+        require('Test' not in r or isinstance(test, str) and bool(test), 'invalid native test name')
+        if action == 'start':
+            require(test is None and package not in packages, 'duplicate or invalid native package start')
+            packages[package] = {'complete': False, 'tests': {}}
+            continue
+        state = packages.get(package)
+        require(state is not None and not state['complete'], 'native event outside active package')
+        names = state['tests']
+        if test is None:
+            require(action in ('output', 'pass'), 'invalid native package event')
+            if action == 'pass':
+                require(names and all(s == 'pass' for s in names.values()), 'native package has unfinished tests')
+                state['complete'] = True
+        elif action == 'run':
+            require(test not in names, 'duplicate native test run')
+            names[test] = 'run'
+        else:
+            status = names.get(test)
+            if action == 'output':
+                require(status in ('run', 'pause'), 'native output outside active test')
+            elif action == 'pause':
+                require(status == 'run', 'native pause without running test')
+                names[test] = 'pause'
+            elif action == 'cont':
+                require(status == 'pause', 'native continue without paused test')
+                names[test] = 'run'
+            elif action == 'pass':
+                require(status == 'run', 'native pass without running test')
+                names[test] = 'pass'
+                passed.add(package+'::'+test)
     require(REQUIRED <= passed, 'missing required native tests: '+str(sorted(REQUIRED-passed)))
-    require(set(REQUIRED_BY_PACKAGE) <= completed, 'required native package did not finish')
-    return counts
+    require(set(packages) == set(REQUIRED_BY_PACKAGE) and all(s['complete'] for s in packages.values()), 'required native package did not finish')
+    return len(passed)
 
 def main():
     p = argparse.ArgumentParser()

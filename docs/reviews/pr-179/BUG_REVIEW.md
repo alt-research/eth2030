@@ -1,5 +1,9 @@
 # Follow-up bug review
 
+This record describes the first review. The latest independent pass and two
+additional evidence fixes are in [SECOND_REVIEW.md](SECOND_REVIEW.md), with
+fresh source/log identities in `SECOND_REVIEW.json`.
+
 Reviewed head 98c3b37d on 3 December 2026 (Asia/Shanghai). The following issues
 were found in the isolated I0–I2 laboratory and fixed on the same PR. None was
 used to resolve an EIP conflict or change activated consensus behavior.

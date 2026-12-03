@@ -54,7 +54,12 @@ Evidence schema 1 is a deliberately narrow workload: each row has one
 transaction-bound leanSPHINCS PROOF followed by an empty VERIFY, and every row
 adds a distinct resolved claim. This is not a restriction on EIP transactions;
 shared-claim transactions remain supported by the draft library. Go and Python
-reject duplicate/unknown/case-aliased fields and duplicate fresh rows.
+reject duplicate/unknown/case-aliased fields, unpaired Unicode surrogates and
+duplicate fresh rows. Valid surrogate pairs, literal Unicode and escaped
+backslashes are preserved. Native JSON test logs are bounded to 16 MiB and must
+contain exactly one complete run of each selected package, with unique test
+run/pass lifecycles (including parallel pause/continue); replayed, orphaned or
+unfinished events cannot inflate qualification counts.
 Full Python qualification checks Go build metadata, the pinned unreplaced SDK,
 and a matching rebuild from current sources (`-buildvcs=false -tags leanvm`). It
 then re-admits the bundle and challenges both proof paths with invalid bytes and
@@ -72,3 +77,10 @@ EthLib comparison. Four accidental extra EOF newlines were removed. The final re
 retained and adoption execution remains gated. Earlier
 validation records retain their original source-lock digest; see
 `docs/reviews/pr-179/LATEST_SPEC_AUDIT.md` and its JSON record for this follow-up.
+
+The 4 December second review rechecks the unchanged candidate heads and records
+published master 94433ac7, which adds Draft EIP-8530 without changing the audited
+EIP text. CL XMSS migration is separate from this EL SPHINCS-only component.
+`docs/reviews/pr-179/SECOND_REVIEW.md` and its JSON record document the evidence
+admission fixes, fresh qualification and overlapping validation-file merge
+requirements. Previous full-client evidence keeps its original identity.

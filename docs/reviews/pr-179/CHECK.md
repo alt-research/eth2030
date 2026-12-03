@@ -45,3 +45,11 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 - [x] Make lookup/promotion/value copying atomic; add concurrent churn and LRU integrity regression.
 - [x] Fix announcement-trie hash-cache writes under shared read locks; exercise Root/Prove/export concurrently.
 - [x] Re-run complete normal/race suites and bind fresh evidence, retaining the failed-run identity.
+
+## Second independent conformance review
+
+- [ ] Recheck upstream heads, published changes, discussions and overlapping PR files.
+- [ ] Audit normalization, artifact ownership, verification paths and evidence admission boundaries.
+- [ ] Fix confirmed gaps without selecting unresolved protocol rules; add regression tests.
+- [ ] Revalidate builds, native/default controls and documentation against current sources.
+- [ ] Commit/push the review and confirm all current-head checks pass.

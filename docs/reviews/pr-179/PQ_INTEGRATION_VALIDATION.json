@@ -1,0 +1,440 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "completed_utc": "2026-12-03T18:37:52.291608+00:00",
+  "tested_worktree_base": "a944e372605f10c66bc53422907bfc9a997a0178",
+  "scope": "Nonactivated PQ component integration, historical 9c7074e0 HTTP/chain e2e and lab subprocess e2e; no combined latest fork or new devnet qualification",
+  "upstream": {
+    "observed_utc": "2026-12-03 18:28:57 UTC",
+    "published_revision": "edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d",
+    "candidates": [
+      {
+        "name": "8141",
+        "head": "040e94a488a536414436b5a574ccca9355f088ce",
+        "state": "open",
+        "merged_at": null,
+        "updated_at": "2026-12-03T18:05:39Z",
+        "url": "https://github.com/ethereum/EIPs/pull/12714"
+      },
+      {
+        "name": "8288",
+        "head": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+        "state": "open",
+        "merged_at": null,
+        "updated_at": "2026-12-02T09:51:16Z",
+        "url": "https://github.com/ethereum/EIPs/pull/12787"
+      },
+      {
+        "name": "8437",
+        "head": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+        "state": "open",
+        "merged_at": null,
+        "updated_at": "2026-12-02T00:51:31Z",
+        "url": "https://github.com/ethereum/EIPs/pull/12784"
+      },
+      {
+        "name": "8298",
+        "head": "8e888ebe08b05a45f217ab066331962cc1104a34",
+        "state": "open",
+        "merged_at": null,
+        "updated_at": "2026-12-03T17:16:06Z",
+        "url": "https://github.com/ethereum/EIPs/pull/12716"
+      },
+      {
+        "name": "engine",
+        "head": "d2a7534cdd4a3e64487dc30a68f9dc4d6261c700",
+        "state": "open",
+        "merged_at": null,
+        "updated_at": "2026-12-01T19:38:09Z",
+        "url": "https://github.com/ethereum/execution-apis/pull/1028"
+      }
+    ],
+    "new_8141_discussion": [
+      {
+        "url": "https://github.com/ethereum/EIPs/pull/12714#discussion_r4788976671",
+        "body": "execution-specs#4123 already uses 0x81a1, 0x81a2 and 0x81a3 for these. suggest the same here so the EIP matches the devnet-3 tests\n\n```suggestion\n| `SECP256K1_VERIFIER`       | `address(0x81a1)` |\n| `P256_VERIFIER`            | `address(0x81a2)` |\n| `LEANSPHINCS_VERIFIER`     | `address(0x81a3)` |\n```",
+        "created_at": "2026-12-03T17:49:56Z"
+      },
+      {
+        "url": "https://github.com/ethereum/EIPs/pull/12714#pullrequestreview-6175323560",
+        "body": "",
+        "created_at": "2026-12-03T17:49:56Z"
+      },
+      {
+        "url": "https://github.com/ethereum/EIPs/pull/12714#discussion_r4789058659",
+        "body": "These are just used as temporary placeholders in the EELS implementation.",
+        "created_at": "2026-12-03T17:56:28Z"
+      },
+      {
+        "url": "https://github.com/ethereum/EIPs/pull/12714#pullrequestreview-6175437299",
+        "body": "",
+        "created_at": "2026-12-03T17:56:28Z"
+      },
+      {
+        "url": "https://github.com/ethereum/EIPs/pull/12714#discussion_r4789176876",
+        "body": "makes sense. ethpandaops asked for the addresses this week for devnet-3, ok to use these until the final ones are picked?",
+        "created_at": "2026-12-03T18:04:57Z"
+      },
+      {
+        "url": "https://github.com/ethereum/EIPs/pull/12714#pullrequestreview-6175588831",
+        "body": "",
+        "created_at": "2026-12-03T18:04:57Z"
+      }
+    ],
+    "open_project_prs": [
+      {
+        "number": 179,
+        "head": "9d640370e3a49ba1259e9833a2371e1b28390434",
+        "base": "0cbd16b46b9ad59058395a9373b18aeb307dc116"
+      },
+      {
+        "number": 177,
+        "head": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+        "base": "81ad019f7fe8d1c73cfc09ddd10668157d8edade"
+      },
+      {
+        "number": 176,
+        "head": "f086b91fe05abd73adc7544e14f19c014d3e2f86",
+        "base": "81ad019f7fe8d1c73cfc09ddd10668157d8edade"
+      }
+    ],
+    "activation_enabled": false
+  },
+  "finding": "Negative verifier probes previously treated any nonzero exit as rejection; now require clean CLI exit 1, a diagnostic and no success prefix. Panics/signals/empty failures do not qualify.",
+  "qualification": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "archived_sources": 42,
+    "cases": 2,
+    "distinct_dependencies": 2,
+    "block_deps_hash": "0xf9c5d6c6927a7585966bdc9158ebe71533c5a1c5ccf25d854e1a8e9a4e57ca97",
+    "wire_coverage_digest": "0x565cbc11e42b6d6047652ecb51f80f5f580a9a6d3593f6560ede053b7bd8e1ae",
+    "passed_test_events": 137,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "db5dba4e2ad3b95d9577210d3ee96b0d156d676192cbddee4a66ce143f123ee2",
+    "native_log_sha256": "bf0cdf36c962cc8ab9ade8ffecac0dc370158838c4b6062353989004e82c95eb",
+    "bundle_manifest_sha256": "6505152495575d417d1aac34e01f94097bfdabe34b870bf654031a12a0a99fea",
+    "source_sha256": {
+      ".github/workflows/pq-8288-i012.yml": "7a319d4663bdd0c466ecbc635e4f587a84d95d113e38616c03ad3286fb0b7719",
+      "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+      "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+      "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+      "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
+      "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+      "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+      "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+      "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+      "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+      "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+      "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "f025e632cd411215f59b88626465df8d7b5c6e3194b37066fe90aaf51bd62c14",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "afdbe8a2125071b67315013270914b2886e71e3b8b98a33bc4ac62ae8aa437a8",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+      "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+      "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+      "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+      "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+      "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+      "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+      "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+      "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+      "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+      "pkg/research/pq8288/draft/transaction.go": "54b0a3b01276ad783552cb08acd963ff368da3105855a8b12b7092b9277185e8",
+      "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
+      "pkg/research/pq8288/go.mod": "6d872546cb8bcc542c924511ef8d4b0c7ad868f59d9f7b3d258e943f29c0563a",
+      "pkg/research/pq8288/go.sum": "0694f38d01892ab5dcf22d247316a2bf2c25f29804d415e2230ab3947d08a93a",
+      "pkg/research/pq8288/integration/aggregate_lifecycle_test.go": "ae04dde323577e18e6e108df56324e7c521acf0ead3c62a5e5a66b5944d4e8cb",
+      "pkg/research/pq8288/integration/execution_controls_test.go": "94d4543f683cff9d6fdcb442f42736c55d72d4372d7e3e950a0cc8b9ccdabb00",
+      "pkg/research/pq8288/integration/execution_test.go": "39d209c2c2b0e9b5a5506788ad2bcc8f177069102e1406f948e2d8d4e15add44",
+      "pkg/research/pq8288/integration/node_e2e_test.go": "6ccff0743396e189b1c23fbc7c0e95bdd84dc4000efb123f06b10a4704345692",
+      "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+      "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d",
+      "tools/hegota/run_pq_8288_e2e.py": "e9dc34d3adc53f856c882bd7fd8c73245a746c1ca5e35841bed1b94fb9816f2d",
+      "tools/hegota/test_pq_8288_e2e.py": "41c5c04c43df8bbed60610633c90e4e74df609035d0e98a55c9ce7064c194fef"
+    },
+    "spec_lock_sha256": "9085dc0b0429e4150aad8b057b710141291c603158f2befe9a9c8654e44e5c41",
+    "generator_sha256": "b51a53dbf085ac443b5a4b5c82ee5db02e9bff6d31daec9e5bb017a6aacd3f64"
+  },
+  "subprocess_e2e": {
+    "schema": 1,
+    "scope": "PQ-component-subprocess-e2e",
+    "activation_enabled": false,
+    "new_8288_devnet_qualified": false,
+    "fresh_random_cases": 2,
+    "public_fixture_cases": 1,
+    "negative_controls": {
+      "signature-mutation": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "0e4605f1233f44177161bcea67d7c3bf39907de90449a75bf658868d9f36a8c0"
+      },
+      "signature-swap": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "0e4605f1233f44177161bcea67d7c3bf39907de90449a75bf658868d9f36a8c0"
+      },
+      "unsigned-fee-change": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "0e4605f1233f44177161bcea67d7c3bf39907de90449a75bf658868d9f36a8c0"
+      },
+      "aggregate-mutation": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "aggregate-subset": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "pruned-superset": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "prefixed-proof": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "f9cfadfef6034d1363ae5fc33daca6e609d1bae151e583cd564ce396995812e6"
+      },
+      "dropped-case": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "duplicate-case": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "639567c2b55f1a5730a5b25b7dbcf329a731d70e777020e3fbf3538c9592295f"
+      },
+      "inflated-scope": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "7323b5ace56b8fc7621593f72ef93bf04e7f2d4e6d0abbb50a174f9121dc4065"
+      },
+      "unpaired-unicode": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "0b8838793bf33e4747b4dddc5e006fa8224b530ccd94dcc1ea37b4ecd89023bc"
+      },
+      "duplicate-json-key": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "3dd68a290691be9a5bd7be489c56b43045e92ef651232ff47beb40d242e70feb"
+      },
+      "missing-proof": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "7556273f5daba67fb3bbed8e3da6a9cc54e7b980dd5caedb29802eb330b6eb16"
+      },
+      "oversized-proof": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "d574cbf6189fefa18cdc16381b5851af54ad0ab5dfc78e7195043ba30fd22127"
+      },
+      "existing-output": {
+        "native_exit": 1
+      },
+      "ambiguous-mode": {
+        "native_exit": 1
+      },
+      "zero-claims": {
+        "native_exit": 1
+      },
+      "excess-claims": {
+        "native_exit": 1
+      }
+    },
+    "disabled_backend_rejected": true,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "db5dba4e2ad3b95d9577210d3ee96b0d156d676192cbddee4a66ce143f123ee2",
+    "disabled_binary_sha256": "6853b4879bcd0cd1dcd3e097968ee15015999248f3cdc6b42db65a20486a295b",
+    "spec_lock_sha256": "9085dc0b0429e4150aad8b057b710141291c603158f2befe9a9c8654e44e5c41",
+    "tool_sha256": "e9dc34d3adc53f856c882bd7fd8c73245a746c1ca5e35841bed1b94fb9816f2d",
+    "candidate_revisions": {
+      "8141": "040e94a488a536414436b5a574ccca9355f088ce",
+      "8288": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+      "8437": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+      "8298": "8e888ebe08b05a45f217ab066331962cc1104a34"
+    },
+    "artifacts": {
+      "bundle.json": "6505152495575d417d1aac34e01f94097bfdabe34b870bf654031a12a0a99fea",
+      "aggregate.proof": "b8b86bc57e42d49533d7a3fa65263528713661ac40113bb680f6c4b9ac56e858",
+      "pruned.proof": "2ddd6fa4ac8334a5fedec95d0d9e16bfb965c8889966b51f7f5175c525d11848"
+    },
+    "archived_sources": 42
+  },
+  "native_log_assembly": {
+    "rule": "Keep non-integration package events from the complete native module run; replace all integration events with the final complete integration package run; append one complete shared-safety run. No duplicate package/test run is counted. The integration package was rerun after adding final source/profile/capacity controls.",
+    "initial_native_log_sha256": "a7af650394345dcae5a0dd61f64134128dbd9bf92c4fda3ac534384538be30b1",
+    "final_integration_log_sha256": "cf7f392c7cd2f6234ad8acd133d682edac69664cff0b7b0254c473cc6b3fe08f",
+    "shared_log_sha256": "a3ef8cd7a0bbd6a4efe0a812c3ac8e9b4b993e556cdbb0b9093862c396e7dcb8",
+    "qualification_log_sha256": "bf0cdf36c962cc8ab9ade8ffecac0dc370158838c4b6062353989004e82c95eb"
+  },
+  "checks": {
+    "native_named_passes": 137,
+    "native_packages": 8,
+    "native_failures": 0,
+    "native_skips": 0,
+    "python_normal": 158,
+    "python_optimized": 158,
+    "python_pq_each_mode": 17,
+    "native_module_verify": "pass",
+    "native_build": "pass",
+    "native_vet": "pass",
+    "gofmt": "pass",
+    "default_tests": "pass",
+    "cgo_disabled_native_tag_tests": "pass",
+    "main_build": "pass",
+    "subprocess_negative_controls": 18,
+    "deep_native_crypto_controls": 8,
+    "disabled_backend_control": "pass",
+    "new_random_positive_cases": 2,
+    "new_public_positive_cases": 1
+  },
+  "record_validators": {
+    "A": {
+      "result": "pass",
+      "scope_eips": 72,
+      "local_source_hashes_checked": 99,
+      "source_files_locked": 108,
+      "profiles": 9,
+      "decisions": 9,
+      "codec_goldens": 7,
+      "acceptance": {
+        "complete": true,
+        "tasks": 7,
+        "criteria": 26
+      }
+    },
+    "B": {
+      "result": "pass",
+      "tasks": 12,
+      "criteria": 36,
+      "native_tests": 79,
+      "8250_oracle": "isolated; historical D01-open provenance; public composition qualified in Group C"
+    },
+    "C": {
+      "result": "pass",
+      "tasks": 10,
+      "criteria": 40,
+      "native_consumers": 106,
+      "public_complete": false,
+      "public_gates": {
+        "PAYMASTER-CODE": "Upstream standardization/fork pin: exact PR-12041 proposal is implemented and explicitly selectable, but remains unmerged."
+      }
+    },
+    "D": {
+      "result": "pass",
+      "tasks": 8,
+      "criteria": 32,
+      "native_consumers": 55,
+      "public_complete": false
+    },
+    "E": {
+      "result": "pass",
+      "tasks": 9,
+      "criteria": 36,
+      "native_consumers": 53,
+      "public_complete": false
+    },
+    "M01": {
+      "m0_source_contract": "pass",
+      "profile": "proof-12714-9c7074e0",
+      "independent_goldens": 14,
+      "portable_cases": 4,
+      "runner_checked": false,
+      "m1_complete": false,
+      "public_activation": false
+    },
+    "M1": {
+      "native_selected_profile": "pass",
+      "required_tests": 21,
+      "m1_complete": false,
+      "public_activation": false
+    }
+  },
+  "logs": {
+    "pq-r3-native.jsonl": {
+      "sha256": "a7af650394345dcae5a0dd61f64134128dbd9bf92c4fda3ac534384538be30b1",
+      "bytes": 113229
+    },
+    "pq-r3-final-integration-v2.jsonl": {
+      "sha256": "cf7f392c7cd2f6234ad8acd133d682edac69664cff0b7b0254c473cc6b3fe08f",
+      "bytes": 30667
+    },
+    "pq-r3-shared.jsonl": {
+      "sha256": "a3ef8cd7a0bbd6a4efe0a812c3ac8e9b4b993e556cdbb0b9093862c396e7dcb8",
+      "bytes": 9612
+    },
+    "pq-r3-verified-tests.jsonl": {
+      "sha256": "bf0cdf36c962cc8ab9ade8ffecac0dc370158838c4b6062353989004e82c95eb",
+      "bytes": 128233
+    },
+    "pq-r3-final-python.log": {
+      "sha256": "dd654f86bb93e01c21970ada0132502e5caa02ffcffee982d9ab6942cf375d55",
+      "bytes": 259
+    },
+    "pq-r3-final-python-opt.log": {
+      "sha256": "c2dafc8d5140a07ca40d6f096fede0f18fb32d961e98a0c18d9808e8980eccb0",
+      "bytes": 259
+    },
+    "pq-r3-final-python-pq.log": {
+      "sha256": "6f596fcb1ed0b5eb9b79bcbdf0c090655e585b144283ecf0b46d688e039ea83a",
+      "bytes": 116
+    },
+    "pq-r3-final-python-pq-opt.log": {
+      "sha256": "5218bf19d7015a9c02b764ecec4c00247e7f227937ad02cd73e5e661ceafc816",
+      "bytes": 116
+    }
+  },
+  "standalone_indirect_test_dependencies": {
+    "github.com/TNO-MPC/shamir": "v1.0.1",
+    "github.com/golang-jwt/jwt/v4": "v4.5.2",
+    "github.com/gorilla/websocket": "v1.5.3",
+    "github.com/oasisprotocol/curve25519-voi": "v0.0.0-20251114093237-2ab5a27a1729"
+  },
+  "dependency_note": "Only the standalone test-module lock adds node test dependencies; all four versions already occur in pkg/go.mod. The lab binary is unchanged, and the main module source/dependency tree is unchanged from 9d640370.",
+  "historical_records_preserved": {
+    "VALIDATION.json": "335cffaf6d94aea61677228bf1f3752c57751918b440ede109261f170c8c712a",
+    "REVIEW_VALIDATION.json": "a7e01897d1af00532725922971f291845f694f1b5010d4fa8f879442ffc1d09d",
+    "LATEST_SPEC_AUDIT.json": "60db7410bef23be136267a116b42a9d6f804afd91d41bc6e99a395ea3641d73a",
+    "SHARED_SAFETY_VALIDATION.json": "f91afdc80a96324f7483b49cc779c145d6ab3b5e50bd64b08d4712aabcdb5ff1",
+    "SECOND_REVIEW.json": "0fa3ca977d7bc0a0baa084a0368b97569621ebc31c5a9dbb6358ba99236d2bf3"
+  },
+  "prior_main_tests": {
+    "recorded_head": "6bf3293685ff66748ce30aeee64eca1bd773bd82",
+    "normal_named_passes": 24603,
+    "race_named_passes": 24603,
+    "optional_named_skips_each_mode": 124,
+    "passing_packages_each_mode": 228,
+    "no_test_packages_each_mode": 21,
+    "relabeled_as_new_run": false
+  },
+  "profile_boundaries": {
+    "historical_execution_revision": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+    "latest_claim_policy_revision": "040e94a488a536414436b5a574ccca9355f088ce",
+    "aggregate_revision": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+    "activation_enabled": false,
+    "new_8288_devnet_qualified": false,
+    "independent_el_qualified": false,
+    "p2p_or_independent_cl_in_new_http_fixture": false,
+    "gates_closed": [
+      "B01",
+      "B02",
+      "B03",
+      "B04",
+      "B05",
+      "B06",
+      "B07",
+      "B08"
+    ]
+  },
+  "current_head_hosted_checks": "https://github.com/alt-research/eth2030/pull/179/checks",
+  "hosted_note": "Read actual pushed-head checks; this local record does not assert a future CI result."
+}

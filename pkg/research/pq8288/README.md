@@ -84,3 +84,31 @@ EIP text. CL XMSS migration is separate from this EL SPHINCS-only component.
 `docs/reviews/pr-179/SECOND_REVIEW.md` and its JSON record document the evidence
 admission fixes, fresh qualification and overlapping validation-file merge
 requirements. Previous full-client evidence keeps its original identity.
+
+## Integration and end-to-end coverage
+
+The native `integration` package now connects real signing, latest isolated
+claim/policy checks, shared-claim stripping, dependency transport, exact union
+and real pruning. Separate tests execute the explicit historical 9c7074e0
+wallet, exercise both block gas pools and fee/rollback boundaries, and use the
+production HTTP backend with a real node/pool/builder/importer and durable
+database reopen. The historical revision is checked before testing; these
+results do not activate the conflicting latest combined fork.
+
+From the repository root, build a native and disabled command and run:
+
+```sh
+env -u GOROOT go -C pkg/research/pq8288 build -buildvcs=false -tags leanvm -o /tmp/pq-lab ./cmd/pq-8288-lab
+env -u GOROOT CGO_ENABLED=0 go -C pkg/research/pq8288 build -buildvcs=false -tags leanvm -o /tmp/pq-disabled ./cmd/pq-8288-lab
+python3 tools/hegota/run_pq_8288_e2e.py --binary /tmp/pq-lab --disabled-binary /tmp/pq-disabled --out /tmp/pq-e2e-new
+```
+
+The runner generates fresh two-case and public single-case bundles, re-admits
+them in new processes and executes eighteen artifact/CLI negatives. Eight
+negatives retain correct metadata and hashes but must fail native verification.
+Crashes or panic/signal exits are failures, not successful rejection controls.
+Both Linux native CI lanes require these paths. See
+[PQ_TESTING.md](../../../docs/reviews/pr-179/PQ_TESTING.md) for the coverage map,
+complete reproduction commands, validator identities and explicit boundaries.
+The HTTP/chain fixture does not start P2P or use an independent CL; the component
+subprocess run is not a new 8288 network devnet or whole-block validation.

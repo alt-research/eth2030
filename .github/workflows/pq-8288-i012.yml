@@ -38,8 +38,8 @@ jobs:
       - name: Verify fixed sources and independent oracle controls
         run: |
           python3 tools/hegota/check_pq_8288.py
-          python3 -m unittest discover -s tools/hegota -p test_pq_8288.py
-          python3 -O -m unittest discover -s tools/hegota -p test_pq_8288.py
+          python3 -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
+          python3 -O -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
       - name: Verify the isolated native module and disabled-backend behavior
         working-directory: pkg/research/pq8288
         run: |
@@ -50,6 +50,7 @@ jobs:
           env -u GOROOT go vet -tags leanvm ./...
           env -u GOROOT go test -p=1 -race -tags leanvm -json -count=1 ./... > "$RUNNER_TEMP/pq-native.jsonl"
           env -u GOROOT go build -buildvcs=false -tags leanvm -o "$RUNNER_TEMP/pq-8288-lab" ./cmd/pq-8288-lab
+          env -u GOROOT CGO_ENABLED=0 go build -buildvcs=false -tags leanvm -o "$RUNNER_TEMP/pq-8288-disabled" ./cmd/pq-8288-lab
       - name: Verify shared decoding, signature cache and isolated HASCLAIM VM semantics
         run: env -u GOROOT go -C pkg test -race -json -count=1 -run '^(TestProof12714DecodeBounds|TestResearchHasClaim8141GasStackAndSelectors|TestSignatureCache_Concurrent.*|TestAnnounceBinaryTrie_(ThreadSafety|ConcurrentReadersHashCaching))$' ./core/types ./core/vm ./crypto ./trie/announce >> "$RUNNER_TEMP/pq-native.jsonl"
       - name: Generate real proofs and independently re-admit evidence
@@ -58,6 +59,8 @@ jobs:
           "$RUNNER_TEMP/pq-8288-lab" -verify "$RUNNER_TEMP/pq-bundle"
           python3 tools/hegota/check_pq_8288.py --bundle "$RUNNER_TEMP/pq-bundle" --binary "$RUNNER_TEMP/pq-8288-lab" --log "$RUNNER_TEMP/pq-native.jsonl" > "$RUNNER_TEMP/pq-qualification.json"
           git rev-parse HEAD > "$RUNNER_TEMP/pq-source.txt"
+      - name: Execute real subprocess PQ lifecycle and fail-closed controls
+        run: python3 tools/hegota/run_pq_8288_e2e.py --binary "$RUNNER_TEMP/pq-8288-lab" --disabled-binary "$RUNNER_TEMP/pq-8288-disabled" --out "$RUNNER_TEMP/pq-e2e" > "$RUNNER_TEMP/pq-e2e.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -67,4 +70,6 @@ jobs:
             ${{ runner.temp }}/pq-qualification.json
             ${{ runner.temp }}/pq-source.txt
             ${{ runner.temp }}/pq-bundle/
+            ${{ runner.temp }}/pq-e2e.json
+            ${{ runner.temp }}/pq-e2e/
           if-no-files-found: error

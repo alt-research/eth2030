@@ -17,6 +17,9 @@ import (
 
 func proofFixture12714(t *testing.T) (*types.FrameProof12714, *state.MemoryStateDB, *config.ChainConfig, *types.Header) {
 	t.Helper()
+	if types.FrameProof12714Revision != "9c7074e01b8698e057aa46363761a902f4e3edd8" {
+		t.Fatal("historical execution fixture requires a new review after profile changes")
+	}
 	db := state.NewMemoryStateDB()
 	sender := types.Address{0: 0xab, 19: 1}
 	db.AddBalance(sender, big.NewInt(1000000000))
@@ -28,6 +31,21 @@ func proofFixture12714(t *testing.T) (*types.FrameProof12714, *state.MemoryState
 	p := &types.FrameProof12714{ChainID: cfg.ChainID, Sender: sender, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(10000000), MaxPriorityFeePerGas: big.NewInt(2)}, Frames: []types.Frame8141{{}, {Mode: types.ModeVerify, Flags: 3, Limits: types.FrameGasLimits{Execution: 20000}}}}
 	h := &types.Header{Number: big.NewInt(1), Time: 1000, GasLimit: 10000000, BaseFee: big.NewInt(1), Coinbase: types.HexToAddress("0xfee")}
 	return p, db, &cfg, h
+}
+
+// historicalPQWallet uses the selected 9c7074e0 PROOFPARAM policy. It must not
+// be installed as a latest-040 HASCLAIM wallet or a canonical paymaster.
+func historicalPQWallet(verifier types.Address) []byte {
+	require := func(code []byte) []byte {
+		dest := len(code) + 6
+		return append(code, 0x60, byte(dest), 0x57, 0x5f, 0x5f, 0xfd, 0x5b)
+	}
+	code := require([]byte{0x5f, 0x5f, 0xb4, 0x5f, 0x54, 0x14})
+	code = append(code, 0x60, 1, 0x5f, 0xb4, 0x73)
+	code = append(code, verifier[:]...)
+	code = require(append(code, 0x14))
+	code = require(append(code, 0x60, 2, 0x5f, 0xb4, 0x15))
+	return append(code, 0x60, 3, 0x5f, 0x5f, 0xaa)
 }
 
 // This is explicitly the existing 9c7074e0 execution profile, not a silent
@@ -45,17 +63,7 @@ func TestProof12714FreshPQPrimaryExecution(t *testing.T) {
 	p, db, cfg, h := proofFixture12714(t)
 	// Old-profile wallet: trusted key from slot0, trusted verifier hardcoded,
 	// canonical-message declaration required, then sender+payment approval.
-	require := func(code []byte) []byte {
-		dest := len(code) + 6
-		return append(code, 0x60, byte(dest), 0x57, 0x5f, 0x5f, 0xfd, 0x5b)
-	}
-	code := require([]byte{0x5f, 0x5f, 0xb4, 0x5f, 0x54, 0x14})
-	code = append(code, 0x60, 1, 0x5f, 0xb4, 0x73)
-	code = append(code, cfg.Proof12714Verifiers.LeanSPHINCS[:]...)
-	code = require(append(code, 0x14))
-	code = require(append(code, 0x60, 2, 0x5f, 0xb4, 0x15))
-	code = append(code, 0x60, 3, 0x5f, 0x5f, 0xaa)
-	db.SetCode(p.Sender, code)
+	db.SetCode(p.Sender, historicalPQWallet(cfg.Proof12714Verifiers.LeanSPHINCS))
 	db.SetState(p.Sender, types.Hash{}, types.Hash(probe.Claim.Key))
 	app := types.Address{19: 0x93}
 	db.SetCode(app, []byte{0x60, 7, 0x5f, 0x55, 0})

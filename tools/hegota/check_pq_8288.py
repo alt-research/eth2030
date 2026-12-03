@@ -35,7 +35,17 @@ REQUIRED_BY_PACKAGE = {
         'TestUpstream040HashVectors', 'TestStrippedFormsAndIdentityConflict', 'TestStrippedNegativeBoundaries',
         'TestLatestDefaultAuthorizationUsesEmptyDataAndResolvedClaim'} | {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
-    MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution'},
+    MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution',
+        'TestPQExecutionAuthorizationFailuresAreAtomic', 'TestPQExecutionBodyRevertChargesAndNextNonce',
+        'TestPQHistoricalNodeHTTPBuildImportRestart', 'TestPQDraftAggregateLifecycleIntegration'} | {
+        'TestPQExecutionAuthorizationFailuresAreAtomic/'+name for name in ('signature', 'wrong-authority',
+        'explicit-unrelated-message', 'unsigned-body-change', 'wrong-chain', 'future-nonce',
+        'insufficient-proof-gas', 'missing-approval', 'inactive-profile', 'block-capacity',
+        'state-capacity', 'insufficient-escrow')} | {
+        'TestPQHistoricalNodeHTTPBuildImportRestart/'+name for name in ('mutated-signature', 'valid-foreign-key', 'invalid-proof-import')} | {
+        'TestPQDraftAggregateLifecycleIntegration/'+name for name in ('reserved-scheme', 'duplicate', 'unsorted',
+        'exact-set-and-shared-pruning', 'exact-set-and-shared-pruning/inline-obligations-remain-separate',
+        'invalid-coverage-and-availability')},
     MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls', 'TestPQBundleJSONStrict', 'TestPQBundleJSONUnicodeScalars', 'TestPQBundleReadmissionControls/duplicate-case'} | {
         'TestPQBundleReadmissionControls/'+n for n in ('inflated-scope', 'activation', 'dropped-case', 'aggregate-valid-digest-bad-proof', 'pruned-valid-digest-bad-proof')},
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
@@ -48,6 +58,13 @@ REQUIRED = {p+'::'+t for p, names in REQUIRED_BY_PACKAGE.items() for t in names}
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+def require_rejection(process, label):
+    # The CLI reports validation errors with exit 1 and a diagnostic. Crashes,
+    # panics, signals or unrelated command failures do not prove rejection.
+    require(process.returncode == 1 and bool(process.stderr.strip()) and
+            not process.stdout.startswith(('Verified ', 'Generated ')),
+            'expected clean validation rejection: '+label)
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -248,7 +265,7 @@ def qualify_binary(binary, directory, root=ROOT):
             report = read_json(probe/'bundle.json')
             report[field] = digest(probe/name)
             (probe/'bundle.json').write_text(json.dumps(report))
-            require(run(probe).returncode != 0, 'verifier accepted invalid '+name)
+            require_rejection(run(probe), 'invalid '+name)
     return {'binary_matches_current_build': True, 'native_negative_probes': 2}
 
 def tests(path):
@@ -323,7 +340,8 @@ def main():
              ROOT/'pkg/crypto/leansphincs/verify.go', *ROOT.glob('pkg/core/types/frame_proof12714*.go'),
              ROOT/'pkg/crypto/signature_cache.go', ROOT/'pkg/crypto/signature_cache_test.go',
              ROOT/'pkg/trie/announce/binary_announce.go', ROOT/'pkg/trie/announce/binary_announce_test.go',
-             ROOT/'pkg/core/proof12714/verifier.go']
+             ROOT/'pkg/core/proof12714/verifier.go', ROOT/'tools/hegota/run_pq_8288_e2e.py',
+             ROOT/'tools/hegota/test_pq_8288_e2e.py', ROOT/'.github/workflows/pq-8288-i012.yml']
     result['source_sha256'] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(paths)}
     result['spec_lock_sha256'] = digest(ROOT/SPEC/'source-lock.json')
     result['generator_sha256'] = digest(Path(__file__))

@@ -1,5 +1,5 @@
 {
-  "snapshot_utc": "2026-12-03T16:57:10Z",
+  "snapshot_utc": "2026-12-03T18:19:48Z",
   "scope": "Planning only; sources observed during this audit; no protocol activation or latest-profile qualification",
   "project": {
     "repository": "https://github.com/alt-research/eth2030",
@@ -64,8 +64,8 @@
   ],
   "published_draft_snapshot": {
     "repository": "https://github.com/ethereum/EIPs",
-    "revision": "94433ac718cc93de3a0cc1ce674c019ccd4d1d5f",
-    "note": "Latest master adds Draft EIP-8530 relative to e8e0f375 (which added Draft EIP-8483); audited 8141/8288/8298/8437 text unchanged. These consensus-layer PQ proposals do not activate an execution-layer profile or permit XMSS in 8288 SPHINCS-only aggregates. Published drafts differ from candidate rewrites. No mainnet activation.",
+    "revision": "edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d",
+    "note": "Published master adds Draft EIP-8530 after e8e0f375 and then separates/renames EIP-8483 validator/builder constants; audited 8141/8288/8298/8437 text unchanged. These consensus-layer PQ proposals do not activate an execution-layer profile or permit XMSS in 8288 SPHINCS-only aggregates. Published drafts differ from candidate rewrites. Verifier address suggestions in the latest 8141 discussion remain placeholders, not assigned constants. No mainnet activation.",
     "initial_revision": "c00232c690242448ae15469acd4f2dcd550bc306"
   },
   "crypto": {

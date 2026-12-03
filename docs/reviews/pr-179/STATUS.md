@@ -3,6 +3,43 @@
 Updated 4 December 2026 (Asia/Shanghai). PR #179 remains a nonactivated component
 laboratory: https://github.com/alt-research/eth2030/pull/179.
 
+## PQ integration and end-to-end follow-up
+
+The current review adds explicit latest-component aggregate lifecycles,
+historical-profile PQ authorization/rollback/settlement cases and a real-node
+HTTP/pool/build/import/file-database restart test. The historical fixture fails
+if the selected 9c7074e0 revision changes. It does not compose latest 040 and
+8288 into consensus. A subprocess runner generates new OS-random PQ fixtures,
+re-admits artifacts, checks eighteen negative/CLI scenarios and a separately
+built cgo-disabled backend. Eight cryptographic negatives retain valid RLP,
+hashes and metadata, forcing native rejection beyond shallow checks.
+
+The evidence checker previously counted any nonzero probe exit as rejection;
+it now requires the normal CLI error exit and diagnostic. Crashes, panic/signal
+exits, empty failures and success-looking output fail qualification. New native
+integration criteria and e2e workflow/tool hashes are mandatory source bindings.
+Both Linux CI architectures execute the new e2e step and retain its artifacts.
+
+Local validation: 137 native/shared named race passes across eight packages,
+zero skips/failures; 158 Python tests in each mode, including 17 PQ tests per
+mode; native/default/no-cgo tests, build/vet/module verification, main build and
+A–E/M0/M1 record validators pass. See PQ_TESTING.md and
+PQ_INTEGRATION_VALIDATION.json. Main-client Go sources/dependencies and prior
+A/M1/full-suite identities are preserved. Four standalone indirect test-module
+dependencies reuse the main client's existing pinned versions.
+
+Five candidate heads remain unchanged/unmerged. Published master observation
+is now edba685d. The latest 8141 EELS-address discussion still calls 0x81a1–0x81a3
+temporary placeholders; no addresses or protocol rules were adopted from it.
+PR #176/#177 heads and evidence-only overlap remain as previously recorded;
+their future merged tree must be requalified. B01–B08, latest node/migration
+integration and the new 8288 devnet remain gated.
+
+Current-head hosted checks are linked above; the following sections preserve
+earlier review results rather than relabeling them as this run.
+
+## Earlier independent reviews
+
 The second independent review rechecked published EIPs, candidate discussions
 and overlapping PRs. Current pins remain 8141 040e94a4,8288 87000095,8437
 acf1d0bd,8298 8e888ebe and Engine d2a7534c. Published master advanced to

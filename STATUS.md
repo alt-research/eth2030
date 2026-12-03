@@ -1,3 +1,7 @@
+## Website domain migration (2026-12-03)
+
+Updated the public site links, metadata, policy pages, and deployment CNAME to [eth2030.com](https://eth2030.com/). The Node 22 production build and export checks passed. Alt Research verified ownership in GitHub Pages, switched the custom domain to the apex, and enabled HTTPS enforcement. Review and deployment of the updated static export are tracked in PR #178.
+
 ## Current Glamsterdam conformance delivery (2026-11-25)
 
 All confirmed G01–G05 development repairs have passing finite qualification. EL #160–165 target master and remain independently reviewable; no EL merge is performed. Lighthouse #18–23 are merged into eth2030 at `e021d1bb17c16579432aa402441c82ed375a93ef`, each after successful latest source checks. The complete native EL corpus passes 43,790 cases/52,620 block checks (45,221 accepted, 7,399 expected rejections). The current-source CL campaign passes 12,195 cases with real/synthetic crypto profiles explicitly separated; actual independent wire consumers and the combined real-blst node build pass.
@@ -861,7 +865,7 @@ Verification: `cd pkg && env -u GOROOT go build ./...`; `cd pkg && env -u GOROOT
 
 ## Website Account and Content Refresh (2026-11-12)
 
-- Updated site repository links, clone instructions and issue contacts to `alt-research/eth2030`; aligned legal pages and deployment CNAME with the configured `eth2030.altllm.ai` domain. Updated the Go minimum to match `pkg/go.mod`.
+- Updated site repository links, clone instructions and issue contacts to `alt-research/eth2030`; aligned legal pages and deployment CNAME with the custom domain configured at the time. Updated the Go minimum to match `pkg/go.mod`.
 - Refreshed selected EIP tracker gaps and evidence against the current source and records; updated the traceability matrix for the checked items, retained the historical roadmap date, and described the remaining snap-sync and native-observer limitations. Tracker labels and percentages are explicitly historical estimates, not conformance claims.
 - Validation: site production build and Go module build passed; exported-page checks passed; tracker verification found zero missing paths across 371 references and no blocking discrepancies; desktop and mobile local browser checks found no horizontal overflow. The Google Analytics measurement ID was not changed because a replacement was not supplied. The live site will update after the change is deployed.
 
@@ -1171,14 +1175,14 @@ The devnet EL runs eth2030-geth (ethereum-package's geth launcher hardcodes the 
 
 Updated the site against the EF Strawmap drawing dated 2026-11-02, separating proposed Ethereum milestones from selected ETH2030 code evidence. Replaced unsupported completion claims with links to code, tests, specifications, and known limits. Reviewed selected EIPs and implementation paths at repository revision `14497b5`; this is not a full EIP-by-EIP conformance or cross-client interoperability audit. In particular, PQ registration verification uses a stub and ePBS bid validation has a zero-signature testing path.
 
-Verification: `cd site && npm run build && node scripts/check-export.mjs`; desktop and mobile browser previews; `cd pkg && env -u GOROOT go test ./bal ./epbs ./focil ./core/eips ./crypto/pqc ./rollup/...` (run as two commands). Publishing remains pending; the deployment workflow still names `eth2030.com`, while GitHub Pages currently binds `eth2030.altllm.ai`.
+Verification: `cd site && npm run build && node scripts/check-export.mjs`; desktop and mobile browser previews; `cd pkg && env -u GOROOT go test ./bal ./epbs ./focil ./core/eips ./crypto/pqc ./rollup/...` (run as two commands). Publishing was pending because the workflow targeted `eth2030.com` while GitHub Pages used the previous subdomain.
 
 
 ## Website Domain Recovery (2026-11-05)
 
-### Current Status: BLOCKED ON REPOSITORY ADMIN
+### Status at the time
 
-GitHub Pages is configured for GitHub Actions but currently binds `eth2030.altllm.ai`, while the website and deployment workflow specify `eth2030.com`. The latter resolves to GitHub Pages and returns 404. A repository administrator must change the Pages custom domain to `eth2030.com` and verify DNS and HTTPS; this replaces the existing custom-domain binding. The privacy page now identifies GitHub Pages as the hosting provider.
+GitHub Pages used GitHub Actions and a custom subdomain, while the site and deployment workflow targeted `eth2030.com`. The apex resolved to GitHub Pages and returned 404. The release depended on changing the Pages custom domain and verifying HTTPS. The privacy page identified GitHub Pages as the hosting provider.
 
 ## Full-Feature Devnet Bring-Up (2026-03-25)
 

@@ -1,7 +1,11 @@
 # I0–I2 status
 
-Started 3 December 2026 from upstream master81ad019f. Latest candidate heads remain8141@040e94a4,8288@87000095 and8437@acf1d0bd.
+Updated 3 December 2026 (Asia/Shanghai). Based on upstream master81ad019f.
 
-Implementation is in progress. Complete/stripped transaction identity, native verifier access/BAL composition, outside-PROOF protocol-address behavior and adoption composition remain activation gates. No consensus exception is selected.
+The independently verifiable source-lock, fresh PQ signature/policy and real leanVM aggregation components are implemented and locally validated. This is a nonactivated component delivery. Full latest I1 node/pool/RPC/persisted-profile integration remains gated; I3–I6 and new devnets are not claimed complete.
 
-Open project PR176 supplies separate security fixes; PR177 supplies canonical FOCIL exclusions. This work reuses existing infrastructure without copying those fixes or enabling Frame inclusion lists.
+Local validation: 79 native/VM test-subtest passes across 5 packages, zero skips/failures; 24,598 main-module test-subtest passes, 124 known optional skips, 228 passing packages and 21 packages without tests. Main build/vet, independent-module native/disabled build, vet, module verification and disabled/cgo-off tests pass. Python normal/optimized suites each pass 146 tests. Existing A–E and historical M1 checkers pass without rewriting their evidence. A 256-case fresh PQ exercise produced and verified real aggregates. See IMPLEMENTATION.md and VALIDATION.json for exact scope and measurements.
+
+All B01–B08 composition gates remain recorded. No public schedule, generic transaction identity,8504 schema, main Go dependency lock, canonical paymaster runtime or FOCIL inclusion exception changed. PR #176/177 work is not duplicated.
+
+Publication and hosted checks are pending. Hosted results will be tied to the actual pushed head, separately from these local observations.

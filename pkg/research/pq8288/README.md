@@ -1,0 +1,41 @@
+# Pinned PQ / EIP-8288 component laboratory
+
+This independent Go module implements I0–I2 component experiments. Its dependencies are separate from the client module. No node configuration imports it, and no EIP-8141/8288 combination is activated.
+
+The source lock is [here](../../../specs/hegota/experiments/pq-8288-i0-i2/source-lock.json). The review [status](../../../docs/reviews/pq-8288-i0-i2/STATUS.md) distinguishes tested components from blocked integration.
+
+## Reproduce
+
+From this directory, with Go1.26.8, cgo and a C compiler:
+
+```sh
+env -u GOROOT go mod verify
+env -u GOROOT go test -tags leanvm -race -count=1 ./...
+env -u GOROOT go build -tags leanvm -o /tmp/pq-8288-lab ./cmd/pq-8288-lab
+/tmp/pq-8288-lab -out /tmp/pq-8288-example -public-fixture -claims 2
+/tmp/pq-8288-lab -verify /tmp/pq-8288-example
+```
+
+Output directories must be new. Without `-public-fixture`, seeds come from the OS random source; seeds are never emitted. Public fixture seeds are only for reproducible research and must never control real funds. Each signature uses the actual transaction signing hash. The key is the full 32-byte leanSPHINCS public key.
+
+The backend is leanVM bindings 0.19.2, protocol 1, commit 17cb5cc6. Build with `-tags leanvm`; without it, with cgo disabled, or on an unsupported platform, calls return ErrUnavailable. There is no simulated fallback. Supported native release targets are Linux amd64/arm64 (glibc), macOS amd64/arm64 and Windows amd64 (MinGW). x86 requires AVX2/PCLMULQDQ. The CI matrix requires real Linux amd64/arm64 execution; unavailable native dependencies fail qualification.
+
+## Semantics
+
+- `crypto`: real leanSPHINCS fixture signing, raw verification, exact SPHINCS-only aggregation, union, recursive merge and real subset pruning. Every native handle is scoped/closed; returned artifacts own Go bytes. Proofs are bare, without a version byte. All children are verified, never trusted.
+- `draft`: immutable views of the existing shared native transaction codec; latest standalone8141 identifying hash and verified HASCLAIM membership; separate8288 stripping/dependency components. It does not duplicate the native transaction codec.
+- `integration`: a fresh PQ-primary signature actually authorizes state-changing execution under the existing 9c7074e0 private profile. This is deliberately labeled historical-profile execution, not activation of latest EIP-8141.
+- The main module's isolated `EvaluateClaimPolicy8141` runs the latest membership policy in the existing VM, including 3-gas HASCLAIM and selected TXPARAM semantics. It has no frame approval, fees, state/call effects or native-address handling, and cannot substitute for a transaction processor.
+- The tool re-derives hashes, encodings and exact dependency coverage, runs real raw and aggregate verification, rejects false scope/provenance, and tests that a superset is not valid for a subset. The independent Python oracle separately checks RLP, Keccak, signing/identifying hashes, stripped encoding and dependency commitments.
+
+`Strip` constructs a representation; it does not authenticate it. `VerifyBlockProof` authenticates only the exact stripped claim relation. Neither establishes nonce/payment validity or whole-block validity. Inline proofs remain separate obligations. A proof cannot restore raw signatures.
+
+The8288 candidate does not define complete/stripped identity compatible with latest EIP-8141's witness-bound ID. The API returns explicit errors rather than choosing a hash locally. Native-verifier/BAL/outside-call and adoption compositions remain gated. There is no contract-verifier shortcut: the offline named-protocol verifier API rejects unknown/custom verifiers.
+
+## Resource and update boundaries
+
+The 1 MiB proof bound, 87,381 distinct dependencies and 16 children/step are pinned draft inputs.256 raw signatures or256 merge children per job are local proving budgets, not consensus validity limits. Merge builds a tree for more than 16 children. Verification and proving failure never translate directly into an Engine INVALID verdict; this module has no Engine API.
+
+The native prover runs one job per process and retains peak allocator memory. Proving is serialized. Go cancellation does not cancel native work; an eventual bounded worker process is required before service deployment. No unbounded queue or pretend timeout is provided here.
+
+Changing the bindings or draft pin requires source-lock updates, semantic review and new test/evidence runs. No historical database/hash/cache upgrade is implemented. Broader parameter/security qualification and formal EthLib execution remain separate from finite Go/native differential tests. No devnet, independent EL, mainnet activation or generalized STARK scheme is qualified.

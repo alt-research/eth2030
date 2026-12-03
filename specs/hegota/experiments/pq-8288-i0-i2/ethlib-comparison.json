@@ -1,0 +1,92 @@
+{
+  "old_revision": "c4474ed422d83b6b735ef802ee43960abe1b788f",
+  "new_revision": "f0e41b61ed6349f7ae35e8a4528c7da847bf27a8",
+  "modules": [
+    {
+      "module": "Address.lean",
+      "old_sha256": "a15cfa77f224ece6e5d95a996d7a88c800cfde214bd17cfbc90ea9986955ce98",
+      "new_sha256": "3f8e5c013649b8fb55a53485c5d82aeb847af8433056eeaa42f429b4246043cf",
+      "classification": "comments only"
+    },
+    {
+      "module": "Constants.lean",
+      "old_sha256": "9c64094dad723f5e3b1cfadecd1aa9d7c84c5a2c9e94daaa5497da5850b70d85",
+      "new_sha256": "9c64094dad723f5e3b1cfadecd1aa9d7c84c5a2c9e94daaa5497da5850b70d85",
+      "classification": "identical"
+    },
+    {
+      "module": "Digest.lean",
+      "old_sha256": "1e1e83115aac032da9cf5967987380fffd3146b03d3ef7c6226497bbc8cdbb6e",
+      "new_sha256": "541d4821385a3404d44e82108b7623be709b9fd384d9676772f88f323c2bb5bd",
+      "classification": "comments only"
+    },
+    {
+      "module": "Encoding.lean",
+      "old_sha256": "f27feb9374ad3029461e33208ee67f9450486754c637773dcfc46c23c5ea0871",
+      "new_sha256": "cbd787250e88c26203d28a945fe0eda07ce7c63a198020d02f8535a006c38099",
+      "classification": "comments only"
+    },
+    {
+      "module": "Errors.lean",
+      "old_sha256": "a8a07678b16646fbc2a144fcf3023d972c64a2b6bf01d15659bb0ac848c980f8",
+      "new_sha256": "a8a07678b16646fbc2a144fcf3023d972c64a2b6bf01d15659bb0ac848c980f8",
+      "classification": "identical"
+    },
+    {
+      "module": "Fors.lean",
+      "old_sha256": "56ed4699e17b29f2aacf509767085f26dd7e3d5cc96b3f57e6cac10e6a7f35af",
+      "new_sha256": "6d3c35d8b86795ae2d4e52d2b168c08e8c9c040212e6c3207d23a65771879f53",
+      "classification": "Merkle position API and cached tree/path/root reuse; recovery formula unchanged by inspection"
+    },
+    {
+      "module": "KeyGen.lean",
+      "old_sha256": "3df99d432e766acbb1992c32e0c78a5a44e7526985d79f1e08aef1935e4468f1",
+      "new_sha256": "91aea1da9ef9b3e5bddae3302c202593b0793b464ed65ed4dfd22b2341ae5fed",
+      "classification": "comments only"
+    },
+    {
+      "module": "Ots.lean",
+      "old_sha256": "f8bcc1fc6d1bb1bb619f262bd7c72d1143a8dbc458ef434a2a89c154242477b0",
+      "new_sha256": "2855fe6807a241b7afb84aa04addadf2ef3eb91df95877599da1460f89b0c3e8",
+      "classification": "comments only"
+    },
+    {
+      "module": "Serialization.lean",
+      "old_sha256": "32bc1d9b8553f4d5e34b83bcc8c31e3c3c27ea5196a829968a2db44840a89980",
+      "new_sha256": "1a95e4c46e8717ebbe17a0936ec21d15c08ca02e63c6495c2bdc8728e437cb78",
+      "classification": "comments only"
+    },
+    {
+      "module": "Sign.lean",
+      "old_sha256": "3ca6e451e6876a53055af4ecfe690f43c2de2c03af72d71da4af27e7eea019eb",
+      "new_sha256": "889251d48f0ee23ffd26f423436fa73de068152edc0f4124d868aa8cfd73172d",
+      "classification": "build each tree once and reuse its root and paths; signer refactor"
+    },
+    {
+      "module": "Tree.lean",
+      "old_sha256": "02739c54b00c5bdcb6dc6f8b01711af003d0224d74fc96f0800745b78b02217e",
+      "new_sha256": "c9f775f5b65afe41ffb45745675a83d4a6142c626a505aa42bc5ed24f00bb1ff",
+      "classification": "Merkle position API and cached tree/path/root reuse; hash inputs unchanged by inspection"
+    },
+    {
+      "module": "TweakableHash.lean",
+      "old_sha256": "d381c49391303c485160688131ec57e4a3e25baacedb88d9d40e6f1142523b56",
+      "new_sha256": "b184626730400299f6381a85bccd318e5bb9cc487b8234cbf1fd6387f20f35c4",
+      "classification": "comments only"
+    },
+    {
+      "module": "Types.lean",
+      "old_sha256": "d9005a76ab6b7fde1c3422b737fbf095ab2c32703df9df8950b5182aea4fa41e",
+      "new_sha256": "d9005a76ab6b7fde1c3422b737fbf095ab2c32703df9df8950b5182aea4fa41e",
+      "classification": "identical"
+    },
+    {
+      "module": "Verify.lean",
+      "old_sha256": "5e493d4b22183c9bee7b9566623322aa540e1389dc6f0cd2d399e25da3985112",
+      "new_sha256": "5e493d4b22183c9bee7b9566623322aa540e1389dc6f0cd2d399e25da3985112",
+      "classification": "identical"
+    }
+  ],
+  "qualification": "Finite fresh-signature Go/native differential tests and source review; no formal EthLib runtime execution or proof of universal equivalence",
+  "remaining_gate": "B05: transitive reference/runtime qualification before consensus activation"
+}

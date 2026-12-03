@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Offline source lock and independent RLP/Keccak oracle for I0-I2.
+
+Full qualification additionally requires real native tests and the compiled
+artifact re-admitter. Source-only checks never establish crypto qualification.
+"""
+import argparse
+import copy
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+from codec_goldens import encode, keccak, rlp
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC = Path('specs/hegota/experiments/pq-8288-i0-i2')
+PINS = {8141: '040e94a488a536414436b5a574ccca9355f088ce',
+        8288: '87000095e49d539ea818daadcfaacc42fdb8df6e',
+        8437: 'acf1d0bd530e2cc5fe88c0aa231677e357fbb778',
+        8298: '716c7df04ad000c57b7914eaadd45a0b12a2531a'}
+BACKEND = '17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b'
+MODULE_SUM = 'h1:e62ov4IW8cRUP5cCsr4arR9S2X3e3zCdj3jZ/7Ff720='
+MODULE = 'github.com/eth2030/eth2030/'
+REQUIRED_BY_PACKAGE = {
+    MODULE+'pqlab/crypto': {'TestCanonicalClaimStatement', 'TestRealSignAggregatePrune'} | {
+        'TestRealSignAggregatePrune/'+n for n in ('wrong-set-and-artifact', 'invalid-inputs-and-prune', 'merge-tree', 'union-with-new-signature', 'XMSS-claim-is-not-SPHINCS')},
+    MODULE+'pqlab/draft': {'TestFreshPQHasClaimAuthorization', 'TestFreshPQStrippingExactAggregateAndSharedPrune',
+        'TestUpstream040HashVectors', 'TestStrippedFormsAndIdentityConflict', 'TestStrippedNegativeBoundaries',
+        'TestLatestDefaultAuthorizationUsesEmptyDataAndResolvedClaim'} | {
+        'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
+    MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution'},
+    MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls'} | {
+        'TestPQBundleReadmissionControls/'+n for n in ('inflated-scope', 'activation', 'dropped-case', 'aggregate-valid-digest-bad-proof', 'pruned-valid-digest-bad-proof')},
+    MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
+}
+REQUIRED = {p+'::'+t for p, names in REQUIRED_BY_PACKAGE.items() for t in names}
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, 'duplicate JSON key: '+key)
+        result[key] = value
+    return result
+
+def read_json(path):
+    return json.loads(path.read_text(), object_pairs_hook=unique)
+
+def sources(root=ROOT):
+    directory = root / SPEC
+    lock = read_json(directory / 'source-lock.json')
+    candidates = {r.get('eip'): r['revision'] for r in lock['candidates']}
+    require(all(candidates.get(n) == rev for n, rev in PINS.items()), 'candidate pin')
+    require(lock['crypto']['leanvm_revision'] == BACKEND, 'backend pin')
+    require(lock['crypto']['aggregation_protocol_version'] == 1, 'protocol pin')
+    require(lock['crypto']['go_module_sum'] == MODULE_SUM, 'module digest pin')
+    require(lock['activation']['enabled'] is False and len(lock['blockers']) == 8, 'activation gate')
+    for rel, expected in lock['archived_file_sha256'].items():
+        path = directory / rel
+        require(path.is_file() and digest(path) == expected, f'archived source digest: {rel}')
+    require('leanvm.org/go v0.19.2' in (root/'pkg/research/pq8288/go.mod').read_text(), 'Go module version')
+    require(f'leanvm.org/go v0.19.2 {MODULE_SUM}' in (root/'pkg/research/pq8288/go.sum').read_text(), 'Go module checksum')
+    return lock
+
+def unhex(value):
+    require(isinstance(value, str) and value.startswith('0x'), 'hex DATA')
+    return bytes.fromhex(value[2:])
+
+def decode(data):
+    def item(at, depth=0):
+        require(depth <= 64 and at < len(data), 'RLP nesting/truncation')
+        tag = data[at]
+        if tag < 0x80:
+            return '0x'+bytes([tag]).hex(), at+1
+        is_list = tag >= 0xc0
+        offset = 0xc0 if is_list else 0x80
+        length = tag-offset
+        start = at+1
+        if length > 55:
+            count = length-55
+            require(start+count <= len(data) and data[start] != 0, 'RLP length')
+            length = int.from_bytes(data[start:start+count], 'big')
+            start += count
+            require(length >= 56, 'RLP nonminimal long form')
+        end = start+length
+        require(end <= len(data), 'RLP bounds')
+        if not is_list:
+            require(not (length == 1 and data[start] < 0x80), 'RLP nonminimal string')
+            return '0x'+data[start:end].hex(), end
+        values = []
+        while start < end:
+            value, start = item(start, depth+1)
+            values.append(value)
+        require(start == end, 'RLP child boundary')
+        return values, end
+    value, end = item(0)
+    require(end == len(data), 'RLP trailing bytes')
+    return value
+
+def number(value):
+    b = unhex(value)
+    require(not b or b[0] != 0, 'noncanonical integer')
+    return int.from_bytes(b, 'big')
+
+def signing(payload):
+    elided = copy.deepcopy(payload)
+    for frame in elided[3]:
+        if number(frame[0]) == 4:
+            data = unhex(frame[5])
+            frame[5] = ['0x'+data[:64].hex(), len(data)-64]
+            if number(frame[1]) & 8:
+                frame[5].append('0x'+keccak(data[64:]).hex())
+    return keccak(encode(elided))
+
+def identity(payload):
+    hashes = b''.join(keccak(unhex(f[5])[64:]) for f in payload[3] if number(f[0]) == 4)
+    return keccak(b'\x06'+rlp(['0x'+signing(payload).hex(), '0x'+keccak(hashes).hex()]))
+
+def oracle(directory):
+    r = read_json(directory/'bundle.json')
+    require(r['Scope'] == 'I0-I2-components-only' and r['ActivationBlocked'] is True, 'scope')
+    require(r['BackendRevision'] == BACKEND and r['Protocol'] == 1 and r['Bindings'] == '0.19.2', 'backend identity')
+    require(r['ProofRevision'] == '8141-'+PINS[8141] and r['AggregationRevision'] == '8288-'+PINS[8288], 'core identity')
+    require(1 <= len(r['Cases']) <= 256, 'case count')
+    require(digest(directory/'aggregate.proof') == r['ProofSHA256'], 'aggregate digest')
+    require(digest(directory/'pruned.proof') == r['PrunedSHA256'], 'pruned digest')
+    deps = set()
+    for row in r['Cases']:
+        raw = unhex(row['Raw'])
+        require(raw[0] == 6, 'type byte')
+        p = decode(raw[1:])
+        require(len(p) == 6 and encode(p) == raw, 'shared canonical envelope')
+        sig = signing(p)
+        require('0x'+sig.hex() == row['SigningHash'], 'independent signing hash')
+        require('0x'+identity(p).hex() == row['Complete040ID'], 'independent identifying hash')
+        stripped = copy.deepcopy(p)
+        for frame in stripped[3]:
+            if number(frame[0]) == 4:
+                data = unhex(frame[5])
+                require(number(frame[1]) == 0 and number(frame[3][0]) >= 13300, 'eligible frame')
+                require(frame[2] == '0x'+'00'*18+'1003' and len(data) == 7804, 'designated verifier')
+                require(data[:32] == unhex(row['Key']) and data[32:64] == bytes(32), 'fresh transaction-bound claim')
+                frame[5] = ['0x'+data[:64].hex(), 7740]
+                deps.add((sig, data[:32]))
+        require(encode(stripped) == unhex(row['Stripped']), 'independent stripped encoding')
+        require(len(raw) > len(encode(stripped)), 'no stripping observed')
+    canonical = sorted(deps)
+    header = keccak(b''.join(msg+key for msg, key in canonical))
+    wire = keccak(b''.join(bytes(31)+b'\x10'+msg+key for msg, key in canonical))
+    return {'cases': len(r['Cases']), 'distinct_dependencies': len(canonical),
+            'block_deps_hash': '0x'+header.hex(), 'wire_coverage_digest': '0x'+wire.hex()}
+
+def tests(path):
+    passed = set()
+    completed = set()
+    counts = 0
+    for line in path.read_text().splitlines():
+        r = json.loads(line, object_pairs_hook=unique)
+        require(r.get('Action') != 'fail', 'failed Go test/package')
+        require(r.get('Action') != 'skip', 'required qualification cannot skip tests')
+        if r.get('Action') == 'pass' and r.get('Test'):
+            counts += 1
+            passed.add(r.get('Package', '')+'::'+r['Test'])
+        if r.get('Action') == 'pass' and 'Test' not in r:
+            completed.add(r.get('Package'))
+    require(REQUIRED <= passed, 'missing required native tests: '+str(sorted(REQUIRED-passed)))
+    require(set(REQUIRED_BY_PACKAGE) <= completed, 'required native package did not finish')
+    return counts
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--bundle', type=Path)
+    p.add_argument('--binary', type=Path)
+    p.add_argument('--log', type=Path)
+    args = p.parse_args()
+    lock = sources()
+    result = {'scope': 'source-lock-only', 'crypto_qualified': False, 'activation_enabled': False,
+              'archived_sources': len(lock['archived_file_sha256'])}
+    if any((args.bundle, args.binary, args.log)):
+        require(all((args.bundle, args.binary, args.log)), 'bundle, binary and native test log are all required')
+        result.update(oracle(args.bundle))
+        result['passed_test_events'] = tests(args.log)
+        subprocess.run([str(args.binary.resolve()), '-verify', str(args.bundle.resolve())], check=True, stdout=subprocess.PIPE, text=True)
+        result.update(scope='I0-I2-component-qualification', crypto_qualified=True,
+                      binary_sha256=digest(args.binary), native_log_sha256=digest(args.log),
+                      bundle_manifest_sha256=digest(args.bundle/'bundle.json'))
+    paths = [*ROOT.glob('pkg/research/pq8288/**/*.go'),
+             *ROOT.glob('pkg/core/vm/claim_policy_8141_research*.go'),
+             ROOT/'pkg/research/pq8288/go.mod', ROOT/'pkg/research/pq8288/go.sum',
+	         ROOT/'pkg/go.mod', ROOT/'pkg/go.sum',
+             ROOT/'pkg/crypto/leansphincs/verify.go', ROOT/'pkg/core/types/frame_proof12714.go',
+             ROOT/'pkg/core/proof12714/verifier.go']
+    result['source_sha256'] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(paths)}
+    result['spec_lock_sha256'] = digest(ROOT/SPEC/'source-lock.json')
+    result['generator_sha256'] = digest(Path(__file__))
+    print(json.dumps(result, indent=2))
+
+if __name__ == '__main__':
+    main()

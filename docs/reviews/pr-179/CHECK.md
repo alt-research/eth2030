@@ -20,4 +20,4 @@ This branch does not activate unresolved 8141/8288 compositions, change public c
 - [x] Align Go/Python evidence schema and fresh-case admission controls.
 - [x] Serialize native child allocation with proving and preflight resource bounds.
 - [x] Add regression tests, repeat native/disabled builds and record review evidence.
-- [ ] Commit and push fixes; verify the resulting PR checks.
+- [x] Commit and push fixes; monitor current-head checks on PR #179.

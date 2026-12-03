@@ -6,7 +6,9 @@ proving lock, Go/Python evidence schema disagreement and source-lock omission
 checks. See BUG_REVIEW.md and REVIEW_VALIDATION.json. The updated run has 99
 native/VM named passes with zero skips/failures and nine PQ Python tests in each
 mode; native build/vet, module verification, disabled controls and two-/256-case
-artifact readmission pass. Hosted checks for this follow-up are pending push.
+artifact readmission pass. Fixes were pushed in fc6376b9. Hosted status for the
+follow-up is tracked at https://github.com/alt-research/eth2030/pull/179/checks;
+the historical 21 green checks at 98c3b37d are not this follow-up's CI evidence.
 The B01–B08 composition gates are unchanged.
 
 Updated 3 December 2026 (Asia/Shanghai). Started from upstream master81ad019f; rebased cleanly onto website-only master0cbd16b4.

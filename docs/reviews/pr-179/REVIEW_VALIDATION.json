@@ -83,5 +83,5 @@
     "stripped_pair": 7
   },
   "prior_evidence": "VALIDATION.json is historical evidence, not relabeled as this review run",
-  "hosted_checks": "Pending push of the review changes; see PR #179 for current-head checks"
+  "hosted_checks": "Fixes pushed in fc6376b9; current-head results: https://github.com/alt-research/eth2030/pull/179/checks. Prior green checks are not relabeled."
 }

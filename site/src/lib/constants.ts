@@ -10,6 +10,8 @@ export const COLORS = {
   dim: '#9090b8',
 } as const;
 
+export const SITE_HOST = 'eth2030.com';
+export const SITE_URL = `https://${SITE_HOST}/`;
 export const GITHUB_URL = 'https://github.com/alt-research/eth2030';
 export const DOCS_URL = `${GITHUB_URL}/tree/master/docs`;
 export const STRAWMAP_URL = 'https://strawmap.org/';

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
+import { SITE_URL } from '@/lib/constants';
 import './globals.css';
 
 const jetbrainsMono = JetBrains_Mono({
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
     images: ['/og-image.png'],
   },
   robots: { index: true, follow: true },
-  metadataBase: new URL('https://eth2030.altllm.ai'),
+  metadataBase: new URL(SITE_URL),
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

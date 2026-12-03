@@ -1,5 +1,6 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import { SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
 
 const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
 const pq = readFileSync(new URL('../out/pq-roadmap/index.html', import.meta.url), 'utf8');
@@ -398,11 +399,18 @@ function checkPages(dir) {
     if (entry.isDirectory()) checkPages(path);
     else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8');
-      assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030|https:\/\/eth2030\.com/, `Outdated link in ${path.pathname}`);
+      assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030/, `Outdated repository link in ${path.pathname}`);
     }
   }
 }
 checkPages(new URL('../out/', import.meta.url));
+const shareImage = new URL('og-image.png', SITE_URL).href;
+assert.ok(home.includes(`property="og:image" content="${shareImage}"`), 'Open Graph image must use the public site URL');
+assert.ok(home.includes(`name="twitter:image" content="${shareImage}"`), 'Social card image must use the public site URL');
+for (const route of ['privacy', 'terms']) {
+  const html = readFileSync(new URL(`../out/${route}/index.html`, import.meta.url), 'utf8');
+  assert.ok(html.includes(`href="${SITE_URL}"`), `The ${route} page must link to the public site URL`);
+}
 const siteWorkflow = readFileSync(new URL('../../.github/workflows/site-check.yml', import.meta.url), 'utf8');
 for (const input of ['docs/reviews/roadmap-remaining-*/**', 'docs/plans/ROADMAP_REMAINING_*.md', 'docs/reviews/development-scope-*/**', 'docs/reviews/remaining-*/**', 'docs/reviews/progress-*/**', 'docs/reviews/diagnostic-threshold-*/**', 'docs/plans/glamsterdam/**']) {
   assert.ok(siteWorkflow.includes(`'${input}'`), `Site CI omits new evidence input ${input}`);
@@ -412,7 +420,7 @@ for (const workflow of [siteWorkflow, pagesWorkflow]) {
   assert.match(workflow, /node-version: ['"]?22/);
   assert.match(workflow, /node --experimental-strip-types scripts\/check-export\.mjs/);
 }
-assert.match(pagesWorkflow, /echo 'eth2030\.altllm\.ai' > out\/CNAME/);
+assert.ok(pagesWorkflow.includes(`echo '${SITE_HOST}' > out/CNAME`), 'The deployment CNAME must match the public site host');
 console.log('Export claims, retained milestones, shared progress, evidence paths and tracker links verified.');
 
 const eip7495Result = readRecord('docs/reviews/pr-159/RESULTS.json');

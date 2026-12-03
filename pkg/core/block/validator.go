@@ -186,6 +186,11 @@ func (v *BlockValidator) ValidateBody(block *types.Block) error {
 	}
 
 	for i, tx := range block.Transactions() {
+		if v.config != nil {
+			if err := v.config.ValidateBlockTransactionType(tx, header.Number, header.Time); err != nil {
+				return fmt.Errorf("transaction %d: %w", i, err)
+			}
+		}
 		if err := gas.ValidateTransactionGasForFork(v.config, header.Time, tx); err != nil {
 			return fmt.Errorf("transaction %d: %w", i, err)
 		}

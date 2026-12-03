@@ -1,6 +1,8 @@
 package config
 
 import (
+	"errors"
+	"fmt"
 	"math/big"
 
 	"github.com/eth2030/eth2030/core/types"
@@ -78,6 +80,15 @@ type ChainConfig struct {
 	// ExperimentalLegacyFrames permits only the repository's pre-November Frame
 	// prototype. It is not an activation switch for the current EIP-8141 schema.
 	ExperimentalLegacyFrames bool
+
+	// ExperimentalAATx permits EIP-7701 AA transactions (type 0x05) in block
+	// processing. AA validation frames are not enforced by this client, so the
+	// envelope is only safe on private chains that opt in. Default false.
+	ExperimentalAATx bool `json:",omitempty"`
+	// ExperimentalLocalTx permits unsigned type-0x08 LocalTx in block
+	// processing. LocalTx carries no signature and must never be accepted from
+	// untrusted blocks unless a private chain explicitly opts in. Default false.
+	ExperimentalLocalTx bool `json:",omitempty"`
 
 	// BPO (Blob Parameter Optimization) fork timestamps for blob schedule upgrades.
 	BPO1Time *uint64
@@ -223,6 +234,56 @@ func (c *ChainConfig) IsLegacyFrameEnabled(time uint64) bool {
 // activation cannot enable a post-merge transaction before London rules apply.
 func (c *ChainConfig) IsLegacyFrameEnabledAt(number *big.Int, time uint64) bool {
 	return c.IsLegacyFrameEnabled(time) && c.IsLondon(number)
+}
+
+// ErrTxTypeNotPermitted is returned when a block body carries an EIP-2718
+// envelope type that is not active under the chain configuration.
+var ErrTxTypeNotPermitted = errors.New("transaction type not permitted in blocks")
+
+// ValidateBlockTransactionType enforces the explicit EIP-2718 envelope
+// allowlist for block processing. Standard envelopes (0x00-0x04) are always
+// structurally permitted here; their fork activation is enforced by the
+// execution rules. Experimental envelopes require an explicit chain opt-in or
+// their defining fork. Both block validation and transaction execution must
+// apply this gate so a payload cannot smuggle an ungated envelope past one
+// path and not the other.
+func (c *ChainConfig) ValidateBlockTransactionType(tx *types.Transaction, number *big.Int, time uint64) error {
+	switch tx.Type() {
+	case types.LegacyTxType, types.AccessListTxType, types.DynamicFeeTxType,
+		types.BlobTxType, types.SetCodeTxType:
+		return nil
+	case types.FrameTxType:
+		if _, canonical := tx.Inner().(*types.FrameTx8141); canonical {
+			// Canonical frames validate their own fork profile in execution.
+			return nil
+		}
+		if c.IsLegacyFrameEnabledAt(number, time) {
+			return nil
+		}
+		return fmt.Errorf("%w: 0x06 legacy frame", ErrTxTypeNotPermitted)
+	case types.PQTransactionType:
+		if c.IsIPlus(time) {
+			return nil
+		}
+		return fmt.Errorf("%w: 0x07 PQ requires I+", ErrTxTypeNotPermitted)
+	case types.AATxType:
+		if c.ExperimentalAATx {
+			return nil
+		}
+		return fmt.Errorf("%w: 0x05 AA requires ExperimentalAATx", ErrTxTypeNotPermitted)
+	case types.LocalTxType:
+		if c.ExperimentalLocalTx {
+			return nil
+		}
+		return fmt.Errorf("%w: 0x08 LocalTx requires ExperimentalLocalTx", ErrTxTypeNotPermitted)
+	case types.MultiDimFeeTxType:
+		if c.IsGlamsterdan(time) {
+			return nil
+		}
+		return fmt.Errorf("%w: 0x09 multidim fee requires Glamsterdan (EIP-7706)", ErrTxTypeNotPermitted)
+	default:
+		return fmt.Errorf("%w: 0x%02x", ErrTxTypeNotPermitted, tx.Type())
+	}
 }
 
 // IsGlamsterdam is the correctly spelled alias for the historical config API.
@@ -554,6 +615,10 @@ var TestConfig = &ChainConfig{
 	IPlusTime:               nil,
 	BPO1Time:                nil,
 	BPO2Time:                nil,
+	// Test-only opt-ins so unit/integration tests can exercise the
+	// experimental envelopes through block building and replay.
+	ExperimentalAATx:    true,
+	ExperimentalLocalTx: true,
 }
 
 // TestConfigGlamsterdan is a chain config with all forks including Glamsterdam active.

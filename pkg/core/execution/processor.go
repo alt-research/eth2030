@@ -606,10 +606,9 @@ func cacheTransactionSender(cfg *corconfig.ChainConfig, tx *types.Transaction) e
 		if cfg != nil && cfg.ChainID != nil {
 			addr, err := types.MakeSigner(cfg.ChainID.Uint64(), tx.Type()).Sender(tx)
 			if err != nil {
-				if tx.Type() <= types.SetCodeTxType {
-					return err
-				}
-				return nil
+				// Never swallow signer errors: an unrecoverable sender would
+				// silently execute as address(0).
+				return err
 			}
 			tx.SetSender(addr)
 		}
@@ -941,6 +940,13 @@ func applyTransactionInternal(config *corconfig.ChainConfig, getHash vm.GetHashF
 	}
 	if err := types.ValidateOrdinaryEnvelope(tx); err != nil {
 		return nil, 0, err
+	}
+	// EIP-2718 envelope allowlist: experimental/ungated types must never
+	// execute from an untrusted block body.
+	if config != nil {
+		if err := config.ValidateBlockTransactionType(tx, header.Number, header.Time); err != nil {
+			return nil, 0, err
+		}
 	}
 	if tx.Sender() == nil && tx.Type() == types.LegacyTxType && !config.IsHomestead(header.Number) {
 		v, r, scalar := tx.RawSignatureValues()

@@ -343,11 +343,21 @@ func (s *Stream) RawItem() ([]byte, error) {
 		if s.pos+1+lenOfLen > lim {
 			return nil, io.ErrUnexpectedEOF
 		}
-		size := int(readBigEndian(s.data[s.pos+1 : s.pos+1+lenOfLen]))
-		end := s.pos + 1 + lenOfLen + size
-		if end > lim {
+		sizeBytes := s.data[s.pos+1 : s.pos+1+lenOfLen]
+		if len(sizeBytes) > 0 && sizeBytes[0] == 0 {
+			return nil, ErrCanonInt
+		}
+		size := int(readBigEndian(sizeBytes))
+		if size <= 55 {
+			return nil, ErrNonCanonicalSize
+		}
+		start := s.pos + 1 + lenOfLen
+		// Validate against remaining bytes before addition can overflow;
+		// a negative size means the length prefix exceeded int64.
+		if size < 0 || size > lim-start {
 			return nil, io.ErrUnexpectedEOF
 		}
+		end := start + size
 		s.pos = end
 		return s.data[startPos:end], nil
 	case prefix <= 0xf7:
@@ -363,11 +373,21 @@ func (s *Stream) RawItem() ([]byte, error) {
 		if s.pos+1+lenOfLen > lim {
 			return nil, io.ErrUnexpectedEOF
 		}
-		size := int(readBigEndian(s.data[s.pos+1 : s.pos+1+lenOfLen]))
-		end := s.pos + 1 + lenOfLen + size
-		if end > lim {
+		sizeBytes := s.data[s.pos+1 : s.pos+1+lenOfLen]
+		if len(sizeBytes) > 0 && sizeBytes[0] == 0 {
+			return nil, ErrCanonInt
+		}
+		size := int(readBigEndian(sizeBytes))
+		if size <= 55 {
+			return nil, ErrNonCanonicalSize
+		}
+		start := s.pos + 1 + lenOfLen
+		// Validate against remaining bytes before addition can overflow;
+		// a negative size means the length prefix exceeded int64.
+		if size < 0 || size > lim-start {
 			return nil, io.ErrUnexpectedEOF
 		}
+		end := start + size
 		s.pos = end
 		return s.data[startPos:end], nil
 	}

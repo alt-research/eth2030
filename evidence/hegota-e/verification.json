@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-03",
   "timezone": "Asia/Shanghai",
-  "source_revision": "853457e54537bb3bb682c4d1119fbd505c87fe8f",
+  "source_revision": "52e18eb2316119b40065ae0c8972ce0793050cb1",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -53,7 +53,7 @@
     "pkg/core/execution/frame_preconditions_8141.go": "e784d2c87089b8a644d9a5405df0e7b841d07de13f67629f9e976dc3eb949c59",
     "pkg/core/execution/frame_preconditions_8141_test.go": "92957110d2657b9723847967cd3c6091cc52f95b64d519a4283adb65ab636536",
     "pkg/core/execution/inclusion_boundary_test.go": "da9fe7807fb2900133e242acb2e93008a01101e29bffa50b812cbdae8d6c5c92",
-    "pkg/core/execution/processor.go": "1e706fb4b091c8132b715cb18db0cac074a976380c98d6bde815cf4acd0ea42c",
+    "pkg/core/execution/processor.go": "52039744bb0a5556eebb931d0a7ee7e6dc62d948689b4fb70a69698107bfa280",
     "pkg/core/execution/request_bal_latest_test.go": "397627a4abf6b545aee9e2b24a91dedf2604f45b96892b0c31a0b99f0c2f6a23",
     "pkg/core/gaspool/gas_pool.go": "0febd92ce67c640fa720033f605e74232ddf37e8a318a902f0184daa09b7ece6",
     "pkg/core/types/block_append_size.go": "d4630edf4ff8c37e33cc0999f110c6a6a79a954767c36be18d9fdb2e1dfb00b9",
@@ -166,7 +166,7 @@
     "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
   },
-  "source_fingerprint_sha256": "689ccff26917512011cab61385c17bd9bba5aa9091766a7933a8424b03bd8b0a",
+  "source_fingerprint_sha256": "f0da0cb1a2066deac03131b7443fda40ff089b5629b9e934d1026ac578094a2d",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -223,9 +223,9 @@
     "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission": "pass"
   },
   "run": {
-    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "log_sha256": "a5e80c7f30d41dc8dd41f72eb20e68914d8320267b355ccc7839bdeb22bc9c8e",
     "named": {
-      "pass": 24597,
+      "pass": 24645,
       "skip": 124
     },
     "packages": {
@@ -234,5 +234,5 @@
     },
     "completed_packages": 249
   },
-  "qualification_scope": "Fresh complete Go log; Go source unchanged from 797046a6. Private Heze harness ordering repaired with 141 normal/optimized Python regressions; current-head hosted verification remains required."
+  "qualification_scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained."
 }

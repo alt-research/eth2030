@@ -1,3 +1,9 @@
+## PR #176 CI repair (2026-12-03)
+
+The failed checks and the previously blocked gofmt step exposed an unformatted transaction regression, stale A-E/M1 source fingerprints after the security fixes and an AA integration fixture that enabled pool admission without enabling the private chain profile. The fixture now explicitly selects `WithExperimentalAATx`; a default-chain regression verifies rejection without balance or nonce changes. EIP-2718 and pinned withdrawn EIP-7701 were reviewed: the AA type byte remains a private prototype assignment, not a public-fork default.
+
+Full-module, required/affected race, build/vet, historical baseline and Python/source-check results are recorded in `docs/reviews/pr-176/LOCAL_QUALIFICATION.json`. Source-bound evidence is regenerated from actual logs, preserving normative pins, checker enforcement and unresolved release gates. An additional broad race probe found the existing `trie/announce` hash-cache race in an unchanged package outside the hosted race scope; its failed log identity is retained separately and is not passing qualification. Publication and hosted verification are tracked in CHECK.md.
+
 ## Security audit fixes: consensus, P2P crash, EVM/RPC DoS (2026-12-03)
 
 Branch `fix/security-audit-consensus-p2p-rpc` addresses an external audit of master `28506ab19e61` covering six findings, all confirmed against source before repair:

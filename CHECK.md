@@ -1,3 +1,10 @@
+## PR #176 CI repair (2026-12-03)
+
+- [x] Inspect failed hosted jobs and isolate the PR branch from existing work.
+- [x] Explicitly opt the AA integration fixture into its experimental chain profile and cover default rejection.
+- [x] Rerun build, vet, full/race tests and regenerate source-bound Hegotá evidence from actual logs.
+- [x] Prepare the verified PR update; publication and hosted outcomes are tracked directly on PR #176.
+
 ## Current Glamsterdam conformance closure (2026-11-25)
 
 - [x] Preserve the original checkout and publish independent master-targeted EL corrections.

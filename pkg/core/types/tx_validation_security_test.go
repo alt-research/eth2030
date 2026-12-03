@@ -14,10 +14,10 @@ import (
 func TestValidateOrdinaryEnvelopeNonceMaxAllTypes(t *testing.T) {
 	to := BytesToAddress([]byte{0x01})
 	txs := map[string]*Transaction{
-		"legacy": NewTransaction(&LegacyTx{Nonce: math.MaxUint64, Gas: 21000, GasPrice: big.NewInt(1), To: &to, Value: new(big.Int)}),
+		"legacy":     NewTransaction(&LegacyTx{Nonce: math.MaxUint64, Gas: 21000, GasPrice: big.NewInt(1), To: &to, Value: new(big.Int)}),
 		"dynamicFee": NewTransaction(&DynamicFeeTx{Nonce: math.MaxUint64, Gas: 21000, GasFeeCap: big.NewInt(1), GasTipCap: big.NewInt(1), To: &to, Value: new(big.Int)}),
-		"aa": NewTransaction(&AATx{Nonce: math.MaxUint64, Sender: to, MaxFeePerGas: big.NewInt(1), MaxPriorityFeePerGas: big.NewInt(1), SenderValidationGas: 1, SenderExecutionGas: 1}),
-		"local":  NewLocalTx(big.NewInt(1), math.MaxUint64, &to, new(big.Int), 21000, big.NewInt(1), big.NewInt(1), nil, nil),
+		"aa":         NewTransaction(&AATx{Nonce: math.MaxUint64, Sender: to, MaxFeePerGas: big.NewInt(1), MaxPriorityFeePerGas: big.NewInt(1), SenderValidationGas: 1, SenderExecutionGas: 1}),
+		"local":      NewLocalTx(big.NewInt(1), math.MaxUint64, &to, new(big.Int), 21000, big.NewInt(1), big.NewInt(1), nil, nil),
 		"multiDim": NewTransaction(&MultiDimFeeTx{Nonce: math.MaxUint64, GasLimit: 21000, To: &to, Value: new(big.Int),
 			MaxFeesPerGas:      [3]*big.Int{big.NewInt(1), big.NewInt(1), big.NewInt(1)},
 			PriorityFeesPerGas: [3]*big.Int{big.NewInt(1), big.NewInt(1), big.NewInt(1)}}),

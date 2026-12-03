@@ -201,7 +201,7 @@
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "5f2c61613fe9ccdbcf9f11ea6650912376301e4695c824279caeeb2fc8a060f1",
-    "evidence/hegota-e/verification.json": "64d1110896f0762ad0ade2d954f1989b6334637a99740f2121db68098ec143cc",
+    "evidence/hegota-e/verification.json": "d2689a3ca3a7f64a114c9fce4c34395205211cad5cc90ac05cdea54bc659cd45",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -710,6 +710,7 @@
     "record": "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json",
     "integration_base": "0cbd16b46b9ad59058395a9373b18aeb307dc116",
     "native_run_identity_preserved": true,
-    "scope": "Fresh website-only checks; existing Go test/run records retain their historical source identities"
+    "scope": "Fresh website-only checks; existing Go test/run records retain their historical source identities",
+    "dependent_group_e_website_fingerprint_refreshed": true
   }
 }

@@ -128,7 +128,7 @@
     "refs/EIPs/EIPS/eip-8141.md": "1c0fe44b0829f587a20c2e7575b55498f579a17b92d683bb73be94395ea16639",
     "refs/EIPs/EIPS/eip-8250.md": "70f7f2d6153e27a109c755a601dbf2e1193063cfb3105a2a5fd0601ecf5a9dc9",
     "refs/EIPs/EIPS/eip-8272.md": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae",
-    "site/scripts/check-export.mjs": "25635d6689884ef780eb94722e23e469b18719e6c959eef4f0f38bc4befd6964",
+    "site/scripts/check-export.mjs": "195ed5d6bb2d6412af4250ff1a122adba9967c28061c8fd40cd51c560efd615b",
     "site/src/app/roadmap/page.tsx": "5a8b541586bb4249d35954bc8ec071aaa8251a2a5ec45230c258bb007b5d87b4",
     "site/src/components/DevelopmentProgress.tsx": "d8cf933fefd0d71f7b8651d1d47dfe9958e64c4edf5ccc191e4a7b8902527724",
     "site/src/components/HegotaProgress.tsx": "4b257b13a0c32c416b709579cc87dd666073d9ad9750049da1315121ab70d26d",
@@ -166,7 +166,7 @@
     "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
     "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
   },
-  "source_fingerprint_sha256": "689ccff26917512011cab61385c17bd9bba5aa9091766a7933a8424b03bd8b0a",
+  "source_fingerprint_sha256": "14764fe95d4cfc7263aeb03f9ea561dc064d09d5cd19fc81934346a5cc712441",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -234,5 +234,14 @@
     },
     "completed_packages": 249
   },
-  "qualification_scope": "Fresh complete Go log; Go source unchanged from 797046a6. Private Heze harness ordering repaired with 141 normal/optimized Python regressions; current-head hosted verification remains required."
+  "qualification_scope": "Fresh complete Go log; Go source unchanged from 797046a6. Private Heze harness ordering repaired with 141 normal/optimized Python regressions; current-head hosted verification remains required.",
+  "website_artifact_follow_up": {
+    "record": "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json",
+    "changed_artifacts": [
+      "site/scripts/check-export.mjs"
+    ],
+    "native_source_revision_preserved": "853457e54537bb3bb682c4d1119fbd505c87fe8f",
+    "native_run_identity_preserved": true,
+    "scope": "The tracked website checker was rebuilt/rechecked after PR178; the historical native Go run and its source revision are preserved."
+  }
 }

@@ -9,3 +9,5 @@ Local validation: 79 native/VM test-subtest passes across 5 packages, zero skips
 All B01–B08 composition gates remain recorded. No public schedule, generic transaction identity,8504 schema, main Go dependency lock, canonical paymaster runtime or FOCIL inclusion exception changed. PR #176/177 work is not duplicated.
 
 Published as PR #179: https://github.com/alt-research/eth2030/pull/179. The branch was pushed to fyInALT:codex/pq-8288-i0-i2. Hosted checks are pending. Hosted results will be tied to the actual pushed head, separately from these local observations.
+
+The first hosted main CI failed on a stale website-checker digest inherited from the PR178 master domain switch. The current site was rebuilt and its export assertions passed; only that artifact digest and a source-specific follow-up were updated. No historical native run was relabeled. See SITE_BASELINE_RECHECK.json.

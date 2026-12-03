@@ -536,7 +536,7 @@
     "pkg/zkvm/guest.go": "6547800575ced680f1a3321d871d19684511d8f8fb51c922f9bf5d8c50a47171",
     "pkg/zkvm/stf.go": "a449b53f4783aa7c26e011a47bcb8293a45ec5c7b4a614b958fae4827701c9a0",
     "pkg/zkvm/stf_executor.go": "634f4013c77148441d6805c23d328af43000fffffb7b12f7830d1fee28fcba48",
-    "site/scripts/check-export.mjs": "25635d6689884ef780eb94722e23e469b18719e6c959eef4f0f38bc4befd6964",
+    "site/scripts/check-export.mjs": "195ed5d6bb2d6412af4250ff1a122adba9967c28061c8fd40cd51c560efd615b",
     "site/src/app/roadmap/page.tsx": "5a8b541586bb4249d35954bc8ec071aaa8251a2a5ec45230c258bb007b5d87b4",
     "site/src/components/DevelopmentProgress.tsx": "d8cf933fefd0d71f7b8651d1d47dfe9958e64c4edf5ccc191e4a7b8902527724",
     "site/src/components/HegotaProgress.tsx": "4b257b13a0c32c416b709579cc87dd666073d9ad9750049da1315121ab70d26d",
@@ -624,7 +624,8 @@
     "pkg/devnet/kurtosis/scripts/features/verify-il-satisfaction.sh": "051b4201c5c52dcd5842642c241802e623fc3c8d491c5cfd90a860b3df9f76e2",
     "pkg/devnet/kurtosis/README.md": "241cec65bc79756ed9130c5da8a770930da830a5af557ef92257475c0c85c910",
     "docs/reviews/pr-173/DEVNET_TESTING.md": "dc2cf76004af0066136ab774dd81e2bcae0fb80f3460d03d67544b7b8008070f",
-    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382"
+    "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382",
+    "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85"
   },
   "group_b_qualification": {
     "source_revision": "b9ea5516f760ce5c4ebc9c561bccf981783baf3f",
@@ -704,5 +705,11 @@
     "go_source_equivalent_to": "797046a688b7144f0d7c1ae2ae1689005e0de203",
     "python_normal": 141,
     "python_optimized": 141
+  },
+  "pq_i012_website_integration_follow_up": {
+    "record": "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json",
+    "integration_base": "0cbd16b46b9ad59058395a9373b18aeb307dc116",
+    "native_run_identity_preserved": true,
+    "scope": "Fresh website-only checks; existing Go test/run records retain their historical source identities"
   }
 }

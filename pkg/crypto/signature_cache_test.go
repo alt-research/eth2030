@@ -311,6 +311,50 @@ func TestSignatureCache_ConcurrentAccess(t *testing.T) {
 	}
 }
 
+func TestSignatureCache_ConcurrentChurnPreservesEntriesAndLRU(t *testing.T) {
+	c := NewSignatureCache(8)
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for g := 0; g < 12; g++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			<-start
+			for i := 0; i < 2048; i++ {
+				key := testHash(byte((i + id) % 16))
+				n := byte(i + id)
+				c.Add(key, testEntry(n, n%2 == 1, SignatureType(1+n%2)))
+				if entry, ok := c.Get(key); ok && entry != testEntry(entry.Signer[19], entry.Signer[19]%2 == 1, SignatureType(1+entry.Signer[19]%2)) {
+					t.Error("concurrent update returned a torn entry")
+					return
+				}
+				if i%3 == 0 {
+					c.Remove(key)
+				}
+				if i%17 == 0 {
+					c.Purge()
+				}
+			}
+		}(g)
+	}
+	close(start)
+	wg.Wait()
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	seen := make(map[*sigCacheNode]bool)
+	var previous *sigCacheNode
+	for node := c.head; node != nil; node = node.next {
+		if seen[node] || node.prev != previous || c.items[node.key] != node {
+			t.Fatal("LRU contains a cycle, detached node or inconsistent links")
+		}
+		seen[node] = true
+		previous = node
+	}
+	if previous != c.tail || len(seen) != len(c.items) || len(seen) > c.capacity {
+		t.Fatal("LRU tail/map/capacity differs after concurrent churn")
+	}
+}
+
 func TestSignatureCache_EvictionOrder(t *testing.T) {
 	// With capacity 2, inserting 3 items should evict the first.
 	c := NewSignatureCache(2)

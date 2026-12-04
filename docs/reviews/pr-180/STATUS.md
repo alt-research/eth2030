@@ -23,6 +23,10 @@ real PQ artifact/disabled-backend controls passed. See
 for source identities, commands, log digests and scope.
 
 [PR #180](https://github.com/alt-research/eth2030/pull/180) targets canonical master.
-Final-head hosted CI is pending. No aggregate activation,
+At publication, final-head hosted CI is pending and tracked on the PR.
+The first hosted main job identified the same single gofmt indentation found
+in the final local review. It is corrected in `4ac01def`; gofmt-normalized source
+equality, the chain package, builds/vet and entrypoint builds were rechecked.
+The full/race log identities are retained, not relabeled as new runs. No aggregate activation,
 keyed/ASSERT/recent-root/SSZ composition, full M1 completion, public fork or
 independent EL/CL devnet qualification is inferred from this integration.

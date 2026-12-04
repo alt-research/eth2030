@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "revision": "44613661f29dd3f1323f4d8abe425edfec9a4d6f",
   "source_files": {
-    "pkg/core/chain/blockchain.go": "54544a6265b2d53e82f99c1298ec31231b8f486125292fe3d81352c3a0638a57",
+    "pkg/core/chain/blockchain.go": "1805e1ab88ea6f0098c1cc3e67e804911f9089b1a013df031d5fda185b4bf873",
     "pkg/core/config/chain_config.go": "61deac00b20ff0dce3e06a75109d0924682f100bf35af8160e8ea1989f0c5401",
     "pkg/core/config/chain_config_forks.go": "325df14b0e3630f2ed499fd93f9b3b3aa87a993c0eb31c5d5b5f82e25cce11a8",
     "pkg/core/config/proof12714.go": "16e43fd9e05ad208a6af3e0616ca9a8cd9339ee1f51a7f93edeb28d2ce5cee9a",
@@ -55,7 +55,7 @@
     "tools/hegota/check_proof_claims.py": "f5fbf524e38e623f8747967d24954c4b06fd1f334f5687838f573727a48c7034",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "1682ddb743db31a5823376c8398406c3b533820d86e859522b2c793692234da3",
+  "main_source_fingerprint": "d47aefdd59cb669a8c374db5927166368eac29eaa058e93618574d2f97ac2431",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
     "github.com/eth2030/eth2030/core/execution::TestProofClaimsAccountMigrationP256RecoveryAndAuthority",

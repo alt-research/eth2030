@@ -5,8 +5,8 @@
   "eip_revision": "44613661f29dd3f1323f4d8abe425edfec9a4d6f",
   "main_module_source_commit": "99618c40",
   "delivery_source_commit": "aaaabca60808956eeefb843f3dcfd84d2e4e1f22",
-  "source_equivalence": "Main Go production and tests are unchanged after 99618c40. The later delivery commit adds a nested-module real PQ node test and mandatory checker coverage. Main full/race logs are not relabeled from earlier draft revisions.",
-  "main_source_fingerprint": "1682ddb743db31a5823376c8398406c3b533820d86e859522b2c793692234da3",
+  "source_equivalence": "After 99618c40, the only main-module Go difference is gofmt normalization of one block-binding indentation. Running gofmt on the 99618c40 file reproduces the final file byte-for-byte. Main tests/runtime semantics are unchanged; later commits add the separately rerun nested-module node test, tooling coverage and documentation.",
+  "main_source_fingerprint": "d47aefdd59cb669a8c374db5927166368eac29eaa058e93618574d2f97ac2431",
   "runs": {
     "full": {
       "log_sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085",
@@ -301,5 +301,17 @@
       "export": "37a57ddb5b0e62b641f67bafcd61ceca2d44638db8d01819b5bd25ea4d24560d"
     }
   },
-  "pull_request": "https://github.com/alt-research/eth2030/pull/180"
+  "pull_request": "https://github.com/alt-research/eth2030/pull/180",
+  "format_follow_up": {
+    "commit": "4ac01def",
+    "file": "pkg/core/chain/blockchain.go",
+    "tested_preformat_sha256": "54544a6265b2d53e82f99c1298ec31231b8f486125292fe3d81352c3a0638a57",
+    "current_sha256": "1805e1ab88ea6f0098c1cc3e67e804911f9089b1a013df031d5fda185b4bf873",
+    "gofmt_output_exact_match": true,
+    "chain_package_tests": "passed; full chain package rerun after normalization",
+    "log_sha256": "4daaa25931c673c0c0613ad00b6c7c3a173400c03afb743e2d9d62c542337411",
+    "main_build_and_vet": "rerun and passed after normalization",
+    "both_entrypoint_builds_and_versions": "rerun and passed after normalization",
+    "qualification_logs": "Full/race execution retains its original digests; no rerun or new full/race count is inferred from formatting."
+  }
 }

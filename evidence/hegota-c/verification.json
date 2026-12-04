@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "aaaabca60808956eeefb843f3dcfd84d2e4e1f22",
+  "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -261,5 +261,12 @@
     "revision": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
     "record": "https://github.com/alt-research/eth2030/blob/c1b84f1843b76b83e49a262e3d874ac146617ef7/evidence/hegota-c/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
+  },
+  "format_only_source_follow_up": {
+    "revision": "4ac01def",
+    "file": "pkg/core/chain/blockchain.go",
+    "gofmt_output_exact_match": true,
+    "record": "docs/reviews/pr-180/VALIDATION.json",
+    "scope": "Full/race logs are from the same gofmt-normalized Go source; formatting is not claimed as a new execution."
   }
 }

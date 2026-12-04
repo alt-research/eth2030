@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "aaaabca60808956eeefb843f3dcfd84d2e4e1f22",
+  "tested_worktree_base": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -101,7 +101,7 @@
     "pkg/core/block/validator_txtype_test.go": "ddb55d5db451091be1001c4785210f4cbd50c0ca4a55640311169b523b7c5e17",
     "pkg/core/chain/block_access_list.go": "3711a139b9ca69972fd495b0f9dc2286ce481b391f170a7ca077e6d272e6a8a0",
     "pkg/core/chain/block_access_list_test.go": "c38ba72af267e96086ebcc86148abf07c05ff547ae63cd8e9c9850bfaeb2944e",
-    "pkg/core/chain/blockchain.go": "54544a6265b2d53e82f99c1298ec31231b8f486125292fe3d81352c3a0638a57",
+    "pkg/core/chain/blockchain.go": "1805e1ab88ea6f0098c1cc3e67e804911f9089b1a013df031d5fda185b4bf873",
     "pkg/core/chain/bogota_payload.go": "d4a2e18a3bbdacc17042c354457f5e253dd9251ebd973881e086109cf9f9bd51",
     "pkg/core/chain/bogota_payload_test.go": "b326148a8e9431d7d163152f18bf51dde2dfe2d3e7ac5cbadf62660f4cc5ad3b",
     "pkg/core/chain/execution_forkchoice.go": "911fd13a9b2ec944d5134819a4bc5d1c0ff898f99be49e05abc014113b67f076",
@@ -517,7 +517,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "5e6b31bb20cd907a315ff8ed667ed2aab32de0b88046fddfa01a720d1049a2d3",
+  "source_fingerprint": "43b780096d2f2c7a01075460b280e654c147e59dc982bfa2622a9954402fd8e5",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

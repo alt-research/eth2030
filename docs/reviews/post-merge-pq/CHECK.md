@@ -28,3 +28,9 @@ CL target: jiayaoqijia/lighthouse eth2030; determine actual merged ancestry inde
 - [x] Add CLI/config and loopback discovery/lifecycle regressions.
 - [x] Rebuild a source-identified native EL image and repeat ordinary PQ CL Engine integration.
 - [x] Requalify affected native sources, update PR184 and keep unsupported composition/security gates explicit.
+
+## 2026-12-05: CI and remaining CL/security follow-up
+
+- [ ] Diagnose PR184 current-head CI failures and fix configuration scope without weakening Gloas allocation tests or changing the executed control genesis.
+- [ ] Re-run affected tests and source-bound admission, then follow current-head hosted checks.
+- [ ] Update the paired CL compatibility/build and ERC-8519/SDK plan with exact authorities, implementation and remaining acceptance requirements.

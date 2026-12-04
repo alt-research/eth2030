@@ -9,3 +9,12 @@ CL target: jiayaoqijia/lighthouse eth2030; determine actual merged ancestry inde
 - [ ] Separate current hosted CI results, local qualification, historical passes and unresolved source/spec gaps.
 - [ ] Verify the merged EL build and identify which existing CL qualification applies to the current runtime tree.
 - [ ] Publish an evidence-backed priority list and update task tracking without changing runtime behavior.
+
+## User-authorized completion and latest PROOF drift
+
+- [x] Detect that merged CL #26/#27 targeted feature branches rather than eth2030.
+- [ ] Publish all retained CL ancestry and independently selectable aggregate/signature profiles to eth2030.
+- [x] Recheck EIP-8141 head 75fa26cc: PROOF changes from mode 4 to mode 3; companion drafts and official vectors also change.
+- [ ] Add an explicitly selected latest PROOF revision while retaining historical mode-4 profiles and refusing cross-profile/composition aliases.
+- [ ] Verify latest upstream hash vectors, native execution/authorization, pool/Engine boundaries and historical compatibility.
+- [ ] Retain explicit upstream leaf-binding, legacy database, deployment and scale qualification gates.

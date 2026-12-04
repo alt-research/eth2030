@@ -118,6 +118,14 @@ func (n *walletNetwork) reject(raw []byte) {
 	if root != f.node.Blockchain().State().GetRoot() || head != f.node.Blockchain().CurrentBlock().Hash() {
 		n.t.Fatal("rejected authorization changed canonical state")
 	}
+	tx, decodeErr := types.DecodeTxRLP(raw)
+	if decodeErr != nil {
+		n.t.Fatal("negative control is not a valid envelope", decodeErr)
+	}
+	f.node.Blockchain().Config().BindProofTransaction(tx, f.node.Blockchain().CurrentBlock().Time())
+	if f.node.TxPool().Get(tx.Hash()) != nil {
+		n.t.Fatal("rejected authorization retained in pool")
+	}
 	n.record(map[string]any{"kind": "rejected", "raw_transaction": "0x" + hex.EncodeToString(raw), "reason": err.Error(), "unchanged_root": root.Hex(), "head": head.Hex()})
 }
 
@@ -354,6 +362,21 @@ func TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship(t *testing.T) {
 		checkBalance(alice, 999900)
 		checkBalance(bob, 100)
 		n.reject(legacyRaw(token, walletCall("transfer(address,uint256)", walletAddress(bob), walletAmount(100))))
+		// A fresh, cryptographically valid classical PROOF also loses authority;
+		// rejection is not just the ordinary-envelope EIP-3607 code check.
+		tx.Nonce = state().GetNonce(alice)
+		tx.Frames[2] = walletBody(token, walletCall("transfer(address,uint256)", walletAddress(bob), walletAmount(100)))
+		digest, err = tx.SigningHash()
+		if err != nil {
+			t.Fatal(err)
+		}
+		sig, err = gethcrypto.Sign(digest[:], legacyKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		tx.Frames[0].Data[64] = sig[64]
+		copy(tx.Frames[0].Data[65:], sig[:64])
+		n.reject(encode(tx))
 	})
 	run("pq-payment-and-business-fees", func(t *testing.T) {
 		before, bobBefore := new(big.Int).Set(state().GetBalance(alice)), new(big.Int).Set(state().GetBalance(bob))

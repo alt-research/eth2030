@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/framepay"
+	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	gethcrypto "github.com/ethereum/go-ethereum/crypto"
 	"math/big"
@@ -66,5 +67,46 @@ func TestProofClaimsPoolHelperReservationAndRevalidation(t *testing.T) {
 	pool.Reset(db)
 	if pool.Count() != 0 {
 		t.Fatal("changed helper retained canonical exception")
+	}
+}
+
+type proofClaimsNonceReads struct {
+	*state.MemoryStateDB
+	reads int
+}
+
+func (s *proofClaimsNonceReads) GetNonce(a types.Address) uint64 {
+	s.reads++
+	return s.MemoryStateDB.GetNonce(a)
+}
+
+func (s *proofClaimsNonceReads) GetBalance(a types.Address) *big.Int {
+	s.reads++
+	return s.MemoryStateDB.GetBalance(a)
+}
+func (s *proofClaimsNonceReads) GetCode(a types.Address) []byte {
+	s.reads++
+	return s.MemoryStateDB.GetCode(a)
+}
+
+func TestProofClaimsInvalidProtocolProofRejectsBeforeSenderState(t *testing.T) {
+	pool, db, _ := framePoolFixture(t)
+	cfg := *config.TestConfigHogota
+	zero := uint64(0)
+	cfg.Proof12714Time = &zero
+	cfg.Proof12714Revision = types.ProofClaimsRevision
+	cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
+	pool.SetForkRules(&cfg, 100)
+	sender := framePoolAddress(t, 1)
+	data := make([]byte, 129)
+	copy(data[12:32], sender[:])
+	p := &types.FrameProof12714{ChainID: cfg.ChainID, Sender: sender, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000), MaxPriorityFeePerGas: big.NewInt(2)}, Frames: []types.Frame8141{{Mode: 4, Target: &cfg.Proof12714Verifiers.Secp256k1, Data: data, Limits: types.FrameGasLimits{Execution: 3100}}, {Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 1000}}}}
+	observed := &proofClaimsNonceReads{MemoryStateDB: db}
+	pool.state = observed
+	if err := pool.AddRemote(types.NewFrameTransactionClaims(p)); err == nil {
+		t.Fatal("invalid secp proof accepted")
+	}
+	if observed.reads != 0 {
+		t.Fatalf("invalid protocol proof forced %d sender state reads", observed.reads)
 	}
 }

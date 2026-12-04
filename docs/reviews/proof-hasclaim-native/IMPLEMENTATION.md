@@ -51,7 +51,10 @@ PROOFPARAM and READ are absent. TXPARAM(0x0b) returns the current frame state ga
 unreadable, including zero-length copies; default VERIFY authorization requires
 empty data and the trusted secp claim over the canonical signing hash.
 
-Protocol verifiers are separate from the active precompile map. They execute
+Protocol verifiers are separate from the active precompile map. Ordinary call
+depth/balance preconditions precede reserved-address dispatch. Non-PROOF frame
+entry still charges access before dispatch and follows the paid BAL boundary,
+including exceptional halts; PROOF evaluation itself adds no verifier BAL entry. They execute
 only as PROOF targets, with warm entry access, actual signature verification and
 full declared proof charge. They read no state and add no BAL entry. Ordinary
 CALL/CALLCODE/DELEGATECALL/STATICCALL and non-PROOF targets halt exceptionally;
@@ -80,7 +83,7 @@ are reused, not duplicated.
 
 ## Acceptance and limits
 
-The source-bound `QUALIFICATION.json` requires all 11 latest main-module consumer
+The source-bound `QUALIFICATION.json` requires all 13 latest main-module consumer
 parents in fresh complete and race logs, plus real leanSPHINCS native execution.
 The checker is required by main CI. Both existing native Linux PQ jobs also
 require the latest PQ consumer and its valid-foreign-key rejection. Hashes are

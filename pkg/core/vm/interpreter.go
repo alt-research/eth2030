@@ -609,10 +609,6 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 
 // Call executes a message call to the given address with the given input, gas, and value.
 func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas uint64, value *big.Int) (ret []byte, gasLeft uint64, err error) {
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
-
 	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
 		defer func() {
 			if err == nil {
@@ -650,6 +646,10 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 
 	if evm.StateDB == nil {
 		return nil, gas, errors.New("no state database")
+	}
+
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 
 	// Snapshot state for revert on failure.
@@ -824,10 +824,6 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 
 // CallCode executes a CALLCODE operation. Runs the callee's code in the caller's context.
 func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte, gas uint64, value *big.Int) (ret []byte, gasLeft uint64, err error) {
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
-
 	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
 		defer func() {
 			if err == nil {
@@ -846,6 +842,9 @@ func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte,
 
 	if evm.StateDB != nil && value != nil && value.Sign() > 0 && evm.StateDB.GetBalance(caller).Cmp(value) < 0 {
 		return nil, gas, ErrInsufficientBalance
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	meter := evm.beginStateGasFrame(caller, caller, value, gas)
 	if meter != nil {
@@ -904,10 +903,6 @@ func (evm *EVM) DelegateCall(caller types.Address, addr types.Address, input []b
 }
 
 func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int, addr types.Address, input []byte, gas uint64) (ret []byte, gasLeft uint64, err error) {
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
-
 	evm.returnData = nil // EIP-211: a new call-like operation starts with an empty buffer.
 
 	if trace := evm.traceFrame(DELEGATECALL, executionAddr, addr, input, gas, value); trace != nil {
@@ -917,6 +912,9 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 		return nil, gas, ErrMaxCallDepthExceeded
 	}
 
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
 	meter := evm.beginStateGasFrame(caller, executionAddr, value, gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
@@ -968,10 +966,6 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 
 // StaticCall executes a read-only message call. Any state modifications will cause an error.
 func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byte, gas uint64) (ret []byte, gasLeft uint64, err error) {
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
-
 	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
 		defer func() {
 			if err == nil {
@@ -990,6 +984,10 @@ func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byt
 
 	if evm.StateDB == nil {
 		return nil, gas, errors.New("no state database")
+	}
+
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 
 	// Set readOnly mode for the duration of this call.

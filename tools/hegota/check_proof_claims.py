@@ -21,8 +21,10 @@ REQUIRED = {
     'core/execution': ['TestProofClaimsNativeAuthorizationIdentityAndRollback',
                       'TestProofClaimsNativeTrustedWalletAndBAL',
                       'TestProofClaimsSelfdestructBeneficiaryIsTransferNotClaim',
+                      'TestProofClaimsNonProofEntryPreservesAccessBoundary',
                       'TestProofClaimsAccountMigrationP256RecoveryAndAuthority'],
-    'txpool': ['TestProofClaimsPoolHelperReservationAndRevalidation'],
+    'txpool': ['TestProofClaimsPoolHelperReservationAndRevalidation',
+                'TestProofClaimsInvalidProtocolProofRejectsBeforeSenderState'],
     'node': ['TestProofClaimsThroughRPCP2PEngineReorgAndRestart'],
 }
 PQ_TEST = MODULE + 'pqlab/integration::TestProofClaimsFreshPQPrimaryExecution'

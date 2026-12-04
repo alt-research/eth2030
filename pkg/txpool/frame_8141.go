@@ -94,6 +94,11 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 			return nil, err
 		}
 	}
+	if pool.frameConfig.IsProofClaims(pool.frameTime) {
+		if err := execution.PreflightFrameProtocolClaims(pool.frameConfig, tx, pool.frameTime); err != nil {
+			return nil, err
+		}
+	}
 	db, ok := pool.state.(state.StateDB)
 	if !ok {
 		return nil, errors.New("Frame validation requires a snapshot-capable StateDB")

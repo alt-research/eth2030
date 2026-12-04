@@ -9,7 +9,6 @@ import (
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gaspool"
-	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -71,27 +70,8 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 				paymasterProfile = framepay.ProofClaims
 			}
 		}
-		v := config.Proof12714Verifiers
-		verifiers := proof.Verifiers{Secp256k1: v.Secp256k1, P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}
-		digest, err := p.SigningHash()
-		if err != nil {
+		if err := PreflightFrameProtocolClaims(config, tx, header.Time); err != nil {
 			return nil, err
-		}
-		for i, f := range p.Frames {
-			if f.Mode != types.ModeProof12714 {
-				break
-			}
-			claim, _ := p.Claim(i)
-			scheme, err := verifiers.Scheme(claim.Verifier)
-			if err != nil {
-				continue
-			}
-			if f.Limits.Execution < 100 {
-				return nil, vm.ErrOutOfGas
-			}
-			if _, _, err := proof.VerifyBuiltin(scheme, claim.Input(digest), f.Limits.Execution-100); err != nil {
-				return nil, err
-			}
 		}
 	}
 	if err := frameproof.VerifyTransaction(tx, config.FrameExtensions(header.Time), true); err != nil {

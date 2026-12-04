@@ -78,6 +78,20 @@ func TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile(t *testing.T) {
 		t.Fatal(err)
 	}
 	evm.SetPrecompiles(pre)
+	evm.depth = evm.Config.MaxCallDepth + 1
+	if _, left, err := evm.StaticCall(types.Address{}, v.Secp256k1, nil, 10000); err == nil || left != 10000 {
+		t.Fatal("reserved target bypassed depth precondition", left, err)
+	}
+	evm.depth = 0
+	for _, call := range []func() ([]byte, uint64, error){func() ([]byte, uint64, error) {
+		return evm.Call(types.Address{}, v.Secp256k1, nil, 10000, big.NewInt(1))
+	}, func() ([]byte, uint64, error) {
+		return evm.CallCode(types.Address{}, v.Secp256k1, nil, 10000, big.NewInt(1))
+	}} {
+		if _, left, err := call(); err == nil || left != 10000 {
+			t.Fatal("reserved target bypassed insufficient-balance precondition", left, err)
+		}
+	}
 	for _, addr := range []types.Address{v.Secp256k1, v.P256, v.LeanSPHINCS} {
 		if _, ok := evm.precompile(addr); ok {
 			t.Fatal("claim-only address leaked into precompile map")

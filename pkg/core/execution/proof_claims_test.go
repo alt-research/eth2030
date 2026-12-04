@@ -1,6 +1,7 @@
 package execution
 
 import (
+	"fmt"
 	"github.com/eth2030/eth2030/bal"
 	corconfig "github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/gaspool"
@@ -172,5 +173,36 @@ func TestProofClaimsSelfdestructBeneficiaryIsTransferNotClaim(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("SELFDESTRUCT beneficiary missing from ordinary BAL accounting")
+	}
+}
+
+func TestProofClaimsNonProofEntryPreservesAccessBoundary(t *testing.T) {
+	for _, gas := range []uint64{2999, 3000} {
+		t.Run(fmt.Sprint(gas), func(t *testing.T) {
+			p, db, cfg, h := proofFixture12714(t)
+			cfg.Proof12714Revision = types.ProofClaimsRevision
+			cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
+			p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
+			p.Frames[1].Data = nil
+			target := cfg.Proof12714Verifiers.P256
+			p.Frames = append(p.Frames, types.Frame8141{Mode: 2, Target: &target, Limits: types.FrameGasLimits{Execution: gas}})
+			tracker := bal.NewTracker()
+			receipt, _, err := ApplyTransactionWithBAL(cfg, db, h, signProof12714(t, p), new(gaspool.GasPool).AddGas(h.GasLimit), tracker)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if receipt.FrameResults8141[2].Status != 0 || receipt.FrameResults8141[2].GasUsed.Execution != gas {
+				t.Fatal("claim-only target did not halt with full frame charge")
+			}
+			found := false
+			for _, entry := range tracker.Build(1).Entries {
+				if entry.Address == target {
+					found = true
+				}
+			}
+			if found != (gas >= 3000) {
+				t.Fatal("non-PROOF reserved target violated paid entry/BAL boundary", gas, found)
+			}
+		})
 	}
 }

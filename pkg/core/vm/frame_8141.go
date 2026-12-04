@@ -273,9 +273,6 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 	if frame.Target != nil {
 		target = *frame.Target
 	}
-	if evm.isClaimOnly12714(target) {
-		return 0, ErrWriteProtection
-	}
 	accessGas := uint64(100)
 	if !evm.StateDB.AddressInAccessList(target) {
 		accessGas = 3000
@@ -311,6 +308,9 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 		if err := ctx.Charge(frameNewAccountGas); err != nil {
 			return 0, err
 		}
+	}
+	if evm.isClaimOnly12714(target) {
+		return 0, ErrWriteProtection
 	}
 	evm.TxContext.Origin = caller
 	previousStatic := evm.readOnly

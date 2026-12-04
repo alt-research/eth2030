@@ -87,3 +87,12 @@ All 38 observed CL fork branch heads are retained in eth2030 ancestry. Older
 pre-PQ AA formats are explicitly archived, not reinstated as an executable
 compatibility claim. EL PR184 targets actual master; required GitHub review
 is distinct from local and hosted test results.
+
+Final publication: CL eth2030 (remote and local) is
+7023244ecb5753292111f569978ebca8825b921c, with the qualified 836134f runtime
+unchanged by subsequent history/document commits. EL PR184 includes the latest
+runtime qualification at bbf848be; its previous 86731a65 head passed all
+17 hosted checks. New-head hosted results must be observed separately.
+Normal and optimized Python each pass all 177 controls. All owned enclaves
+were removed and the dedicated eth2030-pq VM was stopped; retained images and
+receipts are preserved. Original workspace spec modifications are untouched.

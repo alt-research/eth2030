@@ -27,4 +27,4 @@ CL target: jiayaoqijia/lighthouse eth2030; determine actual merged ancestry inde
 - [x] Read the pinned discovery protocol/API and connect explicit discovery flags to an actual authenticated UDP service.
 - [x] Add CLI/config and loopback discovery/lifecycle regressions.
 - [x] Rebuild a source-identified native EL image and repeat ordinary PQ CL Engine integration.
-- [ ] Requalify affected native sources, update PR184 and keep unsupported composition/security gates explicit.
+- [x] Requalify affected native sources, update PR184 and keep unsupported composition/security gates explicit.

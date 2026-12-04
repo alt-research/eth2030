@@ -36,4 +36,4 @@ before enclave cleanup; no raw-file digest is claimed.
 The local VM has four CPUs and 10 GiB; orchestration's aggregate resource
 reservation check is disabled for this bounded control. No performance or
 65,536-validator/182-node claim is inferred. Success requires two nonoptimistic
-heads beyond slot 32 and the same finalized checkpoint at epoch 2 or later.
+heads at or beyond slot 32 and the same finalized checkpoint at epoch 2 or later.

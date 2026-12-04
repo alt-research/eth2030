@@ -47,13 +47,28 @@ func TestProofClaimsAccountMigrationP256RecoveryAndAuthority(t *testing.T) {
 	proofAccountLifecycle(t, true)
 }
 func proofAccountLifecycle(t *testing.T, latest bool) {
-	for _, deferred := range []bool{false, true} {
+	proofAccountLifecycleRevision(t, latest, false)
+}
+
+func TestLatestAdoptionClaimsMigrationP256RecoveryAndAuthority(t *testing.T) {
+	proofAccountLifecycleRevision(t, true, true)
+}
+
+func proofAccountLifecycleRevision(t *testing.T, latest, latestAdoption bool) {
+	choices := []bool{false, true}
+	if latestAdoption {
+		choices = []bool{true}
+	}
+	for _, deferred := range choices {
 		t.Run(map[bool]string{false: "immediate", true: "deferred"}[deferred], func(t *testing.T) {
 			p, db, cfg, h := proofFixture12714(t)
 			zero := uint64(0)
 			cfg.EIP8298Time = &zero
 			if deferred {
 				cfg.EIP8298DeferredTime = &zero
+			}
+			if latestAdoption {
+				cfg.EIP8298Revision = corconfig.DeferredAdoptionRevision
 			}
 			delegate, template := types.Address{19: 0x91}, types.Address{19: 0x92}
 			wallet := lifecycleWallet12714()

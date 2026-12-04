@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "review": "docs/reviews/proof-adoption-latest",
+  "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
+  "candidate_pr": "https://github.com/ethereum/EIPs/pull/12716",
+  "merged": false,
+  "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "sources": [
+    {
+      "path": "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md",
+      "url": "https://github.com/CPerezz/EIPs/blob/8e888ebe08b05a45f217ab066331962cc1104a34/EIPS/eip-8298.md",
+      "sha256": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md",
+      "url": "https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/EIPS/eip-8141.md",
+      "sha256": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f"
+    }
+  ],
+  "selection": {
+    "revision_field": "eip8298Revision",
+    "schedule": "eip8298Time equals eip8298DeferredTime, at/after the selected gas schedule",
+    "historical_default": "Empty revision preserves the existing immediate/761fc8a1 deferred adapters",
+    "public_activation": false,
+    "historical_proof_composition": false,
+    "latest_proof_composition": true
+  },
+  "remaining": [
+    "Official network release/fixture/client pins and independent EL/CL acceptance",
+    "Latest PROOF + keyed/recent-root/ASSERT/SSZ combinations remain separately gated",
+    "8288 aggregate node/8437 network integration and B01-B08 decisions",
+    "PQ-CL duties, registration and PQ DA"
+  ]
+}

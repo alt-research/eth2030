@@ -13,6 +13,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/eth2030/eth2030/bal"
+	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine/payload"
 	gethcrypto "github.com/ethereum/go-ethereum/crypto"
@@ -34,9 +36,14 @@ func TestProofClaimsThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
 	canonicalFrameThroughEngineAndRestart(t, 0, true, true)
 }
 
+func TestLatestAdoptionRPCP2PEngineBALAndRestart(t *testing.T) {
+	canonicalFrameThroughEngineAndRestart(t, 0, true, true, true)
+}
+
 func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProfile ...bool) {
 	useProof := len(proofProfile) > 0 && proofProfile[0]
 	useClaims := len(proofProfile) > 1 && proofProfile[1]
+	useAdoption := len(proofProfile) > 2 && proofProfile[2]
 	const token = "canonical-frame-integration"
 	var genesis map[string]any
 	if err := json.Unmarshal(builderRequestGenesisJSON(1337), &genesis); err != nil {
@@ -47,6 +54,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	spec["terminalTotalDifficulty"], spec["amsterdamTime"], spec["bogotaTime"] = 0, 0, 0
 	if useClaims {
 		spec["proof12714Revision"] = types.ProofClaimsRevision
+	}
+	if useAdoption {
+		spec["eip8298Time"], spec["eip8298DeferredTime"], spec["eip8298Revision"] = 0, 0, config.DeferredAdoptionRevision
 	}
 	if useProof {
 		spec["glamsterdamTime"], spec["proof12714Time"] = 0, 0
@@ -69,6 +79,15 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	alloc[addresses[0].Hex()].(map[string]string)["nonce"] = fmt.Sprintf("0x%x", nonce)
 	target := types.Address{18: 0x89}
 	alloc[target.Hex()] = map[string]string{"code": "0x60015f555f5fa000", "balance": "0", "nonce": "1"}
+	adoptedCode := []byte{0x60, 1, 0x5f, 0x55, 0x5f, 0x5f, 0xa0, 0}
+	if useAdoption {
+		template := types.Address{18: 0x90}
+		code := append(append([]byte(nil), adoptedCode[:len(adoptedCode)-1]...), 0x73)
+		code = append(code, template[:]...)
+		code = append(code, 0xa7, 0x50, 0)
+		alloc[target.Hex()].(map[string]string)["code"] = "0x" + hex.EncodeToString(code)
+		alloc[template.Hex()] = map[string]string{"code": "0x" + hex.EncodeToString(adoptedCode), "balance": "0", "nonce": "1"}
+	}
 	rawGenesis, err := json.Marshal(genesis)
 	if err != nil {
 		t.Fatal(err)
@@ -101,6 +120,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 			{Mode: types.ModeVerify, Flags: 1, Target: &addresses[1], Limits: types.FrameGasLimits{Execution: 4000}},
 			{Mode: types.ModeSender, Target: &target, Limits: types.FrameGasLimits{Execution: 30000, State: 97920}},
 		}, Signatures: make([]types.FrameSignature, 2)}
+	if useAdoption {
+		frame.Frames[2].Limits.Execution = 50000
+	}
 	for i := range frame.Signatures {
 		frame.Signatures[i] = types.FrameSignature{Scheme: 1, Signature: make([]byte, 65)}
 	}
@@ -207,6 +229,31 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	if err := json.Unmarshal(envelope.ExecutionPayload.BlockAccessList, &expectedBAL); err != nil {
 		t.Fatal(err)
 	}
+	if useAdoption {
+		encoded, err := hex.DecodeString(expectedBAL[2:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		accounts, err := bal.DecodeRLP(encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, account := range accounts {
+			if account.Address != target {
+				continue
+			}
+			for _, change := range account.CodeChanges {
+				hash, adopted := account.AdoptedCodeHash(change.Index)
+				if adopted && hash == types.Hash(gethcrypto.Keccak256Hash(adoptedCode)) && len(change.Value) == 0 {
+					found = true
+				}
+			}
+		}
+		if !found {
+			t.Fatal("native payload did not encode the adopted code as its hash")
+		}
+	}
 	for _, rpc := range []track4RPC{source, destination} {
 		var status bogotaIntegrationStatus
 		rpc.call(t, "engine_newPayloadV6", &status, envelope.ExecutionPayload, []types.Hash{}, beacon, envelope.ExecutionRequests, []string{rawHex})
@@ -220,6 +267,13 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	}
 	read := func(rpc track4RPC) map[string]any {
 		t.Helper()
+		if useAdoption {
+			var code string
+			rpc.call(t, "eth_getCode", &code, target.Hex(), "latest")
+			if code != "0x"+hex.EncodeToString(adoptedCode) {
+				t.Fatal("adopted bytecode missing across node lifecycle", code)
+			}
+		}
 		if useClaims {
 			var transaction map[string]any
 			rpc.call(t, "eth_getTransactionByHash", &transaction, txHash.Hex())
@@ -304,6 +358,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 		t.Fatal(err)
 	}
 	reopened := newTestNode(t, receiverConfig)
+	if useAdoption && !reopened.Blockchain().Config().IsLatestAdoption(0) {
+		t.Fatal("adoption authority lost at disk restart")
+	}
 	if !reflect.DeepEqual(expected, read(track4NodeRPC(t, reopened, token))) {
 		t.Fatal("Frame receipt changed across a node restart")
 	}

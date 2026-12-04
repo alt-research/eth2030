@@ -37,6 +37,9 @@ REQUIRED_BY_PACKAGE = {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
     MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution', 'TestProofClaimsFreshPQPrimaryExecution', 'TestProofClaimsFreshPQPrimaryExecution/valid-foreign-key', 'TestProofClaimsPQNodeHTTPBuildImportRestart',
         'TestProofClaimsPQNodeHTTPBuildImportRestart/mutated-signature', 'TestProofClaimsPQNodeHTTPBuildImportRestart/valid-foreign-key', 'TestProofClaimsPQNodeHTTPBuildImportRestart/invalid-proof-import',
+        'TestLatestAdoptionPQNodeHTTPBuildImportRestart', 'TestLatestAdoptionPQNodeHTTPBuildImportRestart/mutated-signature',
+        'TestLatestAdoptionPQNodeHTTPBuildImportRestart/valid-foreign-key', 'TestLatestAdoptionPQNodeHTTPBuildImportRestart/invalid-proof-import',
+        'TestLatestAdoptionPQNodeHTTPBuildImportRestart/adopted-wallet-authorizes-after-restart',
         'TestPQExecutionAuthorizationFailuresAreAtomic', 'TestPQExecutionBodyRevertChargesAndNextNonce',
         'TestPQHistoricalNodeHTTPBuildImportRestart', 'TestPQDraftAggregateLifecycleIntegration',
         'TestPQHTTPReorgRollbackAndExactReinclusion'} | {

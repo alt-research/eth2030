@@ -223,6 +223,12 @@ func (evm *EVM) ownCode8298(c *Contract) bool {
 }
 func (evm *EVM) writePending8298(a types.Address, p pendingCode8298) {
 	old := evm.StateDB.GetCode(a)
+	if evm.forkRules.IsEIP8298Latest && evm.StateDB.GetCodeHash(a) == p.hash {
+		// A recording is not a write. Preserve the last non-reverted origin,
+		// including an earlier creation or a write in a preceding Frame.
+		delete(evm.codeAdoptions.pending, a)
+		return
+	}
 	if evm.StateDB.GetCodeHash(a) != p.hash {
 		evm.StateDB.SetCode(a, bytes.Clone(p.code))
 		if tracker, ok := evm.balTracker.(interface {

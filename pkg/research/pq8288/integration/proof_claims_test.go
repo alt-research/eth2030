@@ -101,11 +101,27 @@ func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
 }
 
 func latestPQWallet(verifier types.Address) []byte {
+	return latestPQWalletAt(verifier, 0)
+}
+
+func latestPQWalletAt(verifier types.Address, offset int) []byte {
 	// msg=TXPARAM(8), key=sender slot0, full trusted verifier, then HASCLAIM.
 	code := []byte{0x60, 8, 0xb0, 0x5f, 0x54, 0x73}
 	code = append(code, verifier[:]...)
 	code = append(code, 0xb4)
-	dest := len(code) + 6
+	dest := len(code) + 6 + offset
 	code = append(code, 0x60, byte(dest), 0x57, 0x5f, 0x5f, 0xfd, 0x5b)
 	return append(code, 0x60, 3, 0x5f, 0x5f, 0xaa)
+}
+
+func latestPQAdoptingWallet(verifier, template types.Address) []byte {
+	code := []byte{0x60, 2, 0x60, 10, 0xb0, 0xb3, 0x60, types.ModeVerify, 0x14, 0x60, 0, 0x57}
+	code = append(code, 0x33, 0x30, 0x14)
+	dest := len(code) + 6
+	code = append(code, 0x60, byte(dest), 0x57, 0x5f, 0x5f, 0xfd, 0x5b, 0x73)
+	code = append(code, template[:]...)
+	code = append(code, 0xa7, 0x50, 0)
+	code[10] = byte(len(code))
+	code = append(code, 0x5b)
+	return append(code, latestPQWalletAt(verifier, len(code))...)
 }

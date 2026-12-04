@@ -33,7 +33,27 @@ func newSystemEVM(cfg *config.ChainConfig, getHash vm.GetHashFunc, db state.Stat
 	return evm, nil
 }
 func executeSystemCall(evm *vm.EVM, db state.StateDB, address types.Address, input []byte, tracker *bal.AccessTracker) ([]byte, error) {
+	return executeSystemCallScoped(evm, db, address, input, tracker, true)
+}
+
+// Latest adoption shares creation/deletion and last-write origin journals for
+// protocol calls at one BAL index. Only the pending-code flush is per call.
+func finishSystemCallGroup(evm *vm.EVM, db state.StateDB, tracker *bal.AccessTracker) {
+	evm.FinalizeSelfDestructs()
+	db.Finalise(evm.GetForkRules().IsEIP158)
+	if tracker != nil {
+		tracker.Reconcile(db)
+	}
 	db.ClearAccessList()
+}
+
+func executeSystemCallScoped(evm *vm.EVM, db state.StateDB, address types.Address, input []byte, tracker *bal.AccessTracker, standalone bool) ([]byte, error) {
+	if standalone {
+		db.ClearAccessList()
+	}
+	if evm.GetForkRules().IsEIP8298Latest {
+		evm.SetInitialReservoir(systemStateGas)
+	}
 	db.ClearTransientStorage()
 	db.SubRefund(db.GetRefund())
 	if original, ok := db.(interface{ FinalizePreState() }); ok {
@@ -46,12 +66,9 @@ func executeSystemCall(evm *vm.EVM, db state.StateDB, address types.Address, inp
 		evm.SetBALTracker(tracker, 0)
 	}
 	output, _, err := evm.Call(types.SystemAddress, address, input, systemExecutionGas, new(big.Int))
-	evm.FinalizeSelfDestructs()
-	db.Finalise(evm.GetForkRules().IsEIP158)
-	if tracker != nil {
-		tracker.Reconcile(db)
+	if standalone {
+		finishSystemCallGroup(evm, db, tracker)
 	}
-	db.ClearAccessList()
 	db.ClearTransientStorage()
 	db.SubRefund(db.GetRefund())
 	return output, err
@@ -75,12 +92,26 @@ func ApplyPreExecutionSystems(cfg *config.ChainConfig, getHash vm.GetHashFunc, d
 	if cfg.IsPrague(h.Time) {
 		operations = append(operations, operation{eips.HistoryStorageAddress, h.ParentHash.Bytes()})
 	}
-	for _, operation := range operations {
-		evm, err := newSystemEVM(cfg, getHash, db, h, overrides...)
+	var group *vm.EVM
+	if cfg.IsLatestAdoption(h.Time) && len(operations) != 0 {
+		var err error
+		group, err = newSystemEVM(cfg, getHash, db, h, overrides...)
 		if err != nil {
 			return err
 		}
-		_, _ = executeSystemCall(evm, db, operation.address, operation.input, tracker)
+		db.ClearAccessList()
+		defer finishSystemCallGroup(group, db, tracker)
+	}
+	for _, operation := range operations {
+		evm := group
+		if evm == nil {
+			var err error
+			evm, err = newSystemEVM(cfg, getHash, db, h, overrides...)
+			if err != nil {
+				return err
+			}
+		}
+		_, _ = executeSystemCallScoped(evm, db, operation.address, operation.input, tracker, group == nil)
 	}
 	return nil
 }

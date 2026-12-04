@@ -43,6 +43,9 @@ func (c *ChainConfig) Validate() error {
 	if c == nil {
 		return errors.New("chain config is nil")
 	}
+	if err := c.validateAdoption8298(); err != nil {
+		return err
+	}
 	if err := c.validateProof12714(); err != nil {
 		return err
 	}

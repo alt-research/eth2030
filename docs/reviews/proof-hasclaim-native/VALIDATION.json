@@ -1,0 +1,304 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "branch_baseline": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
+  "eip_revision": "44613661f29dd3f1323f4d8abe425edfec9a4d6f",
+  "main_module_source_commit": "99618c40",
+  "delivery_source_commit": "aaaabca60808956eeefb843f3dcfd84d2e4e1f22",
+  "source_equivalence": "Main Go production and tests are unchanged after 99618c40. The later delivery commit adds a nested-module real PQ node test and mandatory checker coverage. Main full/race logs are not relabeled from earlier draft revisions.",
+  "main_source_fingerprint": "1682ddb743db31a5823376c8398406c3b533820d86e859522b2c793692234da3",
+  "runs": {
+    "full": {
+      "log_sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085",
+      "named": {
+        "pass": 24700,
+        "skip": 124
+      },
+      "packages": {
+        "pass": 228,
+        "skip": 21
+      },
+      "completed_packages": 249
+    },
+    "race": {
+      "log_sha256": "a1df09cee48fa899458ad8c50141505fa97329945220907011234f327b955a59",
+      "named": {
+        "pass": 10476,
+        "skip": 120
+      },
+      "packages": {
+        "pass": 38
+      },
+      "completed_packages": 38
+    },
+    "real_pq": {
+      "log_sha256": "5e21c9140154dad719d78106912f754d8327c22c104175e69f826bcaf0931dcc",
+      "named": {
+        "pass": 139
+      },
+      "packages": {
+        "pass": 4
+      },
+      "completed_packages": 4
+    }
+  },
+  "commands": {
+    "full": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./...",
+    "race": [
+      "env",
+      "-u",
+      "GOROOT",
+      "GOFLAGS=-p=3",
+      "go",
+      "test",
+      "-race",
+      "-json",
+      "-count=1",
+      "-timeout=15m",
+      "./bal",
+      "./cmd/eth2030",
+      "./cmd/hegota-e-fixture",
+      "./cmd/hegota-feature-fixture",
+      "./cmd/send-frame",
+      "./core",
+      "./core/block",
+      "./core/chain",
+      "./core/config",
+      "./core/eftest",
+      "./core/eips",
+      "./core/execution",
+      "./core/framepay",
+      "./core/frameproof",
+      "./core/types",
+      "./core/vm",
+      "./crypto/bls",
+      "./crypto/leansphincs",
+      "./crypto/pqc",
+      "./eiptest",
+      "./engine",
+      "./engine/blobsbundle",
+      "./engine/payload",
+      "./epbs",
+      "./eth",
+      "./focil",
+      "./focil/heze",
+      "./node",
+      "./node/backend",
+      "./p2p/ethproto",
+      "./proofs",
+      "./research/hegota/proof12714",
+      "./rpc/ethapi",
+      "./rpc/types",
+      "./sync/inserter",
+      "./trie/announce",
+      "./txpool",
+      "./zkvm"
+    ],
+    "build": "env -u GOROOT GOFLAGS=-p=4 go -C pkg build ./...",
+    "vet": "env -u GOROOT GOFLAGS=-p=4 go -C pkg vet ./...",
+    "real_pq": "env -u GOROOT go -C pkg/research/pq8288 test -p=1 -race -tags leanvm -json -count=1 ./...",
+    "python": "python3.14 -m unittest discover -s tools/hegota -p test_*.py",
+    "python_optimized": "python3.14 -O -m unittest discover -s tools/hegota -p test_*.py",
+    "devnet_python": "python3.14 -m unittest discover -s pkg/devnet/kurtosis/scripts -p test_*.py",
+    "devnet_python_optimized": "python3.14 -O -m unittest discover -s pkg/devnet/kurtosis/scripts -p test_*.py",
+    "contracts": "SOLC=\"node /tmp/eth2030-proof-solc.cjs\" python3 pkg/core/framepay/contracts/proof-claims/generate.py --check"
+  },
+  "logs": {
+    "full": {
+      "path": "/tmp/proof-claims-final-full.jsonl",
+      "sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085"
+    },
+    "race": {
+      "path": "/tmp/proof-claims-final-race.jsonl",
+      "sha256": "a1df09cee48fa899458ad8c50141505fa97329945220907011234f327b955a59"
+    },
+    "real_pq": {
+      "path": "/tmp/proof-claims-delivery-pq.jsonl",
+      "sha256": "5e21c9140154dad719d78106912f754d8327c22c104175e69f826bcaf0931dcc"
+    },
+    "pq_with_shared_race": {
+      "path": "/tmp/proof-claims-delivery-pq-qualified.jsonl",
+      "sha256": "62d1a51f61c80a16384310b12021a209f0f62da98f984fe6f9c15f8335f1d800"
+    },
+    "pq_readmission": {
+      "path": "/tmp/proof-claims-delivery-pq-readmission.json",
+      "sha256": "f1b0f6fa5a17b3c0f39f6bf93ccbb6912d064aab94fc042035c97dfb9b0d7fa7"
+    },
+    "pq_subprocess": {
+      "path": "/tmp/proof-claims-final-pq-e2e.json",
+      "sha256": "bf584542c0eee051d89616154bc5f585bbd5e281cf3a7bd2ecf4599a16102af6"
+    },
+    "python": {
+      "path": "/tmp/proof-claims-delivery-python.log",
+      "sha256": "1b3c4eed5a0e5daa86a72759b4ce05d20189b2fc905a979f86c01e38c4256786"
+    },
+    "python_optimized": {
+      "path": "/tmp/proof-claims-delivery-python-opt.log",
+      "sha256": "98139fedd1f67fa9ca9cfefa39e1096e469d18d00837898e3b7c1d4fef60562b"
+    },
+    "devnet_python": {
+      "path": "/tmp/proof-claims-delivery-devnet-python.log",
+      "sha256": "8ae3470ca5b0834169ebd96a68b310ce8ddf1356fbe9a39d5df56bbde28a28e8"
+    },
+    "devnet_python_optimized": {
+      "path": "/tmp/proof-claims-delivery-devnet-python-opt.log",
+      "sha256": "c96c24c356f531e8d1908787c739ecb17fd3c564ef1c242efb6a21c515a354d1"
+    },
+    "pq_default": {
+      "path": "/tmp/proof-claims-delivery-pq-default.log",
+      "sha256": "2220636daefb14aaa9d3c432b8bf03c341ab2da008f9902ed626c4df77557a5c"
+    },
+    "pq_disabled": {
+      "path": "/tmp/proof-claims-delivery-pq-disabled.log",
+      "sha256": "849809ca23771b687290910186afad4c51bb527572060634c7db88454f0f6733"
+    },
+    "pq_vet": {
+      "path": "/tmp/proof-claims-delivery-pq-vet.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline": {
+      "path": "/tmp/proof-claims-final-baseline.json",
+      "sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+    }
+  },
+  "builds_and_vet": "Main module build/vet and both native/geth entrypoint builds and version commands passed. Nested default, CGO-disabled leanvm tests and native vet passed.",
+  "baseline": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "mandatory_consumers": {
+    "existing_a_through_e": 334,
+    "selected_m1": 21,
+    "latest_main_parents": 13,
+    "latest_real_pq_parents": 2,
+    "required_skipped": 0
+  },
+  "optional_skips": {
+    "full_named": 124,
+    "race_named": 120,
+    "inventory": "evidence/hegota-a/skipped-tests.json",
+    "interpretation": "Unavailable optional fixtures are explicit skips, not conformance passes."
+  },
+  "compiled_semantic_removal_controls": [
+    {
+      "name": "membership",
+      "source": "pkg/core/vm/proof_claims.go",
+      "consumer": "./core/vm::TestProofClaimsMembershipFullWordsStackGasAndVisibility",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/proof-claims-final-controls/membership.json",
+        "./core/vm",
+        "-run",
+        "^TestProofClaimsMembershipFullWordsStackGasAndVisibility$"
+      ],
+      "log": "/tmp/proof-claims-final-controls/membership.jsonl",
+      "exit_code": 1,
+      "log_sha256": "e948b1021d7cdf31dc02f49eb7b165819e4872cb58fd3ef69c2f244c4184324d",
+      "overlay_sha256": "052c05819181b03b08dd3160e8f67e810e9960135d8669e65579debe4322d783",
+      "result": "Intended named assertion failed after successful compilation; not a missing-backend/build rejection."
+    },
+    {
+      "name": "hash-identity",
+      "source": "pkg/core/types/transaction.go",
+      "consumer": "./core/types::TestProofClaimsOfficialIdentifyingHashVectors",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/proof-claims-final-controls/hash-identity.json",
+        "./core/types",
+        "-run",
+        "^TestProofClaimsOfficialIdentifyingHashVectors$"
+      ],
+      "log": "/tmp/proof-claims-final-controls/hash-identity.jsonl",
+      "exit_code": 1,
+      "log_sha256": "0063a451f5af30bb1fae66f89f4f58db0e21b0b9e19c0b8223c6b8d4036a20d1",
+      "overlay_sha256": "43418d269d15ca7ef81f4b7702d9c67861e1e55f38f8f5b7446b320ebd945f32",
+      "result": "Intended named assertion failed after successful compilation; not a missing-backend/build rejection."
+    },
+    {
+      "name": "claim-only",
+      "source": "pkg/core/vm/proof_claims.go",
+      "consumer": "./core/vm::TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/proof-claims-final-controls/claim-only.json",
+        "./core/vm",
+        "-run",
+        "^TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile$"
+      ],
+      "log": "/tmp/proof-claims-final-controls/claim-only.jsonl",
+      "exit_code": 1,
+      "log_sha256": "a92094c7c7978a65f3a628e06d7d117135d86e8dbca0cc2b80c2d8b32c023f10",
+      "overlay_sha256": "8651b7539d9595f10dd94abc11aa9bf2fd1a4e5b1d91a1856bdfeea7cd1ac493",
+      "result": "Intended named assertion failed after successful compilation; not a missing-backend/build rejection."
+    }
+  ],
+  "red_green": {
+    "entry-red.jsonl": {
+      "path": "/tmp/proof-claims-446-entry-red.jsonl",
+      "sha256": "d3065db9d2b41ad5b2c6e5ad9d7b50fd22c2e6536982b163e6da6fe84c55122a"
+    },
+    "state-red.jsonl": {
+      "path": "/tmp/proof-claims-446-state-red.jsonl",
+      "sha256": "1037a1b029a40a4ced1e30756e8ea1a04f405aeb79f550b281a046738263c6b8"
+    },
+    "final-targeted.log": {
+      "path": "/tmp/proof-claims-446-final-targeted.log",
+      "sha256": "a5044445b88138adef36a71a84744b1f79a58babbd273623396750ee5a17eaae"
+    }
+  },
+  "pq_component_readmission": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "passed_test_events": 147,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "8e6517120aaa9e1859f77ada5152175b2eb4539fe6e641504517be546620f6cc",
+    "native_log_sha256": "62d1a51f61c80a16384310b12021a209f0f62da98f984fe6f9c15f8335f1d800"
+  },
+  "pq_subprocess": {
+    "scope": "PQ-component-subprocess-e2e",
+    "fresh_random_cases": 2,
+    "public_fixture_cases": 1,
+    "negative_controls": 18,
+    "disabled_backend_rejected": true,
+    "binary_matches_current_build": true,
+    "binary_sha256": "8e6517120aaa9e1859f77ada5152175b2eb4539fe6e641504517be546620f6cc",
+    "interpretation": "Historical isolated I0-I2 component coverage remains separate from latest native node qualification."
+  },
+  "public_activation": false,
+  "independent_client_devnet": false,
+  "complete_m1": false,
+  "whitespace_exception": "Only the two byte-identical upstream EIP-8141 text snapshots are excluded from git diff --check; their locked upstream whitespace is preserved.",
+  "hosted_ci": "Pending publication; no hosted result is inferred from local execution.",
+  "site": {
+    "static_pages": 157,
+    "result": "build and current-evidence export checker passed",
+    "logs": {
+      "build": "6ec6830739a0c6cc242a7846ed93cb04d18edaacf6a45725c8f5d906014fb954",
+      "export": "37a57ddb5b0e62b641f67bafcd61ceca2d44638db8d01819b5bd25ea4d24560d"
+    }
+  }
+}

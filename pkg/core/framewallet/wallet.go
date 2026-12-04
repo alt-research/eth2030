@@ -97,6 +97,29 @@ func MigrationData(primary, recovery types.Hash) ([]byte, error) {
 	return append(append([]byte(nil), primary[:]...), recovery[:]...), nil
 }
 
+// SponsorRuntime is a non-canonical PQ paymaster with an immutable signing
+// commitment. Generic public validation forbids reading the sponsor's storage,
+// so a rotating account wallet cannot itself serve as a public pay frame.
+// This fixture can only spend its balance on authorized transaction fees;
+// changing its authority requires a new instance. Native pool quotas apply.
+func SponsorRuntime(key types.Hash) ([]byte, error) {
+	if key == (types.Hash{}) {
+		return nil, errors.New("sponsor key cannot be zero")
+	}
+	b := new(assembly)
+	b.mode(types.ModeVerify)
+	b.require()
+	b.emit(0x60, 8, 0xb0, 0x7f)
+	b.emit(key[:]...)
+	b.emit(0x73)
+	a := types.ProofClaimsVerifierAddresses()[2]
+	b.emit(a[:]...)
+	b.emit(0xb4)
+	b.require()
+	b.emit(0x60, 1, 0x5f, 0x5f, 0xaa)
+	return b.bytes(), nil
+}
+
 type fixup struct {
 	offset int
 	label  string

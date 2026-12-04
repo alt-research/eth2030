@@ -91,6 +91,9 @@ func TestMigrationRetiresECDSAAndPreservesAssets(t *testing.T) {
 }
 
 func TestWalletRejectsUnusablePrimaryAndTemplate(t *testing.T) {
+	if _, err := framewallet.SponsorRuntime(types.Hash{}); err == nil {
+		t.Fatal("zero sponsor key")
+	}
 	if _, err := framewallet.RotatePrimary(types.Hash{}); err == nil {
 		t.Fatal("zero primary")
 	}

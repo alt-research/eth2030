@@ -161,6 +161,13 @@ func (bh *BatchHandler) ExecuteParallelContext(ctx context.Context, requests []B
 					go func(idx int, request BatchRequest) {
 						defer wg.Done()
 						defer func() { <-sem }()
+						// A panicking handler must fail this item, not the
+						// whole node process.
+						defer func() {
+							if r := recover(); r != nil {
+								responses[idx] = BatchResponse{JSONRPC: "2.0", ID: request.ID, Error: &rpctypes.RPCError{Code: -32603, Message: fmt.Sprintf("internal error: %v", r)}}
+							}
+						}()
 						responses[idx] = bh.executeOneContext(ctx, request)
 					}(i, req)
 					continue

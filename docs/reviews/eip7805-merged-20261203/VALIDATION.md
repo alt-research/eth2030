@@ -1,5 +1,11 @@
 # Merged EIP-7805 validation
 
+This is the historical December 3 qualification of `9addfb70`. Its source
+manifest is retained at that Git revision. The December 4 merge with PR #176
+and its new regression have separate results in
+[MERGE_VALIDATION.md](MERGE_VALIDATION.md); current A-E manifests describe that
+combined source, not the historical run below.
+
 Executed December 3, 2026 (Asia/Shanghai), on Darwin arm64, Go 1.26.8.
 Upstream base: `81ad019f7fe8d1c73cfc09ddd10668157d8edade`.
 The source-file manifest and fingerprints identify the tested working tree;

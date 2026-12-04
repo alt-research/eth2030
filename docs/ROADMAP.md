@@ -35,7 +35,7 @@ Original rounds 03/04 remain failed. The later captured FCU convoy is a confirme
 
 ## Explicit remaining-work view
 
-The [roadmap page](https://eth2030.altllm.ai/roadmap/#remaining-work) now lists seven later-scope integration, qualification and research workstreams with current evidence and completion criteria. The detailed [remaining-work review](plans/ROADMAP_REMAINING_20261124.md) distinguishes these from the completed frozen Glamsterdam ledger. Four planned-only entries have no listed implementation/test paths: tapered issuance burn, decentralized state, ethp2p unification and blob-transaction removal.
+The [roadmap page](https://eth2030.com/roadmap/#remaining-work) now lists seven later-scope integration, qualification and research workstreams with current evidence and completion criteria. The detailed [remaining-work review](plans/ROADMAP_REMAINING_20261124.md) distinguishes these from the completed frozen Glamsterdam ledger. Four planned-only entries have no listed implementation/test paths: tapered issuance burn, decentralized state, ethp2p unification and blob-transaction removal.
 
 The current display uses the official Glamsterdam core list and retains future project work separately. EIP-7495 current schemas, canonical bytes and stable proofs are independently qualified. EIP-8025 and canonical Ethereum guest research appear after the six planning cards and in the later-proof inventory. Earlier 16/17 snapshots retain their historical meaning; they are superseded for current page accounting. EL #155/#156 and the documentation review #157 are merged; Lighthouse #17 is merged into eth2030.
 

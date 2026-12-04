@@ -4,7 +4,9 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"errors"
+	"math"
 	"math/big"
+	"math/bits"
 
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/crypto"
@@ -179,30 +181,58 @@ func (c *dataCopy) Run(input []byte) ([]byte, error) {
 
 type bigModExp struct{}
 
+// modexpLength parses a 32-byte big-endian length header, saturating at
+// MaxUint64 when the value does not fit. Truncation would under-price gas.
+func modexpLength(b []byte) uint64 {
+	v := new(big.Int).SetBytes(b)
+	if !v.IsUint64() {
+		return math.MaxUint64
+	}
+	return v.Uint64()
+}
+
 func (c *bigModExp) RequiredGas(input []byte) uint64 {
 	input = padRight(input, 96)
 
-	baseLen := new(big.Int).SetBytes(input[0:32]).Uint64()
-	expLen := new(big.Int).SetBytes(input[32:64]).Uint64()
-	modLen := new(big.Int).SetBytes(input[64:96]).Uint64()
+	baseLen := modexpLength(input[0:32])
+	expLen := modexpLength(input[32:64])
+	modLen := modexpLength(input[64:96])
 
 	// Calculate adjusted exponent length for gas.
 	adjExpLen := adjustedExpLen(expLen, baseLen, input[96:])
 
-	// Gas = max(200, floor(mult_complexity * iter_count / 3))
+	// Gas = max(200, floor(mult_complexity * iter_count / 3)) with
+	// overflow-checked arithmetic saturating to MaxUint64 (EIP-2565),
+	// matching the reference client bit for bit.
 	maxLen := baseLen
 	if modLen > maxLen {
 		maxLen = modLen
 	}
-	words := (maxLen + 7) / 8
-	multComplexity := words * words
-
-	gas := multComplexity * maxUint64(adjExpLen, 1) / 3
+	words, carry := bits.Add64(maxLen, 7, 0)
+	if carry != 0 {
+		return math.MaxUint64
+	}
+	words /= 8
+	carry, multComplexity := bits.Mul64(words, words)
+	if carry != 0 {
+		return math.MaxUint64
+	}
+	carry, gas := bits.Mul64(multComplexity, maxUint64(adjExpLen, 1))
+	if carry != 0 {
+		return math.MaxUint64
+	}
+	gas /= 3
 	if gas < 200 {
 		gas = 200
 	}
 	return gas
 }
+
+// maxModExpRunLength bounds the operand sizes bigModExp.Run will allocate
+// for. Any input beyond this costs more gas than any realistic block or RPC
+// gas limit can pay for, so rejecting it cannot change a reachable execution
+// outcome; it only stops unauthenticated memory exhaustion.
+const maxModExpRunLength = 32 * 1024 * 1024
 
 func (c *bigModExp) Run(input []byte) ([]byte, error) {
 	input = padRight(input, 96)
@@ -211,13 +241,16 @@ func (c *bigModExp) Run(input []byte) ([]byte, error) {
 	expLen := new(big.Int).SetBytes(input[32:64])
 	modLen := new(big.Int).SetBytes(input[64:96])
 
-	// Sanity check lengths.
+	// Sanity check lengths before any input-sized allocation.
 	if baseLen.BitLen() > 32 || expLen.BitLen() > 32 || modLen.BitLen() > 32 {
 		return nil, errors.New("modexp: length overflow")
 	}
 	bLen := baseLen.Uint64()
 	eLen := expLen.Uint64()
 	mLen := modLen.Uint64()
+	if bLen > maxModExpRunLength || eLen > maxModExpRunLength || mLen > maxModExpRunLength {
+		return nil, errors.New("modexp: length exceeds execution limit")
+	}
 
 	// Extract base, exp, mod from input data after the 96-byte header.
 	data := input[96:]
@@ -277,7 +310,8 @@ func getDataSlice(data []byte, offset, length uint64) []byte {
 		return result
 	}
 	end := offset + length
-	if end > uint64(len(data)) {
+	// Guard against offset+length wrapping past 2^64 into a small value.
+	if end < offset || end > uint64(len(data)) {
 		end = uint64(len(data))
 	}
 	copy(result, data[offset:end])
@@ -285,6 +319,8 @@ func getDataSlice(data []byte, offset, length uint64) []byte {
 }
 
 // adjustedExpLen calculates the adjusted exponent length for modexp gas.
+// Lengths arrive saturated at MaxUint64; every step is overflow-checked so a
+// huge exponent length inflates gas instead of wrapping it.
 func adjustedExpLen(expLen, baseLen uint64, data []byte) uint64 {
 	if expLen <= 32 {
 		expData := getDataSlice(data, baseLen, expLen)
@@ -301,7 +337,15 @@ func adjustedExpLen(expLen, baseLen uint64, data []byte) uint64 {
 	if firstExp.Sign() > 0 {
 		adj = uint64(firstExp.BitLen() - 1)
 	}
-	return adj + 8*(expLen-32)
+	term, carry := bits.Mul64(expLen-32, 8)
+	if carry != 0 {
+		return math.MaxUint64
+	}
+	term, carry = bits.Add64(term, adj, 0)
+	if carry != 0 {
+		return math.MaxUint64
+	}
+	return term
 }
 
 // maxUint64 returns the larger of a and b.

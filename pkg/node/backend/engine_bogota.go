@@ -250,6 +250,11 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 		if err != nil || types.IsFOCILExcluded(tx) {
 			continue
 		}
+		// EIP-7805 step 3 uses the current chain's transaction rules. A
+		// disabled envelope cannot become an IL obligation or an I+ policy gap.
+		if bc.Config().ValidateBlockTransactionType(tx, block.Number(), block.Time()) != nil {
+			continue
+		}
 		if end == nil {
 			end, err = newInclusionEndState(bc, block)
 			if err != nil {

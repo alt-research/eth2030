@@ -1,3 +1,10 @@
+## PR #177 merge reconciliation (2026-12-04)
+
+- [x] Inspect both histories and read the pinned merged EIP-7805 rules.
+- [x] Preserve Frame/blob exclusion, byte capacity and security hardening together; cover inactive AA/LocalTx omission with a red/green regression.
+- [x] Retain archived M0 inputs and retired workflow decisions; regenerate current source-bound evidence from fresh logs.
+- [x] Verify full tests, affected race, source checks, build/vet and website export; prepare the existing PR update. Publication and latest-head hosted outcomes are tracked on PR #177.
+
 ## Merged EIP-7805 follow-up (2026-12-03)
 
 - [x] Isolate work from upstream master 81ad019f and read merged EIP-7805 fa75b0dd.
@@ -7,6 +14,22 @@
 - [x] Replace outdated expectations and cover exact boundaries, independent candidates and native RPC/restart.
 - [x] Update current source/status documentation; preserve historical qualification and closed composition gates.
 - [x] Pass affected/full tests, race checks, vet, builds and relevant tooling; prepare the verified branch and English PR for publication. Hosted delivery and CI are tracked in the PR.
+
+## PR #176 merge conflict resolution (2026-12-04)
+
+- [x] Inspect the current PR and upstream heads in an isolated worktree.
+- [x] Preserve both security-audit and website-domain tracking entries when resolving STATUS.md.
+- [x] Run the local Go build, affected security suites and website build/export checks; check the merged diff.
+- [x] Prepare the validated merge for the existing PR branch; publication and GitHub mergeability are tracked directly on PR #176.
+
+## PR #176 CI repair (2026-12-03)
+
+- [x] Remove the remaining six Heze/PROOF devnet jobs and bridge-backend; validate the three-family aggregate, source evidence and local build; request cancellation of retired workflow runs. Publication is tracked on PR #176.
+- [x] Remove only base/extensions/heze from the interop matrix; validate dependent evidence and the local build. Publication is tracked on PR #176.
+- [x] Inspect failed hosted jobs and isolate the PR branch from existing work.
+- [x] Explicitly opt the AA integration fixture into its experimental chain profile and cover default rejection.
+- [x] Rerun build, vet, full/race tests and regenerate source-bound Hegotá evidence from actual logs.
+- [x] Prepare the verified PR update; publication and hosted outcomes are tracked directly on PR #176.
 
 ## Current Glamsterdam conformance closure (2026-11-25)
 
@@ -544,7 +567,7 @@ gap against current code before starting — parts of the 2026-03 gap analysis a
 ### Track 6 — Devnet and site
 
 - [x] Gloas devnet dependency (recorded at `a75a67a`); full-feature devnet run validating ePBS + FOCIL + BAL together. (full-feature-eth2030: fulu@32, gloas@64+Amsterdam BAL enforcement, heze@96 all clean; newPayloadV5 with BAL accepted from lighthouse 8.4.0-rc.0; follow-up: expose blockAccessListHash in the eth_getBlockByNumber serializer.)
-- [ ] Site publishing: deployment workflow names `eth2030.com` while GitHub Pages binds `eth2030.altllm.ai`.
+- [ ] Verify the updated GitHub Pages export at [eth2030.com](https://eth2030.com/).
 
 Recommended start order: Track 1 (ePBS PTC + fork-choice is the largest single P0), Track 3 snap-sync in parallel, Track 6 devnet as the integration gate.
 

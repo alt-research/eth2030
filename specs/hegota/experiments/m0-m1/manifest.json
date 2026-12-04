@@ -12,7 +12,7 @@
       "sources": [
         "specs/hegota/group-c.json",
         "specs/hegota/group-d.json",
-        "specs/hegota/experiments/m0-m1/baselines/group-e-pr173.json"
+        "specs/hegota/experiments/m0-m1/baselines/group-e.json"
       ],
       "qualification": "existing records only; no transfer to new experiment"
     },
@@ -247,9 +247,10 @@
       "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
     },
     {
-      "path": "specs/hegota/experiments/m0-m1/baselines/group-e-pr173.json",
+      "path": "specs/hegota/experiments/m0-m1/baselines/group-e.json",
       "sha256": "d1b0fe33fa6e196519d5a7198e5b36ea0ba652da9cccded1118ce5159655f3fe",
-      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269",
+      "original_path": "specs/hegota/group-e.json"
     },
     {
       "path": "docs/reviews/pr-173/NORMATIVE_SCOPE.md",
@@ -257,9 +258,10 @@
       "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
     },
     {
-      "path": "docs/reviews/pr-173/DEVNET_TESTING.md",
+      "path": "specs/hegota/experiments/m0-m1/baselines/DEVNET_TESTING.md",
       "sha256": "dc2cf76004af0066136ab774dd81e2bcae0fb80f3460d03d67544b7b8008070f",
-      "revision": "28506ab19e61f33198d24028a54c53060f9c3269"
+      "revision": "28506ab19e61f33198d24028a54c53060f9c3269",
+      "original_path": "docs/reviews/pr-173/DEVNET_TESTING.md"
     }
   ],
   "public_activation": false,
@@ -297,5 +299,6 @@
     "qualification": "docs/reviews/pr-175/NATIVE_QUALIFICATION.json",
     "public_activation": false,
     "independent_el": false
-  }
+  },
+  "ci_removal_note": "Removed hosted workflows are not baseline execution evidence. Preserve the original PR173 group-E register and reproduction document as immutable baseline bytes; current CI scheduling is recorded in the PR176 qualification follow-up."
 }

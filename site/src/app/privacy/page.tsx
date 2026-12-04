@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { GITHUB_URL } from '@/lib/constants';
+import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy — ETH2030',
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
             <h2 className="text-lg font-semibold text-eth-text mb-3">1. Overview</h2>
             <p>
               This Privacy Policy describes how the ETH2030 project (&ldquo;we&rdquo;, &ldquo;us&rdquo;) handles
-              information when you visit our website (<a href="https://eth2030.altllm.ai" className="text-eth-purple hover:underline">eth2030.altllm.ai</a>)
+              information when you visit our website (<a href={SITE_URL} className="text-eth-purple hover:underline">{SITE_HOST}</a>)
               or interact with our open-source software. We are committed to minimizing data collection and
               respecting your privacy.
             </p>

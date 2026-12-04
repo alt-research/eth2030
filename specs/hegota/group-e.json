@@ -473,17 +473,20 @@
       "criteria": [
         {
           "id": "E44.1",
-          "statement": "exact envelope presence and type/signature/chain validity",
+          "statement": "exact envelope presence and type/signature/chain validity; inactive envelopes follow the chain security allowlist before omission policy evaluation",
           "clauses": [
             "EIP-7805 inclusion satisfaction; EIP-8369 Profile 1; EIP-7934 complete RLP size"
           ],
           "files": [
+            "pkg/core/config/chain_config.go",
             "pkg/core/types/frame_8141.go",
             "pkg/focil/profile1.go",
-            "pkg/focil/vops_reference.go"
+            "pkg/focil/vops_reference.go",
+            "pkg/node/backend/inclusion_type_gate_test.go"
           ],
           "tests": [
-            "github.com/eth2030/eth2030/focil::TestGroupEProfile1AuthenticatedAccountsWithoutExecution"
+            "github.com/eth2030/eth2030/focil::TestGroupEProfile1AuthenticatedAccountsWithoutExecution",
+            "github.com/eth2030/eth2030/node/backend::TestMerged7805OmissionRespectsSecurityTypeGates"
           ]
         },
         {
@@ -900,7 +903,6 @@
   ],
   "additional_artifacts": [
     ".github/workflows/ci.yml",
-    ".github/workflows/hegota-e-interop.yml",
     "docs/plans/hegota-e/COMPOSITION.md",
     "docs/plans/hegota-e/PLAN.md",
     "docs/reviews/pr-172/EXTERNAL_HEZE.md",

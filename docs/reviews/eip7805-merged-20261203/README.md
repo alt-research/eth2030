@@ -4,11 +4,15 @@ Normative source: [EIPs #12723](https://github.com/ethereum/EIPs/pull/12723),
 merged December 2, 2026 as
 `fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac`; EIP file blob
 `4cb16f55ecb24d368d8f8a907b25857c34e9277e`.
+The December 4 reconciliation with PR #176 is documented in
+[MERGE_VALIDATION.md](MERGE_VALIDATION.md). Historical validation below retains
+its original source/date.
+
 The byte-identical snapshot is
 [`eip-7805.md`](../../../specs/hegota/upstream/2026-12-03/eip-7805.md).
 The read-only reference submodules and historical snapshots are unchanged.
 M0 retains its original Group E bytes in
-[the archived PR173 register](../../../specs/hegota/experiments/m0-m1/baselines/group-e-pr173.json);
+[the archived PR173 register](../../../specs/hegota/experiments/m0-m1/baselines/group-e.json);
 its preserved digest is unchanged and is not replaced with the new profile.
 
 ## Implemented rules

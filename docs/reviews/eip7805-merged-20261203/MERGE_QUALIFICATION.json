@@ -1,0 +1,169 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "merge_parents": {
+    "head_parent": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+    "upstream_parent": "09848f0743c05ae5cc3b0d6952b1066fcd2e5a87",
+    "scope": "Current-source validation of merged EIP-7805 plus PR176 security and retired CI decisions. Historical source-specific reports are retained in Git.",
+    "type_gate_regression": "TestMerged7805OmissionRespectsSecurityTypeGates"
+  },
+  "source_fingerprint_sha256": "a6562ba5061781deac2381f55d160f341180898ee44f8f67eb0c0eb90cef3e82",
+  "source_manifest": "evidence/hegota-a/runtime.json",
+  "full_suite": {
+    "log_sha256": "583ec3d30e20de0799eaecec9a5d6c748264e133bb3893fb1825efa8abbefdff",
+    "named_test_or_subtest_events": {
+      "pass": 24652,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 228,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 249,
+    "completed_packages": 249,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./..."
+  },
+  "race_suite": {
+    "log_sha256": "a252ed18ce613e0b01fb67283c3d081cb65b8acf5b6ff43131e7ade0ca672392",
+    "named_test_or_subtest_events": {
+      "pass": 14169,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 48,
+      "fail": 0,
+      "skip": 0
+    },
+    "started_packages": 48,
+    "completed_packages": 48,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race -json -count=1 -timeout=15m ./bal ./cmd/eth2030 ./cmd/hegota-e-fixture ./cmd/hegota-feature-fixture ./cmd/hegota-lab ./cmd/send-frame ./consensus ./core ./core/block ./core/chain ./core/config ./core/eftest ./core/eips ./core/execution ./core/framepay ./core/frameproof ./core/rawdb ./core/types ./core/vm ./crypto/bls ./crypto/leansphincs ./crypto/pqc ./das/custody ./eiptest ./engine ./engine/blobsbundle ./engine/payload ./epbs ./eth ./focil ./focil/heze ./node ./node/backend ./p2p ./p2p/ethproto ./proofs ./research/hegota/proof12714 ./rlp ./rpc ./rpc/batch ./rpc/ethapi ./rpc/types ./ssz ./sync/beacon ./sync/inserter ./trie/mpt ./txpool ./zkvm"
+  },
+  "source_checks": {
+    "A": {
+      "tasks": 7,
+      "criteria": 26
+    },
+    "B": 79,
+    "C": 106,
+    "D": 55,
+    "E": 60,
+    "M1": 21
+  },
+  "python": {
+    "normal": {
+      "tests": 141,
+      "log_sha256": "5f7fd5ee9930f5f633afc10b86721f1a0c15ca42c55c8a8ed9d9c7fa930567f1"
+    },
+    "optimized": {
+      "tests": 141,
+      "log_sha256": "d3d1c288b310e2912a41d05eb8dc143c3a49e6a9fa173cc95598570bae62984d"
+    },
+    "devnet_normal": {
+      "python": "3.14.7",
+      "tests": 98,
+      "log_sha256": "55f30ec224c6f7e47cf08d083123d6040595f76ba05c5700cc90fcbc4769edbc"
+    },
+    "devnet_optimized": {
+      "python": "3.14.7",
+      "tests": 98,
+      "log_sha256": "c02f5f07f4d8e543c05e78982d085c968b88f8b5a93f2220aea941b03192b41f"
+    },
+    "record": "docs/reviews/eip7805-merged-20261203/MERGE_VALIDATION.md"
+  },
+  "baseline": {
+    "reference_backend": "upstream/go-ethereum@v1.17.10/tests.StateTest.RunNoVerify",
+    "expected": 12,
+    "executed": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "build": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./... and both entrypoints",
+    "exit_code": 0
+  },
+  "vet": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go vet ./...",
+    "exit_code": 0
+  },
+  "website": {
+    "production_build_exit_code": 0,
+    "export_check_exit_code": 0,
+    "static_pages": 157
+  },
+  "semantic_controls": [
+    {
+      "name": "Frame-base-exclusion",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/core/types::TestMerged7805ExcludedTransactionClasses",
+      "log_sha256": "56c204620cda883fce92098071fa4b20fb16c58878f511cf747ddff1740ae151"
+    },
+    {
+      "name": "final-system-size",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/node/backend::TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "log_sha256": "09123a7bd384c9774b55e1f6d741e0080441e838fe21175c315942a8035e62d8"
+    },
+    {
+      "name": "payload-BAL-bytes",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/node/backend::TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "log_sha256": "fb801a66cb11480460cf0d86295d1a78b7ad6a6f9429091f3589172e90351448"
+    },
+    {
+      "name": "payload-byte-exemption",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/node/backend::TestMerged7805SizeExcusesOmission",
+      "log_sha256": "65db7043b94880ca6be3811fa99772e5db8945d506476b785ff419cba4b6ca6a"
+    },
+    {
+      "name": "payload-request-bytes",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/node/backend::TestMerged7805FinalBytesAndHistoricalReconstruction",
+      "log_sha256": "9d2ef70292de551ab94c1046c653f403c99e655caf7901d718a5e65c5bfcf9ab"
+    },
+    {
+      "name": "pool-Frame-exclusion",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionExcludesKeyedFrames",
+      "log_sha256": "cb2b7f4ec6ef8c7ea3ffba38c4bca74addd1b7d10a838cb4c2e28b568b2440eb"
+    },
+    {
+      "name": "request-commitment",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/core/chain::TestMerged7805ValidatedFinalRequestsStorage",
+      "log_sha256": "126bfd8d4eb0e2942446301079173af8d9504c5558f56e9e004109b51596c231"
+    },
+    {
+      "name": "request-persistence",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/core/chain::TestMerged7805ValidatedFinalRequestsStorage",
+      "log_sha256": "2b1ca49a75f7ce0505a29ae7ca57e0f417f28a05efaf5b0e3505f9f1e44c95dd"
+    },
+    {
+      "name": "type-gate-control",
+      "compiled": true,
+      "expected_failure_detected": true,
+      "consumer": "github.com/eth2030/eth2030/node/backend::TestMerged7805OmissionRespectsSecurityTypeGates",
+      "log_sha256": "be1ca9dc10a6387ee055c88495ab30e4103f2d0ee9adda3ab91eb146be8d5c87"
+    }
+  ],
+  "preserved_upstream_security_files": 31,
+  "historical_qualification": "docs/reviews/eip7805-merged-20261203/QUALIFICATION.json at 9addfb70",
+  "public_activation": false,
+  "new_independent_client_or_devnet_run": false,
+  "hosted_ci": "Separate latest-head GitHub checks; local results do not imply hosted success."
+}

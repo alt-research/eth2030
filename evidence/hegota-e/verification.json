@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+  "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -242,9 +242,9 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085",
+    "log_sha256": "afc203d8c7aafd160e485fa1d1f2c7f4b3c3e3d0115449ec8e65f3ebf43d6e64",
     "named": {
-      "pass": 24700,
+      "pass": 24726,
       "skip": 124
     },
     "packages": {
@@ -257,12 +257,5 @@
     "revision": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
     "record": "https://github.com/alt-research/eth2030/blob/c1b84f1843b76b83e49a262e3d874ac146617ef7/evidence/hegota-e/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
-  },
-  "format_only_source_follow_up": {
-    "revision": "4ac01def",
-    "file": "pkg/core/chain/blockchain.go",
-    "gofmt_output_exact_match": true,
-    "record": "docs/reviews/pr-180/VALIDATION.json",
-    "scope": "Full/race logs are from the same gofmt-normalized Go source; formatting is not claimed as a new execution."
   }
 }

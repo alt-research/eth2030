@@ -1,26 +1,26 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_base_commit": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+  "source_base_commit": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
   "branch_baseline": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
-  "source_fingerprint_sha256": "d47aefdd59cb669a8c374db5927166368eac29eaa058e93618574d2f97ac2431",
+  "source_fingerprint_sha256": "977f556c9f8e90a4022b3c557d925637f32a901eff9e369fe72863c3adfd5479",
   "host": {
     "os": "darwin",
     "architecture": "arm64",
     "go": "go version go1.26.8 darwin/arm64"
   },
   "build": {
-    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./...; both native and geth entrypoints built/versioned",
+    "command": "env -u GOROOT GOFLAGS=-p=3 go -C pkg build ./...; both native and geth entrypoints built/versioned",
     "exit_code": 0
   },
   "vet": {
-    "command": "env -u GOROOT GOFLAGS=-p=4 go vet ./...",
+    "command": "env -u GOROOT GOFLAGS=-p=3 go -C pkg vet ./...",
     "exit_code": 0
   },
   "full_suite": {
-    "log_sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085",
+    "log_sha256": "afc203d8c7aafd160e485fa1d1f2c7f4b3c3e3d0115449ec8e65f3ebf43d6e64",
     "named_test_or_subtest_events": {
-      "pass": 24700,
+      "pass": 24726,
       "fail": 0,
       "skip": 124
     },
@@ -32,12 +32,12 @@
     "started_packages": 249,
     "completed_packages": 249,
     "exit_code": 0,
-    "command": "env -u GOROOT GOFLAGS=-p=4 go test -json -count=1 -timeout=15m ./..."
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./..."
   },
   "race_suite": {
-    "log_sha256": "a1df09cee48fa899458ad8c50141505fa97329945220907011234f327b955a59",
+    "log_sha256": "2c3d80404dc6955bc8e0b99b3be5afe32052e77da29eee6f1f027889eec4e2ae",
     "named_test_or_subtest_events": {
-      "pass": 10476,
+      "pass": 10502,
       "fail": 0,
       "skip": 120
     },
@@ -55,6 +55,8 @@
       "GOROOT",
       "GOFLAGS=-p=3",
       "go",
+      "-C",
+      "pkg",
       "test",
       "-race",
       "-json",
@@ -111,7 +113,7 @@
   "python_checks": {
     "source_admission": "72 proposals; 15 repository roles; 108 pinned files; 99 local normative hashes",
     "checker_regressions": 171,
-    "log_sha256": "1b3c4eed5a0e5daa86a72759b4ce05d20189b2fc905a979f86c01e38c4256786",
+    "log_sha256": "a7c89501a93d2490e97afc8b17bbee910b03d9351d5f334b3e4bb207772a399c",
     "codec_goldens": 7,
     "arithmetic_oracles": 5,
     "native_gas_cases": 5,
@@ -122,7 +124,7 @@
     "unexecuted_latest_spec_seeds": 0,
     "optimized_mode": {
       "checker_regressions": 171,
-      "log_sha256": "98139fedd1f67fa9ca9cfefa39e1096e469d18d00837898e3b7c1d4fef60562b"
+      "log_sha256": "127ba1c5908e6fd6d892d8ac521f4f811390661942ce0f2e9fe99e245144afa4"
     },
     "pending_recheck": false
   },
@@ -130,8 +132,8 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "d47aefdd59cb669a8c374db5927166368eac29eaa058e93618574d2f97ac2431",
-    "test_log_sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085",
+    "source_fingerprint_sha256": "977f556c9f8e90a4022b3c557d925637f32a901eff9e369fe72863c3adfd5479",
+    "test_log_sha256": "afc203d8c7aafd160e485fa1d1f2c7f4b3c3e3d0115449ec8e65f3ebf43d6e64",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody": "pass",
@@ -246,15 +248,15 @@
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "678c8b050849a5f4784a9a07d0309208b17103886b4e7955fb65d8bc736c2b1a",
-    "evidence/hegota-a/skipped-tests.json": "db25782fc08f2b6dc0f6aa23ae84dab0ec51b4a9e2851b509e10f10e41f0bc1e",
-    "evidence/hegota-b/verification.json": "eb0cd857c375362a71daa529a9a2a51bd57e37567fb7497024b36b76f9e5ac02",
-    "evidence/hegota-c/verification.json": "e3c83b52cf68778da6b913ff51095cb326d430f932341799c306a98a3e539f79",
-    "evidence/hegota-d/verification.json": "bb97b8612e0a8364230ae80dbc0d04a2fc9857700310fd9650477a6d38f6386c",
+    "evidence/hegota-a/runtime.json": "6a2d730aa584e969d5713925070a2600f9350412395cc29966c30a9395ce32e6",
+    "evidence/hegota-a/skipped-tests.json": "51c1f7929d2676e05ef643b65d5a6e4fa3ea5fddcdd1c3a685aa99fcde27136e",
+    "evidence/hegota-b/verification.json": "d1ce2322dca82cba10ed672ff129580ff2366a01944b6d567e51bd739de9a3f8",
+    "evidence/hegota-c/verification.json": "7571a90dab9cc89cb992885b5e5a73ea2471ce293f408c8149029ad360b61aff",
+    "evidence/hegota-d/verification.json": "86ab66704f4f455f5499f94e719e5c8db48c9968f3c35e27c621b06750dd241f",
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "29a9fecfcaf3eff99483d6e9568d4a79f375a51f91442d8d2717241d1ea2e299",
-    "evidence/hegota-e/verification.json": "b15a08acc4be9552108346708e33b2f67fcab58f59d54e4672d9f47de569ef77",
+    "evidence/hegota-e/verification.json": "614a880f1e8df46edc786eb5129216b7b7cc3f5e8bd58e82800377d4605726e6",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -326,6 +328,7 @@
     "pkg/core/eips/inclusion_list.go": "1a34f156042223378e7de433090df5b9121d332da7fc0adafcabb6e7d5a7b066",
     "pkg/core/eips/inclusion_selection.go": "15d8668cf8e143cc66262e2ee4b19ba439a76ea4652147152c645356158e1d59",
     "pkg/core/eips/inclusion_selection_test.go": "7c32e8e3c02b0d89ff6a037830aeea8eab6861ad3d1b93244d5c42636b3c0194",
+    "pkg/core/execution/amsterdam_message.go": "123817f75c3bc0be4465abc9c451d87f2cbea2ba27c562dffe414f85495b5fd3",
     "pkg/core/execution/assertion_7906.go": "c10d7cef9dc1588dca02a81713357c7698b0cded00028bb6bc410ac2aefabf66",
     "pkg/core/execution/assertion_7906_test.go": "926454f9677a0190b474805ec47e7315dc7a5cdda3eb035f19313fdca49e190f",
     "pkg/core/execution/assertion_adoption_7906_test.go": "6388164511c786be47e3de12ec838009c2de6d49984f5a7465d00a6be4166ac1",
@@ -366,10 +369,11 @@
     "pkg/core/execution/processor_security_test.go": "7751f0a7d93392dad1b18a4a29e0ec7093334b2083f7a95891805f5d57b0b9ae",
     "pkg/core/execution/proof12714_lifecycle_test.go": "f99e63c13a2b144840606f0dd12863dd539fc21b048b41c3ca454dfa20e4e6ba",
     "pkg/core/execution/proof12714_test.go": "6d8d82ba0ae6bd513d97fa90b6a8217e0cb4dcb4c6a23fff8379e869388d975a",
+    "pkg/core/execution/proof_claims_calls_test.go": "e9d4d29197204c69d1b4b2f2a5081fee2f08a3945b8f0f4e28641c8c08b1e8d6",
     "pkg/core/execution/proof_claims_test.go": "135f1961c37a85e6e698812ffc9ade215c9683356c20f75354b7b8e7236f9625",
     "pkg/core/execution/proof_claims_validation.go": "8a40ae3ad43c27ee07abb27cf36517ea51351fbbe93ff34f449432ffa739368d",
     "pkg/core/execution/requests.go": "c1ede7cd7b431eea81c06565a437ab9ff382913f7013e35b4eb858dcbe881a83",
-    "pkg/core/framepay/contracts/proof-claims/generate.py": "856c85780eeb26fdbd12af4bd566eba2880a882f7a7776394041e389787d6b87",
+    "pkg/core/framepay/contracts/proof-claims/generate.py": "e927d9380b65979ac4044afd691fb3025ac852363bb9e2aa521e7efb2e2980c5",
     "pkg/core/framepay/contracts/proof12714/generate.py": "553218e80a43b5d215d05a3d65fbac9d99d7e2425c99e7e2516797a7b6dc2fa6",
     "pkg/core/framepay/paymaster.go": "71a38170cdcd2d5bf928cab6148e2d819a7bd9291f6468fa18698e70b3ca2473",
     "pkg/core/framepay/paymaster_12041.go": "9af006828282c194fa8ca4207b088ddd42a674435635be5945f36f9b292ab61c",
@@ -418,7 +422,7 @@
     "pkg/core/types/header_rlp_strict_test.go": "10264e85530958eb5de64138fcf6d68bcca6277b1026895cb0ade19d8263b5e5",
     "pkg/core/types/inclusion_capacity.go": "1d9194bf3caea971b407d2c832c62a46d206922ff5c7f278d778265826c201cb",
     "pkg/core/types/inclusion_capacity_test.go": "6d1836a6d4b0624a0304682aa815ee707e78f18c345ea297653c0de838a6f4c7",
-    "pkg/core/types/proof_claims.go": "1c3ce82d1b9febd8e3f01a6bcfdaaf6af811b473a34a3c7d6479ef6464d0d7bf",
+    "pkg/core/types/proof_claims.go": "9f138c31f472cca1e3b0ae3b774c3bf55881413f51c80b3ca6b00371ab7756b8",
     "pkg/core/types/proof_claims_test.go": "fdf1d22d8a8a8493cd550cc19710e5fb93e7059d22ae6cbc0e866c35c57fba5d",
     "pkg/core/types/receipt.go": "86ca053d1d7c25da0aa512ccdec2bcb9dab53317ad0f10a329e43acbe7d05ca1",
     "pkg/core/types/testdata/dependency_ssz/generate.py": "48f01f1441749efbbb1bb4d5e6df246354035581fdd85f0c3d578dec26e09140",
@@ -429,11 +433,11 @@
     "pkg/core/types/tx_multidim.go": "c5ce82d9b4a0d041ff714849b8e093dd9bd463b49103801cb0f735f23155daea",
     "pkg/core/types/tx_validation_security_test.go": "1d420b6c1f9460641e5f2cbeb38ff50afb8de89e476d1f852616abcda25e5ddf",
     "pkg/core/vm/amsterdam_create.go": "5804146f3aaeba83048d01e54e62f1a8280ae60f653c00d3dea56fa2d445c1b1",
-    "pkg/core/vm/amsterdam_gas_table.go": "06dab2b7dd77ffbf267d3c1dff21e6f1b45fe77e970066bffed59fdf8b6dca8b",
+    "pkg/core/vm/amsterdam_gas_table.go": "98fb1f9ac79ce627767cbaa912fa43f7accfb981daeaef4d96ed097b3e741eda",
     "pkg/core/vm/assertion_7906.go": "d33ae6d353832aa63effc61b5230a1021d00807d3d2588084e0de21828468a39",
     "pkg/core/vm/assertion_7906_test.go": "c13f1a85cb6d9b1e25362e64b397316cd685ac327f3eda44c4608761e7433ba9",
     "pkg/core/vm/contract.go": "f491097f88f965d3aa72fdeb0a9f5b07e3a779389f8fa12e48dd5576ed7412f3",
-    "pkg/core/vm/delegation_gas.go": "202033366155b59b1f4d9e6f74e6ea6c34f5b8c7de03fffc7097b3dbddaacb8c",
+    "pkg/core/vm/delegation_gas.go": "e51a7ac4c0f837868da722841debd60fe05e64c099b1508a543433350035c05b",
     "pkg/core/vm/ecrecover_8151.go": "6fcdac0b9d8c235b4a69f9ab021afd5140110c04ce62ca6a3e8341814b9f5866",
     "pkg/core/vm/ecrecover_8151_test.go": "4d65054454fc9759237bc57d26ece4d316c375b091d3d7b7724ccb1ae1438cd5",
     "pkg/core/vm/eip7610.go": "eab729176402c44b10e2ae0c5c6bc7e0d7960cddd40127a14f9687f47c523749",
@@ -451,7 +455,7 @@
     "pkg/core/vm/frame_public_validation_test.go": "8af1c2c90c78e85070dd413db240946123de54a40219f7b740122ebd5faa9580",
     "pkg/core/vm/hegota_activation_test.go": "191393af7ec2e2bc486bc6c1cb8b002f88eb71c56d1036934fcb3292e761a915",
     "pkg/core/vm/instructions.go": "80e749f9f9bc41f04004775257cf9d0690d991098a33f218d9714d7110b15e71",
-    "pkg/core/vm/interpreter.go": "d08affedc99fd17d2683aa027f402564fdc185cb81b560b5d75c187800c7dc3b",
+    "pkg/core/vm/interpreter.go": "3a582ad8108225d7a2046082132e2a6c17542996dbaed2142a504f1c6bc2cfbf",
     "pkg/core/vm/interpreter_test.go": "dd4fc0ecd0708a324cda69bdf32d64c54f26f7085c825bcf7cae3ea82dcd5724",
     "pkg/core/vm/jump_table.go": "8ea2e7ffe827ec26813d7e86ad6c6af2f8ae6e36879aedecc1dc973221cb5f06",
     "pkg/core/vm/jump_table_test.go": "208b825a5b7c3a43bb4e4420a7b8edda5a5b54381e78f9a90ed42315267d964b",
@@ -461,8 +465,8 @@
     "pkg/core/vm/precompiles_modexp_security_test.go": "507de98b00fdcd1dcd1a1bbbe7755e476369829cfde9722abcfc760fbd1d2b43",
     "pkg/core/vm/proof12714.go": "4759b815f6c3c3487933d1d2275e65a76959a7c05dbe04a64ce29173e48a0c5b",
     "pkg/core/vm/proof12714_test.go": "2de6b89c58b74b911c1556e866d6c176073de3e75bc1edf85eb9351dd3accd1a",
-    "pkg/core/vm/proof_claims.go": "463f50473937f45db84b42cd063a5c41d03f6fc5f9b4988146d0c853b90993ae",
-    "pkg/core/vm/proof_claims_test.go": "b93a22881c2d3b609dfece5e72a83d6a35b6173e5e64907df395f1f4bada0aff",
+    "pkg/core/vm/proof_claims.go": "d74be2aa715bb7ac04c25b87fb2bedbac3a80eeaee4b07155c71513a6e4f4ebb",
+    "pkg/core/vm/proof_claims_test.go": "f94663d09f04d8b2c8872eed7ce608ec620eaa2808263869a116d8402034fffe",
     "pkg/core/vm/selfdestruct_8246.go": "4a2a0aa7bd974296147bf01f0fb79c7a92129ae3f5f08243132c2114987e5102",
     "pkg/core/vm/setcodefrom_8298.go": "58740a0b2fd07bd7195c92a15e4000a3e5f49a8a98db4528c23f8f2545eb2d9e",
     "pkg/core/vm/setcodefrom_8298_deferred_test.go": "b6ac270cdb57b9088b6efe83329cb2ec5b18a48dcd6419ea58fc3d6b563e8d08",
@@ -734,7 +738,7 @@
     "tools/hegota/check_m0_m1.py": "228dc73b859c8755c04611de38b569e73c8465fe3567d195d380de0dc1c5640d",
     "tools/hegota/check_native_m1.py": "d56d86b600d978a01515c37ad7249e9bc1503b50f81dc28cf068cb4cc4a649ea",
     "tools/hegota/check_pq_8288.py": "1ecec50c8c3b1186a585bffde4b996177177445dae23ace974b51a1b69674b2d",
-    "tools/hegota/check_proof_claims.py": "f5fbf524e38e623f8747967d24954c4b06fd1f334f5687838f573727a48c7034",
+    "tools/hegota/check_proof_claims.py": "71e5f02cebd85b74fa366be00dc001bd74fe0ca6ccce5fbc0f8484fe9c68635b",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "1bb5667441d9c139098e3630fac9833ef37ef6723be258338e1c80ff1901a4c2",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
@@ -759,28 +763,28 @@
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
   "group_b_qualification": {
-    "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+    "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
     "record": "evidence/hegota-b/verification.json",
     "native_consumers": 79,
     "public_complete": false,
     "scope": "Current full and required-package race execution; historical network/control campaigns are not relabeled."
   },
   "group_c_qualification": {
-    "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+    "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
     "record": "evidence/hegota-c/verification.json",
     "native_consumers": 106,
     "public_complete": false,
     "scope": "Current full and required-package race execution; historical network/control campaigns are not relabeled."
   },
   "group_d_qualification": {
-    "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+    "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
     "record": "evidence/hegota-d/verification.json",
     "native_consumers": 55,
     "public_complete": false,
     "scope": "Current full and required-package race execution; historical network/control campaigns are not relabeled."
   },
   "group_e_qualification": {
-    "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+    "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
     "record": "evidence/hegota-e/verification.json",
     "native_consumers": 60,
     "public_complete": false,
@@ -833,29 +837,15 @@
     "record": "docs/reviews/pr-179/MERGE_CI.md"
   },
   "latest_proof_tool_qualification": {
-    "python": {
-      "tests": 171,
-      "log_sha256": "1b3c4eed5a0e5daa86a72759b4ce05d20189b2fc905a979f86c01e38c4256786"
-    },
-    "python_optimized": {
-      "tests": 171,
-      "log_sha256": "98139fedd1f67fa9ca9cfefa39e1096e469d18d00837898e3b7c1d4fef60562b"
-    },
-    "devnet_python": {
-      "tests": 101,
-      "log_sha256": "8ae3470ca5b0834169ebd96a68b310ce8ddf1356fbe9a39d5df56bbde28a28e8"
-    },
-    "devnet_python_optimized": {
-      "tests": 101,
-      "log_sha256": "c96c24c356f531e8d1908787c739ecb17fd3c564ef1c242efb6a21c515a354d1"
-    },
-    "record": "docs/reviews/pr-180/VALIDATION.json"
-  },
-  "format_only_source_follow_up": {
-    "revision": "4ac01def",
-    "file": "pkg/core/chain/blockchain.go",
-    "gofmt_output_exact_match": true,
     "record": "docs/reviews/pr-180/VALIDATION.json",
-    "scope": "Full/race logs are from the same gofmt-normalized Go source; formatting is not claimed as a new execution."
+    "revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+    "normal": {
+      "tests": 171,
+      "log_sha256": "a7c89501a93d2490e97afc8b17bbee910b03d9351d5f334b3e4bb207772a399c"
+    },
+    "optimized": {
+      "tests": 171,
+      "log_sha256": "127ba1c5908e6fd6d892d8ac521f4f811390661942ce0f2e9fe99e245144afa4"
+    }
   }
 }

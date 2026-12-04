@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "4ac01defec146527db9770c1e4a1bbf2523e5b7c",
+  "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -67,7 +67,7 @@
     "pkg/core/vm/eip7610_test.go": "c8190b0b91d5ec1b1797e97fefe1ef79afd78ab61955a0f9f0ec17d10c2e5e0c",
     "pkg/core/vm/frame_8141.go": "fc502ed2569ffdf98660dffc2ac9f7ecc712dd4ce30697cd230bb4f851cf0fbd",
     "pkg/core/vm/frame_public_validation_test.go": "8af1c2c90c78e85070dd413db240946123de54a40219f7b740122ebd5faa9580",
-    "pkg/core/vm/interpreter.go": "d08affedc99fd17d2683aa027f402564fdc185cb81b560b5d75c187800c7dc3b",
+    "pkg/core/vm/interpreter.go": "3a582ad8108225d7a2046082132e2a6c17542996dbaed2142a504f1c6bc2cfbf",
     "pkg/eiptest/frame_creation_storage_test.go": "eddee0a952be83c6fd5bc898c4e4c845be19b2e4f5d8495deb6b62e1cef5dd98",
     "pkg/eiptest/stf.go": "ff5a3342c619e24ec056531af2c0dee6b1d16524867f944f47b56d64eb62885b",
     "pkg/eth/frame_c_protocol_test.go": "5493b5a2172013dfc208307973d3304d79ade082244a6ee8abe6264a5dfef16b",
@@ -136,7 +136,7 @@
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "adb86c5b402b0a885e5b536e87469d15ec2db9750e90c82b572a44399ed2d3c2",
+  "source_fingerprint_sha256": "e135bc19a74f34306b99be76332103bd03391e3fbaedf308750800df83f1bbd9",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,9 +246,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "9dd8cd6b11f4847a7e96c00d89bc1863f008dd0a4417f896e27492deaaec9085",
+    "log_sha256": "afc203d8c7aafd160e485fa1d1f2c7f4b3c3e3d0115449ec8e65f3ebf43d6e64",
     "named": {
-      "pass": 24700,
+      "pass": 24726,
       "skip": 124
     },
     "packages": {
@@ -261,12 +261,5 @@
     "revision": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
     "record": "https://github.com/alt-research/eth2030/blob/c1b84f1843b76b83e49a262e3d874ac146617ef7/evidence/hegota-c/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
-  },
-  "format_only_source_follow_up": {
-    "revision": "4ac01def",
-    "file": "pkg/core/chain/blockchain.go",
-    "gofmt_output_exact_match": true,
-    "record": "docs/reviews/pr-180/VALIDATION.json",
-    "scope": "Full/race logs are from the same gofmt-normalized Go source; formatting is not claimed as a new execution."
   }
 }

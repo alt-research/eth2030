@@ -4,9 +4,9 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "afc203d8c7aafd160e485fa1d1f2c7f4b3c3e3d0115449ec8e65f3ebf43d6e64",
+    "log_sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2",
     "named": {
-      "pass": 24726,
+      "pass": 24754,
       "skip": 124
     },
     "packages": {
@@ -15,7 +15,7 @@
     },
     "completed_packages": 249
   },
-  "source_fingerprint_sha256": "aadc51f32666210acb3ba6c5c646aa80272770c50db0352c6eecec7dd9c677b4",
+  "source_fingerprint_sha256": "ab931eec4a6d6a014708367cebe08fce751b1ce72caf7d3d901f370d4c418500",
   "artifacts": {
     "evidence/hegota-b/deployments.json": "98692332cc4ea5c6c4f2a3b65ba5592eceb44222bb690853153662004bddeefb",
     "pkg/bal/hash_test.go": "c1ee38defd1806d692866386a8e00911ee93177f0959f1b39f7d008c334c5f70",
@@ -46,7 +46,7 @@
     "pkg/core/execution/frame_warmness_test.go": "54c2951401d2ab5079a65d2c51928f3df04eef06169a1bd756d4d03af7893b22",
     "pkg/core/execution/hegota_activation_test.go": "fccbb8ad2341d2ffd310cdb9e2f1277d1db567dd03dde8c86f0bf618196dac65",
     "pkg/core/execution/hegota_semantic_goldens_test.go": "5b5d3541138f7e3da75bac47c067aa6639021f9ec6bdade303ea0ef5c3ea21b2",
-    "pkg/core/execution/processor.go": "1f6aae70c6187ca68d27dc47123e63ce34572c3a53215cd3156132c9ecc9f13d",
+    "pkg/core/execution/processor.go": "b43734d5c0e165a598edc1ee6e1701ede02cded5c79af500e22f8743bf92c66d",
     "pkg/core/execution/system_transitions_test.go": "fc40b4ceda664a8a0de10901750e5fe2c15fa5043d618f11e26c470db2fcd3c9",
     "pkg/core/types/frame_8141.go": "2e31fe4eca7136eb9b952b09960865b9c43b196dd8f71c577afd163b1c7bfda2",
     "pkg/core/types/frame_8141_fees.go": "9dac8caa196d7891ffd6b4c2192d5b10986c1b8ecfd38f795cd0fe3f037282f1",
@@ -68,7 +68,7 @@
     "pkg/core/vm/frame_8141_bal.go": "b665343c69af44b76032ce1e42258ce2f91a6f7827e08c555ed4e070f4bbd199",
     "pkg/core/vm/frame_8250.go": "4438f4eca10f2968858104f9e1bafb1d905833e091d5c797a4a502ac439bc953",
     "pkg/core/vm/frame_noncontext_test.go": "67be15df2a10a21871a37d4e83ed16b8c6a003397b648328323447f73f601fe5",
-    "pkg/core/vm/interpreter.go": "3a582ad8108225d7a2046082132e2a6c17542996dbaed2142a504f1c6bc2cfbf",
+    "pkg/core/vm/interpreter.go": "6e32afe09cf1fcf9c36864fbe5a77615518b47c6b76db4e73f19bfae39f34a68",
     "pkg/core/vm/jump_table.go": "8ea2e7ffe827ec26813d7e86ad6c6af2f8ae6e36879aedecc1dc973221cb5f06",
     "refs/EIPs/EIPS/eip-1153.md": "c0e7a2e793f3fa44f048b772a3fb4779199d29b6d240c97e3723ace1e46e1c40",
     "refs/EIPs/EIPS/eip-214.md": "9a5f743f3d670ea90561ee413e2536b5c85664761a64a27a638650a3b52a3dca",
@@ -172,10 +172,10 @@
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
-  "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
+  "source_revision": "8f7c0f53d264df1dd001e923060133ce617279de",
   "previous_qualification": {
-    "revision": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
-    "record": "https://github.com/alt-research/eth2030/blob/c1b84f1843b76b83e49a262e3d874ac146617ef7/evidence/hegota-b/verification.json",
+    "revision": "9b7c9bea22d786ccac7a36b66af0699092988fa2",
+    "record": "https://github.com/alt-research/eth2030/blob/9b7c9bea22d786ccac7a36b66af0699092988fa2/evidence/hegota-b/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
   }
 }

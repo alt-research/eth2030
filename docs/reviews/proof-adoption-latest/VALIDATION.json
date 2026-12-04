@@ -1,0 +1,455 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "branch_baseline": "9b7c9bea22d786ccac7a36b66af0699092988fa2",
+  "tested_source_commit": "8f7c0f53d264df1dd001e923060133ce617279de",
+  "eip_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
+  "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "main_source_fingerprint": "811ebdcc479de6cc71d9fc8b881ac9dbfee28f9441ed7ac960d9cb4ddc9fe237",
+  "source_scope": "Fresh complete full/race/native-PQ execution after the transaction gas-state fix. Earlier 7308e2c3 results retain their identities and are not relabeled. No Go production/test change follows the tested source commit.",
+  "runs": [
+    {
+      "log_sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2",
+      "named": {
+        "pass": 24754,
+        "skip": 124
+      },
+      "packages": {
+        "pass": 228,
+        "skip": 21
+      },
+      "completed_packages": 249,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionClaimsMigrationP256RecoveryAndAuthority": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsPreserveTransactionGasState": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope": "pass",
+        "github.com/eth2030/eth2030/core/vm::TestLatestAdoptionBALUsesLastActualWrite": "pass",
+        "github.com/eth2030/eth2030/node::TestLatestAdoptionRPCP2PEngineBALAndRestart": "pass",
+        "github.com/eth2030/eth2030/sync/statesync::TestLatestAdoptionSnapRebaseRequiresRetainedBytecode": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolMutableHelpersAndImmutableProxies": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolRetirementAndReorg": "pass"
+      }
+    },
+    {
+      "log_sha256": "a0b6e6f1c42d44d78f70ea2523c84269c90523895c2bad8931d9630c6015277f",
+      "named": {
+        "pass": 10562,
+        "skip": 120
+      },
+      "packages": {
+        "pass": 39
+      },
+      "completed_packages": 39,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionClaimsMigrationP256RecoveryAndAuthority": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsPreserveTransactionGasState": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope": "pass",
+        "github.com/eth2030/eth2030/core/vm::TestLatestAdoptionBALUsesLastActualWrite": "pass",
+        "github.com/eth2030/eth2030/node::TestLatestAdoptionRPCP2PEngineBALAndRestart": "pass",
+        "github.com/eth2030/eth2030/sync/statesync::TestLatestAdoptionSnapRebaseRequiresRetainedBytecode": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolMutableHelpersAndImmutableProxies": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolRetirementAndReorg": "pass"
+      }
+    },
+    {
+      "log_sha256": "1e95026098ee4e01e53189d5255a910614a6ac9446f98aba67451b77f62bfe9f",
+      "named": {
+        "pass": 144
+      },
+      "packages": {
+        "pass": 4
+      },
+      "completed_packages": 4,
+      "required_passes": {
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/adopted-wallet-authorizes-after-restart": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/invalid-proof-import": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/mutated-signature": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/valid-foreign-key": "pass"
+      }
+    }
+  ],
+  "commands": {
+    "full": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./...",
+    "race": [
+      "env",
+      "-u",
+      "GOROOT",
+      "GOFLAGS=-p=3",
+      "go",
+      "-C",
+      "pkg",
+      "test",
+      "-race",
+      "-json",
+      "-count=1",
+      "-timeout=15m",
+      "./bal",
+      "./cmd/eth2030",
+      "./cmd/hegota-e-fixture",
+      "./cmd/hegota-feature-fixture",
+      "./cmd/send-frame",
+      "./core",
+      "./core/block",
+      "./core/chain",
+      "./core/config",
+      "./core/eftest",
+      "./core/eips",
+      "./core/execution",
+      "./core/framepay",
+      "./core/frameproof",
+      "./core/types",
+      "./core/vm",
+      "./crypto/bls",
+      "./crypto/leansphincs",
+      "./crypto/pqc",
+      "./eiptest",
+      "./engine",
+      "./engine/blobsbundle",
+      "./engine/payload",
+      "./epbs",
+      "./eth",
+      "./focil",
+      "./focil/heze",
+      "./node",
+      "./node/backend",
+      "./p2p/ethproto",
+      "./proofs",
+      "./research/hegota/proof12714",
+      "./rpc/ethapi",
+      "./rpc/types",
+      "./sync/inserter",
+      "./trie/announce",
+      "./txpool",
+      "./zkvm",
+      "./sync/statesync"
+    ],
+    "pq": "env -u GOROOT go -C pkg/research/pq8288 test -p=1 -race -tags leanvm -json -count=1 ./...",
+    "build": "env -u GOROOT GOFLAGS=-p=3 go -C pkg build ./...",
+    "vet": "env -u GOROOT GOFLAGS=-p=3 go -C pkg vet ./..."
+  },
+  "logs": {
+    "full.jsonl": {
+      "path": "/tmp/latest-adoption-final-full.jsonl",
+      "sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2"
+    },
+    "race.jsonl": {
+      "path": "/tmp/latest-adoption-final-race.jsonl",
+      "sha256": "a0b6e6f1c42d44d78f70ea2523c84269c90523895c2bad8931d9630c6015277f"
+    },
+    "pq.jsonl": {
+      "path": "/tmp/latest-adoption-final-pq.jsonl",
+      "sha256": "1e95026098ee4e01e53189d5255a910614a6ac9446f98aba67451b77f62bfe9f"
+    },
+    "pq-qualified.jsonl": {
+      "path": "/tmp/latest-adoption-final-pq-qualified.jsonl",
+      "sha256": "5e28be539517feb2122112b6493c158a093058fd4c151fee42c1e2c3f1ee343f"
+    },
+    "pq-readmission.json": {
+      "path": "/tmp/latest-adoption-final-pq-readmission.json",
+      "sha256": "ceaffeedc60de30221770a80f6676f3cd3f65d6daa6311608cbd9733f4b22a1c"
+    },
+    "pq-e2e.json": {
+      "path": "/tmp/latest-adoption-final-pq-e2e.json",
+      "sha256": "d893524c1cfc04342c892b010b35ac3e0e3fc23e55ae538bd51379621d54c45f"
+    },
+    "baseline.json": {
+      "path": "/tmp/latest-adoption-final-baseline.json",
+      "sha256": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+    }
+  },
+  "mandatory_consumers": {
+    "existing_a_through_e": 334,
+    "historical_m1": 21,
+    "native_proof_claims_parents": 15,
+    "latest_adoption_main_parents": 10,
+    "latest_adoption_real_pq_parent": 1,
+    "latest_adoption_real_pq_subcases": 4,
+    "required_skips": 0
+  },
+  "optional_skips": {
+    "full_named": 124,
+    "race_named": 120,
+    "inventory": "evidence/hegota-a/skipped-tests.json",
+    "scope": "Optional unavailable fixtures are skips, not conformance passes."
+  },
+  "builds_and_vet": "Main module build/vet and both entrypoint builds/versions passed; nested default/CGO-disabled tests and native vet passed.",
+  "baseline": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "compiled_semantic_removal_controls": [
+    {
+      "name": "last-actual-write",
+      "source": "pkg/core/vm/setcodefrom_8298.go",
+      "consumer": "./core/vm::TestLatestAdoptionBALUsesLastActualWrite",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/last-actual-write.json",
+        "./core/vm",
+        "-run",
+        "^TestLatestAdoptionBALUsesLastActualWrite$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/last-actual-write.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/last-actual-write.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/last-actual-write.go",
+      "exit_code": 1,
+      "log_sha256": "84ac8708303e93a21d2b3f22312809e1091ab536389863b7ee42bf217d7607be",
+      "assertion_sites": [
+        "adoption_8298_latest_test.go:47:"
+      ],
+      "overlay_sha256": "42864b5fb3c1735a698b4a30646760461cc0a04d0a6c4e888402d07b6cf7179f",
+      "mutated_source_sha256": "c10e400a3e0b8b65c4531779b6eaf4e61a226c813c83b650ef11bfcef5491363",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    },
+    {
+      "name": "pre-call-scope",
+      "source": "pkg/core/execution/system_calls.go",
+      "consumer": "./core/execution::TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/pre-call-scope.json",
+        "./core/execution",
+        "-run",
+        "^TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/pre-call-scope.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/pre-call-scope.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/pre-call-scope.go",
+      "exit_code": 1,
+      "log_sha256": "6490c39cd21bf1d1b5f4e339a3f38e7b08d4cd4f25a6470ba33198a5d2badf1d",
+      "assertion_sites": [
+        "adoption_8298_latest_test.go:66:"
+      ],
+      "overlay_sha256": "54993a9812394f40be9e27c1cad39398557480b458ec28289a7ae362fb240569",
+      "mutated_source_sha256": "976bda0703a57eaa8c915dad135632c4f77ba0ef09b6a08ec6b07f2472a5b007",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    },
+    {
+      "name": "post-call-scope",
+      "source": "pkg/core/execution/requests.go",
+      "consumer": "./core/execution::TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/post-call-scope.json",
+        "./core/execution",
+        "-run",
+        "^TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/post-call-scope.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/post-call-scope.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/post-call-scope.go",
+      "exit_code": 1,
+      "log_sha256": "d8f64fa82a22a54987524d0d4a86d25a7ccbd33e844738d94db7135f2c2b8d22",
+      "assertion_sites": [
+        "adoption_8298_latest_test.go:66:"
+      ],
+      "overlay_sha256": "087676c30263ba1ddb2e327aad690b01d717504bda2b144a67d4073b29e1c4ef",
+      "mutated_source_sha256": "3f93c1d60b47cba4ec676087ef142615efcd90c34e1a503807d065fb80ece6ba",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    },
+    {
+      "name": "missing-code-tasks",
+      "source": "pkg/sync/statesync/pivot_rebase.go",
+      "consumer": "./sync/statesync::TestLatestAdoptionSnapRebaseRequiresRetainedBytecode",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/missing-code-tasks.json",
+        "./sync/statesync",
+        "-run",
+        "^TestLatestAdoptionSnapRebaseRequiresRetainedBytecode$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/missing-code-tasks.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/missing-code-tasks.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/missing-code-tasks.go",
+      "exit_code": 1,
+      "log_sha256": "ce59f5546bf15bec33003b1b74af0187ff6951901ebf40343d7d9e78ccc2b1ee",
+      "assertion_sites": [
+        "adoption_rebase_test.go:121:",
+        "adoption_rebase_test.go:133:"
+      ],
+      "overlay_sha256": "15e0c79e096cb67d921a6316a7f66d563f3c28af351345c30ff3e27fe5175303",
+      "mutated_source_sha256": "52b7840292a923314ac00c8c66de74a0fe164dea6dc0f1d080a093173b2510fb",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    },
+    {
+      "name": "revision-compatibility",
+      "source": "pkg/core/config/chain_config_forks.go",
+      "consumer": "./core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/revision-compatibility.json",
+        "./core/config",
+        "-run",
+        "^TestLatestAdoptionRevisionAuthorityAndCompatibility$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/revision-compatibility.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/revision-compatibility.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/revision-compatibility.go",
+      "exit_code": 1,
+      "log_sha256": "6a31075c5a869d56e3cd65a5596bab19bb38d71b807253330804c5d5d23070b9",
+      "assertion_sites": [
+        "adoption_8298_test.go:33:"
+      ],
+      "overlay_sha256": "d5a17588d370c55d91d6db8215eef96f07e782dd5bc7a6ccf30961e5b6645846",
+      "mutated_source_sha256": "b2f35090dc71f56f2cc23186b28d154805412040fd88c5e13130d844680a02e3",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    },
+    {
+      "name": "mutable-helper",
+      "source": "pkg/core/vm/setcodefrom_8298.go",
+      "consumer": "./txpool::TestLatestAdoptionPoolMutableHelpersAndImmutableProxies",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/mutable-helper.json",
+        "./txpool",
+        "-run",
+        "^TestLatestAdoptionPoolMutableHelpersAndImmutableProxies$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/mutable-helper.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/mutable-helper.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/mutable-helper.go",
+      "exit_code": 1,
+      "log_sha256": "f2209de2761425168068e02b879e981041724a62ecdda5b5e60d6fb5b957e6b1",
+      "assertion_sites": [
+        "adoption_8298_latest_test.go:41:"
+      ],
+      "overlay_sha256": "b2a6e78c0f9034ed25bdbb48e72e4559443cb73d12635af8d3f4ac1b0c5b8391",
+      "mutated_source_sha256": "fe82eca359f8dbfbc93361a596eb123778b89da16c063c8d28cadab0f710947b",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    },
+    {
+      "name": "transaction-gas-state",
+      "source": "pkg/core/execution/system_calls.go",
+      "consumer": "./core/execution::TestLatestAdoptionProtocolCallsPreserveTransactionGasState",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "GOFLAGS=-p=2",
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-overlay=/tmp/latest-adoption-final-controls/transaction-gas-state.json",
+        "./core/execution",
+        "-run",
+        "^TestLatestAdoptionProtocolCallsPreserveTransactionGasState$"
+      ],
+      "log": "/tmp/latest-adoption-final-controls/transaction-gas-state.jsonl",
+      "overlay": "/tmp/latest-adoption-final-controls/transaction-gas-state.json",
+      "mutated_source": "/tmp/latest-adoption-final-controls/transaction-gas-state.go",
+      "exit_code": 1,
+      "log_sha256": "45503d0d5e6f23dba20b58d69cc193fd97e1833120ada4bf3a1364e6aecd09a9",
+      "assertion_sites": [
+        "adoption_8298_latest_test.go:104:"
+      ],
+      "overlay_sha256": "8b4fe00e6972347979836aaf65fde43d8f89d37915e32eb5b5efbc7db99200fa",
+      "mutated_source_sha256": "e375dd90af00dd49c3c5c23d6c720bf8a44492585abbae1067f1f754fa8295e4",
+      "result": "Compiled successfully; intended named assertions failed. No panic, missing-backend or build-failure credit."
+    }
+  ],
+  "red_green": {
+    "latest-adoption-origin-red.jsonl": {
+      "path": "/tmp/latest-adoption-origin-red.jsonl",
+      "sha256": "556bf689d0122a1b352d358481849019d8f87939a861474403b0ad31907e9cc2"
+    },
+    "latest-adoption-gas-state-red.jsonl": {
+      "path": "/tmp/latest-adoption-gas-state-red.jsonl",
+      "sha256": "789498b28ecd3a8bfa429464133ba120b549e32f4b3b3b5c37f3b7371859e875"
+    },
+    "latest-adoption-gas-state-green.jsonl": {
+      "path": "/tmp/latest-adoption-gas-state-green.jsonl",
+      "sha256": "15c4090704a186b4540a2dfe2d1cc205ae8b0a57f341bd9c67b80588d0e6ceb6"
+    }
+  },
+  "pq_readmission": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "passed_test_events": 152,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "a4a5b0ad4486f4d99c31ee2e4d59a445e463f8e3b73c08a221d96499082f6fb1",
+    "native_log_sha256": "5e28be539517feb2122112b6493c158a093058fd4c151fee42c1e2c3f1ee343f"
+  },
+  "pq_subprocess": {
+    "scope": "PQ-component-subprocess-e2e",
+    "fresh_random_cases": 2,
+    "public_fixture_cases": 1,
+    "negative_controls": 18,
+    "disabled_backend_rejected": true,
+    "binary_matches_current_build": true,
+    "binary_sha256": "a4a5b0ad4486f4d99c31ee2e4d59a445e463f8e3b73c08a221d96499082f6fb1",
+    "interpretation": "Historical isolated aggregate component coverage is distinct from latest native adoption/PQ-node execution."
+  },
+  "public_activation": false,
+  "independent_client_devnet": false,
+  "complete_m1": false,
+  "hosted_ci": "Pending publication; no hosted success is inferred from local execution.",
+  "python": {
+    "normal": {
+      "tests": 174,
+      "log_sha256": "022426631369e29e510442a2ec295627131e42ba877986a523383d773dbf9eca"
+    },
+    "optimized": {
+      "tests": 174,
+      "log_sha256": "77c0746daefde34c59d036bd52b0dc68a0240394cce4f9a7668d8c800e9d48a1"
+    }
+  },
+  "site": {
+    "static_pages": 157,
+    "result": "build/export passed",
+    "log_sha256": {
+      "build": "f490144dce8f8d9c084612380311969ed32f2b7b9672e48a7bb10de11d2fa5ca",
+      "export": "c1edf14e6e97c332d413be52eb75a812dd0c35d1d1209da27e3e1712fa26ce33"
+    }
+  }
+}

@@ -27,6 +27,18 @@ type walletNetwork struct {
 	configs  []node.Config
 }
 
+func (n *walletNetwork) record(event map[string]any) {
+	n.t.Helper()
+	event["case"] = n.t.Name()
+	data, err := json.Marshal(event)
+	if err != nil {
+		n.t.Fatal(err)
+	}
+	// Only public per-test accounts/keys are used. Preserve actual signed bytes,
+	// state roots and business readbacks in the native CI's retained JSONL log.
+	n.t.Logf("PQ_WALLET_EVIDENCE %s", data)
+}
+
 func (n *walletNetwork) selectBlock(block *types.Block) {
 	n.t.Helper()
 	for _, f := range n.fixtures {
@@ -89,6 +101,7 @@ func (n *walletNetwork) mine(raw []byte) (*types.Block, *types.Receipt) {
 		if err := f.rpc.call("eth_getTransactionReceipt", &r, hash.Hex()); err != nil || r["blockHash"] != block.Hash().Hex() {
 			n.t.Fatal("receipt readback", r, err)
 		}
+		n.record(map[string]any{"kind": "import", "raw_transaction": "0x" + hex.EncodeToString(raw), "transaction_hash": hash.Hex(), "block_hash": block.Hash().Hex(), "before_root": root.Hex(), "after_root": block.Root().Hex(), "receipt": r})
 	}
 	return block, receipts[0]
 }
@@ -98,12 +111,14 @@ func (n *walletNetwork) reject(raw []byte) {
 	f := n.fixtures[0]
 	root, head := f.node.Blockchain().State().GetRoot(), f.node.Blockchain().CurrentBlock().Hash()
 	var hash types.Hash
-	if err := f.rpc.call("eth_sendRawTransaction", &hash, "0x"+hex.EncodeToString(raw)); err == nil {
+	err := f.rpc.call("eth_sendRawTransaction", &hash, "0x"+hex.EncodeToString(raw))
+	if err == nil {
 		n.t.Fatal("unauthorized operation admitted")
 	}
 	if root != f.node.Blockchain().State().GetRoot() || head != f.node.Blockchain().CurrentBlock().Hash() {
 		n.t.Fatal("rejected authorization changed canonical state")
 	}
+	n.record(map[string]any{"kind": "rejected", "raw_transaction": "0x" + hex.EncodeToString(raw), "reason": err.Error(), "unchanged_root": root.Hex(), "head": head.Hex()})
 }
 
 func (n *walletNetwork) query(address types.Address, signature string, args ...types.Hash) []byte {
@@ -123,6 +138,7 @@ func (n *walletNetwork) query(address types.Address, signature string, args ...t
 		}
 		expected = data
 	}
+	n.record(map[string]any{"kind": "business_readback", "contract": address.Hex(), "data": "0x" + hex.EncodeToString(walletCall(signature, args...)), "result": "0x" + hex.EncodeToString(expected)})
 	return expected
 }
 

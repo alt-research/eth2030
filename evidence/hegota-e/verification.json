@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "8f7c0f53d264df1dd001e923060133ce617279de",
+  "source_revision": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -14,7 +14,7 @@
     "Base FOCIL excludes Frame transactions; enabling Frame enforcement requires a selected Standards Track extension and qualification"
   ],
   "artifacts": {
-    ".github/workflows/ci.yml": "d159e13fa9c5c140e8775e17423bc5045eb89c61ac2ed201840369817822b445",
+    ".github/workflows/ci.yml": "9150c962e2aaf3310c19ad5bdeb08ce7fe8fb8e368308eadcfdb8d9440f03395",
     "docs/plans/hegota-e/COMPOSITION.md": "7fa78471dc2e433b40ceb06fcdf7acd30003ebda09bf42390dfd9c4dec712a96",
     "docs/plans/hegota-e/PLAN.md": "d6c5ac0f5b889b13cc4e11d04d8917e2fb216872bb2ba3193699cd4ee0b0ef7d",
     "docs/reviews/pr-172/EXTERNAL_HEZE.md": "b0a79bc553e89e301394618c71bead49751bf2edcf9461d37ba56a70c65d615a",
@@ -178,7 +178,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "ed45164fc1e6555327ca2659377a2efbc3d8ac246b5c02c7d3afc37761c90dee",
+  "source_fingerprint_sha256": "3186576330cb1d81e54345a31e34cae27601de7275aa25b2e15950f5c98e9015",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -242,20 +242,20 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2",
+    "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",
     "named": {
-      "pass": 24754,
+      "pass": 24756,
       "skip": 124
     },
     "packages": {
-      "pass": 228,
-      "skip": 21
+      "skip": 21,
+      "pass": 229
     },
-    "completed_packages": 249
+    "completed_packages": 250
   },
   "previous_qualification": {
-    "revision": "9b7c9bea22d786ccac7a36b66af0699092988fa2",
-    "record": "https://github.com/alt-research/eth2030/blob/9b7c9bea22d786ccac7a36b66af0699092988fa2/evidence/hegota-e/verification.json",
+    "revision": "78a07b832daa3452b34719168b1a01bf47320121",
+    "record": "https://github.com/alt-research/eth2030/blob/78a07b832daa3452b34719168b1a01bf47320121/evidence/hegota-e/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
   }
 }

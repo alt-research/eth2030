@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "8f7c0f53d264df1dd001e923060133ce617279de",
+  "tested_worktree_base": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -30,34 +30,34 @@
   },
   "run": {
     "named": {
-      "pass": 24754,
+      "pass": 24756,
       "skip": 124
     },
     "packages": {
-      "pass": 228,
-      "skip": 21
+      "skip": 21,
+      "pass": 229
     },
-    "completed_packages": 249,
+    "completed_packages": 250,
     "logs": [
-      "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2"
+      "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d"
     ]
   },
   "runs": [
     {
-      "log_sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2",
+      "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",
       "named": {
-        "pass": 24754,
+        "pass": 24756,
         "skip": 124
       },
       "packages": {
-        "pass": 228,
-        "skip": 21
+        "skip": 21,
+        "pass": 229
       },
-      "completed_packages": 249
+      "completed_packages": 250
     }
   ],
   "source_files": {
-    ".github/workflows/ci.yml": "d159e13fa9c5c140e8775e17423bc5045eb89c61ac2ed201840369817822b445",
+    ".github/workflows/ci.yml": "9150c962e2aaf3310c19ad5bdeb08ce7fe8fb8e368308eadcfdb8d9440f03395",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
     "docs/reviews/pr-172/probes/composition_eth_test.go": "f51adf0b05dd7a9a6dfe0e4d2636c78a97448bfe7a2715b4845fdb660ce8e3ef",
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
@@ -195,6 +195,11 @@
     "pkg/core/framepay/sponsorship_test.go": "4df023d609f70d4db8b58a5d5252eb94bc75073acd03dd473683ca6937fbddf5",
     "pkg/core/frameproof/verify.go": "cedc28690575ab3f9981817e4a567f26bd50f3714e280f3e723f96f5bf963acc",
     "pkg/core/frameproof/verify_test.go": "2103c787acc6b560af7ca96b76fc35968b2878c33c097ebe0e6416adfadf0482",
+    "pkg/core/framewallet/assets.go": "063dae3900e85cbbf3f57928238c55224784ceb344abfb811e5f0c298da61d9a",
+    "pkg/core/framewallet/contracts/DemoAssets.sol": "62e9ec8ecf6542649cb58f1565546832cf3d73916408c08a64f164df45e50f9d",
+    "pkg/core/framewallet/contracts/demo-assets.json": "72470562ee6bf27c6db0e45e56f304d868579313adc61664b0e7ee88672997cd",
+    "pkg/core/framewallet/wallet.go": "6f0c209c3c1bc19f34cd12e73077aef4750159f06892fe5099e4e6cb8041a6bc",
+    "pkg/core/framewallet/wallet_test.go": "282e9d89ca686f2513969ed4198d239bea00c921f3bb3189a7d971b7ace43a93",
     "pkg/core/gaspool/gas_pool.go": "0febd92ce67c640fa720033f605e74232ddf37e8a318a902f0184daa09b7ece6",
     "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
     "pkg/core/rawdb/chaindb.go": "de681e4a673f06ae4e77ae2c12c5bed25b5a7bc34d1a0b4776085084f4c8f9ab",
@@ -437,6 +442,7 @@
     "pkg/research/pq8288/integration/node_e2e_test.go": "356e18a544f2fdf89492bed2d3c11a521c698bf0873609d9e607b7e28a04f10b",
     "pkg/research/pq8288/integration/node_fixture_test.go": "acf49409a978117a80f7ffed7951ffb6fa8f6da75f3d6f64164ea82a14f523fa",
     "pkg/research/pq8288/integration/proof_claims_test.go": "bc8b87981f96851681105604ae04ca6822782c88ad26e921fcdb11d5d3b657e2",
+    "pkg/research/pq8288/integration/wallet_lifecycle_test.go": "62307225db3f6c98dfffbfd1e0b7b35cac414c70adca1b9477c1b5c8b630bfb0",
     "pkg/rlp/decode.go": "e45b3066780e55add8281b18296b53c561c8961f6c086fcc39311e91b187a251",
     "pkg/rlp/length_bounds_test.go": "dfea0e7d30e07e77927c69183542f3f3431760fa5463ef3aa424444ea590f76f",
     "pkg/rpc/api_security_test.go": "862409320ede063f8a892136ac2901d2e7022c8e6e39bcb04a712e4098739307",
@@ -492,15 +498,17 @@
     "tools/hegota/acceptance.py": "a8c4aed8cff2df263e799b3e43a8858d0a273deda64d4c2300f8a6b86a0d3e31",
     "tools/hegota/b_vectors.py": "f07a8a4536dbd83e1a5859e3f024c0506d348a81d6c8cc26df92073a777399ad",
     "tools/hegota/bls_vector.go": "6d7a8898020458b601d1ade61401467382ae8545212e83c454a15b0a4dbccf95",
+    "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
     "tools/hegota/check.py": "f51c8828fa73cb88cded339bd36ca898a199d9ae227ab9adde567e6c9a30c5b6",
     "tools/hegota/check_adoption_8298.py": "7d00695b62003beada141d85236f6e7f47b8925579b2195a289564fed5e79eea",
     "tools/hegota/check_b.py": "f3f4d3e5f13aab6f63b0d6db446fe07ef058fbedf5b7bf418231030107eee92c",
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/check_d.py": "2384ae1a08226d6bbfd31923f66c9896d918695dcd65212968dc79719ebb5737",
     "tools/hegota/check_e.py": "a425bc4dbd19822a07f351d2f23053cd01081c60b47d86c8d43ba31c3e2bb298",
+    "tools/hegota/check_frame_wallet.py": "155cb321d464e0aaea9aedeac5f5e9b314f53827cb26dc8ab26e46386663f512",
     "tools/hegota/check_m0_m1.py": "228dc73b859c8755c04611de38b569e73c8465fe3567d195d380de0dc1c5640d",
     "tools/hegota/check_native_m1.py": "d56d86b600d978a01515c37ad7249e9bc1503b50f81dc28cf068cb4cc4a649ea",
-    "tools/hegota/check_pq_8288.py": "03ca2b5b47bc96f1e1677e8256b2365626fb99f54e2a78c7a7de21a475722ec2",
+    "tools/hegota/check_pq_8288.py": "f30962d2f61f56c0c9443b55057664cdb6e626ede75ee031c0a1b9ba096320b2",
     "tools/hegota/check_proof_claims.py": "71e5f02cebd85b74fa366be00dc001bd74fe0ca6ccce5fbc0f8484fe9c68635b",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "1bb5667441d9c139098e3630fac9833ef37ef6723be258338e1c80ff1901a4c2",
@@ -518,6 +526,7 @@
     "tools/hegota/test_check.py": "b732fec4fa61b9bf0bb0e6f19b78e674cd30e4e6bace009e4485eba58652b53b",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
     "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
+    "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313",
     "tools/hegota/test_group_b.py": "da76d39f9087cbcd79a91243c9b769dbaf44a2a246fc34997fccd2dd07ad0ef0",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
@@ -529,7 +538,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "19fe2f73c419a4fb8072f227d701c0a019dac1d49c6914629179d7555539e1f9",
+  "source_fingerprint": "3309bc314d72ba8315f9c5a22eab8a1255f220438aae440c783bb1fb71ca04a0",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

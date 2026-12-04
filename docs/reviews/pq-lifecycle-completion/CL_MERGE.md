@@ -1,6 +1,14 @@
 # Integrating the forked consensus client
 
-The actual fork is `jiayaoqijia/lighthouse:eth2030`, pinned to `e021d1bb`.
+The historical repository reference is `jiayaoqijia/lighthouse:eth2030`, pinned
+to `e021d1bb`. This is not yet confirmed as the requested organization fork.
+The December 4 inventory of 92 repositories visible to the current account in
+`alt-research` contains no CL repository. Direct API/HTTPS access to
+`alt-research/lighthouse` returns 404; SSH access also failed. These results
+cannot distinguish a different repository name from unavailable permissions.
+The exact organization CL URL and branch are pending user clarification.
+All merge findings below apply only to the historical reference. Its isolated
+trial remains uncommitted and has not changed a default branch.
 The selected upstream PQ devnet-2 branch is `sigp/lighthouse:4c2f2166`.
 They share `3777cfd7`, with 255 fork-only and 67 PQ-only commits. The fork
 changes 425 paths, PQ changes 506, and 93 overlap. A trial merge reports 22
@@ -36,12 +44,14 @@ qualification. Do not rewrite old expected roots to make them pass.
 - Keep the existing remote-signer JSON names while adapting concrete Rust types.
 - Merge libp2p `12b1ee82` and `aa594140`: the existing partial-peer repair and
   three PQ accounting changes are both required. The merge is `bbae45d6` in
-  `fyInALT/rust-libp2p`, with focused gossip/metrics tests pending.
+  `fyInALT/rust-libp2p`; formatted integration head `3bf763f9` passes 195
+  gossipsub and four metrics tests with all features. Nightly formatting passes.
 
 ## Acceptance still required
 
 The 22 conflict sections are resolved and Rust formatting parses the workspace.
-Compilation, dependency tests, reference PQ vectors, current Frame/blob fixtures,
+The workspace check still fails on eight legacy fixture-runner type adapters;
+it is not a successful CL build. Reference PQ vectors, current Frame/blob fixtures,
 paired-client operation, independent finality and release artifact pins remain
 to be executed. None is inferred from the merge.
 

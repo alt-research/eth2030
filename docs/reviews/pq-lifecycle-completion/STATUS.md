@@ -17,6 +17,37 @@ and exact-byte reorg reinclusion with asset/authority rollback. Both nodes use
 actual HTTP, pool, builder, execution, Engine forkchoice and disk databases.
 This is EL acceptance; independently signed CL finality remains outstanding.
 
-The fork CL is `jiayaoqijia/lighthouse:eth2030` at `e021d1bb`. Its upstream
-`sigp/lighthouse:pq-devnet-2` candidate is `4c2f2166`; an in-memory merge reports
-22 conflicts. Integration is being prepared in the independent sibling repo.
+Final local execution passes 24,756 named main-module tests/subtests, 10,564
+named tests/subtests under race across 40 packages, and 155 real-PQ nested-module
+tests/subtests. The main suite explicitly skips 124 optional tests/subtests;
+race skips 120. These skips are not passes. Both main entrypoints and the full
+main module build; main and native-module vet pass. All 177 Python admission
+tests pass in both normal and optimized modes. Twelve independent historical
+baseline cases pass. The demo Solidity artifact rebuild is byte-identical.
+
+Two compiled negative controls fail for their intended behavioral assertions:
+bypassing HASCLAIM admits a retired classical claim, and removing the wallet's
+self-call check lets a foreign sender rotate another wallet. Neither failure
+is a build error. The positive native log retains 34 replica import records,
+24 actual business readbacks and seven rejected operations. These are native
+EL records, not independent CL finality. QUALIFICATION.json binds the executed
+consumer and source files; VALIDATION.json records commands and log hashes.
+
+The historical CL reference is `jiayaoqijia/lighthouse:eth2030` at `e021d1bb`.
+Its upstream `sigp/lighthouse:pq-devnet-2` candidate is `4c2f2166`; the isolated
+trial has 22 textual conflict regions resolved but still fails workspace check
+on eight fixture-runner type adapters. It has not been committed or published.
+The requested organization fork could not be identified in the current
+account's 92 visible `alt-research` repositories; its exact URL/branch is
+pending clarification. Do not present the historical trial as that comparison.
+See CL_MERGE.md and FORK_AUDIT.json for the precise boundaries.
+
+The libp2p dependency integration preserves partial-peer repair and upstream
+PQ accounting at `3bf763f9`; 199 focused tests and nightly formatting pass.
+
+Remaining gates are explicit: the selected EIP-8288 wire format does not close
+latest-PROOF witness-digest identity composition, XMSS aggregate leaf binding
+remains upstream-open, and independent CL finality, public-network identity,
+PQ DC/DA selection, the wider application catalog and scale/soak acceptance
+are unqualified. The December 8 notes describe a genesis-only PQ CL network
+using geth ELs; they do not certify this additional EL wallet experiment.

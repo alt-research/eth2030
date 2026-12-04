@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "9b37a4014cd13cbc021cb7be68e5028246f568f3",
+  "implementation_commit": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {

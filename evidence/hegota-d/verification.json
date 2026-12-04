@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "8f7c0f53d264df1dd001e923060133ce617279de",
+  "source_revision": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -214,20 +214,20 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2",
+    "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",
     "named": {
-      "pass": 24754,
+      "pass": 24756,
       "skip": 124
     },
     "packages": {
-      "pass": 228,
-      "skip": 21
+      "skip": 21,
+      "pass": 229
     },
-    "completed_packages": 249
+    "completed_packages": 250
   },
   "previous_qualification": {
-    "revision": "9b7c9bea22d786ccac7a36b66af0699092988fa2",
-    "record": "https://github.com/alt-research/eth2030/blob/9b7c9bea22d786ccac7a36b66af0699092988fa2/evidence/hegota-d/verification.json",
+    "revision": "78a07b832daa3452b34719168b1a01bf47320121",
+    "record": "https://github.com/alt-research/eth2030/blob/78a07b832daa3452b34719168b1a01bf47320121/evidence/hegota-d/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
   }
 }

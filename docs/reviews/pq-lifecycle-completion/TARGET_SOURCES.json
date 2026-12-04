@@ -40,7 +40,10 @@
     "cl_merge_base": "3777cfd74868563842b9a535e34498f82cb16fe1",
     "libp2p_fork": "12b1ee829d7a109d85ed8d543265c2a36b33bbc3",
     "libp2p_pq_upstream": "aa5941408ea7a96d5b0beb2f9051cd53a2397746",
-    "libp2p_merged": "bbae45d6bba7b01533ea852b305b179e18b66de3"
+    "libp2p_merged": "bbae45d6bba7b01533ea852b305b179e18b66de3",
+    "cl_repository_status": "historical_reference_only_organization_target_unconfirmed",
+    "cl_repository": "jiayaoqijia/lighthouse",
+    "libp2p_formatted_head": "3bf763f9978627d96ef45f9902cd1fcaec103879"
   },
   "release_identity": {
     "qualified": false,

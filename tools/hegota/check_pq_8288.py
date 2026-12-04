@@ -352,6 +352,7 @@ def main():
              ROOT/'pkg/research/pq8288/go.mod', ROOT/'pkg/research/pq8288/go.sum',
 	         ROOT/'pkg/go.mod', ROOT/'pkg/go.sum',
              ROOT/'pkg/crypto/leansphincs/verify.go', *ROOT.glob('pkg/core/types/frame_proof12714*.go'),
+             *ROOT.glob('pkg/core/types/proof_claims*.go'),
              ROOT/'pkg/crypto/signature_cache.go', ROOT/'pkg/crypto/signature_cache_test.go',
              ROOT/'pkg/trie/announce/binary_announce.go', ROOT/'pkg/trie/announce/binary_announce_test.go',
              ROOT/'pkg/core/proof12714/verifier.go', ROOT/'tools/hegota/run_pq_8288_e2e.py',

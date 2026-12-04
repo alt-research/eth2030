@@ -23,7 +23,9 @@ origin. The latest EIP's creation/C/cancel/earlier-write examples therefore reta
 the correct two-element creation or three-element hash-only adoption entry.
 
 Protocol calls at one BAL index share an EVM's creation, pending-code and origin
-journals. Pending adoption flushes after each successful top-level call; created
+journals. Transaction-start storage, refunds and warm accesses span the group;
+transient storage is cleared per call. Each call retains the EIP-8037 fixed
+execution/state margin. Pending adoption flushes after each successful top-level call; created
 source exclusion and final SELFDESTRUCT deletion span the entire pre-execution
 or request-queue phase. Pre/post phases remain independent. Historical profiles
 retain their existing per-call behavior. Group finalization reconciles the BAL

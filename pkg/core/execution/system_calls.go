@@ -38,6 +38,15 @@ func executeSystemCall(evm *vm.EVM, db state.StateDB, address types.Address, inp
 
 // Latest adoption shares creation/deletion and last-write origin journals for
 // protocol calls at one BAL index. Only the pending-code flush is per call.
+func startSystemCallGroup(db state.StateDB) {
+	db.ClearAccessList()
+	db.ClearTransientStorage()
+	db.SubRefund(db.GetRefund())
+	if original, ok := db.(interface{ FinalizePreState() }); ok {
+		original.FinalizePreState()
+	}
+}
+
 func finishSystemCallGroup(evm *vm.EVM, db state.StateDB, tracker *bal.AccessTracker) {
 	evm.FinalizeSelfDestructs()
 	db.Finalise(evm.GetForkRules().IsEIP158)
@@ -45,19 +54,18 @@ func finishSystemCallGroup(evm *vm.EVM, db state.StateDB, tracker *bal.AccessTra
 		tracker.Reconcile(db)
 	}
 	db.ClearAccessList()
+	db.ClearTransientStorage()
+	db.SubRefund(db.GetRefund())
 }
 
 func executeSystemCallScoped(evm *vm.EVM, db state.StateDB, address types.Address, input []byte, tracker *bal.AccessTracker, standalone bool) ([]byte, error) {
 	if standalone {
-		db.ClearAccessList()
+		startSystemCallGroup(db)
+	} else {
+		db.ClearTransientStorage()
 	}
 	if evm.GetForkRules().IsEIP8298Latest {
 		evm.SetInitialReservoir(systemStateGas)
-	}
-	db.ClearTransientStorage()
-	db.SubRefund(db.GetRefund())
-	if original, ok := db.(interface{ FinalizePreState() }); ok {
-		original.FinalizePreState()
 	}
 	db.SetTxContext(types.Hash{}, 0)
 	db.AddAddressToAccessList(address)
@@ -68,9 +76,9 @@ func executeSystemCallScoped(evm *vm.EVM, db state.StateDB, address types.Addres
 	output, _, err := evm.Call(types.SystemAddress, address, input, systemExecutionGas, new(big.Int))
 	if standalone {
 		finishSystemCallGroup(evm, db, tracker)
+	} else {
+		db.ClearTransientStorage()
 	}
-	db.ClearTransientStorage()
-	db.SubRefund(db.GetRefund())
 	return output, err
 }
 
@@ -99,7 +107,7 @@ func ApplyPreExecutionSystems(cfg *config.ChainConfig, getHash vm.GetHashFunc, d
 		if err != nil {
 			return err
 		}
-		db.ClearAccessList()
+		startSystemCallGroup(db)
 		defer finishSystemCallGroup(group, db, tracker)
 	}
 	for _, operation := range operations {

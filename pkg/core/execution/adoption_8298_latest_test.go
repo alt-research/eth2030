@@ -79,3 +79,28 @@ func TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope(t *testing.T) 
 		}
 	}
 }
+
+func TestLatestAdoptionProtocolCallsPreserveTransactionGasState(t *testing.T) {
+	_, db, cfg, h := proofFixture12714(t)
+	cfg.Proof12714Time, cfg.Proof12714Verifiers = nil, nil
+	zero := uint64(0)
+	cfg.EIP8298Time, cfg.EIP8298DeferredTime, cfg.EIP8298Revision = &zero, &zero, config.DeferredAdoptionRevision
+	address := types.Address{19: 0x83}
+	db.SetCode(address, []byte{0x5f, 0x35, 0x5f, 0x55, 0})
+	db.SetState(address, types.Hash{}, types.Hash{31: 1})
+	db.FinalizePreState()
+	evm, err := newSystemEVM(cfg, nil, db, h)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer finishSystemCallGroup(evm, db, nil)
+	for _, value := range []byte{2, 1} {
+		input := types.Hash{31: value}
+		if _, err := executeSystemCallScoped(evm, db, address, input[:], nil, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if db.GetState(address, types.Hash{}) != (types.Hash{31: 1}) || db.GetCommittedState(address, types.Hash{}) != (types.Hash{31: 1}) || db.GetRefund() != 10000 {
+		t.Fatal("same-index calls reset transaction-start storage or refund state", db.GetCommittedState(address, types.Hash{}), db.GetRefund())
+	}
+}

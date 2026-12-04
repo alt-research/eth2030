@@ -16,6 +16,7 @@ REQUIRED = {
     'core/config': ['TestLatestAdoptionRevisionAuthorityAndCompatibility'],
     'core/vm': ['TestLatestAdoptionBALUsesLastActualWrite'],
     'core/execution': ['TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope',
+                       'TestLatestAdoptionProtocolCallsPreserveTransactionGasState',
                        'TestLatestAdoptionClaimsMigrationP256RecoveryAndAuthority',
                        'TestLatestAdoptionAssertionCreationAndRollback'],
     'node': ['TestLatestAdoptionRPCP2PEngineBALAndRestart'],

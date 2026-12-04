@@ -102,7 +102,7 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 		if err != nil {
 			return nil, err
 		}
-		statedb.ClearAccessList()
+		startSystemCallGroup(statedb)
 		defer finishSystemCallGroup(group, statedb, tracker)
 	}
 	for _, queue := range queues {

@@ -556,7 +556,7 @@ func (bc *Blockchain) collectAncestorsLocked(target *types.Block) ([]*types.Bloc
 
 // insertBlock is the internal three-phase insert. Caller must hold bc.insertMu.
 func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.ProcessResult, staged bool) error {
- bc.config.BindProofBlock(blk)
+	bc.config.BindProofBlock(blk)
 	hash := blk.Hash()
 	num := blk.NumberU64()
 	header := blk.Header()

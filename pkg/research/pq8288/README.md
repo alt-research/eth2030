@@ -112,3 +112,10 @@ Both Linux native CI lanes require these paths. See
 complete reproduction commands, validator identities and explicit boundaries.
 The HTTP/chain fixture does not start P2P or use an independent CL; the component
 subprocess run is not a new 8288 network devnet or whole-block validation.
+
+## Reorg test dependency
+
+The native integration suite also requires Python 3 for its real HTTP
+confirmation subprocess. It forces PQ rollback and exact-byte reinclusion on
+two native Nodes. This Engine-driven harness does not qualify independent CL
+finality; see `docs/reviews/pr-179/REORG_RECOVERY.md` in the repository root.

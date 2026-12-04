@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "source_base_commit": "becf10053c66163ea8ead495c5bfd774e20498ed",
   "branch_baseline": "7c3e2036288468ca47116e5f6fefb36880ea605e",
-  "source_fingerprint_sha256": "452ca0ed0a748a6c6a2912cf86413957d091bc1df534ec5750541ced9e9ab841",
+  "source_fingerprint_sha256": "5890748b833927fa1514eb88673198b2ee11332023f427803897328addc9a2d8",
   "host": {
     "os": "Darwin",
     "architecture": "arm64",
@@ -18,7 +18,7 @@
     "exit_code": 0
   },
   "full_suite": {
-    "log_sha256": "22a9af1d61c8e9986adbe4514528e34f34a2b417adc20c2d6ad374c50ffed80d",
+    "log_sha256": "d0f2396bab719dec28cde89c9577cc7838d2698999c6c8cfc26fa9dab07eefc0",
     "named_test_or_subtest_events": {
       "pass": 24603,
       "fail": 0,
@@ -81,8 +81,8 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "452ca0ed0a748a6c6a2912cf86413957d091bc1df534ec5750541ced9e9ab841",
-    "test_log_sha256": "22a9af1d61c8e9986adbe4514528e34f34a2b417adc20c2d6ad374c50ffed80d",
+    "source_fingerprint_sha256": "5890748b833927fa1514eb88673198b2ee11332023f427803897328addc9a2d8",
+    "test_log_sha256": "d0f2396bab719dec28cde89c9577cc7838d2698999c6c8cfc26fa9dab07eefc0",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody": "pass",
@@ -193,15 +193,15 @@
     "docs/reviews/pr-172/probes/composition_node_test.go": "b2557fd44a57f3d51f4ea848bef1f54302f936398a98f50c1ac00a179068529d",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "1f6e0a937d95e09361dacf027f445a3b6050c4f8357612bec4926ce66521bd02",
-    "evidence/hegota-a/skipped-tests.json": "69edea89a9a257776d4f85714e8a7b161c7501cc51a06f5db2f541130e9f7aea",
+    "evidence/hegota-a/runtime.json": "1cd1b225363c52f629ba95d484dd06dbfaf19489fa0c8ff36348b3007ed34a75",
+    "evidence/hegota-a/skipped-tests.json": "f90562a449c86094a15946557b665e047131b56d9890cc2ab74226770965ac4f",
     "evidence/hegota-b/verification.json": "b1c6b5200ba3e3146e88abda5479699eb1aa39ded341b23ade6eb04b276c4809",
     "evidence/hegota-c/verification.json": "6449512eca71ad780abe45f3fa376f9a31e469547793b1f3e1def33352d5efd0",
     "evidence/hegota-d/verification.json": "ec93d79fa10c5b867a9ef45d30928fbcec20d01258641eb4f23fd32ec511fbce",
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "5f2c61613fe9ccdbcf9f11ea6650912376301e4695c824279caeeb2fc8a060f1",
-    "evidence/hegota-e/verification.json": "d2689a3ca3a7f64a114c9fce4c34395205211cad5cc90ac05cdea54bc659cd45",
+    "evidence/hegota-e/verification.json": "d1858ed4f4b087839f48d1ec6d656f83c40589d51f128cc524e9c36959692296",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -594,7 +594,7 @@
     "tools/hegota/check_b.py": "f3f4d3e5f13aab6f63b0d6db446fe07ef058fbedf5b7bf418231030107eee92c",
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/check_d.py": "2384ae1a08226d6bbfd31923f66c9896d918695dcd65212968dc79719ebb5737",
-    "tools/hegota/check_e.py": "04334acacbeb3a320acfb3e3981316adb33b85737c634572878b50858c6b1c63",
+    "tools/hegota/check_e.py": "aa942d8bd1f8d465abf86f53e4e6cbc8369433823d6bbfb010ce27cdce4cddbb",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
@@ -616,8 +616,8 @@
     "pkg/cmd/hegota-feature-fixture/main_test.go": "5ae913012fa788729d7512a6800f8c495105f65c92668a07de750de00f8af46d",
     "pkg/devnet/kurtosis/scripts/hegota_feature_genesis.py": "a7a2dd70833fa6ba7b9d4be2aec968a80f50bd55db8ba334cb6524a2366cadd9",
     "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-features": "f1b38a724f17a49827cbaff9fd50d2c5d27a8f88989b0de93ed5169b0e68536f",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "b7f65400043c9dce0a366236c9973123b44887305a61e99710c126458bb69b91",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "2f6ed5f22a7a360ab65b8f8e6f63920715ac9f1523b720b4805fabacb128795c",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "bb2ba504a809b0929639f8ccb8eb80c4c115e597c55c09fa1430b4a5cdf8cb1f",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "5777189696b69c775b1376af8a7362b0c829eba06fca22a0c12714f64d1834b6",
     "pkg/devnet/kurtosis/scripts/test_frame_history.py": "012b79e5e90d13a6a7dfbee9081098a5d1b4219992c53ec3ca08639b2f006aa9",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
@@ -722,5 +722,10 @@
     "record": "docs/reviews/pr-179/SHARED_SAFETY_VALIDATION.json",
     "historical_logs_relabelled": false,
     "scope": "Fresh full main normal/race suites after parser and cache fixes; open EIP gates unchanged"
+  },
+  "reorg_confirmation_follow_up": {
+    "record": "docs/reviews/pr-179/REORG_VALIDATION.json",
+    "historical_logs_relabelled": false,
+    "scope": "Fresh complete main regression plus controller/admission tests; production Go unchanged; previous race/binary records remain historical."
   }
 }

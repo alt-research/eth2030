@@ -5,7 +5,23 @@ laboratory: https://github.com/alt-research/eth2030/pull/179.
 
 ## PQ integration and end-to-end follow-up
 
-The current review adds explicit latest-component aggregate lifecycles,
+The short-reorg follow-up now adds a bounded exact-byte confirmation controller
+to every keyed positive case and requires independent CL finality before the
+next case is signed. Schema-3 independent admission checks each lifecycle and
+finalized bid. Matching prefinality peer receipts alone cannot advance the run.
+
+The real PQ HTTP/subprocess test forces A inclusion, competing empty B rollback
+and C reinclusion on two native Nodes. It verifies nonce/payment/storage rollback,
+unchanged signed bytes, invalid-proof import rejection, exactly-once settlement,
+canonical receipt replacement, replay rejection and finalized rewind protection.
+Its EL-only finality scope is explicitly inadmissible as independent CL evidence.
+The targeted race test passes three repetitions; the complete native/shared race
+run passes 141 named tests without skips/failures. Fresh complete main regression
+has 24,603 named passes and the same 124 explicit optional skips. No production
+Go or EIP execution rule changed. See REORG_RECOVERY.md and REORG_VALIDATION.json;
+final-head hosted results remain a separate publication gate.
+
+The preceding review added explicit latest-component aggregate lifecycles,
 historical-profile PQ authorization/rollback/settlement cases and a real-node
 HTTP/pool/build/import/file-database restart test. The historical fixture fails
 if the selected 9c7074e0 revision changes. It does not compose latest 040 and

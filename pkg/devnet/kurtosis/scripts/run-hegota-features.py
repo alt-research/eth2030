@@ -15,6 +15,7 @@ from pathlib import Path
 import signal
 import subprocess
 import time
+from urllib.error import HTTPError
 from uuid import uuid4
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -29,6 +30,7 @@ def load(name, path):
 
 
 external = load("feature_external_heze", ROOT / "tools/hegota/run_external_heze.py")
+confirmation = load("feature_transaction_confirmation", ROOT / "tools/hegota/transaction_confirmation.py")
 genesis = load("feature_genesis", SCRIPTS / "hegota_feature_genesis.py")
 base, network = external.base, external.focil
 KEY1, KEY2 = "0x" + "0" * 63 + "1", "0x" + "0" * 63 + "2"
@@ -197,31 +199,59 @@ def await_both(rpcs, signed, profile, manifest):
     return base.wait_for(equal, 120, "fixture was not imported identically by both actual ELs")
 
 
-def finalized(beacons, rpcs, records, genesis_time, seconds):
+def finality_probe(beacons, rpcs, records, genesis_time, seconds, *, provisional=False):
     last_slot = max((int(record["readback"]["timestamp"], 16) - genesis_time) // seconds for record in records)
-    def complete():
-        checkpoints = [network.fetch(cl + "/eth/v2/beacon/blocks/finalized") for cl in beacons]
-        if any(item.get("execution_optimistic") is not False or item.get("finalized") is not True or int(item["data"]["message"]["slot"]) < last_slot for item in checkpoints):
-            return None
-        execution_heads = [network.rpc(rpc, "eth_getBlockByNumber", "finalized", False) for rpc in rpcs]
-        last_number = max(int(record["readback"]["receipt"]["blockNumber"], 16) for record in records)
-        if any(not head or int(head["number"], 16) < last_number for head in execution_heads):
-            return None
-        bindings = []
-        for record in records:
-            receipt = record["readback"]["receipt"]
-            slot = (int(record["readback"]["timestamp"], 16) - genesis_time) // seconds
+    checkpoints = [network.fetch(cl + "/eth/v2/beacon/blocks/finalized") for cl in beacons]
+    if any(item.get("execution_optimistic") is not False or item.get("finalized") is not True or int(item["data"]["message"]["slot"]) < last_slot for item in checkpoints):
+        return None
+    execution_heads = [network.rpc(rpc, "eth_getBlockByNumber", "finalized", False) for rpc in rpcs]
+    last_number = max(int(record["readback"]["receipt"]["blockNumber"], 16) for record in records)
+    if any(not head or int(head["number"], 16) < last_number for head in execution_heads):
+        return None
+    bindings = []
+    for record in records:
+        receipt = record["readback"]["receipt"]
+        slot = (int(record["readback"]["timestamp"], 16) - genesis_time) // seconds
+        try:
             proposals = [network.fetch(cl + f"/eth/v2/beacon/blocks/{slot}") for cl in beacons]
-            if any(proposal.get("finalized") is not True or proposal.get("execution_optimistic") is not False for proposal in proposals):
+        except HTTPError as exc:
+            # A provisional inclusion's slot can disappear on the canonical
+            # branch. Only this explicit absence permits a fresh observation.
+            if provisional and exc.code == 404:
                 return None
-            need(all(proposal["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == receipt["blockHash"] for proposal in proposals),
-                 "tested execution payload is not the exact finalized beacon bid")
-            for rpc in rpcs:
-                block = network.rpc(rpc, "eth_getBlockByNumber", receipt["blockNumber"], False)
-                need(block and block["hash"] == receipt["blockHash"], "tested transaction was reorged out before finality")
-            bindings.append({"transaction": record["signed"]["transaction"], "slot": slot, "beacon_blocks": proposals})
-        return {"checkpoints": checkpoints, "execution_finalized_heads": execution_heads, "cases": bindings}
-    return base.wait_for(complete, 600, "tested transactions did not reach actual non-optimistic finality")
+            raise
+        if any(proposal.get("finalized") is not True or proposal.get("execution_optimistic") is not False for proposal in proposals):
+            return None
+        bound = all(proposal["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == receipt["blockHash"] for proposal in proposals)
+        if provisional and not bound:
+            return None
+        need(bound, "tested execution payload is not the exact finalized beacon bid")
+        for rpc in rpcs:
+            block = network.rpc(rpc, "eth_getBlockByNumber", receipt["blockNumber"], False)
+            if provisional and (not block or block["hash"] != receipt["blockHash"]):
+                return None
+            need(block and block["hash"] == receipt["blockHash"], "tested transaction was reorged out before finality")
+        bindings.append({"transaction": record["signed"]["transaction"], "slot": slot, "beacon_blocks": proposals})
+    return {"checkpoints": checkpoints, "execution_finalized_heads": execution_heads, "cases": bindings}
+
+
+def finalized(beacons, rpcs, records, genesis_time, seconds):
+    deadline = time.monotonic()+600
+    while time.monotonic() < deadline:
+        result = finality_probe(beacons, rpcs, records, genesis_time, seconds)
+        if result is not None:
+            return result
+        time.sleep(2)
+    raise TimeoutError("tested transactions did not reach actual non-optimistic finality")
+
+
+def confirm_keyed_case(beacons, rpcs, signed, manifest, genesis_time, seconds):
+    def fence(values):
+        provisional = [{"signed": signed, "readback": values[0]}]
+        result = finality_probe(beacons, rpcs, provisional, genesis_time, seconds, provisional=True)
+        return {"confirmed": True, "scope": "independent-cl-finality", **result} if result is not None else None
+    return confirmation.confirm(rpcs, signed, network.rpc, fence,
+                                lambda rpc, value: readback(rpc, value, "keyed", manifest))
 
 
 def restart(enclave, beacons, rpcs, records, profile, manifest, seconds):
@@ -283,11 +313,18 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         # 42 everywhere could conceal a missing state rollback behind valid logs.
         application_value = 42 if case == "assert-events" else 100 + index
         value = signed(case, sequence=0 if case in ("keyed-store", "single-use") else None, value=application_value)
-        for rpc in rpcs:
-            need(network.rpc(rpc, "eth_sendRawTransaction", value["raw"]) == value["transaction"], "submission hash changed")
-        peers = await_both(rpcs, value, profile, manifest)
+        confirmed = None
+        if profile == "keyed":
+            confirmed = confirm_keyed_case(beacons, rpcs, value, manifest, genesis_time, seconds)
+            peers = confirmed["peers"]
+        else:
+            for rpc in rpcs:
+                need(network.rpc(rpc, "eth_sendRawTransaction", value["raw"]) == value["transaction"], "submission hash changed")
+            peers = await_both(rpcs, value, profile, manifest)
         result = peers[0]
         records.append({"origin": "fixture", "signed": value, "readback": result, "peer_readbacks": peers})
+        if confirmed is not None:
+            records[-1]["confirmation"] = confirmed["confirmation"]
         (output / ("case-" + case + ".json")).write_text(json.dumps(records[-1], indent=2) + "\n")
         if case == "publish-root":
             root_slot = (int(result["timestamp"], 16) - genesis_time) // seconds
@@ -305,10 +342,10 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
         negatives.append(rejected(rpcs, signed("keyed-store", sequence=0, value=43), manifest))
         negatives.append(rejected(rpcs, signed("single-use", value=43), manifest))
         value = signed("keyed-store", sequence=1, value=44)
-        for rpc in rpcs:
-            need(network.rpc(rpc, "eth_sendRawTransaction", value["raw"]) == value["transaction"], "keyed successor hash changed")
-        peers = await_both(rpcs, value, profile, manifest)
-        records.append({"origin": "fixture", "signed": value, "readback": peers[0], "peer_readbacks": peers})
+        confirmed = confirm_keyed_case(beacons, rpcs, value, manifest, genesis_time, seconds)
+        peers = confirmed["peers"]
+        records.append({"origin": "fixture", "signed": value, "readback": peers[0], "peer_readbacks": peers,
+                        "confirmation": confirmed["confirmation"]})
     if profile != "extensions":
         negatives.append(rejected(rpcs, signed("assert-events"), manifest))
     if profile in ("base", "extensions"):
@@ -342,7 +379,7 @@ def run_cases(enclave, fixture, frame_tool, profile, manifest, output):
     for record in records:
         block_hash = record["readback"]["receipt"]["blockHash"]
         need(all(any(e.get("block_hash") == block_hash and e.get("result", {}).get("status") == "VALID" for e in peer if isinstance(e.get("result"), dict)) for peer in events), "missing independent native Engine acceptance")
-    result = {"schema_version": 2, "manifest": manifest, "profile": profile, "positive_cases": records, "negative_cases": negatives,
+    result = {"schema_version": 3 if profile == "keyed" else 2, "manifest": manifest, "profile": profile, "positive_cases": records, "negative_cases": negatives,
               "genesis_time": genesis_time, "seconds_per_slot": seconds,
               "finalized_checkpoints": finality["checkpoints"], "finalized_cases": finality["cases"],
               "execution_finalized_heads": finality["execution_finalized_heads"], "all_cases_finalized_on_both_pairs": True,
@@ -376,6 +413,55 @@ def cli_authorization(cli, rpc, sender, output):
     return controls
 
 
+def admit_keyed_confirmation(record, genesis_time, seconds):
+    signed, receipt = record["signed"], record["readback"]["receipt"]
+    value = record.get("confirmation", {})
+    digest = hashlib.sha256(bytes.fromhex(signed["raw"][2:])).hexdigest()
+    need(value.get("schema") == 1 and value.get("transaction") == signed["transaction"] and
+         value.get("raw_sha256") == digest, "keyed confirmation does not bind the original signed bytes")
+    events = value.get("events")
+    need(isinstance(events, list) and 4 <= len(events) <= 256, "keyed confirmation observations missing")
+    active, completed = [None, None], [False, False]
+    for event in events:
+        peer = event.get("peer")
+        need(type(peer) is int and peer in (0, 1) and not completed[peer] and
+             event.get("transaction") == signed["transaction"] and event.get("raw_sha256") == digest,
+             "foreign, changed or post-finality confirmation event")
+        kind = event.get("event")
+        if kind == "included":
+            need(active[peer] is None and event.get("block_hash"), "duplicate/incomplete provisional inclusion")
+            active[peer] = event["block_hash"]
+        elif kind == "orphaned":
+            need(active[peer] is not None and active[peer] == event.get("block_hash"), "orphan without an observed inclusion")
+            active[peer] = None
+        elif kind == "finalized":
+            need(active[peer] == event.get("block_hash") == receipt["blockHash"], "wrong finalized confirmation block")
+            completed[peer] = True
+        else:
+            need(kind in ("submitted", "resubmitted", "submission-raced-presence") and active[peer] is None,
+                 "invalid submission observation")
+            if kind == "submission-raced-presence":
+                error = event.get("error", {})
+                need(type(error.get("code")) is int and any(word in error.get("message", "").lower()
+                     for word in ("nonce", "already known")), "unexplained submission failure")
+    need(all(completed), "keyed case advanced before both finality confirmations")
+    fence = value.get("finality", {})
+    need(fence.get("confirmed") is True and fence.get("scope") == "independent-cl-finality",
+         "keyed case lacks independent CL finality")
+    slot = (int(record["readback"]["timestamp"], 16)-genesis_time)//seconds
+    checkpoints, heads, bindings = fence.get("checkpoints", []), fence.get("execution_finalized_heads", []), fence.get("cases", [])
+    need(len(checkpoints) == len(heads) == 2 and all(c.get("execution_optimistic") is False and
+         c.get("finalized") is True and int(c["data"]["message"]["slot"]) >= slot for c in checkpoints) and
+         all(h and int(h["number"], 16) >= int(receipt["blockNumber"], 16) for h in heads), "keyed finality fence is stale/optimistic")
+    need(len(bindings) == 1 and bindings[0].get("transaction") == signed["transaction"] and bindings[0].get("slot") == slot,
+         "keyed finality fence belongs to another case")
+    proposals = bindings[0].get("beacon_blocks", [])
+    need(len(proposals) == 2 and all(p.get("execution_optimistic") is False and p.get("finalized") is True and
+         int(p["data"]["message"]["slot"]) == slot and
+         p["data"]["message"]["body"]["signed_execution_payload_bid"]["message"]["block_hash"] == receipt["blockHash"]
+         for p in proposals), "keyed confirmation is not bound to both exact finalized bids")
+
+
 def admit(evidence, details, engine_events, expected_profile, expected_source, expected_manifest):
     """Require complete source-bound artifacts; booleans/smoke output alone fail."""
     need(expected_profile in genesis.PROFILES and evidence.get("profile") == details.get("profile") == expected_profile, "wrong profile evidence")
@@ -383,7 +469,7 @@ def admit(evidence, details, engine_events, expected_profile, expected_source, e
          and evidence.get("package_source") == base.PACKAGE_REV, "wrong source evidence")
     need(evidence.get("result") == "pass" and evidence.get("enclave_removed") is True
          and evidence.get("public_complete") is False, "failed/incomplete/unowned qualification")
-    need(details.get("schema_version") == 2 and details.get("manifest") == expected_manifest, "unqualified artifact schema or fixture manifest")
+    need(details.get("schema_version") == (3 if expected_profile == "keyed" else 2) and details.get("manifest") == expected_manifest, "unqualified artifact schema or fixture manifest")
     need(evidence.get("remaining_containers") == [] and evidence.get("remaining_volumes") == [], "owned resources remain after cleanup")
     positives, negatives = details["positive_cases"], details["negative_cases"]
     required = {"store", "sponsored-store", "paid-revert", "atomic-revert", "expiry", "recover", "adopt", "publish-root", "recent-root"}
@@ -405,6 +491,8 @@ def admit(evidence, details, engine_events, expected_profile, expected_source, e
         validate_readback(read, signed, expected_profile, expected_manifest)
         peers = record["peer_readbacks"]
         need(len(peers) == 2 and all(peer == read for peer in peers), "missing/divergent saved peer readbacks")
+        if expected_profile == "keyed":
+            admit_keyed_confirmation(record, details["genesis_time"], details["seconds_per_slot"])
         need((record["origin"] == "cli") == ("cli_report" in record), "CLI origin does not match actual report")
         block_hash = read["receipt"]["blockHash"]
         need(all(any(event.get("method") == "engine_newPayloadV6" and event.get("block_hash") == block_hash

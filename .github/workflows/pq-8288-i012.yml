@@ -40,6 +40,10 @@ jobs:
           python3 tools/hegota/check_pq_8288.py
           python3 -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
           python3 -O -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
+          python3 -m unittest discover -s tools/hegota -p test_transaction_confirmation.py
+          python3 -O -m unittest discover -s tools/hegota -p test_transaction_confirmation.py
+          python3 -m unittest discover -s pkg/devnet/kurtosis/scripts -p test_hegota_feature_e2e.py
+          python3 -O -m unittest discover -s pkg/devnet/kurtosis/scripts -p test_hegota_feature_e2e.py
       - name: Verify the isolated native module and disabled-backend behavior
         working-directory: pkg/research/pq8288
         run: |

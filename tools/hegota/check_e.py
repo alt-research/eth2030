@@ -173,7 +173,9 @@ def validate_manifest(root, manifest):
     need(manifest['public_gates'] == GATES, 'unresolved public release gate removed')
     sources = manifest['normative_sources']
     need(len(sources) == len(SOURCE_PINS) and sorted((v['path'],v['revision'],v['blob']) for v in sources) == SOURCE_PINS, 'E pinned source omitted/duplicated/changed')
-    artifacts = {'specs/hegota/group-e.json', 'tools/hegota/check_e.py', 'tools/hegota/test_group_e.py'}
+    artifacts = {'specs/hegota/group-e.json', 'tools/hegota/check_e.py', 'tools/hegota/test_group_e.py',
+                 'tools/hegota/transaction_confirmation.py', 'tools/hegota/test_transaction_confirmation.py',
+                 'tools/hegota/pq_reorg_driver.py'}
     for s in sources:
         raw = (root/s['path']).read_bytes()
         need(re.fullmatch(r'[0-9a-f]{40}', s['revision']), 'mutable E source revision')

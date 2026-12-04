@@ -1,5 +1,10 @@
 # PR #179 PQ integration and end-to-end testing
 
+For the subsequent deterministic short-reorg repair, current coverage and
+separate native-EL versus independent-CL scopes, see
+[REORG_RECOVERY.md](REORG_RECOVERY.md) and `REORG_VALIDATION.json`. The 137/158
+counts below describe the preceding run, not the reorg follow-up.
+
 Reviewed 4 December 2026 (Asia/Shanghai). This extends the previously qualified
 component tests with real cross-component and subprocess paths.
 `PQ_INTEGRATION_VALIDATION.json` binds the observed sources, test logs, tools,

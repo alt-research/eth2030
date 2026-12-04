@@ -37,7 +37,10 @@ REQUIRED_BY_PACKAGE = {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
     MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution',
         'TestPQExecutionAuthorizationFailuresAreAtomic', 'TestPQExecutionBodyRevertChargesAndNextNonce',
-        'TestPQHistoricalNodeHTTPBuildImportRestart', 'TestPQDraftAggregateLifecycleIntegration'} | {
+        'TestPQHistoricalNodeHTTPBuildImportRestart', 'TestPQDraftAggregateLifecycleIntegration',
+        'TestPQHTTPReorgRollbackAndExactReinclusion'} | {
+        'TestPQHTTPReorgRollbackAndExactReinclusion/'+name for name in ('rollback-both-native-states',
+        'same-witness-after-resubmission', 'invalid-witness-still-rejected-after-reorg')} | {
         'TestPQExecutionAuthorizationFailuresAreAtomic/'+name for name in ('signature', 'wrong-authority',
         'explicit-unrelated-message', 'unsigned-body-change', 'wrong-chain', 'future-nonce',
         'insufficient-proof-gas', 'missing-approval', 'inactive-profile', 'block-capacity',
@@ -341,7 +344,9 @@ def main():
              ROOT/'pkg/crypto/signature_cache.go', ROOT/'pkg/crypto/signature_cache_test.go',
              ROOT/'pkg/trie/announce/binary_announce.go', ROOT/'pkg/trie/announce/binary_announce_test.go',
              ROOT/'pkg/core/proof12714/verifier.go', ROOT/'tools/hegota/run_pq_8288_e2e.py',
-             ROOT/'tools/hegota/test_pq_8288_e2e.py', ROOT/'.github/workflows/pq-8288-i012.yml']
+             ROOT/'tools/hegota/test_pq_8288_e2e.py', ROOT/'tools/hegota/transaction_confirmation.py',
+             ROOT/'tools/hegota/test_transaction_confirmation.py', ROOT/'tools/hegota/pq_reorg_driver.py',
+             ROOT/'.github/workflows/pq-8288-i012.yml']
     result['source_sha256'] = {str(path.relative_to(ROOT)): digest(path) for path in sorted(paths)}
     result['spec_lock_sha256'] = digest(ROOT/SPEC/'source-lock.json')
     result['generator_sha256'] = digest(Path(__file__))

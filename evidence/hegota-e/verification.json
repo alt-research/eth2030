@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-11-27",
   "timezone": "Asia/Shanghai",
-  "source_revision": "853457e54537bb3bb682c4d1119fbd505c87fe8f",
+  "source_revision": "8f5eb8dbce6c4f76711796bb2d9d88e5ef797f33",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -71,9 +71,9 @@
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "a209f6133057fd66ecc25f9d7ea7b56c49484c9f6e367d3146f12084ef812e4f",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "b7f65400043c9dce0a366236c9973123b44887305a61e99710c126458bb69b91",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "bb2ba504a809b0929639f8ccb8eb80c4c115e597c55c09fa1430b4a5cdf8cb1f",
     "pkg/devnet/kurtosis/scripts/test_frame_history.py": "012b79e5e90d13a6a7dfbee9081098a5d1b4219992c53ec3ca08639b2f006aa9",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "2f6ed5f22a7a360ab65b8f8e6f63920715ac9f1523b720b4805fabacb128795c",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "5777189696b69c775b1376af8a7362b0c829eba06fca22a0c12714f64d1834b6",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py": "16a0d8edefda4ebad4139ac4929b5e60f240a6546bbddfda321ddb1504f6b745",
     "pkg/engine/README.md": "50ed04dacf028e37b578f7c57f0673502d25a9ecfed108d1ea245c005ae7803f",
     "pkg/engine/bogota.go": "fca550076d3ded352f0740726f5578a7523d77f7f5ed542d6bf372b3cf482c77",
@@ -157,16 +157,19 @@
     "specs/hegota/upstream/2026-11-30/pr-173/eip-8369.md": "97e1b20a934b9779c896765f7ddf13316da4cbcbbefb992c0ff4a36ed8e75e37",
     "specs/hegota/upstream/2026-11-30/pr-173/heze-p2p-interface.md": "b616f1ac62223dace6645372861b22090c067ee600bf0910a71e6a06b7ff7ed0",
     "tools/hegota/Dockerfile.interop": "de7bed5bbf8d8584388e00c8456eb37483e0b3b585e34e41de446b3d851eb161",
-    "tools/hegota/check_e.py": "04334acacbeb3a320acfb3e3981316adb33b85737c634572878b50858c6b1c63",
+    "tools/hegota/check_e.py": "aa942d8bd1f8d465abf86f53e4e6cbc8369433823d6bbfb010ce27cdce4cddbb",
     "tools/hegota/e_negative_controls.py": "acc25bd900f92c75351f29895cf961615884c0b879c253102438eda87eb0c645",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
     "tools/hegota/generate_e_heze_vectors.py": "95599517d86a2740676239a5b138c28940054b08bd9e67d2f7ef3abf35ba3d57",
+    "tools/hegota/pq_reorg_driver.py": "13ecde0cd784127cd3ac79ec9920b49aaf7b5ba7a4ec4f33c34eb5d43134b05f",
     "tools/hegota/run_external_heze.py": "92131ac3a9333dd7e3cac1b5c512f419711c28f33a6197837445b5005aea081f",
     "tools/hegota/test_engine_fault_proxy.py": "64bc604d248cdec63d1fbc3c875059e2c21a70ea5bc0e1ffaba0ce0c42101ae0",
     "tools/hegota/test_external_heze.py": "ba5d5ee1334efc48d434bd5387cf0351c20f150e4defb71c57dc9746cdc14ffc",
-    "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb"
+    "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb",
+    "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
+    "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "14764fe95d4cfc7263aeb03f9ea561dc064d09d5cd19fc81934346a5cc712441",
+  "source_fingerprint_sha256": "b96ad9c52f5f9cd7a5181a7a402b4c2adc8a3aba002111c7f0bf5fe0a8e3c633",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -223,9 +226,9 @@
     "github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission": "pass"
   },
   "run": {
-    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "log_sha256": "d0f2396bab719dec28cde89c9577cc7838d2698999c6c8cfc26fa9dab07eefc0",
     "named": {
-      "pass": 24597,
+      "pass": 24603,
       "skip": 124
     },
     "packages": {
@@ -233,15 +236,5 @@
       "skip": 21
     },
     "completed_packages": 249
-  },
-  "qualification_scope": "Fresh complete Go log; Go source unchanged from 797046a6. Private Heze harness ordering repaired with 141 normal/optimized Python regressions; current-head hosted verification remains required.",
-  "website_artifact_follow_up": {
-    "record": "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json",
-    "changed_artifacts": [
-      "site/scripts/check-export.mjs"
-    ],
-    "native_source_revision_preserved": "853457e54537bb3bb682c4d1119fbd505c87fe8f",
-    "native_run_identity_preserved": true,
-    "scope": "The tracked website checker was rebuilt/rechecked after PR178; the historical native Go run and its source revision are preserved."
   }
 }

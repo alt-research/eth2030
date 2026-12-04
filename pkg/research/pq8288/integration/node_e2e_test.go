@@ -9,24 +9,18 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/http/httptest"
-	"os"
-	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 	"time"
 
 	coreblock "github.com/eth2030/eth2030/core/block"
-	coreconfig "github.com/eth2030/eth2030/core/config"
-	"github.com/eth2030/eth2030/core/eips"
 	"github.com/eth2030/eth2030/core/mev"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/node"
 	"github.com/eth2030/eth2030/node/backend"
 	leanvm "github.com/eth2030/eth2030/pqlab/crypto"
 	"github.com/eth2030/eth2030/proofs"
-	"github.com/eth2030/eth2030/rpc"
 	"github.com/eth2030/eth2030/txpool"
 )
 
@@ -88,65 +82,21 @@ func TestPQHistoricalNodeHTTPBuildImportRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	p, initial, cfg, _, app := freshExecution(t, b)
-	genesis := map[string]any{
-		"config": cfg, "gasLimit": "0x989680", "difficulty": "0x0", "baseFeePerGas": "0x1",
-		"alloc": map[string]any{
-			p.Sender.Hex(): map[string]any{"balance": initial.GetBalance(p.Sender).String(), "code": "0x" + hex.EncodeToString(initial.GetCode(p.Sender)), "storage": map[string]string{(types.Hash{}).Hex(): initial.GetState(p.Sender, types.Hash{}).Hex()}},
-			app.Hex():      map[string]any{"balance": "0", "code": "0x" + hex.EncodeToString(initial.GetCode(app))},
-		},
-	}
-	// Allocate the profile's real request contracts before committing genesis;
-	// using STOP placeholders here would hide system-call integration failures.
-	alloc := genesis["alloc"].(map[string]any)
-	for address, account := range coreconfig.ExecutionRequestContractAlloc() {
-		storage := make(map[string]string)
-		for key, value := range account.Storage {
-			storage[key.Hex()] = value.Hex()
-		}
-		alloc[address.Hex()] = map[string]any{"balance": account.Balance.String(), "nonce": account.Nonce, "code": "0x" + hex.EncodeToString(account.Code), "storage": storage}
-	}
-	alloc[types.BuilderDepositRequestAddress.Hex()] = map[string]any{"balance": "0", "nonce": 1, "code": "0x" + hex.EncodeToString(eips.BuilderDepositRuntime())}
-	inhibitor := types.Hash{}
-	for i := range inhibitor {
-		inhibitor[i] = 255
-	}
-	alloc[types.BuilderExitRequestAddress.Hex()] = map[string]any{"balance": "0", "nonce": 1, "code": "0x" + hex.EncodeToString(eips.BuilderExitRuntime()), "storage": map[string]string{(types.Hash{}).Hex(): inhibitor.Hex()}}
-	wire, err := json.Marshal(genesis)
-	if err != nil {
-		t.Fatal(err)
-	}
-	nc := node.DefaultConfig()
-	nc.DataDir, nc.SyncMode, nc.MaxPeers = t.TempDir(), "full", 0
-	nc.NetworkID = 1337
-	nc.CacheBlockSize, nc.CacheReceiptSize, nc.CacheStateSize = 1, 1, 1
-	nc.GenesisPath = filepath.Join(nc.DataDir, "genesis.json")
-	if err := os.WriteFile(nc.GenesisPath, wire, 0600); err != nil {
-		t.Fatal(err)
-	}
+	wire := pqGenesisWire(t, p, initial, cfg, app)
+	nc := pqNodeConfig(t, wire)
 	var current *node.Node
-	var server *httptest.Server
+	var fixture *pqNodeFixture
 	open := func() pqHTTP {
 		t.Helper()
-		var err error
-		current, err = node.New(&nc)
-		if err != nil {
-			t.Fatal(err)
-		}
-		api := rpc.NewServer(backend.NewRPCBackend(pqNodeDeps{current}, nil))
-		api.SetAllowedModules(nc.HTTPModules)
-		server = httptest.NewServer(api.Handler())
-		return pqHTTP{server.URL}
+		fixture = openPQNode(t, &nc)
+		current = fixture.node
+		return fixture.rpc
 	}
 	closeNode := func() {
 		t.Helper()
-		if server != nil {
-			server.Close()
-			server = nil
-		}
-		if current != nil {
-			if err := current.Stop(); err != nil {
-				t.Error(err)
-			}
+		if fixture != nil {
+			fixture.close(t)
+			fixture = nil
 			current = nil
 		}
 	}

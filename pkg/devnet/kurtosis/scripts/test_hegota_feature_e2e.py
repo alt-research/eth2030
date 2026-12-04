@@ -1,4 +1,5 @@
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from urllib.error import HTTPError
 
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -291,6 +293,47 @@ exit 0''',
         self.assertIn("frame-mempool", result.stdout)
 
 
+class FinalityProbeTests(unittest.TestCase):
+    def test_only_provisional_slot_absence_is_recoverable(self):
+        record = {"signed": {"transaction": "tx"}, "readback": {
+            "timestamp": "0x6", "receipt": {"blockNumber": "0x1", "blockHash": "A"}}}
+        for code in (404, 500):
+            def fetch(url):
+                if url.endswith("finalized"):
+                    return {"execution_optimistic": False, "finalized": True, "data": {"message": {"slot": "1"}}}
+                raise HTTPError(url, code, "missing/error", None, None)
+            with patch.object(suite.network, "fetch", side_effect=fetch), patch.object(suite.network, "rpc", return_value={"number": "0x1"}):
+                if code == 404:
+                    self.assertIsNone(suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6, provisional=True))
+                else:
+                    with self.assertRaises(HTTPError):
+                        suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6, provisional=True)
+                with self.assertRaises(HTTPError):
+                    suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6)
+
+    def test_provisional_reorg_waits_but_final_campaign_rejects_orphan(self):
+        record = {"signed": {"transaction": "tx"}, "readback": {
+            "timestamp": "0x6", "receipt": {"blockNumber": "0x1", "blockHash": "A"}}}
+        def proposal(block="A", optimistic=False):
+            return {"execution_optimistic": optimistic, "finalized": True, "data": {"message": {
+                "slot": "1", "body": {"signed_execution_payload_bid": {"message": {"block_hash": block}}}}}}
+        for mismatch in ("bid", "canonical", "optimistic"):
+            def fetch(url):
+                return proposal("B" if mismatch == "bid" and not url.endswith("finalized") else "A",
+                                mismatch == "optimistic")
+            def rpc(endpoint, method, number, full):
+                return {"number": "0x1", "hash": "B" if mismatch == "canonical" else "A"}
+            with patch.object(suite.network, "fetch", side_effect=fetch), patch.object(suite.network, "rpc", side_effect=rpc):
+                self.assertIsNone(suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6, provisional=True))
+                if mismatch != "optimistic":
+                    with self.assertRaises(ValueError):
+                        suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6)
+                else:
+                    self.assertIsNone(suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6))
+        with patch.object(suite.network, "fetch", return_value=proposal()), patch.object(suite.network, "rpc", return_value={"number": "0x1", "hash": "A"}):
+            self.assertEqual(suite.finality_probe(["cl0", "cl1"], ["el0", "el1"], [record], 0, 6)["cases"][0]["slot"], 1)
+
+
 class MatrixAdmissionTests(unittest.TestCase):
     manifest = {"sender": "0x1", "sponsor": "0x2", "paymaster": "0x3", "store": "store",
                 "reverter": "reverter", "reverter_initial_value": 7, "coded_signer": "0x4", "adopter": "adopter",
@@ -354,14 +397,39 @@ class MatrixAdmissionTests(unittest.TestCase):
                         "body": {"signed_execution_payload_bid": {"message": {"block_hash": record["readback"]["receipt"]["blockHash"]}}}}}}
             bindings.append({"transaction": record["signed"]["transaction"], "slot": 100+i,
                              "beacon_blocks": [proposal, copy.deepcopy(proposal)]})
-        details = {"schema_version": 2, "manifest": self.manifest, "profile": profile, "positive_cases": records, "negative_cases": negatives,
+        details = {"schema_version": 3 if profile == "keyed" else 2, "manifest": self.manifest, "profile": profile, "positive_cases": records, "negative_cases": negatives,
                    "all_cases_finalized_on_both_pairs": True, "finalized_checkpoints": [checkpoint, copy.deepcopy(checkpoint)],
                    "finalized_cases": bindings, "execution_finalized_heads": [{"number": "0x20"}, {"number": "0x20"}],
                    "genesis_time": 0, "seconds_per_slot": 1,
                    "restart": {"before": {"execution_hash": "head"}, "after": {"execution_hash": "head"},
                                "all_tested_receipts_and_state_retained": True, "live_chain_catchup_qualified": False}}
         details["restart"]["retained_cases"] = [{"transaction": r["signed"]["transaction"], "readback": copy.deepcopy(r["readback"])} for r in records]
+        if profile == "keyed":
+            for i, record in enumerate(records):
+                record["signed"]["raw"] = "0x"+bytes([i+1]).hex()
+                digest = hashlib.sha256(bytes([i+1])).hexdigest()
+                common = {"transaction": record["signed"]["transaction"], "raw_sha256": digest}
+                record["confirmation"] = {"schema": 1, **common, "events": [
+                    {**common, "event": kind, "peer": peer, "block_hash": record["readback"]["receipt"]["blockHash"]}
+                    for kind in ("included", "finalized") for peer in (0, 1)],
+                    "finality": {"confirmed": True, "scope": "independent-cl-finality", "checkpoints": copy.deepcopy(details["finalized_checkpoints"]),
+                        "execution_finalized_heads": copy.deepcopy(details["execution_finalized_heads"]), "cases": [copy.deepcopy(bindings[i])]}}
         return evidence, details, journals
+
+    def test_keyed_confirmation_omissions_and_false_finality_cannot_qualify(self):
+        changes = [lambda r: r.pop("confirmation"),
+                   lambda r: r["signed"].update(raw="0xffff"),
+                   lambda r: r["confirmation"].update(events=[]),
+                   lambda r: r["confirmation"]["events"][0].update(event="orphaned"),
+                   lambda r: r["confirmation"]["events"][-1].update(block_hash="foreign"),
+                   lambda r: r["confirmation"]["finality"].update(scope="native-el-harness-only"),
+                   lambda r: r["confirmation"]["finality"]["checkpoints"][0].update(execution_optimistic=True),
+                   lambda r: r["confirmation"]["finality"]["cases"][0].update(transaction="foreign")]
+        for index, change in enumerate(changes):
+            evidence, details, journals = self.complete("keyed")
+            change(details["positive_cases"][0])
+            with self.subTest(index=index), self.assertRaises(ValueError):
+                suite.admit(evidence, details, journals, "keyed", "native", self.manifest)
 
     def test_complete_artifacts_and_required_cases_are_admitted(self):
         self.assertEqual(suite.admit(*self.complete(), "base", "native", self.manifest)["result"], "pass")

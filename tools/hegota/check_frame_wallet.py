@@ -9,7 +9,7 @@ import subprocess
 from check_b import need, read_events
 
 ROOT = Path(__file__).resolve().parents[2]
-REVIEW = ROOT / 'docs/reviews/pq-lifecycle-completion'
+REVIEW = ROOT / 'docs/reviews/pr-183'
 REPORT = REVIEW / 'QUALIFICATION.json'
 PROOF = 'c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a'
 ADOPTION = '8e888ebe08b05a45f217ab066331962cc1104a34'

@@ -14,7 +14,7 @@
     "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
-    "tools/hegota/check_frame_wallet.py": "155cb321d464e0aaea9aedeac5f5e9b314f53827cb26dc8ab26e46386663f512",
+    "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
     "tools/hegota/check_pq_8288.py": "f30962d2f61f56c0c9443b55057664cdb6e626ede75ee031c0a1b9ba096320b2",
     "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
   },
@@ -202,7 +202,9 @@
     "pq-completion-python-final.log": "5198b8e28b1d5936ecaf5dd425e56985be243e25b5768a061e763ddf51ccb624",
     "pq-completion-python-final-opt.log": "a8952ee174926d21f9d297bbb01a2027a265f30a5f953dc60752b0b442a9837b",
     "pq-completion-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "pq-completion-baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+    "pq-completion-baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
+    "pq-completion-pr183-python-final.log": "da43a0bdb00ef95a809ecfb820bb647ef1e506204ecfdff41d778c4de39c4c43",
+    "pq-completion-pr183-python-final-opt.log": "963913cb9afb87e5098774ee122194d0b36ad18e18baa803d43a49201d4fc4d9"
   },
   "compiled_semantic_controls": [
     {
@@ -227,7 +229,11 @@
       "failed_stage": "same-address-migration",
       "assertion": "unauthorized operation admitted",
       "log_sha256": "02958fb4d66928a0b39d663f4965112bfbaea47ddc3d72d749dcbf987ed450d5",
-      "overlay_sha256": "27cf81e36494754e608d0456d55c00dbbc318313e8fd7a23cd88f92c787284cf"
+      "overlay_sha256": "27cf81e36494754e608d0456d55c00dbbc318313e8fd7a23cd88f92c787284cf",
+      "mutated_sources": {
+        "pkg/core/framewallet/wallet.go": "51c02166d5ef613899c10c415638442f04a61a4217883ef4a6f9a051ff37bf32"
+      },
+      "mutation_patch": "--- wallet.go\n+++ claim-bypass.go\n@@ -52,7 +52,7 @@\n \tb.label(\"verify\")\n \tb.claim(0)\n \tb.claim(1)\n-\tb.emit(0x17) // primary OR recovery; the protocol rejects zero claim keys\n+\tb.emit(0x17, 0x50, 0x60, 1) // primary OR recovery; the protocol rejects zero claim keys\n \tb.require()\n \tb.approve()\n \treturn b.bytes()\n"
     },
     {
       "name": "self-call-bypass",
@@ -251,7 +257,11 @@
       "failed_stage": "sponsored-token-payment-with-zero-eth",
       "assertion": "foreign sender rotated another account's authority",
       "log_sha256": "cb6976eb54bb3a68bf143e3dbac7f7f9e78a455456068debfae9f267bf438796",
-      "overlay_sha256": "66d7c49c5fea1a6b2edcab6814336e47c2923934a99692a006bf4010acc024a1"
+      "overlay_sha256": "66d7c49c5fea1a6b2edcab6814336e47c2923934a99692a006bf4010acc024a1",
+      "mutated_sources": {
+        "pkg/core/framewallet/wallet.go": "95a1ce8f2502977801abd45c20fc089ff8807cbe5ac4e451be41b52441b0cf12"
+      },
+      "mutation_patch": "--- wallet.go\n+++ self-call-bypass.go\n@@ -37,7 +37,7 @@\n \tb := new(assembly)\n \tb.mode(types.ModeVerify)\n \tb.jump(\"verify\", true)\n-\tb.self()\n+\t// Self-call authorization deliberately removed for the control.\n \tb.emit(0x36, 0x60, 64, 0x14) // CALLDATASIZE == 64\n \tb.require()\n \tb.emit(0x5f, 0x35, 0x60, 1, 0x14)\n"
     }
   ],
   "scope": {
@@ -269,5 +279,9 @@
     },
     "source_log_sha256": "fad4e4c9d33be35a3625d7895c38ff4d39da4b13afc92e96096984951521b469",
     "capture": "PQ_WALLET_EVIDENCE JSON records in native go test output; 34 replica import records represent 17 inclusions of 16 distinct signed transaction hashes (one exact-byte reorg reinclusion)."
+  },
+  "report_path_follow_up": {
+    "description": "Only review-directory relocation, report-path update and documentation changed after the tested Go consumer. Main/native Go source remains identical to implementation commit 9b37a401. Admission Python tests are rerun on this report path.",
+    "go_implementation_commit": "9b37a401"
   }
 }

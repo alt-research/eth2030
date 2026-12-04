@@ -59,7 +59,7 @@
     "tools/hegota/check_proof_claims.py": "71e5f02cebd85b74fa366be00dc001bd74fe0ca6ccce5fbc0f8484fe9c68635b",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "bf83dcd9aa4e2ed4b117760a975a800912b35ae8bd413830c97f8fab6eb4366f",
+  "main_source_fingerprint": "d7810f4a901f6021ed1089a3a1b3598a86c5972f933200a26969570d56f88d78",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
     "github.com/eth2030/eth2030/core/execution::TestProofClaimsAccountMigrationP256RecoveryAndAuthority",

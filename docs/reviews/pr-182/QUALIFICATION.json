@@ -46,7 +46,7 @@
     "tools/hegota/check_pq_8288.py": "f30962d2f61f56c0c9443b55057664cdb6e626ede75ee031c0a1b9ba096320b2",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "bf83dcd9aa4e2ed4b117760a975a800912b35ae8bd413830c97f8fab6eb4366f",
+  "main_source_fingerprint": "d7810f4a901f6021ed1089a3a1b3598a86c5972f933200a26969570d56f88d78",
   "runs": [
     {
       "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",

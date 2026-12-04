@@ -17,4 +17,5 @@ Each completion claim requires the selected normative source and actual results.
 - [x] Run local EL builds, full/race/native tests, semantic negative controls and evidence admission.
 - [x] Audit organization EL ancestry and preserve historical CL trial boundaries.
 - [ ] Identify the requested organization CL fork and rerun the comparison against its exact branch.
-- [ ] Commit changes and submit English PRs with precise remaining gates.
+- [x] Commit the EL consumer and submit English PR #183 with precise remaining gates.
+- [ ] Complete hosted CI and retain its actual result.

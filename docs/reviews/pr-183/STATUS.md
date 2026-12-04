@@ -51,3 +51,7 @@ remains upstream-open, and independent CL finality, public-network identity,
 PQ DC/DA selection, the wider application catalog and scale/soak acceptance
 are unqualified. The December 8 notes describe a genesis-only PQ CL network
 using geth ELs; they do not certify this additional EL wallet experiment.
+
+Published EL PR: https://github.com/alt-research/eth2030/pull/183.
+Hosted CI is pending. Review tracking moved here from the branch-named directory;
+this follow-up changes the admission report path and documentation only.

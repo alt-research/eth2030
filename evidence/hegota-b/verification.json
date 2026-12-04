@@ -172,7 +172,7 @@
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
-  "source_revision": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
+  "source_revision": "cccfe631aad5bb50de44be26e5e6d02b266b5ae2",
   "previous_qualification": {
     "revision": "78a07b832daa3452b34719168b1a01bf47320121",
     "record": "https://github.com/alt-research/eth2030/blob/78a07b832daa3452b34719168b1a01bf47320121/evidence/hegota-b/verification.json",

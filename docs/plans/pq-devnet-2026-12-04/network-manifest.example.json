@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "network_id": "REPLACE_WITH_LOCKED_NETWORK",
+  "profile": "combined",
+  "consensus": "gasper",
+  "chain_id": 0,
+  "genesis_hash": "REPLACE_WITH_EL_GENESIS_HASH",
+  "beacon_genesis_validators_root": "REPLACE_WITH_BEACON_GENESIS_ROOT",
+  "beacon_genesis_time": 0,
+  "source_pins": {
+    "el": "REPLACE_WITH_IMMUTABLE_REVISION",
+    "cl": "REPLACE_WITH_IMMUTABLE_REVISION",
+    "spec_manifest": "REPLACE_WITH_SHA256"
+  },
+  "el": [
+    {
+      "env": "PQ_EL_ONE"
+    },
+    {
+      "env": "PQ_EL_TWO"
+    }
+  ],
+  "cl": [
+    {
+      "env": "PQ_CL_ONE",
+      "execution_binding": "execution_payload"
+    },
+    {
+      "env": "PQ_CL_TWO",
+      "execution_binding": "execution_payload"
+    }
+  ],
+  "contracts": [
+    {
+      "address": "REPLACE_WITH_ADDRESS",
+      "runtime_sha256": "REPLACE_WITH_RUNTIME_BYTECODE_SHA256",
+      "calls": [
+        {
+          "data": "REPLACE_WITH_ABI_CALL_BYTES",
+          "expected": "REPLACE_WITH_EXPECTED_RETURN_BYTES"
+        }
+      ]
+    }
+  ]
+}

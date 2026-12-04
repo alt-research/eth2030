@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "scope": "Tooling tests and historical native EL integration only; no live combined PQ network or ecosystem cases qualified",
+  "catalog": {
+    "baseline_obligations": 240,
+    "ecosystem_obligations": 126,
+    "total_obligations": 366,
+    "ecosystem_groups": 14,
+    "all_case_results": "not_run",
+    "ecosystem_transaction_drivers": "not_implemented",
+    "counts_are_not_independent_experiments": true
+  },
+  "local_tooling_tests": {
+    "normal": {
+      "command": "python3 -m unittest discover -s tools/pqdevnet -p 'test_*.py' -v",
+      "tests": 16,
+      "exit_code": 0,
+      "log_sha256": "0710b934f7c30f4b172187a803b6757f1057b956e844ac6e4d4084725cb2639f"
+    },
+    "optimized": {
+      "command": "python3 -O -m unittest discover -s tools/pqdevnet -p 'test_*.py' -v",
+      "tests": 16,
+      "exit_code": 0,
+      "log_sha256": "9183352e239d96bcbf59f7587c3034fb3e321b17f3964030965b875bdb485c6b"
+    },
+    "rpc_fixture_scope": "Synthetic local HTTP fixtures; orchestration and failure handling only, no real devnet or cryptographic verification"
+  },
+  "local_build": {
+    "directory": "pkg",
+    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./...",
+    "exit_code": 0,
+    "production_code_baseline": "2ecbe5a3040f231fa70f11c4e9930499305a945d",
+    "qualification": "Compilation only"
+  },
+  "native_integration": {
+    "checkout_commit": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
+    "command": [
+      "go",
+      "test",
+      "-mod=readonly",
+      "-p=1",
+      "-race",
+      "-tags",
+      "leanvm",
+      "-json",
+      "-count=1",
+      "./integration"
+    ],
+    "directory": "pkg/research/pq8288",
+    "exit_code": 0,
+    "toolchain": {
+      "CGO_ENABLED": "1",
+      "GOARCH": "arm64",
+      "GOOS": "darwin",
+      "GOVERSION": "go1.26.8"
+    },
+    "source_files_bound": 3723,
+    "admission": {
+      "ecosystem_cases_passed": 0,
+      "full_pq_qualified": false,
+      "observed_tests_passed": 30,
+      "profile": "9c7074e01b8698e057aa46363761a902f4e3edd8",
+      "required_tests_passed": 30,
+      "run_id": "b4d107986988416795e64fe0fef3f272",
+      "scope": "historical_native_el_integration_only"
+    },
+    "independent_readmission": "pass",
+    "local_evidence_directory": "/tmp/pq-ecosystem-native-20261204-final-evidence",
+    "index_sha256": "0b4681770fc8d05811b0848284eed9db56dd90f5db7ef7b4105f5d6b360d516f",
+    "artifact_sha256": {
+      "native.json": "64fe90dc486b9780aa199329d9c77e3e44a42151becfc05594b115631d93f0f8",
+      "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout.jsonl": "b1d1d7e85107ab15bab55ff7f02d8a76e116030bb4e79d47504334e3004a998f"
+    },
+    "controller_sha256": {
+      "docs/plans/pq-devnet-2026-12-04/ecosystem-catalog.json": "b827ec85c46cf683189242908db70e87af74aeb1bd4c3f4eed0140ea716aeb09",
+      "docs/plans/pq-devnet-2026-12-04/sources.json": "03f7ef0833aaafbec0f326133f9f5a88f145105e9201408c6084dbc8436e8ee2",
+      "docs/plans/pq-devnet-2026-12-04/test-catalog.json": "f0c18a6028aa4370ed839e6c2ce871275682f5447266cc505457b3fe92218f4a",
+      "tools/pqdevnet/suite.py": "c772bee8a436042aa36ce949c22923b6e2bf91c0041929b9d323fc6cbb80a6d1"
+    },
+    "qualification": "Historical pinned native EL integration; not latest fork activation, CL/DC/DA or ecosystem acceptance",
+    "retention": "Raw local artifacts are temporary and not committed; archive the whole run directory externally for evidence retention"
+  },
+  "checks": {
+    "catalog_and_markdown_identity": "pass",
+    "source_gate_and_baseline_references": "pass",
+    "relative_document_links": "pass",
+    "english_updated_documentation": "pass",
+    "git_diff_check": "pass",
+    "case_results_not_upgraded_by_native_or_smoke": "pass"
+  },
+  "ci": "New workflow runs offline tooling controls only; hosted CI has not been run in this local task",
+  "consensus_rules_changed": false,
+  "full_pq_qualified": false
+}

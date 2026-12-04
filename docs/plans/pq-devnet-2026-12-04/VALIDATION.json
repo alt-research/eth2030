@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "scope": "Documentation/catalog/source-integrity checks only; none of the planned devnet cases was executed",
+  "cases": 240,
+  "categories": 14,
+  "sources": 65,
+  "immutable_text_sources": 51,
+  "gates": 12,
+  "all_planned_case_results": "not_run",
+  "readiness_blocked_by_spec": 20,
+  "kinds": {
+    "positive": 80,
+    "negative": 85,
+    "invariant": 35,
+    "recovery": 27,
+    "measurement": 13
+  },
+  "groups": {
+    "BASE": 12,
+    "KEY": 16,
+    "MIG": 17,
+    "TX": 20,
+    "APP": 30,
+    "AGG": 20,
+    "NET": 17,
+    "REG": 12,
+    "CL": 20,
+    "DC": 18,
+    "DA": 16,
+    "OPS": 18,
+    "SEC": 16,
+    "SHOW": 8
+  },
+  "checks": {
+    "unique_ids_and_group_coverage": "pass",
+    "source_and_gate_references": "pass",
+    "markdown_json_row_identity": "pass",
+    "relative_document_links": "pass",
+    "retrieved_source_sha256": "pass",
+    "implementation_reading_hashes": "pass",
+    "production_go_and_refs_unchanged": "pass"
+  },
+  "local_build": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./...",
+    "directory": "pkg",
+    "code_baseline": "2ecbe5a3040f231fa70f11c4e9930499305a945d",
+    "exit_code": 0,
+    "qualification": "Compilation only, not native PQ crypto qualification or a devnet run"
+  }
+}

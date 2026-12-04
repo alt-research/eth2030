@@ -2,6 +2,25 @@
 
 Date: 4 December 2026 (Asia/Shanghai).
 
+The remaining Chinese research, development/demo and baseline-catalog prose
+has been translated into English, including all 240 baseline cases, fourteen
+group descriptions and twelve gate descriptions in the machine-readable JSON.
+IDs, source pins, profiles, priorities, phases, readiness and result states are
+unchanged. This is a translation of the original snapshot, not a new upstream
+review or a change to consensus rules.
+
+Translation validation is recorded in
+[TRANSLATION_VALIDATION.json](TRANSLATION_VALIDATION.json): no Chinese remains
+in this plan directory; Markdown rows match JSON; only permitted prose fields
+changed in the baseline data; document links and the existing tooling checks
+pass. The unchanged main Go module builds locally.
+
+Earlier native-run evidence below is historical and binds the pretranslation
+catalog/controller hashes. Current admission correctly rejects that stale
+binding; use its original revision for historical readmission or make a new
+run. This translation did not rerun PQ native integration or devnet acceptance,
+and does not rewrite historical artifact hashes.
+
 The ecosystem coverage and script organization follow-up is complete within its
 stated scope. The catalog now contains 366 acceptance obligations: the original
 240 plus 126 version-specific ecosystem extensions in fourteen families. Each
@@ -24,7 +43,7 @@ contract bytes, stale controls and modified evidence. Contract reads are bound
 to an EIP-1898 canonical block hash. Preflight and native results explicitly
 report zero ecosystem cases passed and `full_pq_qualified: false`.
 
-Local validation passed:
+Ecosystem-tooling validation recorded before translation:
 
 - Sixteen tooling unit/subprocess integration tests in both normal and Python
   optimized modes, including synthetic HTTP negative controls. These exercise

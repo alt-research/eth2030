@@ -1,5 +1,11 @@
 # PQ devnet research and acceptance checklist
 
+## English translation follow-up
+
+- [x] Translate remaining research, development/demo, baseline catalog and JSON prose into English.
+- [x] Preserve IDs, source pins, gates, profiles, readiness and results; verify Markdown/JSON consistency and links.
+- [x] Record translation validation and historical evidence bindings, update status and commit owned files.
+
 ## Ecosystem coverage and runnable tooling follow-up
 
 - [x] Extend the immutable baseline with English ecosystem-specific user, contract, dependency and failure cases.

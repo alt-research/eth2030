@@ -148,6 +148,12 @@ semantic checks. Inventory substitutions, artifact symlinks, missing artifacts,
 unknown transcripts, digest changes and stale controls fail. Each index gets a
 new random run ID; archive source/CI provenance with the whole directory.
 
+The baseline catalog has been translated into English. Even a prose-only
+translation changes its digest, so earlier run indexes remain bound to the
+original controller/catalog revision. Readmit historical evidence with that
+revision, or execute a new run with the current one. Do not rewrite old index
+hashes to make historical evidence appear current.
+
 Failure writes `failure.json` and retains already written artifacts. Interrupted
 or unsupported runs may lack an index and are not admissible. A digest index is
 an integrity check under a trusted runner; someone controlling the host,

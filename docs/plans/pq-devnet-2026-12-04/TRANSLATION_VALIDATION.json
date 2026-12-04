@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "scope": "English translation and content-preservation checks; no new PQ native or devnet execution",
+  "pretranslation_revision": "0fe19c434697465650a224688bda65d90a721115",
+  "translated_files": [
+    "RESEARCH_AND_GAPS.md",
+    "DEVELOPMENT_AND_DEMOS.md",
+    "TEST_CATALOG.md",
+    "test-catalog.json"
+  ],
+  "baseline_cases": 240,
+  "total_catalog_obligations": 366,
+  "baseline_groups": 14,
+  "gates": 12,
+  "changed_prose_fields": 975,
+  "changed_fields_by_kind": {
+    "groups.title": 13,
+    "cases.title": 239,
+    "cases.actor": 219,
+    "cases.action": 240,
+    "cases.expected": 240,
+    "gates.problem": 12,
+    "gates.closure": 12
+  },
+  "checks": {
+    "no_chinese_in_plan_directory": "pass",
+    "only_permitted_baseline_prose_changed": "pass",
+    "ids_source_pins_profiles_priority_phase_readiness_results_unchanged": "pass",
+    "markdown_json_case_identity": "pass",
+    "research_json_gate_identity": "pass",
+    "research_and_development_link_targets_unchanged": "pass",
+    "historical_reports_and_source_inventory_unchanged": "pass",
+    "relative_document_links": "pass",
+    "full_catalog_validator": "pass",
+    "whitespace": "pass"
+  },
+  "tooling_tests": {
+    "normal": {
+      "tests": 16,
+      "exit_code": 0,
+      "log_sha256": "37b9b5174f557a58de934cbb3af9c190b9f76cdfc6975ac10184a2db327d674b"
+    },
+    "optimized": {
+      "tests": 16,
+      "exit_code": 0,
+      "log_sha256": "357f5833013c129b23347b5f47a7e99b99a714ae64d3e1ec7a7d79f1459bc5b4"
+    }
+  },
+  "local_build": {
+    "directory": "pkg",
+    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./...",
+    "exit_code": 0,
+    "scope": "Unchanged production code; compilation only"
+  },
+  "historical_evidence": {
+    "previous_report": "ECOSYSTEM_VALIDATION.json",
+    "binding": "Pretranslation controller/catalog hashes retained unchanged",
+    "current_admission": "Expected rejection: stale controller/catalog",
+    "new_native_or_devnet_execution": false
+  },
+  "translated_file_sha256": {
+    "RESEARCH_AND_GAPS.md": "fdbf8b789cbed4d4e8bb24e64797f145fb874394b60d1296c71c969afda91c60",
+    "DEVELOPMENT_AND_DEMOS.md": "ac2b83cade57cee01ebc21298eafcd30df1d031db36e615997f3033dcbf88eb3",
+    "TEST_CATALOG.md": "7ab1c599c005a0bd37fbc497fb407c2fb3ac6898abd02c973781f9fd4a169980",
+    "test-catalog.json": "363447e00774f3beb68b7cdd90dc3341336e9023cda5c70ef93a3848c7a1dc85"
+  },
+  "all_planned_case_results": "not_run",
+  "consensus_rules_changed": false,
+  "full_pq_qualified": false
+}

@@ -23,6 +23,10 @@ recover, reorg and restart without authorization downgrade.
 | [sources.json](sources.json) | Original 65-source reading inventory and immutable upstream/implementation hashes; extension references are in its catalog |
 | [CHECK.md](CHECK.md), [STATUS.md](STATUS.md) | Work tracking and validation status |
 
+The original research, development/demo guide and baseline catalog are now
+available in English. Translation preserves the original observations, source
+pins, identifiers and result states; it does not refresh upstream status.
+
 The extension covers fourteen families: assets, DEX/liquidity, credit/vaults,
 staking, stablecoins, wallets/modules, bridges/rollups, NFT/games, governance,
 identity, infrastructure, MEV/intents, payments and composability risks.

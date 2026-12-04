@@ -452,5 +452,11 @@
       "export": "c1edf14e6e97c332d413be52eb75a812dd0c35d1d1209da27e3e1712fa26ce33"
     }
   },
-  "pull_request": "https://github.com/alt-research/eth2030/pull/182"
+  "pull_request": "https://github.com/alt-research/eth2030/pull/182",
+  "upstream_merge_follow_up": {
+    "master": "3d8126c42cbb88c0ecda9a41b25197f118a9689f",
+    "merge_commit": "222d6eaf74b2b87893d13caf25cb28d8827ab0b2",
+    "go_source_byte_identical": true,
+    "record": "docs/reviews/pr-182/MERGE_VALIDATION.json"
+  }
 }

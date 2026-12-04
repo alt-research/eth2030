@@ -870,5 +870,10 @@
       "tests": 174,
       "log_sha256": "77c0746daefde34c59d036bd52b0dc68a0240394cce4f9a7668d8c800e9d48a1"
     }
+  },
+  "latest_adoption_merge_follow_up": {
+    "master": "3d8126c42cbb88c0ecda9a41b25197f118a9689f",
+    "go_source_byte_identical": true,
+    "record": "docs/reviews/pr-182/MERGE_VALIDATION.json"
   }
 }

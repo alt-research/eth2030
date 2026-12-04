@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "upstream_master": "3d8126c42cbb88c0ecda9a41b25197f118a9689f",
+  "upstream_pr": 181,
+  "merge_commit": "222d6eaf74b2b87893d13caf25cb28d8827ab0b2",
+  "tested_go_source_commit": "8f7c0f53d264df1dd001e923060133ce617279de",
+  "go_source_and_existing_checkers_byte_identical": true,
+  "scope": "PR #181 adds documents and separate PQ ecosystem tooling; no main/nested Go, existing checker, normative source or selected runtime behavior differs. Full/race/PQ logs retain their original identities.",
+  "added_tooling": {
+    "39": {
+      "tests": 16,
+      "path": "/tmp/latest-adoption-merge-tooling-39.log",
+      "sha256": "f0e7b6b73d9b36f61283a7b4ffc3cdc4571323ed5a01e2b1e215df8ef0ed99fd"
+    },
+    "39-opt": {
+      "tests": 16,
+      "path": "/tmp/latest-adoption-merge-tooling-39-opt.log",
+      "sha256": "9d6d40db286d55ad75749fb112d449bd622b360bd60ccf3149a2be6e04b36585"
+    },
+    "314": {
+      "tests": 16,
+      "path": "/tmp/latest-adoption-merge-tooling-314.log",
+      "sha256": "9dc82132483fb9130c91777ba9825f73fcb4e08ae32a3577ccd48c2a382e4e99"
+    },
+    "314-opt": {
+      "tests": 16,
+      "path": "/tmp/latest-adoption-merge-tooling-314-opt.log",
+      "sha256": "203648f7df7eb7c40be6efd1cef7b7143001c761b9d2ba47f893934579390696"
+    }
+  },
+  "catalog_validation": {
+    "path": "/tmp/latest-adoption-merge-catalog.json",
+    "sha256": "fa11bf72557323a816d1ef81b7649991ed5ccec936112f16a81e359f9417a720"
+  },
+  "added_source_files": {
+    "tools/pqdevnet/suite.py": "c772bee8a436042aa36ce949c22923b6e2bf91c0041929b9d323fc6cbb80a6d1",
+    "tools/pqdevnet/test_suite.py": "e3680906a5227a064fedc83d1e047f9ac423d2ed6de85921bad9027bea01f5b8",
+    ".github/workflows/pq-devnet-tooling.yml": "fa86c7fbb786e10f4c8951aefaaf40d28da867966296d5c57f92300dd38e4cac"
+  },
+  "full_pq_qualified": false,
+  "catalog_results_promoted": false
+}

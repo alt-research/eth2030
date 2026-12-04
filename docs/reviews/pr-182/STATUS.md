@@ -27,8 +27,11 @@ Python checkers passed 174 tests in each normal/optimized mode. Site build/expor
 passed for 157 pages. Commands, fingerprints and log digests are in
 [QUALIFICATION.json](QUALIFICATION.json) and [VALIDATION.json](VALIDATION.json).
 
-[PR #182](https://github.com/alt-research/eth2030/pull/182) targets master and is
-ready for publication. Hosted results are tracked live on the PR and are not
+[PR #182](https://github.com/alt-research/eth2030/pull/182) targets current master
+`3d8126c4` after merging #181. Its new offline tools pass all 16 tests in Python
+3.9/3.14, each in normal/optimized mode; no Go or existing-checker bytes changed.
+See [MERGE_VALIDATION.json](MERGE_VALIDATION.json) and
+[PLAN_PROGRESS.md](PLAN_PROGRESS.md). Hosted results are tracked live on the PR and are not
 inferred from local runs. Official release manifests, latest PROOF combined
 with keyed/recent-root/ASSERT/SSZ, independent EL/CL, PQ-CL, aggregation/network
 integration, registration and PQ DA retain their separate gates. This is an

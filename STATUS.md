@@ -1463,3 +1463,30 @@ Closed the externally reported CWE-862 finding (High, unauthenticated admin/debu
 - **Guardrail**: `Validate()` refuses `admin`/`debug` over non-loopback HTTP or WS without `--rpc.auth_secret`, unless the new explicit `--rpc.allow-insecure` flag is passed (loud INSECURE warning logged at startup).
 - **Devnet**: kurtosis `ethereum-package` already passes `--http.addr=0.0.0.0 --http.api=admin,... --http.vhosts=*` itself, so all 49 devnet yamls using `eth2030:local` gained `--rpc.allow-insecure` in `el_extra_params` (YAML-validated; devnet behavior unchanged). `eth2030-geth` needs no change — it embeds real go-ethereum, which enforces its own module allowlist.
 - **Verification**: replayed the report PoC against the rebuilt binary — `admin_nodeInfo`, `debug_traceTransaction`, `txpool_content` all denied by default; `eth_chainId` works; foreign Host → 403; wildcard+admin/debug without secret refuses to start; with `--rpc.auth_secret` returns 401 unauthenticated and serves with the token; `--rpc.allow-insecure` starts with the warning. Full `go test ./...` passes (207 packages); `go vet` clean on changed packages.
+
+
+## 2026-12-04 Native PQ lifecycle and confirmed CL integration
+
+Native wallet lifecycle work is published in
+[PR #183](https://github.com/alt-research/eth2030/pull/183). All 12 hosted checks
+passed at head 6ad6eaf3, including real PQ amd64/arm64. The user confirmed yq's
+`jiayaoqijia/lighthouse:eth2030` fork; its isolated PQ integration is published as
+[draft PR #24](https://github.com/jiayaoqijia/lighthouse/pull/24). Four node tests
+and an independent 40-block replay pass. Legacy CL state/database compatibility,
+paired-network finality and upstream aggregate-leaf binding remain open.
+[Detailed tracking](docs/reviews/pr-183/STATUS.md).
+
+## 2026-12-04 yq CL transport candidates and current PROOF bridge
+
+CL #25 independently preserves the old Gloas state/root/proofs while accepting
+current six-field PROOF payloads; real Lodestar encrypted peer and KZG consumer
+checks pass after dependency repairs. Draft #24/#26/#27 cover the three
+December 8 aggregate transport candidates, each with a clean fixed-source
+release. Both WOOF profiles follow latest EIP-8529 d8b7046d, including strict
+sender-ID retention and complete framing bounds. Separate 64-case transport,
+145-case network-unit, independent-vector and real XMSS/Reference admission
+campaigns pass. The qualified EL code is unchanged by this tracking update;
+all 12 checks at 87fcc0a8 were rechecked successful.
+[Development and merge plan](docs/reviews/pr-183/CL_TRANSPORT_PLAN.md) retains
+legacy upgrade, public/independent-client finality, SDK leaf-binding and
+separate native PROOF/8288/PQ DC/DA gates. No target branch is merged here.

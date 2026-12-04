@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "observed_date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "official_target": {
+    "name": "pq-devnet-2",
+    "target_launch": "2026-12-08",
+    "source": "https://notes.ethereum.org/@ethpandaops/pq-devnet-2",
+    "retrieved_markdown_sha256": "cfb70cd5d36186729fcbed3804ddf5f6b487b64d35d24413a7472fb9be127b35",
+    "consensus": "genesis-only PQ Gasper",
+    "validators_planned": 65536,
+    "nodes_planned": 182,
+    "executed_by_this_campaign": false
+  },
+  "source_pins": {
+    "consensus_specs": "66f143ec87da07452e3059b0954584014043125e",
+    "erc_8517": "c431c06599b67dc7cd8385339b930fef0dfad507",
+    "erc_8519": "c3874cb53668850bddb0409aa4e27bfcfa0670e9",
+    "leanvm": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+    "leanvm_bindings": "0.19.2",
+    "measurement": "efdd060bd5814c10c31f2d1bef6e9a2e7fa8843c",
+    "telemetry_wire": "eth.telemetry/0.5",
+    "telemetry_registry": "0.10.0",
+    "execution_fixtures": "tests@v21.0.3"
+  },
+  "normative_pq_files": {
+    "beacon-chain.md": "e79387f4dab12d7baf25d005e93fbfc45aa11e22c842132548fb043a7a7a4e79",
+    "builder.md": "448d381426ad9b4762f94792687486c1d1ed459be4ec0a3342f4a3b536b73120",
+    "fork-choice.md": "8851989fe97e09edcc950c920c92e4c53e7dd4a2d53c16e44584d64b624d271a",
+    "fork.md": "82715c02ed8fdd9795ff8e15f85add86b3d1d82d255469bd168b598bc9bf9ae1",
+    "p2p-interface.md": "c7fab5ed51d09526c658e46cc15bcdc81d7e30af6c18345aae9a431831a84a7c",
+    "validator.md": "7c4eed4cbc6ba920cf52a7cd2c6faa87eb20669b74357140a1224eab0e89b199"
+  },
+  "integration": {
+    "el_base": "78a07b832daa3452b34719168b1a01bf47320121",
+    "el_proof": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+    "el_adoption": "8e888ebe08b05a45f217ab066331962cc1104a34",
+    "cl_fork_base": "e021d1bb17c16579432aa402441c82ed375a93ef",
+    "cl_pq_upstream": "4c2f21662396fee06302040813aa53812b96e59c",
+    "cl_merge_base": "3777cfd74868563842b9a535e34498f82cb16fe1",
+    "libp2p_fork": "12b1ee829d7a109d85ed8d543265c2a36b33bbc3",
+    "libp2p_pq_upstream": "aa5941408ea7a96d5b0beb2f9051cd53a2397746",
+    "libp2p_merged": "bbae45d6bba7b01533ea852b305b179e18b66de3",
+    "cl_repository_status": "historical_reference_only_organization_target_unconfirmed",
+    "cl_repository": "jiayaoqijia/lighthouse",
+    "libp2p_formatted_head": "3bf763f9978627d96ef45f9902cd1fcaec103879"
+  },
+  "release_identity": {
+    "qualified": false,
+    "chain_id": null,
+    "genesis_hash": null,
+    "beacon_genesis_validators_root": null,
+    "fork_digest": null,
+    "el_image_digest": null,
+    "cl_image_digest": null
+  },
+  "gates": {
+    "legacy_gloas_registry_ssz_compatibility": "blocked_by_global_PQ_registry_replacement",
+    "xmss_aggregate_scheduled_leaf_binding": "upstream_leanVM_787_and_consensus_specs_5829_open",
+    "el_proof_8288_identity_composition": "not_selected",
+    "independent_cl_finality": "not_run",
+    "pq_dc": "not_selected",
+    "pq_da": "not_selected",
+    "official_scale_soak": "not_run"
+  }
+}

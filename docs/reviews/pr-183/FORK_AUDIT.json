@@ -1,0 +1,53 @@
+{
+  "observed_date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "visible_organization": "alt-research",
+  "visible_repository_count": 92,
+  "cl_repository_identified": false,
+  "limitations": "Inventory covers repositories accessible to the current account. A 404 does not establish that a private repository does not exist. Exact CL URL and branch requested from user.",
+  "direct_cl_candidate": {
+    "repository": "alt-research/lighthouse",
+    "api_and_https": "404_repository_not_found",
+    "ssh": "access_failed"
+  },
+  "canonical_el": {
+    "repository": "alt-research/eth2030",
+    "branch": "master",
+    "revision": "78a07b832daa3452b34719168b1a01bf47320121"
+  },
+  "personal_el_default": {
+    "repository": "fyInALT/eth2030",
+    "branch": "master",
+    "revision": "5ffa711e295041c2696ad5c97f3e9694128afc3c",
+    "unique_commits": 0,
+    "behind_canonical_commits": 1532
+  },
+  "working_el": {
+    "branch": "codex/pq-lifecycle-completion",
+    "checked_revision": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
+    "behind_canonical_commits": 0,
+    "ahead_canonical_commits": 8
+  },
+  "historical_cl_trial": {
+    "repository": "jiayaoqijia/lighthouse",
+    "branch": "eth2030",
+    "base": "e021d1bb17c16579432aa402441c82ed375a93ef",
+    "organization_target_confirmed": false,
+    "published": false,
+    "workspace_check": "failed_eight_fixture_runner_type_adapters",
+    "snapshot_superseded_by": "confirmed_cl_target"
+  },
+  "clarification_resolved": true,
+  "confirmed_cl_target": {
+    "repository": "jiayaoqijia/lighthouse",
+    "branch": "eth2030",
+    "base": "e021d1bb17c16579432aa402441c82ed375a93ef",
+    "user_confirmed": true,
+    "pull_request": "https://github.com/jiayaoqijia/lighthouse/pull/24",
+    "draft": true,
+    "workspace_all_targets_check": "passed",
+    "node_regressions_passed": 4,
+    "independent_replay_blocks": 40,
+    "compatibility": "fresh PQ genesis only; legacy layout/database and paired network remain unqualified"
+  }
+}

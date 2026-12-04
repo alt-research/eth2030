@@ -40,6 +40,13 @@ REQUIRED_BY_PACKAGE = {
         'TestLatestAdoptionPQNodeHTTPBuildImportRestart', 'TestLatestAdoptionPQNodeHTTPBuildImportRestart/mutated-signature',
         'TestLatestAdoptionPQNodeHTTPBuildImportRestart/valid-foreign-key', 'TestLatestAdoptionPQNodeHTTPBuildImportRestart/invalid-proof-import',
         'TestLatestAdoptionPQNodeHTTPBuildImportRestart/adopted-wallet-authorizes-after-restart',
+        'TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship',
+        *('TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/'+stage for stage in (
+            'legacy-assets-before-migration', 'same-address-migration', 'pq-payment-and-business-fees',
+            'approve-spend-and-revoke', 'atomic-business-failure-charges-once',
+            'rotate-primary-and-reject-retired-key', 'restart-and-pq-recovery',
+            'zero-primary-fails-with-fee', 'sponsored-token-payment-with-zero-eth',
+            'reorg-restores-assets-and-authority')),
         'TestPQExecutionAuthorizationFailuresAreAtomic', 'TestPQExecutionBodyRevertChargesAndNextNonce',
         'TestPQHistoricalNodeHTTPBuildImportRestart', 'TestPQDraftAggregateLifecycleIntegration',
         'TestPQHTTPReorgRollbackAndExactReinclusion'} | {

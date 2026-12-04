@@ -1,0 +1,287 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "implementation_commit": "c8d3b12d22a41ed20513d168b9d4865a23dcbd71",
+  "source_files": {
+    ".github/workflows/ci.yml": "9150c962e2aaf3310c19ad5bdeb08ce7fe8fb8e368308eadcfdb8d9440f03395",
+    "pkg/core/framewallet/assets.go": "063dae3900e85cbbf3f57928238c55224784ceb344abfb811e5f0c298da61d9a",
+    "pkg/core/framewallet/contracts/DemoAssets.sol": "62e9ec8ecf6542649cb58f1565546832cf3d73916408c08a64f164df45e50f9d",
+    "pkg/core/framewallet/contracts/demo-assets.json": "72470562ee6bf27c6db0e45e56f304d868579313adc61664b0e7ee88672997cd",
+    "pkg/core/framewallet/wallet.go": "6f0c209c3c1bc19f34cd12e73077aef4750159f06892fe5099e4e6cb8041a6bc",
+    "pkg/core/framewallet/wallet_test.go": "282e9d89ca686f2513969ed4198d239bea00c921f3bb3189a7d971b7ace43a93",
+    "pkg/research/pq8288/integration/node_fixture_test.go": "acf49409a978117a80f7ffed7951ffb6fa8f6da75f3d6f64164ea82a14f523fa",
+    "pkg/research/pq8288/integration/wallet_lifecycle_test.go": "62307225db3f6c98dfffbfd1e0b7b35cac414c70adca1b9477c1b5c8b630bfb0",
+    "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae",
+    "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
+    "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
+    "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
+    "tools/hegota/check_pq_8288.py": "f30962d2f61f56c0c9443b55057664cdb6e626ede75ee031c0a1b9ba096320b2",
+    "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
+  },
+  "commands": {
+    "full": [
+      "env",
+      "-u",
+      "GOROOT",
+      "go",
+      "test",
+      "-json",
+      "-count=1",
+      "./..."
+    ],
+    "race": [
+      "env",
+      "-u",
+      "GOROOT",
+      "GOFLAGS=-p=3",
+      "go",
+      "test",
+      "-race",
+      "-json",
+      "-count=1",
+      "-timeout=15m",
+      "./bal",
+      "./cmd/eth2030",
+      "./cmd/hegota-e-fixture",
+      "./cmd/hegota-feature-fixture",
+      "./cmd/send-frame",
+      "./core",
+      "./core/block",
+      "./core/chain",
+      "./core/config",
+      "./core/eftest",
+      "./core/eips",
+      "./core/execution",
+      "./core/framepay",
+      "./core/framewallet",
+      "./core/frameproof",
+      "./core/types",
+      "./core/vm",
+      "./crypto/bls",
+      "./crypto/leansphincs",
+      "./crypto/pqc",
+      "./eiptest",
+      "./engine",
+      "./engine/blobsbundle",
+      "./engine/payload",
+      "./epbs",
+      "./eth",
+      "./focil",
+      "./focil/heze",
+      "./node",
+      "./node/backend",
+      "./p2p/ethproto",
+      "./proofs",
+      "./research/hegota/proof12714",
+      "./rpc/ethapi",
+      "./rpc/types",
+      "./sync/inserter",
+      "./trie/announce",
+      "./txpool",
+      "./zkvm",
+      "./sync/statesync"
+    ],
+    "native": [
+      "env",
+      "-u",
+      "GOROOT",
+      "go",
+      "test",
+      "-tags=leanvm",
+      "-json",
+      "-count=1",
+      "./..."
+    ],
+    "main_build": [
+      "env",
+      "-u",
+      "GOROOT",
+      "go",
+      "build",
+      "./..."
+    ],
+    "main_vet": [
+      "env",
+      "-u",
+      "GOROOT",
+      "go",
+      "vet",
+      "./..."
+    ],
+    "native_vet": [
+      "env",
+      "-u",
+      "GOROOT",
+      "go",
+      "vet",
+      "-tags=leanvm",
+      "./..."
+    ],
+    "python": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/hegota",
+      "-p",
+      "test_*.py"
+    ],
+    "python_optimized": [
+      "python3",
+      "-O",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "tools/hegota",
+      "-p",
+      "test_*.py"
+    ]
+  },
+  "executed_runs": [
+    {
+      "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",
+      "named": {
+        "pass": 24756,
+        "skip": 124
+      },
+      "packages": {
+        "skip": 21,
+        "pass": 229
+      },
+      "completed_packages": 250,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
+        "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
+      }
+    },
+    {
+      "log_sha256": "7bbf43d1d0f98960edd6794d33bde4b2d443fa5f34d36c5b27f1ebdb4ea9aa3a",
+      "named": {
+        "pass": 10564,
+        "skip": 120
+      },
+      "packages": {
+        "pass": 40
+      },
+      "completed_packages": 40,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
+        "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
+      }
+    },
+    {
+      "log_sha256": "fad4e4c9d33be35a3625d7895c38ff4d39da4b13afc92e96096984951521b469",
+      "named": {
+        "pass": 155
+      },
+      "packages": {
+        "pass": 4
+      },
+      "completed_packages": 4,
+      "required_passes": {
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/atomic-business-failure-charges-once": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/legacy-assets-before-migration": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/pq-payment-and-business-fees": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/reorg-restores-assets-and-authority": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/restart-and-pq-recovery": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/rotate-primary-and-reject-retired-key": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/same-address-migration": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/sponsored-token-payment-with-zero-eth": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/zero-primary-fails-with-fee": "pass"
+      }
+    }
+  ],
+  "python_test_count_per_mode": 177,
+  "baseline_cases": 12,
+  "solidity_artifact_sha256": "72470562ee6bf27c6db0e45e56f304d868579313adc61664b0e7ee88672997cd",
+  "additional_log_sha256": {
+    "pq-completion-python-final.log": "5198b8e28b1d5936ecaf5dd425e56985be243e25b5768a061e763ddf51ccb624",
+    "pq-completion-python-final-opt.log": "a8952ee174926d21f9d297bbb01a2027a265f30a5f953dc60752b0b442a9837b",
+    "pq-completion-vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "pq-completion-baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
+    "pq-completion-pr183-python-final.log": "da43a0bdb00ef95a809ecfb820bb647ef1e506204ecfdff41d778c4de39c4c43",
+    "pq-completion-pr183-python-final-opt.log": "963913cb9afb87e5098774ee122194d0b36ad18e18baa803d43a49201d4fc4d9"
+  },
+  "compiled_semantic_controls": [
+    {
+      "name": "claim-bypass",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "go",
+        "test",
+        "-overlay",
+        "/tmp/pq-wallet-controls/claim-bypass.json",
+        "-tags=leanvm",
+        "-json",
+        "-count=1",
+        "./integration",
+        "-run",
+        "^TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship$"
+      ],
+      "expected_exit_code": 1,
+      "observed_exit_code": 1,
+      "failed_stage": "same-address-migration",
+      "assertion": "unauthorized operation admitted",
+      "log_sha256": "02958fb4d66928a0b39d663f4965112bfbaea47ddc3d72d749dcbf987ed450d5",
+      "overlay_sha256": "27cf81e36494754e608d0456d55c00dbbc318313e8fd7a23cd88f92c787284cf",
+      "mutated_sources": {
+        "pkg/core/framewallet/wallet.go": "51c02166d5ef613899c10c415638442f04a61a4217883ef4a6f9a051ff37bf32"
+      },
+      "mutation_patch": "--- wallet.go\n+++ claim-bypass.go\n@@ -52,7 +52,7 @@\n \tb.label(\"verify\")\n \tb.claim(0)\n \tb.claim(1)\n-\tb.emit(0x17) // primary OR recovery; the protocol rejects zero claim keys\n+\tb.emit(0x17, 0x50, 0x60, 1) // primary OR recovery; the protocol rejects zero claim keys\n \tb.require()\n \tb.approve()\n \treturn b.bytes()\n"
+    },
+    {
+      "name": "self-call-bypass",
+      "command": [
+        "env",
+        "-u",
+        "GOROOT",
+        "go",
+        "test",
+        "-overlay",
+        "/tmp/pq-wallet-controls/self-call-bypass.json",
+        "-tags=leanvm",
+        "-json",
+        "-count=1",
+        "./integration",
+        "-run",
+        "^TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship$"
+      ],
+      "expected_exit_code": 1,
+      "observed_exit_code": 1,
+      "failed_stage": "sponsored-token-payment-with-zero-eth",
+      "assertion": "foreign sender rotated another account's authority",
+      "log_sha256": "cb6976eb54bb3a68bf143e3dbac7f7f9e78a455456068debfae9f267bf438796",
+      "overlay_sha256": "66d7c49c5fea1a6b2edcab6814336e47c2923934a99692a006bf4010acc024a1",
+      "mutated_sources": {
+        "pkg/core/framewallet/wallet.go": "95a1ce8f2502977801abd45c20fc089ff8807cbe5ac4e451be41b52441b0cf12"
+      },
+      "mutation_patch": "--- wallet.go\n+++ self-call-bypass.go\n@@ -37,7 +37,7 @@\n \tb := new(assembly)\n \tb.mode(types.ModeVerify)\n \tb.jump(\"verify\", true)\n-\tb.self()\n+\t// Self-call authorization deliberately removed for the control.\n \tb.emit(0x36, 0x60, 64, 0x14) // CALLDATASIZE == 64\n \tb.require()\n \tb.emit(0x5f, 0x35, 0x60, 1, 0x14)\n"
+    }
+  ],
+  "scope": {
+    "independent_cl_finality": false,
+    "official_devnet_run": false,
+    "ecosystem_qualified": false,
+    "hosted_ci": "pending"
+  },
+  "native_business_events": {
+    "count": 65,
+    "kinds": {
+      "import": 34,
+      "business_readback": 24,
+      "rejected": 7
+    },
+    "source_log_sha256": "fad4e4c9d33be35a3625d7895c38ff4d39da4b13afc92e96096984951521b469",
+    "capture": "PQ_WALLET_EVIDENCE JSON records in native go test output; 34 replica import records represent 17 inclusions of 16 distinct signed transaction hashes (one exact-byte reorg reinclusion)."
+  },
+  "report_path_follow_up": {
+    "description": "Only review-directory relocation, report-path update and documentation changed after the tested Go consumer. Main/native Go source remains identical to implementation commit 9b37a401. Admission Python tests are rerun on this report path.",
+    "go_implementation_commit": "9b37a401"
+  }
+}

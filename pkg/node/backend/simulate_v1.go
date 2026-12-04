@@ -378,7 +378,10 @@ func (b *RPCBackend) simulateBlock(cfg *config.ChainConfig, db state.StateDB, he
 				return fail(simulationError(-32602, "err: max fee per gas less than block base fee: address %s, maxFeePerGas: %s, baseFee: %s (supplied gas %d)", gethcommon.Address(msg.From).Hex(), fee, header.BaseFee, requested))
 			}
 		}
-		tx := simulationTransaction(cfg, msg, input)
+		tx, err := simulationTransaction(cfg, msg, input)
+		if err != nil {
+			return fail(simulationError(-32602, "err: %v (supplied gas %d)", err, requested))
+		}
 		msg.TxHash = tx.Hash()
 		traced.beginCall()
 		db.SetTxContext(tx.Hash(), index)
@@ -507,7 +510,7 @@ func (b *RPCBackend) simulateBlock(cfg *config.ChainConfig, db state.StateDB, he
 	return rpctypes.SimulateBlockResult{Block: formatted, Calls: outputs}, nil
 }
 
-func simulationTransaction(cfg *config.ChainConfig, msg *config.Message, input rpctypes.CallArgs) *types.Transaction {
+func simulationTransaction(cfg *config.ChainConfig, msg *config.Message, input rpctypes.CallArgs) (*types.Transaction, error) {
 	var data types.TxData
 	cap, tip := msg.GasFeeCap, msg.GasTipCap
 	if cap == nil {
@@ -518,8 +521,14 @@ func simulationTransaction(cfg *config.ChainConfig, msg *config.Message, input r
 	}
 	switch {
 	case msg.TxType == types.SetCodeTxType:
+		if msg.To == nil {
+			return nil, fmt.Errorf("set-code simulation requires recipient")
+		}
 		data = &types.SetCodeTx{ChainID: cfg.ChainID, Nonce: msg.Nonce, GasTipCap: tip, GasFeeCap: cap, Gas: msg.GasLimit, To: *msg.To, Value: msg.Value, Data: msg.Data, AccessList: msg.AccessList, AuthorizationList: msg.AuthList}
 	case msg.TxType == types.BlobTxType:
+		if msg.To == nil {
+			return nil, fmt.Errorf("blob simulation requires recipient")
+		}
 		data = &types.BlobTx{ChainID: cfg.ChainID, Nonce: msg.Nonce, GasTipCap: tip, GasFeeCap: cap, Gas: msg.GasLimit, To: *msg.To, Value: msg.Value, Data: msg.Data, AccessList: msg.AccessList, BlobHashes: msg.BlobHashes, BlobFeeCap: msg.BlobGasFeeCap}
 	case input.GasPrice != nil && input.AccessList != nil:
 		data = &types.AccessListTx{ChainID: cfg.ChainID, Nonce: msg.Nonce, GasPrice: msg.GasPrice, Gas: msg.GasLimit, To: msg.To, Value: msg.Value, Data: msg.Data, AccessList: msg.AccessList}
@@ -530,5 +539,5 @@ func simulationTransaction(cfg *config.ChainConfig, msg *config.Message, input r
 	}
 	tx := types.NewTransaction(data)
 	tx.SetSender(msg.From)
-	return tx
+	return tx, nil
 }

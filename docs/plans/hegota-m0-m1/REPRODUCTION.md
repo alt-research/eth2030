@@ -89,9 +89,10 @@ immediate revision. A transition between adoption revisions is not selected.
 All required prior fork/gas rules must also be scheduled. Never reuse this
 private genesis as a public-network configuration.
 
-`.github/workflows/hegota-m1-devnet.yml` builds the actual native binary,
-reuses the SHA-pinned independent Lighthouse image and pinned ethereum-package,
-and runs `proof-immediate` and `proof-deferred` separately. The qualification
+The hosted `hegota-m1-devnet.yml` workflow was removed from CI at the user's
+request on December 3, 2026. Manual reproduction uses the actual native binary,
+the SHA-pinned independent Lighthouse image and pinned ethereum-package,
+and selects `proof-immediate` or `proof-deferred`. The qualification
 wrapper edits an owned private genesis copy; the native node enforces the
 configuration and execution rules. No proxy manufactures Engine verdicts.
 

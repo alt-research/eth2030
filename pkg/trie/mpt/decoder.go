@@ -106,10 +106,11 @@ func decodeRef(data []byte) (node, error) {
 }
 
 // decodeLength decodes a big-endian length from the given bytes.
-func decodeLength(data []byte, lenLen int) int {
-	var length int
+// The result is uint64 so an 8-byte length prefix cannot wrap negative.
+func decodeLength(data []byte, lenLen int) uint64 {
+	var length uint64
 	for i := 0; i < lenLen; i++ {
-		length = length<<8 | int(data[i])
+		length = length<<8 | uint64(data[i])
 	}
 	return length
 }
@@ -140,10 +141,12 @@ func decodeRLPList(data []byte) ([][]byte, error) {
 			return nil, errDecodeInvalid
 		}
 		length := decodeLength(data[1:1+lenLen], lenLen)
-		if 1+lenLen+length > len(data) {
+		// Compare before converting: a huge length must not wrap the int
+		// arithmetic below into a negative slice bound.
+		if length > uint64(len(data))-uint64(1+lenLen) {
 			return nil, errDecodeInvalid
 		}
-		payload = data[1+lenLen : 1+lenLen+length]
+		payload = data[1+lenLen : 1+lenLen+int(length)]
 	}
 
 	// Parse individual elements from the payload.
@@ -191,10 +194,10 @@ func decodeOneElement(data []byte) (content []byte, rest []byte, err error) {
 			return nil, nil, errDecodeInvalid
 		}
 		length := decodeLength(data[1:1+lenLen], lenLen)
-		end := 1 + lenLen + length
-		if end > len(data) {
+		if length > uint64(len(data))-uint64(1+lenLen) {
 			return nil, nil, errDecodeInvalid
 		}
+		end := 1 + lenLen + int(length)
 		return data[1+lenLen : end], data[end:], nil
 
 	case prefix <= 0xf7:
@@ -214,10 +217,10 @@ func decodeOneElement(data []byte) (content []byte, rest []byte, err error) {
 			return nil, nil, errDecodeInvalid
 		}
 		length := decodeLength(data[1:1+lenLen], lenLen)
-		end := 1 + lenLen + length
-		if end > len(data) {
+		if length > uint64(len(data))-uint64(1+lenLen) {
 			return nil, nil, errDecodeInvalid
 		}
+		end := 1 + lenLen + int(length)
 		return data[:end], data[end:], nil
 	}
 }

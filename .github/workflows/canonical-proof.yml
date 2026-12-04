@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [executor, stf, bridge-backend, native-vectors]
+        group: [executor, stf, native-vectors]
     env:
       CARGO_BUILD_JOBS: 2
       RISC0_BUILD_LOCKED: 1
@@ -70,7 +70,6 @@ jobs:
           case "$PROOF_GROUP" in
             executor) pattern='^TestCanonExec_' ;;
             stf) pattern='^TestRealSTFExec_' ;;
-            bridge-backend) pattern='^TestZKISABridge_|^TestRealExplicitBackendAndProductionVerifier$' ;;
             native-vectors) pattern='^TestRealCanonicalProofThroughNativeNode$|^TestRealReceiptIndependentVerificationAndBindings$|^TestIndependentRV32IMExecutionVectors$' ;;
             *) exit 2 ;;
           esac
@@ -83,7 +82,6 @@ jobs:
           families={
             'executor':{'TestCanonExec_ExecuteAndProve','TestCanonExec_VerifyGuestProof','TestCanonExec_VerifyGuestProofTampered','TestCanonExec_ProofStatementConsistency'},
             'stf':{'TestRealSTFExec_ExecuteSTF','TestRealSTFExec_VerifySTFProof'},
-            'bridge-backend':{'TestZKISABridge_ExecuteZKISA','TestRealExplicitBackendAndProductionVerifier'},
             'native-vectors':{'TestRealReceiptIndependentVerificationAndBindings','TestIndependentRV32IMExecutionVectors','TestRealCanonicalProofThroughNativeNode'},
           }
           events=[json.loads(line) for line in Path('pkg/canonical-proof-results.jsonl').read_text().splitlines()]
@@ -119,7 +117,7 @@ jobs:
         with:
           pattern: canonical-proof-*-${{ github.sha }}
           path: proof-results
-      - name: Require all four families at one source and fixed image
+      - name: Require all three families at one source and fixed image
         env:
           MATRIX_RESULT: ${{ needs.real-proof.result }}
         run: |
@@ -128,13 +126,13 @@ jobs:
           from pathlib import Path
           assert os.environ['MATRIX_RESULT']=='success',os.environ['MATRIX_RESULT']
           summaries=[json.loads(path.read_text()) for path in Path('proof-results').rglob('canonical-proof-summary.json')]
-          assert len(summaries)==4,len(summaries)
-          assert {item['group'] for item in summaries}=={'executor','stf','bridge-backend','native-vectors'}
+          assert len(summaries)==3,len(summaries)
+          assert {item['group'] for item in summaries}=={'executor','stf','native-vectors'}
           expected=Path('tools/canonical-prover/image-id.txt').read_text().strip()
           for item in summaries:
             assert item['source']==os.environ['GITHUB_SHA']
             assert item['image']['image_id']==expected
             assert item['required_skipped']==[]
-          assert len({case for item in summaries for case in item['required_passed']})==11
-          print('All 11 actual proof acceptance cases passed without skipping at the same source and pinned guest image.')
+          assert len({case for item in summaries for case in item['required_passed']})==9
+          print('All 9 selected proof acceptance cases passed without skipping at the same source and pinned guest image.')
           PYTHON

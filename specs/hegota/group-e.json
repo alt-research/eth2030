@@ -918,7 +918,6 @@
     "tools/hegota/test_engine_fault_proxy.py",
     "tools/hegota/test_external_heze.py",
     "tools/hegota/Dockerfile.interop",
-    ".github/workflows/hegota-e-interop.yml",
     "docs/reviews/pr-172/EXTERNAL_HEZE.md",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py",
     "evidence/hegota-e/external-network.json",

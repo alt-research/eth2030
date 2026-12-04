@@ -163,6 +163,9 @@ func DecodeMultiDimFeeTx(payload []byte) (*Transaction, error) {
 		return nil, errorf("multidim fee tx: fee vectors must be length 3, got %d/%d",
 			len(dec.MaxFeesPerGas), len(dec.PriorityFeesPerGas))
 	}
+	if len(dec.To) != 0 && len(dec.To) != AddressLength {
+		return nil, errorf("multidim fee tx: invalid recipient length %d", len(dec.To))
+	}
 	inner := &MultiDimFeeTx{
 		ChainID:    dec.ChainID,
 		Nonce:      dec.Nonce,

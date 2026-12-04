@@ -82,6 +82,7 @@ type simOptions struct {
 	poolConfig  *txpool.Config
 
 	legacyFrames             bool
+	experimentalAATx         bool
 	requireRequestPredeploys bool
 }
 
@@ -177,6 +178,7 @@ func (o *simOptions) buildChainConfig() (*config.ChainConfig, error) {
 	cfg := &config.ChainConfig{
 		RequireRequestPredeploys: o.requireRequestPredeploys,
 		ExperimentalLegacyFrames: o.legacyFrames,
+		ExperimentalAATx:         o.experimentalAATx,
 
 		ChainID:                 new(big.Int).SetUint64(o.chainID),
 		HomesteadBlock:          big.NewInt(0),
@@ -217,4 +219,10 @@ func (o *simOptions) buildChainConfig() (*config.ChainConfig, error) {
 // It is not an EIP-8141 conformance profile.
 func WithLegacyFrames() SimOption {
 	return func(o *simOptions) error { o.legacyFrames = true; o.forkTimes[ForkHogota] = 0; return nil }
+}
+
+// WithExperimentalAATx enables the prototype AA envelope for private tests.
+// EIP-7701 does not assign its transaction type; this is not a public fork profile.
+func WithExperimentalAATx() SimOption {
+	return func(o *simOptions) error { o.experimentalAATx = true; return nil }
 }

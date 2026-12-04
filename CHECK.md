@@ -1,3 +1,19 @@
+## PR #176 merge conflict resolution (2026-12-04)
+
+- [x] Inspect the current PR and upstream heads in an isolated worktree.
+- [x] Preserve both security-audit and website-domain tracking entries when resolving STATUS.md.
+- [x] Run the local Go build, affected security suites and website build/export checks; check the merged diff.
+- [x] Prepare the validated merge for the existing PR branch; publication and GitHub mergeability are tracked directly on PR #176.
+
+## PR #176 CI repair (2026-12-03)
+
+- [x] Remove the remaining six Heze/PROOF devnet jobs and bridge-backend; validate the three-family aggregate, source evidence and local build; request cancellation of retired workflow runs. Publication is tracked on PR #176.
+- [x] Remove only base/extensions/heze from the interop matrix; validate dependent evidence and the local build. Publication is tracked on PR #176.
+- [x] Inspect failed hosted jobs and isolate the PR branch from existing work.
+- [x] Explicitly opt the AA integration fixture into its experimental chain profile and cover default rejection.
+- [x] Rerun build, vet, full/race tests and regenerate source-bound Hegotá evidence from actual logs.
+- [x] Prepare the verified PR update; publication and hosted outcomes are tracked directly on PR #176.
+
 ## Current Glamsterdam conformance closure (2026-11-25)
 
 - [x] Preserve the original checkout and publish independent master-targeted EL corrections.

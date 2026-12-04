@@ -551,6 +551,15 @@ func (srv *Server) setupConn(ct wire.ConnTransport, remote *ecdsa.PublicKey) {
 		protoWG.Add(1)
 		go func(rw *ProtoRW) {
 			defer protoWG.Done()
+			// Isolate protocol panics: a malformed message must never crash
+			// the whole node process from an unauthenticated peer goroutine.
+			defer func() {
+				if r := recover(); r != nil {
+					log.Printf("p2p: protocol %s panicked serving peer %s: %v", rw.proto.Name, peer.ID(), r)
+					score.BadResponse()
+					mux.Close()
+				}
+			}()
 			if rw.proto.Run != nil {
 				// Create a multiplexed transport adapter.
 				adapter := &muxTransportAdapter{mux: mux, rw: rw}

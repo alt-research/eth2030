@@ -7,6 +7,7 @@ import (
 	"github.com/eth2030/eth2030/core/state"
 	rpcbackend "github.com/eth2030/eth2030/rpc/backend"
 	"github.com/ethereum/go-ethereum/common/hexutil"
+	"math"
 	"math/big"
 	"sync"
 
@@ -18,6 +19,15 @@ import (
 
 // defaultPriorityFee is 1 Gwei, the suggested default max priority fee.
 var defaultPriorityFee = big.NewInt(1_000_000_000)
+
+const (
+	// maxGetLogsBlockRange caps the block span of a single eth_getLogs scan.
+	maxGetLogsBlockRange = 100_000
+	// maxGetLogsResults caps the number of logs returned by eth_getLogs.
+	maxGetLogsResults = 100_000
+	// maxRewardPercentiles caps eth_feeHistory reward percentile vectors.
+	maxRewardPercentiles = 100
+)
 
 // EthAPI implements the eth_, net_, web3_, and txpool_ namespace JSON-RPC methods.
 type EthAPI struct {
@@ -488,6 +498,18 @@ func (api *EthAPI) feeHistory(req *Request) *Response {
 			return errorResponse(req.ID, ErrCodeInvalidParams, "invalid rewardPercentiles: "+err.Error())
 		}
 	}
+	if len(rewardPercentiles) > maxRewardPercentiles {
+		return errorResponse(req.ID, ErrCodeInvalidParams,
+			fmt.Sprintf("rewardPercentiles length %d exceeds maximum %d", len(rewardPercentiles), maxRewardPercentiles))
+	}
+	for i, p := range rewardPercentiles {
+		if math.IsNaN(p) || p < 0 || p > 100 {
+			return errorResponse(req.ID, ErrCodeInvalidParams, "rewardPercentiles must be in [0, 100]")
+		}
+		if i > 0 && p < rewardPercentiles[i-1] {
+			return errorResponse(req.ID, ErrCodeInvalidParams, "rewardPercentiles must be monotonically increasing")
+		}
+	}
 
 	// Resolve newest block
 	newestHeader := api.backend.HeaderByNumber(newestBN)
@@ -929,30 +951,58 @@ func (api *EthAPI) getLogs(req *Request) *Response {
 	}
 
 	// Determine block range
-	fromBlock := uint64(0)
-	toBlock := uint64(0)
-
 	current := api.backend.CurrentHeader()
 	if current == nil {
 		return errorResponse(req.ID, ErrCodeInternal, "no current block")
 	}
 	currentNum := current.Number.Uint64()
 
-	if criteria.FromBlock != nil {
-		if *criteria.FromBlock == LatestBlockNumber {
-			fromBlock = currentNum
-		} else {
-			fromBlock = uint64(*criteria.FromBlock)
+	// Resolve a symbolic or numeric block bound to a concrete height.
+	// Negative sentinels other than the known symbolic tags are invalid:
+	// casting them to uint64 would wrap to ~2^64 and pin the scan loop.
+	resolveBound := func(bn BlockNumber) (uint64, error) {
+		switch bn {
+		case LatestBlockNumber, PendingBlockNumber:
+			return currentNum, nil
+		case SafeBlockNumber, FinalizedBlockNumber:
+			header := api.backend.HeaderByNumber(bn)
+			if header == nil {
+				return 0, fmt.Errorf("block %d not found", bn)
+			}
+			return header.Number.Uint64(), nil
 		}
+		if bn < 0 {
+			return 0, fmt.Errorf("invalid block number %d", int64(bn))
+		}
+		n := uint64(bn)
+		if n > currentNum {
+			n = currentNum
+		}
+		return n, nil
+	}
+
+	fromBlock := uint64(0)
+	toBlock := currentNum
+	if criteria.FromBlock != nil {
+		n, err := resolveBound(*criteria.FromBlock)
+		if err != nil {
+			return errorResponse(req.ID, ErrCodeInvalidParams, err.Error())
+		}
+		fromBlock = n
 	}
 	if criteria.ToBlock != nil {
-		if *criteria.ToBlock == LatestBlockNumber {
-			toBlock = currentNum
-		} else {
-			toBlock = uint64(*criteria.ToBlock)
+		n, err := resolveBound(*criteria.ToBlock)
+		if err != nil {
+			return errorResponse(req.ID, ErrCodeInvalidParams, err.Error())
 		}
-	} else {
-		toBlock = currentNum
+		toBlock = n
+	}
+	if fromBlock > toBlock {
+		return successResponse(req.ID, []*RPCLog{})
+	}
+	if toBlock-fromBlock > maxGetLogsBlockRange {
+		return errorResponse(req.ID, ErrCodeInvalidParams,
+			fmt.Sprintf("block range %d exceeds maximum %d", toBlock-fromBlock, maxGetLogsBlockRange))
 	}
 
 	// Collect matching logs
@@ -979,6 +1029,13 @@ func (api *EthAPI) getLogs(req *Request) *Response {
 	}
 
 	for blockNum := fromBlock; blockNum <= toBlock; blockNum++ {
+		// Honor client disconnects and deadlines so a large scan cannot pin
+		// a worker (and the chain lock) after the caller is gone.
+		if ctx := req.Context(); ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return errorResponse(req.ID, ErrCodeInternal, err.Error())
+			}
+		}
 		header := api.backend.HeaderByNumber(BlockNumber(blockNum))
 		if header == nil {
 			continue
@@ -992,6 +1049,10 @@ func (api *EthAPI) getLogs(req *Request) *Response {
 				logCopy := *log
 				logCopy.BlockTimestamp = blockTS
 				result = append(result, FormatLog(&logCopy))
+				if len(result) > maxGetLogsResults {
+					return errorResponse(req.ID, ErrCodeInvalidParams,
+						fmt.Sprintf("query returned more than %d results", maxGetLogsResults))
+				}
 			}
 		}
 	}

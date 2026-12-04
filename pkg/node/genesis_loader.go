@@ -32,6 +32,8 @@ type chainConfigJSON struct {
 	GlamsterdamTime          *uint64     `json:"glamsterdamTime"`
 	HegotaTime               *uint64     `json:"hegotaTime"`
 	ExperimentalLegacyFrames bool        `json:"experimentalLegacyFrames"`
+	ExperimentalAATx         bool        `json:"experimentalAATx"`
+	ExperimentalLocalTx      bool        `json:"experimentalLocalTx"`
 	DepositContractAddress   addressJSON `json:"depositContractAddress"`
 	RequireRequestPredeploys bool        `json:"requireRequestPredeploys"`
 
@@ -297,6 +299,8 @@ func loadGenesisFile(cfg *Config) (*coreconfig.Genesis, error) {
 		return nil, err
 	}
 	chainCfg.ExperimentalLegacyFrames = gj.Config.ExperimentalLegacyFrames
+	chainCfg.ExperimentalAATx = gj.Config.ExperimentalAATx
+	chainCfg.ExperimentalLocalTx = gj.Config.ExperimentalLocalTx
 	chainCfg.SSZBlockTime = gj.Config.SSZBlockTime
 	chainCfg.IPlusTime = gj.Config.IPlusTime
 	chainCfg.OsakaTime = gj.Config.OsakaTime

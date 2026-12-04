@@ -15,13 +15,18 @@ var (
 
 // ValidateOrdinaryEnvelope applies fork-independent field invariants to the
 // standard Ethereum envelopes. Experimental Frame/AA nonce policies remain
-// with their own validators.
+// with their own validators, but the MaxUint64 nonce sentinel is rejected for
+// every envelope type: it is reserved and must never execute. The sole
+// exception is an EIP-8250 keyed-nonce frame, where Nonce carries the replay
+// sequence rather than the account nonce and MaxUint64 is a valid sequence.
 func ValidateOrdinaryEnvelope(tx *Transaction) error {
+	if tx.Nonce() == math.MaxUint64 {
+		if frame, ok := tx.Inner().(*FrameTx8141); !ok || frame.NonceProfile8250() == nil {
+			return ErrNonceMax
+		}
+	}
 	if tx.Type() > SetCodeTxType {
 		return nil
-	}
-	if tx.Nonce() == math.MaxUint64 {
-		return ErrNonceMax
 	}
 	if tx.Type() == SetCodeTxType && len(tx.AuthorizationList()) == 0 {
 		return ErrEmptyAuthorizations

@@ -82,6 +82,9 @@ func parseSimulationMessage(args rpctypes.CallArgs, header *types.Header, base s
 		if err != nil {
 			return nil, invalid("gas", err)
 		}
+		// Caller-supplied gas is intentionally uncapped (merged Geth call
+		// policy); resource exhaustion is bounded by the MaxMemorySize cap in
+		// gas accounting and by context cancellation, not by a gas clamp.
 	}
 	price, value := new(big.Int), new(big.Int)
 	if args.GasPrice != nil {
@@ -176,6 +179,9 @@ func parseSimulationMessage(args rpctypes.CallArgs, header *types.Header, base s
 		}
 	}
 	if args.AuthorizationList != nil {
+		if to == nil {
+			return nil, invalid("authorizationList", fmt.Errorf("set-code transaction requires recipient"))
+		}
 		msg.TxType = types.SetCodeTxType
 		for _, wire := range args.AuthorizationList {
 			auth := types.Authorization{}

@@ -20,11 +20,16 @@ permissions:
 jobs:
   tooling:
     name: Offline tooling only (no PQ devnet qualification)
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
-        python: ['3.9', '3.14']
+        include:
+          - python: '3.9'
+            os: ubuntu-24.04
+          - python: '3.14'
+            os: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

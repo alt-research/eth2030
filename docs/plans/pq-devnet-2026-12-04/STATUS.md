@@ -77,3 +77,16 @@ above does not imply it is merged or selected for a new network.
 Draft conflicts and incomplete compositions remain isolated. No production Go,
 legacy precompile behavior, consensus rules or read-only refs were changed.
 Legacy PQ smoke output is explicitly excluded from qualification.
+
+## PR #181 hosted CI runner compatibility
+
+The initial hosted run failed during Python 3.9 installation because
+`ubuntu-latest` resolved to Ubuntu 26.04, for which the official manifest had
+no Python 3.9 x64 binary. Its failure also cancelled the other matrix job.
+The workflow now pins Python 3.9 to Ubuntu 24.04 and Python 3.14 to Ubuntu
+26.04, both listed in the official
+[Python versions manifest](https://raw.githubusercontent.com/actions/python-versions/main/versions-manifest.json).
+Disabling matrix fail-fast preserves independent evidence from both jobs.
+The fix changes runner selection only; it does not weaken tests or qualify
+any native/network feature. Current hosted outcomes are tracked in
+[PR #181](https://github.com/alt-research/eth2030/pull/181/checks).

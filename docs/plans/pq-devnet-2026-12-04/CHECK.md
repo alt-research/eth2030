@@ -23,3 +23,9 @@
 - [x] Produce actionable positive, negative, integration, reorg, interoperability, recovery and performance acceptance cases.
 - [x] Define evidence, public demonstrations, allowed security claims, development sequencing and upgrade handling.
 - [x] Check source links, test identifiers, scope/completeness and local build; update status and prepare owned documents for commit.
+
+## PR #181 CI runner compatibility
+
+- [x] Identify the interpreter-installation failure from the actual hosted job log.
+- [x] Check official Python binary availability and pin compatible runner/interpreter pairs.
+- [x] Retain both interpreter jobs independently and document hosted validation scope.

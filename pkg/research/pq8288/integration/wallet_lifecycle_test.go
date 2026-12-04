@@ -200,7 +200,7 @@ func TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship(t *testing.T) {
 	initial.AddBalance(sponsor, big.NewInt(1000000000000))
 	initial.SetCode(sponsored, framewallet.Runtime())
 	initial.AddBalance(bob, big.NewInt(1))
-	seeds := [][32]byte{{0x81}, {0x82}, {0x83}, {0x84}, {0x85}}
+	seeds := [][32]byte{{0x81}, {0x82}, {0x83}, {0x84}, {0x85}, {0x86}}
 	keys := make([]types.Hash, len(seeds))
 	for i, seed := range seeds {
 		signed, err := b.SignFixture(seed, [32]byte{})
@@ -220,7 +220,7 @@ func TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship(t *testing.T) {
 		t.Fatal(err)
 	}
 	alloc := genesis["alloc"].(map[string]any)
-	for address, key := range map[types.Address]types.Hash{sponsored: keys[0]} {
+	for address, key := range map[types.Address]types.Hash{sponsored: keys[5]} {
 		alloc[address.Hex()].(map[string]any)["storage"] = map[string]string{(types.Hash{}).Hex(): key.Hex()}
 	}
 	wire, err = json.Marshal(genesis)
@@ -472,7 +472,7 @@ func TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship(t *testing.T) {
 		tx.Frames[2].Flags = 2
 		tx.Frames = append(tx.Frames, types.Frame8141{Mode: types.ModeVerify, Target: &sponsor, Flags: 1, Limits: types.FrameGasLimits{Execution: 20000}}, walletBody(token, walletCall("transfer(address,uint256)", walletAddress(bob), walletAmount(5))))
 		before := new(big.Int).Set(state().GetBalance(sponsor))
-		_, r := n.mine(signPQ(tx, 0, 4))
+		_, r := n.mine(signPQ(tx, 5, 4))
 		if r.Payer != sponsor || state().GetBalance(sponsored).Sign() != 0 || state().GetBalance(sponsor).Cmp(new(big.Int).Sub(before, fee(r))) != 0 {
 			t.Fatal("sponsor/sender charges not separated")
 		}
@@ -481,9 +481,22 @@ func TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship(t *testing.T) {
 		bad := newTx(sponsored, 2, nil)
 		bad.Frames[2].Flags = 2
 		bad.Frames = append(bad.Frames, types.Frame8141{Mode: types.ModeVerify, Target: &sponsor, Flags: 1, Limits: types.FrameGasLimits{Execution: 20000}})
-		n.reject(signPQ(bad, 0, 3)) // valid proof, wrong sponsor authority
+		n.reject(signPQ(bad, 5, 3)) // valid proof, wrong sponsor authority
 		bad.Fees.MaxFee = big.NewInt(2000000000000)
-		n.reject(signPQ(bad, 0, 4))
+		n.reject(signPQ(bad, 5, 4))
+		// A separately keyed sender and its consenting sponsor cannot rotate
+		// Alice's key by targeting her wallet in their own SENDER body.
+		attackData, err := framewallet.RotatePrimary(keys[5])
+		if err != nil {
+			t.Fatal(err)
+		}
+		attack := newTx(sponsored, 2, nil)
+		attack.Frames[2].Flags = 2
+		attack.Frames = append(attack.Frames, types.Frame8141{Mode: types.ModeVerify, Target: &sponsor, Flags: 1, Limits: types.FrameGasLimits{Execution: 20000}}, walletBody(alice, attackData))
+		_, rejectedBody := n.mine(signPQ(attack, 5, 4))
+		if rejectedBody.FrameResults8141[4].Status != 0 || state().GetState(alice, types.Hash{}) != keys[3] {
+			t.Fatal("foreign sender rotated another account's authority")
+		}
 	})
 	run("reorg-restores-assets-and-authority", func(t *testing.T) {
 		parent := n.fixtures[0].node.Blockchain().CurrentBlock()

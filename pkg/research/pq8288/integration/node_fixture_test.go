@@ -19,7 +19,7 @@ import (
 	"github.com/eth2030/eth2030/rpc"
 )
 
-func pqGenesisWire(t *testing.T, p *types.FrameProof12714, initial state.StateDB, cfg *config.ChainConfig, app types.Address) []byte {
+func pqGenesisWire(t *testing.T, p *types.FrameProof12714, initial state.StateDB, cfg *config.ChainConfig, app types.Address, extra ...types.Address) []byte {
 	t.Helper()
 	genesis := map[string]any{
 		"config": cfg, "gasLimit": "0x989680", "difficulty": "0x0", "baseFeePerGas": "0x1",
@@ -31,6 +31,9 @@ func pqGenesisWire(t *testing.T, p *types.FrameProof12714, initial state.StateDB
 	// Allocate the profile's real request contracts before committing genesis;
 	// using STOP placeholders here would hide system-call integration failures.
 	alloc := genesis["alloc"].(map[string]any)
+	for _, address := range extra {
+		alloc[address.Hex()] = map[string]any{"balance": initial.GetBalance(address).String(), "code": "0x" + hex.EncodeToString(initial.GetCode(address))}
+	}
 	for address, account := range config.ExecutionRequestContractAlloc() {
 		storage := make(map[string]string)
 		for key, value := range account.Storage {

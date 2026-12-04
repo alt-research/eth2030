@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "review": "docs/reviews/pr-182",
+  "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
+  "candidate_pr": "https://github.com/ethereum/EIPs/pull/12716",
+  "merged": false,
+  "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "sources": [
+    {
+      "path": "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md",
+      "url": "https://github.com/CPerezz/EIPs/blob/8e888ebe08b05a45f217ab066331962cc1104a34/EIPS/eip-8298.md",
+      "sha256": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md",
+      "url": "https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/EIPS/eip-8141.md",
+      "sha256": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f"
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-7928.md",
+      "url": "https://github.com/ethereum/EIPs/blob/ade9e9cab7e148bba4cd293f916a4a189cd7a8aa/EIPS/eip-7928.md",
+      "sha256": "cec42cbb8ee1f492f3b81bc70ed9f45949e8f87ba193a38d242889ba9467ef72",
+      "role": "Selected existing dependency; read-only repository pin, not an inferred new release revision."
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-8189.md",
+      "url": "https://github.com/ethereum/EIPs/blob/ade9e9cab7e148bba4cd293f916a4a189cd7a8aa/EIPS/eip-8189.md",
+      "sha256": "c1ca14410d5a4227a34b72a982e27b519615a92266e443ea24b842fe7b1b5a75",
+      "role": "Selected existing dependency; read-only repository pin, not an inferred new release revision."
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-8037.md",
+      "url": "https://github.com/ethereum/EIPs/blob/ade9e9cab7e148bba4cd293f916a4a189cd7a8aa/EIPS/eip-8037.md",
+      "sha256": "37abe522c5dee68a47a27db6f7b88a71da5b66c8a72ebc601c467940b577b715",
+      "role": "Selected existing dependency; read-only repository pin, not an inferred new release revision."
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-8038.md",
+      "url": "https://github.com/ethereum/EIPs/blob/ade9e9cab7e148bba4cd293f916a4a189cd7a8aa/EIPS/eip-8038.md",
+      "sha256": "ad09e7c9a7c78855b00e793109056e6d30022bf4bbf0e237e757226de0e544e2",
+      "role": "Selected existing dependency; read-only repository pin, not an inferred new release revision."
+    },
+    {
+      "path": "refs/EIPs/EIPS/eip-8151.md",
+      "url": "https://github.com/ethereum/EIPs/blob/ade9e9cab7e148bba4cd293f916a4a189cd7a8aa/EIPS/eip-8151.md",
+      "sha256": "1e3e93955e86fb29b729385f1a8925663a5f016fd5e9f7d7a78ce481b3a65c80",
+      "role": "Selected existing dependency; read-only repository pin, not an inferred new release revision."
+    }
+  ],
+  "selection": {
+    "revision_field": "eip8298Revision",
+    "schedule": "eip8298Time equals eip8298DeferredTime, at/after the selected gas schedule",
+    "historical_default": "Empty revision preserves the existing immediate/761fc8a1 deferred adapters",
+    "public_activation": false,
+    "historical_proof_composition": false,
+    "latest_proof_composition": true
+  },
+  "remaining": [
+    "Official network release/fixture/client pins and independent EL/CL acceptance",
+    "Latest PROOF + keyed/recent-root/ASSERT/SSZ combinations remain separately gated",
+    "8288 aggregate node/8437 network integration and B01-B08 decisions",
+    "PQ-CL duties, registration and PQ DA"
+  ]
+}

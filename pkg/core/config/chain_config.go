@@ -48,6 +48,7 @@ type ChainConfig struct {
 	EIP7906Time         *uint64                   `json:",omitempty"`
 	EIP8504Time         *uint64                   `json:",omitempty"`
 	EIP8298DeferredTime *uint64                   `json:",omitempty"`
+	EIP8298Revision     string                    `json:",omitempty"`
 	Proof12714Revision  string                    `json:",omitempty"`
 	Proof12714Time      *uint64                   `json:",omitempty"`
 	Proof12714Verifiers *Proof12714VerifierConfig `json:",omitempty"`

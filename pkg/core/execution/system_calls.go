@@ -33,19 +33,21 @@ func newSystemEVM(cfg *config.ChainConfig, getHash vm.GetHashFunc, db state.Stat
 	return evm, nil
 }
 func executeSystemCall(evm *vm.EVM, db state.StateDB, address types.Address, input []byte, tracker *bal.AccessTracker) ([]byte, error) {
+	return executeSystemCallScoped(evm, db, address, input, tracker, true)
+}
+
+// Latest adoption shares creation/deletion and last-write origin journals for
+// protocol calls at one BAL index. Only the pending-code flush is per call.
+func startSystemCallGroup(db state.StateDB) {
 	db.ClearAccessList()
 	db.ClearTransientStorage()
 	db.SubRefund(db.GetRefund())
 	if original, ok := db.(interface{ FinalizePreState() }); ok {
 		original.FinalizePreState()
 	}
-	db.SetTxContext(types.Hash{}, 0)
-	db.AddAddressToAccessList(address)
-	if tracker != nil {
-		tracker.RecordAddressTouch(address)
-		evm.SetBALTracker(tracker, 0)
-	}
-	output, _, err := evm.Call(types.SystemAddress, address, input, systemExecutionGas, new(big.Int))
+}
+
+func finishSystemCallGroup(evm *vm.EVM, db state.StateDB, tracker *bal.AccessTracker) {
 	evm.FinalizeSelfDestructs()
 	db.Finalise(evm.GetForkRules().IsEIP158)
 	if tracker != nil {
@@ -54,6 +56,29 @@ func executeSystemCall(evm *vm.EVM, db state.StateDB, address types.Address, inp
 	db.ClearAccessList()
 	db.ClearTransientStorage()
 	db.SubRefund(db.GetRefund())
+}
+
+func executeSystemCallScoped(evm *vm.EVM, db state.StateDB, address types.Address, input []byte, tracker *bal.AccessTracker, standalone bool) ([]byte, error) {
+	if standalone {
+		startSystemCallGroup(db)
+	} else {
+		db.ClearTransientStorage()
+	}
+	if evm.GetForkRules().IsEIP8298Latest {
+		evm.SetInitialReservoir(systemStateGas)
+	}
+	db.SetTxContext(types.Hash{}, 0)
+	db.AddAddressToAccessList(address)
+	if tracker != nil {
+		tracker.RecordAddressTouch(address)
+		evm.SetBALTracker(tracker, 0)
+	}
+	output, _, err := evm.Call(types.SystemAddress, address, input, systemExecutionGas, new(big.Int))
+	if standalone {
+		finishSystemCallGroup(evm, db, tracker)
+	} else {
+		db.ClearTransientStorage()
+	}
 	return output, err
 }
 
@@ -75,12 +100,26 @@ func ApplyPreExecutionSystems(cfg *config.ChainConfig, getHash vm.GetHashFunc, d
 	if cfg.IsPrague(h.Time) {
 		operations = append(operations, operation{eips.HistoryStorageAddress, h.ParentHash.Bytes()})
 	}
-	for _, operation := range operations {
-		evm, err := newSystemEVM(cfg, getHash, db, h, overrides...)
+	var group *vm.EVM
+	if cfg.IsLatestAdoption(h.Time) && len(operations) != 0 {
+		var err error
+		group, err = newSystemEVM(cfg, getHash, db, h, overrides...)
 		if err != nil {
 			return err
 		}
-		_, _ = executeSystemCall(evm, db, operation.address, operation.input, tracker)
+		startSystemCallGroup(db)
+		defer finishSystemCallGroup(group, db, tracker)
+	}
+	for _, operation := range operations {
+		evm := group
+		if evm == nil {
+			var err error
+			evm, err = newSystemEVM(cfg, getHash, db, h, overrides...)
+			if err != nil {
+				return err
+			}
+		}
+		_, _ = executeSystemCallScoped(evm, db, operation.address, operation.input, tracker, group == nil)
 	}
 	return nil
 }

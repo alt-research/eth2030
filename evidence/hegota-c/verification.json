@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "8742fbb0a05ad157b68459d96543f5b4434bb7d7",
+  "source_revision": "8f7c0f53d264df1dd001e923060133ce617279de",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -10,7 +10,7 @@
     "PAYMASTER-CODE": "Upstream standardization/fork pin: exact PR-12041 proposal is implemented and explicitly selectable, but remains unmerged."
   },
   "artifacts": {
-    ".github/workflows/ci.yml": "0353449b542e31f005229770dad116bc57c2b00273211ecd93baa904b811d38c",
+    ".github/workflows/ci.yml": "d159e13fa9c5c140e8775e17423bc5045eb89c61ac2ed201840369817822b445",
     "docs/plans/hegota-c/COMPOSITION.md": "d13beb21fe8338b34b96252c1075588a5a20a8fa0ccc025e8a620c0e26c95824",
     "docs/plans/hegota-c/PLAN.md": "1ebdc69aeba807a0bbf87c75af8dedbe47e38d5f843862468f60ff40601302e9",
     "docs/plans/hegota-c/RPC_PROFILE.md": "4ce93322054089f6438c46dcae6015ad0654c8d9620a65294b39b1842f3e4191",
@@ -27,9 +27,9 @@
     "pkg/core/block/frame_mixed_ordering_test.go": "70aad6b139671a9108c2910e44bd8b01343ba639d2859170ed53be5e9fc3f9cf",
     "pkg/core/block/ordering.go": "c66578e753120f3807bd1e4f086348aadc474f8d3997ecabcdf6176d436ae406",
     "pkg/core/block/ordering_test.go": "e6555967a01fac7771bb5c68c5323fb88b42775921c664d4d82f05ef45ae23bf",
-    "pkg/core/config/chain_config.go": "61deac00b20ff0dce3e06a75109d0924682f100bf35af8160e8ea1989f0c5401",
-    "pkg/core/config/chain_config_ext.go": "d3dc67142bbbecae6368be606a89448893d9d44be9c997b964f36ef420b39839",
-    "pkg/core/config/chain_config_forks.go": "325df14b0e3630f2ed499fd93f9b3b3aa87a993c0eb31c5d5b5f82e25cce11a8",
+    "pkg/core/config/chain_config.go": "64ac331e6ea8bccc225feadf90e3c393f39d2a5c0f6262757d27de5a628ef9da",
+    "pkg/core/config/chain_config_ext.go": "96b180132549831a3f0fdb75b7164d5e321d6e55e52b442ab2726d52af0eff7e",
+    "pkg/core/config/chain_config_forks.go": "b2be6514dc476f76cf808d10a8a0eb8d05f22f150a82cea0793b0a8607f6100f",
     "pkg/core/config/frame_extensions_test.go": "eaa4225d92939b31139b7803b2c7ead3c39c8f73f39494bcbeb6e7eb0a3ef534",
     "pkg/core/execution/frame_8141.go": "792085d787486d401b3012c38f145dd6810140aa5578dd2543b4d9c6b8309dda",
     "pkg/core/execution/frame_8250.go": "e130028d3a247878bcaafaaf80e9b4060835455e9a6dd3f8ff542fca430cd36a",
@@ -67,7 +67,7 @@
     "pkg/core/vm/eip7610_test.go": "c8190b0b91d5ec1b1797e97fefe1ef79afd78ab61955a0f9f0ec17d10c2e5e0c",
     "pkg/core/vm/frame_8141.go": "fc502ed2569ffdf98660dffc2ac9f7ecc712dd4ce30697cd230bb4f851cf0fbd",
     "pkg/core/vm/frame_public_validation_test.go": "8af1c2c90c78e85070dd413db240946123de54a40219f7b740122ebd5faa9580",
-    "pkg/core/vm/interpreter.go": "3a582ad8108225d7a2046082132e2a6c17542996dbaed2142a504f1c6bc2cfbf",
+    "pkg/core/vm/interpreter.go": "6e32afe09cf1fcf9c36864fbe5a77615518b47c6b76db4e73f19bfae39f34a68",
     "pkg/eiptest/frame_creation_storage_test.go": "eddee0a952be83c6fd5bc898c4e4c845be19b2e4f5d8495deb6b62e1cef5dd98",
     "pkg/eiptest/stf.go": "ff5a3342c619e24ec056531af2c0dee6b1d16524867f944f47b56d64eb62885b",
     "pkg/eth/frame_c_protocol_test.go": "5493b5a2172013dfc208307973d3304d79ade082244a6ee8abe6264a5dfef16b",
@@ -81,10 +81,10 @@
     "pkg/node/backend/rpc_backend.go": "3cb249c94c87316f7943c8bee95e1c46840227357173e47a1eb9f324ed0c7a93",
     "pkg/node/backend/simulation.go": "143b69f8b2f17133957eff9a2c4ff0cabccba05981084da39c11c425ef8175c0",
     "pkg/node/config.go": "1718a3d90f97ac97f63c25c494202cb19508f39fd780cd2fac613472c632c058",
-    "pkg/node/frame_8141_integration_test.go": "910d42db78f79c8aa2b81d4b17e4ffc82857d574e598123df2c5ce0515a9bca4",
+    "pkg/node/frame_8141_integration_test.go": "44595981373c7ac72691432c028ed5c3e2c31b2e9c992caebc4cf042f44caada",
     "pkg/node/frame_blob_rpc_test.go": "2374595f9c0d631fbe340dc3076886c8c04ceca0afd3540ecfb9118af351c847",
     "pkg/node/frame_c_integration_test.go": "81b6b837feaa783dd3c2066ab257325988d225e0c3eaa579fb26bd0011808295",
-    "pkg/node/genesis_loader.go": "25356c7c6060c9b0548bf8318f4c0ccb90c319938c2c162a506aa7bfc991985e",
+    "pkg/node/genesis_loader.go": "4a7ec6f87bb407f06f373498f205280545fdce9a897b6b4a24fb82afa67628c1",
     "pkg/node/genesis_loader_test.go": "940da6454489acad794f08c87328189b72336849e8054264d910be1d3dd688fb",
     "pkg/node/node.go": "1e854f162896ed53f64836d880f76de0dc76fba5b69d97608baf179521e8ed9c",
     "pkg/node/persisted_chain_config.go": "e651c08578d1da77b2d1d5c948318fb18659723920d72c367d5ab048bbdae53c",
@@ -136,7 +136,7 @@
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "e135bc19a74f34306b99be76332103bd03391e3fbaedf308750800df83f1bbd9",
+  "source_fingerprint_sha256": "d35d44c03bf93c904cdaea21a316372bb9ae9d9b33194a771e6ca0b81f9515f5",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,9 +246,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "afc203d8c7aafd160e485fa1d1f2c7f4b3c3e3d0115449ec8e65f3ebf43d6e64",
+    "log_sha256": "2b941edc4a2809c0d5bbd67486972afd6a3f9112a7a69e653eef135ae870a2e2",
     "named": {
-      "pass": 24726,
+      "pass": 24754,
       "skip": 124
     },
     "packages": {
@@ -258,8 +258,8 @@
     "completed_packages": 249
   },
   "previous_qualification": {
-    "revision": "c1b84f1843b76b83e49a262e3d874ac146617ef7",
-    "record": "https://github.com/alt-research/eth2030/blob/c1b84f1843b76b83e49a262e3d874ac146617ef7/evidence/hegota-c/verification.json",
+    "revision": "9b7c9bea22d786ccac7a36b66af0699092988fa2",
+    "record": "https://github.com/alt-research/eth2030/blob/9b7c9bea22d786ccac7a36b66af0699092988fa2/evidence/hegota-c/verification.json",
     "scope": "Historical source-bound qualification, not relabeled as this run."
   }
 }

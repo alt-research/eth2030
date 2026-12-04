@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/eth2030/eth2030/bal"
+	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/gaspool"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -19,10 +20,21 @@ import (
 // while preserving the payment prefix. The transient child is never a valid
 // SETCODEFROM source, even though its adopted code is immediately visible.
 func TestAssertion7906AdoptionCreationDestructionAndBodyRollback(t *testing.T) {
+	assertionAdoptionCreation(t, false)
+}
+
+func TestLatestAdoptionAssertionCreationAndRollback(t *testing.T) {
+	assertionAdoptionCreation(t, true)
+}
+
+func assertionAdoptionCreation(t *testing.T, latest bool) {
 	for _, fail := range []bool{false, true} {
 		frame, db, cfg, h := frameExecutionFixture(t)
 		zero := uint64(0)
 		cfg.AmsterdamTime, cfg.GlamsterdanTime, cfg.EIP8298Time, cfg.EIP7906Time = &zero, &zero, &zero, &zero
+		if latest {
+			cfg.EIP8298DeferredTime, cfg.EIP8298Revision = &zero, config.DeferredAdoptionRevision
+		}
 		factory, template, assertion := types.Address{19: 0xd1}, types.Address{19: 0xd2}, types.Address{19: 0xd3}
 		child := types.Address(gethcrypto.CreateAddress(gethcommon.Address(factory), 0))
 		runtime := []byte{byte(vm.STOP)}

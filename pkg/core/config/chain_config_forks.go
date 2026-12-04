@@ -200,6 +200,9 @@ func CheckConfigCompatible(local, remote *ChainConfig, headNum uint64, headTime 
 	if local == nil || remote == nil {
 		return nil
 	}
+	if local.EIP8298Revision != remote.EIP8298Revision && (local.IsEIP8298(headTime) || remote.IsEIP8298(headTime)) {
+		return &ConfigCompatError{ForkName: "EIP8298Revision", LocalVal: local.EIP8298Revision, RemoteVal: remote.EIP8298Revision, HeadBlock: headNum, HeadTime: headTime}
+	}
 	if local.Proof12714Revision != remote.Proof12714Revision && (local.IsProof12714(headTime) || remote.IsProof12714(headTime)) {
 		return &ConfigCompatError{ForkName: "Proof12714Revision", LocalVal: local.Proof12714Revision, RemoteVal: remote.Proof12714Revision, HeadBlock: headNum, HeadTime: headTime}
 	}

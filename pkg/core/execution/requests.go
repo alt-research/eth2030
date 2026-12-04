@@ -96,6 +96,15 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 			requestQueue{types.BuilderExitRequestAddress, types.BuilderExitRequestType, true},
 		)
 	}
+	var group *vm.EVM
+	if cfg.IsLatestAdoption(header.Time) {
+		group, err = newSystemEVM(cfg, getHash, statedb, header, overrides...)
+		if err != nil {
+			return nil, err
+		}
+		startSystemCallGroup(statedb)
+		defer finishSystemCallGroup(group, statedb, tracker)
+	}
 	for _, queue := range queues {
 		if statedb.GetCodeSize(queue.address) == 0 {
 			if queue.required || cfg.RequireRequestPredeploys {
@@ -103,7 +112,12 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 			}
 			continue
 		}
-		data, err := callRequestQueue(cfg, getHash, statedb, header, queue.address, tracker, overrides...)
+		var data []byte
+		if group != nil {
+			data, err = executeSystemCallScoped(group, statedb, queue.address, nil, tracker, false)
+		} else {
+			data, err = callRequestQueue(cfg, getHash, statedb, header, queue.address, tracker, overrides...)
+		}
 		if err != nil {
 			return nil, fmt.Errorf("request type %d system call: %w", queue.kind, err)
 		}

@@ -283,6 +283,7 @@ type ForkRules struct {
 	IsProof12714      bool
 	IsProofClaims     bool
 	IsEIP8298Deferred bool
+	IsEIP8298Latest   bool
 	IsHogota          bool // selected latest EIP-8037/7610 creation composition
 	IsEIP8151         bool // raw-code restricted ecRecover
 	IsVerkle          bool // EIP-4762: statelessness gas cost changes

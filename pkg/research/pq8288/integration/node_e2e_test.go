@@ -79,7 +79,11 @@ func (r pqHTTP) call(method string, out any, params ...any) error {
 // is driven by this harness, not an independent CL or a new 8288 network.
 func TestPQHistoricalNodeHTTPBuildImportRestart(t *testing.T)  { pqNodeHTTPBuildImportRestart(t, false) }
 func TestProofClaimsPQNodeHTTPBuildImportRestart(t *testing.T) { pqNodeHTTPBuildImportRestart(t, true) }
-func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool) {
+func TestLatestAdoptionPQNodeHTTPBuildImportRestart(t *testing.T) {
+	pqNodeHTTPBuildImportRestart(t, true, true)
+}
+func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
+	useAdoption := len(adoption) != 0 && adoption[0]
 	b, err := leanvm.New(2)
 	if err != nil {
 		t.Fatal(err)
@@ -93,7 +97,22 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool) {
 		initial.SetCode(p.Sender, latestPQWallet(cfg.Proof12714Verifiers.LeanSPHINCS))
 		initial.SetState(p.Sender, types.Hash{}, types.Hash(signed.Claim.Key))
 	}
-	wire := pqGenesisWire(t, p, initial, cfg, app)
+	var extra []types.Address
+	var adoptedWallet []byte
+	if useAdoption {
+		zero := uint64(0)
+		cfg.EIP8298Time, cfg.EIP8298DeferredTime, cfg.EIP8298Revision = &zero, &zero, config.DeferredAdoptionRevision
+		template := types.Address{18: 0x91}
+		extra = append(extra, template)
+		adoptedWallet = append(latestPQWallet(cfg.Proof12714Verifiers.LeanSPHINCS), 0)
+		initial.SetCode(template, adoptedWallet)
+		initial.SetCode(p.Sender, latestPQAdoptingWallet(cfg.Proof12714Verifiers.LeanSPHINCS, template))
+		body := append([]types.Frame8141(nil), p.Frames[2:]...)
+		p.Frames = append(p.Frames[:2], types.Frame8141{Mode: types.ModeSender, Limits: types.FrameGasLimits{Execution: 30000}})
+		p.Frames = append(p.Frames, body...)
+		resignExecution(t, b, p, executionSeed)
+	}
+	wire := pqGenesisWire(t, p, initial, cfg, app, extra...)
 	nc := pqNodeConfig(t, wire)
 	var current *node.Node
 	var fixture *pqNodeFixture
@@ -116,7 +135,7 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool) {
 	if current.Blockchain().Config().IsProofClaims(0) != latest {
 		t.Fatal("node selected wrong PROOF revision")
 	}
-	if !current.Blockchain().Config().IsProof12714(0) || current.Blockchain().Config().EIP8298DeferredTime != nil || current.Blockchain().Config().EIP8504Time != nil {
+	if !current.Blockchain().Config().IsProof12714(0) || current.Blockchain().Config().IsLatestAdoption(0) != useAdoption || (current.Blockchain().Config().EIP8298DeferredTime != nil) != useAdoption || current.Blockchain().Config().EIP8504Time != nil {
 		t.Fatal("wrong private profile or an unselected companion activated")
 	}
 	raw, err := p.Encode()
@@ -202,6 +221,15 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool) {
 	}
 	readback := func() (map[string]any, map[string]any) {
 		t.Helper()
+		if useAdoption {
+			var code string
+			if err := client.call("eth_getCode", &code, p.Sender.Hex(), "latest"); err != nil || code != "0x"+hex.EncodeToString(adoptedWallet) {
+				t.Fatal("adopted PQ wallet code missing", code, err)
+			}
+			if !current.Blockchain().Config().IsLatestAdoption(0) {
+				t.Fatal("adoption revision lost")
+			}
+		}
 		var txResult, receiptResult map[string]any
 		if err := client.call("eth_getTransactionByHash", &txResult, hash.Hex()); err != nil {
 			t.Fatal(err)
@@ -228,5 +256,40 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool) {
 	}
 	if err := client.call("eth_sendRawTransaction", &hash, "0x"+hex.EncodeToString(raw)); err == nil || bc.State().GetRoot() != wantRoot {
 		t.Fatal("restarted node admitted replayed PQ transaction")
+	}
+	if useAdoption {
+		t.Run("adopted-wallet-authorizes-after-restart", func(t *testing.T) {
+			next, err := types.DecodeProof12714(raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			next.Nonce = 1
+			next.Frames = append(next.Frames[:2], next.Frames[3:]...)
+			resignExecution(t, b, next, executionSeed)
+			nextRaw, err := next.Encode()
+			if err != nil {
+				t.Fatal(err)
+			}
+			var nextHash types.Hash
+			if err := client.call("eth_sendRawTransaction", &nextHash, "0x"+hex.EncodeToString(nextRaw)); err != nil {
+				t.Fatal("adopted wallet rejected its PQ authority", err)
+			}
+			attrs.Timestamp, slot = 12, 2
+			builder := coreblock.NewBlockBuilder(bc.Config(), bc, pqPoolReader{current.TxPool()})
+			builder.SetState(bc.State())
+			nextBlock, nextReceipts, err := builder.BuildBlock(bc.CurrentBlock().Header(), attrs)
+			if err != nil || len(nextReceipts) != 1 {
+				t.Fatal("adopted PQ wallet was not built", err)
+			}
+			if err := bc.InsertBlock(nextBlock); err != nil {
+				t.Fatal(err)
+			}
+			if err := bc.ApplyForkchoice(nextBlock.Hash(), nextBlock.Hash(), nextBlock.Hash()); err != nil {
+				t.Fatal(err)
+			}
+			if bc.State().GetNonce(p.Sender) != 2 || nextReceipts[0].TxHash != nextHash {
+				t.Fatal("adopted wallet did not retain PQ authority")
+			}
+		})
 	}
 }

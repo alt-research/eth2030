@@ -6,6 +6,7 @@ import (
 	"math/big"
 	"testing"
 
+	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -16,9 +17,20 @@ import (
 )
 
 func TestMigration8298PoolEvictsRetiredOriginsAndAllowsFrames(t *testing.T) {
+	migrationPoolRetirement8298(t, false)
+}
+
+func TestLatestAdoptionPoolRetirementAndReorg(t *testing.T) {
+	migrationPoolRetirement8298(t, true)
+}
+
+func migrationPoolRetirement8298(t *testing.T, latest bool) {
 	pool, db, cfg := dependencyPool8504()
 	zero := uint64(0)
 	cfg.AmsterdamTime, cfg.EIP8298Time = &zero, &zero
+	if latest {
+		cfg.GlamsterdanTime, cfg.EIP8298DeferredTime, cfg.EIP8298Revision = &zero, &zero, config.DeferredAdoptionRevision
+	}
 	pool.SetForkRules(cfg, 100)
 	key, _ := gethcrypto.HexToECDSA(fmt.Sprintf("%064x", 1))
 	sender := types.Address(gethcrypto.PubkeyToAddress(key.PublicKey))

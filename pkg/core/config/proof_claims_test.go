@@ -11,9 +11,16 @@ func TestProofClaimsRevisionIsExplicitPersistedAndIncompatible(t *testing.T) {
 	zero := uint64(0)
 	cfg.Proof12714Time = &zero
 	cfg.Proof12714Revision = types.ProofClaimsRevision
-	cfg.Proof12714Verifiers = &Proof12714VerifierConfig{Secp256k1: types.HexToAddress("0x1001"), P256: types.HexToAddress("0x1002"), LeanSPHINCS: types.HexToAddress("0x1003")}
+	cfg.Proof12714Verifiers = ProofClaimsVerifiers()
 	if err := cfg.Validate(); err != nil {
 		t.Fatal(err)
+	}
+	wrong := cfg
+	addresses := *cfg.Proof12714Verifiers
+	addresses.Secp256k1 = types.HexToAddress("0x1001")
+	wrong.Proof12714Verifiers = &addresses
+	if wrong.Validate() == nil {
+		t.Fatal("latest revision accepted non-EIP verifier assignments")
 	}
 	b, err := json.Marshal(&cfg)
 	if err != nil {

@@ -474,7 +474,7 @@ func (pool *TxPool) paymasterProfile8141() (framepay.Profile, error) {
 		if p != framepay.NoPaymaster {
 			return p, errors.New("historical paymaster recognition is incompatible with PROOF")
 		}
-		if pool.frameConfig.Proof12714Verifiers != nil && pool.frameConfig.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 {
+		if pool.frameConfig.Proof12714Verifiers != nil && (pool.frameConfig.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 || pool.frameConfig.IsProofClaims(pool.frameTime)) {
 			if pool.frameConfig.IsProofClaims(pool.frameTime) {
 				return framepay.ProofClaims, nil
 			}

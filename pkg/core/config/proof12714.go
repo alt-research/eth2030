@@ -17,6 +17,12 @@ func (c *ChainConfig) IsProof12714(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.Proof12714Time, time)
 }
 
+// ProofClaimsVerifiers returns the selected draft's assigned claim-only addresses.
+func ProofClaimsVerifiers() *Proof12714VerifierConfig {
+	a := types.ProofClaimsVerifierAddresses()
+	return &Proof12714VerifierConfig{Secp256k1: a[0], P256: a[1], LeanSPHINCS: a[2]}
+}
+
 // IsProofClaims selects the immutable latest-claims experiment, never a public preset.
 func (c *ChainConfig) IsProofClaims(time uint64) bool {
 	return c.IsProof12714(time) && c.Proof12714Revision == types.ProofClaimsRevision
@@ -60,6 +66,9 @@ func (c *ChainConfig) validateProof12714() error {
 	}
 	if c.EIP8504Time != nil || c.EIP8250Time != nil || c.EIP7906Time != nil || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
 		return errors.New("PROOF profile has an unspecified companion/pure-precompile composition")
+	}
+	if c.Proof12714Revision == types.ProofClaimsRevision && *c.Proof12714Verifiers != *ProofClaimsVerifiers() {
+		return errors.New("latest PROOF verifier addresses differ from the pinned EIP assignments")
 	}
 	seen := map[types.Address]bool{}
 	v := c.Proof12714Verifiers

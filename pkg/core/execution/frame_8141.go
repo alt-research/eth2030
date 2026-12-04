@@ -65,7 +65,7 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 		if paymasterProfile != framepay.NoPaymaster && paymasterProfile != framepay.Proof12714 && paymasterProfile != framepay.ProofClaims {
 			return nil, errors.New("historical paymaster recognition is incompatible with PROOF")
 		}
-		if config.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 {
+		if config.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 || config.IsProofClaims(header.Time) {
 			paymasterProfile = framepay.Proof12714
 			if config.IsProofClaims(header.Time) {
 				paymasterProfile = framepay.ProofClaims

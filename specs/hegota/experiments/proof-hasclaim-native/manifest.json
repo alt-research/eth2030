@@ -1,34 +1,39 @@
 {
   "schema_version": 1,
   "observed_date": "2026-12-04",
-  "revision": "0dc509b2d2a922e01848f31d197537a14116611c",
+  "revision": "44613661f29dd3f1323f4d8abe425edfec9a4d6f",
   "candidate_pr": "https://github.com/ethereum/EIPs/pull/12714",
   "merged": false,
   "sources": [
     {
       "path": "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymaster.sol",
-      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/assets/eip-8141/CanonicalPaymaster.sol",
+      "url": "https://github.com/lightclient/EIPs/blob/44613661f29dd3f1323f4d8abe425edfec9a4d6f/assets/eip-8141/CanonicalPaymaster.sol",
       "sha256": "e7ebfc76bcd2810ba47be18fd0e934be87575af2e4d1b8d726939b563c519344"
     },
     {
       "path": "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymasterPay.yul",
-      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/assets/eip-8141/CanonicalPaymasterPay.yul",
+      "url": "https://github.com/lightclient/EIPs/blob/44613661f29dd3f1323f4d8abe425edfec9a4d6f/assets/eip-8141/CanonicalPaymasterPay.yul",
       "sha256": "3f7b9b8c8d2fde339c78992bf27bb0c62f102c2cb82926af949b53e87d15facb"
     },
     {
-      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md",
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141-0dc509b2.md",
       "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/EIPS/eip-8141.md",
       "sha256": "1009e19dddf27d41b2bf14f2f247843b6acbd36dde8cf06eb2350196a614d8a1"
     },
     {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md",
+      "url": "https://github.com/lightclient/EIPs/blob/44613661f29dd3f1323f4d8abe425edfec9a4d6f/EIPS/eip-8141.md",
+      "sha256": "88cd9a10d40a0838ac50ad710ad0bd571b876d379e07879df010f751c6d56c91"
+    },
+    {
       "path": "specs/hegota/experiments/proof-hasclaim-native/transaction-hash-vectors.json",
-      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/assets/eip-8141/transaction-hash-vectors.json",
+      "url": "https://github.com/lightclient/EIPs/blob/44613661f29dd3f1323f4d8abe425edfec9a4d6f/assets/eip-8141/transaction-hash-vectors.json",
       "sha256": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39"
     }
   ],
   "profile": {
     "genesis_field": "proof12714Revision",
-    "activation": "existing explicit proof12714Time with required private verifier assignments",
+    "activation": "explicit proof12714Time with the pinned EIP addresses 0x81a1/0x81a2/0x81a3",
     "default_revision": "historical 9c7074e0; empty revision does not enable latest",
     "public_activation": false,
     "aggregation": false
@@ -43,7 +48,12 @@
     "EIP-8288 stripping/aggregate identity",
     "keyed nonce / recent-root prefix / ASSERT / SSZ combinations",
     "latest EIP-8298 candidate adoption; existing immediate/deferred experiments keep their own pins",
-    "official verifier/helper assignments and independent-client release qualification"
+    "official helper deployment and independent-client release qualification"
   ],
-  "review": "docs/reviews/proof-hasclaim-native"
+  "review": "docs/reviews/proof-hasclaim-native",
+  "delta_from_0dc509b2": [
+    "Assigned claim-only verifier addresses 0x81a1,0x81a2,0x81a3",
+    "TXPARAM state gas left moves to selector 0x0B; 0x0C becomes undefined",
+    "SELFDESTRUCT may transfer to a protocol verifier beneficiary under ordinary gas/BAL rules; no claim is created"
+  ]
 }

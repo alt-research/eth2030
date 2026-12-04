@@ -8,7 +8,7 @@ import (
 
 // ProofClaimsRevision pins EIPs PR #12714. Empty chain revision preserves the
 // historical 9c7074e0 experiment. Neither profile is a public fork assignment.
-const ProofClaimsRevision = "0dc509b2d2a922e01848f31d197537a14116611c"
+const ProofClaimsRevision = "44613661f29dd3f1323f4d8abe425edfec9a4d6f"
 
 // BindProofClaims fixes the identifying-hash policy before a transaction enters
 // node consumers. It never changes signed/trie bytes. Separate atomic caches
@@ -47,4 +47,10 @@ func (p *FrameProof12714) IdentifyingHash() (Hash, error) {
 		return Hash{}, err
 	}
 	return Hash(crypto.Keccak256Hash([]byte{FrameTxType}, preimage)), nil
+}
+
+// ProofClaimsVerifierAddresses returns the addresses assigned by the pinned EIP.
+// Return values prevent a caller from mutating the protocol's address table.
+func ProofClaimsVerifierAddresses() [3]Address {
+	return [3]Address{{18: 0x81, 19: 0xa1}, {18: 0x81, 19: 0xa2}, {18: 0x81, 19: 0xa3}}
 }

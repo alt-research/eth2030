@@ -2,6 +2,7 @@ package execution
 
 import (
 	"github.com/eth2030/eth2030/bal"
+	corconfig "github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/gaspool"
 	"github.com/eth2030/eth2030/core/types"
 	"math/big"
@@ -13,6 +14,8 @@ func TestProofClaimsNativeAuthorizationIdentityAndRollback(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			p, db, cfg, h := proofFixture12714(t)
 			cfg.Proof12714Revision = types.ProofClaimsRevision
+			cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
+			p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
 			p.Frames[1].Data = nil
 			switch name {
 			case "legacy-index":
@@ -74,6 +77,8 @@ func TestProofClaimsNativeTrustedWalletAndBAL(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			p, db, cfg, h := proofFixture12714(t)
 			cfg.Proof12714Revision = types.ProofClaimsRevision
+			cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
+			p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
 			p.Frames[1].Data = nil
 			p.Frames[1].Limits.Execution = 20000
 			key := append([]byte(nil), p.Frames[0].Data[:32]...)
@@ -129,5 +134,43 @@ func TestProofClaimsNativeTrustedWalletAndBAL(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestProofClaimsSelfdestructBeneficiaryIsTransferNotClaim(t *testing.T) {
+	p, db, cfg, h := proofFixture12714(t)
+	cfg.Proof12714Revision = types.ProofClaimsRevision
+	cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
+	p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
+	p.Frames[1].Data = nil
+	beneficiary := cfg.Proof12714Verifiers.LeanSPHINCS
+	source, observer := types.HexToAddress("0x9222"), types.HexToAddress("0x9223")
+	db.SetCode(source, append(append([]byte{0x73}, beneficiary[:]...), 0xff))
+	db.AddBalance(source, big.NewInt(7))
+	code := []byte{0x60, 8, 0xb0, 0x7f}
+	code = append(code, p.Frames[0].Data[:32]...)
+	code = append(code, 0x73)
+	code = append(code, beneficiary[:]...)
+	code = append(code, 0xb4, 0x15)
+	dest := len(code) + 6
+	code = append(code, 0x60, byte(dest), 0x57, 0x5f, 0x5f, 0xfd, 0x5b, 0x00)
+	db.SetCode(observer, code)
+	p.Frames = append(p.Frames, types.Frame8141{Mode: 2, Target: &source, Limits: types.FrameGasLimits{Execution: 60000, State: 200000}}, types.Frame8141{Mode: 2, Target: &observer, Limits: types.FrameGasLimits{Execution: 10000}})
+	tracker := bal.NewTracker()
+	r, _, err := ApplyTransactionWithBAL(cfg, db, h, signProof12714(t, p), new(gaspool.GasPool).AddGas(h.GasLimit), tracker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if db.GetBalance(beneficiary).Cmp(big.NewInt(7)) != 0 || r.FrameResults8141[2].Status != 1 || r.FrameResults8141[3].Status != 1 {
+		t.Fatal("beneficiary transfer failed or minted a claim", r.FrameResults8141)
+	}
+	found := false
+	for _, entry := range tracker.Build(1).Entries {
+		if entry.Address == beneficiary {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("SELFDESTRUCT beneficiary missing from ordinary BAL accounting")
 	}
 }

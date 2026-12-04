@@ -25,6 +25,12 @@ func (evm *EVM) ConfigureProof12714(base map[types.Address]PrecompiledContract, 
 	if err := v.Validate(); err != nil {
 		return nil, err
 	}
+	if evm.forkRules.IsProofClaims {
+		a := types.ProofClaimsVerifierAddresses()
+		if v.Secp256k1 != a[0] || v.P256 != a[1] || v.LeanSPHINCS != a[2] {
+			return nil, errors.New("latest protocol verifier address assignment differs")
+		}
+	}
 	out := make(map[types.Address]PrecompiledContract, len(base)+3)
 	for a, p := range base {
 		out[a] = p

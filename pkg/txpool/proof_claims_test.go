@@ -16,7 +16,7 @@ func TestProofClaimsPoolHelperReservationAndRevalidation(t *testing.T) {
 	zero := uint64(0)
 	cfg.Proof12714Time = &zero
 	cfg.Proof12714Revision = types.ProofClaimsRevision
-	cfg.Proof12714Verifiers = &config.Proof12714VerifierConfig{Secp256k1: types.HexToAddress("0x1001"), P256: types.HexToAddress("0x1002"), LeanSPHINCS: types.HexToAddress("0x1003")}
+	cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
 	pool.SetForkRules(&cfg, 100)
 	payer := types.Address{19: 0x93}
 	db.SetCode(payer, framepay.RuntimeProofClaims())

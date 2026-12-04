@@ -5,6 +5,7 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
+	corconfig "github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/gaspool"
 	"github.com/eth2030/eth2030/core/types"
 	gethcrypto "github.com/ethereum/go-ethereum/crypto"
@@ -58,6 +59,8 @@ func proofAccountLifecycle(t *testing.T, latest bool) {
 			wallet := lifecycleWallet12714()
 			if latest {
 				cfg.Proof12714Revision = types.ProofClaimsRevision
+				cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
+				p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
 				wallet = lifecycleWalletClaims()
 			}
 			db.SetCode(delegate, wallet)

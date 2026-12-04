@@ -52,6 +52,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 		spec["glamsterdamTime"], spec["proof12714Time"] = 0, 0
 		spec["proof12714Verifiers"] = map[string]string{"secp256k1": "0x0000000000000000000000000000000000001001", "p256": "0x0000000000000000000000000000000000001002", "leansphincs": "0x0000000000000000000000000000000000001003"}
 	}
+	if useClaims {
+		spec["proof12714Verifiers"] = map[string]string{"secp256k1": "0x00000000000000000000000000000000000081a1", "p256": "0x00000000000000000000000000000000000081a2", "leansphincs": "0x00000000000000000000000000000000000081a3"}
+	}
 	alloc := genesis["alloc"].(map[string]any)
 	keys := []string{fmt.Sprintf("%064x", 1), fmt.Sprintf("%064x", 2)}
 	addresses := make([]types.Address, 2)
@@ -117,6 +120,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	if useProof {
 		proofs := make([]types.Frame8141, 2)
 		secp := types.HexToAddress("0x1001")
+		if useClaims {
+			secp = types.ProofClaimsVerifierAddresses()[0]
+		}
 		for i := range proofs {
 			data := make([]byte, 129)
 			copy(data[12:32], addresses[i][:])

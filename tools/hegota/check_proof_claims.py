@@ -10,7 +10,7 @@ from check_b import need, read_events
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'specs/hegota/experiments/proof-hasclaim-native/manifest.json'
 REVIEW = ROOT / json.loads(MANIFEST.read_text())['review']
-REVISION = '0dc509b2d2a922e01848f31d197537a14116611c'
+REVISION = '44613661f29dd3f1323f4d8abe425edfec9a4d6f'
 MODULE = 'github.com/eth2030/eth2030/'
 REQUIRED = {
     'core/types': ['TestProofClaimsOfficialIdentifyingHashVectors',
@@ -20,6 +20,7 @@ REQUIRED = {
                 'TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile'],
     'core/execution': ['TestProofClaimsNativeAuthorizationIdentityAndRollback',
                       'TestProofClaimsNativeTrustedWalletAndBAL',
+                      'TestProofClaimsSelfdestructBeneficiaryIsTransferNotClaim',
                       'TestProofClaimsAccountMigrationP256RecoveryAndAuthority'],
     'txpool': ['TestProofClaimsPoolHelperReservationAndRevalidation'],
     'node': ['TestProofClaimsThroughRPCP2PEngineReorgAndRestart'],

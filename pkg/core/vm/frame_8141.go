@@ -467,13 +467,17 @@ func opTxParam8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([
 		value = new(big.Int).SetUint64(uint64(ctx.Index))
 	case 11:
 		if evm.forkRules.IsProofClaims {
-			return nil, ErrInvalidTxParamIndex
+			value = new(big.Int).SetUint64(ctx.Left)
+			break
 		}
 		value = new(big.Int).SetUint64(uint64(len(tx.Signatures)))
 		if tx.ProofProfile12714() != nil {
 			value.SetUint64(uint64(tx.ProofCount12714()))
 		}
 	case 12:
+		if evm.forkRules.IsProofClaims {
+			return nil, ErrInvalidTxParamIndex
+		}
 		value = new(big.Int).SetUint64(ctx.Left)
 	case 13, 14, 15, 16:
 		if ctx.NonceProfile == nil {

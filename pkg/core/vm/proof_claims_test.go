@@ -9,7 +9,7 @@ import (
 )
 
 func TestProofClaimsMembershipFullWordsStackGasAndVisibility(t *testing.T) {
-	verifier := types.HexToAddress("0x1003")
+	verifier := types.ProofClaimsVerifierAddresses()[2]
 	key, msg := types.Hash{0: 0x99}, types.Hash{31: 7}
 	for _, name := range []string{"match", "zero-message", "upper-verifier", "wrong-key", "wrong-verifier"} {
 		t.Run(name, func(t *testing.T) {
@@ -50,10 +50,16 @@ func TestProofClaimsMembershipFullWordsStackGasAndVisibility(t *testing.T) {
 			if _, err := evm.proofFrameData8141(p, 0); err == nil {
 				t.Fatal("proof bytes visible")
 			}
+			evm.frame8141.Left = 12345
+			gasStack := NewStack()
+			gasStack.Push(big.NewInt(11))
+			if _, err := opTxParam8141(nil, evm, c, nil, gasStack); err != nil || gasStack.Pop().Uint64() != 12345 {
+				t.Fatal("latest state gas selector 0x0b", err)
+			}
 			stack := NewStack()
-			stack.Push(big.NewInt(11))
+			stack.Push(big.NewInt(12))
 			if _, err := opTxParam8141(nil, evm, c, nil, stack); err == nil {
-				t.Fatal("removed TXPARAM selector 0x0b accepted")
+				t.Fatal("removed TXPARAM selector 0x0c accepted")
 			}
 		})
 	}
@@ -65,7 +71,8 @@ func TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile(t *testing.T) {
 	rules := ForkRules{IsProof12714: true, IsProofClaims: true, IsEIP8151: true, IsPrague: true, IsAmsterdam: true, IsCancun: true, IsShanghai: true}
 	evm.SetForkRules(rules)
 	evm.SetJumpTable(SelectJumpTable(rules))
-	v := proof.Verifiers{Secp256k1: types.HexToAddress("0x1001"), P256: types.HexToAddress("0x1002"), LeanSPHINCS: types.HexToAddress("0x1003")}
+	a := types.ProofClaimsVerifierAddresses()
+	v := proof.Verifiers{Secp256k1: a[0], P256: a[1], LeanSPHINCS: a[2]}
 	pre, err := evm.ConfigureProof12714(SelectPrecompiles(rules), v)
 	if err != nil {
 		t.Fatal(err)

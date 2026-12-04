@@ -18,7 +18,7 @@ settings={'optimizer':{'enabled':True,'runs':200},'evmVersion':'osaka','outputSe
 records={}
 for language,name,immutables,outname in [
  ('Yul','CanonicalPaymasterPay.yul',{'self':0x7411},'helper'),
- ('Solidity','CanonicalPaymaster.sol',{'7':0x7411,'9':0x1001},'paymaster')]:
+ ('Solidity','CanonicalPaymaster.sol',{'7':0x7411,'9':0x81a1},'paymaster')]:
     source=(SOURCE/name).read_text()
     active_settings=dict(settings)
     if language=='Solidity':active_settings['metadata']={'bytecodeHash':'none','appendCBOR':False}
@@ -37,4 +37,4 @@ for language,name,immutables,outname in [
     emit(outname+'.hex',runtime.hex()+'\n')
     emit(outname+'-init.hex',evm['bytecode']['object']+'\n')
     records[name]={'compiler_settings':active_settings,'source_sha256':hashlib.sha256(source.encode()).hexdigest(),'immutable_references':refs,'local_values':immutables,'runtime_sha256':hashlib.sha256(runtime).hexdigest(),'runtime_bytes':len(runtime)}
-emit('build.json',json.dumps({'revision':'0dc509b2d2a922e01848f31d197537a14116611c','compiler':'0.8.38+commit.1835d247','settings':settings,'artifacts':records,'qualification':'explicit local helper/verifier assignments; no official canonical address selected'},indent=2)+'\n')
+emit('build.json',json.dumps({'revision':'44613661f29dd3f1323f4d8abe425edfec9a4d6f','compiler':'0.8.38+commit.1835d247','settings':settings,'artifacts':records,'qualification':'explicit local helper/verifier assignments; no official canonical address selected'},indent=2)+'\n')

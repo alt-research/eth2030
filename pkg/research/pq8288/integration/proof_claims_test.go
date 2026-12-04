@@ -4,6 +4,7 @@ package integration
 
 import (
 	"bytes"
+	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/execution"
 	"testing"
 
@@ -27,6 +28,7 @@ func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
 	// Old-profile wallet: trusted key from slot0, trusted verifier hardcoded,
 	// canonical-message declaration required, then sender+payment approval.
 	cfg.Proof12714Revision = types.ProofClaimsRevision
+	cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
 	db.SetCode(p.Sender, latestPQWallet(cfg.Proof12714Verifiers.LeanSPHINCS))
 	db.SetState(p.Sender, types.Hash{}, types.Hash(probe.Claim.Key))
 	app := types.Address{19: 0x93}

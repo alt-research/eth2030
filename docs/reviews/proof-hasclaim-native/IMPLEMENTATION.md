@@ -1,24 +1,25 @@
 # Latest native PROOF and HASCLAIM
 
 Based on canonical master `c1b84f18` and EIPs PR #12714 at
-[`0dc509b2`](https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/EIPS/eip-8141.md),
+[`44613661`](https://github.com/lightclient/EIPs/blob/44613661f29dd3f1323f4d8abe425edfec9a4d6f/EIPS/eip-8141.md),
 observed December 4, 2026. The candidate remains unmerged. The complete text,
 both paymaster sources and five upstream hash vectors are archived with digests
 in `specs/hegota/experiments/proof-hasclaim-native/manifest.json`.
 
 ## Selecting the node profile
 
-Set `proof12714Revision` to the full `0dc509b2d2a922e01848f31d197537a14116611c`
+Set `proof12714Revision` to the full `44613661f29dd3f1323f4d8abe425edfec9a4d6f`
 in genesis alongside the existing explicit `proof12714Time`, prerequisite gas/
-Hegota schedules and three distinct `proof12714Verifiers` assignments. Empty
+Hegota schedules and the fixed `proof12714Verifiers` assignments 0x81a1/0x81a2/0x81a3. Empty
 revision preserves the historical `9c7074e0` runtime; unknown or unscheduled
 revisions fail configuration validation. Public network presets remain unchanged.
 
-The three verifier addresses are still TBD upstream. Tests use explicit private
-assignments `0x1001/0x1002/0x1003`. The reproducible latest paymaster/helper
-uses helper `0x7411` and secp verifier `0x1001`; these are private artifact
-assignments. Other address assignments do not receive this exact canonical
-paymaster exception. Historical artifacts and source locks are unchanged.
+The latest candidate assigns verifier addresses `0x81a1/0x81a2/0x81a3`; latest
+configuration and native VM setup reject other assignments. The reproducible
+paymaster uses secp verifier `0x81a1` and explicitly private helper `0x7411`.
+The helper deployment remains an experiment assignment. Historical 9c7074e0
+artifacts/addresses and source locks are unchanged. The intermediate 0dc509b2
+EIP text is retained separately, not accepted as an interchangeable revision.
 
 The revision is persisted as chain authority and checked symmetrically for
 compatibility. Do not change an executed chain's revision or reinterpret its
@@ -45,7 +46,8 @@ The VM installs HASCLAIM at `0xb4` with cost 3 and verifier/key/message operand
 order. All 96 bytes are matched; high verifier bits are not truncated and literal
 zero is not a message sentinel. Only successfully verified leading proof frames
 populate the transaction's claim set. Duplicate claims do not multiply authority.
-PROOFPARAM, READ and TXPARAM(0x0b) are absent in this profile. Proof data is
+PROOFPARAM and READ are absent. TXPARAM(0x0b) returns the current frame state gas;
+0x0c is undefined. Proof data is
 unreadable, including zero-length copies; default VERIFY authorization requires
 empty data and the trusted secp claim over the canonical signing hash.
 
@@ -54,6 +56,8 @@ only as PROOF targets, with warm entry access, actual signature verification and
 full declared proof charge. They read no state and add no BAL entry. Ordinary
 CALL/CALLCODE/DELEGATECALL/STATICCALL and non-PROOF targets halt exceptionally;
 delegation to a claim-only verifier cannot become an empty-code success.
+SELFDESTRUCT can transfer to a verifier beneficiary under the ordinary gas and
+BAL rules; that transfer does not invoke a verifier or populate the claim set.
 Contract verifiers retain pure execution, separate access sets, cold entry and
 delegation rejection; an active ordinary precompile cannot serve as a verifier.
 Pure STATICCALL rejects the state-reading EIP-8151 ecRecover path. Protocol
@@ -76,7 +80,7 @@ are reused, not duplicated.
 
 ## Acceptance and limits
 
-The source-bound `QUALIFICATION.json` requires all 10 latest main-module consumer
+The source-bound `QUALIFICATION.json` requires all 11 latest main-module consumer
 parents in fresh complete and race logs, plus real leanSPHINCS native execution.
 The checker is required by main CI. Both existing native Linux PQ jobs also
 require the latest PQ consumer and its valid-foreign-key rejection. Hashes are

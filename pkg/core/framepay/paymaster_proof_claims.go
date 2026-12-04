@@ -7,6 +7,8 @@ import (
 )
 
 // Explicit private artifact assignment, not an official deployment address.
+var ProofClaimsSecp = types.ProofClaimsVerifierAddresses()[0]
+
 var ProofClaimsHelper = types.HexToAddress("0x7411")
 
 //go:embed contracts/proof-claims/paymaster.hex

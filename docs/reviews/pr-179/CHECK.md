@@ -1,5 +1,15 @@
 # I0–I2 implementation checklist
 
+## Deterministic reorg recovery follow-up
+
+- [ ] Recheck immutable EIP sources and distinguish test confirmation policy from consensus validity.
+- [ ] Replace unstable receipt/nonce progress with bounded canonical-finality confirmation and exact-byte resubmission.
+- [ ] Preserve orphan/submission observations; reject conflicting nonce consumption, wrong receipts, invalid proofs and finalized rewinds.
+- [ ] Add deterministic PQ fork/revert/re-inclusion integration and HTTP/chain end-to-end controls.
+- [ ] Exercise a forced short reorg in the keyed devnet lane; require recovery evidence and independently admit it.
+- [ ] Refresh only affected source-bound evidence using actual checks; preserve prior failed/passing run identities.
+- [ ] Verify local builds/tests and all final-head CI checks, commit/push and keep the PR description in English.
+
 - [x] Start from upstream master in an isolated worktree; preserve existing work.
 - [x] Lock candidate sources, exact dependencies, conflicts and activation gates.
 - [x] Add real pinned leanSPHINCS signing/verification and leanVM aggregate adapter.

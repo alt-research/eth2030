@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-04",
+  "revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "candidate_pr": "https://github.com/ethereum/EIPs/pull/12714",
+  "merged": false,
+  "sources": [
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymaster.sol",
+      "url": "https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/assets/eip-8141/CanonicalPaymaster.sol",
+      "sha256": "5d22ca9e66d8d3a599eff7042b0aae796462c54fe823aa970524d5603e044c6e"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymasterPay.yul",
+      "url": "https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/assets/eip-8141/CanonicalPaymasterPay.yul",
+      "sha256": "3f7b9b8c8d2fde339c78992bf27bb0c62f102c2cb82926af949b53e87d15facb"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141-0dc509b2.md",
+      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/EIPS/eip-8141.md",
+      "sha256": "1009e19dddf27d41b2bf14f2f247843b6acbd36dde8cf06eb2350196a614d8a1"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md",
+      "url": "https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/EIPS/eip-8141.md",
+      "sha256": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/transaction-hash-vectors.json",
+      "url": "https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/assets/eip-8141/transaction-hash-vectors.json",
+      "sha256": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39"
+    }
+  ],
+  "profile": {
+    "genesis_field": "proof12714Revision",
+    "activation": "explicit proof12714Time with the pinned EIP addresses 0x81a1/0x81a2/0x81a3",
+    "default_revision": "historical 9c7074e0; empty revision does not enable latest",
+    "public_activation": false,
+    "aggregation": false
+  },
+  "delta_from_040e94a4": [
+    "Pure contexts reject state-reading precompiles, including EIP-8151 ecRecover",
+    "Protocol secp recovery is pure ECDSA recovery",
+    "Public pool rejects SETCODEFROM-bearing contract proof verifiers; PUSH/immediate bytes excluded",
+    "Verifier trust remains address/key/message based, not current EXTCODEHASH after earlier proof verification"
+  ],
+  "unselected": [
+    "EIP-8288 stripping/aggregate identity",
+    "keyed nonce / recent-root prefix / ASSERT / SSZ combinations",
+    "latest EIP-8298 candidate adoption; existing immediate/deferred experiments keep their own pins",
+    "official helper deployment and independent-client release qualification"
+  ],
+  "review": "docs/reviews/pr-180",
+  "delta_from_0dc509b2": [
+    "Assigned claim-only verifier addresses 0x81a1,0x81a2,0x81a3",
+    "TXPARAM state gas left moves to selector 0x0B; 0x0C becomes undefined",
+    "SELFDESTRUCT may transfer to a protocol verifier beneficiary under ordinary gas/BAL rules; no claim is created"
+  ],
+  "delta_from_44613661": [
+    "Verifier addresses are provisional devnet assignments",
+    "Delegation to a protocol verifier resolves to empty code, retaining delegation charges and frame approval requirements",
+    "Otherwise valid ordinary transactions directly targeting a verifier fail execution with ordinary settlement",
+    "Direct CALL-family failures consume forwarded gas in the called context; parent can continue; BAL records paid accesses even on failure",
+    "Contract verifier entry is cold under EIP-8038 (3475 including frame overhead)"
+  ]
+}

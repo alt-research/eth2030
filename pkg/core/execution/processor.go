@@ -330,6 +330,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 		if err := p.contextError(); err != nil {
 			return nil, err
 		}
+		p.config.BindProofTransaction(tx, header.Time)
 		statedb.SetTxContext(tx.Hash(), i)
 
 		// Log TX execution start with key fields for traceability.
@@ -761,6 +762,7 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			IsEIP7906:         config.IsEIP7906(header.Time),
 			IsEIP8504:         config.IsEIP8504(header.Time),
 			IsProof12714:      config.IsProof12714(header.Time),
+			IsProofClaims:     config.IsProofClaims(header.Time),
 			IsEIP8298Deferred: config.IsEIP8298Deferred(header.Time),
 			IsHogota:          rules.IsHogota,
 			IsEIP8151:         config.IsEIP8151(header.Time),

@@ -148,6 +148,7 @@ func (b *EngineBackend) completeBogotaPayload(hash types.Hash, record *chain.Bog
 	if err != nil {
 		return payload.PayloadStatusV1{}, err
 	}
+	b.node.Blockchain().Config().BindProofBlock(block)
 	if block.Hash() != hash || block.NumberU64() != record.Number {
 		return payload.PayloadStatusV1{}, fmt.Errorf("retained Bogotá payload does not match %s", hash)
 	}

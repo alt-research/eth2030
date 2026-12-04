@@ -15,6 +15,7 @@ import (
 	"time"
 
 	coreblock "github.com/eth2030/eth2030/core/block"
+	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/mev"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/node"
@@ -76,12 +77,22 @@ func (r pqHTTP) call(method string, out any, params ...any) error {
 // This is an end-to-end HTTP -> real pool -> builder -> importer -> disk ->
 // restarted node test of the explicitly selected 9c7074e0 profile. The builder
 // is driven by this harness, not an independent CL or a new 8288 network.
-func TestPQHistoricalNodeHTTPBuildImportRestart(t *testing.T) {
+func TestPQHistoricalNodeHTTPBuildImportRestart(t *testing.T)  { pqNodeHTTPBuildImportRestart(t, false) }
+func TestProofClaimsPQNodeHTTPBuildImportRestart(t *testing.T) { pqNodeHTTPBuildImportRestart(t, true) }
+func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool) {
 	b, err := leanvm.New(2)
 	if err != nil {
 		t.Fatal(err)
 	}
 	p, initial, cfg, _, app := freshExecution(t, b)
+	if latest {
+		cfg.Proof12714Revision = types.ProofClaimsRevision
+		cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
+		p.Frames[0].Target = &cfg.Proof12714Verifiers.LeanSPHINCS
+		signed := resignExecution(t, b, p, executionSeed)
+		initial.SetCode(p.Sender, latestPQWallet(cfg.Proof12714Verifiers.LeanSPHINCS))
+		initial.SetState(p.Sender, types.Hash{}, types.Hash(signed.Claim.Key))
+	}
 	wire := pqGenesisWire(t, p, initial, cfg, app)
 	nc := pqNodeConfig(t, wire)
 	var current *node.Node
@@ -102,6 +113,9 @@ func TestPQHistoricalNodeHTTPBuildImportRestart(t *testing.T) {
 	}
 	t.Cleanup(closeNode)
 	client := open()
+	if current.Blockchain().Config().IsProofClaims(0) != latest {
+		t.Fatal("node selected wrong PROOF revision")
+	}
 	if !current.Blockchain().Config().IsProof12714(0) || current.Blockchain().Config().EIP8298DeferredTime != nil || current.Blockchain().Config().EIP8504Time != nil {
 		t.Fatal("wrong private profile or an unselected companion activated")
 	}
@@ -110,6 +124,9 @@ func TestPQHistoricalNodeHTTPBuildImportRestart(t *testing.T) {
 		t.Fatal(err)
 	}
 	tx := types.NewFrameTransaction12714(p)
+	if latest {
+		tx.BindProofClaims()
+	}
 	for _, name := range []string{"mutated-signature", "valid-foreign-key"} {
 		t.Run(name, func(t *testing.T) {
 			bad, err := types.DecodeProof12714(raw)

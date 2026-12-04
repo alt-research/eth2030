@@ -335,6 +335,7 @@ func (b *EngineBackend) processBlockInternal(
 				ValidationError: ptrString(err.Error()),
 			}, nil
 		}
+		b.node.Blockchain().Config().BindProofTransaction(tx, p.Timestamp)
 		txs = append(txs, tx)
 	}
 

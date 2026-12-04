@@ -1,1247 +1,1227 @@
 {
-  "note": "Fresh merged-source full/race skips; mandatory selected consumers pass. Optional unavailable fixtures are not conformance passes.",
+  "note": "Fresh explicit full/race skips; mandatory A-E/M1/latest consumers passed without skips. Optional skips are not conformance passes.",
   "full_suite": [
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFBatchRunConcurrency",
-      "reason": "fixture_loader_test.go:199: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFDiscoverFixtures",
-      "reason": "fixture_loader_test.go:29: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFIntegrationGoEthereumFixtures",
-      "reason": "fixture_loader_test.go:489: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFLoadStateTest",
-      "reason": "state_test_runner_test.go:24: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFMultipleDataVariants",
-      "reason": "state_test_runner_test.go:308: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFPreStateSetup",
-      "reason": "state_test_runner_test.go:75: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFRunAgainstGoEthereumFixture",
-      "reason": "state_test_runner_test.go:361: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFRunGoEthereumStateTest",
-      "reason": "fixture_loader_test.go:459: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
+      "reason": "=== RUN   TestEFDiscoverFixtures\n    fixture_loader_test.go:29: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata\n--- SKIP: TestEFDiscoverFixtures (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFRunSingleFixture",
-      "reason": "fixture_loader_test.go:63: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFRunStaticStateTests",
-      "reason": "fixture_loader_test.go:523: execution-spec-tests state tests not found: ../../../refs/execution-spec-tests/tests/static/state_tests"
+      "reason": "=== RUN   TestEFRunSingleFixture\n    fixture_loader_test.go:63: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFRunSingleFixture (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFSkipUnsupportedForks",
-      "reason": "fixture_loader_test.go:120: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
+      "reason": "=== RUN   TestEFSkipUnsupportedForks\n    fixture_loader_test.go:120: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFSkipUnsupportedForks (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFStateRootMismatchReporting",
-      "reason": "fixture_loader_test.go:170: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
+      "reason": "=== RUN   TestEFStateRootMismatchReporting\n    fixture_loader_test.go:170: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFStateRootMismatchReporting (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFSubtests",
-      "reason": "state_test_runner_test.go:51: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_DiscoverGeneralStateTests",
-      "reason": "fixture_loader_test.go:426: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_Example_Add11",
-      "reason": "fixture_loader_test.go:371: fixture not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExample/add11.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_Example_SelfBalance",
-      "reason": "fixture_loader_test.go:397: directory not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSelfBalance"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_RegressionGates",
-      "reason": "fixture_loader_test.go:550: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests"
+      "test": "TestEFBatchRunConcurrency",
+      "reason": "=== RUN   TestEFBatchRunConcurrency\n    fixture_loader_test.go:199: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata\n--- SKIP: TestEFBatchRunConcurrency (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json"
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_1.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_paris_state_test_tx_type_0.json"
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_1.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_shanghai_state_test_tx_type_0.json"
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_shanghai_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stArgsZeroOneBalance",
-      "reason": "fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance"
+      "test": "TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_paris_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCallCodes",
-      "reason": "fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes"
+      "test": "TestEF_Example_Add11",
+      "reason": "=== RUN   TestEF_Example_Add11\n    fixture_loader_test.go:371: fixture not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExample/add11.json\n--- SKIP: TestEF_Example_Add11 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCodeCopyTest",
-      "reason": "fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest"
+      "test": "TestEF_Example_SelfBalance",
+      "reason": "=== RUN   TestEF_Example_SelfBalance\n    fixture_loader_test.go:397: directory not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSelfBalance\n--- SKIP: TestEF_Example_SelfBalance (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP150Specific",
-      "reason": "fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific"
+      "test": "TestEF_DiscoverGeneralStateTests",
+      "reason": "=== RUN   TestEF_DiscoverGeneralStateTests\n    fixture_loader_test.go:426: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_DiscoverGeneralStateTests (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP1559",
-      "reason": "fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559"
+      "test": "TestEFRunGoEthereumStateTest",
+      "reason": "=== RUN   TestEFRunGoEthereumStateTest\n    fixture_loader_test.go:459: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFRunGoEthereumStateTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stExpectSection",
-      "reason": "fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection"
+      "test": "TestEFIntegrationGoEthereumFixtures",
+      "reason": "=== RUN   TestEFIntegrationGoEthereumFixtures\n    fixture_loader_test.go:489: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata\n--- SKIP: TestEFIntegrationGoEthereumFixtures (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryStressTest",
-      "reason": "fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest"
+      "test": "TestEFRunStaticStateTests",
+      "reason": "=== RUN   TestEFRunStaticStateTests\n    fixture_loader_test.go:523: execution-spec-tests state tests not found: ../../../refs/execution-spec-tests/tests/static/state_tests\n--- SKIP: TestEFRunStaticStateTests (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryTest",
-      "reason": "fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stQuadraticComplexityTest",
-      "reason": "fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stRevertTest",
-      "reason": "fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stSLoadTest",
-      "reason": "fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stStaticCall",
-      "reason": "fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stZeroCallsRevert",
-      "reason": "fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestGethCategorySummary",
-      "reason": "geth_runner_test.go:95: go-ethereum test fixtures not available"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestGethRunnerSingleCategory",
-      "reason": "geth_runner_test.go:240: test fixtures not available"
+      "test": "TestEF_RegressionGates",
+      "reason": "=== RUN   TestEF_RegressionGates\n    fixture_loader_test.go:550: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_RegressionGates (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestGethRunnerSmoke",
-      "reason": "geth_runner_test.go:26: go-ethereum test fixtures not available"
+      "reason": "=== RUN   TestGethRunnerSmoke\n    geth_runner_test.go:26: go-ethereum test fixtures not available\n--- SKIP: TestGethRunnerSmoke (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_Compact_ReadOnly",
-      "reason": "ancient_store_test.go:323: read-only store creation failed"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethCategorySummary",
+      "reason": "=== RUN   TestGethCategorySummary\n    geth_runner_test.go:95: go-ethereum test fixtures not available\n--- SKIP: TestGethCategorySummary (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_PruneTail_ReadOnly",
-      "reason": "ancient_store_test.go:307: read-only store creation failed"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethRunnerSingleCategory",
+      "reason": "=== RUN   TestGethRunnerSingleCategory\n    geth_runner_test.go:240: test fixtures not available\n--- SKIP: TestGethRunnerSingleCategory (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
-      "reason": "filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFLoadStateTest",
+      "reason": "=== RUN   TestEFLoadStateTest\n    state_test_runner_test.go:24: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFLoadStateTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFSubtests",
+      "reason": "=== RUN   TestEFSubtests\n    state_test_runner_test.go:51: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFSubtests (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFPreStateSetup",
+      "reason": "=== RUN   TestEFPreStateSetup\n    state_test_runner_test.go:75: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFPreStateSetup (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFMultipleDataVariants",
+      "reason": "=== RUN   TestEFMultipleDataVariants\n    state_test_runner_test.go:308: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFMultipleDataVariants (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFRunAgainstGoEthereumFixture",
+      "reason": "=== RUN   TestEFRunAgainstGoEthereumFixture\n    state_test_runner_test.go:361: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFRunAgainstGoEthereumFixture (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCodeCopyTest",
+      "reason": "=== RUN   TestEF_stCodeCopyTest\n=== PAUSE TestEF_stCodeCopyTest\n=== CONT  TestEF_stCodeCopyTest\n    fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest\n--- SKIP: TestEF_stCodeCopyTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stQuadraticComplexityTest",
+      "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stSLoadTest",
+      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCallCodes",
+      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stExpectSection",
+      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryStressTest",
+      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stArgsZeroOneBalance",
+      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stZeroCallsRevert",
+      "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
       "test": "TestNewAncientStore_ReadOnlyFlag",
-      "reason": "ancient_store_test.go:70: read-only store creation failed (platform may not support it)"
+      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.06s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/rawdb",
+      "test": "TestAncientStore_PruneTail_ReadOnly",
+      "reason": "=== RUN   TestAncientStore_PruneTail_ReadOnly\n    ancient_store_test.go:307: read-only store creation failed\n--- SKIP: TestAncientStore_PruneTail_ReadOnly (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/rawdb",
+      "test": "TestAncientStore_Compact_ReadOnly",
+      "reason": "=== RUN   TestAncientStore_Compact_ReadOnly\n    ancient_store_test.go:323: read-only store creation failed\n--- SKIP: TestAncientStore_Compact_ReadOnly (0.01s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/rawdb",
+      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
+      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.03s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonAdd",
-      "reason": "json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/ADD",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/AND",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/BYTE",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/DIV",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/EQ",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/EXP",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/GT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/LT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/MOD",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/MUL",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/OR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SAR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SDIV",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SGT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SHL",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SHR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SIGNEXTEND",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SLT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SMOD",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SUB",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/XOR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAnd",
-      "reason": "json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG1Add",
-      "reason": "precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG1Mul",
-      "reason": "precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG1MultiExp",
-      "reason": "precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG2Add",
-      "reason": "precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG2Mul",
-      "reason": "precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG2MultiExp",
-      "reason": "precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSMapG1",
-      "reason": "precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSMapG2",
-      "reason": "precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSPairing",
-      "reason": "precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBN256Add",
-      "reason": "precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBN256Pairing",
-      "reason": "precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBN256ScalarMul",
-      "reason": "precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBlake2F",
-      "reason": "precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonByte",
-      "reason": "json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonDiv",
-      "reason": "json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonEcRecover",
-      "reason": "precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonEq",
-      "reason": "json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonExp",
-      "reason": "json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG1Add",
-      "reason": "precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG1MultiExp",
-      "reason": "precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG2Add",
-      "reason": "precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG2MultiExp",
-      "reason": "precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSMapG1",
-      "reason": "precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSMapG2",
-      "reason": "precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSPairing",
-      "reason": "precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBlake2F",
-      "reason": "precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonGt",
-      "reason": "json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonLt",
-      "reason": "json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonMod",
-      "reason": "json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonModExp",
-      "reason": "precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonModExpEIP2565",
-      "reason": "precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonMul",
-      "reason": "json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonOr",
-      "reason": "json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonP256Verify",
-      "reason": "precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSAR",
-      "reason": "json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSHL",
-      "reason": "json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSHR",
-      "reason": "json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSdiv",
-      "reason": "json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSgt",
-      "reason": "json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSignExtend",
-      "reason": "json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSlt",
-      "reason": "json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSmod",
-      "reason": "json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout"
+      "reason": "=== RUN   TestJsonAdd\n    json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonAdd (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonSub",
-      "reason": "json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout"
+      "reason": "=== RUN   TestJsonSub\n    json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n--- SKIP: TestJsonSub (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonVectorCounts",
-      "reason": "json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout"
+      "test": "TestJsonMul",
+      "reason": "=== RUN   TestJsonMul\n    json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n--- SKIP: TestJsonMul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonDiv",
+      "reason": "=== RUN   TestJsonDiv\n    json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n--- SKIP: TestJsonDiv (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSdiv",
+      "reason": "=== RUN   TestJsonSdiv\n    json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n--- SKIP: TestJsonSdiv (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonMod",
+      "reason": "=== RUN   TestJsonMod\n    json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n--- SKIP: TestJsonMod (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSmod",
+      "reason": "=== RUN   TestJsonSmod\n    json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n--- SKIP: TestJsonSmod (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonExp",
+      "reason": "=== RUN   TestJsonExp\n    json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAnd",
+      "reason": "=== RUN   TestJsonAnd\n    json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n--- SKIP: TestJsonAnd (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonOr",
+      "reason": "=== RUN   TestJsonOr\n    json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n--- SKIP: TestJsonOr (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonXor",
-      "reason": "json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout"
+      "reason": "=== RUN   TestJsonXor\n    json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n--- SKIP: TestJsonXor (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonByte",
+      "reason": "=== RUN   TestJsonByte\n    json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n--- SKIP: TestJsonByte (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSHL",
+      "reason": "=== RUN   TestJsonSHL\n    json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n--- SKIP: TestJsonSHL (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSHR",
+      "reason": "=== RUN   TestJsonSHR\n    json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n--- SKIP: TestJsonSHR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSAR",
+      "reason": "=== RUN   TestJsonSAR\n    json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n--- SKIP: TestJsonSAR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonLt",
+      "reason": "=== RUN   TestJsonLt\n    json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n--- SKIP: TestJsonLt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonGt",
+      "reason": "=== RUN   TestJsonGt\n    json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n--- SKIP: TestJsonGt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSlt",
+      "reason": "=== RUN   TestJsonSlt\n    json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n--- SKIP: TestJsonSlt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSgt",
+      "reason": "=== RUN   TestJsonSgt\n    json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n--- SKIP: TestJsonSgt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonEq",
+      "reason": "=== RUN   TestJsonEq\n    json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n--- SKIP: TestJsonEq (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSignExtend",
+      "reason": "=== RUN   TestJsonSignExtend\n    json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n--- SKIP: TestJsonSignExtend (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/ADD",
+      "reason": "=== RUN   TestJsonAllOpcodes/ADD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/ADD (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SUB",
+      "reason": "=== RUN   TestJsonAllOpcodes/SUB\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SUB (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/MUL",
+      "reason": "=== RUN   TestJsonAllOpcodes/MUL\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/MUL (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/DIV",
+      "reason": "=== RUN   TestJsonAllOpcodes/DIV\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/DIV (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SDIV",
+      "reason": "=== RUN   TestJsonAllOpcodes/SDIV\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SDIV (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/MOD",
+      "reason": "=== RUN   TestJsonAllOpcodes/MOD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/MOD (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SMOD",
+      "reason": "=== RUN   TestJsonAllOpcodes/SMOD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SMOD (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/EXP",
+      "reason": "=== RUN   TestJsonAllOpcodes/EXP\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EXP (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/AND",
+      "reason": "=== RUN   TestJsonAllOpcodes/AND\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/AND (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/OR",
+      "reason": "=== RUN   TestJsonAllOpcodes/OR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/OR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/XOR",
+      "reason": "=== RUN   TestJsonAllOpcodes/XOR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/XOR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/BYTE",
+      "reason": "=== RUN   TestJsonAllOpcodes/BYTE\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/BYTE (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SHL",
+      "reason": "=== RUN   TestJsonAllOpcodes/SHL\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SHL (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SHR",
+      "reason": "=== RUN   TestJsonAllOpcodes/SHR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SHR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SAR",
+      "reason": "=== RUN   TestJsonAllOpcodes/SAR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SAR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/LT",
+      "reason": "=== RUN   TestJsonAllOpcodes/LT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/LT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/GT",
+      "reason": "=== RUN   TestJsonAllOpcodes/GT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/GT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SLT",
+      "reason": "=== RUN   TestJsonAllOpcodes/SLT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SLT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SGT",
+      "reason": "=== RUN   TestJsonAllOpcodes/SGT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SGT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/EQ",
+      "reason": "=== RUN   TestJsonAllOpcodes/EQ\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EQ (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SIGNEXTEND",
+      "reason": "=== RUN   TestJsonAllOpcodes/SIGNEXTEND\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SIGNEXTEND (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonVectorCounts",
+      "reason": "=== RUN   TestJsonVectorCounts\n    json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonVectorCounts (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonEcRecover",
+      "reason": "=== RUN   TestJsonEcRecover\n    precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout\n--- SKIP: TestJsonEcRecover (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBN256Add",
+      "reason": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBN256ScalarMul",
+      "reason": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBN256Pairing",
+      "reason": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBlake2F",
+      "reason": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonModExp",
+      "reason": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonModExpEIP2565",
+      "reason": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonP256Verify",
+      "reason": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG1Add",
+      "reason": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG1Mul",
+      "reason": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG1MultiExp",
+      "reason": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG2Add",
+      "reason": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG2Mul",
+      "reason": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG2MultiExp",
+      "reason": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSPairing",
+      "reason": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSMapG1",
+      "reason": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSMapG2",
+      "reason": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBlake2F",
+      "reason": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG1Add",
+      "reason": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG1MultiExp",
+      "reason": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG2Add",
+      "reason": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG2MultiExp",
+      "reason": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSPairing",
+      "reason": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSMapG1",
+      "reason": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSMapG2",
+      "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/node",
       "test": "TestLoadGenesisFile_Kurtosis",
-      "reason": "genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory"
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis\n    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/node",
       "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
-      "reason": "genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestNativeCommitStallDiagnostic",
-      "reason": "native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestNativeMatureImportReplay",
-      "reason": "native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay"
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis_AllocDetails\n    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis_AllocDetails (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/node",
       "test": "TestNodeWithGenesisFile_Kurtosis",
-      "reason": "genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory"
+      "reason": "=== RUN   TestNodeWithGenesisFile_Kurtosis\n    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestNodeWithGenesisFile_Kurtosis (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/node",
-      "test": "TestTrack4LiveDevnet",
-      "reason": "track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs"
+      "test": "TestNativeCommitStallDiagnostic",
+      "reason": "=== RUN   TestNativeCommitStallDiagnostic\n    native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage\n--- SKIP: TestNativeCommitStallDiagnostic (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeMatureImportReplay",
+      "reason": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_ExecuteAndProve",
-      "reason": "canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/zkvm",
-      "test": "TestCanonExec_ProofStatementConsistency",
-      "reason": "canonical_executor_test.go:337: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_VerifyGuestProof",
-      "reason": "canonical_executor_test.go:211: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProof\n    canonical_executor_test.go:211: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProof (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_VerifyGuestProofTampered",
-      "reason": "canonical_executor_test.go:236: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProofTampered\n    canonical_executor_test.go:236: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProofTampered (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_ProofStatementConsistency",
+      "reason": "=== RUN   TestCanonExec_ProofStatementConsistency\n    canonical_executor_test.go:337: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ProofStatementConsistency (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestRealSTFExec_ExecuteSTF",
-      "reason": "stf_executor_test.go:103: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTF\n    stf_executor_test.go:103: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTF (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestRealSTFExec_ExecuteSTFMismatch",
-      "reason": "stf_executor_test.go:145: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/zkvm",
-      "test": "TestRealSTFExec_FullRoundTrip",
-      "reason": "stf_executor_test.go:354: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTFMismatch\n    stf_executor_test.go:145: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTFMismatch (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestRealSTFExec_VerifySTFProof",
-      "reason": "stf_executor_test.go:212: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestRealSTFExec_VerifySTFProof\n    stf_executor_test.go:212: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_VerifySTFProof (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_FullRoundTrip",
+      "reason": "=== RUN   TestRealSTFExec_FullRoundTrip\n    stf_executor_test.go:354: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_FullRoundTrip (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestZKISABridge_ExecuteZKISA",
-      "reason": "zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestZKISABridge_ExecuteZKISA\n    zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestZKISABridge_ExecuteZKISA (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestTrack4LiveDevnet",
+      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
     }
   ],
   "race_suite": [
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFBatchRunConcurrency",
-      "reason": "fixture_loader_test.go:199: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFDiscoverFixtures",
-      "reason": "fixture_loader_test.go:29: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFIntegrationGoEthereumFixtures",
-      "reason": "fixture_loader_test.go:489: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFLoadStateTest",
-      "reason": "state_test_runner_test.go:24: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFMultipleDataVariants",
-      "reason": "state_test_runner_test.go:308: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFPreStateSetup",
-      "reason": "state_test_runner_test.go:75: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFRunAgainstGoEthereumFixture",
-      "reason": "state_test_runner_test.go:361: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFRunGoEthereumStateTest",
-      "reason": "fixture_loader_test.go:459: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
+      "reason": "=== RUN   TestEFDiscoverFixtures\n    fixture_loader_test.go:29: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata\n--- SKIP: TestEFDiscoverFixtures (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFRunSingleFixture",
-      "reason": "fixture_loader_test.go:63: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFRunStaticStateTests",
-      "reason": "fixture_loader_test.go:523: execution-spec-tests state tests not found: ../../../refs/execution-spec-tests/tests/static/state_tests"
+      "reason": "=== RUN   TestEFRunSingleFixture\n    fixture_loader_test.go:63: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFRunSingleFixture (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFSkipUnsupportedForks",
-      "reason": "fixture_loader_test.go:120: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
+      "reason": "=== RUN   TestEFSkipUnsupportedForks\n    fixture_loader_test.go:120: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFSkipUnsupportedForks (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEFStateRootMismatchReporting",
-      "reason": "fixture_loader_test.go:170: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
+      "reason": "=== RUN   TestEFStateRootMismatchReporting\n    fixture_loader_test.go:170: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFStateRootMismatchReporting (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEFSubtests",
-      "reason": "state_test_runner_test.go:51: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_DiscoverGeneralStateTests",
-      "reason": "fixture_loader_test.go:426: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_Example_Add11",
-      "reason": "fixture_loader_test.go:371: fixture not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExample/add11.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_Example_SelfBalance",
-      "reason": "fixture_loader_test.go:397: directory not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSelfBalance"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_RegressionGates",
-      "reason": "fixture_loader_test.go:550: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests"
+      "test": "TestEFBatchRunConcurrency",
+      "reason": "=== RUN   TestEFBatchRunConcurrency\n    fixture_loader_test.go:199: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata\n--- SKIP: TestEFBatchRunConcurrency (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json"
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_1.json"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_paris_state_test_tx_type_0.json"
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_1.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json",
-      "reason": "fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_shanghai_state_test_tx_type_0.json"
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_shanghai_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stArgsZeroOneBalance",
-      "reason": "fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance"
+      "test": "TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_paris_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCallCodes",
-      "reason": "fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes"
+      "test": "TestEF_Example_Add11",
+      "reason": "=== RUN   TestEF_Example_Add11\n    fixture_loader_test.go:371: fixture not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExample/add11.json\n--- SKIP: TestEF_Example_Add11 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCodeCopyTest",
-      "reason": "fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest"
+      "test": "TestEF_Example_SelfBalance",
+      "reason": "=== RUN   TestEF_Example_SelfBalance\n    fixture_loader_test.go:397: directory not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSelfBalance\n--- SKIP: TestEF_Example_SelfBalance (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP150Specific",
-      "reason": "fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific"
+      "test": "TestEF_DiscoverGeneralStateTests",
+      "reason": "=== RUN   TestEF_DiscoverGeneralStateTests\n    fixture_loader_test.go:426: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_DiscoverGeneralStateTests (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP1559",
-      "reason": "fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559"
+      "test": "TestEFRunGoEthereumStateTest",
+      "reason": "=== RUN   TestEFRunGoEthereumStateTest\n    fixture_loader_test.go:459: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFRunGoEthereumStateTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stExpectSection",
-      "reason": "fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection"
+      "test": "TestEFIntegrationGoEthereumFixtures",
+      "reason": "=== RUN   TestEFIntegrationGoEthereumFixtures\n    fixture_loader_test.go:489: testdata not found: ../../../refs/go-ethereum/cmd/evm/testdata\n--- SKIP: TestEFIntegrationGoEthereumFixtures (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryStressTest",
-      "reason": "fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest"
+      "test": "TestEFRunStaticStateTests",
+      "reason": "=== RUN   TestEFRunStaticStateTests\n    fixture_loader_test.go:523: execution-spec-tests state tests not found: ../../../refs/execution-spec-tests/tests/static/state_tests\n--- SKIP: TestEFRunStaticStateTests (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryTest",
-      "reason": "fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stQuadraticComplexityTest",
-      "reason": "fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stRevertTest",
-      "reason": "fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stSLoadTest",
-      "reason": "fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stStaticCall",
-      "reason": "fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stZeroCallsRevert",
-      "reason": "fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestGethCategorySummary",
-      "reason": "geth_runner_test.go:95: go-ethereum test fixtures not available"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestGethRunnerSingleCategory",
-      "reason": "geth_runner_test.go:240: test fixtures not available"
+      "test": "TestEF_RegressionGates",
+      "reason": "=== RUN   TestEF_RegressionGates\n    fixture_loader_test.go:550: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_RegressionGates (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestGethRunnerSmoke",
-      "reason": "geth_runner_test.go:26: go-ethereum test fixtures not available"
+      "reason": "=== RUN   TestGethRunnerSmoke\n    geth_runner_test.go:26: go-ethereum test fixtures not available\n--- SKIP: TestGethRunnerSmoke (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_Compact_ReadOnly",
-      "reason": "ancient_store_test.go:323: read-only store creation failed"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethCategorySummary",
+      "reason": "=== RUN   TestGethCategorySummary\n    geth_runner_test.go:95: go-ethereum test fixtures not available\n--- SKIP: TestGethCategorySummary (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_PruneTail_ReadOnly",
-      "reason": "ancient_store_test.go:307: read-only store creation failed"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethRunnerSingleCategory",
+      "reason": "=== RUN   TestGethRunnerSingleCategory\n    geth_runner_test.go:240: test fixtures not available\n--- SKIP: TestGethRunnerSingleCategory (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
-      "reason": "filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFLoadStateTest",
+      "reason": "=== RUN   TestEFLoadStateTest\n    state_test_runner_test.go:24: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFLoadStateTest (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestNewAncientStore_ReadOnlyFlag",
-      "reason": "ancient_store_test.go:70: read-only store creation failed (platform may not support it)"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFSubtests",
+      "reason": "=== RUN   TestEFSubtests\n    state_test_runner_test.go:51: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFSubtests (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFPreStateSetup",
+      "reason": "=== RUN   TestEFPreStateSetup\n    state_test_runner_test.go:75: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFPreStateSetup (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFMultipleDataVariants",
+      "reason": "=== RUN   TestEFMultipleDataVariants\n    state_test_runner_test.go:308: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFMultipleDataVariants (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFRunAgainstGoEthereumFixture",
+      "reason": "=== RUN   TestEFRunAgainstGoEthereumFixture\n    state_test_runner_test.go:361: fixture not found: ../../../refs/go-ethereum/cmd/evm/testdata/statetest.json\n--- SKIP: TestEFRunAgainstGoEthereumFixture (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCodeCopyTest",
+      "reason": "=== RUN   TestEF_stCodeCopyTest\n=== PAUSE TestEF_stCodeCopyTest\n=== CONT  TestEF_stCodeCopyTest\n    fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest\n--- SKIP: TestEF_stCodeCopyTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stQuadraticComplexityTest",
+      "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stExpectSection",
+      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stZeroCallsRevert",
+      "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stSLoadTest",
+      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryStressTest",
+      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stArgsZeroOneBalance",
+      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCallCodes",
+      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonAdd",
-      "reason": "json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/ADD",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/AND",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/BYTE",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/DIV",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/EQ",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/EXP",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/GT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/LT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/MOD",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/MUL",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/OR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SAR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SDIV",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SGT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SHL",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SHR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SIGNEXTEND",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SLT",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SMOD",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/SUB",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAllOpcodes/XOR",
-      "reason": "json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonAnd",
-      "reason": "json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG1Add",
-      "reason": "precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG1Mul",
-      "reason": "precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG1MultiExp",
-      "reason": "precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG2Add",
-      "reason": "precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG2Mul",
-      "reason": "precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSG2MultiExp",
-      "reason": "precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSMapG1",
-      "reason": "precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSMapG2",
-      "reason": "precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBLSPairing",
-      "reason": "precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBN256Add",
-      "reason": "precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBN256Pairing",
-      "reason": "precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBN256ScalarMul",
-      "reason": "precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonBlake2F",
-      "reason": "precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonByte",
-      "reason": "json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonDiv",
-      "reason": "json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonEcRecover",
-      "reason": "precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonEq",
-      "reason": "json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonExp",
-      "reason": "json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG1Add",
-      "reason": "precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG1MultiExp",
-      "reason": "precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG2Add",
-      "reason": "precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSG2MultiExp",
-      "reason": "precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSMapG1",
-      "reason": "precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSMapG2",
-      "reason": "precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBLSPairing",
-      "reason": "precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonFailBlake2F",
-      "reason": "precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonGt",
-      "reason": "json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonLt",
-      "reason": "json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonMod",
-      "reason": "json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonModExp",
-      "reason": "precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonModExpEIP2565",
-      "reason": "precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonMul",
-      "reason": "json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonOr",
-      "reason": "json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonP256Verify",
-      "reason": "precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSAR",
-      "reason": "json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSHL",
-      "reason": "json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSHR",
-      "reason": "json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSdiv",
-      "reason": "json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSgt",
-      "reason": "json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSignExtend",
-      "reason": "json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSlt",
-      "reason": "json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonSmod",
-      "reason": "json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout"
+      "reason": "=== RUN   TestJsonAdd\n    json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonAdd (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonSub",
-      "reason": "json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout"
+      "reason": "=== RUN   TestJsonSub\n    json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n--- SKIP: TestJsonSub (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
-      "test": "TestJsonVectorCounts",
-      "reason": "json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout"
+      "test": "TestJsonMul",
+      "reason": "=== RUN   TestJsonMul\n    json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n--- SKIP: TestJsonMul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonDiv",
+      "reason": "=== RUN   TestJsonDiv\n    json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n--- SKIP: TestJsonDiv (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSdiv",
+      "reason": "=== RUN   TestJsonSdiv\n    json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n--- SKIP: TestJsonSdiv (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonMod",
+      "reason": "=== RUN   TestJsonMod\n    json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n--- SKIP: TestJsonMod (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSmod",
+      "reason": "=== RUN   TestJsonSmod\n    json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n--- SKIP: TestJsonSmod (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonExp",
+      "reason": "=== RUN   TestJsonExp\n    json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAnd",
+      "reason": "=== RUN   TestJsonAnd\n    json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n--- SKIP: TestJsonAnd (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonOr",
+      "reason": "=== RUN   TestJsonOr\n    json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n--- SKIP: TestJsonOr (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonXor",
-      "reason": "json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout"
+      "reason": "=== RUN   TestJsonXor\n    json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n--- SKIP: TestJsonXor (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestLoadGenesisFile_Kurtosis",
-      "reason": "genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory"
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonByte",
+      "reason": "=== RUN   TestJsonByte\n    json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n--- SKIP: TestJsonByte (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
-      "reason": "genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory"
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSHL",
+      "reason": "=== RUN   TestJsonSHL\n    json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n--- SKIP: TestJsonSHL (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestNativeCommitStallDiagnostic",
-      "reason": "native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage"
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSHR",
+      "reason": "=== RUN   TestJsonSHR\n    json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n--- SKIP: TestJsonSHR (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestNativeMatureImportReplay",
-      "reason": "native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay"
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSAR",
+      "reason": "=== RUN   TestJsonSAR\n    json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n--- SKIP: TestJsonSAR (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestNodeWithGenesisFile_Kurtosis",
-      "reason": "genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory"
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonLt",
+      "reason": "=== RUN   TestJsonLt\n    json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n--- SKIP: TestJsonLt (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestTrack4LiveDevnet",
-      "reason": "track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs"
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonGt",
+      "reason": "=== RUN   TestJsonGt\n    json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n--- SKIP: TestJsonGt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSlt",
+      "reason": "=== RUN   TestJsonSlt\n    json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n--- SKIP: TestJsonSlt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSgt",
+      "reason": "=== RUN   TestJsonSgt\n    json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n--- SKIP: TestJsonSgt (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonEq",
+      "reason": "=== RUN   TestJsonEq\n    json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n--- SKIP: TestJsonEq (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonSignExtend",
+      "reason": "=== RUN   TestJsonSignExtend\n    json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n--- SKIP: TestJsonSignExtend (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/ADD",
+      "reason": "=== RUN   TestJsonAllOpcodes/ADD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/ADD (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SUB",
+      "reason": "=== RUN   TestJsonAllOpcodes/SUB\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SUB (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/MUL",
+      "reason": "=== RUN   TestJsonAllOpcodes/MUL\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/MUL (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/DIV",
+      "reason": "=== RUN   TestJsonAllOpcodes/DIV\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/DIV (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SDIV",
+      "reason": "=== RUN   TestJsonAllOpcodes/SDIV\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SDIV (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/MOD",
+      "reason": "=== RUN   TestJsonAllOpcodes/MOD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/MOD (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SMOD",
+      "reason": "=== RUN   TestJsonAllOpcodes/SMOD\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SMOD (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/EXP",
+      "reason": "=== RUN   TestJsonAllOpcodes/EXP\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EXP (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/AND",
+      "reason": "=== RUN   TestJsonAllOpcodes/AND\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/AND (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/OR",
+      "reason": "=== RUN   TestJsonAllOpcodes/OR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/OR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/XOR",
+      "reason": "=== RUN   TestJsonAllOpcodes/XOR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/XOR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/BYTE",
+      "reason": "=== RUN   TestJsonAllOpcodes/BYTE\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/BYTE (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SHL",
+      "reason": "=== RUN   TestJsonAllOpcodes/SHL\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SHL (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SHR",
+      "reason": "=== RUN   TestJsonAllOpcodes/SHR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SHR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SAR",
+      "reason": "=== RUN   TestJsonAllOpcodes/SAR\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SAR (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/LT",
+      "reason": "=== RUN   TestJsonAllOpcodes/LT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/LT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/GT",
+      "reason": "=== RUN   TestJsonAllOpcodes/GT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/GT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SLT",
+      "reason": "=== RUN   TestJsonAllOpcodes/SLT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SLT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SGT",
+      "reason": "=== RUN   TestJsonAllOpcodes/SGT\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SGT (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/EQ",
+      "reason": "=== RUN   TestJsonAllOpcodes/EQ\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EQ (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonAllOpcodes/SIGNEXTEND",
+      "reason": "=== RUN   TestJsonAllOpcodes/SIGNEXTEND\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/SIGNEXTEND (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonVectorCounts",
+      "reason": "=== RUN   TestJsonVectorCounts\n    json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n--- SKIP: TestJsonVectorCounts (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonEcRecover",
+      "reason": "=== RUN   TestJsonEcRecover\n    precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout\n--- SKIP: TestJsonEcRecover (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBN256Add",
+      "reason": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBN256ScalarMul",
+      "reason": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBN256Pairing",
+      "reason": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBlake2F",
+      "reason": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonModExp",
+      "reason": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonModExpEIP2565",
+      "reason": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonP256Verify",
+      "reason": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG1Add",
+      "reason": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG1Mul",
+      "reason": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG1MultiExp",
+      "reason": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG2Add",
+      "reason": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG2Mul",
+      "reason": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSG2MultiExp",
+      "reason": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSPairing",
+      "reason": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSMapG1",
+      "reason": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonBLSMapG2",
+      "reason": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBlake2F",
+      "reason": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG1Add",
+      "reason": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG1MultiExp",
+      "reason": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG2Add",
+      "reason": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSG2MultiExp",
+      "reason": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSPairing",
+      "reason": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSMapG1",
+      "reason": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/vm",
+      "test": "TestJsonFailBLSMapG2",
+      "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_ExecuteAndProve",
-      "reason": "canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/zkvm",
-      "test": "TestCanonExec_ProofStatementConsistency",
-      "reason": "canonical_executor_test.go:337: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_VerifyGuestProof",
-      "reason": "canonical_executor_test.go:211: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProof\n    canonical_executor_test.go:211: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProof (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_VerifyGuestProofTampered",
-      "reason": "canonical_executor_test.go:236: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProofTampered\n    canonical_executor_test.go:236: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProofTampered (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_ProofStatementConsistency",
+      "reason": "=== RUN   TestCanonExec_ProofStatementConsistency\n    canonical_executor_test.go:337: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ProofStatementConsistency (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestRealSTFExec_ExecuteSTF",
-      "reason": "stf_executor_test.go:103: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTF\n    stf_executor_test.go:103: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTF (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestRealSTFExec_ExecuteSTFMismatch",
-      "reason": "stf_executor_test.go:145: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/zkvm",
-      "test": "TestRealSTFExec_FullRoundTrip",
-      "reason": "stf_executor_test.go:354: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTFMismatch\n    stf_executor_test.go:145: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTFMismatch (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestRealSTFExec_VerifySTFProof",
-      "reason": "stf_executor_test.go:212: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestRealSTFExec_VerifySTFProof\n    stf_executor_test.go:212: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_VerifySTFProof (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_FullRoundTrip",
+      "reason": "=== RUN   TestRealSTFExec_FullRoundTrip\n    stf_executor_test.go:354: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_FullRoundTrip (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestZKISABridge_ExecuteZKISA",
-      "reason": "zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI"
+      "reason": "=== RUN   TestZKISABridge_ExecuteZKISA\n    zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestZKISABridge_ExecuteZKISA (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestLoadGenesisFile_Kurtosis",
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis\n    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis_AllocDetails\n    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis_AllocDetails (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNodeWithGenesisFile_Kurtosis",
+      "reason": "=== RUN   TestNodeWithGenesisFile_Kurtosis\n    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestNodeWithGenesisFile_Kurtosis (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeCommitStallDiagnostic",
+      "reason": "=== RUN   TestNativeCommitStallDiagnostic\n    native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage\n--- SKIP: TestNativeCommitStallDiagnostic (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeMatureImportReplay",
+      "reason": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestTrack4LiveDevnet",
+      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
     }
   ]
 }

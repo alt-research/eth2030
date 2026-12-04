@@ -61,6 +61,9 @@ func (pool *TxPool) validateFrame8141Result(tx *types.Transaction) (*execution.F
 // Prepare against the head independently of other pending transactions. This
 // stage can remove stale entries before shared reservations are arbitrated.
 func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.FramePrefixValidation, error) {
+	if tx.UsesProofClaims() && !pool.frameConfig.IsProofClaims(pool.frameTime) {
+		return nil, errors.New("latest PROOF identity on historical pool")
+	}
 	paymasterProfile, err := pool.paymasterProfile8141()
 	if err != nil {
 		return nil, err
@@ -88,6 +91,11 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 			return nil, err
 		}
 		if err := validateFrameBlobProofs8141(tx); err != nil {
+			return nil, err
+		}
+	}
+	if pool.frameConfig.IsProofClaims(pool.frameTime) {
+		if err := execution.PreflightFrameProtocolClaims(pool.frameConfig, tx, pool.frameTime); err != nil {
 			return nil, err
 		}
 	}
@@ -471,9 +479,20 @@ func (pool *TxPool) paymasterProfile8141() (framepay.Profile, error) {
 		if p != framepay.NoPaymaster {
 			return p, errors.New("historical paymaster recognition is incompatible with PROOF")
 		}
-		if pool.frameConfig.Proof12714Verifiers != nil && pool.frameConfig.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 {
+		if pool.frameConfig.Proof12714Verifiers != nil && (pool.frameConfig.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 || pool.frameConfig.IsProofClaims(pool.frameTime)) {
+			if pool.frameConfig.IsProofClaims(pool.frameTime) {
+				return framepay.ProofClaims, nil
+			}
 			return framepay.Proof12714, nil
 		}
 	}
 	return p, nil
+}
+
+// BindProofTransaction selects identity before a network response is matched to
+// its announced hash. No wire schema or consensus rule is inferred from bytes.
+func (pool *TxPool) BindProofTransaction(tx *types.Transaction) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	pool.frameConfig.BindProofTransaction(tx, pool.frameTime)
 }

@@ -103,6 +103,7 @@ jobs:
           python3 tools/hegota/check_c.py
           python3 tools/hegota/check_d.py
           python3 tools/hegota/check_e.py
+          python3 tools/hegota/check_proof_claims.py
           python3 -m unittest discover -s tools/hegota -p 'test_*.py'
           python3 -O -m unittest discover -s tools/hegota -p 'test_*.py'
 

@@ -1,7 +1,6 @@
 package execution
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
 	"math/big"
@@ -10,7 +9,6 @@ import (
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gaspool"
-	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -42,6 +40,13 @@ func ValidateFrame8141Dependencies(config *corconfig.ChainConfig, db state.State
 // ValidateFrame8141DependenciesWithPaymaster pins an explicitly selected local
 // PAY runtime profile. Consensus always executes the actual deployed code.
 func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile) (*FramePrefixValidation, error) {
+	if header == nil {
+		return nil, errors.New("missing Frame header")
+	}
+	config.BindProofTransaction(tx, header.Time)
+	if tx.UsesProofClaims() && !config.IsProofClaims(header.Time) {
+		return nil, errors.New("latest PROOF identity on historical profile")
+	}
 	if !paymasterProfile.Valid() {
 		return nil, errors.New("invalid Frame paymaster profile")
 	}
@@ -56,33 +61,17 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 		if err := config.Validate(); err != nil {
 			return nil, err
 		}
-		if paymasterProfile != framepay.NoPaymaster && paymasterProfile != framepay.Proof12714 {
+		if paymasterProfile != framepay.NoPaymaster && paymasterProfile != framepay.Proof12714 && paymasterProfile != framepay.ProofClaims {
 			return nil, errors.New("historical paymaster recognition is incompatible with PROOF")
 		}
-		if config.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 {
+		if config.Proof12714Verifiers.Secp256k1 == framepay.ProofSecp12714 || config.IsProofClaims(header.Time) {
 			paymasterProfile = framepay.Proof12714
+			if config.IsProofClaims(header.Time) {
+				paymasterProfile = framepay.ProofClaims
+			}
 		}
-		v := config.Proof12714Verifiers
-		verifiers := proof.Verifiers{Secp256k1: v.Secp256k1, P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}
-		digest, err := p.SigningHash()
-		if err != nil {
+		if err := PreflightFrameProtocolClaims(config, tx, header.Time); err != nil {
 			return nil, err
-		}
-		for i, f := range p.Frames {
-			if f.Mode != types.ModeProof12714 {
-				break
-			}
-			claim, _ := p.Claim(i)
-			scheme, err := verifiers.Scheme(claim.Verifier)
-			if err != nil {
-				continue
-			}
-			if f.Limits.Execution < 100 {
-				return nil, vm.ErrOutOfGas
-			}
-			if _, _, err := proof.VerifyBuiltin(scheme, claim.Input(digest), f.Limits.Execution-100); err != nil {
-				return nil, err
-			}
 		}
 	}
 	if err := frameproof.VerifyTransaction(tx, config.FrameExtensions(header.Time), true); err != nil {
@@ -99,7 +88,7 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 			target = *f.Target
 		}
 		if f.Mode == types.ModeVerify && f.Flags == types.FrameApprovePayment && paymasterProfile.Matches(copied.GetCode(target)) {
-			if paymasterProfile == framepay.Proof12714 && !bytes.Equal(copied.GetCode(framepay.ProofHelper12714), framepay.HelperProof12714()) {
+			if (paymasterProfile == framepay.Proof12714 || paymasterProfile == framepay.ProofClaims) && !paymasterProfile.HelperMatches(copied.GetCode(paymasterProfile.HelperAddress())) {
 				return nil, errors.New("PROOF paymaster helper runtime mismatch")
 			}
 
@@ -167,6 +156,10 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 	header *types.Header, transaction *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker,
 	profile *types.FrameTx8250Delta, prefixOnly bool, blobBaseFee *big.Int, tracing ...vm.Config,
 ) (_ *types.Receipt, _ uint64, err error) {
+	config.BindProofTransaction(transaction, header.Time)
+	if transaction.UsesProofClaims() && !config.IsProofClaims(header.Time) {
+		return nil, 0, errors.New("latest PROOF identity on historical profile")
+	}
 	tx := transaction.Inner().(*types.FrameTx8141)
 	prepared, err := prepareFrame8141(config, db, header, tx, profile, blobBaseFee)
 	if err != nil {
@@ -375,6 +368,7 @@ func ReplayFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db s
 	if _, ok := tx.Inner().(*types.FrameTx8141); !ok {
 		return nil, 0, errors.New("canonical Frame required")
 	}
+	config.BindProofTransaction(tx, header.Time)
 	db.SetTxContext(tx.Hash(), 0)
 	return executeFrame8141(config, getHash, db, header, tx, new(gaspool.GasPool).AddGas(header.GasLimit), nil, nil, false, blobBaseFee, tracing)
 }

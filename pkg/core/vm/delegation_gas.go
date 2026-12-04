@@ -32,6 +32,9 @@ func gasDelegationResolution(evm *EVM, c *Contract, address types.Address, cost 
 	if evm.balTracker != nil {
 		evm.balTracker.RecordAddressTouch(address)
 	}
+	if evm.isClaimOnly12714(address) {
+		return cost, nil // Direct protocol dispatch is independent of stored code.
+	}
 	target, delegated := types.ParseDelegation(evm.StateDB.GetCode(address))
 	if !delegated {
 		return cost, nil

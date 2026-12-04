@@ -944,7 +944,7 @@ func opDelegateCall(pc *uint64, evm *EVM, contract *Contract, memory *Memory, st
 // Stack: gas, addr, argsOffset, argsLength, retOffset, retLength (no value)
 func opStaticCall(pc *uint64, evm *EVM, contract *Contract, memory *Memory, stack *Stack) ([]byte, error) {
 	if evm.pureProof12714 {
-		if _, ok := evm.precompile(bigToAddress(stack.Back(1))); !ok {
+		if _, ok := evm.precompile(bigToAddress(stack.Back(1))); !ok || evm.forkRules.IsProofClaims && evm.forkRules.IsEIP8151 && bigToAddress(stack.Back(1)) == (types.Address{19: 1}) {
 			return nil, ErrWriteProtection
 		}
 	}

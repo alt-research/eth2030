@@ -9,6 +9,7 @@ import (
 	"math/big"
 
 	"github.com/eth2030/eth2030/core/framepay"
+	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/crypto"
 	"github.com/eth2030/eth2030/rlp"
@@ -133,6 +134,7 @@ type EVM struct {
 	readOnly             bool
 	pureProof12714       bool
 	proofSecp12714       types.Address
+	proofVerifiers12714  map[types.Address]proof.Scheme
 	jumpTable            JumpTable
 	precompiles          map[types.Address]PrecompiledContract
 	returnData           []byte // return data from the last CALL/CREATE
@@ -279,6 +281,7 @@ type ForkRules struct {
 	IsEIP7906         bool
 	IsEIP8504         bool
 	IsProof12714      bool
+	IsProofClaims     bool
 	IsEIP8298Deferred bool
 	IsHogota          bool // selected latest EIP-8037/7610 creation composition
 	IsEIP8151         bool // raw-code restricted ecRecover
@@ -650,6 +653,9 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
 	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
 	snapshot := evm.StateDB.Snapshot()
 	createdSnapshot := len(evm.createdOrder)
 
@@ -741,7 +747,11 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 			if evm.balTracker != nil {
 				evm.balTracker.RecordAddressTouch(delegate)
 			}
-			code = evm.StateDB.GetCode(delegate)
+			if evm.isClaimOnly12714(delegate) {
+				code = nil // Delegation executes empty code, never the verifier/default account code.
+			} else {
+				code = evm.StateDB.GetCode(delegate)
+			}
 		}
 	}
 	if len(code) == 0 {
@@ -836,6 +846,9 @@ func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte,
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
 	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
 	if p, ok := evm.precompile(addr); ok {
 		ret, gasLeft, err := evm.runPrecompile(p, input, gas)
 		return ret, gasLeft, err
@@ -901,6 +914,9 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 	meter := evm.beginStateGasFrame(caller, executionAddr, value, gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	if p, ok := evm.precompile(addr); ok {
 		ret, gasLeft, err := evm.runPrecompile(p, input, gas)
@@ -981,6 +997,9 @@ func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byt
 	meter := evm.beginStateGasFrame(caller, addr, new(big.Int), gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	snapshot := evm.StateDB.Snapshot()
 	createdSnapshot := len(evm.createdOrder)

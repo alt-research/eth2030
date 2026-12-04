@@ -196,7 +196,15 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 		if !extensions.Proof12714 || extensions.Proof8504 || extensions.Assert7906 || tx.nonce8250 || len(tx.Signatures) != 0 {
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
 		}
-		return tx.ProofProfile12714().Validate()
+		p := tx.ProofProfile12714()
+		if extensions.ProofClaims {
+			for _, f := range p.Frames {
+				if f.Mode == ModeProof12714 && f.Flags & ^uint8(ProofCommitFlag12714) != 0 {
+					return errors.New("latest PROOF forbids READ/reserved flags")
+				}
+			}
+		}
+		return p.Validate()
 	}
 	if extensions.Proof12714 {
 		return errors.New("signature-list envelope after PROOF profile activation")

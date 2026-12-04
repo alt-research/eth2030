@@ -170,7 +170,7 @@ func applyAmsterdamMessage(cfg *corconfig.ChainConfig, db state.StateDB, header 
 			if value.Sign() > 0 && db.Empty(*msg.To) && !budget.ChargeStateGas(vm.AmsterdamNewAccountStateGas) {
 				preError = vm.ErrOutOfGas
 			}
-			if preError == nil {
+			if preError == nil && !evm.IsProtocolVerifier(*msg.To) {
 				if delegate, ok := types.ParseDelegation(db.GetCode(*msg.To)); ok {
 					cost := uint64(100)
 					if !db.AddressInAccessList(delegate) {

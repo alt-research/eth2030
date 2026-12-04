@@ -1,5 +1,15 @@
 # PQ devnet research and acceptance checklist
 
+## Ecosystem coverage and runnable tooling follow-up
+
+- [ ] Extend the immutable baseline with English ecosystem-specific user, contract, dependency and failure cases.
+- [ ] Check official protocol and ERC sources; keep application compatibility separate from PQ security and fork selection.
+- [ ] Add executable catalog/planning, network preflight, scoped native integration and independent artifact-admission commands.
+- [ ] Reject empty execution, unknown cases, stale source/artifact bindings, malformed RPC/logs and no-op qualification.
+- [ ] Add unit and subprocess integration tests, including tampered evidence and unavailable backend controls.
+- [ ] Run the actual available historical-PQ native integration adapter; preserve its scope and all blocked network work.
+- [ ] Document commands, manifests, evidence, supported adapters, remaining work and validation; commit owned files.
+
 - [x] Pin current upstream PQ EIPs, consensus/DC research and known devnet releases; distinguish proposals from selected rules and retain the missing target-release gate.
 - [x] Audit merged ETH2030, PR #179 components and existing December devnet planning without relabeling their readiness.
 - [x] Inventory user roles, cryptographic dependencies, account migration and application contract interactions.

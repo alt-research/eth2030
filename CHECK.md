@@ -1,3 +1,20 @@
+## PR #177 merge reconciliation (2026-12-04)
+
+- [x] Inspect both histories and read the pinned merged EIP-7805 rules.
+- [x] Preserve Frame/blob exclusion, byte capacity and security hardening together; cover inactive AA/LocalTx omission with a red/green regression.
+- [x] Retain archived M0 inputs and retired workflow decisions; regenerate current source-bound evidence from fresh logs.
+- [x] Verify full tests, affected race, source checks, build/vet and website export; prepare the existing PR update. Publication and latest-head hosted outcomes are tracked on PR #177.
+
+## Merged EIP-7805 follow-up (2026-12-03)
+
+- [x] Isolate work from upstream master 81ad019f and read merged EIP-7805 fa75b0dd.
+- [x] Apply shared Frame/blob exclusions to IL selection, build obligations and omission checks.
+- [x] Check the complete payload byte budget, including final BAL and non-empty requests.
+- [x] Invalidate old cached satisfaction verdicts without inventing Engine lifecycle rules.
+- [x] Replace outdated expectations and cover exact boundaries, independent candidates and native RPC/restart.
+- [x] Update current source/status documentation; preserve historical qualification and closed composition gates.
+- [x] Pass affected/full tests, race checks, vet, builds and relevant tooling; prepare the verified branch and English PR for publication. Hosted delivery and CI are tracked in the PR.
+
 ## PR #176 merge conflict resolution (2026-12-04)
 
 - [x] Inspect the current PR and upstream heads in an isolated worktree.

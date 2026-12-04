@@ -148,8 +148,8 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	source.call(t, "engine_getPayloadV6", &empty, emptyFC.PayloadID)
 	var omitted bogotaIntegrationStatus
 	destination.call(t, "engine_newPayloadV6", &omitted, empty.ExecutionPayload, []types.Hash{}, beacon, empty.ExecutionRequests, []string{rawHex})
-	if omitted.Status != "VALID" || omitted.InclusionListSatisfied == nil || *omitted.InclusionListSatisfied {
-		t.Fatalf("omitted Frame fits both dimensions and must constrain the block: %+v", omitted)
+	if omitted.Status != "VALID" || omitted.InclusionListSatisfied == nil || !*omitted.InclusionListSatisfied {
+		t.Fatalf("base FOCIL did not exclude an omitted Frame: %+v", omitted)
 	}
 	destination.call(t, "engine_forkchoiceUpdatedV5", &emptyFC, payload.ForkchoiceStateV1{HeadBlockHash: receiver.Blockchain().Genesis().Hash()}, nil)
 	source.call(t, "eth_sendRawTransaction", &txHash, rawHex)
@@ -180,7 +180,7 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	var envelope bogotaIntegrationPayload
 	source.call(t, "engine_getPayloadV6", &envelope, fc.PayloadID)
 	if len(envelope.ExecutionPayload.Transactions) != 1 {
-		t.Fatal("Frame was not built from the inclusion list")
+		t.Fatal("normal pool Frame was not built after IL exclusion")
 	}
 	var expectedBAL string
 	if err := json.Unmarshal(envelope.ExecutionPayload.BlockAccessList, &expectedBAL); err != nil {

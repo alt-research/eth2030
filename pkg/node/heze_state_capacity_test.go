@@ -19,7 +19,7 @@ import (
 
 // A legacy envelope can use the independent state pool before an IL Frame.
 // Header gas_used alone and Frame-only receipt sums cannot recover both pools.
-func TestGroupEFrameCapacityIncludesOrdinaryStateGas(t *testing.T) {
+func TestMerged7805FrameExclusionAndStateCacheMigration(t *testing.T) {
 	const token = "heze-ordinary-state-capacity"
 	key, err := gethcrypto.HexToECDSA(fmt.Sprintf("%064x", 3))
 	if err != nil {
@@ -99,8 +99,8 @@ func TestGroupEFrameCapacityIncludesOrdinaryStateGas(t *testing.T) {
 	}
 	var exact bogotaIntegrationStatus
 	rpc.call(t, "engine_newPayloadV6", &exact, first.ExecutionPayload, []types.Hash{}, beacon, first.ExecutionRequests, []string{"0x" + hex.EncodeToString(executionRaw)})
-	if exact.Status != "VALID" || exact.InclusionListSatisfied == nil || *exact.InclusionListSatisfied {
-		t.Error("ordinary state gas was charged again as execution gas", exact)
+	if exact.Status != "VALID" || exact.InclusionListSatisfied == nil || !*exact.InclusionListSatisfied {
+		t.Error("excluded Frame required execution capacity", exact)
 	}
 	frame := &types.FrameTx8141{ChainID: big.NewInt(1337), Sender: sender, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000000000000), MaxPriorityFeePerGas: big.NewInt(1)}, Frames: []types.Frame8141{{Mode: types.ModeVerify, Flags: 3, Limits: types.FrameGasLimits{Execution: 10000, State: first.ExecutionPayload.GasLimit - used + 1}}}}
 	raw, err := types.EncodeFrameTx8141(frame)
@@ -155,12 +155,11 @@ func TestGroupEFrameCapacityIncludesOrdinaryStateGas(t *testing.T) {
 	if restored.PayloadStatus.Status != "VALID" || restored.PayloadStatus.InclusionListSatisfied == nil || !*restored.PayloadStatus.InclusionListSatisfied {
 		t.Fatal("current compact verdict lost", restored)
 	}
-	// With only the Frame in an empty block, its reservation fits and omission
-	// must remain unsatisfied. The extra ordinary state charge is decisive.
+	// Frame omission is excused independently of state capacity, even in an empty block.
 	empty := build(8, []string{})
 	var omitted bogotaIntegrationStatus
 	rpc.call(t, "engine_newPayloadV6", &omitted, empty.ExecutionPayload, []types.Hash{}, beacon, empty.ExecutionRequests, list)
-	if omitted.Status != "VALID" || omitted.InclusionListSatisfied == nil || *omitted.InclusionListSatisfied {
+	if omitted.Status != "VALID" || omitted.InclusionListSatisfied == nil || !*omitted.InclusionListSatisfied {
 		t.Fatal("empty-state positive control lost enforcement", omitted)
 	}
 }

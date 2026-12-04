@@ -12,7 +12,7 @@
       "sources": [
         "specs/hegota/group-c.json",
         "specs/hegota/group-d.json",
-        "specs/hegota/group-e.json"
+        "specs/hegota/experiments/m0-m1/baselines/group-e.json"
       ],
       "qualification": "existing records only; no transfer to new experiment"
     },

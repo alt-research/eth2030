@@ -15,18 +15,17 @@ type buildCandidate struct {
 
 // inclusionQueue wakes omitted Profile 1 candidates only when the sender's
 // actual balance/nonce/code changes, and only at its current nonce. Reverse
-// nonce chains do not repeatedly execute all future transactions. Full-state
-// experimental Frame candidates have dynamic dependencies and are retried after
-// a successful state transition; they do not represent AA-VOPS enforcement.
+// nonce chains do not repeatedly execute all future transactions. Frames and
+// blob carriers are excluded from obligations, without filtering normal pool
+// candidates or activating the proposed AA-VOPS enforcement.
 type inclusionQueue struct {
 	ready    []*buildCandidate
 	position int
 	waiting  map[types.Address]map[uint64][]*buildCandidate
-	dynamic  []*buildCandidate
 	all      []*buildCandidate
 }
 
-func newInclusionQueue(raw [][]byte, pending []*types.Transaction, pool TxPoolReader) *inclusionQueue {
+func newInclusionQueue(raw [][]byte, pending []*types.Transaction, _ TxPoolReader) *inclusionQueue {
 	q := &inclusionQueue{waiting: make(map[types.Address]map[uint64][]*buildCandidate)}
 	seen := make(map[types.Hash]bool)
 	add := func(tx *types.Transaction, il bool) {
@@ -40,17 +39,8 @@ func newInclusionQueue(raw [][]byte, pending []*types.Transaction, pool TxPoolRe
 	}
 	for _, data := range raw {
 		tx, err := types.DecodeBlockTransaction(data)
-		if err != nil || tx.Type() == types.BlobTxType {
+		if err != nil || types.IsFOCILExcluded(tx) {
 			continue
-		}
-		if tx.HasDependencies8504() || len(tx.BlobHashes()) > 0 {
-			if source, ok := pool.(interface {
-				Get(types.Hash) *types.Transaction
-			}); ok {
-				if wrapped := source.Get(tx.Hash()); wrapped != nil {
-					tx = wrapped
-				}
-			}
 		}
 		add(tx, true)
 	}
@@ -82,10 +72,6 @@ func (q *inclusionQueue) block(c *buildCandidate) {
 	if !c.inclusion {
 		return
 	}
-	if _, frame := c.tx.Inner().(*types.FrameTx8141); frame {
-		q.dynamic = append(q.dynamic, c)
-		return
-	}
 	if sender := c.tx.Sender(); sender != nil {
 		if q.waiting[*sender] == nil {
 			q.waiting[*sender] = make(map[uint64][]*buildCandidate)
@@ -114,8 +100,4 @@ func (q *inclusionQueue) wake(db state.StateDB, changes *bal.BlockAccessList) {
 			delete(byNonce, nonce)
 		}
 	}
-	for _, c := range q.dynamic {
-		q.enqueue(c)
-	}
-	q.dynamic = nil
 }

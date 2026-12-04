@@ -158,8 +158,8 @@ func TestDependency8504ActualRPCSimulationEngineBodiesAndRestart(t *testing.T) {
 	omittedFrame.Nonce = 1
 	omitted = types.NewTransaction(omittedFrame)
 	omittedRaw, _ := omitted.EncodeRLP()
-	if err := destination.invoke("engine_newPayloadV6", &satisfied, envelope.ExecutionPayload, []types.Hash{}, beacon, envelope.ExecutionRequests, []string{"0x" + hex.EncodeToString(omittedRaw)}); err == nil {
-		t.Fatal("omitted bare proof received a validity verdict without witness-bearing IL specification")
+	if err := destination.invoke("engine_newPayloadV6", &satisfied, envelope.ExecutionPayload, []types.Hash{}, beacon, envelope.ExecutionRequests, []string{"0x" + hex.EncodeToString(omittedRaw)}); err != nil || satisfied.InclusionListSatisfied == nil || !*satisfied.InclusionListSatisfied {
+		t.Fatal("base FOCIL required a witness for an excluded Frame", err)
 	}
 	if err := receiver.Stop(); err != nil {
 		t.Fatal(err)

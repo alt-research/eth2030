@@ -26,7 +26,7 @@ func SelectDiverseTransactionsForInclusionList(pending []*types.Transaction, max
 	byID := make(map[string]*queue)
 	seen := make(map[types.Hash]bool)
 	for _, tx := range pending {
-		if tx == nil || tx.Type() == types.BlobTxType || len(tx.BlobHashes()) != 0 {
+		if types.IsFOCILExcluded(tx) {
 			continue
 		}
 		var sender types.Address

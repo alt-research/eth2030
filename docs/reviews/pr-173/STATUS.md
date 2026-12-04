@@ -1,5 +1,7 @@
 # PR #173 re-audit status
 
+> Superseded scope notice (December 3, 2026): merged EIPs #12723 now adds byte-capacity checks and excludes Frames/blob carriers from base FOCIL. The [current follow-up](../eip7805-merged-20261203/README.md) updates native consumers and cache version 4. The dated rules, results and C01/C02 reproductions below remain historical; they are not current unresolved base-rule conflicts. Frame enforcement, omitted-witness composition and Engine lifecycle gaps remain separate.
+
 Baseline: `26b35a5886734f3d0e98a19275a4e6b255439ee5`, targeting merged
 PR #172 master `7c3e2036288468ca47116e5f6fefb36880ea605e`.
 

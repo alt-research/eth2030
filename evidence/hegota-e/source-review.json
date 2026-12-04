@@ -174,5 +174,31 @@
     "consumer": "TestGroupEBuilderRejectsUnsatisfiedViewAndRetries",
     "fix": "Completed native build is checked before publishing block/receipts/result; execution-valid unsatisfied imports remain valid and failed IDs retry after a real pool state transition",
     "predicate_version_unchanged": 3
+  },
+  "current_7805_profile": {
+    "date": "2026-12-03",
+    "timezone": "Asia/Shanghai",
+    "normative_revision": "fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac",
+    "eip_blob": "4cb16f55ecb24d368d8f8a907b25857c34e9277e",
+    "merged_pr": 12723,
+    "latest_file_commit_rechecked": true,
+    "snapshot": "specs/hegota/upstream/2026-12-03/eip-7805.md",
+    "record": "docs/reviews/eip7805-merged-20261203/README.md",
+    "rules": [
+      "Exclude every Frame, type 3 and nonempty blob-hash carrier from base FOCIL obligations and local IL selection",
+      "Independent pre-withdrawal transaction-end state and dual gas capacity; omitted candidates are never executed",
+      "Final payload_size includes canonical transaction bytes plus four each, final RLP BAL and nonempty requests; skip only beyond 8 MiB minus 4 KiB",
+      "Authenticated persisted requests or verified historical replay; cache version 4"
+    ],
+    "classification": {
+      "C01": "Addressed by the merged byte-capacity omission step",
+      "C02": "Addressed for base FOCIL by excluding all Frame transactions"
+    },
+    "still_isolated": [
+      "Frame-enforcing extensions and Profile 2",
+      "Omitted proof/witness and aggregate compositions without selected rules",
+      "Unspecified Engine lifecycle issues; no new consensus or Engine rule invented"
+    ],
+    "prior_reviews": "Earlier entries are dated source-bound history, including their then-unmerged byte policy and Frame enforcement tests. They do not describe the current selected base predicate."
   }
 }

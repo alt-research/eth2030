@@ -1,3 +1,26 @@
+## PR #177 merge reconciliation (2026-12-04)
+
+Reconcile the merged EIP-7805 branch with upstream master `09848f07`, including PR #176 security hardening and the retired CI workflows. Evidence conflicts require fresh execution on the combined sources; neither branch's historical passing run qualifies the merged implementation. Preserve original M0 inputs and dated devnet observations. The native omission predicate now skips chain-disabled AA/LocalTx before the I+ unknown-policy path, as required by EIP-7805 step 3; a native imported-payload regression preserves ordinary omission enforcement and the enabled-research boundary. Final local verification passed: 249 packages completed (228 passed, 21 without runnable tests), 24,652 passing test/subtest events, 124 inventoried optional skips; all 48 affected/required race packages (14,169 passing events, 124 optional skips); 141 Hegota and 98 devnet Python controls in each mode; nine compiled semantic-removal controls; independent 12-case baseline; build/vet and 157-page website build/export checks. Current A-E/M1 reports are regenerated from the final logs; the archived 53-control campaign retains its original source. See docs/reviews/eip7805-merged-20261203/MERGE_VALIDATION.md. Publication and latest-head hosted results are checked directly on PR #177.
+
+## Merged EIP-7805 follow-up (2026-12-03)
+
+Implemented merged EIP-7805 `fa75b0dd` (EIPs #12723) from upstream master
+`81ad019f`: shared base Frame/blob exclusions, independent final-payload byte
+capacity, authenticated request persistence/historical reconstruction and cache
+version 4. Normal pool Frame/PQ execution and EIP-7934 block validation remain
+fully checked. Historical C01/C02 cases are addressed by the selected upstream
+revision; Frame enforcement, omitted-witness composition, Profile 2 and unresolved
+Engine lifecycle semantics remain isolated.
+
+Local qualification passed: complete module (228 passing packages; 21 without
+runnable tests), 24,603 passing test/subtest events, 124 inventoried optional
+skips; affected race plus final byte/selection regressions; 53 compiled semantic
+controls; 12-case independent historical baseline; build/vet and website build.
+Current source-bound A-E evidence is refreshed, while the M0 baseline retains its
+original bytes/digest. No new Kurtosis or independent-client network run is
+claimed. See docs/reviews/eip7805-merged-20261203/README.md and VALIDATION.md;
+publication and hosted checks are tracked in the English GitHub PR.
+
 ## PR #176 merge conflict resolution (2026-12-04)
 
 Merged upstream master `0cbd16b4` into the security-audit branch, retaining both the PR #176 CI/security audit history and the website-domain migration record. The only textual conflict was in this file; all upstream website changes and the PR security fixes are preserved. Reviewed EIP-2718 as the transaction-envelope reference; no protocol implementation or specification pins were changed by the resolution. Verification passed: `cd pkg && env -u GOROOT go build ./...`; full tests for `./rlp ./trie/mpt ./core/types ./core/config ./core/block ./core/execution ./core/vm ./node/backend ./rpc ./rpc/batch` with `-count=1 -timeout=120s`; `cd site && npm ci --no-audit --no-fund && npm run build && node scripts/check-export.mjs` (157 static pages); and `git diff --check`. Publication and GitHub mergeability are verified directly against PR #176 after pushing.

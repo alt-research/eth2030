@@ -98,7 +98,7 @@ func TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies(t *testing
 		t.Fatal(err)
 	}
 	satisfied, err := backend.CheckPayloadInclusionList(child.Hash(), [][]byte{raw})
-	if err != nil || satisfied {
+	if err != nil || !satisfied {
 		t.Fatalf("header-only ancestry excused a valid omission: satisfied=%v err=%v", satisfied, err)
 	}
 	boundary, err := newInclusionEndState(target, pivot)
@@ -119,14 +119,14 @@ func TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies(t *testing
 	}
 	// Header 2 already authenticates block 1's hash. Removing the queried
 	// header itself does not remove the hash data needed for BLOCKHASH(1).
-	if satisfied, err := backend.CheckPayloadInclusionList(child.Hash(), [][]byte{raw}); err != nil || satisfied {
+	if satisfied, err := backend.CheckPayloadInclusionList(child.Hash(), [][]byte{raw}); err != nil || !satisfied {
 		t.Fatalf("queried header unnecessarily required: %v %v", satisfied, err)
 	}
 	// Removing an intermediate link really does make that branch unavailable.
 	if err := rawdb.DeleteHeader(db, blocks[2].NumberU64(), blocks[2].Hash()); err != nil {
 		t.Fatal(err)
 	}
-	if satisfied, err := backend.CheckPayloadInclusionList(child.Hash(), [][]byte{raw}); err != nil || satisfied {
+	if satisfied, err := backend.CheckPayloadInclusionList(child.Hash(), [][]byte{raw}); err != nil || !satisfied {
 		t.Fatalf("candidate runtime ancestry was consulted by pre-execution checks: %v %v", satisfied, err)
 	}
 	missing, err := newInclusionEndState(target, child)

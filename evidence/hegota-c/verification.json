@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "52e18eb2316119b40065ae0c8972ce0793050cb1",
+  "source_revision": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -81,7 +81,7 @@
     "pkg/node/backend/rpc_backend.go": "3cb249c94c87316f7943c8bee95e1c46840227357173e47a1eb9f324ed0c7a93",
     "pkg/node/backend/simulation.go": "143b69f8b2f17133957eff9a2c4ff0cabccba05981084da39c11c425ef8175c0",
     "pkg/node/config.go": "1718a3d90f97ac97f63c25c494202cb19508f39fd780cd2fac613472c632c058",
-    "pkg/node/frame_8141_integration_test.go": "46ed9e0345fba7f3129a6e582c526d7f3a03acadcbf71b0f550ab74bfc7ed187",
+    "pkg/node/frame_8141_integration_test.go": "8af95872333d17602c8e2c5ce1b4030add5f33b674ef38dba50572cc2ef7dc8f",
     "pkg/node/frame_blob_rpc_test.go": "2374595f9c0d631fbe340dc3076886c8c04ceca0afd3540ecfb9118af351c847",
     "pkg/node/frame_c_integration_test.go": "81b6b837feaa783dd3c2066ab257325988d225e0c3eaa579fb26bd0011808295",
     "pkg/node/genesis_loader.go": "1ca3bfa15e20b12e1310931f686bd542b7b9330c5f1c244a0575a93c0b71e7b3",
@@ -131,12 +131,12 @@
     "specs/hegota/upstream/2026-11-27/eip-2780.md": "1c6b65ea16676301a01f277aa28875f34677cd65e4cc834b26c2802940329a3b",
     "specs/hegota/upstream/2026-11-27/eip-8037.md": "507571f4cf33c2f6eb782c7286a47da3d346b43b59e3fbd9047c4f9aa7c4a76a",
     "specs/hegota/upstream/2026-11-27/eip-8038.md": "efa4bc1f7aba5272022b1278d784e77bfe336282db400164279592015148d864",
-    "tools/hegota/README.md": "d2a1f38805e12f45dd1fce1868b2eaac39ab20e31eccf10f821bc5d88a7137be",
+    "tools/hegota/README.md": "2be12e5d18ada77213b7a10d4de279acdd2f29482f7281cbe07de63af2d03ee5",
     "tools/hegota/check_b.py": "f3f4d3e5f13aab6f63b0d6db446fe07ef058fbedf5b7bf418231030107eee92c",
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "c3d70ac5cbe3feb8352230e4e06b370a067a772b87d1979de94c289a458e75d8",
+  "source_fingerprint_sha256": "95088295367f206ed470db403a33c9ea4e2d6c28af94f8b14b1a9bc34579aca6",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,9 +246,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "a5e80c7f30d41dc8dd41f72eb20e68914d8320267b355ccc7839bdeb22bc9c8e",
+    "log_sha256": "583ec3d30e20de0799eaecec9a5d6c748264e133bb3893fb1825efa8abbefdff",
     "named": {
-      "pass": 24645,
+      "pass": 24652,
       "skip": 124
     },
     "packages": {
@@ -257,5 +257,8 @@
     },
     "completed_packages": 249
   },
-  "qualification_scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained."
+  "tested_merge_parents": [
+    "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+    "09848f0743c05ae5cc3b0d6952b1066fcd2e5a87"
+  ]
 }

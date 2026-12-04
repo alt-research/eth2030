@@ -173,8 +173,8 @@ func TestILSatisfaction_FrameTx_VerifyTargetHasCode(t *testing.T) {
 
 	// Code existence is insufficient to establish complete prefix validity.
 	result := CheckILSatisfactionWithVerifier(block, []*InclusionList{il}, state, verifier, 1000000)
-	if result != ILValidationUnavailable {
-		t.Errorf("frame tx with coded VERIFY target: want ILValidationUnavailable, got %v", result)
+	if result != ILSatisfied {
+		t.Errorf("frame tx with coded VERIFY target: want ILSatisfied, got %v", result)
 	}
 }
 
@@ -193,8 +193,8 @@ func TestILSatisfaction_FrameTx_VerifyTargetNoCode(t *testing.T) {
 
 	// Current default-code semantics do not permit a code-size invalidity shortcut.
 	result := CheckILSatisfactionWithVerifier(block, []*InclusionList{il}, state, verifier, 1000000)
-	if result != ILValidationUnavailable {
-		t.Errorf("frame tx with EOA VERIFY target: want ILValidationUnavailable, got %v", result)
+	if result != ILSatisfied {
+		t.Errorf("frame tx with EOA VERIFY target: want ILSatisfied, got %v", result)
 	}
 }
 
@@ -216,8 +216,8 @@ func TestILSatisfaction_FrameTx_SkipsBalanceCheck(t *testing.T) {
 	// Per EIP-8141, the payer is determined at APPROVE time (may differ from sender).
 	// FOCIL should NOT exempt based on sender balance for frame txs.
 	result := CheckILSatisfactionWithVerifier(block, []*InclusionList{il}, state, verifier, 1000000)
-	if result != ILValidationUnavailable {
-		t.Errorf("frame tx with zero-balance sender: want ILValidationUnavailable (balance not checked), got %v", result)
+	if result != ILSatisfied {
+		t.Errorf("frame tx with zero-balance sender: want ILSatisfied (balance not checked), got %v", result)
 	}
 }
 
@@ -234,8 +234,8 @@ func TestILSatisfaction_FrameTx_NoVerifier_Unavailable(t *testing.T) {
 	// A missing verifier never enables a signature/eligibility bypass.
 	var verifier FrameVerifier // nil
 	result := CheckILSatisfactionWithVerifier(block, []*InclusionList{il}, state, verifier, 1000000)
-	if result != ILValidationUnavailable {
-		t.Errorf("frame tx without verifier: want ILValidationUnavailable, got %v", result)
+	if result != ILSatisfied {
+		t.Errorf("frame tx without verifier: want ILSatisfied, got %v", result)
 	}
 }
 
@@ -254,7 +254,7 @@ func TestILSatisfaction_FrameTx_WrongNonce_Exempt(t *testing.T) {
 
 	// Frame nonce semantics are not supplied by this legacy code-size interface.
 	result := CheckILSatisfactionWithVerifier(block, []*InclusionList{il}, state, verifier, 1000000)
-	if result != ILValidationUnavailable {
-		t.Errorf("frame tx with wrong nonce: want ILValidationUnavailable, got %v", result)
+	if result != ILSatisfied {
+		t.Errorf("frame tx with wrong nonce: want ILSatisfied, got %v", result)
 	}
 }

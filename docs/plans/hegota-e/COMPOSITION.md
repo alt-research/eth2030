@@ -1,5 +1,7 @@
 # Selected Group E composition and release boundaries
 
+> December 3 update: [merged EIP-7805 follow-up](../../reviews/eip7805-merged-20261203/README.md) supersedes the older base omission scope below. Base Frames/blob carriers are excluded, finished payload bytes are checked, and old verdicts require revalidation. Historical evidence retains its selected source identity.
+
 Baseline: master after PR #171, `cc31afffaa12919bbc08dc854c03af1e1928dc3c`.
 This implementation selects merged EIP-7805 PRs #12470/#12702 at EIPs `c24e3301`,
 and the exact Heze/Engine Bogotá companions in [PLAN.md](PLAN.md). The merged

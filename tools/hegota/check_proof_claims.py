@@ -28,6 +28,7 @@ REQUIRED = {
     'node': ['TestProofClaimsThroughRPCP2PEngineReorgAndRestart'],
 }
 PQ_TEST = MODULE + 'pqlab/integration::TestProofClaimsFreshPQPrimaryExecution'
+PQ_NODE_TEST = MODULE + 'pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart'
 FILES = {
     'pkg/core/types/transaction.go', 'pkg/core/types/frame_8141.go',
     'pkg/core/types/frame_extensions_d.go', 'pkg/core/config/chain_config.go',
@@ -37,6 +38,9 @@ FILES = {
     'pkg/core/vm/frame_8141.go', 'pkg/core/vm/instructions.go',
     'pkg/core/vm/interpreter.go', 'pkg/core/vm/proof12714.go',
     'pkg/core/chain/blockchain.go', 'pkg/core/framepay/paymaster_12041.go',
+    'pkg/research/pq8288/integration/node_e2e_test.go',
+    'pkg/research/pq8288/integration/node_fixture_test.go',
+    'pkg/research/pq8288/integration/execution_controls_test.go',
     'pkg/core/framepay/paymaster_proof_claims.go', 'pkg/node/genesis_loader.go',
     'pkg/node/backend/engine_backend.go', 'pkg/node/backend/engine_bogota.go',
     'pkg/node/frame_8141_integration_test.go', 'pkg/eth/handler.go',
@@ -71,7 +75,7 @@ def verify(report):
     need(report['main_source_fingerprint'] == current['source_fingerprint_sha256'],
          'shared runtime evidence differs')
     need(set(report['required_main_tests']) == required()
-         and report['required_pq_test'] == PQ_TEST, 'native consumers missing')
+         and report['required_pq_test'] == PQ_TEST and report['required_pq_node_test'] == PQ_NODE_TEST, 'native consumers missing')
     for run in report['runs']:
         need(run['named'].get('fail', 0) == 0
              and run['completed_packages'] == sum(run['packages'].values()),
@@ -92,17 +96,17 @@ def main():
         race, b = read_events(args.race)
         pq, c = read_events(args.pq)
         need(required() <= full and required() <= race, 'latest native tests not executed in both modes')
-        need(PQ_TEST in pq, 'real leanSPHINCS latest native execution missing')
+        need({PQ_TEST, PQ_NODE_TEST} <= pq, 'real leanSPHINCS latest native/node execution missing')
         current = json.loads((ROOT / 'evidence/hegota-a/runtime.json').read_text())
         report = {'date': '2026-12-04', 'timezone': 'Asia/Shanghai', 'revision': REVISION,
                   'source_files': sources(), 'main_source_fingerprint': current['source_fingerprint_sha256'],
-                  'required_main_tests': sorted(required()), 'required_pq_test': PQ_TEST,
+                  'required_main_tests': sorted(required()), 'required_pq_test': PQ_TEST, 'required_pq_node_test': PQ_NODE_TEST,
                   'runs': [a, b, c], 'public_activation': False, 'independent_client_devnet': False,
                   'scope': 'Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance.'}
         path.write_text(json.dumps(report, indent=2) + '\n')
     verify(json.loads(path.read_text()))
     print(json.dumps({'latest_native_proof': 'pass', 'main_required': len(required()),
-                      'real_pq_required': 1, 'public_activation': False}))
+                      'real_pq_required': 2, 'public_activation': False}))
 
 
 if __name__ == '__main__':

@@ -84,9 +84,10 @@ are reused, not duplicated.
 ## Acceptance and limits
 
 The source-bound `QUALIFICATION.json` requires all 13 latest main-module consumer
-parents in fresh complete and race logs, plus real leanSPHINCS native execution.
+parents in fresh complete and race logs, plus real leanSPHINCS native execution
+and an actual PQ HTTP/pool/builder/import/durable restart consumer.
 The checker is required by main CI. Both existing native Linux PQ jobs also
-require the latest PQ consumer and its valid-foreign-key rejection. Hashes are
+require both latest PQ consumers and their valid-foreign-key/invalid-import rejections. Hashes are
 checked against all five upstream vectors, not locally generated expectations.
 
 Native execution covers failed/default/trusted claims, full-word matching,

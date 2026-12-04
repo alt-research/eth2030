@@ -1501,3 +1501,9 @@ Five official upstream hash vectors and native real-signature RPC/pool/P2P/
 Engine/reorg/restart controls pass. Real leanSPHINCS execution and node/adoption
 controls also pass for the new revision. Full/race/source qualification and the
 paired CL devnet audit are tracked in docs/reviews/post-merge-pq/CHECK.md.
+
+Native EL process acceptance with the selected PQ package exposed unsupported
+--discovery.v4/--discovery.v5 CLI flags. The existing standalone DiscV5 helper
+uses a no-op transport and must not be advertised as authenticated UDP discovery.
+This is tracked as a concrete native launch/wiring gap; three CL/geth controls
+are not relabeled as native EL qualification.

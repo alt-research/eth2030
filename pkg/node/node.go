@@ -647,14 +647,17 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		return nil, fmt.Errorf("node identity: %w", err)
 	}
 	p2pCfg := p2p.Config{
-		EnableRLPx:     true,
-		RLPxPrivateKey: nodeKey,
-		ListenAddr:     config.P2PAddr(),
-		MaxPeers:       config.MaxPeers,
-		BootstrapNodes: config.Bootnodes,
-		DiscoveryPort:  config.EffectiveDiscoveryPort(),
-		NAT:            config.NAT,
-		Protocols:      append(n.ethHandler.Protocols(), n.snapHandler.Protocols()...),
+		EnableRLPx:        true,
+		RLPxPrivateKey:    nodeKey,
+		ListenAddr:        config.P2PAddr(),
+		MaxPeers:          config.MaxPeers,
+		BootstrapNodes:    config.Bootnodes,
+		DiscoveryPort:     config.EffectiveDiscoveryPort(),
+		DiscoveryV4:       config.DiscoveryV4,
+		DiscoveryV5:       config.DiscoveryV5,
+		DiscoveryDatabase: config.ResolvePath("discovery"),
+		NAT:               config.NAT,
+		Protocols:         append(n.ethHandler.Protocols(), n.snapHandler.Protocols()...),
 	}
 	if n.nativeConsensus != nil {
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.nativeProtocol())
@@ -809,7 +812,8 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	// Initialize standalone DiscV5 Kademlia DHT (p2p/discv5).
 	// Uses a zero self-ID derived from the portal node ID slot; a no-op
 	// Transport is passed so Ping/FindNode are harmless until a real UDP
-	// transport is wired (the p2p/discover V5Protocol is the production path).
+	// transport is wired. Explicit UDP discovery is owned by the P2P server and
+	// uses the persisted RLPx identity, not this research helper.
 	var discSelfID discv5.NodeID
 	copy(discSelfID[:], portalSelfID[:])
 	n.discV5 = discv5.New(discSelfID, discv5.Config{}, nil)

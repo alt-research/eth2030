@@ -62,7 +62,10 @@ type Config struct {
 
 	// DiscoveryPort is the UDP port used for node discovery.
 	// When 0, the same port as ListenAddr is used.
-	DiscoveryPort int
+	DiscoveryPort     int
+	DiscoveryV4       bool
+	DiscoveryV5       bool
+	DiscoveryDatabase string
 
 	// NAT is the NAT traversal method string (e.g. "extip:1.2.3.4").
 	// An empty string disables NAT traversal.
@@ -101,10 +104,11 @@ type Server struct {
 	scores   *scoring.ScoreMap
 	localID  string // Node ID used in handshake.
 
-	mu      sync.Mutex
-	running bool
-	quit    chan struct{}
-	wg      sync.WaitGroup
+	mu        sync.Mutex
+	discovery *udpDiscovery
+	running   bool
+	quit      chan struct{}
+	wg        sync.WaitGroup
 }
 
 // NewServer creates a new P2P server with the given configuration.
@@ -181,6 +185,13 @@ func (srv *Server) Start() error {
 		srv.listener = wire.NewTCPListener(ln)
 	}
 
+	var err error
+	srv.discovery, err = listenUDPDiscovery(srv.config, srv.config.RLPxPrivateKey, srv.listener.Addr())
+	if err != nil {
+		_ = srv.listener.Close()
+		srv.listener = nil
+		return err
+	}
 	srv.running = true
 
 	// Load static nodes into the node table.
@@ -204,6 +215,12 @@ func (srv *Server) Start() error {
 	srv.wg.Add(2)
 	go srv.listenLoop()
 	go srv.dialLoop()
+	if srv.discovery != nil {
+		for _, iterator := range srv.discovery.iterators {
+			srv.wg.Add(1)
+			go srv.discoverPeers(iterator)
+		}
+	}
 	return nil
 }
 
@@ -227,9 +244,10 @@ func (srv *Server) dialLoop() {
 	}
 }
 
-// dialStaticNodes dials any static nodes that are not already connected.
+// dialStaticNodes dials configured peers and bounded authenticated discovery
+// candidates that are not already connected.
 func (srv *Server) dialStaticNodes() {
-	nodes := srv.nodes.StaticNodes()
+	nodes := srv.nodes.AllNodes()
 	for _, node := range nodes {
 		if srv.peers.Get(string(node.ID)) != nil {
 			continue
@@ -267,6 +285,7 @@ func (srv *Server) Stop() {
 	srv.listener.Close()
 	srv.mu.Unlock()
 
+	srv.discovery.close()
 	srv.wg.Wait()
 	srv.peers.Close()
 }

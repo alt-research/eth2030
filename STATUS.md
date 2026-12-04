@@ -1507,3 +1507,9 @@ Native EL process acceptance with the selected PQ package exposed unsupported
 uses a no-op transport and must not be advertised as authenticated UDP discovery.
 This is tracked as a concrete native launch/wiring gap; three CL/geth controls
 are not relabeled as native EL qualification.
+
+Explicit --discovery.v4/--discovery.v5 now select real authenticated UDP
+listeners in the native P2P server, reusing the pinned geth library, persisted
+RLPx identity and EIP-778 ENR database. Focused race tests cover real packets,
+wrong identities, shared socket shutdown, bounded monotonic candidates and
+native startup rollback. Process-level CL/EL integration remains in progress.

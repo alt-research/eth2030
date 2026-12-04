@@ -428,3 +428,26 @@ func TestJWTSecretPath_Explicit(t *testing.T) {
 		t.Errorf("JWTSecretPath = %q, want /custom/jwt.hex", got)
 	}
 }
+
+func TestPQPackageDiscoveryFlagsSelectActualProtocols(t *testing.T) {
+	for _, tc := range []struct {
+		v4, v5 bool
+		args   []string
+	}{
+		{false, true, []string{"--discovery.v4=false", "--discovery.v5=true"}},
+		{true, true, []string{"--discovery.v4=true", "--discovery.v5=true"}},
+		{false, false, []string{"--discovery.v4=false", "--discovery.v5=false"}},
+	} {
+		cfg, exit, code := parseFlags(tc.args)
+		if exit || code != 0 || cfg.DiscoveryV4 != tc.v4 || cfg.DiscoveryV5 != tc.v5 {
+			t.Fatalf("protocol selection: %+v %v %d", cfg, exit, code)
+		}
+	}
+	cfg, exit, _ := parseFlags(nil)
+	if exit || cfg.DiscoveryV4 || cfg.DiscoveryV5 {
+		t.Fatal("UDP discovery silently enabled for existing invocations")
+	}
+	if _, exit, code := parseFlags([]string{"--discovery.v5=invalid"}); !exit || code != 2 {
+		t.Fatal("invalid discovery option accepted")
+	}
+}

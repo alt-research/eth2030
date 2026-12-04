@@ -198,6 +198,8 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.StringVar(&cfg.Bootnodes, "bootnodes", cfg.Bootnodes, "comma-separated enode URLs for bootstrap")
 	fs.IntVar(&cfg.DiscoveryPort, "discovery.port", cfg.DiscoveryPort, "UDP port for node discovery")
 	fs.StringVar(&cfg.NAT, "nat", cfg.NAT, "NAT traversal method (e.g. extip:1.2.3.4)")
+	fs.BoolVar(&cfg.DiscoveryV4, "discovery.v4", cfg.DiscoveryV4, "enable authenticated discovery v4 over UDP")
+	fs.BoolVar(&cfg.DiscoveryV5, "discovery.v5", cfg.DiscoveryV5, "enable authenticated discovery v5 over UDP")
 
 	// --- Metrics ---
 	fs.BoolVar(&cfg.Metrics, "metrics", cfg.Metrics, "enable metrics collection")

@@ -229,3 +229,35 @@ func TestStartupLateServerFailureReleasesAllOwners(t *testing.T) {
 		t.Fatalf("fresh retry after late rollback: %v", err)
 	}
 }
+
+func TestNativeUDPDiscoveryStartupFailureReleasesNodeResources(t *testing.T) {
+	cfg := startupConfig(t)
+	cfg.DiscoveryV5 = true
+	blocked, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.IPv4(0, 0, 0, 0)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer blocked.Close()
+	cfg.DiscoveryPort = blocked.LocalAddr().(*net.UDPAddr).Port
+	n, err := New(&cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := n.Start(); err == nil {
+		n.Stop()
+		t.Fatal("UDP collision did not fail startup")
+	}
+	requireStartupRolledBack(t, n)
+	blocked.Close()
+	next, err := New(&cfg)
+	if err != nil {
+		t.Fatal("startup rollback retained datadir lock", err)
+	}
+	defer next.Stop()
+	if err := next.Start(); err != nil {
+		t.Fatal("discovery retry failed after socket release", err)
+	}
+	if !next.Running() {
+		t.Fatal("node not ready after real discovery start")
+	}
+}

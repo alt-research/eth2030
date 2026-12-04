@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Ethereum execution client targeting the L1 Strawmap</strong>
   <br />
-  <a href="https://eth2030.altllm.ai/">eth2030.altllm.ai</a>
+  <a href="https://eth2030.com/">eth2030.com</a>
 </p>
 
 <p align="center">

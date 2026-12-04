@@ -75,3 +75,14 @@ not qualify our additional native PROOF wallet or an EL aggregation profile.
 leanVM #787 and consensus-specs #5829 remain open about aggregate leaf binding.
 An SDK version match does not close that statement-level gate. PQ DC and PQ DA
 require separate selected specifications and implementations.
+
+## Final transport comparison and merge plan
+
+The confirmed yq target remains e021d1bb. The original legacy-compatible wire
+bridge is separately reviewable in #25; the three fresh-genesis PQ candidates
+are #24, #26 and #27. The latest EIP-8529 d8b7046d sender rule and complete
+framing bound are implemented and tested in both WOOF variants. Each PQ
+variant now has a clean fixed-revision native release.
+[The current development and merge plan](CL_TRANSPORT_PLAN.md) records the
+official note change, all source/artifact identities, executed coverage and
+remaining legacy/SDK/independent-network gates.

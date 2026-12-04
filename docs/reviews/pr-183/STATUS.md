@@ -56,3 +56,19 @@ Published EL PR: https://github.com/alt-research/eth2030/pull/183.
 All 12 hosted checks passed at head 6ad6eaf3, including real PQ amd64/arm64.
 The CL-status documentation follow-up will run fresh checks. Review tracking moved here from the branch-named directory;
 this follow-up changes the admission report path and documentation only.
+
+## Completed yq candidate delivery
+
+The exact yq fork is confirmed and rechecked. CL #25 preserves legacy state
+compatibility while accepting current PROOF wire bytes. Draft CL #24/#26/#27
+cover the official gossipsub, WOOF and announce/pull candidates respectively,
+with separate executed profile tests and clean fixed-source releases.
+CL_TRANSPORT_PLAN.md records the latest EIP-8529 d8b7046d corrections,
+production-scope comparison, merge sequence and source-blocked gates.
+
+All 12 EL hosted checks were rechecked successful at 87fcc0a8, including the
+real-PQ amd64/arm64 jobs. This follow-up changes documentation/tracking only;
+the qualified EL runtime sources and their frozen qualification inputs are
+unchanged. Fresh checks on the documentation head are tracked separately.
+Legacy CL upgrades, public/independent-client finality, aggregate SDK leaf
+binding and separate native PROOF/EIP-8288/PQ DC/DA composition remain open.

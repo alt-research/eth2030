@@ -82,7 +82,14 @@ func TestProofClaimsPQNodeHTTPBuildImportRestart(t *testing.T) { pqNodeHTTPBuild
 func TestLatestAdoptionPQNodeHTTPBuildImportRestart(t *testing.T) {
 	pqNodeHTTPBuildImportRestart(t, true, true)
 }
+func TestProofClaimsMode3PQNodeHTTPBuildImportRestart(t *testing.T) {
+	pqNodeHTTPBuildImportRestart(t, true, false, true)
+}
+func TestProofClaimsMode3AdoptionPQNodeHTTPBuildImportRestart(t *testing.T) {
+	pqNodeHTTPBuildImportRestart(t, true, true, true)
+}
 func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
+	useMode3 := len(adoption) > 1 && adoption[1]
 	useAdoption := len(adoption) != 0 && adoption[0]
 	b, err := leanvm.New(2)
 	if err != nil {
@@ -91,6 +98,14 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
 	p, initial, cfg, _, app := freshExecution(t, b)
 	if latest {
 		cfg.Proof12714Revision = types.ProofClaimsRevision
+		if useMode3 {
+			cfg.Proof12714Revision = types.LatestProofClaimsRevision
+			p, err = p.WithProofClaimsRevision(cfg.Proof12714Revision)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p.Frames[0].Mode = p.ProofMode()
+		}
 		cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
 		p.Frames[0].Target = &cfg.Proof12714Verifiers.LeanSPHINCS
 		signed := resignExecution(t, b, p, executionSeed)
@@ -148,7 +163,7 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
 	}
 	for _, name := range []string{"mutated-signature", "valid-foreign-key"} {
 		t.Run(name, func(t *testing.T) {
-			bad, err := types.DecodeProof12714(raw)
+			bad, err := decodePQNodeProof(t, raw, cfg.Proof12714Revision)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -189,7 +204,7 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
 		t.Fatal("building a PQ payload mutated canonical state before import")
 	}
 	t.Run("invalid-proof-import", func(t *testing.T) {
-		bad, err := types.DecodeProof12714(raw)
+		bad, err := decodePQNodeProof(t, raw, cfg.Proof12714Revision)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -259,7 +274,7 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
 	}
 	if useAdoption {
 		t.Run("adopted-wallet-authorizes-after-restart", func(t *testing.T) {
-			next, err := types.DecodeProof12714(raw)
+			next, err := decodePQNodeProof(t, raw, cfg.Proof12714Revision)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -292,4 +307,12 @@ func pqNodeHTTPBuildImportRestart(t *testing.T, latest bool, adoption ...bool) {
 			}
 		})
 	}
+}
+
+func decodePQNodeProof(t *testing.T, raw []byte, revision string) (*types.FrameProof12714, error) {
+	t.Helper()
+	if types.IsProofClaimsRevision(revision) {
+		return types.DecodeProofClaimsAtRevision(raw, revision)
+	}
+	return types.DecodeProof12714(raw)
 }

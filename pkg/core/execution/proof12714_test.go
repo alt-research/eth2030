@@ -35,7 +35,7 @@ func signProof12714(t *testing.T, p *types.FrameProof12714) *types.Transaction {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i := 0; i < len(p.Frames) && p.Frames[i].Mode == types.ModeProof12714; i++ {
+	for i := 0; i < len(p.Frames) && p.Frames[i].Mode == p.ProofMode(); i++ {
 		f := &p.Frames[i]
 		if len(f.Data) != 129 {
 			continue

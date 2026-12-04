@@ -23,6 +23,9 @@ func PreflightFrameProtocolClaims(cfg *config.ChainConfig, tx *types.Transaction
 	if err := cfg.Validate(); err != nil {
 		return err
 	}
+	if err := frame.ValidateStructure8141(cfg.FrameExtensions(timestamp)); err != nil {
+		return err
+	}
 	p := frame.ProofProfile12714()
 	v := cfg.Proof12714Verifiers
 	verifiers := proof.Verifiers{Secp256k1: v.Secp256k1, P256: v.P256, LeanSPHINCS: v.LeanSPHINCS}
@@ -31,7 +34,7 @@ func PreflightFrameProtocolClaims(cfg *config.ChainConfig, tx *types.Transaction
 		return err
 	}
 	for i, f := range p.Frames {
-		if f.Mode != types.ModeProof12714 {
+		if f.Mode != p.ProofMode() {
 			break
 		}
 		claim, err := p.Claim(i)

@@ -1490,3 +1490,14 @@ all 12 checks at 87fcc0a8 were rechecked successful.
 [Development and merge plan](docs/reviews/pr-183/CL_TRANSPORT_PLAN.md) retains
 legacy upgrade, public/independent-client finality, SDK leaf-binding and
 separate native PROOF/8288/PQ DC/DA gates. No target branch is merged here.
+
+### 2026-12-05: Explicit latest mode-3 PROOF revision
+
+EIP-8141 PR12714 advanced to 75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0:
+PROOF is mode 3. The new private genesis-selected revision preserves c7dc1a49
+and historical 9c7074e0 mode-4 behavior, rejects mismatched modes and active
+stored-revision changes, and never activates unspecified companion profiles.
+Five official upstream hash vectors and native real-signature RPC/pool/P2P/
+Engine/reorg/restart controls pass. Real leanSPHINCS execution and node/adoption
+controls also pass for the new revision. Full/race/source qualification and the
+paired CL devnet audit are tracked in docs/reviews/post-merge-pq/CHECK.md.

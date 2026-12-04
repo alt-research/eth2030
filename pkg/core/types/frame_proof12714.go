@@ -24,6 +24,8 @@ const (
 // FrameProof12714 is the proposal's six-field envelope, deliberately distinct from
 // FrameTx8141's seven-field signature-list envelope and keyed variants.
 type FrameProof12714 struct {
+	proofMode           uint8
+	proofClaims         bool
 	ChainID             *big.Int
 	Nonce               uint64
 	Sender              Address
@@ -116,7 +118,7 @@ func (tx *FrameProof12714) SigningHash() (Hash, error) {
 	frames := make([]any, len(tx.Frames))
 	for i, f := range tx.Frames {
 		var data any = f.Data
-		if f.Mode == ModeProof12714 {
+		if f.Mode == tx.ProofMode() {
 			if len(f.Data) < 64 {
 				return Hash{}, errors.New("short proof claim")
 			}
@@ -147,7 +149,7 @@ type ProofClaim12714 struct {
 }
 
 func (tx *FrameProof12714) Claim(index int) (ProofClaim12714, error) {
-	if tx == nil || index < 0 || index >= len(tx.Frames) || tx.Frames[index].Mode != ModeProof12714 || len(tx.Frames[index].Data) < 64 {
+	if tx == nil || index < 0 || index >= len(tx.Frames) || tx.Frames[index].Mode != tx.ProofMode() || len(tx.Frames[index].Data) < 64 {
 		return ProofClaim12714{}, errors.New("index does not identify a proof claim")
 	}
 	f := tx.Frames[index]
@@ -178,7 +180,10 @@ func (tx *FrameProof12714) FrameData(current, index int) ([]byte, error) {
 		return nil, errors.New("frame index out of bounds")
 	}
 	f, caller := tx.Frames[index], tx.Frames[current]
-	if caller.Mode == ModeProof12714 || f.Mode == ModeProof12714 && (caller.Mode != ModeVerify || f.Flags&ProofReadFlag12714 == 0) {
+	if tx.proofClaims && f.Mode == tx.ProofMode() {
+		return nil, errors.New("claims proof data is not readable")
+	}
+	if caller.Mode == tx.ProofMode() || f.Mode == tx.ProofMode() && (caller.Mode != ModeVerify || f.Flags&ProofReadFlag12714 == 0) {
 		return nil, errors.New("proof data is not readable in this frame")
 	}
 	return bytes.Clone(f.Data), nil
@@ -203,12 +208,16 @@ func (tx *FrameProof12714) Validate() error {
 		}
 	}
 	expiry := false
+	proofFlags := uint8(ProofCommitFlag12714 | ProofReadFlag12714)
+	if tx.proofClaims {
+		proofFlags = ProofCommitFlag12714
+	}
 	for i, f := range tx.Frames {
 		if !proof12714Uint256(f.Value) || f.Mode != ModeSender && proof12714Zero(f.Value).Sign() != 0 {
 			return fmt.Errorf("frame %d: invalid value", i)
 		}
-		if f.Mode == ModeProof12714 {
-			if i > 0 && tx.Frames[i-1].Mode != ModeProof12714 || f.Flags & ^uint8(ProofCommitFlag12714|ProofReadFlag12714) != 0 || f.Limits.State != 0 || len(f.Data) < 64 {
+		if f.Mode == tx.ProofMode() {
+			if i > 0 && tx.Frames[i-1].Mode != tx.ProofMode() || f.Flags & ^proofFlags != 0 || f.Limits.State != 0 || len(f.Data) < 64 {
 				return fmt.Errorf("frame %d: invalid proof fields or order", i)
 			}
 			if bytes.Equal(f.Data[:32], make([]byte, 32)) || f.Flags&ProofCommitFlag12714 != 0 && bytes.Equal(f.Data[32:64], make([]byte, 32)) {
@@ -261,7 +270,7 @@ func (tx *FrameProof12714) GasBudget() (FrameGasBudget, error) {
 		}
 		tokens := uint64(0)
 		for i, v := range f.Data {
-			if v != 0 || f.Mode == ModeProof12714 && i >= 64 {
+			if v != 0 || f.Mode == tx.ProofMode() && i >= 64 {
 				tokens += 4
 			} else {
 				tokens++

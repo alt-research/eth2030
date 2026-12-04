@@ -139,7 +139,7 @@ func VerifyBuiltins(tx *types.FrameProof12714, v Verifiers) ([]ProofResult, erro
 	}
 	results := make([]ProofResult, 0)
 	for i, f := range tx.Frames {
-		if f.Mode != types.ModeProof12714 {
+		if f.Mode != tx.ProofMode() {
 			break
 		}
 		claim, _ := tx.Claim(i)

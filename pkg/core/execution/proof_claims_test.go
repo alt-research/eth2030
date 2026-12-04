@@ -11,10 +11,23 @@ import (
 )
 
 func TestProofClaimsNativeAuthorizationIdentityAndRollback(t *testing.T) {
+	checkProofClaimsNativeAuthorizationRevision(t, types.ProofClaimsRevision)
+}
+
+func TestProofClaimsNativeAuthorizationIdentityAndRollbackMode3(t *testing.T) {
+	checkProofClaimsNativeAuthorizationRevision(t, types.LatestProofClaimsRevision)
+}
+
+func checkProofClaimsNativeAuthorizationRevision(t *testing.T, revision string) {
 	for _, name := range []string{"valid", "legacy-index", "bad-signature", "wrong-key", "explicit-foreign-message", "readonly-proof", "underfunded-proof", "precompile-verifier", "body-revert"} {
 		t.Run(name, func(t *testing.T) {
 			p, db, cfg, h := proofFixture12714(t)
-			cfg.Proof12714Revision = types.ProofClaimsRevision
+			p, err := p.WithProofClaimsRevision(revision)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p.Frames[0].Mode = p.ProofMode()
+			cfg.Proof12714Revision = revision
 			cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
 			p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
 			p.Frames[1].Data = nil
@@ -74,10 +87,23 @@ func TestProofClaimsNativeAuthorizationIdentityAndRollback(t *testing.T) {
 }
 
 func TestProofClaimsNativeTrustedWalletAndBAL(t *testing.T) {
+	checkProofClaimsNativeWalletRevision(t, types.ProofClaimsRevision)
+}
+
+func TestProofClaimsNativeTrustedWalletAndBALMode3(t *testing.T) {
+	checkProofClaimsNativeWalletRevision(t, types.LatestProofClaimsRevision)
+}
+
+func checkProofClaimsNativeWalletRevision(t *testing.T, revision string) {
 	for _, name := range []string{"trusted", "zero-message", "foreign-verifier", "foreign-key", "upper-verifier", "duplicate-claim"} {
 		t.Run(name, func(t *testing.T) {
 			p, db, cfg, h := proofFixture12714(t)
-			cfg.Proof12714Revision = types.ProofClaimsRevision
+			p, err := p.WithProofClaimsRevision(revision)
+			if err != nil {
+				t.Fatal(err)
+			}
+			p.Frames[0].Mode = p.ProofMode()
+			cfg.Proof12714Revision = revision
 			cfg.Proof12714Verifiers = corconfig.ProofClaimsVerifiers()
 			p.Frames[0].Target = &cfg.Proof12714Verifiers.Secp256k1
 			p.Frames[1].Data = nil

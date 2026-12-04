@@ -34,7 +34,7 @@ func (p *FrameProof12714) IdentifyingHash() (Hash, error) {
 	}
 	var digests []byte
 	for _, f := range p.Frames {
-		if f.Mode == ModeProof12714 {
+		if f.Mode == p.ProofMode() {
 			if len(f.Data) < 64 {
 				return Hash{}, errors.New("short proof claim")
 			}

@@ -25,7 +25,7 @@ func ProofClaimsVerifiers() *Proof12714VerifierConfig {
 
 // IsProofClaims selects the immutable latest-claims experiment, never a public preset.
 func (c *ChainConfig) IsProofClaims(time uint64) bool {
-	return c.IsProof12714(time) && c.Proof12714Revision == types.ProofClaimsRevision
+	return c.IsProof12714(time) && types.IsProofClaimsRevision(c.Proof12714Revision)
 }
 
 // BindProofTransaction resolves six-field identity from chain authority, never wire heuristics.
@@ -48,7 +48,7 @@ func (c *ChainConfig) IsEIP8298Deferred(time uint64) bool {
 	return c != nil && c.IsEIP8298(time) && isTimestampForked(c.EIP8298DeferredTime, time)
 }
 func (c *ChainConfig) validateProof12714() error {
-	if c.Proof12714Revision != "" && (c.Proof12714Revision != types.ProofClaimsRevision || c.Proof12714Time == nil) {
+	if c.Proof12714Revision != "" && (!types.IsProofClaimsRevision(c.Proof12714Revision) || c.Proof12714Time == nil) {
 		return errors.New("unknown or unscheduled PROOF revision")
 	}
 	if c.EIP8298DeferredTime != nil && (c.EIP8298Time == nil || *c.EIP8298DeferredTime != *c.EIP8298Time) {
@@ -67,7 +67,7 @@ func (c *ChainConfig) validateProof12714() error {
 	if c.EIP8504Time != nil || c.EIP8250Time != nil || c.EIP7906Time != nil || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
 		return errors.New("PROOF profile has an unspecified companion/pure-precompile composition")
 	}
-	if c.Proof12714Revision == types.ProofClaimsRevision && *c.Proof12714Verifiers != *ProofClaimsVerifiers() {
+	if types.IsProofClaimsRevision(c.Proof12714Revision) && *c.Proof12714Verifiers != *ProofClaimsVerifiers() {
 		return errors.New("latest PROOF verifier addresses differ from the pinned EIP assignments")
 	}
 	seen := map[types.Address]bool{}

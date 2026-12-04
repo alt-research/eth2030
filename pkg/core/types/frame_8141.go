@@ -197,9 +197,23 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
 		}
 		p := tx.ProofProfile12714()
+		if extensions.ProofClaimsRevision != "" && !extensions.ProofClaims {
+			return errors.New("PROOF revision requires the claims profile")
+		}
+		p.proofClaims = extensions.ProofClaims
+		p.proofMode = ModeProof12714
 		if extensions.ProofClaims {
+			revision := extensions.ProofClaimsRevision
+			if revision == "" {
+				revision = ProofClaimsRevision
+			}
+			var err error
+			p.proofMode, err = proofClaimsMode(revision)
+			if err != nil {
+				return err
+			}
 			for _, f := range p.Frames {
-				if f.Mode == ModeProof12714 && f.Flags & ^uint8(ProofCommitFlag12714) != 0 {
+				if f.Mode == p.ProofMode() && f.Flags & ^uint8(ProofCommitFlag12714) != 0 {
 					return errors.New("latest PROOF forbids READ/reserved flags")
 				}
 			}

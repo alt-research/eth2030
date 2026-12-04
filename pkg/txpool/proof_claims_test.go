@@ -12,11 +12,19 @@ import (
 )
 
 func TestProofClaimsPoolHelperReservationAndRevalidation(t *testing.T) {
+	testProofClaimsPoolHelperReservationAndRevalidation(t, types.ProofClaimsRevision)
+}
+
+func TestProofClaimsPoolHelperReservationAndRevalidationMode3(t *testing.T) {
+	testProofClaimsPoolHelperReservationAndRevalidation(t, types.LatestProofClaimsRevision)
+}
+
+func testProofClaimsPoolHelperReservationAndRevalidation(t *testing.T, revision string) {
 	pool, db, _ := framePoolFixture(t)
 	cfg := *config.TestConfigHogota
 	zero := uint64(0)
 	cfg.Proof12714Time = &zero
-	cfg.Proof12714Revision = types.ProofClaimsRevision
+	cfg.Proof12714Revision = revision
 	cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
 	pool.SetForkRules(&cfg, 100)
 	payer := types.Address{19: 0x93}
@@ -34,6 +42,13 @@ func TestProofClaimsPoolHelperReservationAndRevalidation(t *testing.T) {
 			p.Frames = append(p.Frames, types.Frame8141{Mode: types.ModeProof12714, Target: &cfg.Proof12714Verifiers.Secp256k1, Data: data, Limits: types.FrameGasLimits{Execution: 3100}})
 		}
 		p.Frames = append(p.Frames, types.Frame8141{Mode: types.ModeVerify, Flags: 2, Data: nil, Limits: types.FrameGasLimits{Execution: 1000}}, types.Frame8141{Mode: types.ModeVerify, Flags: 1, Target: &payer, Data: nil, Limits: types.FrameGasLimits{Execution: 30000}})
+		p, err := p.WithProofClaimsRevision(revision)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for i := 0; i < 2; i++ {
+			p.Frames[i].Mode = p.ProofMode()
+		}
 		h, err := p.SigningHash()
 		if err != nil {
 			t.Fatal(err)
@@ -90,17 +105,30 @@ func (s *proofClaimsNonceReads) GetCode(a types.Address) []byte {
 }
 
 func TestProofClaimsInvalidProtocolProofRejectsBeforeSenderState(t *testing.T) {
+	testProofClaimsInvalidProtocolProofRejectsBeforeSenderState(t, types.ProofClaimsRevision)
+}
+
+func TestProofClaimsInvalidProtocolProofRejectsBeforeSenderStateMode3(t *testing.T) {
+	testProofClaimsInvalidProtocolProofRejectsBeforeSenderState(t, types.LatestProofClaimsRevision)
+}
+
+func testProofClaimsInvalidProtocolProofRejectsBeforeSenderState(t *testing.T, revision string) {
 	pool, db, _ := framePoolFixture(t)
 	cfg := *config.TestConfigHogota
 	zero := uint64(0)
 	cfg.Proof12714Time = &zero
-	cfg.Proof12714Revision = types.ProofClaimsRevision
+	cfg.Proof12714Revision = revision
 	cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
 	pool.SetForkRules(&cfg, 100)
 	sender := framePoolAddress(t, 1)
 	data := make([]byte, 129)
 	copy(data[12:32], sender[:])
 	p := &types.FrameProof12714{ChainID: cfg.ChainID, Sender: sender, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000), MaxPriorityFeePerGas: big.NewInt(2)}, Frames: []types.Frame8141{{Mode: 4, Target: &cfg.Proof12714Verifiers.Secp256k1, Data: data, Limits: types.FrameGasLimits{Execution: 3100}}, {Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 1000}}}}
+	p, err := p.WithProofClaimsRevision(revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Frames[0].Mode = p.ProofMode()
 	observed := &proofClaimsNonceReads{MemoryStateDB: db}
 	pool.state = observed
 	if err := pool.AddRemote(types.NewFrameTransactionClaims(p)); err == nil {

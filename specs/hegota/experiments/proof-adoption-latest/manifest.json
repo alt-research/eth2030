@@ -2,7 +2,7 @@
   "schema": 1,
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "review": "docs/reviews/proof-adoption-latest",
+  "review": "docs/reviews/pr-182",
   "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "candidate_pr": "https://github.com/ethereum/EIPs/pull/12716",
   "merged": false,

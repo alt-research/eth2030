@@ -27,7 +27,8 @@ Python checkers passed 174 tests in each normal/optimized mode. Site build/expor
 passed for 157 pages. Commands, fingerprints and log digests are in
 [QUALIFICATION.json](QUALIFICATION.json) and [VALIDATION.json](VALIDATION.json).
 
-Publication is pending. Hosted results will be tracked on the PR and are not
+[PR #182](https://github.com/alt-research/eth2030/pull/182) targets master and is
+ready for publication. Hosted results are tracked live on the PR and are not
 inferred from local runs. Official release manifests, latest PROOF combined
 with keyed/recent-root/ASSERT/SSZ, independent EL/CL, PQ-CL, aggregation/network
 integration, registration and PQ DA retain their separate gates. This is an

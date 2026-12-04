@@ -861,7 +861,7 @@
   },
   "latest_adoption_tool_qualification": {
     "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
-    "record": "docs/reviews/proof-adoption-latest/VALIDATION.json",
+    "record": "docs/reviews/pr-182/VALIDATION.json",
     "normal": {
       "tests": 174,
       "log_sha256": "022426631369e29e510442a2ec295627131e42ba877986a523383d773dbf9eca"

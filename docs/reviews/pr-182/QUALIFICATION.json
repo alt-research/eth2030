@@ -40,7 +40,7 @@
     "refs/EIPs/EIPS/eip-8151.md": "1e3e93955e86fb29b729385f1a8925663a5f016fd5e9f7d7a78ce481b3a65c80",
     "refs/EIPs/EIPS/eip-8189.md": "c1ca14410d5a4227a34b72a982e27b519615a92266e443ea24b842fe7b1b5a75",
     "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae",
-    "specs/hegota/experiments/proof-adoption-latest/manifest.json": "c2686db96ccbbac80bb1f05223fc89c68911e3f142ed7619a509a5f18f0db6ae",
+    "specs/hegota/experiments/proof-adoption-latest/manifest.json": "8f883886e5c0770e4b4b6f8df2b1e4c19e4ea7b2e9d8b31b93453900587c39ea",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/check_adoption_8298.py": "7d00695b62003beada141d85236f6e7f47b8925579b2195a289564fed5e79eea",
     "tools/hegota/check_pq_8288.py": "03ca2b5b47bc96f1e1677e8256b2365626fb99f54e2a78c7a7de21a475722ec2",

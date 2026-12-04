@@ -433,7 +433,7 @@
   "public_activation": false,
   "independent_client_devnet": false,
   "complete_m1": false,
-  "hosted_ci": "Pending publication; no hosted success is inferred from local execution.",
+  "hosted_ci": "Tracked live on PR #182; hosted results are not inferred from local execution.",
   "python": {
     "normal": {
       "tests": 174,
@@ -451,5 +451,6 @@
       "build": "f490144dce8f8d9c084612380311969ed32f2b7b9672e48a7bb10de11d2fa5ca",
       "export": "c1edf14e6e97c332d413be52eb75a812dd0c35d1d1209da27e3e1712fa26ce33"
     }
-  }
+  },
+  "pull_request": "https://github.com/alt-research/eth2030/pull/182"
 }

@@ -1,0 +1,21 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/eth2030/eth2030/pqlab/crypto
+cpu: Apple M5
+BenchmarkLeanVM/sign_fixture_including_keygen-10         	       1	 119697167 ns/op
+BenchmarkLeanVM/sign_fixture_including_keygen-10         	       1	 119844875 ns/op
+BenchmarkLeanVM/sign_fixture_including_keygen-10         	       1	 119367167 ns/op
+BenchmarkLeanVM/raw_verify-10                            	       1	     88292 ns/op
+BenchmarkLeanVM/raw_verify-10                            	       1	     92291 ns/op
+BenchmarkLeanVM/raw_verify-10                            	       1	     91083 ns/op
+BenchmarkLeanVM/aggregate_two-10                         	       1	 117218542 ns/op
+BenchmarkLeanVM/aggregate_two-10                         	       1	 114024167 ns/op
+BenchmarkLeanVM/aggregate_two-10                         	       1	 116079625 ns/op
+BenchmarkLeanVM/aggregate_verify-10                      	       1	   5164333 ns/op
+BenchmarkLeanVM/aggregate_verify-10                      	       1	   4831666 ns/op
+BenchmarkLeanVM/aggregate_verify-10                      	       1	   5073084 ns/op
+BenchmarkLeanVM/prune_one-10                             	       1	 214188375 ns/op
+BenchmarkLeanVM/prune_one-10                             	       1	 205673541 ns/op
+BenchmarkLeanVM/prune_one-10                             	       1	 203949458 ns/op
+PASS
+ok  	github.com/eth2030/eth2030/pqlab/crypto	3.002s

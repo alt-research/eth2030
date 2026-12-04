@@ -518,6 +518,43 @@ func TestAnnounceBinaryTrie_ThreadSafety(t *testing.T) {
 	}
 }
 
+func TestAnnounceBinaryTrie_ConcurrentReadersHashCaching(t *testing.T) {
+	tr, reference := NewAnnounceBinaryTrie(), NewAnnounceBinaryTrie()
+	for i := 0; i < 32; i++ {
+		key, value := []byte{byte(i)}, []byte{byte(i + 1)}
+		if err := tr.Insert(key, value); err != nil {
+			t.Fatal(err)
+		}
+		if err := reference.Insert(key, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	want := reference.Root()
+	// Leave tr's hashes dirty, then mix all nominally read-only operations.
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	for i := 0; i < 48; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			<-start
+			key := []byte{byte(id % 32)}
+			if root := tr.Root(); root != want {
+				t.Error("concurrent root differs from sequential root")
+			}
+			proof, err := tr.Prove(key)
+			if err != nil || !VerifyAnnounceProof(want, key, proof) {
+				t.Error("concurrent proof does not verify against sequential root")
+			}
+			if root := tr.ExportBinaryNode(); root == nil || root.Hash != want {
+				t.Error("concurrent export differs from sequential root")
+			}
+		}(i)
+	}
+	close(start)
+	wg.Wait()
+}
+
 func TestAnnouncementSet_ThreadSafety(t *testing.T) {
 	as := NewAnnouncementSet()
 	var wg sync.WaitGroup

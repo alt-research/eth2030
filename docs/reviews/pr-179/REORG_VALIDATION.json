@@ -1,0 +1,265 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "tested_worktree_base": "8f5eb8dbce6c4f76711796bb2d9d88e5ef797f33",
+  "scope": "keyed confirmation harness repair and deterministic real-PQ HTTP reorg integration; no production consensus changes",
+  "latest_candidate_heads": {
+    "8141": "040e94a488a536414436b5a574ccca9355f088ce",
+    "8288": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+    "8437": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+    "8298": "8e888ebe08b05a45f217ab066331962cc1104a34",
+    "engine1028": "d2a7534cdd4a3e64487dc30a68f9dc4d6261c700"
+  },
+  "upstream_state": "all five candidate PRs remain open/unmerged; latest 8141 address comments remain temporary EELS placeholders",
+  "historical_failed_attempt": {
+    "run": 47176005134,
+    "attempt": 1,
+    "artifact": 15762720236,
+    "next_attempt": "unchanged-source rerun is historical, not this repair"
+  },
+  "qualification": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "archived_sources": 42,
+    "cases": 2,
+    "distinct_dependencies": 2,
+    "block_deps_hash": "0xc468cd3d7bfe53721f866f619c10dffac280df41fe6ad982d88bad6d72c3991d",
+    "wire_coverage_digest": "0x58dfaf39955ea2c7f242fc4f570ecfde113bdb4976a6c9e34d33a02d0bd7d1cd",
+    "passed_test_events": 141,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "db5dba4e2ad3b95d9577210d3ee96b0d156d676192cbddee4a66ce143f123ee2",
+    "native_log_sha256": "2d33fca313c1e1562a8060e9172d7b077d44175cb2519e47d018e9bad27c864f",
+    "bundle_manifest_sha256": "55cbc6697075daee3926d634b5330d9d93387e737defbf76b0d7504edfbfbacd",
+    "source_sha256": {
+      ".github/workflows/pq-8288-i012.yml": "94d8579cc55a1e6c88a109a864a1a68118825c6edfae43240b51f59028ad1514",
+      "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+      "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+      "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+      "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
+      "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+      "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+      "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+      "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+      "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+      "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+      "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "f025e632cd411215f59b88626465df8d7b5c6e3194b37066fe90aaf51bd62c14",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "afdbe8a2125071b67315013270914b2886e71e3b8b98a33bc4ac62ae8aa437a8",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+      "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+      "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+      "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+      "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+      "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+      "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+      "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+      "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+      "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+      "pkg/research/pq8288/draft/transaction.go": "54b0a3b01276ad783552cb08acd963ff368da3105855a8b12b7092b9277185e8",
+      "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
+      "pkg/research/pq8288/go.mod": "6d872546cb8bcc542c924511ef8d4b0c7ad868f59d9f7b3d258e943f29c0563a",
+      "pkg/research/pq8288/go.sum": "0694f38d01892ab5dcf22d247316a2bf2c25f29804d415e2230ab3947d08a93a",
+      "pkg/research/pq8288/integration/aggregate_lifecycle_test.go": "ae04dde323577e18e6e108df56324e7c521acf0ead3c62a5e5a66b5944d4e8cb",
+      "pkg/research/pq8288/integration/execution_controls_test.go": "94d4543f683cff9d6fdcb442f42736c55d72d4372d7e3e950a0cc8b9ccdabb00",
+      "pkg/research/pq8288/integration/execution_test.go": "39d209c2c2b0e9b5a5506788ad2bcc8f177069102e1406f948e2d8d4e15add44",
+      "pkg/research/pq8288/integration/node_e2e_test.go": "8b991ffcef55368ba1aba7b47fefa8a76c8d752491d3bcf0fdf103d3e1e2f61c",
+      "pkg/research/pq8288/integration/node_fixture_test.go": "8cec8ac49c3f70c6913e34f4da9a16d90ffd3463d130d71e88e32a05c8c8b9e0",
+      "pkg/research/pq8288/integration/reorg_e2e_test.go": "576ac240b53d42ce046a5ec214d1d2ce84fce4053ad6839f534b443eb300a46c",
+      "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+      "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d",
+      "tools/hegota/pq_reorg_driver.py": "13ecde0cd784127cd3ac79ec9920b49aaf7b5ba7a4ec4f33c34eb5d43134b05f",
+      "tools/hegota/run_pq_8288_e2e.py": "e9dc34d3adc53f856c882bd7fd8c73245a746c1ca5e35841bed1b94fb9816f2d",
+      "tools/hegota/test_pq_8288_e2e.py": "41c5c04c43df8bbed60610633c90e4e74df609035d0e98a55c9ce7064c194fef",
+      "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
+      "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
+    },
+    "spec_lock_sha256": "9085dc0b0429e4150aad8b057b710141291c603158f2befe9a9c8654e44e5c41",
+    "generator_sha256": "313f288e6ed3c581f778376a7b8406bcc70b9e5c6d72635907ddc6285604cd77"
+  },
+  "harness_sources": {
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "bb2ba504a809b0929639f8ccb8eb80c4c115e597c55c09fa1430b4a5cdf8cb1f",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "5777189696b69c775b1376af8a7362b0c829eba06fca22a0c12714f64d1834b6",
+    "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5",
+    "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
+    "tools/hegota/pq_reorg_driver.py": "13ecde0cd784127cd3ac79ec9920b49aaf7b5ba7a4ec4f33c34eb5d43134b05f",
+    "tools/hegota/check_e.py": "aa942d8bd1f8d465abf86f53e4e6cbc8369433823d6bbfb010ce27cdce4cddbb",
+    ".github/workflows/pq-8288-i012.yml": "94d8579cc55a1e6c88a109a864a1a68118825c6edfae43240b51f59028ad1514"
+  },
+  "checks": {
+    "main_full_suite": {
+      "log_sha256": "d0f2396bab719dec28cde89c9577cc7838d2698999c6c8cfc26fa9dab07eefc0",
+      "named_test_or_subtest_events": {
+        "pass": 24603,
+        "fail": 0,
+        "skip": 124
+      },
+      "package_events": {
+        "pass": 228,
+        "fail": 0,
+        "skip": 21
+      },
+      "started_packages": 249,
+      "completed_packages": 249,
+      "exit_code": 0,
+      "command": "env -u GOROOT go test -p=4 -json -count=1 ./..."
+    },
+    "main_build": "pass",
+    "native_shared_named_race_passes": 141,
+    "native_packages": 8,
+    "native_skips": 0,
+    "native_failures": 0,
+    "deterministic_reorg_race_repetitions": 3,
+    "python_tools_normal": 166,
+    "python_tools_optimized": 166,
+    "feature_admission_normal": 28,
+    "feature_admission_optimized": 28,
+    "confirmation_tests_each_mode": 8,
+    "native_default_no_cgo_build_vet_module_verify": "pass",
+    "subprocess_negative_controls": 18,
+    "deep_native_crypto_controls": 8
+  },
+  "record_validators": {
+    "A": {
+      "result": "pass",
+      "scope_eips": 72,
+      "local_source_hashes_checked": 99,
+      "source_files_locked": 108,
+      "profiles": 9,
+      "decisions": 9,
+      "codec_goldens": 7,
+      "acceptance": {
+        "complete": true,
+        "tasks": 7,
+        "criteria": 26
+      }
+    },
+    "B": {
+      "result": "pass",
+      "tasks": 12,
+      "criteria": 36,
+      "native_tests": 79,
+      "8250_oracle": "isolated; historical D01-open provenance; public composition qualified in Group C"
+    },
+    "C": {
+      "result": "pass",
+      "tasks": 10,
+      "criteria": 40,
+      "native_consumers": 106,
+      "public_complete": false,
+      "public_gates": {
+        "PAYMASTER-CODE": "Upstream standardization/fork pin: exact PR-12041 proposal is implemented and explicitly selectable, but remains unmerged."
+      }
+    },
+    "D": {
+      "result": "pass",
+      "tasks": 8,
+      "criteria": 32,
+      "native_consumers": 55,
+      "public_complete": false
+    },
+    "E": {
+      "result": "pass",
+      "tasks": 9,
+      "criteria": 36,
+      "native_consumers": 53,
+      "public_complete": false
+    },
+    "M01": {
+      "m0_source_contract": "pass",
+      "profile": "proof-12714-9c7074e0",
+      "independent_goldens": 14,
+      "portable_cases": 4,
+      "runner_checked": false,
+      "m1_complete": false,
+      "public_activation": false
+    },
+    "M1": {
+      "native_selected_profile": "pass",
+      "required_tests": 21,
+      "m1_complete": false,
+      "public_activation": false
+    }
+  },
+  "logs": {
+    "main.jsonl": {
+      "sha256": "d0f2396bab719dec28cde89c9577cc7838d2698999c6c8cfc26fa9dab07eefc0",
+      "bytes": 21939375
+    },
+    "native.jsonl": {
+      "sha256": "5fe314f4b5399869b17582e895b98d9821f4d1a924f019df9d15875ea8e35fff",
+      "bytes": 129588
+    },
+    "shared.jsonl": {
+      "sha256": "1730c97ac8500df60ab9ca66ae456853d5507aede09e8e9627b434ac70af75e5",
+      "bytes": 9594
+    },
+    "qualified.jsonl": {
+      "sha256": "2d33fca313c1e1562a8060e9172d7b077d44175cb2519e47d018e9bad27c864f",
+      "bytes": 139182
+    },
+    "repeat-reorg.log": {
+      "sha256": "aff18d16228439688c092fb5320fac47a8e4af51ce8dd2b9b6701891b6a4ccd3",
+      "bytes": 58
+    },
+    "python.log": {
+      "sha256": "249e3106c54c0e10ceb57a2dd3f2aa079c90e92d10f54f1e2b049556f5fa13c9",
+      "bytes": 267
+    },
+    "python-optimized.log": {
+      "sha256": "cf7ae3834b9cd2cbe6e1f34f623729bb66128fff28da2d27e0f412ff017dd238",
+      "bytes": 267
+    },
+    "confirm-unit.log": {
+      "sha256": "698d16d7b93c4bd9707d3cfacda6fb1e0fea99ed0cda6e69bedc42772940540a",
+      "bytes": 106
+    },
+    "confirm-unit-optimized.log": {
+      "sha256": "698d16d7b93c4bd9707d3cfacda6fb1e0fea99ed0cda6e69bedc42772940540a",
+      "bytes": 106
+    },
+    "feature-unit.log": {
+      "sha256": "873ebea7c2f20664220e57ba0709184291c8c0763836a844d553a62f5f80aa5f",
+      "bytes": 127
+    },
+    "feature-unit-optimized.log": {
+      "sha256": "53ed5c4c949bec108906a67d9acfa03ee30805b34a25b9e0a494793a743546a9",
+      "bytes": 127
+    },
+    "qualification.json": {
+      "sha256": "6c116e038d057c910b8458516e732adb0380c869595f202df59a9eed675e27b0",
+      "bytes": 5785
+    },
+    "e2e.json": {
+      "sha256": "7702f23fa3e40e3fb1636a4fc35c49766cfef17914b406eff3c5bc45b4458fbb",
+      "bytes": 3937
+    }
+  },
+  "previous_report_sha256": {
+    "evidence/hegota-a/runtime.json": "1f6e0a937d95e09361dacf027f445a3b6050c4f8357612bec4926ce66521bd02",
+    "evidence/hegota-a/verification.json": "1c955e61bc0f77ea9c803d6b11fa164da921443cefe11a816136ac97b627f9de",
+    "evidence/hegota-a/skipped-tests.json": "69edea89a9a257776d4f85714e8a7b161c7501cc51a06f5db2f541130e9f7aea",
+    "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "f910a07bb344a16a2f86bfe689e93469b70ed1488f0027ab871ade8a8589c319",
+    "evidence/hegota-e/verification.json": "d2689a3ca3a7f64a114c9fce4c34395205211cad5cc90ac05cdea54bc659cd45"
+  },
+  "historical_logs_relabelled": false,
+  "previous_main_race": "Preserved at its recorded source/log identity; current follow-up changes no production Go",
+  "native_e2e_scope": "Two actual Node HTTP/pool/builder/import/Engine backends; harness-controlled native EL finality only; no independent CL/P2P",
+  "hosted_keyed_requirement": "schema 3, exact-byte lifecycle and independent CL finalized bid for all 12 positive cases; original negative/journal/restart/cleanup criteria remain mandatory",
+  "public_activation": false,
+  "new_8288_devnet_qualified": false,
+  "open_gates": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+  ],
+  "hosted_checks": "https://github.com/alt-research/eth2030/pull/179/checks",
+  "hosted_note": "Local record is not a hosted pass; final English PR description records actual final-head results."
+}

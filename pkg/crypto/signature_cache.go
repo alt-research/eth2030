@@ -94,19 +94,19 @@ func SigCacheKey(sigType SignatureType, sig []byte, msgHash types.Hash) types.Ha
 // Get looks up a cached verification result. Returns the entry and true if
 // found, or a zero entry and false on cache miss.
 func (c *SignatureCache) Get(key types.Hash) (SigCacheEntry, bool) {
-	c.mu.RLock()
+	// Lookup, promotion and copying the value are one operation. Releasing a
+	// read lock before promotion could leave a detached node after eviction or
+	// Purge, and returning its value after unlocking raced with Add.
+	c.mu.Lock()
+	defer c.mu.Unlock()
 	node, ok := c.items[key]
-	c.mu.RUnlock()
 
 	if !ok {
 		c.misses.Add(1)
 		return SigCacheEntry{}, false
 	}
 
-	// Promote to head (most recently used). Requires write lock.
-	c.mu.Lock()
 	c.moveToHead(node)
-	c.mu.Unlock()
 
 	c.hits.Add(1)
 	return node.val, true

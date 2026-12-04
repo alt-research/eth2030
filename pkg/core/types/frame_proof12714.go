@@ -36,11 +36,56 @@ func DecodeProof12714(raw []byte) (*FrameProof12714, error) {
 	if len(raw) == 0 || raw[0] != FrameTxType {
 		return nil, errors.New("PROOF experiment requires type 0x06")
 	}
+	if err := preflightProof12714Lists(raw[1:]); err != nil {
+		return nil, fmt.Errorf("six-field PROOF envelope: %w", err)
+	}
 	var tx FrameProof12714
 	if err := rlp.DecodeBytes(raw[1:], &tx); err != nil {
 		return nil, fmt.Errorf("six-field PROOF envelope: %w", err)
 	}
 	return &tx, nil
+}
+
+// Reject oversized collections before the reflection decoder allocates their
+// elements. These are the existing profile limits, not new consensus rules.
+func preflightProof12714Lists(raw []byte) error {
+	fields, rest, err := rlp.SplitList(raw)
+	if err != nil {
+		return err
+	}
+	if len(rest) != 0 {
+		return errors.New("trailing envelope data")
+	}
+	for i := 0; i < 6; i++ {
+		_, _, tail, err := rlp.Split(fields)
+		if err != nil {
+			return err
+		}
+		if i == 3 || i == 5 {
+			limit := frame8141MaxFrames
+			if i == 5 {
+				limit = FrameMaxBlobs
+			}
+			items, _, err := rlp.SplitList(fields[:len(fields)-len(tail)])
+			if err != nil {
+				return err
+			}
+			for n := 0; len(items) != 0; n++ {
+				if n == limit {
+					return errors.New("PROOF collection count exceeds existing profile limit")
+				}
+				_, _, items, err = rlp.Split(items)
+				if err != nil {
+					return err
+				}
+			}
+		}
+		fields = tail
+	}
+	if len(fields) != 0 {
+		return errors.New("expected six envelope fields")
+	}
+	return nil
 }
 
 func (tx *FrameProof12714) Encode() ([]byte, error) {

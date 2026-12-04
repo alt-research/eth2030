@@ -1,0 +1,285 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "merge_parents": {
+    "head_parent": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
+    "upstream_parent": "2ecbe5a3040f231fa70f11c4e9930499305a945d",
+    "scope": "Current-source validation of PR179 PQ components combined with PR176 security, PR177 FOCIL and retired CI decisions. Historical source-specific reports are retained in Git.",
+    "type_gate_regression": "TestMerged7805OmissionRespectsSecurityTypeGates"
+  },
+  "source_manifest": "evidence/hegota-a/runtime.json",
+  "source_fingerprint_sha256": "5f4028f19fc2a0b7f0f667c95ca46e0e8326bfeb331cf2711a91dd4cbaff684d",
+  "main_host": {
+    "os": "darwin",
+    "architecture": "arm64",
+    "go": "go version go1.26.8 darwin/arm64"
+  },
+  "pq_go": "go version go1.26.8 darwin/arm64",
+  "main_full_suite": {
+    "log_sha256": "12f78ac53e9f8bd906f73b999936b200dc27ea294a608d919ab29b2b842c0cda",
+    "named_test_or_subtest_events": {
+      "pass": 24658,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 228,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 249,
+    "completed_packages": 249,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./..."
+  },
+  "main_race_suite": {
+    "log_sha256": "965501c677cdd0725bf36374abd7fc00f18bb9a02d36356fca6195a6e3ef6ca2",
+    "named_test_or_subtest_events": {
+      "pass": 14366,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 50,
+      "fail": 0,
+      "skip": 0
+    },
+    "started_packages": 50,
+    "completed_packages": 50,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race -json -count=1 -timeout=15m ./bal ./cmd/eth2030 ./cmd/hegota-e-fixture ./cmd/hegota-feature-fixture ./cmd/hegota-lab ./cmd/send-frame ./consensus ./core ./core/block ./core/chain ./core/config ./core/eftest ./core/eips ./core/execution ./core/framepay ./core/frameproof ./core/rawdb ./core/types ./core/vm ./crypto ./crypto/bls ./crypto/leansphincs ./crypto/pqc ./das/custody ./eiptest ./engine ./engine/blobsbundle ./engine/payload ./epbs ./eth ./focil ./focil/heze ./node ./node/backend ./p2p ./p2p/ethproto ./proofs ./research/hegota/proof12714 ./rlp ./rpc ./rpc/batch ./rpc/ethapi ./rpc/types ./ssz ./sync/beacon ./sync/inserter ./trie/mpt ./trie/announce ./txpool ./zkvm"
+  },
+  "main_build": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./... and both entrypoints",
+    "exit_code": 0
+  },
+  "main_vet": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go vet ./...",
+    "exit_code": 0
+  },
+  "baseline": {
+    "reference_backend": "upstream/go-ethereum@v1.17.10/tests.StateTest.RunNoVerify",
+    "expected": 12,
+    "executed": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "python": {
+    "normal": {
+      "tests": 167,
+      "log_sha256": "be455b6f37b066d490708eb8f3bb910bb471870309d66812a752508d08e12ae4"
+    },
+    "optimized": {
+      "tests": 167,
+      "log_sha256": "f1b1f86bc98a1ace36f2a243eef55a321a431ce54b678f6b6586eae03e181362"
+    },
+    "devnet_normal": {
+      "tests": 101,
+      "log_sha256": "f795ed9abc9f15de603fe45fcb86952529d219adaf70ec1fead2ceff2f580470"
+    },
+    "devnet_optimized": {
+      "tests": 101,
+      "log_sha256": "dc2088358f68e29a079c1159c1fdcc6e121c0b4057f07801a3b2985363a87bad"
+    },
+    "record": "docs/reviews/pr-179/MERGE_CI.md"
+  },
+  "pq_default_no_cgo_build_vet_module_verify": "pass",
+  "pq_qualification": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "archived_sources": 42,
+    "cases": 2,
+    "distinct_dependencies": 2,
+    "block_deps_hash": "0xe1663a2687a7d258b737f1628cfb540b78bc25567bdd49c08a861e12d6e7e47a",
+    "wire_coverage_digest": "0x4b2cc71bf388eb336ea466aa93a8d661d62da7f12ab9f9830099554328c784c4",
+    "passed_test_events": 141,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "968d8bd270bdf85b565e0e032c0c9a98f1d041f09ef938b5aa1a8311635529fb",
+    "native_log_sha256": "55a93d85724353b353679762dbd7dff8031e1fd42ac6e11c01e9d5ebb7cf977c",
+    "bundle_manifest_sha256": "77d66400ac0bf9355f4e32f113c3fc249aa1cb228174d4eb1b369df27eb0f11a",
+    "source_sha256": {
+      ".github/workflows/pq-8288-i012.yml": "94d8579cc55a1e6c88a109a864a1a68118825c6edfae43240b51f59028ad1514",
+      "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+      "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+      "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+      "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
+      "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+      "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+      "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+      "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+      "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+      "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+      "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "f025e632cd411215f59b88626465df8d7b5c6e3194b37066fe90aaf51bd62c14",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "afdbe8a2125071b67315013270914b2886e71e3b8b98a33bc4ac62ae8aa437a8",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+      "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+      "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+      "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+      "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+      "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+      "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+      "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+      "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+      "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+      "pkg/research/pq8288/draft/transaction.go": "54b0a3b01276ad783552cb08acd963ff368da3105855a8b12b7092b9277185e8",
+      "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
+      "pkg/research/pq8288/go.mod": "6d872546cb8bcc542c924511ef8d4b0c7ad868f59d9f7b3d258e943f29c0563a",
+      "pkg/research/pq8288/go.sum": "0694f38d01892ab5dcf22d247316a2bf2c25f29804d415e2230ab3947d08a93a",
+      "pkg/research/pq8288/integration/aggregate_lifecycle_test.go": "ae04dde323577e18e6e108df56324e7c521acf0ead3c62a5e5a66b5944d4e8cb",
+      "pkg/research/pq8288/integration/execution_controls_test.go": "94d4543f683cff9d6fdcb442f42736c55d72d4372d7e3e950a0cc8b9ccdabb00",
+      "pkg/research/pq8288/integration/execution_test.go": "39d209c2c2b0e9b5a5506788ad2bcc8f177069102e1406f948e2d8d4e15add44",
+      "pkg/research/pq8288/integration/node_e2e_test.go": "8b991ffcef55368ba1aba7b47fefa8a76c8d752491d3bcf0fdf103d3e1e2f61c",
+      "pkg/research/pq8288/integration/node_fixture_test.go": "8cec8ac49c3f70c6913e34f4da9a16d90ffd3463d130d71e88e32a05c8c8b9e0",
+      "pkg/research/pq8288/integration/reorg_e2e_test.go": "576ac240b53d42ce046a5ec214d1d2ce84fce4053ad6839f534b443eb300a46c",
+      "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+      "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d",
+      "tools/hegota/pq_reorg_driver.py": "13ecde0cd784127cd3ac79ec9920b49aaf7b5ba7a4ec4f33c34eb5d43134b05f",
+      "tools/hegota/run_pq_8288_e2e.py": "e9dc34d3adc53f856c882bd7fd8c73245a746c1ca5e35841bed1b94fb9816f2d",
+      "tools/hegota/test_pq_8288_e2e.py": "41c5c04c43df8bbed60610633c90e4e74df609035d0e98a55c9ce7064c194fef",
+      "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
+      "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
+    },
+    "spec_lock_sha256": "9085dc0b0429e4150aad8b057b710141291c603158f2befe9a9c8654e44e5c41",
+    "generator_sha256": "313f288e6ed3c581f778376a7b8406bcc70b9e5c6d72635907ddc6285604cd77"
+  },
+  "pq_subprocess_e2e": {
+    "schema": 1,
+    "scope": "PQ-component-subprocess-e2e",
+    "activation_enabled": false,
+    "new_8288_devnet_qualified": false,
+    "fresh_random_cases": 2,
+    "public_fixture_cases": 1,
+    "negative_controls": {
+      "signature-mutation": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "0e4605f1233f44177161bcea67d7c3bf39907de90449a75bf658868d9f36a8c0"
+      },
+      "signature-swap": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "0e4605f1233f44177161bcea67d7c3bf39907de90449a75bf658868d9f36a8c0"
+      },
+      "unsigned-fee-change": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "0e4605f1233f44177161bcea67d7c3bf39907de90449a75bf658868d9f36a8c0"
+      },
+      "aggregate-mutation": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "aggregate-subset": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "pruned-superset": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "prefixed-proof": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "f9cfadfef6034d1363ae5fc33daca6e609d1bae151e583cd564ce396995812e6"
+      },
+      "dropped-case": {
+        "native_exit": 1,
+        "oracle_accepts": true,
+        "stderr_sha256": "6d9f271d870d3597ece586baf6540f1a3820f8b79a7a63e753e2ca9633b20007"
+      },
+      "duplicate-case": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "639567c2b55f1a5730a5b25b7dbcf329a731d70e777020e3fbf3538c9592295f"
+      },
+      "inflated-scope": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "7323b5ace56b8fc7621593f72ef93bf04e7f2d4e6d0abbb50a174f9121dc4065"
+      },
+      "unpaired-unicode": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "0b8838793bf33e4747b4dddc5e006fa8224b530ccd94dcc1ea37b4ecd89023bc"
+      },
+      "duplicate-json-key": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "3dd68a290691be9a5bd7be489c56b43045e92ef651232ff47beb40d242e70feb"
+      },
+      "missing-proof": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "01c3cce846318162691682ed631028e2c91d93f0c0cfc5b38d3b0633d45c2950"
+      },
+      "oversized-proof": {
+        "native_exit": 1,
+        "oracle_accepts": false,
+        "stderr_sha256": "d574cbf6189fefa18cdc16381b5851af54ad0ab5dfc78e7195043ba30fd22127"
+      },
+      "existing-output": {
+        "native_exit": 1
+      },
+      "ambiguous-mode": {
+        "native_exit": 1
+      },
+      "zero-claims": {
+        "native_exit": 1
+      },
+      "excess-claims": {
+        "native_exit": 1
+      }
+    },
+    "disabled_backend_rejected": true,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "968d8bd270bdf85b565e0e032c0c9a98f1d041f09ef938b5aa1a8311635529fb",
+    "disabled_binary_sha256": "fb0da6819f081b11ae38ab60622038d7b66bf883a0ee5c4ab4dfcd1a1f000466",
+    "spec_lock_sha256": "9085dc0b0429e4150aad8b057b710141291c603158f2befe9a9c8654e44e5c41",
+    "tool_sha256": "e9dc34d3adc53f856c882bd7fd8c73245a746c1ca5e35841bed1b94fb9816f2d",
+    "candidate_revisions": {
+      "8141": "040e94a488a536414436b5a574ccca9355f088ce",
+      "8288": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+      "8437": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+      "8298": "8e888ebe08b05a45f217ab066331962cc1104a34"
+    },
+    "artifacts": {
+      "bundle.json": "2bb7a3b960e99f8807aabe025d5ce508a2d7257eefc0a1f50cf45cef6e39b7c6",
+      "aggregate.proof": "ee8131bba4d7f559c3ede0a1c9cc175b7ec72ee80ddf0a792c6f9ceb8ff85f72",
+      "pruned.proof": "6b4b8cf5aaadf788d7a65d01da5b2e0801907494e366edccd18567f317db43a7"
+    },
+    "archived_sources": 42
+  },
+  "pq_reorg_three_repetitions": {
+    "log_sha256": "d1deb432b184e0c055e36c81f0d14d0514d5dd4876362271de4f9c8e17411e8d",
+    "all_three_passed": true,
+    "scope": "native EL HTTP harness; does not qualify independent CL finality"
+  },
+  "website": {
+    "production_build_exit_code": 0,
+    "export_check_exit_code": 0,
+    "static_pages": 157
+  },
+  "preserved_pr177_package_files": 29,
+  "original_head_ci": {
+    "head": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
+    "checks": 22,
+    "all_passed": true,
+    "scope": "Historical original-source checks, including keyed independent-CL acceptance; not current-merge results."
+  },
+  "historical_reports": [
+    "docs/reviews/pr-179/REORG_VALIDATION.json",
+    "docs/reviews/pr-179/PQ_INTEGRATION_VALIDATION.json"
+  ],
+  "current_hosted_ci": "Follow the latest PR head after publication; local tests do not imply hosted success.",
+  "public_activation": false,
+  "new_independent_client_devnet": false
+}

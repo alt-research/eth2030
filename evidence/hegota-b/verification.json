@@ -4,9 +4,9 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "583ec3d30e20de0799eaecec9a5d6c748264e133bb3893fb1825efa8abbefdff",
+    "log_sha256": "12f78ac53e9f8bd906f73b999936b200dc27ea294a608d919ab29b2b842c0cda",
     "named": {
-      "pass": 24652,
+      "pass": 24658,
       "skip": 124
     },
     "packages": {
@@ -173,7 +173,7 @@
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
   "tested_merge_parents": [
-    "9addfb70d1d63604c96cd4b5da3daae1392b208d",
-    "09848f0743c05ae5cc3b0d6952b1066fcd2e5a87"
+    "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
+    "2ecbe5a3040f231fa70f11c4e9930499305a945d"
   ]
 }

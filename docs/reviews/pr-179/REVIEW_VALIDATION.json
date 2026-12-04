@@ -1,0 +1,87 @@
+{
+  "review_date": "2026-12-03 Asia/Shanghai",
+  "reviewed_head": "98c3b37d177eb7af9a4d8b790d0f6fd6cc6e0c47",
+  "scope": "I0-I2 follow-up input, ownership and evidence review; activation disabled",
+  "qualification": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "archived_sources": 41,
+    "cases": 2,
+    "distinct_dependencies": 2,
+    "block_deps_hash": "0xe1663a2687a7d258b737f1628cfb540b78bc25567bdd49c08a861e12d6e7e47a",
+    "wire_coverage_digest": "0x4b2cc71bf388eb336ea466aa93a8d661d62da7f12ab9f9830099554328c784c4",
+    "passed_test_events": 99,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "d74baabdd1c5311a3aa01e9d6da638bff3336ee221ac0a2c225e3ac93fb90681",
+    "native_log_sha256": "e6f9ac836b3a460d87669f278418ebc70791ea537a3cc0e59a76834f6b2bd3bb",
+    "bundle_manifest_sha256": "2e1e7804e70627bc7225226d5fdef116a2546503b8bc462068ac90790f19719e",
+    "source_sha256": {
+      "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+      "pkg/core/types/frame_proof12714.go": "4e4cd4730013e2acc88b6087216875d49905200540932363b8daf117a7032b9b",
+      "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+      "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+      "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+      "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+      "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "a6e413bf9de59dca9c7f4446e625ad507cbbf38d3af25ecb8c58bc3c72e70a6d",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "c7afce6e74f8dd56bcada4aacd4fea95e92852e0924a2cb426d9dc541f479654",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+      "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+      "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+      "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+      "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+      "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+      "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+      "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+      "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+      "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+      "pkg/research/pq8288/draft/transaction.go": "556a5c452ee8eced320fe7749babd9364f6ada99130e2ca215d9c13a6cfb111f",
+      "pkg/research/pq8288/draft/transaction_test.go": "9c5b65231c05da13f042fdf1e809bf32e3e18bf8b142db2a396a5b62efe3cc4b",
+      "pkg/research/pq8288/go.mod": "890276fd5f3f7eed4bd2021c0b195daa8de36c82f7cc3b0bd005948de5265f85",
+      "pkg/research/pq8288/go.sum": "3e4f6cdc3d8af06fb892b625d6c30144902e6121b38cbbc8de2aa247cca7a1ec",
+      "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017"
+    },
+    "spec_lock_sha256": "b004dbd8574aebec459af40698ff30e5c71b4bbb57d23bb4ec8b2724b664d29f",
+    "generator_sha256": "bbcea531aa333e833d43707de364fbbe1a1ad134c95ed4b0c13e463e49acaaa0"
+  },
+  "native_tests": {
+    "named_passes": 99,
+    "failed": 0,
+    "skipped": 0,
+    "packages": 5,
+    "race": true
+  },
+  "python_pq_suite": {
+    "normal": 9,
+    "optimized": 9
+  },
+  "checks": [
+    "default module tests",
+    "cgo-disabled module tests with leanvm tag",
+    "native build",
+    "native vet",
+    "go mod verify",
+    "isolated HASCLAIM VM regression"
+  ],
+  "existing_artifact_readmission": {
+    "two_case_bundle": true,
+    "256_case_bundle": true,
+    "new_256_case_generation_claimed": false
+  },
+  "negative_controls": {
+    "previous_no_op_runner_crypto_qualified": true,
+    "review_no_op_runner_exit": 1,
+    "both_invalid_proofs_with_updated_digests_rejected": true
+  },
+  "rlp_10000_item_allocations": {
+    "envelope": 2,
+    "frames": 3,
+    "frame_fields": 6,
+    "stripped_pair": 7
+  },
+  "prior_evidence": "VALIDATION.json is historical evidence, not relabeled as this review run",
+  "hosted_checks": "Fixes pushed in fc6376b9; current-head results: https://github.com/alt-research/eth2030/pull/179/checks. Prior green checks are not relabeled."
+}

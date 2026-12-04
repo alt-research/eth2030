@@ -1,0 +1,516 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "completed_utc": "2026-12-03T17:01:36.296067+00:00",
+  "tested_worktree_base": "f9f18685a5b9443d13c3cea9ac77e4cb36691b34",
+  "upstream": {
+    "observed_utc": "2026-12-03 17:00:58 UTC",
+    "published_revision": "94433ac718cc93de3a0cc1ce674c019ccd4d1d5f",
+    "candidates": [
+      {
+        "name": "8141",
+        "url": "https://github.com/ethereum/EIPs/pull/12714",
+        "head": "040e94a488a536414436b5a574ccca9355f088ce",
+        "state": "open",
+        "updated_at": "2026-12-03T11:41:56Z",
+        "merged_at": null
+      },
+      {
+        "name": "8288",
+        "url": "https://github.com/ethereum/EIPs/pull/12787",
+        "head": "87000095e49d539ea818daadcfaacc42fdb8df6e",
+        "state": "open",
+        "updated_at": "2026-12-02T09:51:16Z",
+        "merged_at": null
+      },
+      {
+        "name": "8437",
+        "url": "https://github.com/ethereum/EIPs/pull/12784",
+        "head": "acf1d0bd530e2cc5fe88c0aa231677e357fbb778",
+        "state": "open",
+        "updated_at": "2026-12-02T00:51:31Z",
+        "merged_at": null
+      },
+      {
+        "name": "8298",
+        "url": "https://github.com/ethereum/EIPs/pull/12716",
+        "head": "8e888ebe08b05a45f217ab066331962cc1104a34",
+        "state": "open",
+        "updated_at": "2026-12-03T15:39:17Z",
+        "merged_at": null
+      },
+      {
+        "name": "engine",
+        "url": "https://github.com/ethereum/execution-apis/pull/1028",
+        "head": "d2a7534cdd4a3e64487dc30a68f9dc4d6261c700",
+        "state": "open",
+        "updated_at": "2026-12-01T19:38:09Z",
+        "merged_at": null
+      }
+    ],
+    "discussions": [
+      {
+        "name": "8141 issues",
+        "count": 10,
+        "latest": [
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12714#issuecomment-7347296204",
+            "updated_at": "2026-12-02T13:41:46Z"
+          },
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12714#issuecomment-7377058888",
+            "updated_at": "2026-12-03T11:41:56Z"
+          }
+        ]
+      },
+      {
+        "name": "8141 inline",
+        "count": 5,
+        "latest": [
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12714#discussion_r4777064447",
+            "updated_at": "2026-12-02T22:33:33Z"
+          },
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12714#discussion_r4782584966",
+            "updated_at": "2026-12-03T10:12:24Z"
+          }
+        ]
+      },
+      {
+        "name": "8141 reviews",
+        "count": 5,
+        "latest": [
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12714#pullrequestreview-6160231188",
+            "updated_at": "2026-12-02T22:33:33Z"
+          },
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12714#pullrequestreview-6167021393",
+            "updated_at": "2026-12-03T10:12:24Z"
+          }
+        ]
+      },
+      {
+        "name": "8288 issues",
+        "count": 1,
+        "latest": [
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12787#issuecomment-7319315568",
+            "updated_at": "2026-12-02T09:51:16Z"
+          }
+        ]
+      },
+      {
+        "name": "8288 inline",
+        "count": 0,
+        "latest": []
+      },
+      {
+        "name": "8437 inline",
+        "count": 0,
+        "latest": []
+      },
+      {
+        "name": "8298 issues",
+        "count": 11,
+        "latest": [
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12716#issuecomment-7285777326",
+            "updated_at": "2026-11-30T17:23:24Z"
+          },
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12716#issuecomment-7295324745",
+            "updated_at": "2026-11-30T23:47:05Z"
+          }
+        ]
+      },
+      {
+        "name": "8298 inline",
+        "count": 54,
+        "latest": [
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12716#discussion_r4787145365",
+            "updated_at": "2026-12-03T15:36:50Z"
+          },
+          {
+            "url": "https://github.com/ethereum/EIPs/pull/12716#discussion_r4787145903",
+            "updated_at": "2026-12-03T15:36:53Z"
+          }
+        ]
+      },
+      {
+        "name": "engine inline",
+        "count": 0,
+        "latest": []
+      }
+    ],
+    "overlaps": [
+      {
+        "pr": 176,
+        "files": [
+          "docs/reviews/pr-175/NATIVE_QUALIFICATION.json",
+          "evidence/hegota-a/runtime.json",
+          "evidence/hegota-a/skipped-tests.json",
+          "evidence/hegota-a/verification.json",
+          "evidence/hegota-e/verification.json"
+        ],
+        "head": "f086b91fe05abd73adc7544e14f19c014d3e2f86"
+      },
+      {
+        "pr": 177,
+        "files": [
+          "docs/reviews/pr-175/NATIVE_QUALIFICATION.json",
+          "evidence/hegota-a/runtime.json",
+          "evidence/hegota-a/skipped-tests.json",
+          "evidence/hegota-a/verification.json",
+          "evidence/hegota-e/verification.json"
+        ],
+        "head": "9addfb70d1d63604c96cd4b5da3daae1392b208d"
+      }
+    ],
+    "forums": [
+      {
+        "topic": 27617,
+        "url": "https://ethereum-magicians.org/t/27617",
+        "posts_count": 184,
+        "last_posted_at": "2026-12-02T19:50:06.222Z",
+        "latest": [
+          {
+            "number": 187,
+            "updated_at": "2026-11-20T01:32:37.281Z"
+          },
+          {
+            "number": 188,
+            "updated_at": "2026-11-30T17:42:08.003Z"
+          },
+          {
+            "number": 189,
+            "updated_at": "2026-12-01T22:26:15.242Z"
+          },
+          {
+            "number": 190,
+            "updated_at": "2026-12-02T19:50:06.222Z"
+          }
+        ]
+      },
+      {
+        "topic": 28723,
+        "url": "https://ethereum-magicians.org/t/28723",
+        "posts_count": 15,
+        "last_posted_at": "2026-11-16T16:42:10.359Z",
+        "latest": [
+          {
+            "number": 12,
+            "updated_at": "2026-09-30T18:56:40.135Z"
+          },
+          {
+            "number": 13,
+            "updated_at": "2026-10-19T10:53:54.930Z"
+          },
+          {
+            "number": 14,
+            "updated_at": "2026-11-01T18:56:33.280Z"
+          },
+          {
+            "number": 15,
+            "updated_at": "2026-11-16T16:42:10.359Z"
+          }
+        ]
+      },
+      {
+        "topic": 29934,
+        "url": "https://ethereum-magicians.org/t/29934",
+        "posts_count": 2,
+        "last_posted_at": "2026-11-18T01:19:46.527Z",
+        "latest": [
+          {
+            "number": 1,
+            "updated_at": "2026-12-01T13:12:39.180Z"
+          },
+          {
+            "number": 2,
+            "updated_at": "2026-11-18T01:19:46.527Z"
+          }
+        ]
+      },
+      {
+        "topic": 28779,
+        "url": "https://ethereum-magicians.org/t/28779",
+        "posts_count": 26,
+        "last_posted_at": "2026-12-02T18:17:06.180Z",
+        "latest": [
+          {
+            "number": 23,
+            "updated_at": "2026-11-24T14:27:14.790Z"
+          },
+          {
+            "number": 24,
+            "updated_at": "2026-12-02T18:22:27.186Z"
+          },
+          {
+            "number": 25,
+            "updated_at": "2026-12-02T04:10:23.030Z"
+          },
+          {
+            "number": 26,
+            "updated_at": "2026-12-02T18:17:06.180Z"
+          }
+        ]
+      }
+    ]
+  },
+  "finding_fixes": [
+    "Reject replayed, orphaned, duplicate and unfinished native log lifecycles; exact package ownership; bounded input and unique counting",
+    "Reject unpaired JSON surrogate escapes consistently in Go and Python; preserve valid Unicode scalars and escaped literals"
+  ],
+  "consensus_rule_changes": false,
+  "activation_enabled": false,
+  "candidate_heads_changed": false,
+  "published_delta": [
+    "EIPS/eip-8530.md added"
+  ],
+  "candidate_archives_changed": false,
+  "qualification": {
+    "scope": "I0-I2-component-qualification",
+    "crypto_qualified": true,
+    "activation_enabled": false,
+    "archived_sources": 42,
+    "cases": 2,
+    "distinct_dependencies": 2,
+    "block_deps_hash": "0xe1663a2687a7d258b737f1628cfb540b78bc25567bdd49c08a861e12d6e7e47a",
+    "wire_coverage_digest": "0x4b2cc71bf388eb336ea466aa93a8d661d62da7f12ab9f9830099554328c784c4",
+    "passed_test_events": 112,
+    "binary_matches_current_build": true,
+    "native_negative_probes": 2,
+    "binary_sha256": "db5dba4e2ad3b95d9577210d3ee96b0d156d676192cbddee4a66ce143f123ee2",
+    "native_log_sha256": "09ae349173d6b667728c2f2748f876bac2ecc2344fb8b7d167e320230f83af9f",
+    "bundle_manifest_sha256": "ddda2fb553ecb222b801987d6e0990679d992fe9ccd7407b80460d42071648fe",
+    "source_sha256": {
+      "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+      "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+      "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+      "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
+      "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+      "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+      "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+      "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+      "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+      "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+      "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "f025e632cd411215f59b88626465df8d7b5c6e3194b37066fe90aaf51bd62c14",
+      "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "afdbe8a2125071b67315013270914b2886e71e3b8b98a33bc4ac62ae8aa437a8",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+      "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+      "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+      "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+      "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+      "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+      "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+      "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+      "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+      "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+      "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+      "pkg/research/pq8288/draft/transaction.go": "54b0a3b01276ad783552cb08acd963ff368da3105855a8b12b7092b9277185e8",
+      "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
+      "pkg/research/pq8288/go.mod": "890276fd5f3f7eed4bd2021c0b195daa8de36c82f7cc3b0bd005948de5265f85",
+      "pkg/research/pq8288/go.sum": "3e4f6cdc3d8af06fb892b625d6c30144902e6121b38cbbc8de2aa247cca7a1ec",
+      "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017",
+      "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+      "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
+    },
+    "spec_lock_sha256": "0fb57cf82c05d708c1640c0e2d66b4b4470a7b58b2aec4616ddac3a0fdcbea9f",
+    "generator_sha256": "d584cac40db85b6ab22e055096846d98c515c8150c502264fe4e4b74bf7d050c"
+  },
+  "controls": {
+    "python_each_mode": 153,
+    "pq_python_each_mode": 12,
+    "native_race_named_passes": 112,
+    "native_packages": 8,
+    "native_failures": 0,
+    "native_skips": 0,
+    "default_tests": "pass",
+    "cgo_disabled_native_tag_tests": "pass",
+    "native_module_verification": "pass",
+    "native_vet": "pass",
+    "native_build": "pass",
+    "main_build": "pass",
+    "shared_vet": "pass",
+    "new_two_case_generation_and_readmission": "pass",
+    "existing_256_case_readmission": "pass",
+    "new_256_case_proving_claimed": false,
+    "replayed_real_log": "rejected"
+  },
+  "record_validators": {
+    "A": {
+      "result": "pass",
+      "scope_eips": 72,
+      "local_source_hashes_checked": 99,
+      "source_files_locked": 108,
+      "profiles": 9,
+      "decisions": 9,
+      "codec_goldens": 7,
+      "acceptance": {
+        "complete": true,
+        "tasks": 7,
+        "criteria": 26
+      }
+    },
+    "B": {
+      "result": "pass",
+      "tasks": 12,
+      "criteria": 36,
+      "native_tests": 79,
+      "8250_oracle": "isolated; historical D01-open provenance; public composition qualified in Group C"
+    },
+    "C": {
+      "result": "pass",
+      "tasks": 10,
+      "criteria": 40,
+      "native_consumers": 106,
+      "public_complete": false,
+      "public_gates": {
+        "PAYMASTER-CODE": "Upstream standardization/fork pin: exact PR-12041 proposal is implemented and explicitly selectable, but remains unmerged."
+      }
+    },
+    "D": {
+      "result": "pass",
+      "tasks": 8,
+      "criteria": 32,
+      "native_consumers": 55,
+      "public_complete": false
+    },
+    "E": {
+      "result": "pass",
+      "tasks": 9,
+      "criteria": 36,
+      "native_consumers": 53,
+      "public_complete": false
+    },
+    "M01": {
+      "m0_source_contract": "pass",
+      "profile": "proof-12714-9c7074e0",
+      "independent_goldens": 14,
+      "portable_cases": 4,
+      "runner_checked": false,
+      "m1_complete": false,
+      "public_activation": false
+    },
+    "M1": {
+      "native_selected_profile": "pass",
+      "required_tests": 21,
+      "m1_complete": false,
+      "public_activation": false
+    },
+    "sources": {
+      "scope": "source-lock-only",
+      "crypto_qualified": false,
+      "activation_enabled": false,
+      "archived_sources": 42,
+      "source_sha256": {
+        "pkg/core/proof12714/verifier.go": "d76409427ecb68135a44222f9bebc94fa2d66388de3488327b87b9022dc120e8",
+        "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+        "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
+        "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
+        "pkg/core/vm/claim_policy_8141_research.go": "e6af1f1cea7ebc35ba70c3280efdcbf3194dff9e3c3eb855bd340d06f44e3972",
+        "pkg/core/vm/claim_policy_8141_research_test.go": "6b8ac4fd04a1339f3fa0ba32415448e036a2108d4ca4278f4c416c5011e234a6",
+        "pkg/crypto/leansphincs/verify.go": "14f220e58e55810837d15dc3ff71b69398aa1355e7787a57652892aa14a33b9a",
+        "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+        "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
+        "pkg/go.mod": "068da9f230c1bee78eb3bb3227c7446f3edfb249a759db61aeffa3c4a4f0a223",
+        "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+        "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json.go": "f025e632cd411215f59b88626465df8d7b5c6e3194b37066fe90aaf51bd62c14",
+        "pkg/research/pq8288/cmd/pq-8288-lab/bundle_json_test.go": "afdbe8a2125071b67315013270914b2886e71e3b8b98a33bc4ac62ae8aa437a8",
+        "pkg/research/pq8288/cmd/pq-8288-lab/main.go": "df934001522bd93ef9c9044b1e2b785b8aeec76cc8c4dae4735b1afa1ab3e8c9",
+        "pkg/research/pq8288/cmd/pq-8288-lab/main_test.go": "11df7a41e6c61b1d68d3c795489d028f5164ef7aaf130fa61081b8a52e0a1a74",
+        "pkg/research/pq8288/crypto/backend.go": "2580059934683920981523011fbad36ba5b6aa1042f3b95157de9b86b5f9fcc5",
+        "pkg/research/pq8288/crypto/backend_test.go": "41b03a732da145309b4f0012f188460e89a2dc88acb519d7025b555118cf1e0b",
+        "pkg/research/pq8288/crypto/native.go": "ed25d5cc07fbbd2b6c817fcfb65390725ee37add9d414ab1aa10302d861a4dd2",
+        "pkg/research/pq8288/crypto/native_test.go": "c90f6db81f35f2e07709d50e3a34a34ac8097536521f2529b75f6e37e30b1ab7",
+        "pkg/research/pq8288/crypto/unavailable.go": "f1d57df35a026078523e57177847f6b9af2ce52bfdee8abacbc0af5d4807230c",
+        "pkg/research/pq8288/crypto/unavailable_test.go": "35b6c7ec321be3892d4c920a586a00d67d917be886166fc5373cc607ffe7cf5b",
+        "pkg/research/pq8288/draft/claims.go": "5935900552e4401f33f0ebf54c70125e9bc33a011e1f8cacb0c49a1a952d74ca",
+        "pkg/research/pq8288/draft/default_test.go": "b19433598d7f82959fae15bace1857a529fdeaca7411fe4303c41bc12b0da77c",
+        "pkg/research/pq8288/draft/native_test.go": "2ee0ed3a29a347c916cda0df8e4f2830220ebdd48983dde2315dad52781b646e",
+        "pkg/research/pq8288/draft/transaction.go": "54b0a3b01276ad783552cb08acd963ff368da3105855a8b12b7092b9277185e8",
+        "pkg/research/pq8288/draft/transaction_test.go": "4a6006115621acef64f214742b267413783e4f6b4131d819fce9360962cac8a8",
+        "pkg/research/pq8288/go.mod": "890276fd5f3f7eed4bd2021c0b195daa8de36c82f7cc3b0bd005948de5265f85",
+        "pkg/research/pq8288/go.sum": "3e4f6cdc3d8af06fb892b625d6c30144902e6121b38cbbc8de2aa247cca7a1ec",
+        "pkg/research/pq8288/integration/execution_test.go": "451de24afc06694acd0b57448ba2303c82f5b48a5ea8376d9fea9ebd2f525017",
+        "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+        "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d"
+      },
+      "spec_lock_sha256": "0fb57cf82c05d708c1640c0e2d66b4b4470a7b58b2aec4616ddac3a0fdcbea9f",
+      "generator_sha256": "d584cac40db85b6ab22e055096846d98c515c8150c502264fe4e4b74bf7d050c"
+    }
+  },
+  "logs": {
+    "pq-r2-native.jsonl": {
+      "sha256": "bb9b0bd66101fb15f91ecc294a912783e3d643a73f7b0b322e9f3576190a9bc6",
+      "bytes": 89339
+    },
+    "pq-r2-shared.jsonl": {
+      "sha256": "f4908b2762118d7ccaa82e39f3982ddc335ccb40ab2799e7cd9d29e2f2d8b818",
+      "bytes": 9601
+    },
+    "pq-r2-qualification-tests.jsonl": {
+      "sha256": "09ae349173d6b667728c2f2748f876bac2ecc2344fb8b7d167e320230f83af9f",
+      "bytes": 98940
+    },
+    "pq-r2-python.log": {
+      "sha256": "1e340be4e02102f14f3e8d230e6699ddc97766926ddb795a4c328b3ed0e05f19",
+      "bytes": 254
+    },
+    "pq-r2-python-opt.log": {
+      "sha256": "ed68a5d2d696ad6e61fe73d9c65d60a1f4d4cbafb0cf76653b53a57fb03509e3",
+      "bytes": 254
+    },
+    "pq-r2-python-pq.log": {
+      "sha256": "0e6dd62c684caadf519268e332d72494eb7ff4d7bfd4cc37400be4fa714a9de7",
+      "bytes": 111
+    },
+    "pq-r2-python-pq-opt.log": {
+      "sha256": "c573e0603dda9735f812f29e091aa364a4b4d47f0a70cae4a1c6f1fff35260ec",
+      "bytes": 111
+    },
+    "pq-r2-generate.log": {
+      "sha256": "2eba0fe355c991ad1cd43ce431ca7c06e9fbbb78124a11cc2fc1615f6d53722d",
+      "bytes": 116
+    },
+    "pq-r2-256.log": {
+      "sha256": "7e89fe56dd4b9ae71f800e68265815fc587f36aa5bb2bc365acd01d8248ce5b3",
+      "bytes": 93
+    }
+  },
+  "additional_source_sha256": {
+    "tools/hegota/check_pq_8288.py": "d584cac40db85b6ab22e055096846d98c515c8150c502264fe4e4b74bf7d050c",
+    "tools/hegota/test_pq_8288.py": "0ea89554194ca7949bac7d4e66c8e47a8064ab560d3f430a75463b34095d5246",
+    ".github/workflows/pq-8288-i012.yml": "e785caba16b88f69247c931192556a2f2dbcd7a80b3bbe527a15d9dd7c06acd8"
+  },
+  "prior_main_evidence": {
+    "head": "6bf3293685ff66748ce30aeee64eca1bd773bd82",
+    "main_client_source_and_dependencies_unchanged": true,
+    "complete_normal_named_passes": 24603,
+    "complete_race_named_passes": 24603,
+    "optional_named_skips_each_mode": 124,
+    "passing_packages_each_mode": 228,
+    "no_test_packages_each_mode": 21,
+    "records": {
+      "LATEST_SPEC_AUDIT.json": "60db7410bef23be136267a116b42a9d6f804afd91d41bc6e99a395ea3641d73a",
+      "SHARED_SAFETY_VALIDATION.json": "f91afdc80a96324f7483b49cc779c145d6ab3b5e50bd64b08d4712aabcdb5ff1"
+    },
+    "historical_run_identity_preserved": true
+  },
+  "current_head_hosted_checks": "https://github.com/alt-research/eth2030/pull/179/checks",
+  "hosted_note": "Check the actual pushed head; prior green head 6bf32936 is historical. No future result is asserted by this local record.",
+  "remaining_gates": [
+    "B01",
+    "B02",
+    "B03",
+    "B04",
+    "B05",
+    "B06",
+    "B07",
+    "B08"
+  ]
+}

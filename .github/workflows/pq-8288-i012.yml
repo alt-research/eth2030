@@ -1,0 +1,79 @@
+name: PQ 8288 I0-I2 components
+
+on:
+  pull_request:
+    paths: ['pkg/**', 'specs/hegota/experiments/pq-8288-i0-i2/**', 'tools/hegota/**', '.github/workflows/pq-8288-i012.yml']
+  push:
+    branches: [master]
+    paths: ['pkg/**', 'specs/hegota/experiments/pq-8288-i0-i2/**', 'tools/hegota/**', '.github/workflows/pq-8288-i012.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pq-8288-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  components:
+    name: Real PQ signatures and exact leanVM claims (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.8'
+          cache-dependency-path: |
+            pkg/go.sum
+            pkg/research/pq8288/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Verify fixed sources and independent oracle controls
+        run: |
+          python3 tools/hegota/check_pq_8288.py
+          python3 -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
+          python3 -O -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
+          python3 -m unittest discover -s tools/hegota -p test_transaction_confirmation.py
+          python3 -O -m unittest discover -s tools/hegota -p test_transaction_confirmation.py
+          python3 -m unittest discover -s pkg/devnet/kurtosis/scripts -p test_hegota_feature_e2e.py
+          python3 -O -m unittest discover -s pkg/devnet/kurtosis/scripts -p test_hegota_feature_e2e.py
+      - name: Verify the isolated native module and disabled-backend behavior
+        working-directory: pkg/research/pq8288
+        run: |
+          test -z "$(gofmt -l .)"
+          env -u GOROOT go mod verify
+          env -u GOROOT go test ./... -count=1
+          env -u GOROOT CGO_ENABLED=0 go test -tags leanvm ./... -count=1
+          env -u GOROOT go vet -tags leanvm ./...
+          env -u GOROOT go test -p=1 -race -tags leanvm -json -count=1 ./... > "$RUNNER_TEMP/pq-native.jsonl"
+          env -u GOROOT go build -buildvcs=false -tags leanvm -o "$RUNNER_TEMP/pq-8288-lab" ./cmd/pq-8288-lab
+          env -u GOROOT CGO_ENABLED=0 go build -buildvcs=false -tags leanvm -o "$RUNNER_TEMP/pq-8288-disabled" ./cmd/pq-8288-lab
+      - name: Verify shared decoding, signature cache and isolated HASCLAIM VM semantics
+        run: env -u GOROOT go -C pkg test -race -json -count=1 -run '^(TestProof12714DecodeBounds|TestResearchHasClaim8141GasStackAndSelectors|TestSignatureCache_Concurrent.*|TestAnnounceBinaryTrie_(ThreadSafety|ConcurrentReadersHashCaching))$' ./core/types ./core/vm ./crypto ./trie/announce >> "$RUNNER_TEMP/pq-native.jsonl"
+      - name: Generate real proofs and independently re-admit evidence
+        run: |
+          "$RUNNER_TEMP/pq-8288-lab" -out "$RUNNER_TEMP/pq-bundle" -public-fixture -claims 2
+          "$RUNNER_TEMP/pq-8288-lab" -verify "$RUNNER_TEMP/pq-bundle"
+          python3 tools/hegota/check_pq_8288.py --bundle "$RUNNER_TEMP/pq-bundle" --binary "$RUNNER_TEMP/pq-8288-lab" --log "$RUNNER_TEMP/pq-native.jsonl" > "$RUNNER_TEMP/pq-qualification.json"
+          git rev-parse HEAD > "$RUNNER_TEMP/pq-source.txt"
+      - name: Execute real subprocess PQ lifecycle and fail-closed controls
+        run: python3 tools/hegota/run_pq_8288_e2e.py --binary "$RUNNER_TEMP/pq-8288-lab" --disabled-binary "$RUNNER_TEMP/pq-8288-disabled" --out "$RUNNER_TEMP/pq-e2e" > "$RUNNER_TEMP/pq-e2e.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pq-8288-i012-${{ matrix.runner }}
+          path: |
+            ${{ runner.temp }}/pq-native.jsonl
+            ${{ runner.temp }}/pq-qualification.json
+            ${{ runner.temp }}/pq-source.txt
+            ${{ runner.temp }}/pq-bundle/
+            ${{ runner.temp }}/pq-e2e.json
+            ${{ runner.temp }}/pq-e2e/
+          if-no-files-found: error

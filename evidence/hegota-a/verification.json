@@ -1,13 +1,13 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_base_commit": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+  "source_base_commit": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
   "branch_baseline": "81ad019f7fe8d1c73cfc09ddd10668157d8edade",
-  "source_fingerprint_sha256": "a6562ba5061781deac2381f55d160f341180898ee44f8f67eb0c0eb90cef3e82",
+  "source_fingerprint_sha256": "5f4028f19fc2a0b7f0f667c95ca46e0e8326bfeb331cf2711a91dd4cbaff684d",
   "host": {
     "os": "darwin",
     "architecture": "arm64",
-    "go": "go1.26.8"
+    "go": "go version go1.26.8 darwin/arm64"
   },
   "build": {
     "command": "env -u GOROOT GOFLAGS=-p=4 go build ./... and both entrypoints",
@@ -18,9 +18,9 @@
     "exit_code": 0
   },
   "full_suite": {
-    "log_sha256": "583ec3d30e20de0799eaecec9a5d6c748264e133bb3893fb1825efa8abbefdff",
+    "log_sha256": "12f78ac53e9f8bd906f73b999936b200dc27ea294a608d919ab29b2b842c0cda",
     "named_test_or_subtest_events": {
-      "pass": 24652,
+      "pass": 24658,
       "fail": 0,
       "skip": 124
     },
@@ -35,21 +35,21 @@
     "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./..."
   },
   "race_suite": {
-    "log_sha256": "a252ed18ce613e0b01fb67283c3d081cb65b8acf5b6ff43131e7ade0ca672392",
+    "log_sha256": "965501c677cdd0725bf36374abd7fc00f18bb9a02d36356fca6195a6e3ef6ca2",
     "named_test_or_subtest_events": {
-      "pass": 14169,
+      "pass": 14366,
       "fail": 0,
       "skip": 124
     },
     "package_events": {
-      "pass": 48,
+      "pass": 50,
       "fail": 0,
       "skip": 0
     },
-    "started_packages": 48,
-    "completed_packages": 48,
+    "started_packages": 50,
+    "completed_packages": 50,
     "exit_code": 0,
-    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race -json -count=1 -timeout=15m ./bal ./cmd/eth2030 ./cmd/hegota-e-fixture ./cmd/hegota-feature-fixture ./cmd/hegota-lab ./cmd/send-frame ./consensus ./core ./core/block ./core/chain ./core/config ./core/eftest ./core/eips ./core/execution ./core/framepay ./core/frameproof ./core/rawdb ./core/types ./core/vm ./crypto/bls ./crypto/leansphincs ./crypto/pqc ./das/custody ./eiptest ./engine ./engine/blobsbundle ./engine/payload ./epbs ./eth ./focil ./focil/heze ./node ./node/backend ./p2p ./p2p/ethproto ./proofs ./research/hegota/proof12714 ./rlp ./rpc ./rpc/batch ./rpc/ethapi ./rpc/types ./ssz ./sync/beacon ./sync/inserter ./trie/mpt ./txpool ./zkvm"
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race -json -count=1 -timeout=15m ./bal ./cmd/eth2030 ./cmd/hegota-e-fixture ./cmd/hegota-feature-fixture ./cmd/hegota-lab ./cmd/send-frame ./consensus ./core ./core/block ./core/chain ./core/config ./core/eftest ./core/eips ./core/execution ./core/framepay ./core/frameproof ./core/rawdb ./core/types ./core/vm ./crypto ./crypto/bls ./crypto/leansphincs ./crypto/pqc ./das/custody ./eiptest ./engine ./engine/blobsbundle ./engine/payload ./epbs ./eth ./focil ./focil/heze ./node ./node/backend ./p2p ./p2p/ethproto ./proofs ./research/hegota/proof12714 ./rlp ./rpc ./rpc/batch ./rpc/ethapi ./rpc/types ./ssz ./sync/beacon ./sync/inserter ./trie/mpt ./trie/announce ./txpool ./zkvm"
   },
   "baseline": {
     "reference_backend": "upstream/go-ethereum@v1.17.10/tests.StateTest.RunNoVerify",
@@ -61,8 +61,8 @@
   },
   "python_checks": {
     "source_admission": "72 proposals; 15 repository roles; 108 pinned files; 99 local normative hashes",
-    "checker_regressions": 141,
-    "log_sha256": "5f7fd5ee9930f5f633afc10b86721f1a0c15ca42c55c8a8ed9d9c7fa930567f1",
+    "checker_regressions": 167,
+    "log_sha256": "be455b6f37b066d490708eb8f3bb910bb471870309d66812a752508d08e12ae4",
     "codec_goldens": 7,
     "arithmetic_oracles": 5,
     "native_gas_cases": 5,
@@ -72,8 +72,8 @@
     "additional_boundary_vectors": 25,
     "unexecuted_latest_spec_seeds": 0,
     "optimized_mode": {
-      "checker_regressions": 141,
-      "log_sha256": "d3d1c288b310e2912a41d05eb8dc143c3a49e6a9fa173cc95598570bae62984d"
+      "checker_regressions": 167,
+      "log_sha256": "f1b1f86bc98a1ace36f2a243eef55a321a431ce54b678f6b6586eae03e181362"
     },
     "pending_recheck": false
   },
@@ -81,8 +81,8 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "a6562ba5061781deac2381f55d160f341180898ee44f8f67eb0c0eb90cef3e82",
-    "test_log_sha256": "583ec3d30e20de0799eaecec9a5d6c748264e133bb3893fb1825efa8abbefdff",
+    "source_fingerprint_sha256": "5f4028f19fc2a0b7f0f667c95ca46e0e8326bfeb331cf2711a91dd4cbaff684d",
+    "test_log_sha256": "12f78ac53e9f8bd906f73b999936b200dc27ea294a608d919ab29b2b842c0cda",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
       "github.com/eth2030/eth2030/core/chain::TestValidatedBALStorageDetectsCorruptionAndPreservesPrunedBody": "pass",
@@ -194,16 +194,17 @@
     "docs/reviews/pr-173/CI_RESTART_FIX.json": "f7ad7f93a487bd51ac2548bcd4a40426d7d7193ba0cd523706c940d0584895f8",
     "docs/reviews/pr-173/DEVNET_TESTING.md": "a6478bf0d49cfdf7bd0f28d8fa70d12f006334b15484199be9f0f0928516aeef",
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
+    "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "64def3260c0b1bea574d3b122e55fdb8e501c445cb10f70af9b5af693e5e0f4f",
+    "evidence/hegota-a/runtime.json": "f72410c2bee82d660bec9a4a98f8717a05cef6df1c74d9bcaf52f77000fabbc3",
     "evidence/hegota-a/skipped-tests.json": "803622a5d49d1ce2b6ae1f483d78ddfde1cad5e4c807eda0f5b40b311b1c0ced",
-    "evidence/hegota-b/verification.json": "2569c02e8021efd43f47855957824d6debe28c5cda1dd603ac74fbb11a32c584",
-    "evidence/hegota-c/verification.json": "09444344a9b9cd0db30683b926b5fe0491e6adc5d0fbc0c3bc85b2ebf521dad3",
-    "evidence/hegota-d/verification.json": "0447149b8ef5521943ac7dbcdfb9459401e6503fa606301ab7cd382c8ca359e0",
+    "evidence/hegota-b/verification.json": "89eae24bd9f3e1cc990f99ee5a24d53f053172a1d1d4bf40a5295d032199c2a3",
+    "evidence/hegota-c/verification.json": "a752c88233a0062cc9d40d21ed7d17cbd1c16390662891900ecb70174f7fd175",
+    "evidence/hegota-d/verification.json": "9ca33edea91497fca6b96240a630a1f3fb80fb17cb0e9d7efe5af880448661ec",
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "29a9fecfcaf3eff99483d6e9568d4a79f375a51f91442d8d2717241d1ea2e299",
-    "evidence/hegota-e/verification.json": "14dc3b8de939fb2e7e78db03428d8a067cf1014b9d1774f2a8d29c8d235e1e78",
+    "evidence/hegota-e/verification.json": "d7870a833ed8d0165cf354b0e285359f0c65fd05b7f4345f4a285c0d953b6577",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -351,7 +352,8 @@
     "pkg/core/types/frame_8272_test.go": "780497f8768da9ecbacc5c2a3fb751f6e6ae63a8ac2d61afe0ea085b5ca43dec",
     "pkg/core/types/frame_extensions_d.go": "68541de09ec4e4a500c20e71caaf30a3664f12d2288b3f7f3eb2ec812ccb1748",
     "pkg/core/types/frame_extensions_d_test.go": "483ace78f92325515b126e043ba9833392045cdf1dcbef43f014b20d27b6e9c8",
-    "pkg/core/types/frame_proof12714.go": "4e4cd4730013e2acc88b6087216875d49905200540932363b8daf117a7032b9b",
+    "pkg/core/types/frame_proof12714.go": "6608ad2c9b3412a0cca53fdf72dc1c7c8c2798c28d3dc08965beae41d29c39c9",
+    "pkg/core/types/frame_proof12714_decode_test.go": "4a94b34fbdcdd28114a0dfeddf29dffc6137cc149c9235ff7e255b8e763627ad",
     "pkg/core/types/frame_proof12714_native.go": "d2fcd31774c165f5ea888bacf46fb74355560bd7a85d95554cdbd90e73912f96",
     "pkg/core/types/header.go": "7adead67e100dbee6bce96c7bd1265bd816ca0473e6e0509b00ce264686f000b",
     "pkg/core/types/header_rlp.go": "d47289201f5ceba8fb4963e9f3d2a9f97c12ecdf32a7cf28da2affc0f62516e7",
@@ -414,6 +416,8 @@
     "pkg/crypto/leansphincs/verify_test.go": "250f4b963c97ef56dc5e3a2fb38c14fe6a10f51bf8c82290c5b6b238202e7d86",
     "pkg/crypto/pqc/pubkey_registry.go": "7ec34e0c376f1a2a2c9238de112e45126c6fd88c5de423fde1e60adfa7830ceb",
     "pkg/crypto/pqc/pubkey_registry_test.go": "266ffc56eebb9d87802d4286f0a7f119910510a08f9b8b02b4c1ec72fd050e0a",
+    "pkg/crypto/signature_cache.go": "0b7c77b979116b889c398b972bfbf32a88e284f2d4d62c06e250b24d313c2874",
+    "pkg/crypto/signature_cache_test.go": "7b5be7d710985b0f4e7a776680511df56f5af4e2451bf72eb4b39bcfe8c0bbc3",
     "pkg/crypto/vdf/small_iterations_test.go": "224bfa6f8c43702d68c9b993ba68058457c8c346a218c8efc10fcad8f4456cd5",
     "pkg/crypto/vdf/vdf.go": "4e2ae2e50f03aa75f86559c9291829a49edd117f1ab0c1873143f5104cee29cb",
     "pkg/das/streaming/streaming_proto.go": "41f53c838eda3a44bf071859aa0f0ee3ad57beb57771aeff5cf16f933fefb7d9",
@@ -427,9 +431,9 @@
     "pkg/devnet/kurtosis/scripts/reference_fast_confirmation_window.py": "bdd03c37fcad249060038c7936045ad2294a4feed750e09b7c6f965ba9c39382",
     "pkg/devnet/kurtosis/scripts/run-feature-tests.sh": "c25b040edc4531fa87cae0763ac972c5fe8fcf56259c0c212dea10abbc110d54",
     "pkg/devnet/kurtosis/scripts/run-frame-history-control.py": "a209f6133057fd66ecc25f9d7ea7b56c49484c9f6e367d3146f12084ef812e4f",
-    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "b7f65400043c9dce0a366236c9973123b44887305a61e99710c126458bb69b91",
+    "pkg/devnet/kurtosis/scripts/run-hegota-features.py": "bb2ba504a809b0929639f8ccb8eb80c4c115e597c55c09fa1430b4a5cdf8cb1f",
     "pkg/devnet/kurtosis/scripts/test_frame_history.py": "012b79e5e90d13a6a7dfbee9081098a5d1b4219992c53ec3ca08639b2f006aa9",
-    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "2f6ed5f22a7a360ab65b8f8e6f63920715ac9f1523b720b4805fabacb128795c",
+    "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "5777189696b69c775b1376af8a7362b0c829eba06fca22a0c12714f64d1834b6",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py": "16a0d8edefda4ebad4139ac4929b5e60f240a6546bbddfda321ddb1504f6b745",
     "pkg/e2e_roadmap_test.go": "e81bb47f455657be2ce37998ca4c8904ef6de81863f1cafb1eb0243fc1701477",
     "pkg/eiptest/eip7701_test.go": "176fa9efb97cd551bde03fcda28187578679920525b224b5464bd741e535c4cc",
@@ -566,6 +570,8 @@
     "pkg/sync/inserter/chain_inserter.go": "fde9bffda78b11da691f63928845359ce77462b5642f9ea31c1701ddd4387b8f",
     "pkg/sync/inserter/dependency_8504_test.go": "31d77e230a9e50f4588cb3ba975b2ddd7305596583975a11296602dbc8a6bd84",
     "pkg/sync/statesync/pivot_rebase.go": "169565c9b5b69820f24e6e3d0ba65ff195586d90ad40a746c310b9a7452e7f27",
+    "pkg/trie/announce/binary_announce.go": "234a52c9e53f22cea1e56f90194d19c60d60bd12440681832c2d46047396c3be",
+    "pkg/trie/announce/binary_announce_test.go": "9e6fb20794e4cacf012d97259686acbc328e72778fecf227681fdf1778e5a28d",
     "pkg/trie/mpt/decoder.go": "7add11a27de67b42d02873eac56eb9edcf927584793975ac566dae39c39f7a38",
     "pkg/trie/mpt/decoder_overflow_test.go": "d5c7e7dd4136937ec13123e483f86c53195cd2cb945fed65c4ebe6aed10e3c02",
     "pkg/txpool/dependency_8504.go": "de738d3e49f6adc108a38d4ffa72e92aad7da225382242c8ce1d7cef45be42cf",
@@ -653,9 +659,9 @@
     "tools/hegota/check_b.py": "f3f4d3e5f13aab6f63b0d6db446fe07ef058fbedf5b7bf418231030107eee92c",
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/check_d.py": "2384ae1a08226d6bbfd31923f66c9896d918695dcd65212968dc79719ebb5737",
-    "tools/hegota/check_e.py": "0a0c24e5eecae574e4fca214bf34b88ee76bb0e886bb55d7bd8c0994d6e60c22",
+    "tools/hegota/check_e.py": "a425bc4dbd19822a07f351d2f23053cd01081c60b47d86c8d43ba31c3e2bb298",
     "tools/hegota/check_m0_m1.py": "228dc73b859c8755c04611de38b569e73c8465fe3567d195d380de0dc1c5640d",
-    "tools/hegota/check_native_m1.py": "c33e4b1154ead478a736b44719491ecd6aa73c5b9d64ae13cb7bc456d40e97e1",
+    "tools/hegota/check_native_m1.py": "d56d86b600d978a01515c37ad7249e9bc1503b50f81dc28cf068cb4cc4a649ea",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "1bb5667441d9c139098e3630fac9833ef37ef6723be258338e1c80ff1901a4c2",
     "tools/hegota/engine_fault_proxy.py": "428f816416a4737986261a4169e4de5f5806e3d84b704de914c61b58d56b0d2d",
@@ -671,12 +677,12 @@
     "tools/hegota/test_group_b.py": "da76d39f9087cbcd79a91243c9b769dbaf44a2a246fc34997fccd2dd07ad0ef0",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b",
-    "tools/hegota/test_group_e.py": "fdfa17848bdbce0be0232643caad789108d3bdc4e53678e016812ed501d968eb",
+    "tools/hegota/test_group_e.py": "8594463d991a243d6e822956e55228da440803aa4c26db01db396c90e291e9ea",
     "tools/hegota/test_proof12714_devnet.py": "0aa2a2b2a768ab0ba19fc52b3e024931f75e13df3a61d9fc354e783641c5f2ee",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40"
   },
   "group_b_qualification": {
-    "source_revision": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+    "source_revision": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
     "record": "evidence/hegota-b/verification.json",
     "tasks": 12,
     "criteria": 36,
@@ -684,7 +690,7 @@
     "native_consumers": 79
   },
   "group_c_qualification": {
-    "source_revision": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+    "source_revision": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
     "record": "evidence/hegota-c/verification.json",
     "tasks": 10,
     "criteria": 40,
@@ -693,7 +699,7 @@
     "native_consumers": 106
   },
   "group_d_qualification": {
-    "source_revision": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+    "source_revision": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
     "record": "evidence/hegota-d/verification.json",
     "tasks": 8,
     "criteria": 32,
@@ -702,7 +708,7 @@
     "scope": "Fresh complete merged-source tests; earlier network/semantic-control evidence remains historical."
   },
   "group_e_qualification": {
-    "source_revision": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
+    "source_revision": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
     "record": "evidence/hegota-e/verification.json",
     "tasks": 9,
     "criteria": 36,
@@ -715,7 +721,7 @@
       "scope": "Prior source profile; retired controls are not active validation of the new base rules."
     }
   },
-  "qualification_scope": "Fresh merged-source complete module, affected/required race, baseline, build/vet and tooling for PR177 with PR176 security hardening. Historical controls and devnet observations retain their original sources.",
+  "qualification_scope": "Fresh merged-source complete module, affected/required race, baseline, build/vet and tooling for PR179 with merged PR176/177 behavior. Historical controls and devnet observations retain their original sources.",
   "merged_7805_tool_qualification": {
     "normal": {
       "tests": 141,
@@ -738,8 +744,27 @@
     "record": "docs/reviews/eip7805-merged-20261203/MERGE_VALIDATION.md"
   },
   "merge_reconciliation": {
-    "head_parent": "9addfb70d1d63604c96cd4b5da3daae1392b208d",
-    "upstream_parent": "09848f0743c05ae5cc3b0d6952b1066fcd2e5a87",
-    "record": "docs/reviews/eip7805-merged-20261203/MERGE_VALIDATION.md"
+    "head_parent": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
+    "upstream_parent": "2ecbe5a3040f231fa70f11c4e9930499305a945d",
+    "record": "docs/reviews/pr-179/MERGE_CI.md"
+  },
+  "pr179_merge_tool_qualification": {
+    "normal": {
+      "tests": 167,
+      "log_sha256": "be455b6f37b066d490708eb8f3bb910bb471870309d66812a752508d08e12ae4"
+    },
+    "optimized": {
+      "tests": 167,
+      "log_sha256": "f1b1f86bc98a1ace36f2a243eef55a321a431ce54b678f6b6586eae03e181362"
+    },
+    "devnet_normal": {
+      "tests": 101,
+      "log_sha256": "f795ed9abc9f15de603fe45fcb86952529d219adaf70ec1fead2ceff2f580470"
+    },
+    "devnet_optimized": {
+      "tests": 101,
+      "log_sha256": "dc2088358f68e29a079c1159c1fdcc6e121c0b4057f07801a3b2985363a87bad"
+    },
+    "record": "docs/reviews/pr-179/MERGE_CI.md"
   }
 }

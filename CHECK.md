@@ -1,3 +1,10 @@
+## PR #179 merge and CI repair (2026-12-04)
+
+- [x] Inspect the current PR, all original CI outcomes and merge conflicts against master.
+- [x] Preserve #176 security fixes, #177 omission rules, PQ isolation and all checker helper dependencies.
+- [x] Run fresh main/PQ native/race/default/no-cgo, build/vet, artifact and Python checks; regenerate combined-source evidence.
+- [x] Prepare the validated merge and English PR update; publication and final hosted CI/artifact outcomes are tracked directly on PR #179.
+
 ## PR #177 merge reconciliation (2026-12-04)
 
 - [x] Inspect both histories and read the pinned merged EIP-7805 rules.

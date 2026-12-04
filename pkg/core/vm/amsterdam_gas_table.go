@@ -174,6 +174,9 @@ func (evm *EVM) executionCode(address types.Address) []byte {
 			if evm.balTracker != nil {
 				evm.balTracker.RecordAddressTouch(delegate)
 			}
+			if evm.isClaimOnly12714(delegate) {
+				return nil
+			}
 			return evm.StateDB.GetCode(delegate)
 		}
 	}

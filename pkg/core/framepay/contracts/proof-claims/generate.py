@@ -37,4 +37,4 @@ for language,name,immutables,outname in [
     emit(outname+'.hex',runtime.hex()+'\n')
     emit(outname+'-init.hex',evm['bytecode']['object']+'\n')
     records[name]={'compiler_settings':active_settings,'source_sha256':hashlib.sha256(source.encode()).hexdigest(),'immutable_references':refs,'local_values':immutables,'runtime_sha256':hashlib.sha256(runtime).hexdigest(),'runtime_bytes':len(runtime)}
-emit('build.json',json.dumps({'revision':'44613661f29dd3f1323f4d8abe425edfec9a4d6f','compiler':'0.8.38+commit.1835d247','settings':settings,'artifacts':records,'qualification':'explicit local helper/verifier assignments; no official canonical address selected'},indent=2)+'\n')
+emit('build.json',json.dumps({'revision':'c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a','compiler':'0.8.38+commit.1835d247','settings':settings,'artifacts':records,'qualification':'explicit local helper/verifier assignments; no official canonical address selected'},indent=2)+'\n')

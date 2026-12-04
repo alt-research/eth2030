@@ -648,14 +648,13 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 		return nil, gas, errors.New("no state database")
 	}
 
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
-
 	// Snapshot state for revert on failure.
 	meter := evm.beginStateGasFrame(caller, addr, value, gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	snapshot := evm.StateDB.Snapshot()
 	createdSnapshot := len(evm.createdOrder)
@@ -733,10 +732,6 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 	// is followed exactly once — resolved code is never re-resolved.
 	if types.HasDelegationPrefix(code) {
 		if delegate, ok := types.ParseDelegation(code); ok {
-			if evm.isClaimOnly12714(delegate) {
-				evm.revertCreationSnapshot(snapshot, createdSnapshot)
-				return nil, 0, ErrWriteProtection
-			}
 			if evm.frame8141 != nil && evm.depth == 0 {
 				cost := uint64(100)
 				if !evm.StateDB.AddressInAccessList(delegate) {
@@ -752,7 +747,11 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 			if evm.balTracker != nil {
 				evm.balTracker.RecordAddressTouch(delegate)
 			}
-			code = evm.StateDB.GetCode(delegate)
+			if evm.isClaimOnly12714(delegate) {
+				code = nil // Delegation executes empty code, never the verifier/default account code.
+			} else {
+				code = evm.StateDB.GetCode(delegate)
+			}
 		}
 	}
 	if len(code) == 0 {
@@ -843,12 +842,12 @@ func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte,
 	if evm.StateDB != nil && value != nil && value.Sign() > 0 && evm.StateDB.GetBalance(caller).Cmp(value) < 0 {
 		return nil, gas, ErrInsufficientBalance
 	}
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
 	meter := evm.beginStateGasFrame(caller, caller, value, gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	if p, ok := evm.precompile(addr); ok {
 		ret, gasLeft, err := evm.runPrecompile(p, input, gas)
@@ -912,12 +911,12 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 		return nil, gas, ErrMaxCallDepthExceeded
 	}
 
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
 	meter := evm.beginStateGasFrame(caller, executionAddr, value, gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	if p, ok := evm.precompile(addr); ok {
 		ret, gasLeft, err := evm.runPrecompile(p, input, gas)
@@ -986,10 +985,6 @@ func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byt
 		return nil, gas, errors.New("no state database")
 	}
 
-	if evm.isClaimOnly12714(addr) {
-		return nil, 0, ErrWriteProtection
-	}
-
 	// Set readOnly mode for the duration of this call.
 	prevReadOnly := evm.readOnly
 	evm.readOnly = true
@@ -1002,6 +997,9 @@ func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byt
 	meter := evm.beginStateGasFrame(caller, addr, new(big.Int), gas)
 	if meter != nil {
 		defer func() { evm.finishStateGasFrame(meter, &gasLeft, err) }()
+	}
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
 	}
 	snapshot := evm.StateDB.Snapshot()
 	createdSnapshot := len(evm.createdOrder)

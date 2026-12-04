@@ -10,18 +10,20 @@ from check_b import need, read_events
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'specs/hegota/experiments/proof-hasclaim-native/manifest.json'
 REVIEW = ROOT / json.loads(MANIFEST.read_text())['review']
-REVISION = '44613661f29dd3f1323f4d8abe425edfec9a4d6f'
+REVISION = 'c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a'
 MODULE = 'github.com/eth2030/eth2030/'
 REQUIRED = {
     'core/types': ['TestProofClaimsOfficialIdentifyingHashVectors',
                    'TestProofClaimsRejectReadWithoutChangingHistoricalProfile'],
     'core/config': ['TestProofClaimsRevisionIsExplicitPersistedAndIncompatible'],
     'core/vm': ['TestProofClaimsMembershipFullWordsStackGasAndVisibility',
-                'TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile'],
+                'TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile',
+                'TestProofClaimsCallsContinueAndDelegationResolvesEmpty'],
     'core/execution': ['TestProofClaimsNativeAuthorizationIdentityAndRollback',
                       'TestProofClaimsNativeTrustedWalletAndBAL',
                       'TestProofClaimsSelfdestructBeneficiaryIsTransferNotClaim',
                       'TestProofClaimsNonProofEntryPreservesAccessBoundary',
+                      'TestProofClaimsDelegationAndOrdinarySettlement',
                       'TestProofClaimsAccountMigrationP256RecoveryAndAuthority'],
     'txpool': ['TestProofClaimsPoolHelperReservationAndRevalidation',
                 'TestProofClaimsInvalidProtocolProofRejectsBeforeSenderState'],
@@ -35,7 +37,8 @@ FILES = {
     'pkg/core/config/chain_config_forks.go', 'pkg/core/config/proof12714.go',
     'pkg/core/execution/frame_8141.go', 'pkg/core/execution/processor.go',
     'pkg/core/execution/proof12714_lifecycle_test.go',
-    'pkg/core/vm/frame_8141.go', 'pkg/core/vm/instructions.go',
+    'pkg/core/vm/amsterdam_gas_table.go', 'pkg/core/vm/delegation_gas.go',
+    'pkg/core/execution/amsterdam_message.go', 'pkg/core/vm/frame_8141.go', 'pkg/core/vm/instructions.go',
     'pkg/core/vm/interpreter.go', 'pkg/core/vm/proof12714.go',
     'pkg/core/chain/blockchain.go', 'pkg/core/framepay/paymaster_12041.go',
     'pkg/research/pq8288/integration/node_e2e_test.go',

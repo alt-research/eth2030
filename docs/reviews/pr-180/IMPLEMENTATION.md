@@ -1,20 +1,20 @@
 # Latest native PROOF and HASCLAIM
 
 Based on canonical master `c1b84f18` and EIPs PR #12714 at
-[`44613661`](https://github.com/lightclient/EIPs/blob/44613661f29dd3f1323f4d8abe425edfec9a4d6f/EIPS/eip-8141.md),
+[`c7dc1a49`](https://github.com/lightclient/EIPs/blob/c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a/EIPS/eip-8141.md),
 observed December 4, 2026. The candidate remains unmerged. The complete text,
 both paymaster sources and five upstream hash vectors are archived with digests
 in `specs/hegota/experiments/proof-hasclaim-native/manifest.json`.
 
 ## Selecting the node profile
 
-Set `proof12714Revision` to the full `44613661f29dd3f1323f4d8abe425edfec9a4d6f`
+Set `proof12714Revision` to the full `c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a`
 in genesis alongside the existing explicit `proof12714Time`, prerequisite gas/
 Hegota schedules and the fixed `proof12714Verifiers` assignments 0x81a1/0x81a2/0x81a3. Empty
 revision preserves the historical `9c7074e0` runtime; unknown or unscheduled
 revisions fail configuration validation. Public network presets remain unchanged.
 
-The latest candidate assigns verifier addresses `0x81a1/0x81a2/0x81a3`; latest
+The latest candidate uses provisional devnet verifier addresses `0x81a1/0x81a2/0x81a3`; latest
 configuration and native VM setup reject other assignments. The reproducible
 paymaster uses secp verifier `0x81a1` and explicitly private helper `0x7411`.
 The helper deployment remains an experiment assignment. Historical 9c7074e0
@@ -58,7 +58,12 @@ including exceptional halts; PROOF evaluation itself adds no verifier BAL entry.
 only as PROOF targets, with warm entry access, actual signature verification and
 full declared proof charge. They read no state and add no BAL entry. Ordinary
 CALL/CALLCODE/DELEGATECALL/STATICCALL and non-PROOF targets halt exceptionally;
-delegation to a claim-only verifier cannot become an empty-code success.
+delegation to a claim-only verifier executes empty code after ordinary delegation
+access charges, including when that address has stored code. It never invokes
+the verifier or the default account code; frame approval requirements still apply.
+Other valid transaction types sent directly to a verifier fail execution with
+ordinary nonce/fee settlement. Child CALL-family instructions return zero,
+consume forwarded gas and let the parent continue.
 SELFDESTRUCT can transfer to a verifier beneficiary under the ordinary gas and
 BAL rules; that transfer does not invoke a verifier or populate the claim set.
 Contract verifiers retain pure execution, separate access sets, cold entry and
@@ -83,7 +88,7 @@ are reused, not duplicated.
 
 ## Acceptance and limits
 
-The source-bound `QUALIFICATION.json` requires all 13 latest main-module consumer
+The source-bound `QUALIFICATION.json` requires all 15 latest main-module consumer
 parents in fresh complete and race logs, plus real leanSPHINCS native execution
 and an actual PQ HTTP/pool/builder/import/durable restart consumer.
 The checker is required by main CI. Both existing native Linux PQ jobs also

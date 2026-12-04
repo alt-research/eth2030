@@ -21,6 +21,10 @@ func (evm *EVM) isClaimOnly12714(a types.Address) bool {
 	_, ok := evm.proofVerifiers12714[a]
 	return evm.forkRules.IsProofClaims && ok
 }
+
+// IsProtocolVerifier reports native claim-only dispatch under the selected fork.
+// Transaction pre-execution must not resolve stored code at these addresses.
+func (evm *EVM) IsProtocolVerifier(a types.Address) bool { return evm.isClaimOnly12714(a) }
 func opHasClaim8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([]byte, error) {
 	var k [96]byte
 	stack.Pop().FillBytes(k[:32])

@@ -8,7 +8,7 @@ import (
 
 // ProofClaimsRevision pins EIPs PR #12714. Empty chain revision preserves the
 // historical 9c7074e0 experiment. Neither profile is a public fork assignment.
-const ProofClaimsRevision = "44613661f29dd3f1323f4d8abe425edfec9a4d6f"
+const ProofClaimsRevision = "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a"
 
 // BindProofClaims fixes the identifying-hash policy before a transaction enters
 // node consumers. It never changes signed/trie bytes. Separate atomic caches

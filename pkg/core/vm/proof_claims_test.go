@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"github.com/eth2030/eth2030/bal"
 	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
@@ -62,6 +63,93 @@ func TestProofClaimsMembershipFullWordsStackGasAndVisibility(t *testing.T) {
 				t.Fatal("removed TXPARAM selector 0x0c accepted")
 			}
 		})
+	}
+}
+
+func TestProofClaimsCallsContinueAndDelegationResolvesEmpty(t *testing.T) {
+	for _, op := range []OpCode{CALL, CALLCODE, DELEGATECALL, STATICCALL} {
+		for _, delegated := range []bool{false, true} {
+			t.Run(op.String()+map[bool]string{false: "/direct", true: "/delegated"}[delegated], func(t *testing.T) {
+				run := func(protocol bool) (uint64, byte) {
+					t.Helper()
+					db := state.NewMemoryStateDB()
+					rules := ForkRules{IsProof12714: true, IsProofClaims: true, IsPrague: true, IsAmsterdam: true, IsCancun: true, IsShanghai: true}
+					evm := NewEVMWithState(BlockContext{}, TxContext{}, Config{}, db)
+					evm.SetForkRules(rules)
+					evm.SetJumpTable(SelectJumpTable(rules))
+					a := types.ProofClaimsVerifierAddresses()
+					pre, err := evm.ConfigureProof12714(SelectPrecompiles(rules), proof.Verifiers{Secp256k1: a[0], P256: a[1], LeanSPHINCS: a[2]})
+					if err != nil {
+						t.Fatal(err)
+					}
+					evm.SetPrecompiles(pre)
+					parent, target := types.HexToAddress("0x9444"), types.HexToAddress("0x9445")
+					db.AddBalance(parent, big.NewInt(1000))
+					if protocol && !delegated {
+						target = a[0]
+					}
+					db.AddBalance(target, big.NewInt(7))
+					db.SetCode(target, []byte{0})
+					if protocol {
+						if delegated {
+							db.SetCode(target, types.AddressToDelegation(a[0]))
+							db.SetCode(a[0], []byte{0xfe})
+						} else {
+							db.SetCode(target, types.AddressToDelegation(types.HexToAddress("0xdead")))
+						}
+					}
+					code := []byte{0x5f, 0x5f, 0x5f, 0x5f}
+					value := op == CALL || op == CALLCODE
+					if value {
+						code = append(code, 0x60, 3)
+					}
+					code = append(code, 0x73)
+					code = append(code, target[:]...)
+					code = append(code, 0x61, 0x13, 0x88, byte(op), 0x5f, 0x52, 0x60, 32, 0x5f, 0xf3)
+					c := NewContract(parent, parent, new(big.Int), 100000)
+					c.Code = code
+					tracker := bal.NewTracker()
+					evm.SetBALTracker(tracker, 0)
+					out, err := evm.Run(c, nil)
+					if err != nil || len(out) != 32 {
+						t.Fatal("caller did not continue", err, out)
+					}
+					if protocol {
+						found := false
+						for _, entry := range tracker.Build(1).Entries {
+							if entry.Address == a[0] {
+								found = true
+							}
+						}
+						if !found {
+							t.Fatal("paid protocol access missing from BAL")
+						}
+						if !delegated && (db.GetBalance(parent).Cmp(big.NewInt(1000)) != 0 || db.GetBalance(target).Cmp(big.NewInt(7)) != 0) {
+							t.Fatal("failed child transferred value")
+						}
+					}
+					return c.Gas, out[31]
+				}
+				controlGas, controlResult := run(false)
+				left, result := run(true)
+				if controlResult != 1 {
+					t.Fatal("empty-code control failed")
+				}
+				if delegated {
+					if result != 1 || controlGas-left != AmsterdamColdAccount {
+						t.Fatal("delegation did not resolve empty with cold access charge", result, controlGas, left)
+					}
+				} else {
+					forwarded := uint64(5000)
+					if op == CALL || op == CALLCODE {
+						forwarded += CallStipend
+					}
+					if result != 0 || controlGas-left != forwarded {
+						t.Fatal("direct child did not consume exactly forwarded gas and return zero", result, controlGas, left, forwarded)
+					}
+				}
+			})
+		}
 	}
 }
 

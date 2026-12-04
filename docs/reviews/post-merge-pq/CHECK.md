@@ -24,7 +24,7 @@ CL target: jiayaoqijia/lighthouse eth2030; determine actual merged ancestry inde
 - [x] Finish all three fixed-source CL/geth transport controls at common finalized epoch 2.
 - [x] Preserve all 38 observed CL fork branch heads, explicitly separating archived authority from runtime compatibility.
 - [x] Detect native EL launch failure on the selected package discovery flags; do not count geth controls as native EL acceptance.
-- [ ] Read the pinned discovery protocol/API and connect explicit discovery flags to an actual authenticated UDP service.
-- [ ] Add CLI/config and loopback discovery/lifecycle regressions.
-- [ ] Rebuild a source-identified native EL image and repeat ordinary PQ CL Engine integration.
+- [x] Read the pinned discovery protocol/API and connect explicit discovery flags to an actual authenticated UDP service.
+- [x] Add CLI/config and loopback discovery/lifecycle regressions.
+- [x] Rebuild a source-identified native EL image and repeat ordinary PQ CL Engine integration.
 - [ ] Requalify affected native sources, update PR184 and keep unsupported composition/security gates explicit.

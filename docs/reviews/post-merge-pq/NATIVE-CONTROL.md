@@ -29,7 +29,9 @@ The private container fixture explicitly passes the existing
 isolated network. Production RPC defaults are unchanged. Discovery flags are
 accepted and connected to authenticated UDP listeners; they are not filtered
 by a compatibility wrapper. The package's generated genesis is consumed
-unchanged and its actual configuration/hash is retained in the receipt.
+unchanged. The receipt retains the actual consensus schedule, validator root,
+node images and arguments. The raw generated EL genesis file was not archived
+before enclave cleanup; no raw-file digest is claimed.
 
 The local VM has four CPUs and 10 GiB; orchestration's aggregate resource
 reservation check is disabled for this bounded control. No performance or

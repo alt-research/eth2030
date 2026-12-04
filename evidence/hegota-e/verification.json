@@ -1,7 +1,7 @@
 {
   "date": "2026-11-27",
   "timezone": "Asia/Shanghai",
-  "source_revision": "1b5b815d014c805c7b0828f8d51f47ace4ba86ea",
+  "source_revision": "fbfda1fc1c1906267da46b4cba0d5b9cbf77a8a2",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -126,7 +126,7 @@
     "pkg/node/inclusion_boundary_test.go": "0b5e8e493433e1a1090eb28a5ed10850d2db20bd20ed8344032438681c040f33",
     "pkg/node/inclusion_build_satisfaction_test.go": "5c6dd18e8e7cb766337e0d8e706f590df28e43d8ea109139f5c334354dcd82c1",
     "pkg/node/inclusion_preexecution_test.go": "5cffb256cd516ed49420b4f555c96457756f79647000aeb1e75f3176b9f0b97d",
-    "pkg/node/node.go": "1e854f162896ed53f64836d880f76de0dc76fba5b69d97608baf179521e8ed9c",
+    "pkg/node/node.go": "ce6725ce3a293fbf02bfd25797291c83d4b438c54dbecd769eb85f4d8927bc94",
     "pkg/node/sync_runtime.go": "336365d4c0fb4fc2282f27a58c58ea6c513ac90888b2192993bb5df2722c4be9",
     "refs/EIPs/EIPS/eip-2718.md": "876de14066ad67c9a1c0a87dc3bd18695325dcfc7d4b8326734de0bc174e4bf4",
     "refs/EIPs/EIPS/eip-2935.md": "3237f773d610420fb50438e690c9317e0f13244cb29f8f8dc357d179f1f89103",
@@ -178,7 +178,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "36ee3e2c55656f10790bcf16c1e4fcb0eeb804c0a2220237f182c4981157418a",
+  "source_fingerprint_sha256": "980f074d75b449207e4758ea16580a4f8079f56304ce9144c0da48f296b951ba",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -242,9 +242,9 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "42036d376011a663d38bef852ca57147aea485ec632f7c63c777a8fc262ea86d",
+    "log_sha256": "e66c7e03c01f4e55c78b47b395f9197adcccf10f8c0a73469d8f74c0e7930146",
     "named": {
-      "pass": 24785,
+      "pass": 24791,
       "skip": 124
     },
     "packages": {

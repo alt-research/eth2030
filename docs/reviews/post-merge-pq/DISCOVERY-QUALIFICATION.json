@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-05",
+  "tested_source_base": "fbfda1fc1c1906267da46b4cba0d5b9cbf77a8a2",
+  "source_files": {
+    "pkg/p2p/udp_discovery.go": "f2705a23d912d106d33307a044a9ab5a8d7a7cce578fd713062cf702c3137963",
+    "pkg/p2p/udp_discovery_test.go": "8b99db592431a1ca16bc024f133ec940e630cdbaa6c9e1e3e0ed2145460eaed3",
+    "pkg/p2p/server.go": "b6030ac2e3a21ac1773a3db98a5093cf9928c8a46eec956f9dba68b224275e9f",
+    "pkg/p2p/discovery.go": "1e5e590557fc009de4d84173edf43df4a95098b15cc1f6eb3e642b5bf907c7d0",
+    "pkg/node/config.go": "ab647226d927e8149b87df27934fbd3438c7629190153a3d67b768c589565dbc",
+    "pkg/node/node.go": "ce6725ce3a293fbf02bfd25797291c83d4b438c54dbecd769eb85f4d8927bc94",
+    "pkg/node/startup_rollback_test.go": "fdaa11f54e962894b5a706e5d47512ec23efa89a70f736193f7f320ee1b3fd0e",
+    "pkg/cmd/eth2030/main.go": "2e523cc9f523330fcf96b9ee38ab76769466e4cd81ff7ba05b37684b180f96a1",
+    "pkg/cmd/eth2030/main_test.go": "3519f0deb8ca6eb3312a7266a858b70865b071ebf7251065e5fe466b4d65da84"
+  },
+  "full_run": {
+    "log_sha256": "e66c7e03c01f4e55c78b47b395f9197adcccf10f8c0a73469d8f74c0e7930146",
+    "named": {
+      "pass": 24791,
+      "skip": 124
+    },
+    "packages": {
+      "pass": 229,
+      "skip": 21
+    },
+    "completed_packages": 250
+  },
+  "race_run": {
+    "log_sha256": "7b854364edeb02e59964259b34d266490902641389e7ecbd229a39175ce5480d",
+    "named": {
+      "pass": 11127,
+      "skip": 120
+    },
+    "packages": {
+      "pass": 45
+    },
+    "completed_packages": 45
+  },
+  "required_passes": [
+    "github.com/eth2030/eth2030/cmd/eth2030::TestPQPackageDiscoveryFlagsSelectActualProtocols",
+    "github.com/eth2030/eth2030/node::TestNativeUDPDiscoveryStartupFailureReleasesNodeResources",
+    "github.com/eth2030/eth2030/p2p::TestDiscoveredCandidatesBoundedConcurrentAndMonotonic",
+    "github.com/eth2030/eth2030/p2p::TestUDPDiscoveryAuthenticatedV5AndWrongIdentity",
+    "github.com/eth2030/eth2030/p2p::TestUDPDiscoveryDisabledAndBindFailureReleaseDatabase",
+    "github.com/eth2030/eth2030/p2p::TestUDPDiscoveryV4V5ShareSocketAndClose"
+  ],
+  "wire": "Pinned go-ethereum v1.17.10 authenticated V4/V5 and EIP-778 ENR handling",
+  "process_receipt": "NATIVE-PROCESS-ACCEPTANCE.json",
+  "public_complete": false
+}

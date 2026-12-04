@@ -105,6 +105,7 @@ jobs:
           python3 tools/hegota/check_e.py
           python3 tools/hegota/check_proof_claims.py
           python3 tools/hegota/check_adoption_8298.py
+          python3 tools/hegota/check_frame_wallet.py
           python3 -m unittest discover -s tools/hegota -p 'test_*.py'
           python3 -O -m unittest discover -s tools/hegota -p 'test_*.py'
 

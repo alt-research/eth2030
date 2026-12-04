@@ -1,0 +1,82 @@
+{
+  "date": "2026-12-04",
+  "timezone": "Asia/Shanghai",
+  "implementation_commit": "9b37a4014cd13cbc021cb7be68e5028246f568f3",
+  "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
+  "source_files": {
+    ".github/workflows/ci.yml": "9150c962e2aaf3310c19ad5bdeb08ce7fe8fb8e368308eadcfdb8d9440f03395",
+    "pkg/core/framewallet/assets.go": "063dae3900e85cbbf3f57928238c55224784ceb344abfb811e5f0c298da61d9a",
+    "pkg/core/framewallet/contracts/DemoAssets.sol": "62e9ec8ecf6542649cb58f1565546832cf3d73916408c08a64f164df45e50f9d",
+    "pkg/core/framewallet/contracts/demo-assets.json": "72470562ee6bf27c6db0e45e56f304d868579313adc61664b0e7ee88672997cd",
+    "pkg/core/framewallet/wallet.go": "6f0c209c3c1bc19f34cd12e73077aef4750159f06892fe5099e4e6cb8041a6bc",
+    "pkg/core/framewallet/wallet_test.go": "282e9d89ca686f2513969ed4198d239bea00c921f3bb3189a7d971b7ace43a93",
+    "pkg/research/pq8288/integration/node_fixture_test.go": "acf49409a978117a80f7ffed7951ffb6fa8f6da75f3d6f64164ea82a14f523fa",
+    "pkg/research/pq8288/integration/wallet_lifecycle_test.go": "62307225db3f6c98dfffbfd1e0b7b35cac414c70adca1b9477c1b5c8b630bfb0",
+    "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae",
+    "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
+    "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
+    "tools/hegota/check_frame_wallet.py": "155cb321d464e0aaea9aedeac5f5e9b314f53827cb26dc8ab26e46386663f512",
+    "tools/hegota/check_pq_8288.py": "f30962d2f61f56c0c9443b55057664cdb6e626ede75ee031c0a1b9ba096320b2",
+    "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
+  },
+  "runs": [
+    {
+      "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",
+      "named": {
+        "pass": 24756,
+        "skip": 124
+      },
+      "packages": {
+        "skip": 21,
+        "pass": 229
+      },
+      "completed_packages": 250,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
+        "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
+      }
+    },
+    {
+      "log_sha256": "7bbf43d1d0f98960edd6794d33bde4b2d443fa5f34d36c5b27f1ebdb4ea9aa3a",
+      "named": {
+        "pass": 10564,
+        "skip": 120
+      },
+      "packages": {
+        "pass": 40
+      },
+      "completed_packages": 40,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
+        "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
+      }
+    },
+    {
+      "log_sha256": "fad4e4c9d33be35a3625d7895c38ff4d39da4b13afc92e96096984951521b469",
+      "named": {
+        "pass": 155
+      },
+      "packages": {
+        "pass": 4
+      },
+      "completed_packages": 4,
+      "required_passes": {
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/atomic-business-failure-charges-once": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/legacy-assets-before-migration": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/pq-payment-and-business-fees": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/reorg-restores-assets-and-authority": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/restart-and-pq-recovery": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/rotate-primary-and-reject-retired-key": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/same-address-migration": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/sponsored-token-payment-with-zero-eth": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/zero-primary-fails-with-fee": "pass"
+      }
+    }
+  ],
+  "public_activation": false,
+  "independent_cl_finality": false,
+  "ecosystem_qualified": false
+}

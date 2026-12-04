@@ -691,6 +691,7 @@ func (h *Handler) handlePooledTransactions(ep *EthPeer, msg p2p.Msg) error {
 	req, requestErr := h.takeRelayRequest(ep, packet.RequestID, p2p.PooledTransactionsMsg)
 	position := 0
 	for _, tx := range packet.Transactions {
+		h.bindProofTransaction(tx)
 		_, frame := tx.Inner().(*types.FrameTx8141)
 		advertised, wasAdvertised := req.announced[tx.Hash()]
 		if frame || (wasAdvertised && advertised.kind == types.FrameTxType) {
@@ -1078,4 +1079,10 @@ func (h *Handler) handleGetReceipts69(ep *EthPeer, msg p2p.Msg) error {
 		}
 	}
 	return ep.sendMessage(p2p.ReceiptsMsg, response)
+}
+
+func (h *Handler) bindProofTransaction(tx *types.Transaction) {
+	if binder, ok := h.txPool.(interface{ BindProofTransaction(*types.Transaction) }); ok {
+		binder.BindProofTransaction(tx)
+	}
 }

@@ -234,6 +234,9 @@ func (ph *ProtocolHandler) HandlePooledTransactions(peerID string, requested []t
 
 	receivedMap := make(map[types.Hash]bool, len(received))
 	for _, tx := range received {
+		if binder, ok := ph.txPool.(interface{ BindProofTransaction(*types.Transaction) }); ok {
+			binder.BindProofTransaction(tx)
+		}
 		receivedMap[tx.Hash()] = true
 		ph.txPool.AddRemote(tx)
 	}

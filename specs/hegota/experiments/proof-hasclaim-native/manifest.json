@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "observed_date": "2026-12-04",
+  "revision": "0dc509b2d2a922e01848f31d197537a14116611c",
+  "candidate_pr": "https://github.com/ethereum/EIPs/pull/12714",
+  "merged": false,
+  "sources": [
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymaster.sol",
+      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/assets/eip-8141/CanonicalPaymaster.sol",
+      "sha256": "e7ebfc76bcd2810ba47be18fd0e934be87575af2e4d1b8d726939b563c519344"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymasterPay.yul",
+      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/assets/eip-8141/CanonicalPaymasterPay.yul",
+      "sha256": "3f7b9b8c8d2fde339c78992bf27bb0c62f102c2cb82926af949b53e87d15facb"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md",
+      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/EIPS/eip-8141.md",
+      "sha256": "1009e19dddf27d41b2bf14f2f247843b6acbd36dde8cf06eb2350196a614d8a1"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-hasclaim-native/transaction-hash-vectors.json",
+      "url": "https://github.com/lightclient/EIPs/blob/0dc509b2d2a922e01848f31d197537a14116611c/assets/eip-8141/transaction-hash-vectors.json",
+      "sha256": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39"
+    }
+  ],
+  "profile": {
+    "genesis_field": "proof12714Revision",
+    "activation": "existing explicit proof12714Time with required private verifier assignments",
+    "default_revision": "historical 9c7074e0; empty revision does not enable latest",
+    "public_activation": false,
+    "aggregation": false
+  },
+  "delta_from_040e94a4": [
+    "Pure contexts reject state-reading precompiles, including EIP-8151 ecRecover",
+    "Protocol secp recovery is pure ECDSA recovery",
+    "Public pool rejects SETCODEFROM-bearing contract proof verifiers; PUSH/immediate bytes excluded",
+    "Verifier trust remains address/key/message based, not current EXTCODEHASH after earlier proof verification"
+  ],
+  "unselected": [
+    "EIP-8288 stripping/aggregate identity",
+    "keyed nonce / recent-root prefix / ASSERT / SSZ combinations",
+    "latest EIP-8298 candidate adoption; existing immediate/deferred experiments keep their own pins",
+    "official verifier/helper assignments and independent-client release qualification"
+  ],
+  "review": "docs/reviews/proof-hasclaim-native"
+}

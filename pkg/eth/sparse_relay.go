@@ -362,6 +362,7 @@ func (h *Handler) handleSparsePooled(ep *EthPeer, msg p2p.Msg) error {
 	}
 	position := 0
 	for _, tx := range packet.Transactions {
+		h.bindProofTransaction(tx)
 		if err := validateRelayFrameMetadata(req, tx); err != nil {
 			return err
 		}

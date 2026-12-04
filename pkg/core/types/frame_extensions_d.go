@@ -9,9 +9,10 @@ import (
 // FrameExtensions selects explicit fork rules without changing transaction
 // bytes or mutating shared transactions during head/candidate revalidation.
 type FrameExtensions struct {
-	Proof12714 bool
-	Proof8504  bool
-	Assert7906 bool
+	ProofClaims bool
+	Proof12714  bool
+	Proof8504   bool
+	Assert7906  bool
 }
 
 const (

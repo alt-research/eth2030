@@ -35,7 +35,7 @@ REQUIRED_BY_PACKAGE = {
         'TestUpstream040HashVectors', 'TestStrippedFormsAndIdentityConflict', 'TestStrippedNegativeBoundaries',
         'TestLatestDefaultAuthorizationUsesEmptyDataAndResolvedClaim'} | {
         'TestFreshPQHasClaimAuthorization/'+n for n in ('signature', 'message', 'key', 'body', 'chain', 'nonce', 'fee', 'gas', 'verifier', 'unverified-extra')},
-    MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution',
+    MODULE+'pqlab/integration': {'TestProof12714FreshPQPrimaryExecution', 'TestProofClaimsFreshPQPrimaryExecution', 'TestProofClaimsFreshPQPrimaryExecution/valid-foreign-key',
         'TestPQExecutionAuthorizationFailuresAreAtomic', 'TestPQExecutionBodyRevertChargesAndNextNonce',
         'TestPQHistoricalNodeHTTPBuildImportRestart', 'TestPQDraftAggregateLifecycleIntegration',
         'TestPQHTTPReorgRollbackAndExactReinclusion'} | {

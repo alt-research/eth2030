@@ -36,6 +36,12 @@ func (evm *EVM) ConfigureProof12714(base map[types.Address]PrecompiledContract, 
 		out[a] = proofVerifier12714{s}
 	}
 	evm.proofSecp12714 = v.Secp256k1
+	if evm.forkRules.IsProofClaims {
+		evm.proofVerifiers12714 = map[types.Address]proof.Scheme{v.Secp256k1: proof.Secp256k1, v.P256: proof.P256, v.LeanSPHINCS: proof.LeanSPHINCS}
+		delete(out, v.Secp256k1)
+		delete(out, v.P256)
+		delete(out, v.LeanSPHINCS)
+	}
 	return out, nil
 }
 
@@ -67,7 +73,7 @@ func (s *proofAccess12714) SlotInAccessList(a types.Address, _ types.Hash) (bool
 }
 func (s *proofAccess12714) AddSlotToAccessList(a types.Address, _ types.Hash) { s.warm[a] = true }
 
-func (evm *EVM) runProof12714(index int) (uint64, error) {
+func (evm *EVM) runProof12714(index int) (left uint64, resultErr error) {
 	ctx := evm.frame8141
 	p := ctx.Tx.ProofProfile12714()
 	if !evm.forkRules.IsProof12714 || p == nil {
@@ -95,12 +101,31 @@ func (evm *EVM) runProof12714(index int) (uint64, error) {
 		evm.StateDB = previous
 		evm.pureProof12714, evm.readOnly = pure, static
 	}()
+	if evm.forkRules.IsProofClaims {
+		for a := range evm.proofVerifiers12714 {
+			access.warm[a] = true
+		}
+		defer func() {
+			if resultErr == nil {
+				evm.frame8141.claims[claimKey8141(claim.Verifier, claim.Key, resolveClaimMessage8141(claim.Message, h))] = struct{}{}
+			}
+		}()
+	}
 	gas := p.Frames[index].Limits.Execution
 	charge := frameAccountAccess8141(evm, claim.Verifier)
 	if gas < charge {
 		return 0, ErrOutOfGas
 	}
 	gas -= charge
+	if evm.forkRules.IsProofClaims {
+		if scheme, ok := evm.proofVerifiers12714[claim.Verifier]; ok {
+			_, _, err := proof.VerifyBuiltin(scheme, claim.Input(h), gas)
+			return 0, err
+		}
+		if _, builtin := evm.precompile(claim.Verifier); builtin {
+			return 0, ErrWriteProtection
+		}
+	}
 	if evm.balTracker != nil {
 		evm.balTracker.RecordAddressTouch(claim.Verifier)
 	}
@@ -142,6 +167,19 @@ func opProofParam12714(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack
 }
 
 func (evm *EVM) defaultProofAuthorization12714(target types.Address, frame types.Frame8141) error {
+	if evm.forkRules.IsProofClaims {
+		var key types.Hash
+		copy(key[12:], target[:])
+		h, err := evm.frame8141.Tx.SigningHash()
+		if err != nil {
+			return err
+		}
+		_, valid := evm.frame8141.claims[claimKey8141(evm.proofSecp12714, key, h)]
+		if frame.Flags&3 == 0 || len(frame.Data) != 0 || !valid {
+			return ErrExecutionReverted
+		}
+		return evm.approve8141(target, uint64(frame.Flags&3))
+	}
 	if frame.Flags&3 == 0 || len(frame.Data) != 1 {
 		return ErrExecutionReverted
 	}

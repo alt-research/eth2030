@@ -30,8 +30,13 @@ func TestProof12714ThroughEngineAndRestart(t *testing.T) {
 	canonicalFrameThroughEngineAndRestart(t, 0, true)
 }
 
+func TestProofClaimsThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
+	canonicalFrameThroughEngineAndRestart(t, 0, true, true)
+}
+
 func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProfile ...bool) {
 	useProof := len(proofProfile) > 0 && proofProfile[0]
+	useClaims := len(proofProfile) > 1 && proofProfile[1]
 	const token = "canonical-frame-integration"
 	var genesis map[string]any
 	if err := json.Unmarshal(builderRequestGenesisJSON(1337), &genesis); err != nil {
@@ -40,6 +45,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	genesis["gasLimit"] = "0x186a0"
 	spec := genesis["config"].(map[string]any)
 	spec["terminalTotalDifficulty"], spec["amsterdamTime"], spec["bogotaTime"] = 0, 0, 0
+	if useClaims {
+		spec["proof12714Revision"] = types.ProofClaimsRevision
+	}
 	if useProof {
 		spec["glamsterdamTime"], spec["proof12714Time"] = 0, 0
 		spec["proof12714Verifiers"] = map[string]string{"secp256k1": "0x0000000000000000000000000000000000001001", "p256": "0x0000000000000000000000000000000000001002", "leansphincs": "0x0000000000000000000000000000000000001003"}
@@ -114,6 +122,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 			copy(data[12:32], addresses[i][:])
 			proofs[i] = types.Frame8141{Mode: types.ModeProof12714, Target: &secp, Data: data, Limits: types.FrameGasLimits{Execution: 3100}}
 			frame.Frames[i].Data = []byte{byte(i)}
+			if useClaims {
+				frame.Frames[i].Data = nil
+			}
 		}
 		p := &types.FrameProof12714{ChainID: frame.ChainID, Nonce: nonce, Sender: frame.Sender, Frames: append(proofs, frame.Frames...), Fees: frame.Fees}
 		hash, err := p.SigningHash()
@@ -167,7 +178,11 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 			t.Fatal("P2P changed PROOF bytes", err)
 		}
 	}
-	if txHash != types.NewTransaction(frame).Hash() {
+	expectedTx := types.NewTransaction(frame)
+	if useClaims {
+		expectedTx.BindProofClaims()
+	}
+	if txHash != expectedTx.Hash() {
 		t.Fatal("pool changed Frame identity")
 	}
 	attrs := map[string]any{"timestamp": "0xc", "slotNumber": "0x1", "withdrawals": []any{}, "prevRandao": types.Hash{},
@@ -199,6 +214,13 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	}
 	read := func(rpc track4RPC) map[string]any {
 		t.Helper()
+		if useClaims {
+			var transaction map[string]any
+			rpc.call(t, "eth_getTransactionByHash", &transaction, txHash.Hex())
+			if transaction["hash"] != txHash.Hex() {
+				t.Fatalf("historical/latest hash drift: %+v", transaction)
+			}
+		}
 		var receipt map[string]any
 		rpc.call(t, "eth_getTransactionReceipt", &receipt, txHash.Hex())
 		if receipt["type"] != "0x6" || receipt["payer"] != addresses[1].Hex() {

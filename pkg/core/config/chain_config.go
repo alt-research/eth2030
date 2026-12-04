@@ -48,6 +48,7 @@ type ChainConfig struct {
 	EIP7906Time         *uint64                   `json:",omitempty"`
 	EIP8504Time         *uint64                   `json:",omitempty"`
 	EIP8298DeferredTime *uint64                   `json:",omitempty"`
+	Proof12714Revision  string                    `json:",omitempty"`
 	Proof12714Time      *uint64                   `json:",omitempty"`
 	Proof12714Verifiers *Proof12714VerifierConfig `json:",omitempty"`
 	IPlusTime           *uint64
@@ -723,5 +724,5 @@ func (c *ChainConfig) IsEIP8504(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.EIP8504Time, time)
 }
 func (c *ChainConfig) FrameExtensions(time uint64) types.FrameExtensions {
-	return types.FrameExtensions{Proof12714: c.IsProof12714(time), Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
+	return types.FrameExtensions{Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
 }

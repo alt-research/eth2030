@@ -34,6 +34,8 @@ type Transaction struct {
 	dependencyWitnesses *dependencyWitnesses8504
 	inner               TxData
 	hash                atomic.Pointer[Hash]
+	proofClaims         atomic.Bool
+	proofClaimsHash     atomic.Pointer[Hash]
 	size                atomic.Uint64
 	from                atomic.Pointer[Address] // cached sender address
 	sidecar             *BlobSidecarData        // EIP-4844: blob sidecar (nil for non-blob txs)
@@ -577,6 +579,14 @@ func (tx *Transaction) RawSignatureValues() (v, r, s *big.Int) {
 
 // Hash returns the transaction hash (Keccak-256 of RLP encoding), caching on first call.
 func (tx *Transaction) Hash() Hash {
+	if tx.proofClaims.Load() {
+		if h := tx.proofClaimsHash.Load(); h != nil {
+			return *h
+		}
+		h, _ := tx.inner.(*FrameTx8141).ProofProfile12714().IdentifyingHash()
+		tx.proofClaimsHash.Store(&h)
+		return h
+	}
 	if h := tx.hash.Load(); h != nil {
 		return *h
 	}

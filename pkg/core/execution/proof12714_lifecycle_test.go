@@ -40,6 +40,12 @@ func lifecycleWallet12714() []byte {
 	return append(code, 0x60, 3, 0x5f, 0x5f, 0xaa)
 }
 func TestProof12714AccountMigrationP256RecoveryAndAuthority(t *testing.T) {
+	proofAccountLifecycle(t, false)
+}
+func TestProofClaimsAccountMigrationP256RecoveryAndAuthority(t *testing.T) {
+	proofAccountLifecycle(t, true)
+}
+func proofAccountLifecycle(t *testing.T, latest bool) {
 	for _, deferred := range []bool{false, true} {
 		t.Run(map[bool]string{false: "immediate", true: "deferred"}[deferred], func(t *testing.T) {
 			p, db, cfg, h := proofFixture12714(t)
@@ -50,6 +56,10 @@ func TestProof12714AccountMigrationP256RecoveryAndAuthority(t *testing.T) {
 			}
 			delegate, template := types.Address{19: 0x91}, types.Address{19: 0x92}
 			wallet := lifecycleWallet12714()
+			if latest {
+				cfg.Proof12714Revision = types.ProofClaimsRevision
+				wallet = lifecycleWalletClaims()
+			}
 			db.SetCode(delegate, wallet)
 			db.SetCode(template, wallet)
 			db.SetCode(p.Sender, types.AddressToDelegation(delegate))
@@ -74,6 +84,7 @@ func TestProof12714AccountMigrationP256RecoveryAndAuthority(t *testing.T) {
 			p.Frames[1].Limits.Execution = 20000
 			p.Frames = append(p.Frames, types.Frame8141{Mode: types.ModeSender, Data: migration, Limits: types.FrameGasLimits{Execution: 40000, State: 200000}})
 			apply := func(tx *types.Transaction) error {
+				cfg.BindProofTransaction(tx, h.Time)
 				db.SetTxContext(tx.Hash(), 0)
 				_, _, err := ApplyTransaction(cfg, db, h, tx, new(gaspool.GasPool).AddGas(h.GasLimit))
 				return err
@@ -136,4 +147,16 @@ func TestProof12714AccountMigrationP256RecoveryAndAuthority(t *testing.T) {
 			}
 		})
 	}
+}
+
+// Both authorities are read from authenticated account storage. No claim index,
+// caller-supplied verifier or zero-message sentinel is trusted by the wallet.
+func lifecycleWalletClaims() []byte {
+	old := lifecycleWallet12714()
+	code := append([]byte(nil), old[:int(old[10])+1]...)
+	code = append(code, 0x60, 8, 0xb0, 0x5f, 0x54, 0x60, 1, 0x54, 0xb4)
+	code = append(code, 0x60, 8, 0xb0, 0x60, 3, 0x54, 0x60, 4, 0x54, 0xb4, 0x17)
+	dest := len(code) + 6
+	code = append(code, 0x60, byte(dest), 0x57, 0x5f, 0x5f, 0xfd, 0x5b)
+	return append(code, 0x60, 3, 0x5f, 0x5f, 0xaa)
 }

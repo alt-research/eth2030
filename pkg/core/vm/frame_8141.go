@@ -30,6 +30,7 @@ type FrameStateGas struct {
 	Results          []types.FrameResult8141
 	owners           map[frameStorageKey]int
 	PublicValidation bool
+	claims           map[[96]byte]struct{}
 	Scopes           []uint8
 	created          map[types.Address]bool
 	bal              *frameBALJournal
@@ -143,6 +144,10 @@ func (evm *EVM) SetFrameTransaction(tx *types.FrameTx8141, payment *types.FrameP
 	if tx.ProofProfile12714() != nil {
 		evm.jumpTable[0xb4] = &operation{execute: opProofParam12714, constantGas: 2, minStack: 2, maxStack: 1024}
 		evm.jumpTable[0xb5] = nil
+		if evm.forkRules.IsProofClaims {
+			ctx.claims = make(map[[96]byte]struct{})
+			evm.jumpTable[0xb4] = &operation{execute: opHasClaim8141, constantGas: 3, minStack: 3, maxStack: 1024}
+		}
 	}
 	for _, op := range []OpCode{CALL, CALLCODE, DELEGATECALL, STATICCALL} {
 		call := *evm.jumpTable[op]
@@ -267,6 +272,9 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 	target := ctx.Tx.Sender
 	if frame.Target != nil {
 		target = *frame.Target
+	}
+	if evm.isClaimOnly12714(target) {
+		return 0, ErrWriteProtection
 	}
 	accessGas := uint64(100)
 	if !evm.StateDB.AddressInAccessList(target) {
@@ -458,6 +466,9 @@ func opTxParam8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([
 	case 10:
 		value = new(big.Int).SetUint64(uint64(ctx.Index))
 	case 11:
+		if evm.forkRules.IsProofClaims {
+			return nil, ErrInvalidTxParamIndex
+		}
 		value = new(big.Int).SetUint64(uint64(len(tx.Signatures)))
 		if tx.ProofProfile12714() != nil {
 			value.SetUint64(uint64(tx.ProofCount12714()))
@@ -600,7 +611,7 @@ func opFrameDataLoad8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Sta
 	out := make([]byte, 32)
 	data := evm.frame8141.Tx.Frames[frame].Data
 	if p := evm.frame8141.Tx.ProofProfile12714(); p != nil {
-		data, err = p.FrameData(evm.frame8141.Index, frame)
+		data, err = evm.proofFrameData8141(p, frame)
 		if err != nil {
 			return nil, ErrWriteProtection
 		}
@@ -639,7 +650,7 @@ func opFrameDataCopy8141(_ *uint64, evm *EVM, _ *Contract, memory *Memory, stack
 	}
 	data := evm.frame8141.Tx.Frames[index].Data
 	if p := evm.frame8141.Tx.ProofProfile12714(); p != nil {
-		data, err = p.FrameData(evm.frame8141.Index, index)
+		data, err = evm.proofFrameData8141(p, index)
 		if err != nil {
 			return nil, ErrWriteProtection
 		}

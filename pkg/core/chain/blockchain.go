@@ -556,6 +556,7 @@ func (bc *Blockchain) collectAncestorsLocked(target *types.Block) ([]*types.Bloc
 
 // insertBlock is the internal three-phase insert. Caller must hold bc.insertMu.
 func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.ProcessResult, staged bool) error {
+ bc.config.BindProofBlock(blk)
 	hash := blk.Hash()
 	num := blk.NumberU64()
 	header := blk.Header()
@@ -1631,7 +1632,7 @@ func (bc *Blockchain) readBlockWithAncient(hash types.Hash, ancient *rawdb.Ancie
 		if ancient != nil {
 			block := readAncientBlock(ancient, num)
 			if block != nil && block.Hash() == hash {
-				return block
+				return bc.config.BindProofBlock(block)
 			}
 		}
 		return nil
@@ -1651,7 +1652,7 @@ func (bc *Blockchain) readBlockWithAncient(hash types.Hash, ancient *rawdb.Ancie
 		if ancient != nil {
 			block := readAncientBlock(ancient, num)
 			if block != nil && block.Hash() == hash {
-				return block
+				return bc.config.BindProofBlock(block)
 			}
 			return nil
 		} else {
@@ -1664,13 +1665,13 @@ func (bc *Blockchain) readBlockWithAncient(hash types.Hash, ancient *rawdb.Ancie
 		// Corrupt bodies must not masquerade as available blocks.
 		return nil
 	}
-	return types.NewBlock(header, body)
+	return bc.config.BindProofBlock(types.NewBlock(header, body))
 }
 
 // readBlockFromAncient reads a block by number from the AncientStore.
 // Caller must hold bc.mu (at least RLock).
 func (bc *Blockchain) readBlockFromAncient(num uint64) *types.Block {
-	return readAncientBlock(bc.ancientStore, num)
+	return bc.config.BindProofBlock(readAncientBlock(bc.ancientStore, num))
 }
 func readAncientBlock(as *rawdb.AncientStore, num uint64) *types.Block {
 	headerData, err := as.ReadHeader(num)

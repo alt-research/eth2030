@@ -17,10 +17,34 @@ func (c *ChainConfig) IsProof12714(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.Proof12714Time, time)
 }
 
+// IsProofClaims selects the immutable latest-claims experiment, never a public preset.
+func (c *ChainConfig) IsProofClaims(time uint64) bool {
+	return c.IsProof12714(time) && c.Proof12714Revision == types.ProofClaimsRevision
+}
+
+// BindProofTransaction resolves six-field identity from chain authority, never wire heuristics.
+// Binding is monotonic and must precede admission, hash matching or state/receipt indexing.
+func (c *ChainConfig) BindProofTransaction(tx *types.Transaction, time uint64) {
+	if c.IsProofClaims(time) {
+		tx.BindProofClaims()
+	}
+}
+func (c *ChainConfig) BindProofBlock(b *types.Block) *types.Block {
+	if b != nil && c.IsProofClaims(b.Header().Time) {
+		for _, tx := range b.Transactions() {
+			tx.BindProofClaims()
+		}
+	}
+	return b
+}
+
 func (c *ChainConfig) IsEIP8298Deferred(time uint64) bool {
 	return c != nil && c.IsEIP8298(time) && isTimestampForked(c.EIP8298DeferredTime, time)
 }
 func (c *ChainConfig) validateProof12714() error {
+	if c.Proof12714Revision != "" && (c.Proof12714Revision != types.ProofClaimsRevision || c.Proof12714Time == nil) {
+		return errors.New("unknown or unscheduled PROOF revision")
+	}
 	if c.EIP8298DeferredTime != nil && (c.EIP8298Time == nil || *c.EIP8298DeferredTime != *c.EIP8298Time) {
 		return errors.New("deferred adoption requires a separate EIP-8298 genesis profile; no transition is selected")
 	}
@@ -34,7 +58,7 @@ func (c *ChainConfig) validateProof12714() error {
 	if c.HogotaTime == nil || *c.Proof12714Time < *c.HogotaTime || c.GlamsterdanTime == nil || *c.Proof12714Time < *c.GlamsterdanTime || c.Proof12714Verifiers == nil {
 		return errors.New("PROOF profile requires Hegota, prerequisite gas schedule and explicit verifier addresses")
 	}
-	if c.EIP8504Time != nil || c.EIP8250Time != nil || c.EIP7906Time != nil || c.EIP8151Time != nil || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
+	if c.EIP8504Time != nil || c.EIP8250Time != nil || c.EIP7906Time != nil || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
 		return errors.New("PROOF profile has an unspecified companion/pure-precompile composition")
 	}
 	seen := map[types.Address]bool{}

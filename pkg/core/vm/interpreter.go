@@ -9,6 +9,7 @@ import (
 	"math/big"
 
 	"github.com/eth2030/eth2030/core/framepay"
+	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/crypto"
 	"github.com/eth2030/eth2030/rlp"
@@ -133,6 +134,7 @@ type EVM struct {
 	readOnly             bool
 	pureProof12714       bool
 	proofSecp12714       types.Address
+	proofVerifiers12714  map[types.Address]proof.Scheme
 	jumpTable            JumpTable
 	precompiles          map[types.Address]PrecompiledContract
 	returnData           []byte // return data from the last CALL/CREATE
@@ -279,6 +281,7 @@ type ForkRules struct {
 	IsEIP7906         bool
 	IsEIP8504         bool
 	IsProof12714      bool
+	IsProofClaims     bool
 	IsEIP8298Deferred bool
 	IsHogota          bool // selected latest EIP-8037/7610 creation composition
 	IsEIP8151         bool // raw-code restricted ecRecover
@@ -606,6 +609,10 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 
 // Call executes a message call to the given address with the given input, gas, and value.
 func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas uint64, value *big.Int) (ret []byte, gasLeft uint64, err error) {
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
+
 	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
 		defer func() {
 			if err == nil {
@@ -726,6 +733,10 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 	// is followed exactly once — resolved code is never re-resolved.
 	if types.HasDelegationPrefix(code) {
 		if delegate, ok := types.ParseDelegation(code); ok {
+			if evm.isClaimOnly12714(delegate) {
+				evm.revertCreationSnapshot(snapshot, createdSnapshot)
+				return nil, 0, ErrWriteProtection
+			}
 			if evm.frame8141 != nil && evm.depth == 0 {
 				cost := uint64(100)
 				if !evm.StateDB.AddressInAccessList(delegate) {
@@ -813,6 +824,10 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 
 // CallCode executes a CALLCODE operation. Runs the callee's code in the caller's context.
 func (evm *EVM) CallCode(caller types.Address, addr types.Address, input []byte, gas uint64, value *big.Int) (ret []byte, gasLeft uint64, err error) {
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
+
 	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
 		defer func() {
 			if err == nil {
@@ -889,6 +904,10 @@ func (evm *EVM) DelegateCall(caller types.Address, addr types.Address, input []b
 }
 
 func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int, addr types.Address, input []byte, gas uint64) (ret []byte, gasLeft uint64, err error) {
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
+
 	evm.returnData = nil // EIP-211: a new call-like operation starts with an empty buffer.
 
 	if trace := evm.traceFrame(DELEGATECALL, executionAddr, addr, input, gas, value); trace != nil {
@@ -949,6 +968,10 @@ func (evm *EVM) delegateCall(caller, executionAddr types.Address, value *big.Int
 
 // StaticCall executes a read-only message call. Any state modifications will cause an error.
 func (evm *EVM) StaticCall(caller types.Address, addr types.Address, input []byte, gas uint64) (ret []byte, gasLeft uint64, err error) {
+	if evm.isClaimOnly12714(addr) {
+		return nil, 0, ErrWriteProtection
+	}
+
 	if evm.depth == 0 && evm.forkRules.IsEIP8298Deferred {
 		defer func() {
 			if err == nil {

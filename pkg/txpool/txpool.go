@@ -444,6 +444,10 @@ func (pool *TxPool) add(tx *types.Transaction) error {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
 
+	pool.frameConfig.BindProofTransaction(tx, pool.frameTime)
+	if tx.UsesProofClaims() && !pool.frameConfig.IsProofClaims(pool.frameTime) {
+		return errors.New("latest PROOF identity on historical pool")
+	}
 	hash := tx.Hash()
 	defer func() {
 		if pool.lookup.Get(hash) == nil {

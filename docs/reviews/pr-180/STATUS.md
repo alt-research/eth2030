@@ -1,4 +1,9 @@
-# Latest native PROOF/HASCLAIM status
+# Native PROOF/HASCLAIM history and current qualification
+
+Update 2026-12-05: mode-3 head 75fa26cc is separately selectable alongside
+c7dc1a49. Current-source qualification covers both revisions; the following
+original implementation narrative retains its historical identity. See
+[post-merge audit](../post-merge-pq/STATUS.md) for current execution counts and gates.
 
 Implemented on canonical master `c1b84f18`; PR [#180](https://github.com/alt-research/eth2030/pull/180)
 targets master. Reviewed December 4, 2026 (Asia/Shanghai).

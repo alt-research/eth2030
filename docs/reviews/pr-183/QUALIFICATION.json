@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "cccfe631aad5bb50de44be26e5e6d02b266b5ae2",
+  "implementation_commit": "1b5b815d014c805c7b0828f8d51f47ace4ba86ea",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -17,19 +17,19 @@
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
     "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
-    "tools/hegota/check_pq_8288.py": "f30962d2f61f56c0c9443b55057664cdb6e626ede75ee031c0a1b9ba096320b2",
+    "tools/hegota/check_pq_8288.py": "00419b7498135a643976ba50d1d68bfe2305317ab89c10cc2397eb94b62f926d",
     "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
   },
   "runs": [
     {
-      "log_sha256": "014ab2033678622c6b714462f58d74f31a1ed2487f55966819dd756a028ec41d",
+      "log_sha256": "42036d376011a663d38bef852ca57147aea485ec632f7c63c777a8fc262ea86d",
       "named": {
-        "pass": 24756,
+        "pass": 24785,
         "skip": 124
       },
       "packages": {
-        "skip": 21,
-        "pass": 229
+        "pass": 229,
+        "skip": 21
       },
       "completed_packages": 250,
       "required_passes": {
@@ -38,24 +38,24 @@
       }
     },
     {
-      "log_sha256": "7bbf43d1d0f98960edd6794d33bde4b2d443fa5f34d36c5b27f1ebdb4ea9aa3a",
+      "log_sha256": "cd665c3a5baf2621b170fe06c9bdaa6870f96a63489156eeeafa30f8746b2cbc",
       "named": {
-        "pass": 10564,
+        "pass": 10934,
         "skip": 120
       },
       "packages": {
-        "pass": 40
+        "pass": 44
       },
-      "completed_packages": 40,
+      "completed_packages": 44,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "fad4e4c9d33be35a3625d7895c38ff4d39da4b13afc92e96096984951521b469",
+      "log_sha256": "2ac68fb9cc6a75eb31ba95fcb091bbf78c709cfd79b5303fe22456e99bd2862a",
       "named": {
-        "pass": 155
+        "pass": 166
       },
       "packages": {
         "pass": 4

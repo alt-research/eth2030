@@ -2,31 +2,59 @@
 
 Date: 4 December 2026 (Asia/Shanghai).
 
-Research and test-plan documentation completed. This directory plans a
-user-visible PQ Ethereum devnet; it does not activate EIPs, change consensus
-rules or report execution of the planned devnet cases.
-The starting merged ETH2030 revision is `2ecbe5a3040f231fa70f11c4e9930499305a945d`.
-PR #179 is separately observed at `8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a`,
-open/unmerged at the initial observation. Local December devnet planning in the
-primary checkout is additional context, not a claim about merged functionality.
+The ecosystem coverage and script organization follow-up is complete within its
+stated scope. The catalog now contains 366 acceptance obligations: the original
+240 plus 126 version-specific ecosystem extensions in fourteen families. Each
+extension specifies user/contract behavior, a state/result oracle, a negative
+control, deployment pins, authorization dependencies and required evidence.
+Related baseline assertions are linked for execution reuse, without presenting
+them as independent experiments.
 
-Deliverables: README, research/gap review, development/demo guide, 240-case
-human-readable and JSON catalogs, 65-source reading inventory (51 immutable
-text/code snapshots), twelve explicit specification/qualification gates and
-eight public user demonstration stories. All 240 case results remain
-`not_run`; twenty currently have explicit `blocked_by_spec` readiness for the
-unselected complete DC/freeze compositions. Other readiness remains conditional
-on the selected profile and the listed gates.
+All 366 catalog results remain `not_run`. All 126 ecosystem transaction drivers
+remain `not_implemented`. Their development sequence is explicit in
+[RUN_SCRIPTS.md](RUN_SCRIPTS.md). This work does not claim completed application
+compatibility or a running fully qualified PQ network.
 
-Validation: unique case IDs and group coverage, source/gate references,
-Markdown/JSON identity, document links, downloaded SHA-256 and implementation
-reading hashes pass. The unchanged merged main module builds locally with
-`env -u GOROOT GOFLAGS=-p=4 go build ./...`. This is compilation, not PQ
-cryptographic qualification or a devnet run. See VALIDATION.json.
+The Python CLI provides catalog validation/export, complete profile planning,
+read-only two-EL/two-CL network preflight, a reviewed historical native PQ
+integration adapter, and independent artifact admission. It rejects incomplete
+native execution, skipped tests, invalid parent/subtest lifecycles, stale or
+unreviewed sources, malformed RPC replies, inconsistent roots/finality, wrong
+contract bytes, stale controls and modified evidence. Contract reads are bound
+to an EIP-1898 canonical block hash. Preflight and native results explicitly
+report zero ecosystem cases passed and `full_pq_qualified: false`.
 
-The plan distinguishes PQ Gasper from PQ DC, historical genesis-only devnets
-from registration/migration, and real PR #179 components from combined network
-activation. EIP-8512 missing/empty proof handling, ERC-4337/counterfactual
-compatibility, user-authorized replacement versus reorg resubmission, and
-independent recovery authority are included explicitly. No production Go or
-read-only refs were changed.
+Local validation passed:
+
+- Sixteen tooling unit/subprocess integration tests in both normal and Python
+  optimized modes, including synthetic HTTP negative controls. These exercise
+  orchestration, not network cryptography.
+- Catalog integrity, baseline relationships, generated Markdown identity,
+  local links, English updated documentation and whitespace checks.
+- Actual native `go test -mod=readonly -p=1 -race -tags leanvm -json -count=1
+  ./integration` at reviewed source commit
+  `8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a`: all thirty required parent/subtests
+  passed, followed by independent source-bound artifact readmission. This
+  remains the historical `9c7074e0` native EL profile and includes real PQ
+  authorization/aggregation plus HTTP restart and short-reorg rollback/exact
+  reinclusion controls. It is not a latest-8141/8288, CL, DC or DA qualification.
+- The unchanged merged main Go module builds with
+  `env -u GOROOT GOFLAGS=-p=4 go build ./...`.
+
+[ECOSYSTEM_VALIDATION.json](ECOSYSTEM_VALIDATION.json) records commands, toolchain,
+counts, run identity and evidence digests. Full raw native evidence remains in
+the reported temporary local run directory and needs external archival for
+long-term retention. The new CI workflow runs the offline tooling checks only;
+hosted CI was not executed in this local task.
+
+The original research/source baseline remains in
+[VALIDATION.json](VALIDATION.json) and [sources.json](sources.json): 65 sources,
+51 immutable text/code snapshots, twelve gates, eight public demos, and twenty
+baseline obligations explicitly blocked by missing selected specifications.
+The merged reading/build baseline is
+`2ecbe5a3040f231fa70f11c4e9930499305a945d`; the separate native component commit
+above does not imply it is merged or selected for a new network.
+
+Draft conflicts and incomplete compositions remain isolated. No production Go,
+legacy precompile behavior, consensus rules or read-only refs were changed.
+Legacy PQ smoke output is explicitly excluded from qualification.

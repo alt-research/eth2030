@@ -1,0 +1,37 @@
+name: PQ ecosystem catalog and evidence tooling
+
+on:
+  pull_request:
+    paths:
+      - 'tools/pqdevnet/**'
+      - 'docs/plans/pq-devnet-2026-12-04/**'
+      - '.github/workflows/pq-devnet-tooling.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'tools/pqdevnet/**'
+      - 'docs/plans/pq-devnet-2026-12-04/**'
+      - '.github/workflows/pq-devnet-tooling.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tooling:
+    name: Offline tooling only (no PQ devnet qualification)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.9', '3.14']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Validate catalog and anti-false-positive controls
+        run: |
+          python3 tools/pqdevnet/suite.py validate
+          python3 -m unittest discover -s tools/pqdevnet -p 'test_*.py' -v
+          python3 -O -m unittest discover -s tools/pqdevnet -p 'test_*.py' -v

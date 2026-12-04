@@ -96,3 +96,13 @@ runtime qualification at bbf848be; its previous 86731a65 head passed all
 Normal and optimized Python each pass all 177 controls. All owned enclaves
 were removed and the dedicated eth2030-pq VM was stopped; retained images and
 receipts are preserved. Original workspace spec modifications are untouched.
+
+## Current-head CI configuration scope correction
+
+The new ordinary external-package control YAML was added after the original
+full-suite run. Hosted full/race correctly rejected it in the configs/ glob:
+that directory's native Gloas profiles require explicit owned EIP-8282 genesis
+allocations. The ordinary package control intentionally uses a different,
+unchanged generated genesis. Move this fixture to qualification/ alongside its
+runtime Dockerfile; keep its bytes and the native Gloas test unchanged. Re-run
+the affected suite before claiming complete current-checkout qualification.

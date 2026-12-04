@@ -16,7 +16,7 @@ env -u GOROOT GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go -C pkg build   -tags goet
 cp pkg/devnet/kurtosis/qualification/Dockerfile.pq-native-control "$stage/Dockerfile"
 docker build --build-arg SOURCE_REVISION="$source_revision"   -t eth2030:pq-pair-control "$stage"
 docker run --rm eth2030:pq-pair-control --version
-kurtosis run --resource-check=false --enclave pq-native-el-control   github.com/ethpandaops/ethereum-package@85627e652359da1fb019c4a71861c4b5eb2a3bb6   --args-file pkg/devnet/kurtosis/configs/pq-devnet-2-native-control.yaml
+kurtosis run --resource-check=false --enclave pq-native-el-control   github.com/ethpandaops/ethereum-package@85627e652359da1fb019c4a71861c4b5eb2a3bb6   --args-file pkg/devnet/kurtosis/qualification/pq-devnet-2-native-control.yaml
 ```
 
 Use GOARCH=amd64 for an x86 Docker daemon. The CL image must contain the

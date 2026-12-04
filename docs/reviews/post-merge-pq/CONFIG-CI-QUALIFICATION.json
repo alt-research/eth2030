@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-05",
+  "tested_runtime": "6ca7be1e49e936edacf9c4e1e333ec8379334070",
+  "change": "Relocate unchanged external-package ordinary-control YAML from native Gloas configurations to qualification fixtures.",
+  "full": {
+    "command": "env -u GOROOT GOMAXPROCS=3 go -C pkg test -json -p 3 -count=1 ./...",
+    "named": {
+      "pass": 24791,
+      "skip": 124
+    },
+    "packages": {
+      "pass": 229,
+      "skip": 21
+    },
+    "log_sha256": "2b5dfe320e6b90ce9c5c0cdfb4845b3d23d0c243ec76291ab00c4a61156f898d"
+  },
+  "affected_race": {
+    "command": "env -u GOROOT GOMAXPROCS=3 go -C pkg test -race -count=1 ./eiptest",
+    "passed": true,
+    "log_sha256": "7da77178f69156a7e2d4dfc68b0fd717a8b9c476611d19831819a9e77d8934ec"
+  },
+  "runtime_unchanged": true,
+  "control_yaml_bytes_unchanged": true,
+  "gloas_allocation_test_unchanged": true
+}

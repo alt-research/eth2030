@@ -849,6 +849,6 @@
       "tests": 101,
       "log_sha256": "c96c24c356f531e8d1908787c739ecb17fd3c564ef1c242efb6a21c515a354d1"
     },
-    "record": "docs/reviews/proof-hasclaim-native/VALIDATION.json"
+    "record": "docs/reviews/pr-180/VALIDATION.json"
   }
 }

@@ -50,7 +50,7 @@
     "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymasterPay.yul": "3f7b9b8c8d2fde339c78992bf27bb0c62f102c2cb82926af949b53e87d15facb",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141-0dc509b2.md": "1009e19dddf27d41b2bf14f2f247843b6acbd36dde8cf06eb2350196a614d8a1",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "88cd9a10d40a0838ac50ad710ad0bd571b876d379e07879df010f751c6d56c91",
-    "specs/hegota/experiments/proof-hasclaim-native/manifest.json": "519f6cf30d4c9b030f75f1dbf087a17d0a338ff31ec8818d8ca9f07755b1072f",
+    "specs/hegota/experiments/proof-hasclaim-native/manifest.json": "7611231c68c64b202a43bb2b36112245bb4a71b6f328766c5f3989c8b65caa8e",
     "specs/hegota/experiments/proof-hasclaim-native/transaction-hash-vectors.json": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39",
     "tools/hegota/check_proof_claims.py": "f5fbf524e38e623f8747967d24954c4b06fd1f334f5687838f573727a48c7034",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"

@@ -5,4 +5,5 @@
 - [x] Connect public prefix/paymaster, RPC/pool/P2P, builder/import/receipts and persisted profile/reorg/restart consumers.
 - [x] Add independent upstream vectors, native positive/negative lifecycle tests and compiled regression controls; refresh affected evidence from actual runs.
 - [x] Complete local build/vet/full/affected-race/tooling checks and review the diff.
-- [ ] Publish the English master-targeted PR and verify its final-head hosted checks.
+- [x] Publish the English master-targeted [PR #180](https://github.com/alt-research/eth2030/pull/180).
+- [ ] Verify final-head hosted checks.

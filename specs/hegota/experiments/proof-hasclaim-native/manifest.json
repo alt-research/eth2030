@@ -50,7 +50,7 @@
     "latest EIP-8298 candidate adoption; existing immediate/deferred experiments keep their own pins",
     "official helper deployment and independent-client release qualification"
   ],
-  "review": "docs/reviews/proof-hasclaim-native",
+  "review": "docs/reviews/pr-180",
   "delta_from_0dc509b2": [
     "Assigned claim-only verifier addresses 0x81a1,0x81a2,0x81a3",
     "TXPARAM state gas left moves to selector 0x0B; 0x0C becomes undefined",

@@ -22,6 +22,7 @@ real PQ artifact/disabled-backend controls passed. See
 [QUALIFICATION.json](QUALIFICATION.json) and [VALIDATION.json](VALIDATION.json)
 for source identities, commands, log digests and scope.
 
-Publication and final-head hosted CI are pending. No aggregate activation,
+[PR #180](https://github.com/alt-research/eth2030/pull/180) targets canonical master.
+Final-head hosted CI is pending. No aggregate activation,
 keyed/ASSERT/recent-root/SSZ composition, full M1 completion, public fork or
 independent EL/CL devnet qualification is inferred from this integration.

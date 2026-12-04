@@ -292,7 +292,7 @@
   "independent_client_devnet": false,
   "complete_m1": false,
   "whitespace_exception": "Only the two byte-identical upstream EIP-8141 text snapshots are excluded from git diff --check; their locked upstream whitespace is preserved.",
-  "hosted_ci": "Pending publication; no hosted result is inferred from local execution.",
+  "hosted_ci": "Final-head hosted checks pending; no hosted result is inferred from local execution.",
   "site": {
     "static_pages": 157,
     "result": "build and current-evidence export checker passed",
@@ -300,5 +300,6 @@
       "build": "6ec6830739a0c6cc242a7846ed93cb04d18edaacf6a45725c8f5d906014fb954",
       "export": "37a57ddb5b0e62b641f67bafcd61ceca2d44638db8d01819b5bd25ea4d24560d"
     }
-  }
+  },
+  "pull_request": "https://github.com/alt-research/eth2030/pull/180"
 }

@@ -33,14 +33,14 @@ is a build error. The positive native log retains 34 replica import records,
 EL records, not independent CL finality. QUALIFICATION.json binds the executed
 consumer and source files; VALIDATION.json records commands and log hashes.
 
-The historical CL reference is `jiayaoqijia/lighthouse:eth2030` at `e021d1bb`.
-Its upstream `sigp/lighthouse:pq-devnet-2` candidate is `4c2f2166`; the isolated
-trial has 22 textual conflict regions resolved but still fails workspace check
-on eight fixture-runner type adapters. It has not been committed or published.
-The requested organization fork could not be identified in the current
-account's 92 visible `alt-research` repositories; its exact URL/branch is
-pending clarification. Do not present the historical trial as that comparison.
-See CL_MERGE.md and FORK_AUDIT.json for the precise boundaries.
+The user confirmed `jiayaoqijia/lighthouse:eth2030@e021d1bb` as the CL target.
+The committed upstream PQ integration is published as Lighthouse draft PR #24.
+Workspace/all-targets checks, four node regressions and the independent 40-block
+Python replay pass. The complete selected real-crypto reference run records
+1,082 passes, 15 legacy upgrade SSZ load errors, 176 crypto-mode skips and 20
+known skips. Static SSZ records 7,011 passes and 369 unsupported helper cases.
+Legacy database compatibility and paired-network qualification remain open.
+See CL_MERGE.md and the CL PR for independent source/build/evidence pins.
 
 The libp2p dependency integration preserves partial-peer repair and upstream
 PQ accounting at `3bf763f9`; 199 focused tests and nightly formatting pass.
@@ -53,5 +53,6 @@ are unqualified. The December 8 notes describe a genesis-only PQ CL network
 using geth ELs; they do not certify this additional EL wallet experiment.
 
 Published EL PR: https://github.com/alt-research/eth2030/pull/183.
-Hosted CI is pending. Review tracking moved here from the branch-named directory;
+All 12 hosted checks passed at head 6ad6eaf3, including real PQ amd64/arm64.
+The CL-status documentation follow-up will run fresh checks. Review tracking moved here from the branch-named directory;
 this follow-up changes the admission report path and documentation only.

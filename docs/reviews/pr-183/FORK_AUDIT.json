@@ -34,6 +34,20 @@
     "base": "e021d1bb17c16579432aa402441c82ed375a93ef",
     "organization_target_confirmed": false,
     "published": false,
-    "workspace_check": "failed_eight_fixture_runner_type_adapters"
+    "workspace_check": "failed_eight_fixture_runner_type_adapters",
+    "snapshot_superseded_by": "confirmed_cl_target"
+  },
+  "clarification_resolved": true,
+  "confirmed_cl_target": {
+    "repository": "jiayaoqijia/lighthouse",
+    "branch": "eth2030",
+    "base": "e021d1bb17c16579432aa402441c82ed375a93ef",
+    "user_confirmed": true,
+    "pull_request": "https://github.com/jiayaoqijia/lighthouse/pull/24",
+    "draft": true,
+    "workspace_all_targets_check": "passed",
+    "node_regressions_passed": 4,
+    "independent_replay_blocks": 40,
+    "compatibility": "fresh PQ genesis only; legacy layout/database and paired network remain unqualified"
   }
 }

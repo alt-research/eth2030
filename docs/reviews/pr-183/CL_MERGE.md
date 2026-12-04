@@ -1,14 +1,12 @@
 # Integrating the forked consensus client
 
-The historical repository reference is `jiayaoqijia/lighthouse:eth2030`, pinned
-to `e021d1bb`. This is not yet confirmed as the requested organization fork.
-The December 4 inventory of 92 repositories visible to the current account in
-`alt-research` contains no CL repository. Direct API/HTTPS access to
-`alt-research/lighthouse` returns 404; SSH access also failed. These results
-cannot distinguish a different repository name from unavailable permissions.
-The exact organization CL URL and branch are pending user clarification.
-All merge findings below apply only to the historical reference. Its isolated
-trial remains uncommitted and has not changed a default branch.
+The user corrected the organization reference and confirmed
+`jiayaoqijia/lighthouse:eth2030`, pinned to
+`e021d1bb17c16579432aa402441c82ed375a93ef`, as the integration target.
+The earlier visible-organization audit remains historical evidence; its missing
+CL URL is no longer a task blocker. The isolated candidate is committed and
+published as [Lighthouse draft PR #24](https://github.com/jiayaoqijia/lighthouse/pull/24).
+The original fork target branch is unchanged.
 The selected upstream PQ devnet-2 branch is `sigp/lighthouse:4c2f2166`.
 They share `3777cfd7`, with 255 fork-only and 67 PQ-only commits. The fork
 changes 425 paths, PQ changes 506, and 93 overlap. A trial merge reports 22
@@ -49,11 +47,25 @@ qualification. Do not rewrite old expected roots to make them pass.
 
 ## Acceptance still required
 
-The 22 conflict sections are resolved and Rust formatting parses the workspace.
-The workspace check still fails on eight legacy fixture-runner type adapters;
-it is not a successful CL build. Reference PQ vectors, current Frame/blob fixtures,
-paired-client operation, independent finality and release artifact pins remain
-to be executed. None is inferred from the merge.
+The 22 conflict sections are resolved. Workspace/all-targets checks pass.
+Selected official PQ gossip records 250 passes and 19 known skips without a
+failure. Static SSZ records 7,011 passes and 369 unsupported helper cases.
+The complete real-crypto state/network run records 1,082 passes, 15 legacy
+pre-state load errors, 176 crypto-mode skips and 20 known skips. No case assertion
+failures remain, but the legacy upgrade target is not green.
+
+Four native node regressions pass. An independent Python build at the selected
+consensus pin replays all 40 exported signed blocks with real XMSS, reference
+aggregate signatures and exact per-slot post-state comparisons; finalized epoch
+is 3. This is a block-only reference replay, not independent network finality.
+Execution-layer/network/validator/measurement regression passes 48/140/101/41
+tests, with three explicit measurement ignores. ERC-8517/8519 keystore and real
+leanVM component tests pass. Five current/historical Frame blob/trie tests pass.
+The dependency merge is [libp2p PR #1](https://github.com/fyInALT/rust-libp2p/pull/1).
+
+CL release and hosted integration checks are tracked in PR #24. Existing legacy
+state/database compatibility, a paired-process network and independent finality
+remain required. They are not inferred from these component and reference tests.
 
 The December 8 official target is specified in the
 [pq-devnet-2 notes](https://notes.ethereum.org/@ethpandaops/pq-devnet-2);

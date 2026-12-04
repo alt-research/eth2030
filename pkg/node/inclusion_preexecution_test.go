@@ -13,9 +13,9 @@ import (
 	"github.com/eth2030/eth2030/engine/payload"
 )
 
-// The merged EIP-7805 rebase checks pre-execution validity, never candidate
-// execution. This VERIFY fails if replayed, but passes pre-execution checks.
-func TestGroupELatest7805FramePreExecutionAndVersionMigration(t *testing.T) {
+// Merged EIP-7805 skips even a statically valid Frame whose VERIFY reverts.
+// Old live verdicts must be rechecked; old compact verdicts need a CL view.
+func TestMerged7805FrameExclusionAndVersionMigration(t *testing.T) {
 	const token = "latest-7805-pre-execution"
 	var genesis map[string]any
 	if err := json.Unmarshal(builderRequestGenesisJSON(1337), &genesis); err != nil {
@@ -56,19 +56,19 @@ func TestGroupELatest7805FramePreExecutionAndVersionMigration(t *testing.T) {
 	list := []string{"0x" + hex.EncodeToString(raw)}
 	var verdict bogotaIntegrationStatus
 	destination.call(t, "engine_newPayloadV6", &verdict, envelope.ExecutionPayload, []types.Hash{}, beacon, envelope.ExecutionRequests, list)
-	if verdict.Status != "VALID" || verdict.InclusionListSatisfied == nil || *verdict.InclusionListSatisfied {
+	if verdict.Status != "VALID" || verdict.InclusionListSatisfied == nil || !*verdict.InclusionListSatisfied {
 		t.Fatalf("candidate EVM failure excused a pre-execution-valid omission: %+v", verdict)
 	}
 	hash := envelope.ExecutionPayload.BlockHash
-	if err := receiver.Blockchain().WriteBogotaPayload(hash, &chain.BogotaPayload{Number: envelope.ExecutionPayload.BlockNumber, InclusionList: [][]byte{raw}, Satisfied: true, SatisfactionVersion: 2}); err != nil {
+	if err := receiver.Blockchain().WriteBogotaPayload(hash, &chain.BogotaPayload{Number: envelope.ExecutionPayload.BlockNumber, InclusionList: [][]byte{raw}, Satisfied: false, SatisfactionVersion: 3}); err != nil {
 		t.Fatal(err)
 	}
 	var restored struct{ PayloadStatus bogotaIntegrationStatus }
 	destination.call(t, "engine_forkchoiceUpdatedV5", &restored, payload.ForkchoiceStateV1{HeadBlockHash: hash}, nil)
-	if restored.PayloadStatus.Status != "VALID" || restored.PayloadStatus.InclusionListSatisfied == nil || *restored.PayloadStatus.InclusionListSatisfied {
+	if restored.PayloadStatus.Status != "VALID" || restored.PayloadStatus.InclusionListSatisfied == nil || !*restored.PayloadStatus.InclusionListSatisfied {
 		t.Fatalf("pre-rebase cache survived the changed predicate: %+v", restored)
 	}
-	if err := receiver.Blockchain().WriteBogotaPayload(hash, &chain.BogotaPayload{Number: envelope.ExecutionPayload.BlockNumber, InclusionList: [][]byte{raw}, Satisfied: true, SatisfactionVersion: 2}); err != nil {
+	if err := receiver.Blockchain().WriteBogotaPayload(hash, &chain.BogotaPayload{Number: envelope.ExecutionPayload.BlockNumber, InclusionList: [][]byte{raw}, Satisfied: false, SatisfactionVersion: 3}); err != nil {
 		t.Fatal(err)
 	}
 	if err := receiver.Blockchain().PruneBogotaPayloads(envelope.ExecutionPayload.BlockNumber + 1); err != nil {
@@ -79,14 +79,14 @@ func TestGroupELatest7805FramePreExecutionAndVersionMigration(t *testing.T) {
 		t.Fatal("compact pre-rebase verdict bypassed view resubmission", restored)
 	}
 	destination.call(t, "engine_newPayloadV6", &verdict, envelope.ExecutionPayload, []types.Hash{}, beacon, envelope.ExecutionRequests, list)
-	if verdict.Status != "VALID" || verdict.InclusionListSatisfied == nil || *verdict.InclusionListSatisfied {
+	if verdict.Status != "VALID" || verdict.InclusionListSatisfied == nil || !*verdict.InclusionListSatisfied {
 		t.Fatal(verdict)
 	}
 	if err := receiver.Blockchain().PruneBogotaPayloads(envelope.ExecutionPayload.BlockNumber + 1); err != nil {
 		t.Fatal(err)
 	}
 	destination.call(t, "engine_forkchoiceUpdatedV5", &restored, payload.ForkchoiceStateV1{HeadBlockHash: hash}, nil)
-	if restored.PayloadStatus.Status != "VALID" || restored.PayloadStatus.InclusionListSatisfied == nil || *restored.PayloadStatus.InclusionListSatisfied {
+	if restored.PayloadStatus.Status != "VALID" || restored.PayloadStatus.InclusionListSatisfied == nil || !*restored.PayloadStatus.InclusionListSatisfied {
 		t.Fatal("current compact pre-execution verdict lost", restored)
 	}
 	db, err := receiver.Blockchain().StateAtBlock(receiver.Blockchain().GetBlock(hash))

@@ -1,3 +1,43 @@
+## PR #179 merge and CI repair (2026-12-04)
+
+- [x] Inspect the current PR, all original CI outcomes and merge conflicts against master.
+- [x] Preserve #176 security fixes, #177 omission rules, PQ isolation and all checker helper dependencies.
+- [x] Run fresh main/PQ native/race/default/no-cgo, build/vet, artifact and Python checks; regenerate combined-source evidence.
+- [x] Prepare the validated merge and English PR update; publication and final hosted CI/artifact outcomes are tracked directly on PR #179.
+
+## PR #177 merge reconciliation (2026-12-04)
+
+- [x] Inspect both histories and read the pinned merged EIP-7805 rules.
+- [x] Preserve Frame/blob exclusion, byte capacity and security hardening together; cover inactive AA/LocalTx omission with a red/green regression.
+- [x] Retain archived M0 inputs and retired workflow decisions; regenerate current source-bound evidence from fresh logs.
+- [x] Verify full tests, affected race, source checks, build/vet and website export; prepare the existing PR update. Publication and latest-head hosted outcomes are tracked on PR #177.
+
+## Merged EIP-7805 follow-up (2026-12-03)
+
+- [x] Isolate work from upstream master 81ad019f and read merged EIP-7805 fa75b0dd.
+- [x] Apply shared Frame/blob exclusions to IL selection, build obligations and omission checks.
+- [x] Check the complete payload byte budget, including final BAL and non-empty requests.
+- [x] Invalidate old cached satisfaction verdicts without inventing Engine lifecycle rules.
+- [x] Replace outdated expectations and cover exact boundaries, independent candidates and native RPC/restart.
+- [x] Update current source/status documentation; preserve historical qualification and closed composition gates.
+- [x] Pass affected/full tests, race checks, vet, builds and relevant tooling; prepare the verified branch and English PR for publication. Hosted delivery and CI are tracked in the PR.
+
+## PR #176 merge conflict resolution (2026-12-04)
+
+- [x] Inspect the current PR and upstream heads in an isolated worktree.
+- [x] Preserve both security-audit and website-domain tracking entries when resolving STATUS.md.
+- [x] Run the local Go build, affected security suites and website build/export checks; check the merged diff.
+- [x] Prepare the validated merge for the existing PR branch; publication and GitHub mergeability are tracked directly on PR #176.
+
+## PR #176 CI repair (2026-12-03)
+
+- [x] Remove the remaining six Heze/PROOF devnet jobs and bridge-backend; validate the three-family aggregate, source evidence and local build; request cancellation of retired workflow runs. Publication is tracked on PR #176.
+- [x] Remove only base/extensions/heze from the interop matrix; validate dependent evidence and the local build. Publication is tracked on PR #176.
+- [x] Inspect failed hosted jobs and isolate the PR branch from existing work.
+- [x] Explicitly opt the AA integration fixture into its experimental chain profile and cover default rejection.
+- [x] Rerun build, vet, full/race tests and regenerate source-bound Hegotá evidence from actual logs.
+- [x] Prepare the verified PR update; publication and hosted outcomes are tracked directly on PR #176.
+
 ## Current Glamsterdam conformance closure (2026-11-25)
 
 - [x] Preserve the original checkout and publish independent master-targeted EL corrections.

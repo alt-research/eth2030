@@ -215,6 +215,12 @@ func gasMemExpansion(evm *EVM, contract *Contract, stack *Stack, mem *Memory, me
 	if memorySize == 0 {
 		return 0, nil
 	}
+	// Reject oversized expansions before the quadratic cost computation:
+	// words*words would otherwise wrap uint64 and price a multi-GiB
+	// allocation at a handful of gas.
+	if memorySize > MaxMemorySize {
+		return 0, ErrGasUintOverflow
+	}
 	words := (memorySize + 31) / 32
 	newCost := words*GasMemory + (words*words)/512
 	if uint64(mem.Len()) == 0 {

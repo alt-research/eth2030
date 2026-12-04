@@ -6,6 +6,7 @@ import (
 	"math/big"
 	"testing"
 
+	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 )
 
@@ -93,12 +94,21 @@ func TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads(t *testing.T) {
 	}
 }
 
-func TestDiverseILSelectionKeepsKeyedReplayIndependent(t *testing.T) {
+func TestDiverseILSelectionExcludesKeyedFrames(t *testing.T) {
 	ordinary := diverseILTransaction(1, 0, MaxBytesPerInclusionList+1)
 	keyed := types.NewFrameTransaction8250(&types.FrameTx8250Delta{ChainID: big.NewInt(1), Sender: types.Address{19: 1}, NonceKeys: []*big.Int{big.NewInt(7)}, NonceSeq: 8, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(100)}, Frames: []types.Frame8141{{Mode: types.ModeVerify, Flags: 3}}})
 	selected, _ := SelectDiverseTransactionsForInclusionList([]*types.Transaction{ordinary, keyed}, MaxBytesPerInclusionList, [32]byte{1})
-	if len(selected) != 1 || !bytes.Equal(selected[0], encodeTx(t, keyed)) {
-		t.Fatal("blocked account nonce suppressed independent keyed Frame")
+	if len(selected) != 0 {
+		t.Fatal("base FOCIL selected a keyed Frame")
+	}
+	// The legacy pool helper shares the exclusion and canonical byte budget.
+	// An oversized entry must not suppress a later ordinary transaction.
+	small := diverseILTransaction(2, 0, 8)
+	pool := &mockTxPool{txs: []*types.Transaction{ordinary, keyed, small}}
+	il := GetInclusionListFromPool(pool, state.NewMemoryStateDB(), nil)
+	want, err := small.EncodeRLP()
+	if err != nil || len(il.Transactions) != 1 || !bytes.Equal(il.Transactions[0], want) {
+		t.Fatal("legacy pool helper did not filter Frames/oversized entries", err)
 	}
 }
 

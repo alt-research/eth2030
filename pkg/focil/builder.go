@@ -24,8 +24,12 @@ func BuildInclusionList(pending []*types.Transaction, slot uint64) *InclusionLis
 	}
 
 	// Sort by gas price descending (prioritize higher-paying transactions).
-	sorted := make([]*types.Transaction, len(pending))
-	copy(sorted, pending)
+	sorted := make([]*types.Transaction, 0, len(pending))
+	for _, tx := range pending {
+		if !types.IsFOCILExcluded(tx) {
+			sorted = append(sorted, tx)
+		}
+	}
 	sort.Slice(sorted, func(i, j int) bool {
 		pi := sorted[i].GasPrice()
 		pj := sorted[j].GasPrice()
@@ -44,6 +48,9 @@ func BuildInclusionList(pending []*types.Transaction, slot uint64) *InclusionLis
 			break
 		}
 
+		if types.IsFOCILExcluded(tx) {
+			continue
+		}
 		txBytes, err := tx.EncodeRLP()
 		if err != nil {
 			continue
@@ -91,7 +98,7 @@ func BuildInclusionListFromRaw(rawTxs [][]byte, slot uint64) *InclusionList {
 		}
 
 		tx, err := types.DecodeTxRLP(raw)
-		if err != nil {
+		if err != nil || types.IsFOCILExcluded(tx) {
 			continue
 		}
 

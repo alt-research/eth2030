@@ -55,6 +55,27 @@ class GroupEAcceptanceTests(unittest.TestCase):
             manifest['additional_artifacts'] = [p for p in manifest['additional_artifacts'] if p != path]
             with self.assertRaises(ValueError): validate_manifest(ROOT, manifest)
 
+    def test_confirmation_helper_evidence_cannot_be_omitted(self):
+        tests, artifacts = validate_manifest(ROOT, self.manifest)
+        helpers = {'tools/hegota/transaction_confirmation.py',
+                   'tools/hegota/test_transaction_confirmation.py',
+                   'tools/hegota/pq_reorg_driver.py'}
+        self.assertTrue(helpers <= artifacts)
+        hashes, digest = fingerprint(ROOT, artifacts)
+        report = dict(tasks=9, criteria=36, source_fingerprint_sha256=digest,
+                      artifacts=hashes, public_complete=False,
+                      public_gates=self.manifest['public_gates'],
+                      selected_profile_consumers_passed=True,
+                      passed_tests={t:'pass' for t in tests},
+                      run=dict(named={'pass':len(tests)}, packages={'pass':1},
+                               completed_packages=1, log_sha256='a'*64))
+        verify_report(report, self.manifest, tests, hashes, digest)
+        for path in helpers:
+            changed = copy.deepcopy(report)
+            del changed['artifacts'][path]
+            with self.assertRaises(ValueError):
+                verify_report(changed, self.manifest, tests, hashes, digest)
+
     def test_report_cannot_claim_public_completion_or_skip_consumer(self):
         tests, artifacts = validate_manifest(ROOT, self.manifest)
         hashes, digest = fingerprint(ROOT, artifacts)

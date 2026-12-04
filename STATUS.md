@@ -1,3 +1,55 @@
+## PR #179 merge and CI repair (2026-12-04)
+
+Original head `8acd44a2` has all 22 hosted checks passing, including keyed independent-CL acceptance. Reconcile it with master `2ecbe5a3`, preserving PR #176 security hardening, PR #177 merged EIP-7805 rules/type gates and the retired workflows. The five textual conflicts are source-bound evidence, which must be regenerated from actual combined-source executions. Fresh local combined-source qualification passed: 249 main packages completed, 24,658 named passes and 124 inventoried optional skips; all 50 affected/required race packages, including the repaired announcement-trie cache; 141 unique PQ native/shared race passes across eight packages without skips; three deterministic reorg repetitions; all 18 subprocess negative controls and disabled-backend/rebuilt-binary challenges; 167 Hegota and 101 devnet Python tests in each mode; baseline, build/vet and 157-page website build/export checks. Current A-E/M1 evidence is regenerated from actual final logs. The helper-dependency mutation regression prevents omitted controller hashes. See docs/reviews/pr-179/MERGE_CI.md and MERGE_CI_QUALIFICATION.json. Latest-head hosted CI and both Linux artifacts are checked directly after publication; original reports retain their own source identities.
+
+## PR #177 merge reconciliation (2026-12-04)
+
+Reconcile the merged EIP-7805 branch with upstream master `09848f07`, including PR #176 security hardening and the retired CI workflows. Evidence conflicts require fresh execution on the combined sources; neither branch's historical passing run qualifies the merged implementation. Preserve original M0 inputs and dated devnet observations. The native omission predicate now skips chain-disabled AA/LocalTx before the I+ unknown-policy path, as required by EIP-7805 step 3; a native imported-payload regression preserves ordinary omission enforcement and the enabled-research boundary. Final local verification passed: 249 packages completed (228 passed, 21 without runnable tests), 24,652 passing test/subtest events, 124 inventoried optional skips; all 48 affected/required race packages (14,169 passing events, 124 optional skips); 141 Hegota and 98 devnet Python controls in each mode; nine compiled semantic-removal controls; independent 12-case baseline; build/vet and 157-page website build/export checks. Current A-E/M1 reports are regenerated from the final logs; the archived 53-control campaign retains its original source. See docs/reviews/eip7805-merged-20261203/MERGE_VALIDATION.md. Publication and latest-head hosted results are checked directly on PR #177.
+
+## Merged EIP-7805 follow-up (2026-12-03)
+
+Implemented merged EIP-7805 `fa75b0dd` (EIPs #12723) from upstream master
+`81ad019f`: shared base Frame/blob exclusions, independent final-payload byte
+capacity, authenticated request persistence/historical reconstruction and cache
+version 4. Normal pool Frame/PQ execution and EIP-7934 block validation remain
+fully checked. Historical C01/C02 cases are addressed by the selected upstream
+revision; Frame enforcement, omitted-witness composition, Profile 2 and unresolved
+Engine lifecycle semantics remain isolated.
+
+Local qualification passed: complete module (228 passing packages; 21 without
+runnable tests), 24,603 passing test/subtest events, 124 inventoried optional
+skips; affected race plus final byte/selection regressions; 53 compiled semantic
+controls; 12-case independent historical baseline; build/vet and website build.
+Current source-bound A-E evidence is refreshed, while the M0 baseline retains its
+original bytes/digest. No new Kurtosis or independent-client network run is
+claimed. See docs/reviews/eip7805-merged-20261203/README.md and VALIDATION.md;
+publication and hosted checks are tracked in the English GitHub PR.
+
+## PR #176 merge conflict resolution (2026-12-04)
+
+Merged upstream master `0cbd16b4` into the security-audit branch, retaining both the PR #176 CI/security audit history and the website-domain migration record. The only textual conflict was in this file; all upstream website changes and the PR security fixes are preserved. Reviewed EIP-2718 as the transaction-envelope reference; no protocol implementation or specification pins were changed by the resolution. Verification passed: `cd pkg && env -u GOROOT go build ./...`; full tests for `./rlp ./trie/mpt ./core/types ./core/config ./core/block ./core/execution ./core/vm ./node/backend ./rpc ./rpc/batch` with `-count=1 -timeout=120s`; `cd site && npm ci --no-audit --no-fund && npm run build && node scripts/check-export.mjs` (157 static pages); and `git diff --check`. Publication and GitHub mergeability are verified directly against PR #176 after pushing.
+
+## PR #176 CI repair (2026-12-03)
+
+CI removal follow-up: at the user's request, remove the complete Heze interop and M1 PROOF devnet workflows, including `history`, `keyed`, `local-v1`, `pr12041`, `proof-deferred`, and `proof-immediate`. Remove `bridge-backend` from the real-proof matrix and update its aggregate to require the remaining three families and nine cases. Manual qualification tools remain available. This is a CI scheduling change; runtime code, normative EIP/CL pins, existing native test results, and public activation gates are unchanged. Refresh dependent manifests, fingerprints and reproduction notes together; cancel the retired workflows' in-flight runs.
+
+The failed checks and the previously blocked gofmt step exposed an unformatted transaction regression, stale A-E/M1 source fingerprints after the security fixes and an AA integration fixture that enabled pool admission without enabling the private chain profile. The fixture now explicitly selects `WithExperimentalAATx`; a default-chain regression verifies rejection without balance or nonce changes. EIP-2718 and pinned withdrawn EIP-7701 were reviewed: the AA type byte remains a private prototype assignment, not a public-fork default.
+
+Full-module, required/affected race, build/vet, historical baseline and Python/source-check results are recorded in `docs/reviews/pr-176/LOCAL_QUALIFICATION.json`. Source-bound evidence is regenerated from actual logs, preserving normative pins, checker enforcement and unresolved release gates. An additional broad race probe found the existing `trie/announce` hash-cache race in an unchanged package outside the hosted race scope; its failed log identity is retained separately and is not passing qualification. Publication and hosted verification are tracked in CHECK.md.
+
+## Security audit fixes: consensus, P2P crash, EVM/RPC DoS (2026-12-03)
+
+Branch `fix/security-audit-consensus-p2p-rpc` addresses an external audit of master `28506ab19e61` covering six findings, all confirmed against source before repair:
+
+1. **Ungated EIP-2718 envelopes (Critical).** `ChainConfig.ValidateBlockTransactionType` now enforces an explicit block-body allowlist in both `BlockValidator.ValidateBody` and `applyTransactionInternal`: AATx (0x05) requires `ExperimentalAATx`, LocalTx (0x08) requires `ExperimentalLocalTx` (both default false, parsed from genesis JSON), MultiDimFeeTx (0x09) requires Glamsterdan (EIP-7706), PQ stays behind I+, and unknown types are rejected. `cacheTransactionSender` no longer swallows signer errors (unsigned LocalTx can no longer execute as address(0)); the reserved MaxUint64 nonce is rejected for every envelope type (except EIP-8250 keyed-nonce frames, where it is a valid replay sequence); `AATx.totalGas()` uses saturating addition; `DecodeMultiDimFeeTx` validates recipient length.
+2. **RLP/trie signed-length overflow (Critical).** `rlp.Stream.RawItem` and `trie/mpt` length decoding validate declared lengths against remaining bytes before slicing (no negative wrap, no infinite loop) and enforce canonical length encodings; `p2p.Server` protocol goroutines now recover per peer so a malformed message cannot crash the node.
+3. **Header field length panics (Critical).** `DecodeHeaderRLP` requires exact widths for hash/address/bloom/nonce fields, rejects wrong-length optional hashes and trailing bytes after the header list.
+4. **bigModExp gas wraparound (High).** Pre-Osaka `bigModExp.RequiredGas` uses overflow-checked saturating arithmetic matching the reference EIP-2565 computation (the 200-gas/2 GiB vector now prices at MaxUint64); `Run` rejects operand lengths above 32 MiB before allocating.
+5. **Simulation/batch robustness (High).** `gasMemExpansion` rejects expansions beyond `MaxMemorySize` before the quadratic cost can wrap (closes the ~1 TiB `eth_call` allocation with uncapped gas); `authorizationList` without a recipient is rejected and `simulationTransaction` no longer dereferences a nil `To`; JSON-RPC batch workers recover panics per item. Caller-supplied `eth_call` gas stays intentionally uncapped (merged Geth call policy) — resource bounds come from the memory cap and context cancellation.
+6. **eth_getLogs / eth_feeHistory DoS (High).** Symbolic block tags (pending/safe/finalized) resolve cleanly, unknown negative numbers are invalid params, `toBlock` clamps to the head, block range (100k) and result count (100k) are capped, the scan honors request cancellation per block, and `rewardPercentiles` is capped at 100 with monotonic [0,100] validation.
+
+Regression tests added per finding (`rlp/length_bounds_test.go`, `trie/mpt/decoder_overflow_test.go`, `core/types/header_rlp_strict_test.go`, `core/types/tx_validation_security_test.go`, `core/config/tx_type_gate_test.go`, `core/block/validator_txtype_test.go`, `core/execution/processor_security_test.go`, `core/vm/precompiles_modexp_security_test.go`, `node/backend/simulation_security_test.go`, `rpc/api_security_test.go`, `rpc/batch/panic_test.go`). One existing assertion (`TestMemoryExpansionExceedsMaxSize`) now matches the wrapped `ErrOutOfGas` via `errors.Is`.
+
 ## Website domain migration (2026-12-03)
 
 Updated the public site links, metadata, policy pages, and deployment CNAME to [eth2030.com](https://eth2030.com/). The Node 22 production build and export checks passed. Alt Research verified ownership in GitHub Pages, switched the custom domain to the apex, and enabled HTTPS enforcement. Review and deployment of the updated static export are tracked in PR #178.

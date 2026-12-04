@@ -3,6 +3,7 @@ package types
 import (
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 
 	"github.com/eth2030/eth2030/rlp"
@@ -73,10 +74,19 @@ func (tx *AATx) to() *Address           { return &tx.Sender }
 
 func (tx *AATx) totalGas() uint64 {
 	total := AABaseCost
-	total += tx.SenderValidationGas
-	total += tx.PaymasterValidationGas
-	total += tx.SenderExecutionGas
-	total += tx.PaymasterPostOpGas
+	// Checked addition: a wrapped sum would under-report the gas limit and
+	// bypass EIP-7825-style caps, so saturate instead of wrapping.
+	for _, phase := range []uint64{
+		tx.SenderValidationGas,
+		tx.PaymasterValidationGas,
+		tx.SenderExecutionGas,
+		tx.PaymasterPostOpGas,
+	} {
+		if phase > math.MaxUint64-total {
+			return math.MaxUint64
+		}
+		total += phase
+	}
 	return total
 }
 

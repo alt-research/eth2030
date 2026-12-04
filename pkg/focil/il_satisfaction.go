@@ -61,8 +61,8 @@ func CheckILSatisfactionWithVerifier(block *types.Block, ils []*InclusionList, p
 		}
 		for _, entry := range il.Entries {
 			tx, err := types.DecodeTxRLP(entry.Transaction)
-			if err != nil {
-				// Invalid tx — skip (per spec).
+			if err != nil || types.IsFOCILExcluded(tx) {
+				// Invalid or base-FOCIL-excluded tx — skip (per spec).
 				continue
 			}
 			// Rule 1: tx in block → satisfied.
@@ -75,7 +75,7 @@ func CheckILSatisfactionWithVerifier(block *types.Block, ils []*InclusionList, p
 			}
 			// Code existence cannot establish Frame validation-prefix eligibility.
 			// Until HGT-046 supplies the selected execution model, do not guess.
-			if postState == nil || tx.Type() == types.FrameTxType {
+			if postState == nil {
 				return ILValidationUnavailable
 			}
 			// Rule 3: validate state for includability.

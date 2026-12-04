@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"errors"
 	"math/big"
 	"testing"
 
@@ -700,7 +701,7 @@ func TestMemoryExpansionExceedsMaxSize(t *testing.T) {
 	contract.Code = code
 
 	_, err := evm.Run(contract, nil)
-	if err != ErrOutOfGas {
+	if !errors.Is(err, ErrOutOfGas) {
 		t.Errorf("expected ErrOutOfGas for memory exceeding MaxMemorySize, got %v", err)
 	}
 }

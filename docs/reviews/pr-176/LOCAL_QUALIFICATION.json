@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-03",
+  "timezone": "Asia/Shanghai",
+  "tested_worktree_base": "52e18eb2316119b40065ae0c8972ce0793050cb1",
+  "source_fingerprint_sha256": "2da6700ddb5384a5c986e99c6d5860b2fdfb03d266eee0ac2e5166c612eefb8c",
+  "scope": "Fresh full module and affected-package race regression after PR #176 security hardening; normative sources, private profiles and unresolved public gates are retained.",
+  "full_suite": {
+    "log_sha256": "a5e80c7f30d41dc8dd41f72eb20e68914d8320267b355ccc7839bdeb22bc9c8e",
+    "named_test_or_subtest_events": {
+      "pass": 24645,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 228,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 249,
+    "completed_packages": 249,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -json -count=1 -timeout=15m ./..."
+  },
+  "race_suite": {
+    "log_sha256": "27d378f9b1cc09b2f70142a2fb5f1e7992c43168df44bfcff31238343308832b",
+    "named_test_or_subtest_events": {
+      "pass": 14162,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 48,
+      "fail": 0,
+      "skip": 0
+    },
+    "started_packages": 48,
+    "completed_packages": 48,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOFLAGS=-p=4 go -C pkg test -race -json -count=1 -timeout=15m ./bal ./cmd/eth2030 ./cmd/hegota-e-fixture ./cmd/hegota-feature-fixture ./cmd/hegota-lab ./cmd/send-frame ./consensus ./core ./core/block ./core/chain ./core/config ./core/eftest ./core/eips ./core/execution ./core/framepay ./core/frameproof ./core/rawdb ./core/types ./core/vm ./crypto/bls ./crypto/leansphincs ./crypto/pqc ./das/custody ./eiptest ./engine ./engine/blobsbundle ./engine/payload ./epbs ./eth ./focil ./focil/heze ./node ./node/backend ./p2p ./p2p/ethproto ./proofs ./research/hegota/proof12714 ./rlp ./rpc ./rpc/batch ./rpc/ethapi ./rpc/types ./ssz ./sync/beacon ./sync/inserter ./trie/mpt ./txpool ./zkvm"
+  },
+  "build": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go build ./... and both entrypoints",
+    "exit_code": 0
+  },
+  "vet": {
+    "command": "env -u GOROOT GOFLAGS=-p=4 go vet ./...",
+    "exit_code": 0
+  },
+  "host": {
+    "os": "Darwin",
+    "architecture": "arm64",
+    "go": "go version go1.26.8 darwin/arm64"
+  },
+  "baseline": {
+    "reference_backend": "upstream/go-ethereum@v1.17.10/tests.StateTest.RunNoVerify",
+    "expected": 12,
+    "executed": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0
+  },
+  "normative_sources": [
+    "refs/EIPs/EIPS/eip-2718.md",
+    "refs/EIPs/EIPS/eip-7701.md"
+  ],
+  "changes": [
+    "The AA fixture explicitly selects WithExperimentalAATx as well as pool opt-in.",
+    "Default-chain regression rejects AA before balance or nonce changes.",
+    "Regenerate A-E and M1 source-bound evidence using completed test logs; preserve checker enforcement and public release gates.",
+    "Format the previously unformatted nonce-validation regression so CI reaches build/vet/test."
+  ],
+  "hosted_ci": "Pending the updated PR head; local results do not imply hosted success.",
+  "extended_race_probe": {
+    "log_sha256": "4501f471c418ffedf81c02e01050acde92fd81660cd061f064abe24454a905d5",
+    "result": "fail",
+    "test": "github.com/eth2030/eth2030/trie/announce::TestAnnounceBinaryTrie_ThreadSafety",
+    "reason": "Pre-existing announceHash cache race in unchanged trie/announce; outside PR #176 changes and hosted race scope. Preserved as a failed exploratory run; never used as passing qualification."
+  },
+  "python_checks": {
+    "checker_regressions": 141,
+    "log_sha256": "32a18cf54a43b74920af1ca106c3bd915d8e1d99d59bd5929d2f13fc184d3566",
+    "optimized_mode": {
+      "checker_regressions": 141,
+      "log_sha256": "df8ea6897a5d9b2588e229ff84be6606f8d3a54dd819358798e1fbe7a5c58277"
+    }
+  },
+  "formatting_follow_up": {
+    "file": "pkg/core/types/tx_validation_security_test.go",
+    "change": "gofmt alignment only; formatted prior bytes match the final file exactly.",
+    "targeted_test_log_sha256": "d29c296dbaabf47bc2d96bf48049cd2394df39fa8b825a3c6c03b6528adda0de",
+    "full_suite_program_unchanged": true
+  }
+}

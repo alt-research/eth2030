@@ -29,44 +29,44 @@ REQUIRED = {'HGT-040': {'E40.1': ['github.com/eth2030/eth2030/focil/heze::TestGr
              'E42.2': ['github.com/eth2030/eth2030/engine::TestGroupELighthouseProgressiveSSZRejectsInvalidOffsets'],
              'E42.3': ['github.com/eth2030/eth2030/engine::TestGroupEBogotaSatisfactionStatusNullability'],
              'E42.4': ['github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart',
-                       'github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration']},
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndVersionMigration']},
  'HGT-043': {'E43.1': ['github.com/eth2030/eth2030/core/block::TestGroupEBuilderReverseNonceILCascade'],
              'E43.2': ['github.com/eth2030/eth2030/core/block::TestGroupEBuilderPoolFundingReopensILAndDeduplicates',
                        'github.com/eth2030/eth2030/core/execution::TestGroupEFramePreconditionsAreReadOnlyAndFailClosed',
                        'github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPIndependentGasPools'],
              'E43.3': ['github.com/eth2030/eth2030/node/backend::TestGroupEEngineBuildReplacementOwnershipDeadlineAndClose',
-                       'github.com/eth2030/eth2030/node::TestGroupEBuilderRejectsUnsatisfiedViewAndRetries'],
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameDoesNotBlockPayloadConstruction'],
              'E43.4': ['github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse']},
  'HGT-044': {'E44.1': ['github.com/eth2030/eth2030/focil::TestGroupEProfile1AuthenticatedAccountsWithoutExecution'],
              'E44.2': ['github.com/eth2030/eth2030/focil::TestGroupEProfile1InvalidSignatureFeeCodeNonceAndResources',
                        'github.com/eth2030/eth2030/core/execution::TestGroupETransactionEndIncludesPreSystemsAndExcludesPostSystems',
                        'github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission',
-                       'github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission',
-                       'github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas',
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionIgnoresRuntimeStorage',
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndStateCacheMigration',
                        'github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound',
-                       'github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration'],
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndVersionMigration'],
              'E44.3': ['github.com/eth2030/eth2030/core/types::TestGroupEExactAppendRLPAllPrefixAndGasBoundaries',
                        'github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPIndependentGasPools',
-                       'github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas',
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndStateCacheMigration',
                        'github.com/eth2030/eth2030/focil::TestGroupELatest7805IndependentOrdinaryGasReservations',
-                       'github.com/eth2030/eth2030/node/backend::TestGroupELatest7805SizeIsNotAnOmissionExcuse'],
+                       'github.com/eth2030/eth2030/node/backend::TestMerged7805SizeExcusesOmission'],
              'E44.4': ['github.com/eth2030/eth2030/focil::TestGroupEProfile1OutsideProfilesAndUnavailableContext',
                        'github.com/eth2030/eth2030/core/block::TestGroupEBuilderExactRLPBudgetBoundaryAndRejectedAppendRollback',
                        'github.com/eth2030/eth2030/node::TestGroupELatest7805Type3IgnoredAndPoolBlobAvailability',
                        'github.com/eth2030/eth2030/node/backend::TestGroupEInclusionAncestryUsesAuthenticatedHeadersWithoutBodies',
-                       'github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness',
-                       'github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness',
+                       'github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion',
+                       'github.com/eth2030/eth2030/node::TestMerged7805PQFramesExcludedWithoutWitness',
                        'github.com/eth2030/eth2030/core/execution::TestGroupEFramePreconditionsAreReadOnlyAndFailClosed']},
  'HGT-045': {'E45.1': ['github.com/eth2030/eth2030/node::TestGroupEHezeGossipNativeEngineForkchoiceAndRestart',
                        'github.com/eth2030/eth2030/node::TestGroupEHezeIngressCommitsAfterPersistence',
-                       'github.com/eth2030/eth2030/node::TestGroupEBuilderRejectsUnsatisfiedViewAndRetries'],
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameDoesNotBlockPayloadConstruction'],
              'E45.2': ['github.com/eth2030/eth2030/node::TestCanonicalFrame8141ThroughEngineAndRestart'],
              'E45.3': ['github.com/eth2030/eth2030/node::TestBogotaDeferredWireAcrossRestart',
                        'github.com/eth2030/eth2030/core/chain::TestBogotaPayloadStorageRetainsFinalizedAndPendingViews',
                        'github.com/eth2030/eth2030/node::TestGroupEWithdrawalDoesNotFundSameBlockOmission',
-                       'github.com/eth2030/eth2030/node::TestGroupELatest7805FrameRuntimeStorageDoesNotExcuseOmission',
-                       'github.com/eth2030/eth2030/node::TestGroupEFrameCapacityIncludesOrdinaryStateGas',
-                       'github.com/eth2030/eth2030/node::TestGroupELatest7805FramePreExecutionAndVersionMigration'],
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionIgnoresRuntimeStorage',
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndStateCacheMigration',
+                       'github.com/eth2030/eth2030/node::TestMerged7805FrameExclusionAndVersionMigration'],
              'E45.4': ['github.com/eth2030/eth2030/engine::TestGroupEBogotaStrictAttributesOpaqueILAndBackendCapabilities']},
  'HGT-046': {'E46.1': ['github.com/eth2030/eth2030/focil::TestGroupEVOPSFourShapesExpiryAndNoMempoolBudgetCoupling'],
              'E46.2': ['github.com/eth2030/eth2030/focil::TestGroupEVOPSOccurrenceBudgetSignatureDebitAndShapeFailure'],
@@ -77,15 +77,19 @@ REQUIRED = {'HGT-040': {'E40.1': ['github.com/eth2030/eth2030/focil/heze::TestGr
              'E47.3': ['github.com/eth2030/eth2030/focil/heze::TestGroupEHezeBranchTimelinessEquivocationAndOwnership'],
              'E47.4': ['github.com/eth2030/eth2030/focil/heze::TestGroupEHezePayloadForkchoiceAndOptimisticTransitions']},
  'HGT-048': {'E48.1': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline',
-                       'github.com/eth2030/eth2030/node::TestGroupECanonicalPQILUsesAuthenticatedPoolWitness',
-                       'github.com/eth2030/eth2030/node::TestGroupEFramePreconditionsBeforeMissingWitness',
+                       'github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion',
+                       'github.com/eth2030/eth2030/node::TestMerged7805PQFramesExcludedWithoutWitness',
                        'github.com/eth2030/eth2030/node::TestGroupELatest2718ExactEnvelopeBudget'],
              'E48.2': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline'],
              'E48.3': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline'],
              'E48.4': ['github.com/eth2030/eth2030/focil/heze::TestGroupEPQCanonicalCapacityVerifierAndAuthenticatedPipeline']}}
-REQUIRED['HGT-042']['E42.1'].extend(['github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionKeepsKeyedReplayIndependent', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors', 'github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure'])
+REQUIRED['HGT-042']['E42.1'].extend(['github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionCoverageAndNoncePrefixes', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionBlocksNonceGapsAndOversizedHeads', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionExcludesKeyedFrames', 'github.com/eth2030/eth2030/core/eips::TestDiverseILSelectionRoundRobinBeforeSuccessors', 'github.com/eth2030/eth2030/node/backend::TestNativeGetILDiversityAndEntropyFailure'])
 REQUIRED['HGT-045']['E45.3'].extend(['github.com/eth2030/eth2030/node/backend::TestBogotaViewDiagnosticsPreserveRetainedSemantics'])
 REQUIRED['HGT-046']['E46.4'].extend(['github.com/eth2030/eth2030/focil::TestProfile2ResearchRequiresVersionAndPreservesIsolation', 'github.com/eth2030/eth2030/focil::TestProfile2ResearchHasNoProductionCallers'])
+
+REQUIRED['HGT-042']['E42.1'].extend(['github.com/eth2030/eth2030/core/types::TestMerged7805ExcludedTransactionClasses', 'github.com/eth2030/eth2030/core/block::TestMerged7805BuilderFiltersObligationsNotPool'])
+
+REQUIRED['HGT-044']['E44.3'].extend(['github.com/eth2030/eth2030/core/types::TestMerged7805PayloadByteAccounting', 'github.com/eth2030/eth2030/core/types::TestMerged7805IndependentByteCapacityBoundaries', 'github.com/eth2030/eth2030/node/backend::TestMerged7805FinalBytesAndHistoricalReconstruction', 'github.com/eth2030/eth2030/core/chain::TestMerged7805ValidatedFinalRequestsStorage'])
 
 GATES = ['8369 is Informational; Profile 2 enforcement requires a Standards Track extension',
  '8369 claim encoding/commitment/limits, canonical diffs, replay/code-load bounds, final slots/budgets '
@@ -94,8 +98,7 @@ GATES = ['8369 is Informational; Profile 2 enforcement requires a Standards Trac
  'Exhaustive external Heze reqresp/fork-digest, mixed-client/ePBS release qualification and '
  'public-network tails remain HGT-070/080 work; selected two-pair control is qualified, no public '
  'activation claimed',
- 'EIPs PR 12723 byte-budget omission policy remains unmerged; no RLP or proposed payload-size exemption '
- 'is activated; high-gas release composition requires upstream resolution']
+ 'Base FOCIL excludes Frame transactions; enabling Frame enforcement requires a selected Standards Track extension and qualification']
 SOURCE_PINS = [('refs/EIPs/EIPS/eip-2718.md',
   'ade9e9cab7e148bba4cd293f916a4a189cd7a8aa',
   '83a19b0fa865dc31b483cd97f35c417928792d7c'),
@@ -162,9 +165,7 @@ SOURCE_PINS = [('refs/EIPs/EIPS/eip-2718.md',
  ('specs/hegota/upstream/2026-11-27/group-e/heze/validator.md',
   '36888ee87b0faa6ad7804b017a0184e8e6e6a1c6',
   '40b66dbf5a4c03da89eb75b0b07db4b792acc4ad'),
- ('specs/hegota/upstream/2026-11-28/group-e/2718-update/eip-7805.md',
-  'c24e33014288b5e712da2629c185c91327c24c69',
-  'de1d4c69ea5dc83561434d3a8c27e6a1b16b6bbf')]
+ ('specs/hegota/upstream/2026-12-03/eip-7805.md', 'fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac', '4cb16f55ecb24d368d8f8a907b25857c34e9277e')]
 
 REQUIRED_ENCODING_FILES = ('pkg/core/eips/inclusion_selection.go', 'pkg/node/backend/inclusion_view_diagnostics.go', 'pkg/core/eips/inclusion_list.go', 'pkg/core/types/transaction_rlp.go', 'pkg/core/types/frame_8141_network.go')
 

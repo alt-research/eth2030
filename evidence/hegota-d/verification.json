@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-01",
+  "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "source_revision": "a71f8fa44308c235295f50cc07ee396d9ef60872",
+  "source_revision": "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -26,9 +26,9 @@
     "pkg/bal/types.go": "16c7a2213ad164df9b54837d2d604f891f86253469ea5ff7dec18b96cb11e769",
     "pkg/core/block/builder.go": "121324bc5ccc32be9bdcf14fdc2c2e3d4457420703b3b64223fe02807031b71d",
     "pkg/core/block/dependency_8504_integration_test.go": "70fd339c18b77febded8e7a2a96b53cd35965f3ceb1163ced3c04792cea0b509",
-    "pkg/core/block/validator.go": "6934a49da3e9f5311d0cab4ee7bcaa5b2e9476c1d4d4979d0aa46e15fd6e2c09",
-    "pkg/core/chain/blockchain.go": "d8b892317c2f954ae439d13294b911d9aca19bc91ac29ff677ce0b72f7bea445",
-    "pkg/core/config/chain_config.go": "4527265e1c344f7a04b8a6c6d340758bd2761a09a51435b4be345969fd2f1cc1",
+    "pkg/core/block/validator.go": "b800b0b1498700781ea3e71b6d44b9afeb573de125bba6365072b606775ac260",
+    "pkg/core/chain/blockchain.go": "90c40d355c0cc4d1a2f4535616d428a4ef0fc24336841c20399f1d70e1c497d1",
+    "pkg/core/config/chain_config.go": "e34cd5ad171fe4a1ff0c4c3a371ddbd0f3ec8a8e5a53b434a094dd8e65eaccfe",
     "pkg/core/config/chain_config_ext.go": "d3dc67142bbbecae6368be606a89448893d9d44be9c997b964f36ef420b39839",
     "pkg/core/config/chain_config_forks.go": "8e1b352d83b41d17ab3416879ff4461a74ff39d69331a901b80913a51dc53977",
     "pkg/core/config/chain_config_forks_test.go": "b37db52d6647e9fefea5819ff5bc59171f9608659c265929ce63bf82f1a9a7ab",
@@ -45,7 +45,7 @@
     "pkg/core/execution/frame_8250.go": "e130028d3a247878bcaafaaf80e9b4060835455e9a6dd3f8ff542fca430cd36a",
     "pkg/core/execution/migration_8298_test.go": "71411db40fc8db3aad3ed81c8db642401160e0aa4f6cc4c6aa9458594f87fe65",
     "pkg/core/execution/parallel.go": "8fead9573846e7e9e1537f0d95c991204d881177e9462ff97d72f6fe92ee1737",
-    "pkg/core/execution/processor.go": "1e706fb4b091c8132b715cb18db0cac074a976380c98d6bde815cf4acd0ea42c",
+    "pkg/core/execution/processor.go": "52039744bb0a5556eebb931d0a7ee7e6dc62d948689b4fb70a69698107bfa280",
     "pkg/core/frameproof/verify.go": "cedc28690575ab3f9981817e4a567f26bd50f3714e280f3e723f96f5bf963acc",
     "pkg/core/frameproof/verify_test.go": "2103c787acc6b560af7ca96b76fc35968b2878c33c097ebe0e6416adfadf0482",
     "pkg/core/rawdb/chaindb.go": "de681e4a673f06ae4e77ae2c12c5bed25b5a7bc34d1a0b4776085084f4c8f9ab",
@@ -63,7 +63,7 @@
     "pkg/core/types/frame_extensions_d.go": "68541de09ec4e4a500c20e71caaf30a3664f12d2288b3f7f3eb2ec812ccb1748",
     "pkg/core/types/frame_extensions_d_test.go": "483ace78f92325515b126e043ba9833392045cdf1dcbef43f014b20d27b6e9c8",
     "pkg/core/types/header.go": "7adead67e100dbee6bce96c7bd1265bd816ca0473e6e0509b00ce264686f000b",
-    "pkg/core/types/header_rlp.go": "f2efb61f61757b650d1670d01aee137490363c6311219be84432775682a114bb",
+    "pkg/core/types/header_rlp.go": "d47289201f5ceba8fb4963e9f3d2a9f97c12ecdf32a7cf28da2affc0f62516e7",
     "pkg/core/types/testdata/dependency_ssz/generate.py": "48f01f1441749efbbb1bb4d5e6df246354035581fdd85f0c3d578dec26e09140",
     "pkg/core/types/testdata/dependency_ssz/vectors.json": "9e6daa98df12b469759d45718261811b546ffe20e76ed3333cd56b4c4e7590c4",
     "pkg/core/types/testdata/frame-d-independent.json": "3cc1865871bf6101ac141ed3441b96de0edf48b6006dbddb989dc18036b916e4",
@@ -103,11 +103,11 @@
     "pkg/internal/testutil/proof8504/fixture.go": "781915816c2b49b572f15f814c95af0a7ed007e141e96ed552e93c3e52444b14",
     "pkg/internal/testutil/proof8504/vector.json": "e5822582b12064e019110d9ac78e4c31fcf97252b8f0957bb9e92d630359f1f8",
     "pkg/node/backend/engine_backend.go": "6f83cd4d96ecd02ab2e8e797fa93fedf6cedc14df1390c61c409d90141ee85ae",
-    "pkg/node/backend/engine_bogota.go": "bfddd2ba1d63145a1c8b051d8e870810c2c9e30076ce2cef7f2b965d6bba48af",
+    "pkg/node/backend/engine_bogota.go": "bea17fd7f5ae4fef6a2c6f1347704d4f3106f828f2fda6d38d462be123152368",
     "pkg/node/backend/engine_payload.go": "71dc4bc6b4cff6858a457dbf6a457a1c865aeea42c4beda9c58de41718bfbb6a",
     "pkg/node/backend/frame_simulation.go": "8352e4b6630a8d07d36acf84f971061d0769ac3737abc341980e5a6401577f60",
-    "pkg/node/dependency_8504_integration_test.go": "dec2958384a4739232f44f4bacbdf6525ab7cb465a17ef7a51cf4507d9309623",
-    "pkg/node/genesis_loader.go": "b3e105d0b78e7167b993faa3d03db4a17b8effc6b784ebfebced3527023176c5",
+    "pkg/node/dependency_8504_integration_test.go": "2b2189647ef5cdb1adb78ee89ea5ba50ca8ac49aa930041a1fbff543d37270ba",
+    "pkg/node/genesis_loader.go": "1ca3bfa15e20b12e1310931f686bd542b7b9330c5f1c244a0575a93c0b71e7b3",
     "pkg/node/node.go": "1e854f162896ed53f64836d880f76de0dc76fba5b69d97608baf179521e8ed9c",
     "pkg/node/persisted_chain_config.go": "e651c08578d1da77b2d1d5c948318fb18659723920d72c367d5ab048bbdae53c",
     "pkg/p2p/ethproto/dependency_8504_test.go": "561f6bebe4bfa1a2a0fb0d2e3de276725ef1e80badd0a017cacd86e59baf0b3b",
@@ -155,7 +155,7 @@
     "tools/hegota/generate_d_pq_wallet.py": "57a9d1fa7fe1caf3c7a6fe73305d11ba76751f500e463a91b770b364e0d7ceab",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b"
   },
-  "source_fingerprint_sha256": "8a52f0f0539c4bc3de57ba7d727ed1ab7222669848b708b9698a101f53a7abd7",
+  "source_fingerprint_sha256": "a328e1f86adfc0e76d44d145088549a1e54cac62d0145fc630dd2b880d56ac93",
   "passed_tests": {
     "github.com/eth2030/eth2030/bal::TestCodeAdoption8298CanonicalWireAndAvailability": "pass",
     "github.com/eth2030/eth2030/core/block::TestDependency8504NativeBuildImportInvalidControlsAndRestart": "pass",
@@ -214,9 +214,9 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "28c3ed9ff53d6845a90001367d974b9bc8a3a79e98324ea58b2d968f45d24dc5",
+    "log_sha256": "12f78ac53e9f8bd906f73b999936b200dc27ea294a608d919ab29b2b842c0cda",
     "named": {
-      "pass": 24597,
+      "pass": 24658,
       "skip": 124
     },
     "packages": {
@@ -225,5 +225,8 @@
     },
     "completed_packages": 249
   },
-  "qualification_note": "Fresh full regression after narrowing the PROOF-only recent-root public-prefix gate; existing normative profiles and oracles unchanged."
+  "tested_merge_parents": [
+    "8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a",
+    "2ecbe5a3040f231fa70f11c4e9930499305a945d"
+  ]
 }

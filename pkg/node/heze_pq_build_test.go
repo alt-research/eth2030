@@ -15,7 +15,7 @@ import (
 	"github.com/eth2030/eth2030/internal/testutil/proof8504"
 )
 
-func TestGroupECanonicalPQILUsesAuthenticatedPoolWitness(t *testing.T) {
+func TestMerged7805PQPoolExecutionSurvivesILExclusion(t *testing.T) {
 	const token = "heze-pq-pool-witness"
 	var genesis map[string]any
 	if err := json.Unmarshal(builderRequestGenesisJSON(1337), &genesis); err != nil {
@@ -113,22 +113,25 @@ func TestGroupECanonicalPQILUsesAuthenticatedPoolWitness(t *testing.T) {
 		t.Fatal(fc)
 	}
 	firstID := *fc.PayloadID
-	if err := rpc.invoke("engine_getPayloadV6", new(bogotaIntegrationPayload), fc.PayloadID); err == nil {
-		t.Fatal("dependency candidate built without its authenticated witness")
+	var excluded bogotaIntegrationPayload
+	rpc.call(t, "engine_getPayloadV6", &excluded, fc.PayloadID)
+	if len(excluded.ExecutionPayload.Transactions) != 0 {
+		t.Fatal("IL supplied an unauthenticated PQ transaction")
 	}
 	var submitted types.Hash
 	rpc.call(t, "eth_sendRawTransaction", &submitted, "0x"+hex.EncodeToString(pooled))
+	requested["timestamp"] = "0xd"
 	rpc.call(t, "engine_forkchoiceUpdatedV5", &fc, payload.ForkchoiceStateV1{HeadBlockHash: n.Blockchain().Genesis().Hash()}, requested)
 	if fc.PayloadID == nil {
 		t.Fatal(fc)
 	}
-	if *fc.PayloadID != firstID {
-		t.Fatal("failed build did not retry the same owned request")
+	if *fc.PayloadID == firstID {
+		t.Fatal("new pool build reused an old payload ID")
 	}
 	var built bogotaIntegrationPayload
 	rpc.call(t, "engine_getPayloadV6", &built, fc.PayloadID)
 	if len(built.ExecutionPayload.Transactions) != 1 || !bytes.Equal(built.ExecutionPayload.Transactions[0], canonical) || len(built.ExecutionPayload.DependencyWitnesses) != 1 || !bytes.Equal(built.ExecutionPayload.DependencyWitnesses[0], tx.DependencyWitnesses8504()[0]) {
-		t.Fatal("IL priority discarded authenticated pooled witness")
+		t.Fatal("normal pool execution lost its authenticated witness")
 	}
 	var status bogotaIntegrationStatus
 	rpc.call(t, "engine_newPayloadV6", &status, built.ExecutionPayload, []types.Hash{}, beacon, built.ExecutionRequests, list)

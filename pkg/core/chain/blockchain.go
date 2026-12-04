@@ -2,6 +2,7 @@ package chain
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math/big"
@@ -843,6 +844,15 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 	batch := bc.db.NewBatch()
 	if err := writeValidatedBlock(batch, blk, receipts); err != nil {
 		return storageFailure(err)
+	}
+	if header.RequestsHash != nil {
+		encoded, err := json.Marshal(result.Requests.Encode())
+		if err != nil {
+			return err
+		}
+		if err := batch.Put(executionRequestsKey(hash), encoded); err != nil {
+			return storageFailure(err)
+		}
 	}
 	if header.BlockAccessListHash != nil && result.BlockAccessList != nil {
 		encoded, err := result.BlockAccessList.EncodeRLP()

@@ -276,7 +276,7 @@
     {
       "id": "composition",
       "title": "Protocol composition",
-      "detail": "C01/C02 conflicts and C03/C04 lifecycle / omitted-witness contracts remain unresolved. No new consensus rule is selected by this website update."
+      "detail": "The historical C01/C02 base-rule issues were addressed upstream by merged EIPs #12723 (Frame exclusion and payload byte capacity). ETH2030 follows that revision in the December 3 review; older devnet counts remain source-specific. Engine lifecycle, future Frame enforcement and omitted-witness composition remain separate gates."
     },
     {
       "id": "profile2",

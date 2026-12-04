@@ -7,8 +7,6 @@ import (
 
 	blockpkg "github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/chain"
-	"github.com/eth2030/eth2030/core/execution"
-	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/gaspool"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine"
@@ -189,7 +187,7 @@ func (b *EngineBackend) completeBogotaPayload(hash types.Hash, record *chain.Bog
 
 // CheckPayloadInclusionList examines each omitted transaction independently in
 // the validated payload's transaction-end state using pre-execution checks only.
-// Candidate execution and unmerged byte-size exemptions are not part of it.
+// Candidates are not executed. The finished payload size uses merged PR #12723.
 func (b *EngineBackend) CheckPayloadInclusionList(hash types.Hash, list [][]byte) (bool, error) {
 	if err := b.beginWork(); err != nil {
 		return false, err
@@ -240,32 +238,22 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 	seen := make(map[string]bool)
 	var end *inclusionEndState
 	var capacity *gaspool.GasPool
+	var payloadSize uint64
+	var sizeKnown bool
 	for _, raw := range list {
 		if included[string(raw)] || seen[string(raw)] {
 			continue
 		}
 		seen[string(raw)] = true
 		tx, err := types.DecodeBlockTransaction(raw)
-		// The merged EIP-7805 explicitly ignores type 3, regardless of witnesses.
-		if err != nil || tx.Type() == types.BlobTxType {
+		// EIP-7805 step 2 excludes Frames and all blob carriers.
+		if err != nil || types.IsFOCILExcluded(tx) {
 			continue
 		}
-		frame, canonical := tx.Inner().(*types.FrameTx8141)
-		if canonical && execution.ValidateFrameContext8141(bc.Config(), block.Header(), frame) != nil {
+		// EIP-7805 step 3 uses the current chain's transaction rules. A
+		// disabled envelope cannot become an IL obligation or an I+ policy gap.
+		if bc.Config().ValidateBlockTransactionType(tx, block.Number(), block.Time()) != nil {
 			continue
-		}
-		if canonical && frame.ValidateWithExtensions(bc.Config().FrameExtensions(block.Time())) != nil {
-			continue
-		}
-		if len(tx.BlobHashes()) > 0 {
-			maximum := gas.MaxBlobsForBlock(bc.Config(), block.Time()) * gas.GasPerBlob
-			used := uint64(0)
-			if value := block.Header().BlobGasUsed; value != nil {
-				used = *value
-			}
-			if used > maximum || tx.BlobGas() > maximum-used {
-				continue
-			}
 		}
 		if end == nil {
 			end, err = newInclusionEndState(bc, block)
@@ -274,45 +262,28 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 			}
 		}
 		maximum := new(gaspool.GasPool).AddGas(block.GasLimit())
-		var ordinary focil.Profile1Result
-		if canonical {
-			// Reconstruct the accepted payload prefix when needed; never execute T.
-			if end.needsReplay(types.Address{}, true) {
-				if err := end.replay(); err != nil {
-					return false, err
-				}
-			}
-			preconditionErr := execution.ValidateFramePreconditions8141(bc.Config(), end.state, block.Header(), frame, maximum)
-			if err := end.readError(end.state); err != nil {
+		ordinary, err := focil.EvaluateProfile1WithCapacity(raw, bc.Config(), block.Header(), end.state, maximum)
+		if err != nil {
+			return false, err
+		}
+		if end.needsReplay(ordinary.Sender, false) {
+			if err := end.replay(); err != nil {
 				return false, err
 			}
-			if preconditionErr != nil {
-				continue
-			}
-		} else {
 			ordinary, err = focil.EvaluateProfile1WithCapacity(raw, bc.Config(), block.Header(), end.state, maximum)
 			if err != nil {
 				return false, err
 			}
-			if end.needsReplay(ordinary.Sender, false) {
-				if err := end.replay(); err != nil {
-					return false, err
-				}
-				ordinary, err = focil.EvaluateProfile1WithCapacity(raw, bc.Config(), block.Header(), end.state, maximum)
-				if err != nil {
-					return false, err
-				}
-			}
-			if ordinary.Kind == focil.Profile1Outside {
-				// Unknown future research envelopes cannot become an omission excuse.
-				if !bc.Config().Rules(block.Header().Number, bc.Config().IsMerge(), block.Time()).IsIPlus {
-					continue
-				}
-				return false, fmt.Errorf("pre-execution IL validation unavailable for transaction type %d", tx.Type())
-			}
-			if ordinary.Kind != focil.Profile1Enforceable {
+		}
+		if ordinary.Kind == focil.Profile1Outside {
+			// An unknown research envelope has no specified base omission predicate.
+			if !bc.Config().Rules(block.Header().Number, bc.Config().IsMerge(), block.Time()).IsIPlus {
 				continue
 			}
+			return false, fmt.Errorf("pre-execution IL validation unavailable for transaction type %d", tx.Type())
+		}
+		if ordinary.Kind != focil.Profile1Enforceable {
+			continue
 		}
 		if capacity == nil {
 			capacity, err = end.frameGasPool()
@@ -321,23 +292,20 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 			}
 		}
 		executionReservation, stateReservation := ordinary.ExecutionReservation, ordinary.StateReservation
-		if canonical {
-			budget, err := frame.GasBudget()
-			if err != nil {
-				return false, err
-			}
-			executionReservation, stateReservation = budget.ExecutionReservation, budget.StateReservation
-		}
 		if !capacity.FitsFrame(executionReservation, stateReservation) {
 			continue
 		}
-		// EIP-8504 remains a separately selected draft with no omitted-IL witness
-		// composition. This gate does not execute a candidate or excuse its omission.
-		if canonical && tx.HasDependencies8504() {
-			return false, fmt.Errorf("EIP-8504 omitted inclusion-list dependency validity unavailable: witness-bearing IL composition is unspecified")
+		if !sizeKnown {
+			payloadSize, err = end.payloadSize()
+			if err != nil {
+				return false, err
+			}
+			sizeKnown = true
 		}
-		// Do not run candidate code, consume nonce/gas, or add a byte-size exemption.
-		// EIPs PR #12723 proposes a different size rule and remains unmerged.
+		if !types.FitsInclusionPayload(payloadSize, uint64(len(raw))) {
+			continue
+		}
+		// No candidate execution or reservation: every check sees the same payload.
 		return false, nil
 	}
 	return true, nil

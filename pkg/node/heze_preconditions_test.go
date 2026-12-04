@@ -7,7 +7,6 @@ import (
 	"math/big"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/eth2030/eth2030/core/types"
@@ -17,7 +16,7 @@ import (
 
 // A missing proof witness cannot make an already-invalid nonce, fee budget or
 // dimensional reservation unknown. Both real Engine consumers are exercised.
-func TestGroupEFramePreconditionsBeforeMissingWitness(t *testing.T) {
+func TestMerged7805PQFramesExcludedWithoutWitness(t *testing.T) {
 	for _, keyed := range []bool{false, true} {
 		t.Run(fmt.Sprintf("keyed_%t", keyed), func(t *testing.T) {
 			const token = "heze-frame-preconditions"
@@ -142,13 +141,13 @@ func TestGroupEFramePreconditionsBeforeMissingWitness(t *testing.T) {
 				t.Fatal(err)
 			}
 			list := []string{"0x" + hex.EncodeToString(raw)}
-			err = rpc.invoke("engine_newPayloadV6", new(bogotaIntegrationStatus), empty.ExecutionPayload, []types.Hash{}, beacon, empty.ExecutionRequests, list)
-			if err == nil || !strings.Contains(err.Error(), "composition is unspecified") {
-				t.Fatal("valid-precondition omission lost its explicit witness gate", err)
+			var status bogotaIntegrationStatus
+			if err := rpc.invoke("engine_newPayloadV6", &status, empty.ExecutionPayload, []types.Hash{}, beacon, empty.ExecutionRequests, list); err != nil || status.InclusionListSatisfied == nil || !*status.InclusionListSatisfied {
+				t.Fatal("excluded Frame required an omitted witness", status, err)
 			}
-			err = rpc.invoke("engine_getPayloadV6", new(bogotaIntegrationPayload), build(20, list))
-			if err == nil || !strings.Contains(err.Error(), "composition is unspecified") {
-				t.Fatal("private build invented witness availability", err)
+			var built bogotaIntegrationPayload
+			if err := rpc.invoke("engine_getPayloadV6", &built, build(20, list)); err != nil || len(built.ExecutionPayload.Transactions) != 0 {
+				t.Fatal("excluded Frame changed build or required a witness", err)
 			}
 		})
 	}

@@ -1,5 +1,8 @@
 # Short-reorg recovery and PQ lifecycle validation
 
+The subsequent master reconciliation and current CI verification are recorded
+in [MERGE_CI.md](MERGE_CI.md). Results below retain their original sources.
+
 Reviewed 4 December 2026 (Asia/Shanghai). This follow-up fixes the keyed
 acceptance harness; it does not change transaction validity or fork choice.
 Exact fresh run identities are in `REORG_VALIDATION.json`. Older reports retain

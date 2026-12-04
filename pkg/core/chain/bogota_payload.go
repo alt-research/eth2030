@@ -12,8 +12,9 @@ import (
 // predicate. Version 0 used final-block state; version 1 did not include ordinary
 // state gas in Frame capacity. Version 2 replayed omitted candidates and applied
 // an unmerged RLP-size exemption. Version 3 uses the merged pre-execution-only
-// predicate. Every older version requires its exact retained view to be rechecked.
-const BogotaSatisfactionVersion uint8 = 3
+// predicate. Version 4 excludes Frames/blob carriers and uses merged PR #12723
+// payload byte capacity. Every older version needs its retained view rechecked.
+const BogotaSatisfactionVersion uint8 = 4
 
 var bogotaPayloadPrefix = []byte("engine/bogota/")
 

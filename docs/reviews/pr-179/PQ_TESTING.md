@@ -1,5 +1,8 @@
 # PR #179 PQ integration and end-to-end testing
 
+The subsequent master reconciliation and current CI verification are recorded
+in [MERGE_CI.md](MERGE_CI.md). Results below retain their original sources.
+
 For the subsequent deterministic short-reorg repair, current coverage and
 separate native-EL versus independent-CL scopes, see
 [REORG_RECOVERY.md](REORG_RECOVERY.md) and `REORG_VALIDATION.json`. The 137/158

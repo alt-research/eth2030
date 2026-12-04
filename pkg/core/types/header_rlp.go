@@ -336,6 +336,8 @@ func DecodeHeaderRLP(data []byte) (*Header, error) {
 	if len(whBytes) == HashLength {
 		wh := BytesToHash(whBytes)
 		h.WithdrawalsHash = &wh
+	} else if len(whBytes) != 0 {
+		return nil, fmt.Errorf("header: invalid withdrawals hash length %d", len(whBytes))
 	}
 
 	// EIP-4844: BlobGasUsed (*uint64)
@@ -371,6 +373,8 @@ func DecodeHeaderRLP(data []byte) (*Header, error) {
 	if len(pbrBytes) == HashLength {
 		pbr := BytesToHash(pbrBytes)
 		h.ParentBeaconRoot = &pbr
+	} else if len(pbrBytes) != 0 {
+		return nil, fmt.Errorf("header: invalid parent beacon root length %d", len(pbrBytes))
 	}
 
 	// EIP-7685: RequestsHash (*Hash)
@@ -385,6 +389,8 @@ func DecodeHeaderRLP(data []byte) (*Header, error) {
 	if len(rhBytes) == HashLength {
 		rh := BytesToHash(rhBytes)
 		h.RequestsHash = &rh
+	} else if len(rhBytes) != 0 {
+		return nil, fmt.Errorf("header: invalid requests hash length %d", len(rhBytes))
 	}
 
 	if s.AtListEnd() {
@@ -444,16 +450,23 @@ func finishHeader(s *rlp.Stream, h *Header) (*Header, error) {
 	if err := s.ListEnd(); err != nil {
 		return nil, err
 	}
+	if !s.AtListEnd() {
+		return nil, fmt.Errorf("header: trailing bytes after RLP list")
+	}
 	return h, nil
 }
 
-// decodeHash reads an RLP string into a Hash.
+// decodeHash reads an RLP string into a Hash. The field is fixed-width:
+// anything other than exactly HashLength bytes is malformed.
 func decodeHash(s *rlp.Stream, h *Hash) error {
 	b, err := s.Bytes()
 	if err != nil {
 		return err
 	}
-	copy(h[HashLength-len(b):], b)
+	if len(b) != HashLength {
+		return fmt.Errorf("header: invalid hash field length %d", len(b))
+	}
+	copy(h[:], b)
 	return nil
 }
 
@@ -463,7 +476,10 @@ func decodeAddress(s *rlp.Stream, a *Address) error {
 	if err != nil {
 		return err
 	}
-	copy(a[AddressLength-len(b):], b)
+	if len(b) != AddressLength {
+		return fmt.Errorf("header: invalid address field length %d", len(b))
+	}
+	copy(a[:], b)
 	return nil
 }
 
@@ -473,7 +489,10 @@ func decodeBloom(s *rlp.Stream, bl *Bloom) error {
 	if err != nil {
 		return err
 	}
-	copy(bl[BloomLength-len(b):], b)
+	if len(b) != BloomLength {
+		return fmt.Errorf("header: invalid bloom field length %d", len(b))
+	}
+	copy(bl[:], b)
 	return nil
 }
 
@@ -483,7 +502,10 @@ func decodeBlockNonce(s *rlp.Stream, n *BlockNonce) error {
 	if err != nil {
 		return err
 	}
-	copy(n[NonceLength-len(b):], b)
+	if len(b) != NonceLength {
+		return fmt.Errorf("header: invalid nonce field length %d", len(b))
+	}
+	copy(n[:], b)
 	return nil
 }
 

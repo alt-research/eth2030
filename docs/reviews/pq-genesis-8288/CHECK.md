@@ -79,3 +79,9 @@ a PQ-from-genesis EL must not continue producing them.
 - [x] Match genuine admission and bounded FIFO drainage against independent Geth EVM state without changing historical oracle roots.
 - [x] Execute all three signed requests within a real PQ wallet transaction, aggregate it, import/restart two durable nodes and download/execute it over encrypted eth/74 on a third fresh node.
 - [ ] Require the new current-source full-module/native qualification and CL/VC finality before publication/merge.
+
+### Fresh independent-process campaign
+
+- [x] Generate never-signed ERC-8517 accounts and encrypted ERC-8519 keystores, genuine SDK range-VRF roots/slot-zero branches, and public genesis inputs without writing seed plaintext.
+- [ ] Start two independent current CL/EL/VC pairs with strict current-profile verification and durable signing history; record actual build/source/genesis receipts.
+- [ ] Require non-optimistic common finality, committee rotation, real aggregate transaction/request execution, restart and all three aggregate transports.

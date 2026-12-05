@@ -252,3 +252,24 @@ All node state/receipt/proof comparisons pass. Affected core/node race suites,
 the full main-module build and frozen-runtime regeneration pass. Full current
 source qualification and independent CL/VC process finality remain release gates;
 the earlier 0c156f51 full-suite counts are not relabelled as this source.
+
+## Fresh process bootstrap tools
+
+`pq-genesis-keys` now generates fresh ERC-8517 validator accounts, encrypted
+ERC-8519 keystores and genuine SDK range-VRF roots/31-sibling slot-zero records.
+It writes no seed plaintext, never signs consensus messages and refuses reused
+output directories. Its native race tests independently decrypt/rederive SDK
+identities and VRF artifacts and match the published derivation vector.
+`pq-devnet-genesis` prepares actual private EL genesis/public CL input and a
+genuinely signed PQ wallet transaction carrying the three request families;
+its disposable request keys are separate from all consensus accounts. Native
+race acceptance loads the advertised genesis into a real node and executes the
+transaction, checking storage and exact request records. These commands prepare
+the independent-process campaign; they do not yet claim its finality outcome.
+
+At source 88a184d9 the complete main module passes 24,911 named tests across 231
+tested packages, with the same 124 inherited skips and 21 no-test packages. All
+five then-existing native packages pass 203 named tests with race detection and
+zero skips/failures. Native vet and disabled-backend suites pass. The two new
+bootstrap command packages separately pass their genuine native race tests;
+final combined-source qualification remains required after campaign fixes.

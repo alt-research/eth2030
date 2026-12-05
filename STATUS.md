@@ -1523,3 +1523,17 @@ native startup rollback. Process-level CL/EL integration remains in progress.
 - [ ] Obtain required GitHub review for PR184; public/independent-client, SDK leaf/history and CL legacy/toolchain gates remain separate.
 
 See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
+
+## 2026-12-05: Native EIP-8483 producer implementation
+
+Begin from PR184 1ab9eae6, retaining its complete native PROOF/HASCLAIM and
+PQ implementations. Its 17 checks pass; normal repository review is still
+required. The registration producer must execute the exact EIP-8483 edba685d
+contracts, including real 2,404-byte leanXMSS leaf-0 PoP, queue/fee semantics
+and both strict 30,000,000-gas system calls. It must not substitute the unrelated
+leanSPHINCS verifier or accept a digest as a proof.
+
+Configure explicit devnet addresses and an exact request registry. Current CL
+2f2bf7128c uses tags 0x05/0x06; EIP draft tags 0x06/0x07 are provisional and
+remain a distinct profile. Deployment salts/addresses are not finalized by the
+draft. Producer, native paired-client acceptance and CI remain in progress.

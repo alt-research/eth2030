@@ -68,3 +68,24 @@ func TestPQRegistrationRejectsAmbiguousNetworkParameters(t *testing.T) {
 		})
 	}
 }
+
+func TestPQRegistrationActiveConfigurationCannotChange(t *testing.T) {
+	for _, mutate := range []func(*ChainConfig){
+		func(c *ChainConfig) { c.PQRegistration = nil },
+		func(c *ChainConfig) { c.PQRegistration.Profile = PQRegistrationDraftEdba },
+		func(c *ChainConfig) { c.PQRegistration.ValidatorAddress[18] ^= 1 },
+		func(c *ChainConfig) { c.PQRegistration.BuilderAddress[18] ^= 1 },
+		func(c *ChainConfig) { at := uint64(101); c.PQRegistration.Time = &at },
+	} {
+		a, b := registrationConfig(), registrationConfig()
+		mutate(b)
+		for _, pair := range [][2]*ChainConfig{{a, b}, {b, a}} {
+			if err := CheckConfigCompatible(pair[0], pair[1], 1, 99); err != nil {
+				t.Fatalf("future update rejected: %v", err)
+			}
+			if err := CheckConfigCompatible(pair[0], pair[1], 1, 100); err == nil || err.ForkName != "PQRegistration" {
+				t.Fatal("active registration identity changed")
+			}
+		}
+	}
+}

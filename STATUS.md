@@ -1554,3 +1554,19 @@ inhibition/re-enable, both 1,024-record caps, FIFO, gas exclusion and actual ini
 code pass. The immutable upstream source and offline verifier preserve the exact
 contract bytes. Focused config/eips/execution/state tests pass. Engine, paired
 current-Heze CL activation, full-suite and hosted qualification remain pending.
+
+### Native registration Engine and restart checkpoint
+
+Both request-tag profiles pass a real two-node Engine/RPC campaign: signed
+ECDSA transactions with real leanXMSS PoP enter the pool before activation,
+remain queued in the prefork block, then drain in source-correct order through
+getPayloadV6/newPayloadV5. A changed requests commitment is rejected. Protocol
+drains charge no block gas. An alternative activation replays the same pending
+records from its parent, forkchoice switches both ways, and restart preserves
+the head and complete state. Changing the active request registry under the
+same genesis is rejected by persisted config compatibility. Genesis loading now
+retains explicit registration config without installing/replacing allocations.
+
+The registered fork inventory grows from 31 to 32; its inventory-count assertion
+is updated accordingly. No expected state root or existing protocol vector is
+changed. Current-Heze CL pairing and final full-suite/CI acceptance remain open.

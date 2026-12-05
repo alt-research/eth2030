@@ -47,6 +47,10 @@ func (f ForkID) IsActive(num *big.Int, time uint64) bool {
 // named forks, so NextForkAfter compares actual activation values.
 // Unregistered research parameters remain outside this schedule.
 func (c *ChainConfig) ForkSchedule() []ForkID {
+	var registrationTime *uint64
+	if c.PQRegistration != nil {
+		registrationTime = c.PQRegistration.Time
+	}
 	schedule := []ForkID{
 		{Name: "Homestead", Block: c.HomesteadBlock},
 		{Name: "EIP150", Block: c.EIP150Block},
@@ -68,6 +72,7 @@ func (c *ChainConfig) ForkSchedule() []ForkID {
 		{Name: "BPO1", Timestamp: c.BPO1Time},
 		{Name: "BPO2", Timestamp: c.BPO2Time},
 		{Name: "Amsterdam", Timestamp: c.AmsterdamTime},
+		{Name: "PQRegistration", Timestamp: registrationTime},
 		{Name: "Glamsterdan", Timestamp: c.GlamsterdanTime},
 		{Name: "Hogota", Timestamp: c.HogotaTime},
 		{Name: "EIP8250", Timestamp: c.EIP8250Time},
@@ -199,6 +204,9 @@ func (e *ConfigCompatError) Error() string {
 func CheckConfigCompatible(local, remote *ChainConfig, headNum uint64, headTime uint64) *ConfigCompatError {
 	if local == nil || remote == nil {
 		return nil
+	}
+	if !reflect.DeepEqual(local.PQRegistration, remote.PQRegistration) && (local.IsPQRegistration(headTime) || remote.IsPQRegistration(headTime)) {
+		return &ConfigCompatError{ForkName: "PQRegistration", LocalVal: fmt.Sprint(local.PQRegistration), RemoteVal: fmt.Sprint(remote.PQRegistration), HeadBlock: headNum, HeadTime: headTime}
 	}
 	if local.EIP8298Revision != remote.EIP8298Revision && (local.IsEIP8298(headTime) || remote.IsEIP8298(headTime)) {
 		return &ConfigCompatError{ForkName: "EIP8298Revision", LocalVal: local.EIP8298Revision, RemoteVal: remote.EIP8298Revision, HeadBlock: headNum, HeadTime: headTime}

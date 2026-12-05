@@ -4,7 +4,7 @@
 - [x] Read EIP-8483 edba685d7f, including exact validator/builder runtime/init bytecode, queue/fee layout, leaf-0 domain and strict system calls.
 - [x] Add explicit, disabled-by-default network profile, activation and configurable devnet addresses; reject request-tag/address collisions.
 - [x] Embed source-verified official bytecode and execute real PoP, prefork fees, first-call transition, queue saturation/inhibition and atomic failure paths.
-- [ ] Connect both queue calls to actual construction/import/Engine requests with dedicated gas and source-correct tags/order.
+- [x] Connect both queue calls to actual construction/import/Engine requests with dedicated gas and source-correct tags/order; pass two-node activation, alternate-branch, restart and active-registry replacement controls.
 - [x] Generate independent real leanXMSS signatures and test chain/BLS/key/leaf/message corruption without a verifier stub or changed oracle.
 - [ ] Test paired native CL consumption, owner checks, activation/fork/restart/reorg, original PQ/PROOF controls and complete CI.
 - [ ] Publish qualified PRs and merge only under normal review/check requirements; PR184 review remains required.

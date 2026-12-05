@@ -75,6 +75,7 @@ type chainConfigJSON struct {
 	BPO1Time               *uint64                              `json:"bpo1Time"`
 	BPO2Time               *uint64                              `json:"bpo2Time"`
 	BlobScheduleConfig     *coreconfig.BlobScheduleConfig       `json:"blobSchedule"`
+	PQRegistration         *coreconfig.PQRegistrationConfig     `json:"pqRegistration"`
 	PQDraft                *pqDraftJSON                         `json:"pqDraft"`
 	BinaryOverlayTime      *uint64                              `json:"binaryOverlayTime"`
 	BinaryConversionTime   *uint64                              `json:"binaryConversionTime"`
@@ -296,6 +297,7 @@ func loadGenesisFile(cfg *Config) (*coreconfig.Genesis, error) {
 	chainCfg.EIP8298Time, chainCfg.EIP7906Time, chainCfg.EIP8504Time = gj.Config.EIP8298Time, gj.Config.EIP7906Time, gj.Config.EIP8504Time
 	chainCfg.EIP8298DeferredTime = gj.Config.EIP8298DeferredTime
 	chainCfg.EIP8298Revision = gj.Config.EIP8298Revision
+	chainCfg.PQRegistration = gj.Config.PQRegistration
 	chainCfg.Proof12714Revision = gj.Config.Proof12714Revision
 	chainCfg.Proof12714Time, chainCfg.Proof12714Verifiers = gj.Config.Proof12714Time, gj.Config.Proof12714Verifiers
 	chainCfg.HogotaTime, err = resolveForkAliases("bogota", gj.Config.BogotaTime, gj.Config.HegotaTime, gj.Config.HogotaTime)

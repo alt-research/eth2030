@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { tracker } from '@/lib/pqai';
+import { THEME_INIT, tracker } from '@/lib/pqai';
 import Interactions from './Interactions';
 import { Bar, Basics, Hero } from './intro';
+import Chains from './chains';
 import Links from './links';
 import Prover from './prover';
 import { Glossary, Library, Timeline } from './reference';
@@ -18,7 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default function PqaiPage() {
-  return <div className={cx('page')} data-pq-root="" data-pqai-snapshot={tracker.snapshot}>
+  return <div className={cx('page')} data-pq-root="" data-pqai-snapshot={tracker.snapshot} suppressHydrationWarning>
+    <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
     <Bar />
     <div className={cx('wrap')} id="top">
       <Hero />
@@ -27,13 +29,14 @@ export default function PqaiPage() {
         <Now />
         <Tracks />
         <Timeline />
+        <Chains />
         <Prover />
         <Library />
         <Links />
         <Glossary />
       </main>
       <footer className={cx('foot')}>
-        <p>PQAI Tracker · snapshot {tracker.snapshot} · independent and unofficial. Compiled from public sources; not an Ethereum Foundation or Ethlabs roadmap. ETH2030’s own post-quantum code is described in the <Link href="/pq-roadmap/">PQ notes</Link>.</p>
+        <p>PQAI Tracker · snapshot {tracker.snapshot}{tracker.updated && `, fact-checked and updated ${tracker.updated}`} · independent and unofficial. Compiled from public sources; not an Ethereum Foundation or Ethlabs roadmap. ETH2030’s own post-quantum code is described in the <Link href="/pq-roadmap/">PQ notes</Link>.</p>
       </footer>
       {/* Filled in by Interactions.tsx from the glossary entry of the word that was tapped. */}
       <div className={cx('tip')} id="pq-tip" data-pq-tip="" role="note" hidden>

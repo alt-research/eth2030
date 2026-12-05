@@ -48,8 +48,8 @@ export function Now() {
         <p><Rich text={card.text} /></p>
       </article>)}
     </div>
-    <Figure kicker="The target" title="The date has moved a year earlier, and [[one group wants two]]" dek="Where the post-quantum target sits on the calendar."
-      src={`Source: [pqai27](${tracker.links.pqai27}) for both the Foundation’s move and the 2027 proposal.`}>
+    <Figure kicker="The target" title="The Foundation’s deadline is still 2029. [[Two proposals want it sooner.]]" dek="Where each post-quantum date sits on the calendar. Only 2029 is the Foundation’s own."
+      src={`Sources: the [EF blog](${tracker.links.efBlog}) for the 2029 deadline and its January review, [Cointelegraph](${tracker.links.devcon}) for Drake’s Devcon 8 remarks, and [pqai27](${tracker.links.pqai27}) for the 2027 proposal.`}>
       <Pic name="target" />
     </Figure>
     <BlockHead title="What to watch next" note="8 weeks from the snapshot" />

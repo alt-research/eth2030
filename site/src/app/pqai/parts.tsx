@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { CSSProperties, ReactNode } from 'react';
 import { tracker, type Chart, type FigureName } from '@/lib/pqai';
 import Rich, { Headline } from './Rich';
@@ -40,14 +42,37 @@ export function Figure({ kicker, title, dek, src, children }: { kicker: string; 
   </figure>;
 }
 
-/** A drawn figure from public/pqai, with its phone layout where one exists. */
-export function Pic({ name, eager }: { name: FigureName; eager?: boolean }) {
-  const { alt, wide, narrow } = tracker.figures[name];
-  const loading = eager ? 'eager' : 'lazy';
-  return <div className={cx('pic')}>
-    <img className={cx(narrow ? 'pw' : '')} src={`/pqai/${name}.svg`} alt={alt} width={wide.width} height={wide.height} loading={loading} decoding="async" />
-    {narrow && <img className={cx('pn')} src={`/pqai/${name}-narrow.svg`} alt={alt} width={narrow.width} height={narrow.height} loading="lazy" decoding="async" />}
-  </div>;
+const attr = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/** Moves a tag's hex fill and stroke into a --c-<hex> variable whose fallback is the same hex,
+ *  so the dark theme draws the file as authored and the light theme only redefines variables. */
+function themeTag(attrs: string): string {
+  const props = [...attrs.matchAll(/\s(fill|stroke)="#([0-9a-fA-F]{6})"/g)]
+    .map(([, prop, hex]) => `${prop}:var(--c-${hex.toLowerCase()},#${hex})`);
+  if (!props.length) return attrs;
+  const style = props.join(';');
+  return /\sstyle="/.test(attrs)
+    ? attrs.replace(/\sstyle="([^"]*)"/, (_, own: string) => ` style="${own.replace(/;?$/, ';')}${style}"`)
+    : `${attrs} style="${style}"`;
+}
+
+/** Reads a figure from public/pqai at build time and returns it as inline, theme-aware markup. */
+function inlineFigure(file: string, layout: string, alt: string): string {
+  const svg = readFileSync(join(process.cwd(), 'public', 'pqai', file), 'utf8');
+  return svg
+    .replace(/<([a-zA-Z]+)\b([^>]*?)(\/?)>/g, (_, tag: string, attrs: string, close: string) => `<${tag}${themeTag(attrs)}${close}>`)
+    .replace(/<svg\b([^>]*)>/, (_, attrs: string) => `<svg${attrs
+      .replace(/\sclass="([^"]*)"/, (__, names: string) => ` class="${names.split(' ').filter(n => n !== 'pw' && n !== 'pn').concat(layout ? [layout] : []).join(' ')}"`)
+      .replace(/\saria-label="[^"]*"/, ` aria-label="${attr(alt)}"`)}>`);
+}
+
+/** A drawn figure from public/pqai, with its phone layout where one exists. Inlined, not an <img>,
+ *  so the light theme can recolour it. */
+export function Pic({ name }: { name: FigureName }) {
+  const { alt, narrow } = tracker.figures[name];
+  const html = inlineFigure(`${name}.svg`, narrow ? cx('pw') : '', alt)
+    + (narrow ? inlineFigure(`${name}-narrow.svg`, cx('pn'), alt) : '');
+  return <div className={cx('pic')} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 /** Horizontal bars; a ranged bar fades from its low to its high value. */

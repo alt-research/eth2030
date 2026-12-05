@@ -53,7 +53,7 @@ function Capacity() {
 
 const CAVEATS = [
   `CPU class matters more than GPU. The [networking simulation](${L.simulation}) modelled a merge of seven proofs at 783 ms on leanVM’s benchmark laptop and 2,252 ms on four cores of a mid-range laptop chip. On the slower machine the one-second interval held signature traffic and no load that included privacy proofs. The authors ask the EIP to name the prover its interval assumes.`,
-  `The prover keeps getting faster. That simulation priced a 2-to-1 fold at 303 ms from an October build; the [leanVM README](${L.leanvm}) reported 0.13 s at the snapshot.`,
+  `The prover keeps getting faster. That simulation priced a 2-to-1 fold at 303 ms from an October build; the [leanVM README](${L.leanvm}) reported 0.118 s on 5 Dec.`,
   'Parameter sets are not final and the README’s numbers use a prover it flags as experimental, so every figure here will move.',
   'No GPU benchmark for leanVM has been published. The sources show a GPU is not needed. They do not show that one would not help.',
   `Proving rate caps how many post-quantum transactions a builder can include (about 400 signatures per second of proving in [ethrex’s tests](${L.ethrex})), so builders have a reason to buy faster hardware. Whether that turns into GPUs is speculation, not something a source says.`,

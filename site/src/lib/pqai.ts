@@ -6,7 +6,12 @@
 // {{id|text}}, which marks a word explained in `glossary`. Update the whole
 // file together and bump `snapshot`; stage numbers are this tracker's own
 // classification.
+//
+// The page root carries data-theme ("light" or "dark") once the reader picks
+// one; until then the theme follows the system setting. THEME_KEY names the
+// localStorage entry that remembers the choice.
 import data from '@/data/pqai-tracker.json';
+import { THEME_KEY } from '@/app/pqai/wire';
 
 /** Status colour of one tracked part. */
 export type Tone = 'ok' | 'mid' | 'warn';
@@ -31,6 +36,8 @@ export interface Track {
   code: string;
   layer: string;
   name: string;
+  /** Plain name for the hero's one-line rows. */
+  short: string;
   /** 1-6 on the stage scale; 0 means continuous work with no fork stage. */
   stage: number;
   stageLabel: string;
@@ -86,10 +93,14 @@ export interface Directory {
 
 export interface Size { width: number; height: number }
 export interface FigureMeta { alt: string; wide: Size; narrow?: Size }
-export type FigureName = 'swap' | 'flow' | 'year' | 'target' | 'dial';
+export type FigureName = 'swap' | 'flow' | 'year' | 'target';
 
 export interface PqaiTracker {
   snapshot: string;
+  /** Date of the latest correction pass, when one followed the snapshot. */
+  updated: string;
+  /** What that pass changed, one item each; rendered as the corrections fold. */
+  corrections: string[];
   /** Distinct external sources linked from the page. */
   linkCount: number;
   stages: string[];
@@ -109,13 +120,18 @@ export interface PqaiTracker {
   directory: Directory;
   limits: string[];
   glossary: { id: string; title: string; text: string }[];
-  links: { pqai27: string; eip8288: string; leanvm: string; simulation: string; ethrex: string; archive: string };
+  links: { pqai27: string; eip8288: string; leanvm: string; simulation: string; ethrex: string; archive: string; efBlog: string; devcon: string };
   figures: Record<FigureName, FigureMeta>;
 }
 
 export const tracker = data as PqaiTracker;
 
 export const TONES: Tone[] = ['ok', 'mid', 'warn'];
+
+export { THEME_KEY };
+/** Runs before first paint, so a remembered theme does not flash the other one. It is passed as
+ *  raw markup (see ThemeInit), because React warns about <script> elements it renders itself. */
+export const THEME_INIT = `<script>try{var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')document.currentScript.closest('[data-pq-root]').setAttribute('data-theme',t)}catch(e){}</script>`;
 
 /** ETH2030's own tracker entry for a track, where one exists. */
 export const siteEntry: Record<string, { label: string; href: string }> = {

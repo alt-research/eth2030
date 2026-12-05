@@ -342,6 +342,17 @@ for (const match of pqai.matchAll(/<a href="(https:\/\/[^"]+)"[^>]*target="_blan
   assert.ok(pqaiListed.has(match[1].replaceAll('&amp;', '&')), `PQAI page links to a source its directory does not list: ${match[1]}`);
 }
 assert.match(pq, /href="\/pqai\/"/, 'PQ notes must link to the PQAI tracker');
+// Other chains: the tracker lists every chain and links to its page; each page exists and shows both stages.
+const chainData = readRecord('site/src/data/pqai-chains.json');
+assert.ok(chainData.chains.length > 0, 'PQAI chains data is empty');
+for (const chain of chainData.chains) {
+  assert.ok(pqai.includes(`href="/pqai/chains/${chain.id}/"`), `PQAI tracker does not link to the ${chain.id} page`);
+  const chainPage = readFileSync(new URL(`../out/pqai/chains/${chain.id}/index.html`, import.meta.url), 'utf8');
+  assert.ok(chainPage.includes(chain.name), `PQAI chain page for ${chain.id} lacks its name`);
+  for (const side of ['accounts', 'consensus']) assert.ok(chain[side].stage === null || (Number.isInteger(chain[side].stage) && chain[side].stage >= 0 && chain[side].stage <= 6), `${chain.id} ${side} stage out of range`);
+  // An X post may be called first-hand only with a link to the post itself.
+  for (const account of chain.x) for (const post of account.posts) if (post.read === 'x' || post.read === 'mirror') assert.match(post.url, /^https:\/\/(x|twitter)\.com\/[^/]+\/status\//, `${chain.id}: first-hand X post without a post link`);
+}
 assert.match(home, /href="\/eips\/"[^>]*>EIP Progress Tracker/);
 assert.match(homepageRoadmap, /href="\/roadmap\/"/);
 assert.doesNotMatch(homepageRoadmap, /data-status="complete"/, 'Homepage work list contains a complete entry');

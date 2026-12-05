@@ -1,0 +1,40 @@
+# Latest PQ genesis / EIP-8288 composition status
+
+The user prioritizes a fresh latest-PQ genesis. Migration compatibility is no
+longer a prerequisite. The delivery remains native composed 8288/PQC execution,
+not merely ordinary PQ empty-block finality.
+
+## Source authority
+
+Rechecked 6 December 2026: consensus-specs pq fe2a31bd; PROOF PR12714 75fa26cc
+(now merged); EIP-8288 PR12787 87000095; Engine PR1028 d2a7534c; EIP-8437
+PR12784 acf1d0bd. Published EIP-8288 still describes the older dependency-frame
+model. The selected candidate uses leanSPHINCS PROOF-frame stripping instead.
+Neither authority permits leanXMSS claims to replace EL leanSPHINCS claims.
+
+## Concrete remaining composition decision
+
+Merged PROOF defines the RPC/receipt identifying hash over a signature hash and
+ordered witness digests. The 8288 candidate removes those witnesses from stripped
+transactions; the aggregate establishes claims, not the removed witness bytes
+or their digests. Its PR description proposes a stable hash shared by complete
+and stripped forms, but its normative file does not supply that algorithm.
+Starting at genesis removes migration concerns; it does not define this hash.
+
+A private devnet could explicitly select the existing canonical signature hash
+as its stable RPC/receipt identity from genesis, while the transaction trie
+continues to commit to the exact included encoding. This would be a documented
+private composition choice, not a claim of unchanged merged-PROOF compliance.
+The alternative is preserving the merged witness-bound identity, carrying all
+proof frames inline, and limiting aggregation to verified experimental evidence
+until the upstream identity rule is specified. The latter is not full stripping.
+No consensus hash rule has been changed in this branch.
+
+## Current work
+
+PR186 remains unchanged at b4c68069 and awaits required review; the user will
+notify when it is complete. This branch contains all its source. CL integrated
+Heze core/oracles, metadata, network contexts and both activation controls are
+preserved separately; initial metadata/HTTP and two SDK activation controls pass.
+The native Docker VM has been restarted to prepare actual genesis acceptance.
+The isolated existing 8288 module is not relabeled as native-node support.

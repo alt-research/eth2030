@@ -100,3 +100,5 @@ a PQ-from-genesis EL must not continue producing them.
 
 - [x] Pass all 177 Hegota Python regressions in ordinary and optimized modes, all source/report validators, the 12-case independent baseline, current builds/vet and immutable runtime checks.
 - [ ] Require PR188 and PR30 applicable checks at their current heads, required review and normal merges; preserve all original branch ancestry.
+
+- [x] Extend the strict PQ log admission inventory with explicit mandatory worker/genesis/private-node tests; retain unknown-package, missing, skip/replay/incomplete-run rejection. Fresh full Python modes pass 178 cases and genuine SDK bundle/complete log readmission passes 215 actual native/shared events.

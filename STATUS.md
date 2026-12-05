@@ -10,7 +10,7 @@ Independent RLP/Keccak and the actual pinned SDK verify the retained 149,816-byt
 proof and reject corrupted-proof/changed-claim controls. Existing implementations
 and oracle roots remain preserved. Upstream PR186 is merged and included.
 
-After the bounded cold-prover budget correction, full default and full race each pass 24,919 cases (124 original optional skips); all seven real-SDK packages pass 207 race cases with zero skips. Source-bound reports and all 177 Python controls in both modes pass. Retained-chain recovery reaches fresh common finalized epoch 118. Remaining
+After the bounded cold-prover budget correction, full default and full race each pass 24,919 cases (124 original optional skips); all seven real-SDK packages pass 207 race cases with zero skips. Source-bound reports and all 178 Python controls in both modes pass; strict genuine bundle/log admission covers 215 actual native/shared events. Retained-chain recovery reaches fresh common finalized epoch 118. Remaining
 CL matrix and hosted PR-head CI are tracked in
 `docs/reviews/pq-genesis-8288/{CHECK,STATUS}.md`; public process receipts and the
 explicit private-composition/unknown-exit scope are recorded alongside them.

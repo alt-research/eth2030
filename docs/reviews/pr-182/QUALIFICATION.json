@@ -43,10 +43,10 @@
     "specs/hegota/experiments/proof-adoption-latest/manifest.json": "8f883886e5c0770e4b4b6f8df2b1e4c19e4ea7b2e9d8b31b93453900587c39ea",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/check_adoption_8298.py": "7d00695b62003beada141d85236f6e7f47b8925579b2195a289564fed5e79eea",
-    "tools/hegota/check_pq_8288.py": "00419b7498135a643976ba50d1d68bfe2305317ab89c10cc2397eb94b62f926d",
+    "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "dd702d97fc2a72c867a494cacac04b1b2a5b3f1e22a8dcfd2d60f39d6613112e",
+  "main_source_fingerprint": "4ca7154481de952247099c9ac6755494c2a1d2e2190f86de6ff0a1dc22e74323",
   "runs": [
     {
       "log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
@@ -125,5 +125,15 @@
     "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
     "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
     "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
+  },
+  "tool_only_follow_up": {
+    "scope": "Controller-only explicit inventory extension; all qualified Go sources are unchanged after the separately recorded gofmt equivalence. Unknown packages and missing/skip/replay/incomplete cases remain rejected. Fresh Python and actual SDK bundle/log readmission are required.",
+    "qualified_go_revision": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+    "controller_base_revision": "167fcfa4a13fa411bea645b3d502d3c41024ad87",
+    "controllers": {
+      "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
+      "tools/hegota/test_pq_8288.py": "aafd6884b6669329402a07990556c86af7a73c0fd0fa996dcfc5189dab3ae2b5"
+    },
+    "actual_native_and_shared_log_sha256": "fa3bc211a991a51f72859fa9c64930b762f3e5fd72ad16683b0bc4f0f98535cc"
   }
 }

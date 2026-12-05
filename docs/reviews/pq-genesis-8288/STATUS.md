@@ -422,3 +422,26 @@ with correct JAVA_HOME/Cargo manifest environment and pass, with zero filtering
 or ignores in that rerun. The complete initial log remains failed; it is not
 relabeled as a single green run. Six original release ignores remain unchanged.
 Current-head hosted CL/EL CI and ordinary review/merge are still required.
+
+
+## Strict complete-package log admission
+
+The repaired Linux amd64 job passes its genuine native/default/race/shared suites
+and generates/verifies real two-claim aggregate/pruned artifacts. Its final
+admission step exposes an outdated explicit package inventory, which did not
+include the new worker and two fresh-genesis utilities. The inventory now names
+each package and its mandatory actual test cases, plus genuine worker, ownership
+and both native private-node campaigns. No arbitrary-package allowance replaces
+the guard. A new regression rejects each missing package and substitution of an
+unrelated passing case; existing skip/replay/unfinished/unknown-package controls
+remain. Both complete Python modes pass 178 cases. A freshly compiled real SDK
+lab generates/re-admits a real bundle, and the strict controller admits the actual
+207 native plus eight shared race events. Public `LOG-ADMISSION.json` records
+that result; synthetic controller unit records are never qualification evidence.
+
+Only controller/report files change in this follow-up. All qualified Go source
+hashes remain identical after the separately documented exact gofmt-only spacing
+correction. That correction also passes all 719 execution race cases. Previous
+full/default/race/native runs keep their actual source identities; no new root,
+ignore, source-check bypass or historical promotion is introduced. Current-head
+Linux CI and ordinary required review remain release gates.

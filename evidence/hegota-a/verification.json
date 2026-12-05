@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "source_base_commit": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
   "branch_baseline": "9b9b612ff86eac37ddc1047216e3ef221f235fad",
-  "source_fingerprint_sha256": "dd702d97fc2a72c867a494cacac04b1b2a5b3f1e22a8dcfd2d60f39d6613112e",
+  "source_fingerprint_sha256": "4ca7154481de952247099c9ac6755494c2a1d2e2190f86de6ff0a1dc22e74323",
   "host": {
     "os": "darwin",
     "architecture": "arm64",
@@ -61,8 +61,8 @@
   },
   "python_checks": {
     "source_admission": "72 proposals; 15 repository roles; 108 pinned files; 99 local normative hashes",
-    "checker_regressions": 177,
-    "log_sha256": "b6af5cbe02ef89b31759cf14b274d2d163515dfd0b256b5b03d322b869f77b53",
+    "checker_regressions": 178,
+    "log_sha256": "d3c5b72a5a99d9339c1fb1f68a7fbd7462b7fd628fca3c7b80b0d0732764debf",
     "codec_goldens": 7,
     "arithmetic_oracles": 5,
     "native_gas_cases": 5,
@@ -72,8 +72,8 @@
     "additional_boundary_vectors": 25,
     "unexecuted_latest_spec_seeds": 0,
     "optimized_mode": {
-      "checker_regressions": 177,
-      "log_sha256": "ea484cceecbf42e7eac0d999ba986c687001cc9ca4bf612dbb5707a03cbda0ed"
+      "checker_regressions": 178,
+      "log_sha256": "c1e73c0fefb227abed3157ec1777b933fb04ce856947a1f6f7ead4b6585e86ef"
     },
     "pending_recheck": false
   },
@@ -81,7 +81,7 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "dd702d97fc2a72c867a494cacac04b1b2a5b3f1e22a8dcfd2d60f39d6613112e",
+    "source_fingerprint_sha256": "4ca7154481de952247099c9ac6755494c2a1d2e2190f86de6ff0a1dc22e74323",
     "test_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
@@ -198,7 +198,7 @@
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "c415ee8ec0ec93bcd67f32925ea5c7223fb8b2f9d2c04dba8298a160220d8473",
+    "evidence/hegota-a/runtime.json": "4725575cf20ab2309c2288f168b07a59667791e35649677dc10437eced3af554",
     "evidence/hegota-a/skipped-tests.json": "b1ac7d480bb33a42e152b76ccb325e23157c852ad7c12ce70038ec52d134ef62",
     "evidence/hegota-b/verification.json": "6eb402c685e6a9d685c1d7f7428e40dd32f4ab5327284c1d428279fea96b9f9c",
     "evidence/hegota-c/verification.json": "bafa93f552701aa1fdbdb0577d1f2e9ec648646ded0c2529eb88df69c12ee02e",
@@ -813,7 +813,7 @@
     "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
     "tools/hegota/check_m0_m1.py": "228dc73b859c8755c04611de38b569e73c8465fe3567d195d380de0dc1c5640d",
     "tools/hegota/check_native_m1.py": "d56d86b600d978a01515c37ad7249e9bc1503b50f81dc28cf068cb4cc4a649ea",
-    "tools/hegota/check_pq_8288.py": "00419b7498135a643976ba50d1d68bfe2305317ab89c10cc2397eb94b62f926d",
+    "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/codec_goldens.py": "b7a7d97a40d12b2a61b916eb12844309ef332adf478a23cf9fde4547a880c0c3",
     "tools/hegota/e_negative_controls.py": "1bb5667441d9c139098e3630fac9833ef37ef6723be258338e1c80ff1901a4c2",
@@ -877,5 +877,15 @@
     "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
     "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
     "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
+  },
+  "tool_only_follow_up": {
+    "scope": "Controller-only explicit inventory extension; all qualified Go sources are unchanged after the separately recorded gofmt equivalence. Unknown packages and missing/skip/replay/incomplete cases remain rejected. Fresh Python and actual SDK bundle/log readmission are required.",
+    "qualified_go_revision": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+    "controller_base_revision": "167fcfa4a13fa411bea645b3d502d3c41024ad87",
+    "controllers": {
+      "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
+      "tools/hegota/test_pq_8288.py": "aafd6884b6669329402a07990556c86af7a73c0fd0fa996dcfc5189dab3ae2b5"
+    },
+    "actual_native_and_shared_log_sha256": "fa3bc211a991a51f72859fa9c64930b762f3e5fd72ad16683b0bc4f0f98535cc"
   }
 }

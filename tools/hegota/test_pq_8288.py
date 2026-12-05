@@ -151,6 +151,38 @@ class SourceAndOracleControls(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         check.tests(path)
 
+    def test_worker_and_genesis_packages_require_executed_native_cases(self):
+        # Controller-only synthetic events; actual SDK qualification must use
+        # the genuine complete run, never these generated validation controls.
+        additions = {
+            'pqlab/cmd/pq8288-worker': 'TestXMSSNativeStatusRetainsCompletedRejectionAndLocalFailure',
+            'pqlab/cmd/pq-genesis-keys': 'TestFreshSDKKeysEncryptedIdentityAndRealVRFArtifact',
+            'pqlab/cmd/pq-devnet-genesis': 'TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests',
+            'pqlab/integration': 'TestPrivatePQ8288GenesisRequestsEngineHTTPAggregationAndRestart',
+        }
+        rows = []
+        for package, names in check.REQUIRED_BY_PACKAGE.items():
+            rows.append(dict(Action='start', Package=package))
+            for name in sorted(names):
+                rows.extend(dict(Action=action, Package=package, Test=name) for action in ('run', 'pass'))
+            rows.append(dict(Action='pass', Package=package))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/'tests.jsonl'
+            path.write_text('\n'.join(map(json.dumps, rows)))
+            self.assertEqual(check.tests(path), len(check.REQUIRED))
+            for suffix, required in additions.items():
+                package = check.MODULE + suffix
+                self.assertIn(required, check.REQUIRED_BY_PACKAGE[package])
+                for label, bad in [
+                    ('missing-package', [r for r in rows if r['Package'] != package]),
+                    ('unrelated-pass', [dict(r, Test='TestUnrelatedPassingCase')
+                                        if r.get('Test') == required and r['Package'] == package else r for r in rows]),
+                ]:
+                    with self.subTest(package=package, case=label):
+                        path.write_text('\n'.join(map(json.dumps, bad)))
+                        with self.assertRaises(ValueError):
+                            check.tests(path)
+
     def test_log_size_budget(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp)/'tests.jsonl'

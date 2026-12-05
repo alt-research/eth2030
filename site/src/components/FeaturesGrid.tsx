@@ -8,7 +8,7 @@ const base = GITHUB_URL;
 export default function FeaturesGrid() {
   return <section id="features" className="py-20 md:py-28 px-4">
     <SectionHeading title="Research you can inspect" subtitle="Selected code and tests, with the limits of this review" />
-    <div className="max-w-5xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       <p className="text-eth-text/80 text-sm leading-7 mb-8">ETH2030 is an experimental execution client and research codebase. Sources use the stated review revision where shown; other links are pinned to merged revision <a className="text-eth-teal underline" href={`${base}/commit/${revision}`}>{revision.slice(0, 7)}</a>. The {developmentSnapshot.date} update records the merged Glamsterdam development target and its final source-specific qualification. Later-fork work and production acceptance remain tracked separately.</p>
       <div className="grid md:grid-cols-2 gap-4">
         {evidence.map(item => <article key={item.eip} className="rounded-xl border border-eth-purple/25 bg-eth-surface/60 p-6">

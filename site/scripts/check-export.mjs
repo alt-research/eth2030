@@ -338,7 +338,9 @@ for (const term of new Set(pqaiTerms)) assert.ok(pqai.includes(`id="g-${term}"`)
 const pqaiListed = new Set(pqaiData.directory.groups.flatMap(group => group.items.map(item => item.url)));
 assert.equal(pqaiListed.size, pqaiData.directory.total, 'PQAI link directory lists a link twice');
 assert.equal((pqai.match(/data-pq-link="/g) ?? []).length, pqaiData.directory.total, 'PQAI link directory must render every link');
-for (const match of pqai.matchAll(/<a href="(https:\/\/[^"]+)"[^>]*target="_blank"/g)) {
+// Only the tracker's own markup: the site header and footer around it link to GitHub and docs.
+const pqaiOwn = pqai.slice(pqai.indexOf('data-pq-root'), pqai.includes('site-foot') ? pqai.indexOf('site-foot') : undefined);
+for (const match of pqaiOwn.matchAll(/<a href="(https:\/\/[^"]+)"[^>]*target="_blank"/g)) {
   assert.ok(pqaiListed.has(match[1].replaceAll('&amp;', '&')), `PQAI page links to a source its directory does not list: ${match[1]}`);
 }
 assert.match(pq, /href="\/pqai\/"/, 'PQ notes must link to the PQAI tracker');

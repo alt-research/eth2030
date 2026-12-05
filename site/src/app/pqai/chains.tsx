@@ -27,10 +27,10 @@ export default function Chains() {
   const accounts = chainsData.chains.filter(c => c.accounts.stage === STEPS).length;
   const consensus = chainsData.chains.filter(c => c.consensus.stage === STEPS).length;
   // "One of 20 chains lets", "Two of 20 chains let": the verb agrees with the count, not with "chains".
-  const title = `${count(accounts)} of ${n} chains ${accounts === 1 ? 'lets' : 'let'} users hold quantum-safe accounts today. [[${consensus ? `${count(consensus)} ${consensus === 1 ? 'runs' : 'run'} quantum-safe consensus.` : 'None runs quantum-safe consensus.'}]]`;
+  const title = `${count(accounts)} of ${n} chains ${accounts === 1 ? 'lets' : 'let'} users hold quantum-safe accounts today, and ${consensus ? `${count(consensus).toLowerCase()} ${consensus === 1 ? 'runs' : 'run'}` : 'none runs'} quantum-safe consensus`;
   return <section id="chains">
     <SectionHead id="chains" title={title}
-      sub={`The same six-stage scale, scored twice for each chain: once for user accounts and once for the signatures validators use. Opt-in on mainnet counts as live. Checked against each chain’s own posts and proposals on ${chainsData.checked}.`} />
+      sub={`Each chain gets two scores on the same six-stage scale: one for user accounts and one for validator signatures. Opt-in on mainnet counts as live. Checked against each chain’s own posts and proposals on ${chainsData.checked}.`} />
     <div className={cx('cl')} role="table" aria-label="Post-quantum stage of each chain">
       <div className={cx('cl-head')} role="row">
         <span role="columnheader">Chain</span><span role="columnheader">User accounts</span><span role="columnheader">Consensus</span><span role="columnheader">Where it stands</span>

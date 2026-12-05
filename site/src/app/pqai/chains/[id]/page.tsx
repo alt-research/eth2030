@@ -12,6 +12,12 @@ import { cx } from '../../cx';
 
 const STEPS = chainsData.stages.length;
 const find = (id: string) => chainsData.chains.find(chain => chain.id === id);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Stored dates are ISO (2026-12-03); the page shows them as people write them (3 Dec 2026). */
+const day = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : iso;
+};
 /** "Cosmos (SDK / CometBFT and the Cosmos Hub)" becomes "Cosmos" in the bar. */
 const shortName = (name: string) => name.replace(/\s*\(.*\)\s*$/, '');
 
@@ -45,7 +51,7 @@ const Block = ({ title, children }: { title: string; children: ReactNode }) =>
 function Dates({ rows }: { rows: { date: string; text: string; url: string; chip?: string; tone?: string }[] }) {
   return <ol className={cx('rows', 'tl')}>
     {rows.map(row => <li key={row.date + row.text}>
-      <time>{row.date || 'Undated'}</time><span className={cx('kb', 'hollow')} aria-hidden="true" />
+      <time>{row.date ? day(row.date) : 'Undated'}</time><span className={cx('kb', 'hollow')} aria-hidden="true" />
       <div><h4>{row.text} {row.url && <Ext href={row.url} className={cx('src')} label={`Source: ${row.text}`}>source</Ext>}</h4>
         {row.chip && <p><span className={cx('cp-chip', row.tone ?? '')}>{row.chip}</span></p>}</div>
     </li>)}
@@ -88,20 +94,20 @@ export default async function ChainPage({ params }: { params: Promise<{ id: stri
         </p>
       </header>
       <main className={cx('cp-main')}>
-        {chain.overview && <Block title="In plain words"><p className={cx('cp-text')}>{chain.overview}</p></Block>}
-        {!!chain.phases?.length && <Block title="Published roadmap">
+        {chain.overview && <Block title="Summary"><p className={cx('cp-text')}>{chain.overview}</p></Block>}
+        {!!chain.phases?.length && <Block title="Roadmap">
           <ol className={cx('cp-phases')}>{chain.phases.map(phase => <li key={phase.name}>
-            <div className={cx('cp-ph-top')}><b>{phase.name}</b><span className={cx('cp-chip')}>{phase.status}</span>{phase.date && <time>{phase.date}</time>}</div>
+            <div className={cx('cp-ph-top')}><b>{phase.name}</b><span className={cx('cp-chip')}>{phase.status}</span>{phase.date && <time>{day(phase.date)}</time>}</div>
             <p>{phase.detail} {phase.url && <Ext href={phase.url} className={cx('src')}>source</Ext>}</p>
           </li>)}</ol>
         </Block>}
         <Block title="Latest">
           <Dates rows={chain.latest.map(e => ({ ...e, chip: GRADE_LABEL[e.grade], tone: e.grade === 'primary' ? 'ok' : e.grade === 'snippet' ? 'warn' : 'mid' }))} />
         </Block>
-        {!!chain.next.length && <Block title="What comes next">
+        {!!chain.next.length && <Block title="Next">
           <Dates rows={chain.next.map(e => ({ ...e, chip: e.set_by ? `Set by ${e.set_by}` : undefined }))} />
         </Block>}
-        {!!chain.technical?.length && <Block title="How it works">
+        {!!chain.technical?.length && <Block title="Technical details">
           <dl className={cx('cp-tech')}>{chain.technical.map(t => <div key={t.topic}><dt>{t.topic}</dt>
             <dd>{t.detail} {t.url && <Ext href={t.url} className={cx('src')}>source</Ext>}</dd></div>)}</dl>
         </Block>}
@@ -112,19 +118,19 @@ export default async function ChainPage({ params }: { params: Promise<{ id: stri
           </li>)}</ul>
         </Block>}
         <Block title="Official X accounts">
-          <p className={cx('cp-note')}>X refuses scripts, and without signing in a browser shows only each account’s latest few posts, so each account says how its posts were read: “Read on X” means opened on x.com, “via press” means quoted in an article that was opened, and “not read” means neither.</p>
+          <p className={cx('cp-note')}>X blocks scripts, and a browser that is not signed in shows only an account’s latest few posts. Each account below says how its posts were read: “Read on X” means opened on x.com, “via press” means quoted in an article we opened, and “not read” means neither.</p>
           <ul className={cx('cp-x')}>{chain.x.map(acct => <li key={acct.handle}>
             <div><Ext href={`https://x.com/${acct.handle.replace(/^@/, '')}`}><b>{acct.handle}</b></Ext><small>Confirmed as official via {acct.found_via}</small></div>
             <span className={cx('cp-chip', acct.read === 'x' || acct.read === 'mirror' ? 'ok' : acct.read === 'not read' ? 'warn' : 'mid')}>{acct.read === 'x' ? 'Read on X' : acct.read === 'mirror' ? 'Read via mirror' : acct.read === 'press' ? 'Via press' : acct.read === 'snippet' ? 'Search snippets only' : 'Not read'}</span>
             {!!acct.posts.length && <ul className={cx('open')}>{acct.posts.map(post => <li key={post.url + post.date}>
-              {post.date} · {post.summary} <Ext href={post.url} className={cx('src')}>post</Ext> <small>({post.read})</small></li>)}</ul>}
+              {day(post.date)} · {post.summary} <Ext href={post.url} className={cx('src')}>post</Ext> <small>({post.read})</small></li>)}</ul>}
           </li>)}</ul>
         </Block>
-        {!!chain.open.length && <Block title="Still open"><ul className={cx('open')}>{chain.open.map(q => <li key={q}>{q}</li>)}</ul></Block>}
-        <Block title="How this page is kept current">
-          <p className={cx('cp-note')}>A local script polls these sources every six hours and lists anything new that mentions post-quantum work. The page is then checked and updated by hand.</p>
+        {!!chain.open.length && <Block title="Open questions"><ul className={cx('open')}>{chain.open.map(q => <li key={q}>{q}</li>)}</ul></Block>}
+        <Block title="How we keep this page current">
+          <p className={cx('cp-note')}>A local script checks these sources every six hours and flags new items about post-quantum work. We then check them and update the page by hand.</p>
           {!!chain.watch?.length && <><h3 className={cx('cp-h3')}>Recently picked up</h3>
-            <ul className={cx('open')}>{chain.watch.map(w => <li key={w.url}>{w.date} · <Ext href={w.url}>{w.title}</Ext></li>)}</ul></>}
+            <ul className={cx('open')}>{chain.watch.map(w => <li key={w.url}>{day(w.date)} · <Ext href={w.url}>{w.title}</Ext></li>)}</ul></>}
           <h3 className={cx('cp-h3')}>Sources watched</h3>
           <ul className={cx('cp-feeds')}>{chain.feeds.map(f => <li key={f.url}><span className={cx('lk')}>{f.type}</span>
             {f.url.startsWith('http') ? <Ext href={f.url}>{f.url.replace(/^https?:\/\/(www\.)?/, '')}</Ext> : <span>{f.url}</span>}
@@ -132,7 +138,7 @@ export default async function ChainPage({ params }: { params: Promise<{ id: stri
         </Block>
       </main>
       <footer className={cx('foot')}>
-        <p>PQAI Tracker · {chain.name} · checked {chainsData.checked} · independent and unofficial. Grades: primary source, read on X, via press, or search snippet only. Stages are this tracker’s classification, not the chain’s own.</p>
+        <p>PQAI Tracker · {chain.name} · checked {chainsData.checked} · independent and unofficial. Source grades: primary source, read on X, via press, or search snippet only. Stages are our classification, not the chain’s.</p>
       </footer>
     </div>
     <Interactions />

@@ -12,7 +12,7 @@
   ],
   "hero": {
     "title": "Ethereum’s move to [[quantum-safe cryptography]]",
-    "dek": "A plain-language tracker of the work to replace the cryptography that protects Ethereum accounts, {{validator|validators}} and data before a {{quantum|quantum computer}} can break it. Eight workstreams, followed from research to {{mainnet|mainnet}} with dated sources. Nothing is live yet."
+    "dek": "This page follows the work to replace the cryptography behind Ethereum accounts, {{validator|validators}} and data before a {{quantum|quantum computer}} can break it. There are eight tracks, each with dated sources, staged from research to {{mainnet|mainnet}}. Nothing is live yet."
   },
   "sections": [
     {
@@ -31,43 +31,43 @@
       "id": "tracks",
       "nav": "Tracks",
       "title": "The eight tracks",
-      "line": "One card per workstream"
+      "line": "One card per track"
     },
     {
       "id": "timeline",
       "nav": "Timeline",
-      "title": "The year so far",
-      "line": "Thirteen dated milestones"
+      "title": "Timeline",
+      "line": "13 dated milestones"
     },
     {
       "id": "chains",
       "nav": "Chains",
       "title": "Other chains",
-      "line": "Each chain on the same scale"
+      "line": "Twenty chains, two scores each"
     },
     {
       "id": "prover",
       "nav": "Hardware",
       "title": "Hardware",
-      "line": "Who needs what machine"
+      "line": "Who needs what hardware"
     },
     {
       "id": "library",
       "nav": "Analysis",
-      "title": "The analysis",
-      "line": "Five conclusions and the method"
+      "title": "Analysis",
+      "line": "Five conclusions and our method"
     },
     {
       "id": "links",
       "nav": "Links",
-      "title": "All the links",
-      "line": "234 sites and sources, sorted"
+      "title": "Sources",
+      "line": "234 links, grouped by track"
     },
     {
       "id": "glossary",
       "nav": "Glossary",
-      "title": "Words explained",
-      "line": "The jargon, decoded"
+      "title": "Glossary",
+      "line": "Every underlined term"
     }
   ],
   "basics": {
@@ -78,7 +78,7 @@
       },
       {
         "q": "What is the fix?",
-        "a": "Switch to signatures built only on {{hash|hash functions}}, which quantum computers are not known to break. The cost is size: one is 7,740 bytes in current prototypes, more than a hundred times today’s 65. So Ethereum also needs a way to fold many signatures into one short proof."
+        "a": "Switch to signatures built only on {{hash|hash functions}}, which quantum computers are not known to break. They are much larger. Each is 7,740 bytes in current prototypes, over a hundred times today’s 65. So Ethereum also needs a way to fold many signatures into one short proof."
       },
       {
         "q": "Is any of it live?",
@@ -89,7 +89,7 @@
         "a": "The {{ef|Ethereum Foundation}}’s internal deadline is 2029, with a review planned for January 2027. At Devcon 8 in November 2026 Justin Drake proposed December 2028, and a group called Ethlabs argues for 2027. Neither earlier date is a commitment, and what goes into the next upgrades was still being decided at this snapshot."
       }
     ],
-    "source": "Background: [ethereum.org on quantum resistance](https://ethereum.org/roadmap/security/quantum-resistance/). The signature size is from [ethrex’s prototypes](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304); the dates are from the [EF blog](https://blog.ethereum.org/2026/11/23/pqai-0) and [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351).",
+    "source": "Background: [ethereum.org on quantum resistance](https://ethereum.org/roadmap/security/quantum-resistance/). The signature size is from [ethrex’s prototypes](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304) and the dates from the [EF blog](https://blog.ethereum.org/2026/11/23/pqai-0) and [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351).",
     "personas": [
       {
         "id": "hold",
@@ -101,11 +101,11 @@
           },
           {
             "lead": "What would change",
-            "text": "You would move your account to a quantum-safe key and keep the same address. Each owner has to do it themselves: nobody can convert an account on someone else’s behalf."
+            "text": "You would move your account to a quantum-safe key and keep the same address. Each owner has to do it themselves. Nobody can convert an account on someone else’s behalf."
           },
           {
             "lead": "Good to know",
-            "text": "Sending a quantum-safe transaction needs no special hardware, because the wallet only signs. The first ones are likely to cost more until {{aggregation|aggregation}} ships, on this tracker’s reading."
+            "text": "Sending a quantum-safe transaction needs no special hardware, because the wallet only signs. We expect the first ones to cost more until {{aggregation|aggregation}} ships."
           }
         ],
         "tracks": [
@@ -165,7 +165,7 @@
           },
           {
             "lead": "Good to know",
-            "text": "The consensus design is not chosen. The working group aims to choose between {{gasper|PQ Gasper}} and decoupled consensus by the end of January 2027, and bandwidth and hardware needs are still open."
+            "text": "The consensus design is undecided. The working group aims to choose between {{gasper|PQ Gasper}} and decoupled consensus by the end of January 2027. Bandwidth and hardware needs are still open."
           }
         ],
         "tracks": [
@@ -189,7 +189,7 @@
           },
           {
             "lead": "What would change",
-            "text": "{{builder|Builders}} would supply one proof per block, and {{mempool|mempool}} nodes would re-aggregate once a second. Every published number is from a CPU: a fast multi-core processor and about 6 GB of free memory."
+            "text": "{{builder|Builders}} would supply one proof per block, and {{mempool|mempool}} nodes would re-aggregate once a second. Every published number comes from a fast multi-core CPU with about 6 GB of free memory."
           },
           {
             "lead": "Good to know",
@@ -219,13 +219,13 @@
     {
       "label": "Fork",
       "headline": "Hegotá is being cut down",
-      "text": "At [ACDE #250](https://ethereum-magicians.org/t/all-core-devs-execution-acde-250-december-3-2026/30463) on 3 Dec, {{focil|FOCIL}}’s champions withdrew it as Hegotá’s consensus headliner, citing that week’s NSA announcement and statements from major US companies, and all six execution-client teams favoured removal. Formal removal waits for ACDC #193 on 10 Dec, though the consensus specs dropped it on 4 Dec ([#5927](https://github.com/ethereum/consensus-specs/pull/5927)). {{frames|Frames}} stay. The rest of the scope is due on 17 Dec.",
+      "text": "At [ACDE #250](https://ethereum-magicians.org/t/all-core-devs-execution-acde-250-december-3-2026/30463) on 3 Dec, {{focil|FOCIL}}’s champions withdrew it as Hegotá’s consensus headliner, citing that week’s NSA announcement and statements from major US companies. All six execution-client teams favoured removal. Formal removal waits for ACDC #193 on 10 Dec, though the consensus specs dropped it on 4 Dec ([#5927](https://github.com/ethereum/consensus-specs/pull/5927)). {{frames|Frames}} stay. The rest of the scope is due on 17 Dec.",
       "tone": "t-lilac"
     },
     {
       "label": "Trigger",
       "headline": "A US statement, then an unconfirmed claim",
-      "text": "On 2 Dec the White House cyber office, the NSA and CISA said US companies building frontier AI models had disclosed discoveries that affect some cryptography in use, while judging them no immediate, widespread threat ([joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)). It names no algorithm. On 3 Dec Justin Drake said a frontier AI model found an improved classical attack on {{ecdsa|elliptic-curve}} discrete log. [Press reports](https://tech.yahoo.com/cybersecurity/articles/justin-drake-says-ai-found-182208610.html) say the runtime is not public and no lab or agency has confirmed it. An Ethereum Foundation statement was promised at {{acde|ACDE}} #250; none was on the [EF blog](https://blog.ethereum.org) at this snapshot.",
+      "text": "On 2 Dec the White House cyber office, the NSA and CISA said US companies building frontier AI models had disclosed discoveries that affect some cryptography in use, but judged them no immediate, widespread threat ([joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)). It names no algorithm. On 3 Dec Justin Drake said a frontier AI model found an improved classical attack on {{ecdsa|elliptic-curve}} discrete log. [Press reports](https://tech.yahoo.com/cybersecurity/articles/justin-drake-says-ai-found-182208610.html) say the runtime is not public and no lab or agency has confirmed it. An Ethereum Foundation statement was promised at {{acde|ACDE}} #250. None was on the [EF blog](https://blog.ethereum.org) at this snapshot.",
       "tone": "t-white"
     }
   ],
@@ -323,7 +323,7 @@
       "group": "scheduled",
       "plain": "A new kind of transaction that lets each account choose how its signature is checked. Today one check is fixed for everyone. Every other change to how users sign builds on it.",
       "why": "It is the only track with a place in an {{fork|upgrade}}.",
-      "next": "bogota-devnet-3, 7 Dec; Hegotá scope, 17 Dec",
+      "next": "bogota-devnet-3, 7 Dec. Hegotá scope, 17 Dec",
       "items": [
         {
           "label": "EIP-8141 in Hegotá",
@@ -342,11 +342,11 @@
         }
       ],
       "summary": "A transaction type that splits validation, {{gas|gas}} payment and execution into {{frames|frames}}, so an account can verify any signature scheme. Every execution-layer PQ step builds on it.",
-      "what": "[EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) lets account code decide how a transaction is authorised: VERIFY frames check a signature of the account’s choosing, and other frames pay gas and execute. Its merged text adds no {{pq|post-quantum}} scheme of its own. The PROOF-frame rewrite picked for the next devnet ([PR #12714](https://github.com/ethereum/EIPs/pull/12714), not yet merged) would add a native leanSPHINCS verifier. The [eip8141.io tracker](https://eip8141.io/pq-roadmap) says so plainly: frames deliver the protocol surface, and quantum safety needs the later steps.",
+      "what": "[EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) lets account code decide how a transaction is authorised. VERIFY frames check a signature of the account’s choosing, and other frames pay gas and execute. The merged text adds no {{pq|post-quantum}} scheme of its own. The PROOF-frame rewrite picked for the next devnet ([PR #12714](https://github.com/ethereum/EIPs/pull/12714), not yet merged) would add a native leanSPHINCS verifier. The [eip8141.io tracker](https://eip8141.io/pq-roadmap) states that frames deliver the protocol surface and that quantum safety needs the later steps.",
       "latest": [
         {
           "date": "4 Dec",
-          "text": "No client had finished PROOF frames: five were in progress and Geth and Nimbus-EL had not started, per the [bogota-devnet-3 note](https://notes.ethereum.org/@ethpandaops/bogota-devnet-3)."
+          "text": "No client had finished PROOF frames. Five were in progress and Geth and Nimbus-EL had not started, per the [bogota-devnet-3 note](https://notes.ethereum.org/@ethpandaops/bogota-devnet-3)."
         },
         {
           "date": "3 Dec",
@@ -376,7 +376,7 @@
       "open": [
         "Whether the PROOF-frame design picked on 30 Nov is merged into EIP-8141 as it stands. It replaces the signature list, which the merged EIP text still carries.",
         "Tooling. The tracker’s [developer page](https://eip8141.io/developer-tooling) reports that frame JSON-RPC for estimation and simulation is underspecified and that devnet clients disagree on some receipt fields.",
-        "Mempool safety: how large the validation budget can be before it opens a denial-of-service path ([benchmark](https://ethresear.ch/t/how-large-can-eip-8141s-validation-budget-be-a-mempool-dos-benchmark/26224), [privacy budget](https://ethresear.ch/t/eip-8141-and-minimum-required-validation-budget-for-privacy-applications/25889)).",
+        "How large the validation budget can be before it opens a denial-of-service path in the mempool ([benchmark](https://ethresear.ch/t/how-large-can-eip-8141s-validation-budget-be-a-mempool-dos-benchmark/26224), [privacy budget](https://ethresear.ch/t/eip-8141-and-minimum-required-validation-budget-for-privacy-applications/25889)).",
         "A state-budget gap for calls made on someone else’s behalf was raised on the [thread](https://ethereum-magicians.org/t/eip-8141-frame-transaction/27617) on 2 Dec."
       ],
       "evidence": [
@@ -431,8 +431,8 @@
       "stage": 3,
       "stageLabel": "Prototype and testnet",
       "group": "early",
-      "plain": "The new signature that wallets would use, called {{leansphincs|leanSPHINCS}}. It relies only on {{hash|hash functions}}. Each signature is 7,740 bytes in current prototypes, and its parameters are not final.",
-      "why": "It is the part users touch: what a wallet signs with.",
+      "plain": "Wallets would sign with a new scheme called {{leansphincs|leanSPHINCS}}, which relies only on {{hash|hash functions}}. Each signature is 7,740 bytes in current prototypes. The parameters are not final.",
+      "why": "This is the signature a wallet would use.",
       "next": "Parameter freeze at the first PQ-EL breakout, 8 Dec",
       "items": [
         {
@@ -452,7 +452,7 @@
         }
       ],
       "summary": "leanSPHINCS is the stateless hash-based signature proposed for user transactions. Its parameters, and the way a frame carries it, are still open.",
-      "what": "A leanSPHINCS signature is 7,740 bytes in [ethrex’s prototypes](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304). The PROOF-frame design picked for the next devnet prices one check at 13,200 {{gas|gas}} ([PR #12714](https://github.com/ethereum/EIPs/pull/12714)). A figure of about 60,000 gas, from one frame-account receipt, appears only on the [eip8141.io tracker](https://eip8141.io/pq-roadmap). The scheme is hash-based on purpose: [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351) argues that hash functions carry the fewest assumptions against both {{quantum|quantum computers}} and AI-assisted cryptanalysis.",
+      "what": "A leanSPHINCS signature is 7,740 bytes in [ethrex’s prototypes](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304). The PROOF-frame design picked for the next devnet prices one check at 13,200 {{gas|gas}} ([PR #12714](https://github.com/ethereum/EIPs/pull/12714)). A figure of about 60,000 gas, from one frame-account receipt, appears only on the [eip8141.io tracker](https://eip8141.io/pq-roadmap). The scheme is hash-based on purpose. [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351) argues that hash functions carry the fewest assumptions against both {{quantum|quantum computers}} and AI-assisted cryptanalysis.",
       "latest": [
         {
           "date": "3 Dec",
@@ -460,7 +460,7 @@
         },
         {
           "date": "27 Nov",
-          "text": "ethrex [measured four designs](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304): under provisional gas and byte limits a block fits 270 to 385 PQ transfers without aggregation."
+          "text": "ethrex [measured four designs](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304). Under provisional gas and byte limits a block fits 270 to 385 PQ transfers without aggregation."
         },
         {
           "date": "25 Nov",
@@ -476,7 +476,7 @@
         }
       ],
       "open": [
-        "The final parameter set. The current one was chosen with aggregation in mind; a smaller, faster set was proposed at PQTS #19. At ACDE #250 the parameters were described as mostly but not fully frozen, and a freeze is on the 8 Dec PQ-EL agenda.",
+        "The final parameter set. The current one was chosen with aggregation in mind. A smaller, faster set was proposed at PQTS #19. At ACDE #250 the parameters were described as mostly but not fully frozen, and a freeze is on the 8 Dec PQ-EL agenda.",
         "Signature size. At 7.7 KB per transaction it weighs on block size and networking until aggregation ships.",
         "Hash-based only, or a lattice scheme as well ([discussion](https://ethresear.ch/t/post-quantum-lattice-or-hash-based-one-question-two-right-answers/26003)).",
         "Hardware-wallet signing and the one-time migration constraint, both raised at PQTS #19."
@@ -537,7 +537,7 @@
       "stage": 3,
       "stageLabel": "Prototype",
       "group": "early",
-      "plain": "A way to replace the bulky signatures in a block with one short proof that all of them were valid. It is what makes everyday volumes fit, not what makes the first {{pq|quantum-safe}} transaction possible.",
+      "plain": "A way to replace the bulky signatures in a block with one short proof that all of them were valid. It lets everyday volumes fit in blocks. The first {{pq|quantum-safe}} transaction does not need it.",
       "why": "Without it, a block fits a few hundred quantum-safe transfers.",
       "next": "Proof placement and networking, then a fork slot",
       "items": [
@@ -562,11 +562,11 @@
       "latest": [
         {
           "date": "30 Nov",
-          "text": "[ACDT #105](https://forkcast.org/calls/acdt/105) kept aggregation out of the bogota devnet series until its place in Hegotá is confirmed; a separate PQ execution devnet was proposed."
+          "text": "[ACDT #105](https://forkcast.org/calls/acdt/105) kept aggregation out of the bogota devnet series until its place in Hegotá is confirmed. A separate PQ execution devnet was proposed."
         },
         {
           "date": "27 Nov",
-          "text": "ethrex: with builder-side aggregation a block fits 385 to 3,591 PQ transfers, and a one-second proving budget covers about 400 signatures on their hardware ([post](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304))."
+          "text": "With builder-side aggregation ethrex fits 385 to 3,591 PQ transfers in a block, and a one-second proving budget covers about 400 signatures on its hardware ([post](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304))."
         },
         {
           "date": "26 Nov",
@@ -657,7 +657,7 @@
       "group": "testnet",
       "plain": "How an existing account moves to a {{pq|quantum-safe}} key while keeping its address, and how the old key is then retired. There is also an emergency plan to freeze old-style signatures.",
       "why": "Every account owner has to migrate themselves.",
-      "next": "SETCODEFROM or EIP-7851, debated 8 Dec; whether EIP-8151 stays",
+      "next": "SETCODEFROM or EIP-7851, debated 8 Dec. Whether EIP-8151 stays",
       "items": [
         {
           "label": "SETCODEFROM, EIP-8298",
@@ -676,15 +676,15 @@
         }
       ],
       "summary": "Moving existing accounts off {{ecdsa|secp256k1}} without changing their address, then retiring the old key.",
-      "what": "[EIP-8298](https://eips.ethereum.org/EIPS/eip-8298) lets an externally owned account adopt an existing contract’s code in place, after which {{frames|frame transactions}} approved by that code replace legacy ones. [EIP-8151](https://eips.ethereum.org/EIPS/eip-8151) makes {{ecrecover|ecrecover}} return nothing for accounts that adopted code, so permit-style contracts stop honouring the retired key. [EIP-8425](https://eips.ethereum.org/EIPS/eip-8425) is the emergency path: freeze secp256k1 signatures and recover unmigrated accounts by seed proof.",
+      "what": "[EIP-8298](https://eips.ethereum.org/EIPS/eip-8298) lets an externally owned account adopt an existing contract’s code in place, after which {{frames|frame transactions}} approved by that code replace legacy ones. [EIP-8151](https://eips.ethereum.org/EIPS/eip-8151) makes {{ecrecover|ecrecover}} return nothing for accounts that adopted code, so permit-style contracts stop honouring the retired key. [EIP-8425](https://eips.ethereum.org/EIPS/eip-8425), the emergency path, freezes secp256k1 signatures and recovers unmigrated accounts by seed proof.",
       "latest": [
         {
           "date": "4 Dec",
-          "text": "EIP-8298 was rewritten ([PR #12716](https://github.com/ethereum/EIPs/pull/12716)): adopted code now takes effect at the end of the transaction or frame, and the instruction cannot be reached through DELEGATECALL or CALLCODE. bogota-devnet-3 takes this version."
+          "text": "EIP-8298 was rewritten ([PR #12716](https://github.com/ethereum/EIPs/pull/12716)). Adopted code now takes effect at the end of the transaction or frame, and the instruction cannot be reached through DELEGATECALL or CALLCODE. bogota-devnet-3 takes this version."
         },
         {
           "date": "3 Dec",
-          "text": "[ACDE #250 notes](https://eipsinsight.com/calls/acde/250): SETCODEFROM stays in bogota-devnet-3. EIP-8151 remains contentious because it could lock funds in contracts that rely on ecrecover. EIP-7851, declined for Hegotá in September, was raised again as a simpler alternative, for the 8 Dec breakout."
+          "text": "The [ACDE #250 notes](https://eipsinsight.com/calls/acde/250) say SETCODEFROM stays in bogota-devnet-3. EIP-8151 remains contentious because it could lock funds in contracts that rely on ecrecover. EIP-7851, declined for Hegotá in September, came back as a simpler alternative for the 8 Dec breakout."
         },
         {
           "date": "3 Dec",
@@ -757,8 +757,8 @@
       "stage": 4,
       "stageLabel": "On a multi-client devnet",
       "group": "testnet",
-      "plain": "{{validator|Validators}}, the participants that vote on each block, sign with a scheme a {{quantum|quantum computer}} could break. This track replaces it with a {{hash|hash-based}} one called {{xmss|XMSS}}. Test networks run it, but the overall consensus design is not chosen.",
-      "why": "It is the slowest part, on this tracker’s reading: the design decision is due at the end of January 2027.",
+      "plain": "{{validator|Validators}}, the participants that vote on each block, sign with a scheme a {{quantum|quantum computer}} could break. This track replaces it with a {{hash|hash-based}} one called {{xmss|XMSS}}. Test networks run it, but the overall consensus design is undecided.",
+      "why": "We see it as the slowest part. The design decision is due at the end of January 2027.",
       "next": "pq-devnet-2 with 65,536 validators, 8 Dec",
       "items": [
         {
@@ -777,8 +777,8 @@
           "tone": "warn"
         }
       ],
-      "summary": "Replace validator {{bls|BLS}} signatures with hash-based XMSS, with {{stark|STARK}} proofs standing in for BLS {{aggregation|aggregation}}. Devnets run, but the consensus design is not chosen.",
-      "what": "[EIP-8530](https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592), opened on 3 Dec, swaps BLS for XMSS at a {{fork|fork}}. Validators and {{builder|builders}} register XMSS keys beforehand through [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483), and those that have not are exited. Two designs compete. {{gasper|PQ Gasper}} keeps today’s protocol and is the faster emergency route. PQ decoupled consensus is the preferred end state and is still in research. EIP-8530 requires EIP-8205, which was declined for Hegotá, so the full signature swap targets a later fork; only key registration is aimed at Hegotá. pq-devnet-1 runs post-quantum from genesis, so it does not test a switch from BLS, and its blobs still use KZG proofs.",
+      "summary": "Replace validator {{bls|BLS}} signatures with hash-based XMSS, with {{stark|STARK}} proofs standing in for BLS {{aggregation|aggregation}}. Devnets run, but the consensus design is undecided.",
+      "what": "[EIP-8530](https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592), opened on 3 Dec, swaps BLS for XMSS at a {{fork|fork}}. Validators and {{builder|builders}} register XMSS keys beforehand through [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483), and those that have not are exited. Two designs compete. {{gasper|PQ Gasper}} keeps today’s protocol and is the faster emergency route. PQ decoupled consensus is the preferred end state and is still in research. EIP-8530 requires EIP-8205, which was declined for Hegotá, so the full signature swap targets a later fork. Only key registration is aimed at Hegotá. pq-devnet-1 runs post-quantum from genesis, so it does not test a switch from BLS, and its blobs still use KZG proofs.",
       "latest": [
         {
           "date": "5 Dec",
@@ -794,7 +794,7 @@
         },
         {
           "date": "1 Dec",
-          "text": "[PQ-CL #6](https://eipsinsight.com/calls/one-off-pqcl/006): pq-devnet-1 is stable with 10,465 validators. pq-devnet-2 targets about 65,000 validators on roughly 200 nodes, at an estimated $40,000 a month, so it will run for two days only; its [specification](https://notes.ethereum.org/@ethpandaops/pq-devnet-2) later fixed 65,536 validators on 182 nodes. The working group set itself the end of January 2027 to choose between Gasper and decoupled consensus."
+          "text": "[PQ-CL #6](https://eipsinsight.com/calls/one-off-pqcl/006) found pq-devnet-1 stable with 10,465 validators. pq-devnet-2 targets about 65,000 validators on roughly 200 nodes, at an estimated $40,000 a month, so it will run for two days only. Its [specification](https://notes.ethereum.org/@ethpandaops/pq-devnet-2) later set 65,536 validators on 182 nodes. The working group set itself the end of January 2027 to choose between Gasper and decoupled consensus."
         },
         {
           "date": "1 Dec",
@@ -802,7 +802,7 @@
         },
         {
           "date": "27 Nov",
-          "text": "[PQ-CL #5](https://ethereum-magicians.org/t/pq-cl-breakout-5-november-27-2026/30499) notes: devnet-1 launched with all eight consensus clients, and the PQ specs were judged stable enough to compare the two designs."
+          "text": "[PQ-CL #5](https://ethereum-magicians.org/t/pq-cl-breakout-5-november-27-2026/30499) notes that devnet-1 launched with all eight consensus clients. The PQ specs were judged stable enough to compare the two designs."
         },
         {
           "date": "26 Nov",
@@ -812,8 +812,8 @@
       "open": [
         "Gasper or decoupled consensus, and whether to add an aggregator role.",
         "Bandwidth and hardware requirements once attestations carry XMSS signatures and proofs.",
-        "Proof propagation: announce-and-pull, Waggle and SEACAST are being compared in simulation.",
-        "Scale. In simulations at about 800,000 validators, gossip overflows into the next slot; pq-devnet-2 is meant to measure this.",
+        "Proof propagation. Announce-and-pull, Waggle and SEACAST are being compared in simulation.",
+        "Scale. In simulations at about 800,000 validators, gossip overflows into the next slot. pq-devnet-2 is meant to measure this.",
         "Rekeying for distributed validators. A single-layer XMSS tree was adopted on 4 Dec, and what rekeying costs operators is still open.",
         "What replaces BLS elsewhere: RANDAO ([EIP-8321](https://eips.ethereum.org/EIPS/eip-8321)), the sync committee and deposits."
       ],
@@ -906,15 +906,15 @@
         }
       ],
       "summary": "The minimal {{hash|hash-based}} zkVM that aggregates {{xmss|XMSS}} and {{leansphincs|leanSPHINCS}} signatures and commits {{blob|blob}} data. Both consensus designs and EIP-8288 depend on it.",
-      "what": "[leanVM](https://github.com/leanEthereum/leanVM) was called leanMultisig until recently; both names resolve to one repository. On an M4 Max laptop with no {{gpu|GPU}} its README reported on 5 Dec 1,300 leanXMSS signatures aggregated in 0.38 s and 500 leanSPHINCS signatures in 0.72 s. Proofs are 205 to 290 KiB and verify in 5 to 8 ms. A 2-to-1 recursion step takes 0.12 s. The numbers change every few days.",
+      "what": "[leanVM](https://github.com/leanEthereum/leanVM) was called leanMultisig until recently. Both names resolve to one repository. On 5 Dec its README reported 1,300 leanXMSS signatures aggregated in 0.38 s and 500 leanSPHINCS signatures in 0.72 s on an M4 Max laptop with no {{gpu|GPU}}. Proofs are 205 to 290 KiB and verify in 5 to 8 ms. A 2-to-1 recursion step takes 0.12 s. The numbers change every few days.",
       "latest": [
         {
           "date": "5 Dec",
-          "text": "README benchmarks updated: 1,300 leanXMSS signatures in 0.382 s, against 1,400 in 0.702 s before. Bindings v0.21.0 released."
+          "text": "README benchmarks now show 1,300 leanXMSS signatures in 0.382 s, against 1,400 in 0.702 s before. Bindings v0.21.0 released."
         },
         {
           "date": "4 Dec",
-          "text": "Commits land daily: 328 since 1 Nov. Bindings 0.20.0 were released on 3 Dec."
+          "text": "Commits land daily, with 328 since 1 Nov. Bindings 0.20.0 came out on 3 Dec."
         },
         {
           "date": "27 Nov",
@@ -926,7 +926,7 @@
         },
         {
           "date": "8 Nov",
-          "text": "A [negative result](https://ethresear.ch/t/folding-vs-full-verifier-recursion-for-pq-signature-aggregation-in-leanvm-measurements-and-negative-results/26227): folding schemes did not beat leanVM’s full-verifier recursion on a low-end laptop."
+          "text": "Folding schemes did not beat leanVM’s full-verifier recursion on a low-end laptop ([negative result](https://ethresear.ch/t/folding-vs-full-verifier-recursion-for-pq-signature-aggregation-in-leanvm-measurements-and-negative-results/26227))."
         },
         {
           "date": "Early Nov",
@@ -936,7 +936,7 @@
       "open": [
         "The README marks both the leanXMSS and leanSPHINCS parameter sets as not definitive, and the benchmarks use a prover flagged experimental.",
         "Review depth. Few people outside the authors have reviewed it so far.",
-        "What the formal proofs cover. The repository says its formal statements are still under review and describe the specification; proving the Rust code faithful to it is still in progress.",
+        "What the formal proofs cover. The repository says its formal statements are still under review and describe the specification. Proving the Rust code faithful to it is still in progress.",
         "The hash function inside the proof system was contested in August and September ([1](https://ethresear.ch/t/poseidon-hash-for-ethereum-is-not-secure/25637), [2](https://ethresear.ch/t/poseidon2b-is-secure/25865), [3](https://ethresear.ch/t/post-poseidon-hash-function-variants-for-ethereum/26071)). leanVM now hashes with Keccak-256, so that dispute no longer applies to its current code."
       ],
       "evidence": [
@@ -1008,7 +1008,7 @@
         },
         {
           "date": "24 Nov",
-          "text": "[Post-quantum DAS with improved provable security](https://ethresear.ch/t/post-quantum-das-with-improved-provable-security/26285) posted; the [leanDA security proof thread](https://ethresear.ch/t/formally-verified-security-for-pq-das-leanda/25746) was updated the same day."
+          "text": "[Post-quantum DAS with improved provable security](https://ethresear.ch/t/post-quantum-das-with-improved-provable-security/26285) posted. The [leanDA security proof thread](https://ethresear.ch/t/formally-verified-security-for-pq-das-leanda/25746) was updated the same day."
         },
         {
           "date": "23 Nov",
@@ -1081,7 +1081,7 @@
         }
       ],
       "summary": "The “AI” half of {{pqai|pqai}}: cryptography that rests on minimal assumptions, and clients hardened against models that find bugs at scale.",
-      "what": "[pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351) defines post-AI as two things: cryptography built on as few assumptions as possible, since nobody knows how strong AI mathematics will get, and clients hardened with formal verification and client diversity against models that find vulnerabilities at scale. The {{hash|hash-based}} direction covers the first. Formal verification work covers the second.",
+      "what": "[pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351) defines post-AI as two things: cryptography built on as few assumptions as possible, since nobody knows how strong AI mathematics will get, and clients hardened with formal verification and client diversity against models that find vulnerabilities at scale. The {{hash|hash-based}} direction covers the first, and formal verification work the second.",
       "latest": [
         {
           "date": "3 Dec",
@@ -1089,7 +1089,7 @@
         },
         {
           "date": "2 Dec",
-          "text": "The White House cyber office, the NSA and CISA said US companies building frontier AI models had disclosed discoveries that affect some cryptography in use, while judging them no immediate, widespread threat ([joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities))."
+          "text": "The White House cyber office, the NSA and CISA said US companies building frontier AI models had disclosed discoveries that affect some cryptography in use, but judged them no immediate, widespread threat ([joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities))."
         },
         {
           "date": "29 Nov",
@@ -1147,23 +1147,23 @@
   "analysis": [
     {
       "title": "The execution layer is close. The consensus layer is the long pole.",
-      "text": "{{frames|Frames}} are specified, scheduled and running on {{devnet|multi-client devnets}}, and a PQ signature has been prototyped four ways on one client. What remains on the execution side is a set of choices: the carrier, the parameters, and whether the {{ecrecover|ecrecover}} restriction ships. On the consensus side the design itself is undecided until the end of January, EIP-8530 is days old, and both candidate designs lean on {{leanvm|leanVM}}. A 2027 consensus {{fork|fork}} would need a spec freeze, eight client implementations and testnets in roughly eleven months after that decision. Reading: “pqai-ready in 2027” is plausible for the execution layer and at risk for consensus. Drake’s December 2028 leaves some margin, and the Foundation’s 2029 deadline more."
+      "text": "{{frames|Frames}} are specified, scheduled and running on {{devnet|multi-client devnets}}, and one client has prototyped a PQ signature four ways. The execution side has choices left to make: the carrier, the parameters, and whether the {{ecrecover|ecrecover}} restriction ships. On the consensus side the design itself is undecided until the end of January, EIP-8530 is days old, and both candidate designs lean on {{leanvm|leanVM}}. A 2027 consensus {{fork|fork}} would need a spec freeze, eight client implementations and testnets in roughly eleven months after that decision. So “pqai-ready in 2027” is plausible for the execution layer and at risk for consensus. Drake’s December 2028 leaves some margin, and the Foundation’s 2029 deadline more."
     },
     {
       "title": "Readiness and scale are two milestones, and only the first is near.",
-      "text": "Without {{aggregation|aggregation}} each PQ transfer carries a 7.7 KB signature and a block fits 270 to 385 of them under ethrex’s provisional limits. With builder-side aggregation the same experiments reach 385 to 3,591. So the first PQ transactions will be expensive and capacity-limited. That is acceptable for moving high-value accounts and not for everyday use, which is why EIP-8288 and PQ {{da|data availability}} are sketched for the fork after {{hegota|Hegotá}}."
+      "text": "Without {{aggregation|aggregation}} each PQ transfer carries a 7.7 KB signature and a block fits 270 to 385 of them under ethrex’s provisional limits. With builder-side aggregation the same experiments reach 385 to 3,591. So the first PQ transactions will be expensive and capacity-limited. That is acceptable for moving high-value accounts but not for everyday use, which is why EIP-8288 and PQ {{da|data availability}} are sketched for the fork after {{hegota|Hegotá}}."
     },
     {
-      "title": "leanVM is a shared dependency for three tracks.",
+      "title": "Three tracks depend on leanVM.",
       "text": "Consensus aggregation, EIP-8288 and PQ data availability all prove inside it. Its parameters are not final, its benchmark {{prover|prover}} is flagged experimental and outside review is thin. The {{formal|formal verification}} work lowers risk, but the repository says its proofs describe the specification and do not yet cover the Rust code. It does not settle parameters or the underlying assumptions either. Decoupled consensus would take aggregation off the consensus critical path, which is one argument for it."
     },
     {
-      "title": "The scope fight is about sequencing, not direction.",
-      "text": "Ethlabs wants everything off the critical path deferred. FOCIL’s champions, Thomas Thiery and Jihoon Song, argued in November for keeping {{focil|FOCIL}} in Hegotá alongside the PQ work, Song proposing key pre-registration as the first PQ step. Both withdrew it on 3 Dec, citing that week’s US announcements. All three agree on {{hash|hash-based}} cryptography and on frames. The cost of the sequential route is that already-scheduled work gets unscheduled, which Thiery warned would hurt the credibility of the core-dev process."
+      "title": "The scope fight is over order. Direction is agreed.",
+      "text": "Ethlabs wants everything off the critical path deferred. FOCIL’s champions, Thomas Thiery and Jihoon Song, argued in November to keep {{focil|FOCIL}} in Hegotá alongside the PQ work. Song proposed key pre-registration as the first PQ step. Both withdrew FOCIL on 3 Dec, citing that week’s US announcements. All three agree on {{hash|hash-based}} cryptography and on frames. The cost of the sequential route is that already-scheduled work gets unscheduled, which Thiery warned would hurt the credibility of the core-dev process."
     },
     {
       "title": "The evidence behind the urgency is thin, and the plan does not depend on it.",
-      "text": "The US statement of 2 Dec confirms that companies disclosed discoveries affecting some cryptography in use, but it names no algorithm and judges them no immediate, widespread threat. The claimed {{ecdsa|elliptic-curve}} attack is unconfirmed and its runtime is not public. Decisions this week were taken as a precaution. The hash-based plan predates the claim by years, so the work stays useful if the claim fades. What would change is the pressure to cut scope."
+      "text": "The US statement of 2 Dec confirms that companies disclosed discoveries affecting some cryptography in use, but it names no algorithm and judges them no immediate, widespread threat. The claimed {{ecdsa|elliptic-curve}} attack is unconfirmed and its runtime is not public. This week’s decisions were precautions. The hash-based plan predates the claim by years, so the work stays useful if the claim fades. Only the pressure to cut scope would change."
     }
   ],
   "prover": {
@@ -1171,7 +1171,7 @@
     "roles": [
       {
         "role": "Users",
-        "text": "No proving to send a signed transaction: the wallet attaches the raw {{leansphincs|leanSPHINCS}} signature. Only privacy users produce a {{stark|STARK}} on their own device, and memory is the obstacle there on phones and in browsers.",
+        "text": "Sending a signed transaction needs no proving. The wallet attaches the raw {{leansphincs|leanSPHINCS}} signature. Only privacy users produce a {{stark|STARK}} on their own device, and on phones and in browsers memory is the obstacle.",
         "note": "Sign only",
         "tone": "t-mint"
       },
@@ -1385,14 +1385,14 @@
         "proving": "2 to 3 s at 60M, scaled · 7.6 to 9.3 s at 200M, measured"
       }
     ],
-    "capacityNote": "Single-signature transfers under each prototype’s provisional gas schedule, from [ethrex’s comparison](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304). The 200M column was measured on a 16-core desktop CPU with no proving deadline. The 60M column is a linear scaling to the mainnet gas limit read from the chain on 4 Dec 2026. One design in the test keeps the full gas charge after aggregation and stays at 385. With a deadline, proving time caps the block before gas does: about 400 signatures per second of proving on that desktop. Contract calls use more gas than transfers, so real blocks hold fewer.",
-    "tenKLead": "One machine is no longer enough. The fix for now is more CPUs, because leanVM has no GPU backend to run.",
+    "capacityNote": "Single-signature transfers under each prototype’s provisional gas schedule, from [ethrex’s comparison](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304). The 200M column was measured on a 16-core desktop CPU with no proving deadline. The 60M column scales it linearly to the mainnet gas limit read from the chain on 4 Dec 2026. One design in the test keeps the full gas charge after aggregation and stays at 385. With a deadline, proving time caps the block before gas does. That desktop proves about 400 signatures a second. Contract calls use more gas than transfers, so real blocks hold fewer.",
+    "tenKLead": "One machine is no longer enough. For now the answer is more CPUs, because leanVM has no GPU backend.",
     "tenK": [
       "**In one slot:** 10,000 signatures take about 25 s at the rate [ethrex measured](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304) on a 16-core desktop and about 14 s at the [leanVM README](https://github.com/leanEthereum/leanVM) laptop rate. A slot is 12 s.",
-      "**Split across machines:** the work divides into independent batches joined by recursion steps of about 0.12 s. That is 2 to 3 such machines if the whole slot is available for proving and 4 to 7 if only four seconds are. This is arithmetic from the published rates, assuming near-linear splitting. Nobody has benchmarked it.",
+      "**Split across machines:** the work divides into independent batches joined by recursion steps of about 0.12 s. That means 2 to 3 such machines if the whole slot is free for proving, and 4 to 7 if only four seconds are. This is arithmetic from the published rates, assuming near-linear splitting. Nobody has benchmarked it.",
       "**Per block it is less:** a block holds at most 3,591 post-quantum transfers at the test’s 200M gas limit and about 1,080 at mainnet’s 60M, so 10,000 pending transactions spread over three to ten blocks. A full 200M block took 7.6 to 9.3 s to build on 16 cores, which is tight for a 12 s slot.",
       "**Across the mempool:** EIP-8288 has nodes aggregate every second so the builder merges proofs instead of starting from raw signatures. 10,000 per slot is 833 transactions a second. The [networking simulation](https://ethresear.ch/t/eip-8288-the-networking-side-of-recursive-aggregation/26263) tested 10 to 60, and the current mainnet rate is about 15.",
-      "**No GPU option yet:** the leanVM repository has no GPU, CUDA or Metal files or dependencies at commit de5d74a of 4 Dec 2026. This was checked against its file listing and workspace manifest, not every source line. A proving cluster is the only way to run this load now, and it is the scale at which a GPU prover would start to pay off.",
+      "**No GPU option yet:** the leanVM repository has no GPU, CUDA or Metal files or dependencies at commit de5d74a of 4 Dec 2026. We checked its file listing and workspace manifest, not every source line. Only a proving cluster can run this load now, and that is the scale at which a GPU prover would start to pay off.",
       "**Privacy proofs change the order of magnitude:** each one costs a nested proof, about 65 times a signature in the simulation’s price model. Ten thousand of those per slot is out of reach for CPUs."
     ]
   },
@@ -1453,7 +1453,7 @@
     },
     {
       "date": "8 Oct",
-      "text": "ACDE #247 declines ML-DSA precompiles for Hegotá; SETCODEFROM and the ecrecover restriction get CFI.",
+      "text": "ACDE #247 declines ML-DSA precompiles for Hegotá. SETCODEFROM and the ecrecover restriction get CFI.",
       "url": "https://ethereum-magicians.org/t/29777",
       "kind": "gov",
       "highlight": true
@@ -1467,7 +1467,7 @@
     },
     {
       "date": "3–6 Nov",
-      "text": "Devcon 8, Mumbai. Justin Drake proposes December 2028; the Foundation keeps 2029 as its deadline.",
+      "text": "Devcon 8, Mumbai. Justin Drake proposes December 2028. The Foundation keeps 2029 as its deadline.",
       "url": "https://cointelegraph.com/news/ethereum-post-quantum-transition-2028-target",
       "kind": "event",
       "highlight": false
@@ -1488,7 +1488,7 @@
     },
     {
       "date": "25–30 Nov",
-      "text": "PQTS #19 targets bogota-devnet-3 with leanSPHINCS; ACDT #105 picks the PROOF-frame design for it.",
+      "text": "PQTS #19 targets bogota-devnet-3 with leanSPHINCS. ACDT #105 picks the PROOF-frame design for it.",
       "url": "https://eipsinsight.com/calls/pqts/019",
       "kind": "devnet",
       "highlight": false
@@ -1502,7 +1502,7 @@
     },
     {
       "date": "1 Dec",
-      "text": "pq-devnet-1 at 10,465 validators; EIP-8483 merged into consensus-specs.",
+      "text": "pq-devnet-1 at 10,465 validators. EIP-8483 merged into consensus-specs.",
       "url": "https://eipsinsight.com/calls/one-off-pqcl/006",
       "kind": "devnet",
       "highlight": false
@@ -1581,7 +1581,7 @@
         "host": "ethereum.org",
         "date": "",
         "note": "The introductory explainer.",
-        "why": "New to this? Start with the explainer."
+        "why": "Start here if you are new to this."
       },
       {
         "kind": "site",
@@ -1626,7 +1626,7 @@
         "host": "forkcast.org",
         "date": "",
         "note": "Fork scope and EIP inclusion status.",
-        "why": "What is in the next upgrade, and what is not."
+        "why": "What the next upgrade includes and excludes."
       },
       {
         "kind": "net",
@@ -1707,7 +1707,7 @@
             "url": "https://ethereum.org/roadmap/",
             "host": "ethereum.org",
             "date": "",
-            "note": "The plain-language overview of where Ethereum is heading."
+            "note": "The general-reader overview of where Ethereum is heading."
           },
           {
             "kind": "site",
@@ -1930,7 +1930,7 @@
             "url": "https://eips.ethereum.org/EIPS/eip-7723",
             "host": "eips.ethereum.org",
             "date": "",
-            "note": "Defines the inclusion stages, such as CFI and SFI, that upgrade scope is tracked with."
+            "note": "Defines the inclusion stages, such as CFI and SFI, used to track upgrade scope."
           },
           {
             "kind": "call",
@@ -1994,7 +1994,7 @@
             "url": "https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule",
             "host": "blog.ethereum.org",
             "date": "1 Dec 2026",
-            "note": "Hoodi forks on 15 Dec; the mainnet date is not yet decided."
+            "note": "Hoodi forks on 15 Dec. The mainnet date is not yet decided."
           },
           {
             "kind": "call",
@@ -2160,7 +2160,7 @@
             "url": "https://github.com/leanEthereum/leanSPHINCS",
             "host": "GitHub",
             "date": "",
-            "note": "Reference work. Last commit 22 Sep; the spec now lives in EthLib."
+            "note": "Reference work. Last commit 22 Sep. The spec now lives in EthLib."
           },
           {
             "kind": "site",
@@ -2717,7 +2717,7 @@
             "url": "https://github.com/ethereum/consensus-specs/tree/pq",
             "host": "GitHub",
             "date": "",
-            "note": "The PQ Gasper specification; pq-dc holds decoupled consensus."
+            "note": "The PQ Gasper specification. Decoupled consensus is in pq-dc."
           },
           {
             "kind": "code",
@@ -3155,7 +3155,7 @@
             "url": "https://github.com/leanEthereum/leanVM",
             "host": "GitHub",
             "date": "",
-            "note": "Benchmarks in the README; releases almost daily."
+            "note": "Benchmarks in the README. Releases almost daily."
           },
           {
             "kind": "site",
@@ -3171,7 +3171,7 @@
             "url": "https://ethresear.ch/t/folding-vs-full-verifier-recursion-for-pq-signature-aggregation-in-leanvm-measurements-and-negative-results/26227",
             "host": "ethresear.ch",
             "date": "8 Nov 2026",
-            "note": "A negative result: folding did not beat leanVM’s recursion on a low-end laptop."
+            "note": "Finds that folding did not beat leanVM’s recursion on a low-end laptop."
           },
           {
             "kind": "post",
@@ -3614,21 +3614,21 @@
     ]
   },
   "limits": [
-    "Stages are this tracker’s classification, not an official status. A track’s stage is the furthest point any of its parts has reached.",
+    "Stages are our classification, not an official status. A track’s stage is the furthest point any of its parts has reached.",
     "Pull-request detail for EIP-8141 and EIP-8288 comes from the eip8141.io tracker and from the EIP files’ git history. GitHub’s pull-request pages were not read directly.",
     "Call summaries on Ethereum Magicians are machine-generated and garble some names. Where it mattered they were cross-checked against EIPsInsight notes and ETH Daily.",
-    "Posts on X were not read and the talk recordings were not watched. All 27 talk links were checked against their YouTube titles. Forum and EIP titles in the link list are the pages’ own.",
+    "We did not read posts on X or watch the talk recordings. All 27 talk links were checked against their YouTube titles. Forum and EIP titles in the link list are the pages’ own.",
     "Of the 220 outbound links in the 4 Dec snapshot, 212 were confirmed in a first check on 5 Dec 2026: 156 pages loaded, 28 videos resolved through YouTube, and 28 GitHub links were confirmed through git because GitHub refuses automated page requests. In a second check the same day the five pages on eip8141.io, sig.golf and eip.tools and the leanEthereum organisation page loaded. Two Crypto Times articles could not be retrieved and were replaced with Cointelegraph and Bankless reports of the same events. The 14 sources added on 5 Dec were each opened that day.",
     "Commit counts were measured from repository history on 4 Dec 2026."
   ],
   "corrections": [
-    "**The target.** The snapshot said the Foundation moved its target from 2029 to 2028. Its [own post](https://blog.ethereum.org/2026/11/23/pqai-0) of 23 Nov keeps 2029 as the internal deadline, with a review in January. December 2028 is the date Justin Drake proposed at Devcon 8.",
-    "**The trigger.** The 2 Dec [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) by the White House cyber office, the NSA and CISA was missing. On the call, FOCIL’s champions cited US announcements, not Drake’s post. Drake’s claim is still unconfirmed.",
-    "**Frames.** ACDT #105 picked the PROOF-frame design for bogota-devnet-3 on 30 Nov, so the carrier is no longer open for devnet purposes. That design prices a leanSPHINCS check at 13,200 gas; the 60,000-gas figure appears only on eip8141.io.",
-    "**Overtaken items.** Daisugi was retired on 30 Nov, not restarted. The eth/76 aggregation-transport pull request was closed unmerged. EIP-8298 was rewritten on 4 Dec. leanVM’s benchmarks changed on 5 Dec, and the formal proofs cover the specification, not yet the Rust code.",
-    "**pq-devnet-2.** The specification gives 182 nodes, not about 200. The $40,000-a-month figure is a spoken estimate from the 1 Dec breakout, now attributed as such.",
-    "**Labels.** The end-of-January consensus decision is a working-group target, not an All Core Devs decision. EIP-8530 depends on EIP-8205, which was declined for Hegotá. The 26 Nov pipeline post’s main proposal was to keep FOCIL. leanPCS targets proof verification rather than data availability.",
-    "**Sources.** Two Crypto Times citations that could not be retrieved were replaced with Cointelegraph and Bankless. Two eip8141.io citations for ACDE #247 now point to the call’s own notes."
+    "The snapshot said the Foundation had moved its target from 2029 to 2028. Its [own post](https://blog.ethereum.org/2026/11/23/pqai-0) of 23 Nov keeps 2029 as the internal deadline, with a review in January. December 2028 is the date Justin Drake proposed at Devcon 8.",
+    "The snapshot left out the 2 Dec [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) by the White House cyber office, the NSA and CISA. On the call, FOCIL’s champions cited US announcements, not Drake’s post. Drake’s claim is still unconfirmed.",
+    "ACDT #105 picked the PROOF-frame design for bogota-devnet-3 on 30 Nov, so the carrier is no longer open for devnet purposes. That design prices a leanSPHINCS check at 13,200 gas. The 60,000-gas figure appears only on eip8141.io.",
+    "Some items were outdated. Daisugi was retired on 30 Nov, not restarted. The eth/76 aggregation-transport pull request closed unmerged. EIP-8298 was rewritten on 4 Dec. leanVM’s benchmarks changed on 5 Dec. The formal proofs cover the specification, not yet the Rust code.",
+    "The pq-devnet-2 specification gives 182 nodes, not about 200. The $40,000-a-month figure is a spoken estimate from the 1 Dec breakout, now attributed as such.",
+    "The end-of-January consensus decision is a working-group target, not an All Core Devs decision. EIP-8530 depends on EIP-8205, which was declined for Hegotá. The 26 Nov pipeline post mainly proposed keeping FOCIL. leanPCS targets proof verification rather than data availability.",
+    "Two Crypto Times citations that could not be retrieved were replaced with Cointelegraph and Bankless. Two eip8141.io citations for ACDE #247 now point to the call’s own notes."
   ],
   "glossary": [
     {
@@ -3659,7 +3659,7 @@
     {
       "id": "leansphincs",
       "title": "leanSPHINCS",
-      "text": "The hash-based signature scheme proposed for user transactions. It is stateless: a wallet can sign without keeping count of earlier signatures. One signature is 7,740 bytes in current prototypes."
+      "text": "The hash-based signature scheme proposed for user transactions. It is stateless, so a wallet can sign without counting earlier signatures. One signature is 7,740 bytes in current prototypes."
     },
     {
       "id": "xmss",
@@ -3704,7 +3704,7 @@
     {
       "id": "fork",
       "title": "Fork or upgrade",
-      "text": "A scheduled network upgrade that every node adopts at the same moment. Ethereum names them: Glamsterdam comes next, then Hegotá."
+      "text": "A scheduled network upgrade that every node adopts at the same moment. Each has a name. Glamsterdam comes next, then Hegotá."
     },
     {
       "id": "hegota",
@@ -3759,7 +3759,7 @@
     {
       "id": "gas",
       "title": "Gas",
-      "text": "The unit that measures the work a transaction needs. Each block has a gas limit: 60 million on mainnet at this snapshot."
+      "text": "The unit that measures the work a transaction needs. Each block has a gas limit, 60 million on mainnet at this snapshot."
     },
     {
       "id": "slot",
@@ -3844,7 +3844,7 @@
   },
   "figures": {
     "swap": {
-      "alt": "Transactions: ECDSA on secp256k1 today, replaced by leanSPHINCS signatures (hash-based, carried in frames), stage 3 of 6; Consensus: BLS signatures today, replaced by XMSS signatures (hash-based, aggregated in leanVM), stage 4 of 6; Data availability: KZG commitments today, replaced by leanDA commitments (PQ PeerDAS, EIP-8479), stage 2 of 6",
+      "alt": "Transactions: ECDSA on secp256k1 today, replaced by leanSPHINCS signatures (hash-based, carried in frames), stage 3 of 6. Consensus: BLS signatures today, replaced by XMSS signatures (hash-based, aggregated in leanVM), stage 4 of 6. Data availability: KZG commitments today, replaced by leanDA commitments (PQ PeerDAS, EIP-8479), stage 2 of 6",
       "wide": {
         "width": 760,
         "height": 324

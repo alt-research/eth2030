@@ -21,7 +21,7 @@ export function ThemeButton() {
 function StageList() {
   const live = tracker.tracks.filter(track => track.stage === STAGES).length;
   return <figure className={cx('hm')}>
-    <p className={cx('hm-hero')}><b>{live} of {tracker.tracks.length}</b><span>workstreams live on mainnet</span></p>
+    <p className={cx('hm-hero')}><b>{live} of {tracker.tracks.length}</b><span>tracks live on mainnet</span></p>
     <ol className={cx('hm-rows')}>
       {tracker.tracks.map(track => {
         const where = track.stage ? `stage ${track.stage} of ${STAGES}, ${track.stageLabel.toLowerCase()}` : 'continuous work with no upgrade stage';
@@ -80,7 +80,7 @@ export function Hero() {
 export function Basics() {
   const { cards, source, personas } = tracker.basics;
   return <section id="basics">
-    <SectionHead id="basics" title="The basics, [[in plain words]]" sub="Four questions, answered without jargon. Words with a dotted underline open a short explanation." />
+    <SectionHead id="basics" title="What is changing and why" sub="Four questions to start with. Underlined words open a short definition." />
     <div className={cx('qa')}>
       {cards.map((card, i) => <article className={cx('qcard')} key={card.q}>
         <span className={cx('qn')} aria-hidden="true">{i + 1}</span>

@@ -18,9 +18,9 @@ function Row({ link }: { link: DirectoryLink }) {
 export default function Links() {
   const summary = `${directory.total} links in ${directory.groups.length} groups`;
   return <section id="links">
-    <SectionHead id="links" title="Every site and source, [[in one place]]"
-      sub={`${directory.total} links, each listed once and sorted by workstream. Start with the eight below, or filter the full list by kind or by a word.`} />
-    <BlockHead title="Start here" note="eight worth bookmarking" />
+    <SectionHead id="links" title="All sources"
+      sub={`${directory.total} links, each listed once and grouped by track. Start with the eight below, or filter the list by type or keyword.`} />
+    <BlockHead title="Start here" note="eight to bookmark" />
     <ol className={cx('picks')}>
       {directory.picks.map((pick, i) => <li key={pick.url}>
         <span className={cx('pk-n')} aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>

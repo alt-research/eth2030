@@ -26,7 +26,7 @@ function Cover() {
       })}
     </ol>
     <p className={cx('cover-note')}>
-      <span>Continuous work, no upgrade stage</span>
+      <span>Ongoing work with no upgrade stage</span>
       {tracker.tracks.filter(track => track.stage === 0).map(track => <TrackChip track={track} tone="s0" key={track.id} />)}
     </p>
     <figcaption className={cx('banner')}>
@@ -38,9 +38,9 @@ function Cover() {
 
 export function Now() {
   return <section id="now">
-    <SectionHead id="now" title="Nothing is live yet. [[One piece is scheduled.]]" sub="Each workstream sits on a six-stage scale from research to mainnet. Tap a label to jump to its card." />
+    <SectionHead id="now" title="Nothing is live yet, and one track is scheduled" sub="Each track sits on a six-stage scale from research to mainnet. Select a label to jump to its card." />
     <Cover />
-    <BlockHead title="In brief" note="the month before this snapshot" />
+    <BlockHead title="In brief" note="the month before the snapshot" />
     <div className={cx('ledger')}>
       {tracker.brief.map(card => <article className={cx('lcard', card.tone)} key={card.label}>
         <div className={cx('llabel')}>{card.label}</div>
@@ -48,11 +48,11 @@ export function Now() {
         <p><Rich text={card.text} /></p>
       </article>)}
     </div>
-    <Figure kicker="The target" title="The Foundation’s deadline is still 2029. [[Two proposals want it sooner.]]" dek="Where each post-quantum date sits on the calendar. Only 2029 is the Foundation’s own."
+    <Figure kicker="Target dates" title="The Foundation’s deadline is still 2029, and two proposals want it sooner" dek="Where each post-quantum date falls. Only 2029 is the Foundation’s own."
       src={`Sources: the [EF blog](${tracker.links.efBlog}) for the 2029 deadline and its January review, [Cointelegraph](${tracker.links.devcon}) for Drake’s Devcon 8 remarks, and [pqai27](${tracker.links.pqai27}) for the 2027 proposal.`}>
       <Pic name="target" />
     </Figure>
-    <BlockHead title="What to watch next" note="8 weeks from the snapshot" />
+    <BlockHead title="What to watch next" note="the 8 weeks after the snapshot" />
     <ol className={cx('rows')}>
       {tracker.calendar.map(item => <li key={item.title}>
         <time>{item.date}</time><span className={cx('kb', 'hollow')} aria-hidden="true" />
@@ -124,9 +124,9 @@ export function Tracks() {
   const { partTones, statusWords, groups, tracks } = tracker;
   const total = TONES.reduce((sum, tone) => sum + partTones[tone], 0);
   return <section id="tracks">
-    <SectionHead id="tracks" title="Eight workstreams, [[one card each]]" sub="Each card says what the work is in plain words, how far it has got and what comes next. Open the full record for the technical detail and dated sources." />
-    <Figure kicker="The swap" title="What gets replaced, [[layer by layer]]"
-      dek="Each layer drops a scheme a quantum computer could break for a hash-based one. The squares show how far each replacement has got on the six-stage scale."
+    <SectionHead id="tracks" title="The eight tracks" sub="Each card says what the work is, how far it has got and what comes next. Open the full record for technical detail and dated sources." />
+    <Figure kicker="What changes" title="What gets replaced at each layer"
+      dek="Each layer swaps a scheme a quantum computer could break for a hash-based one. The squares show how far each replacement has got."
       src="Source: the track records below. KZG is the commitment scheme blobs use at the snapshot.">
       <Pic name="swap" />
     </Figure>

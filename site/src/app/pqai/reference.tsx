@@ -7,10 +7,10 @@ import { cx } from './cx';
 export function Timeline() {
   const kinds = new Map(tracker.kinds.map(kind => [kind.id, kind]));
   return <section id="timeline">
-    <SectionHead id="timeline" title="How 2026 [[got here]]" sub="From the first frame-transaction draft in January to an upgrade being cut down in December. Tap a kind to hide or show it." />
-    <Figure kicker="The pace" title="Most of the year’s milestones came [[after August]]"
-      dek="The milestones listed below, placed on the calendar. Ringed dots changed an upgrade’s scope or the target date."
-      src="Source: the dated entries below. The list is this tracker’s selection, not a complete record.">
+    <SectionHead id="timeline" title="Timeline for 2026" sub="From the first frame-transaction draft in January to the cuts to Hegotá’s scope in December. Use the buttons to show or hide each kind." />
+    <Figure kicker="Pace" title="Most milestones came after August"
+      dek="The milestones below, on a calendar. A ring marks one that changed an upgrade’s scope or the target date."
+      src="Source: the dated entries below. We picked these, so the list is not complete.">
       <Pic name="year" />
     </Figure>
     <div className={cx('filters')} role="group" aria-label="Show milestones by kind">
@@ -34,7 +34,7 @@ export function Timeline() {
 /** The tracker's own reading of the evidence, with the method behind a fold. */
 export function Library() {
   return <section id="library">
-    <SectionHead id="library" title="What it [[adds up to]]" sub="Five conclusions drawn from the sources on this page, and how the stages and sources were handled." />
+    <SectionHead id="library" title="Our reading of the evidence" sub="Five conclusions from the sources on this page, then how we assigned stages and handled sources." />
     <p className={cx('pnote')}>These are this tracker’s conclusions, not positions any team has stated.</p>
     <ol className={cx('an')}>
       {tracker.analysis.map((item, i) => <li key={item.title}>
@@ -42,7 +42,7 @@ export function Library() {
         <div><h3>{item.title}</h3><p><Rich text={item.text} /></p></div>
       </li>)}
     </ol>
-    <Fold title="How this tracker was put together" note="The stage scale and the limits of the evidence" id="method">
+    <Fold title="How we built this tracker" note="Stage scale and limits of the evidence" id="method">
       <div className={cx('tcols')}>
         <div>
           <h4>Stage scale</h4>
@@ -51,7 +51,7 @@ export function Library() {
         <div><h4>Limits</h4><ul className={cx('open')}>{tracker.limits.map(text => <li key={text}>{text}</li>)}</ul></div>
       </div>
     </Fold>
-    {tracker.corrections.length > 0 && <Fold title={`What changed on ${tracker.updated}`} note="Corrections after a check against primary sources" id="corrections">
+    {tracker.corrections.length > 0 && <Fold title={`What changed on ${tracker.updated}`} note="Corrections after checking primary sources" id="corrections">
       <ul className={cx('open')}>{tracker.corrections.map(text => <li key={text}><Rich text={text} /></li>)}</ul>
     </Fold>}
   </section>;
@@ -60,7 +60,7 @@ export function Library() {
 /** Every marked word on the page; Interactions.tsx reads the pop-up text from here. */
 export function Glossary() {
   return <section id="glossary">
-    <SectionHead id="glossary" title="The jargon, [[decoded]]" sub="Every dotted word on this page points here." />
+    <SectionHead id="glossary" title="Glossary" sub="Definitions for every underlined term on this page." />
     <dl className={cx('gloss')}>
       {tracker.glossary.map(term => <div id={`g-${term.id}`} key={term.id}><dt>{term.title}</dt><dd>{term.text}</dd></div>)}
     </dl>

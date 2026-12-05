@@ -210,3 +210,16 @@ ten families, but EL does not yet supply the three new signed-request contracts.
 The completed EIP-8483 legacy BLS-to-PQ PoP contracts remain preserved; they are
 not substitutes for post-PQ preregistration/exit ownership checks. This is a
 release gap for full PQC acceptance even when genesis starts directly at PQ.
+
+## Genuine XMSS ownership worker
+
+Local helper protocol 2 adds exact 2,404-byte XMSS verification through the
+pinned leanVM 0.19.2 public C ABI. Completed verification rejection (status 1)
+remains distinct from panic (status 2), unknown status and local process failure;
+only the former can reject ownership. Network profile/proof versions are
+unchanged. Protocol 1 helpers are rejected rather than silently lacking the new
+operation. Native acceptance signed one fresh random key at unused leaf 5 and
+verified it across an actual disposable process. Different key/message,
+corruption and length controls reject; shutdown remains local unavailability.
+Worker race tests, native/default helper tests and the native helper build pass.
+EVM admission, request contracts and CL/process acceptance remain outstanding.

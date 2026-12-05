@@ -125,7 +125,7 @@ func TestWorkerRejectsUnpinnedBinaryAndMalformedRequests(t *testing.T) {
 	if _, err := NewRunner(path, hex.EncodeToString(make([]byte, 32)), 1); err == nil {
 		t.Fatal("wrong executable checksum accepted")
 	}
-	for _, request := range []Request{{Version: 2, Action: "ready"}, {Version: 1, Action: "unknown"}, {Version: 1, Action: "verify"}, {Version: 1, Action: "prove"}, {Version: 1, Action: "ready", Proof: []byte{1}}} {
+	for _, request := range []Request{{Version: 1, Action: "ready"}, {Version: ProtocolVersion + 1, Action: "ready"}, {Version: ProtocolVersion, Action: "unknown"}, {Version: ProtocolVersion, Action: "verify"}, {Version: ProtocolVersion, Action: "prove"}, {Version: ProtocolVersion, Action: "ready", Proof: []byte{1}}, {Version: ProtocolVersion, Action: "verify_xmss"}, {Version: ProtocolVersion, Action: "verify_xmss", Signatures: []Signature{{Signature: make([]byte, 7740)}}}} {
 		if ValidateRequest(request) == nil {
 			t.Fatal("invalid request accepted")
 		}

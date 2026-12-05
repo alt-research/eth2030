@@ -20,7 +20,9 @@ import (
 	"time"
 )
 
-const ProtocolVersion = 1
+// ProtocolVersion is the local helper protocol, independent of leanVM proof version 1.
+// Version 2 requires direct XMSS ownership verification for post-PQ requests.
+const ProtocolVersion = 2
 const LeanVMRevision = "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b"
 const MaxRequestBytes = 64 << 20 // Local worker budget, not a consensus limit.
 const MaxResponseBytes = 2 << 20
@@ -100,8 +102,12 @@ func ValidateRequest(request Request) error {
 			return errors.New("worker child budget")
 		}
 	}
+	expectedSignatureBytes := 7740
+	if request.Action == "verify_xmss" {
+		expectedSignatureBytes = 2404
+	}
 	for _, signature := range request.Signatures {
-		if len(signature.Signature) != 7740 {
+		if len(signature.Signature) != expectedSignatureBytes {
 			return errors.New("worker signature length")
 		}
 	}
@@ -113,6 +119,10 @@ func ValidateRequest(request Request) error {
 	case "verify":
 		if len(request.Proof) == 0 || len(request.Claims) == 0 || len(request.Children)+len(request.Signatures)+len(request.Keep) != 0 {
 			return errors.New("invalid verify request")
+		}
+	case "verify_xmss":
+		if len(request.Signatures) != 1 || len(request.Proof)+len(request.Claims)+len(request.Children)+len(request.Keep) != 0 {
+			return errors.New("invalid XMSS verification request")
 		}
 	case "prove":
 		if request.Keep != nil && len(request.Keep) == 0 {
@@ -257,7 +267,7 @@ func (r *Runner) call(ctx context.Context, request Request) (Response, error) {
 	}
 	switch response.Status {
 	case "invalid":
-		if request.Action == "verify" {
+		if request.Action == "verify" || request.Action == "verify_xmss" {
 			return response, ErrRejected
 		}
 		return response, fmt.Errorf("%w: proving input rejected", ErrUnavailable)
@@ -268,7 +278,7 @@ func (r *Runner) call(ctx context.Context, request Request) (Response, error) {
 			return response, ErrUnavailable
 		}
 	case "valid":
-		if request.Action != "verify" {
+		if request.Action != "verify" && request.Action != "verify_xmss" {
 			return response, ErrUnavailable
 		}
 	case "proved":
@@ -288,6 +298,17 @@ func (r *Runner) Verify(ctx context.Context, proof []byte, claims []Claim) error
 	_, err := r.call(ctx, Request{Version: ProtocolVersion, Action: "verify", Proof: proof, Claims: claims})
 	return err
 }
+
+// VerifyXMSS verifies the supplied leaf carried by the actual signature. It
+// neither substitutes a SPHINCS aggregate nor forces an already-used leaf zero.
+func (r *Runner) VerifyXMSS(ctx context.Context, key, message [32]byte, signature []byte) error {
+	if len(signature) != 2404 {
+		return ErrRejected
+	}
+	_, err := r.call(ctx, Request{Version: ProtocolVersion, Action: "verify_xmss", Signatures: []Signature{{Claim: Claim{Key: key, Message: message}, Signature: signature}}})
+	return err
+}
+
 func canonicalClaims(input []Claim) ([]Claim, error) {
 	if len(input) > MaxClaims {
 		return nil, errors.New("worker claim budget")

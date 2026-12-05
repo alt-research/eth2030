@@ -17,3 +17,11 @@ func TestLocalNativeFailuresNeverBecomeProofRejection(t *testing.T) {
 		}
 	}
 }
+
+func TestXMSSNativeStatusRetainsCompletedRejectionAndLocalFailure(t *testing.T) {
+	for status, want := range map[int32]string{0: "valid", 1: "invalid", 2: "unavailable", -1: "unavailable", 3: "unavailable"} {
+		if got := xmssNativeStatus(status); got != want {
+			t.Fatalf("native status %d: %s, want %s", status, got, want)
+		}
+	}
+}

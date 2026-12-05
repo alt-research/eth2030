@@ -72,3 +72,7 @@ a PQ-from-genesis EL must not continue producing them.
 - [ ] Add genuine XMSS verification with fail-closed local verifier failure handling, bounded admission/queues and exact 0x07/0x08/0x09 encodings/caps.
 - [ ] Bind the new allocations/profile at genesis and disable legacy registration production for the private PQ profile while preserving historical implementations.
 - [ ] Qualify real signed requests through EL processing, CL application, replay/restart and independent negative controls.
+
+- [x] Extend the pinned disposable helper to genuine XMSS verification, retaining completed rejection versus native panic/local unavailability.
+- [x] Accept an actual nonzero-leaf SDK signature and reject different key/message, corrupted and incorrectly sized signatures; fail closed after worker shutdown.
+- [ ] Connect that verifier to private EVM admission and preserve local failure through caught nested calls before queue integration.

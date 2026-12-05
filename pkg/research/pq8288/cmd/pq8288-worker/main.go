@@ -45,6 +45,12 @@ func execute(request worker.Request) worker.Response {
 	switch request.Action {
 	case "ready":
 		response.Status = "ready"
+	case "verify_xmss":
+		if len(request.Signatures) != 1 {
+			return response
+		}
+		signature := request.Signatures[0]
+		response.Status = verifyXMSSNative(signature.Claim.Key, signature.Claim.Message, signature.Signature)
 	case "verify":
 		if err := backend.Verify(request.Proof, claims(request.Claims)); err != nil {
 			if !verificationRejected(err) {
@@ -94,5 +100,18 @@ func main() {
 	if err := run(os.Stdin, os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, "worker request rejected:", err)
 		os.Exit(1)
+	}
+}
+
+// The pinned C ABI returns 1 for public-input parse/verification failure and 2
+// for a caught local panic. Preserve that status rather than erasing it to text.
+func xmssNativeStatus(status int32) string {
+	switch status {
+	case 0:
+		return "valid"
+	case 1:
+		return "invalid"
+	default:
+		return "unavailable"
 	}
 }

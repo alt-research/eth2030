@@ -189,3 +189,13 @@ header/body/proof separately and executes it with its native worker to the same
 state, nonce, storage and receipt identity. Full eth race tests (including real
 indexed KZG serving) and backend race tests pass. The whole main module builds.
 This is an EL protocol/processor acceptance, not CL/VC process finality.
+
+## Full EL qualification at 0c156f51
+
+The entire main Go module completed: 24,897 named tests passed across 230 tested
+packages; 21 packages have no tests. Its 124 inherited optional/environmental
+skips remain unchanged; no new skip or ignore was added. All five native nested
+module packages also completed with race detection and leanVM enabled: 170 named
+tests passed, zero failed and zero skipped. The source-built worker and encrypted
+three-node peer catch-up ran inside that native acceptance. Hosted exact-head CI
+and CL/VC process finality are still required; these counts do not replace them.

@@ -44,6 +44,9 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 		return nil, errors.New("missing Frame header")
 	}
 	config.BindProofTransaction(tx, header.Time)
+	if tx.UsesPQ8288() && !config.IsPQ8288(header.Time) {
+		return nil, errors.New("PQ8288 identity on another genesis profile")
+	}
 	if tx.UsesProofClaims() && !config.IsProofClaims(header.Time) {
 		return nil, errors.New("latest PROOF identity on historical profile")
 	}
@@ -157,6 +160,9 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 	profile *types.FrameTx8250Delta, prefixOnly bool, blobBaseFee *big.Int, tracing ...vm.Config,
 ) (_ *types.Receipt, _ uint64, err error) {
 	config.BindProofTransaction(transaction, header.Time)
+	if transaction.UsesPQ8288() && !config.IsPQ8288(header.Time) {
+		return nil, 0, errors.New("PQ8288 identity on another genesis profile")
+	}
 	if transaction.UsesProofClaims() && !config.IsProofClaims(header.Time) {
 		return nil, 0, errors.New("latest PROOF identity on historical profile")
 	}

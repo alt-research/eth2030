@@ -26,6 +26,7 @@ const (
 type FrameProof12714 struct {
 	proofMode           uint8
 	proofClaims         bool
+	stripped8288        map[int]uint64
 	ChainID             *big.Int
 	Nonce               uint64
 	Sender              Address
@@ -41,9 +42,17 @@ func DecodeProof12714(raw []byte) (*FrameProof12714, error) {
 	if err := preflightProof12714Lists(raw[1:]); err != nil {
 		return nil, fmt.Errorf("six-field PROOF envelope: %w", err)
 	}
+	normalized, stripped, err := normalizeStripped8288(raw)
+	if err != nil {
+		return nil, err
+	}
 	var tx FrameProof12714
-	if err := rlp.DecodeBytes(raw[1:], &tx); err != nil {
+	if err := rlp.DecodeBytes(normalized[1:], &tx); err != nil {
 		return nil, fmt.Errorf("six-field PROOF envelope: %w", err)
+	}
+	tx.stripped8288 = stripped
+	if len(stripped) != 0 {
+		tx.proofMode, tx.proofClaims = ModeProofClaims75fa, true
 	}
 	return &tx, nil
 }
@@ -98,7 +107,7 @@ func (tx *FrameProof12714) Encode() ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append([]byte{FrameTxType}, payload...), nil
+	return encodeStripped8288(append([]byte{FrameTxType}, payload...), tx.stripped8288)
 }
 
 func (tx *FrameProof12714) Hash() (Hash, error) {

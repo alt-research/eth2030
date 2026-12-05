@@ -1595,3 +1595,14 @@ The first hosted run failed the intended source-fingerprint guard on stale
 pre-registration receipts. This refresh corrects the evidence after real
 execution; the guard is unchanged. Hosted CI, current-Heze paired-node acceptance
 and required repository review remain open.
+
+## 2026-12-06: Genesis-first private 8288/PQ integration
+
+The user accepts direct latest-PQ genesis and explicitly selected canonical
+signature-hash transaction identity for complete/stripped forms in a private
+devnet. Existing PROOF and PQ implementations remain preserved. The isolated
+`codex/pq-genesis-8288` branch freezes independent codec vectors and explicit
+genesis/config authority; original core tests and affected pool/execution tests
+pass, and the main Go module builds. Native aggregation and paired-process
+acceptance remain in progress; see [the current checklist](docs/reviews/pq-genesis-8288/CHECK.md).
+PR186 stays unchanged pending its required review.

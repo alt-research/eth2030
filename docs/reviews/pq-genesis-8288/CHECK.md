@@ -7,7 +7,7 @@ implementation, existing tests and immutable expected roots.
 - [x] Preserve the entire PR184/PR186 implementation at b4c68069 in this isolated branch; leave reviewed PR186 unchanged.
 - [x] Recheck latest PQ fe2a31bd, merged PROOF 75fa26cc, 8288 candidate 87000095, aggregate networking acf1d0bd and Engine d2a7534c.
 - [x] Identify that the existing two-node PQ control explicitly excludes 8288 and its isolated laboratory does not activate node consensus.
-- [ ] Select and freeze the composed genesis profile, complete/stripped transaction identity and independent codec vectors.
+- [x] Select and freeze the explicit private genesis profile, stable signature-hash identity, and independent Python complete/stripped codec vectors.
 - [ ] Wire exact leanSPHINCS dependency derivation and real protocol-version-1 leanVM verification/proving into the native client.
 - [ ] Integrate optional stripping, native execution/authorization, block commitments, Engine carriage and durable proof retrieval.
 - [ ] Wire CL latest-PQ genesis, proof SSZ carriage, publication/history/sync, real SDK consensus and protected validator keys.

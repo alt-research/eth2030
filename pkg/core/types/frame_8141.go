@@ -18,6 +18,7 @@ import (
 // the EIP-8250 replacement envelope; it is never encoded as an extra RLP field.
 type FrameTx8141 struct {
 	proof12714          bool
+	stripped8288        map[int]uint64
 	nonce8250           bool
 	nonceKeys8250       []*big.Int
 	ChainID             *big.Int
@@ -110,6 +111,7 @@ func (tx *FrameTx8141) gas() uint64 {
 
 func (tx *FrameTx8141) copy() TxData {
 	copied := *tx
+	copied.stripped8288 = copyStripped8288(tx.stripped8288)
 	copied.nonceKeys8250 = make([]*big.Int, len(tx.nonceKeys8250))
 	for i, key := range tx.nonceKeys8250 {
 		copied.nonceKeys8250[i] = copyBigInt(key)
@@ -197,6 +199,14 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
 		}
 		p := tx.ProofProfile12714()
+		if len(p.stripped8288) != 0 && !extensions.PQ8288 {
+			return errors.New("stripped proof before explicit PQ8288 profile")
+		}
+		if len(p.stripped8288) != 0 {
+			if _, err := p.StrippedDependencies8288(); err != nil {
+				return err
+			}
+		}
 		if extensions.ProofClaimsRevision != "" && !extensions.ProofClaims {
 			return errors.New("PROOF revision requires the claims profile")
 		}

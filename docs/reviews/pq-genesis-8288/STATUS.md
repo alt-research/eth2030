@@ -28,7 +28,10 @@ private composition choice, not a claim of unchanged merged-PROOF compliance.
 The alternative is preserving the merged witness-bound identity, carrying all
 proof frames inline, and limiting aggregation to verified experimental evidence
 until the upstream identity rule is specified. The latter is not full stripping.
-No consensus hash rule has been changed in this branch.
+The user selected the private signature-hash identity explicitly on 6 December.
+The branch now implements that rule only under `pq8288-87000095-sighash-v1`,
+requires latest mode-3 PROOF at genesis and persists the distinct selection.
+Previously executed databases reject profile reinterpretation in both directions.
 
 ## Current work
 
@@ -38,3 +41,17 @@ Heze core/oracles, metadata, network contexts and both activation controls are
 preserved separately; initial metadata/HTTP and two SDK activation controls pass.
 The native Docker VM has been restarted to prepare actual genesis acceptance.
 The isolated existing 8288 module is not relabeled as native-node support.
+
+## Codec and authority checkpoint
+
+Independent Python/RLP/Keccak vectors match complete and stripped encodings,
+canonical-message resolution, old witness-bound IDs, new private IDs and exact
+dependency commitments. Native codec roundtrips retain the included trie bytes,
+pricing and unavailable-witness markers. Stripping rejects READ/COMMIT/custom
+verifiers, insufficient gas, bad lengths and zero keys; bounded list preflight
+rejects excessive stripped-pair arity before typed allocation. No existing vector
+or root is changed. Cross-profile pool/execution guards preserve identity.
+
+All core/types, core/config, core/execution and txpool tests pass, and the entire
+main Go module builds. This is a codec/config checkpoint, not completed native
+aggregate execution, worker isolation, CL proof carriage or composed finality.

@@ -330,3 +330,29 @@ expose `dependencyProofHash` and `blockDepsHash`; older header JSON/hashes remai
 unchanged. RPC race suites and genuine node/Engine/restart/peer tests pass with
 the new public header checks. Final source-wide CI and process-restart/transport
 qualification remain required.
+
+
+## Independent aggregate verification and transport restart
+
+The current EL source 89886250 includes upstream master 9b9b612f, which contains
+merged PR186. Its full main module passes 24,916 named tests, 231 tested packages,
+124 inherited skips and 21 no-test packages. All seven nested native packages
+pass 207 named tests with race detection and zero skips/failures. Earlier source
+qualification remains recorded above rather than being relabelled.
+
+Two independent CL/EL/VC pairs run from 128 fresh encrypted consensus accounts
+with source CL0395116e and EL89886250. They use strict current-profile verification
+without an unbound-leaf flag. Public Engine body retrieval returns the identical
+149,816-byte nonempty aggregate and actual stripped transaction on both ELs.
+Independent Python RLP/Keccak reconstruction matches the transaction ID, exact
+sorted claims, dependency commitments and 25-field block hash. The actual pinned
+SDK verifies those exact claims; corrupted proof and changed-claim controls reject.
+Both nodes retain successful block-208 receipts, nonce 1 and application slot 7.
+
+Gossipsub reaches common finalized epoch 64. A clean restart of all six processes
+preserves original datadirs and complete latest signing histories, changes the
+CL/VC transport to waggle and produces new common finalized epoch 70. The same
+proof/receipts remain retrievable and independently verifiable. The receipt helper
+checks actual process argv and requires post-restart finalized epochs; retained
+pre-restart finality alone does not qualify a transport. Announce-pull acceptance,
+remaining current-source CL matrix and hosted exact-head CI are still pending.

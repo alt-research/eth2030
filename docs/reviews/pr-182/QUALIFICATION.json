@@ -16,7 +16,7 @@
     "pkg/core/execution/assertion_adoption_7906_test.go": "6144f246e6f4b965156c10198507319633ff2f046f1df3ba89015cc94fde6b70",
     "pkg/core/execution/processor.go": "0eba0e19086fa85f4bed09a6a6cd510b58be4e808ccfb6bf24fd7a3bc16e6c74",
     "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
-    "pkg/core/execution/requests.go": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
+    "pkg/core/execution/requests.go": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
     "pkg/core/execution/system_calls.go": "2a74d06ebb4a4b934db54341a46e73fcc7b80eb64594310a7b166b833a97a702",
     "pkg/core/vm/adoption_8298_latest_test.go": "f83fc790206888beac52cce8a108f7035a4e1f97fb94c9edab33a22d7b7c6b0e",
     "pkg/core/vm/interpreter.go": "63ef44b846fee36f13695ca2676a39f97982c8d7f0f0b5b421cfd5a14e38cacc",
@@ -46,7 +46,7 @@
     "tools/hegota/check_pq_8288.py": "00419b7498135a643976ba50d1d68bfe2305317ab89c10cc2397eb94b62f926d",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "eb5f24ebe1dbb39b2746fa8d7863a9880a86c85a8a62b85c6e251810ec5c6caf",
+  "main_source_fingerprint": "dd702d97fc2a72c867a494cacac04b1b2a5b3f1e22a8dcfd2d60f39d6613112e",
   "runs": [
     {
       "log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
@@ -116,5 +116,14 @@
   ],
   "public_activation": false,
   "independent_client_devnet": false,
-  "tested_source": "bdaa152b1efea4e1cb89986ed624e7301035b8ed"
+  "tested_source": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+  "format_only_follow_up": {
+    "scope": "Exact gofmt-only whitespace in byte(7+i); no executable-token change. Complete default/race/native logs retain their actual pre-format source identity. Current formatted execution race and current-head CI are tracked separately.",
+    "file": "pkg/core/execution/requests.go",
+    "qualified_source_sha256": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
+    "formatted_source_sha256": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
+    "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
+    "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
+    "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
+  }
 }

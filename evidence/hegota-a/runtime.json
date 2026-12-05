@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "source_base_commit": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
   "branch_baseline": "9b9b612ff86eac37ddc1047216e3ef221f235fad",
-  "source_fingerprint_sha256": "eb5f24ebe1dbb39b2746fa8d7863a9880a86c85a8a62b85c6e251810ec5c6caf",
+  "source_fingerprint_sha256": "dd702d97fc2a72c867a494cacac04b1b2a5b3f1e22a8dcfd2d60f39d6613112e",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
@@ -151,7 +151,7 @@
     "pkg/core/execution/proof_claims_calls_test.go": "e9d4d29197204c69d1b4b2f2a5081fee2f08a3945b8f0f4e28641c8c08b1e8d6",
     "pkg/core/execution/proof_claims_test.go": "98b6b1d97fc3b4935373c3f0e111d7731fe8b23cd1751621f762b1791e48a320",
     "pkg/core/execution/proof_claims_validation.go": "e955a015d80ecc3fe58c62cd40d74bcb758383e79f361dce76509f2e943bb0c8",
-    "pkg/core/execution/requests.go": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
+    "pkg/core/execution/requests.go": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
     "pkg/core/execution/simulation.go": "3c7d7a7866078df6d501808754132651ec8d21276746be4a1212fded08e289c6",
     "pkg/core/execution/system_calls.go": "2a74d06ebb4a4b934db54341a46e73fcc7b80eb64594310a7b166b833a97a702",
     "pkg/core/execution/testdata/eip8483/README.md": "7f775ea86aa2b25dbd24b90c5b3716edb548dde6b51ca83f843ec0d98b35b957",
@@ -645,5 +645,14 @@
   "merge_history": {
     "pr179_original": "https://github.com/fyInALT/eth2030/blob/8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a/evidence/hegota-a/runtime.json",
     "master_before_merge": "https://github.com/alt-research/eth2030/blob/2ecbe5a3040f231fa70f11c4e9930499305a945d/evidence/hegota-a/runtime.json"
+  },
+  "format_only_follow_up": {
+    "scope": "Exact gofmt-only whitespace in byte(7+i); no executable-token change. Complete default/race/native logs retain their actual pre-format source identity. Current formatted execution race and current-head CI are tracked separately.",
+    "file": "pkg/core/execution/requests.go",
+    "qualified_source_sha256": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
+    "formatted_source_sha256": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
+    "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
+    "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
+    "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
   }
 }

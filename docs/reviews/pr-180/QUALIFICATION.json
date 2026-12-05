@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "eb5f24ebe1dbb39b2746fa8d7863a9880a86c85a8a62b85c6e251810ec5c6caf",
+  "main_source_fingerprint": "dd702d97fc2a72c867a494cacac04b1b2a5b3f1e22a8dcfd2d60f39d6613112e",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -138,5 +138,14 @@
   "public_activation": false,
   "independent_client_devnet": false,
   "scope": "Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance.",
-  "tested_source": "bdaa152b1efea4e1cb89986ed624e7301035b8ed"
+  "tested_source": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+  "format_only_follow_up": {
+    "scope": "Exact gofmt-only whitespace in byte(7+i); no executable-token change. Complete default/race/native logs retain their actual pre-format source identity. Current formatted execution race and current-head CI are tracked separately.",
+    "file": "pkg/core/execution/requests.go",
+    "qualified_source_sha256": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
+    "formatted_source_sha256": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
+    "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
+    "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
+    "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
+  }
 }

@@ -112,7 +112,7 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 	}
 	if cfg.IsPQRequests(header.Time) {
 		for i, address := range types.PQGenesisRequestAddresses() {
-			queues = append(queues, requestQueue{address, byte(7+i), true})
+			queues = append(queues, requestQueue{address, byte(7 + i), true})
 		}
 	}
 	var group *vm.EVM

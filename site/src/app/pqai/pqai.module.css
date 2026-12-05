@@ -400,8 +400,9 @@
 .page .foot a, .page .tip a{text-decoration:underline; text-decoration-color:var(--lilac); text-underline-offset:.2em}
 
 /* Light theme. It follows the reader's system setting until they pick one with the theme button,
-   which sets data-theme on the page root (kept in localStorage). Only variables change here. */
-.page[data-theme="light"]{--bg:#FCFBFE; --panel:#F3F1F8; --tint:#EEE7FB; --line:#E4E1EB; --line-2:#CDC9D8; --off:#E1DEE8;
+   which sets data-theme on the page root and on <html> (kept in localStorage). The site-wide theme
+   button sets <html>, so the tracker follows it too. Only variables change here. */
+.page[data-theme="light"], :global(html[data-theme="light"]) .page:not([data-theme="dark"]){--bg:#FCFBFE; --panel:#F3F1F8; --tint:#EEE7FB; --line:#E4E1EB; --line-2:#CDC9D8; --off:#E1DEE8;
   --fg:#15131F; --fg-2:#4B4958; --fg-3:#636171;
   --lilac:#7A46D8; --blue:#2E63C7; --mint:#1D7A52; --peach:#A84E17;
   --s0:#636171; --s2:#6150D9; --s3:#4558D2; --s5:#22768F;
@@ -412,7 +413,7 @@
   --c-93b4f3:#2E63C7; --c-96c1d3:#22768F; --c-99ceb2:#1D7A52;
   color-scheme:light;}
 @media (prefers-color-scheme:light){
-.page:not([data-theme="dark"]){--bg:#FCFBFE; --panel:#F3F1F8; --tint:#EEE7FB; --line:#E4E1EB; --line-2:#CDC9D8; --off:#E1DEE8;
+:global(html:not([data-theme="dark"])) .page:not([data-theme="dark"]){--bg:#FCFBFE; --panel:#F3F1F8; --tint:#EEE7FB; --line:#E4E1EB; --line-2:#CDC9D8; --off:#E1DEE8;
   --fg:#15131F; --fg-2:#4B4958; --fg-3:#636171;
   --lilac:#7A46D8; --blue:#2E63C7; --mint:#1D7A52; --peach:#A84E17;
   --s0:#636171; --s2:#6150D9; --s3:#4558D2; --s5:#22768F;
@@ -527,3 +528,7 @@
 @media (max-width:1100px) and (min-width:701px){
 .page .index{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+/* On eth2030.com the site header already carries the theme switch and the way back to the site, so
+   the tracker's own copies stay hidden there. The single-file copy has no site header and keeps them. */
+:global(.site-bar) ~ .page .theme, :global(.site-bar) ~ .page .back{display:none !important}

@@ -3,7 +3,8 @@
 // attribute (hidden, aria-*, data-pq-*, data-theme), never in a class name, because class names are
 // rewritten by the CSS-module build.
 
-export const THEME_KEY = 'pqai-theme';
+// Shared with the rest of the site (src/lib/theme.ts), so one choice covers every page.
+export const THEME_KEY = 'eth2030-theme';
 
 const all = (selector: string, within: ParentNode): HTMLElement[] => Array.from(within.querySelectorAll<HTMLElement>(selector));
 
@@ -43,6 +44,10 @@ export function wire(root: HTMLElement, signal: AbortSignal): () => void {
   const themeButtons = all('[data-pq-theme-toggle]', root);
   if (themeButtons.length) {
     const system = window.matchMedia('(prefers-color-scheme: light)');
+    // A theme picked elsewhere on the site sits on <html>; after a client-side visit the init script
+    // has not run, so take it from there.
+    const html = document.documentElement;
+    if (!root.dataset.theme && html.dataset.theme) root.dataset.theme = html.dataset.theme;
     const current = () => root.dataset.theme ?? (system.matches ? 'light' : 'dark');
     const sync = () => {
       const next = current() === 'light' ? 'dark' : 'light';
@@ -55,6 +60,7 @@ export function wire(root: HTMLElement, signal: AbortSignal): () => void {
     themeButtons.forEach(button => {
       button.addEventListener('click', () => {
         root.dataset.theme = current() === 'light' ? 'dark' : 'light';
+        html.dataset.theme = root.dataset.theme;
         try { localStorage.setItem(THEME_KEY, root.dataset.theme); } catch { /* storage can be unavailable; the switch still works */ }
         sync();
       }, on);

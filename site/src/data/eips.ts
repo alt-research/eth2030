@@ -2451,18 +2451,24 @@ export function getEntry(id: string): EipEntry | undefined {
   return EIPS.find((e) => e.id === id);
 }
 
+/** A colour at a given strength over the page, for tinted fills and borders. */
+export function tint(color: string, percent: number): string {
+  return `color-mix(in srgb, ${color} ${percent}%, transparent)`;
+}
+
+// Colours are the site's theme variables, so they follow the light and dark themes.
 export const STATUS_META: Record<Status, { label: string; color: string; border: string }> = {
-  complete: { label: 'COMPLETE', color: '#2de2e6', border: '#2de2e655' },
-  substantial: { label: 'SUBSTANTIAL', color: '#8c8dfc', border: '#8c8dfc55' },
-  functional: { label: 'FUNCTIONAL', color: '#627eea', border: '#627eea55' },
-  referenced: { label: 'REFERENCED', color: '#9090b8', border: '#9090b855' },
-  partial: { label: 'PARTIAL', color: '#ff6b9d', border: '#ff6b9d55' },
-  planned: { label: 'PLANNED', color: '#5a5a7a', border: '#5a5a7a55' },
+  complete: { label: 'COMPLETE', color: 'var(--mint)', border: tint('var(--mint)', 40) },
+  substantial: { label: 'SUBSTANTIAL', color: 'var(--lilac)', border: tint('var(--lilac)', 40) },
+  functional: { label: 'FUNCTIONAL', color: 'var(--blue)', border: tint('var(--blue)', 40) },
+  referenced: { label: 'REFERENCED', color: 'var(--fg-2)', border: tint('var(--fg-2)', 40) },
+  partial: { label: 'PARTIAL', color: 'var(--peach)', border: tint('var(--peach)', 40) },
+  planned: { label: 'PLANNED', color: 'var(--fg-3)', border: tint('var(--fg-3)', 40) },
 };
 
 export const LAYER_COLORS: Record<Layer, string> = {
-  CL: '#e8975a',
-  DL: '#5aba8f',
-  EL: '#627eea',
-  cross: '#b48cf2',
+  CL: 'var(--peach)',
+  DL: 'var(--mint)',
+  EL: 'var(--blue)',
+  cross: 'var(--lilac)',
 };

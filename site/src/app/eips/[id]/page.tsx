@@ -8,6 +8,7 @@ import {
   EIPS,
   STATUS_META,
   LAYER_COLORS,
+  tint,
   forkByName,
   getEntry,
   STRAWMAP_REVISION,
@@ -88,11 +89,11 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <span
             className="rounded px-2 py-1 text-sm font-bold"
-            style={{ color: layerColor, background: `${layerColor}18` }}
+            style={{ color: layerColor, background: tint(layerColor, 9) }}
           >
             {name}
           </span>
-          <span className="rounded border px-2 py-1 text-xs font-bold" style={{ color: layerColor, borderColor: `${layerColor}55` }}>
+          <span className="rounded border px-2 py-1 text-xs font-bold" style={{ color: layerColor, borderColor: tint(layerColor, 33) }}>
             {e.layer}
           </span>
           <span className="rounded border border-eth-dim/40 px-2 py-1 text-xs text-eth-dim">
@@ -100,7 +101,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
           </span>
           <span
             className="rounded border px-2 py-1 text-xs font-bold tracking-wider"
-            style={{ color: meta.color, borderColor: meta.border, background: `${meta.color}11` }}
+            style={{ color: meta.color, borderColor: meta.border, background: tint(meta.color, 7) }}
           >
             {meta.label}
           </span>

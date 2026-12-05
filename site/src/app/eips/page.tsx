@@ -8,6 +8,7 @@ import {
   NORTH_STARS,
   STATUS_META,
   LAYER_COLORS,
+  tint,
   STRAWMAP_REVISION,
   entriesByFork,
   type Layer,
@@ -25,7 +26,7 @@ function StatusBadge({ status }: { status: Status }) {
   return (
     <span
       className="inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wider"
-      style={{ color: meta.color, borderColor: meta.border, background: `${meta.color}11` }}
+      style={{ color: meta.color, borderColor: meta.border, background: tint(meta.color, 7) }}
     >
       {meta.label}
     </span>
@@ -88,7 +89,7 @@ function EipCard({ id }: { id: string }) {
           )}
           <span
             className="rounded px-1.5 py-0.5 text-[10px] font-bold"
-            style={{ color: layerColor, background: `${layerColor}18` }}
+            style={{ color: layerColor, background: tint(layerColor, 9) }}
           >
             {e.layer}
           </span>
@@ -266,7 +267,7 @@ export default function EipsPage() {
                 <span
                   key={h.item}
                   className="rounded border px-1.5 py-0.5 text-[10px] font-bold"
-                  style={{ color: LAYER_COLORS[h.layer], borderColor: `${LAYER_COLORS[h.layer]}55` }}
+                  style={{ color: LAYER_COLORS[h.layer], borderColor: tint(LAYER_COLORS[h.layer], 33) }}
                 >
                   ★ {h.layer} headliner: {h.item}
                 </span>

@@ -1,7 +1,5 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import GlitchText from '@/components/ui/GlitchText';
-import MatrixRain from '@/components/ui/MatrixRain';
 import LaterProofWork from '@/components/LaterProofWork';
 import officialScope from '@/data/official-glamsterdam.json';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
@@ -28,7 +26,7 @@ function PhaseCard({ phase, index }: { phase: typeof roadmapStages[number]; inde
       <div className={styles.cardTotal}><strong>{entries.length.toString().padStart(2, '0')}</strong><span>tracked<br />entries</span></div>
     </div>
     <p className={styles.cardDescription}>{phase.description}</p>
-    <div className={styles.scoreRow}>
+    <div className={styles.scoreRow} style={{ '--complete-pct': completePercentage ?? 0 } as CSSProperties}>
       <div className={styles.score} role="img" style={{ '--complete-pct': completePercentage ?? 0 } as CSSProperties} aria-label={completePercentage === null ? 'No mapped tracker entries' : `${completePercentage}% of ${phase.id === 'glamsterdam' ? 'officially scheduled core EIPs' : 'mapped tracker entries'} are labelled complete`}>
         <div className={styles.scoreInner}><strong>{completePercentage ?? '—'}{completePercentage !== null && <span>%</span>}</strong><small>{phase.id === 'glamsterdam' ? 'IMPLEMENTATION LABELS' : 'TRACKER COMPLETE'}</small></div>
       </div>
@@ -64,14 +62,12 @@ function PhaseCard({ phase, index }: { phase: typeof roadmapStages[number]; inde
 
 export default function RoadmapPage() {
   return <main className={styles.page}>
-    <MatrixRain />
-    <header className={styles.nav}><Link href="/" className={styles.brand}><span>◆</span> ETH2030 <i>/</i> Roadmap</Link><a href={source} target="_blank" rel="noreferrer" className={styles.sourceLink}>EF original ↗</a></header>
     <div className={styles.wrap}>
       <section className={styles.hero}>
         <div className={styles.heroGrid} aria-hidden="true" />
         <div className={styles.heroContent}>
           <div className={styles.overline}><span /> EF ARCHITECTURE STRAWMAP <i>/</i> NOV 02, 2026</div>
-          <h1><GlitchText as="span" text="THE ROAD AHEAD" /></h1>
+          <h1>The road ahead</h1>
           <p>Ethereum&apos;s roadmap. <strong>ETH2030&apos;s work on it.</strong></p>
           <div className={styles.heroDescription}>Official Glamsterdam inclusion scope, followed by proposed future stages and later proof research.</div>
           <div className={styles.legend}><span><i className={styles.dotCl} /> Consensus</span><span><i className={styles.dotDl} /> Data</span><span><i className={styles.dotEl} /> Execution</span><span><i className={styles.dotCross} /> Cross-layer</span></div>
@@ -92,7 +88,6 @@ export default function RoadmapPage() {
         <summary>Merged development progress</summary>
         <DevelopmentProgress />
       </details>
-      <footer className={styles.footer}><span>◆ ETH2030 <i>/</i> ROADMAP EXPLORER</span><a href={source}>SOURCE: EF ARCHITECTURE ↗</a></footer>
     </div>
   </main>;
 }

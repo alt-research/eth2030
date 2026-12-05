@@ -286,6 +286,12 @@ func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 		if bc.CurrentBlock().Hash() != ep.BlockHash || bc.State().GetRoot() != root || bc.State().GetNonce(p.Sender) != 1 || bc.State().GetState(app, types.Hash{}) != (types.Hash{31: 7}) {
 			t.Fatal("durable node state diverged")
 		}
+		for _, full := range []bool{false, true} {
+			var rpcBlock map[string]any
+			if err := fixtures[i].rpc.call("eth_getBlockByHash", &rpcBlock, ep.BlockHash.Hex(), full); err != nil || rpcBlock["dependencyProofHash"] != bc.CurrentBlock().Header().DependencyProofHash.Hex() || rpcBlock["blockDepsHash"] != bc.CurrentBlock().Header().BlockDepsHash.Hex() {
+				t.Fatal("public block header omitted private commitments", err)
+			}
+		}
 		var bodies []*payload.ExecutionPayloadBodyV3
 		if err := clients[i].call("engine_getPayloadBodiesByHashV3", &bodies, []types.Hash{genesis, ep.BlockHash}); err != nil || len(bodies) != 2 || bodies[0] == nil || bodies[0].DependencyProof == nil || len(bodies[0].DependencyProof) != 0 || bodies[1] == nil || !bytes.Equal(bodies[1].DependencyProof, ep.DependencyProof) {
 			t.Fatal("proof availability/history lost", err)

@@ -151,6 +151,8 @@ type RPCBlock struct {
 	SlotNumber              *string `json:"slotNumber,omitempty"`
 	BlockAccessListHash     *string `json:"blockAccessListHash,omitempty"`
 	DependencyWitnessesHash *string `json:"dependencyWitnessesHash,omitempty"`
+	DependencyProofHash     *string `json:"dependencyProofHash,omitempty"`
+	BlockDepsHash           *string `json:"blockDepsHash,omitempty"`
 }
 
 // RPCAccessTuple is the JSON representation of an EIP-2930 access list entry.
@@ -357,6 +359,8 @@ type RPCBlockWithTxs struct {
 	SlotNumber              *string `json:"slotNumber,omitempty"`
 	BlockAccessListHash     *string `json:"blockAccessListHash,omitempty"`
 	DependencyWitnessesHash *string `json:"dependencyWitnessesHash,omitempty"`
+	DependencyProofHash     *string `json:"dependencyProofHash,omitempty"`
+	BlockDepsHash           *string `json:"blockDepsHash,omitempty"`
 }
 
 // RPCWithdrawal is the JSON representation of a beacon-chain withdrawal.
@@ -605,6 +609,14 @@ func FormatBlock(block *types.Block, fullTx bool, blobFees ...*big.Int) interfac
 		hash := EncodeHash(*header.BlockAccessListHash)
 		result.BlockAccessListHash = &hash
 	}
+	if header.DependencyProofHash != nil {
+		hash := EncodeHash(*header.DependencyProofHash)
+		result.DependencyProofHash = &hash
+	}
+	if header.BlockDepsHash != nil {
+		hash := EncodeHash(*header.BlockDepsHash)
+		result.BlockDepsHash = &hash
+	}
 
 	txs := block.Transactions()
 	result.Transactions = make([]*RPCTransaction, len(txs))
@@ -700,6 +712,14 @@ func FormatHeader(h *types.Header) *RPCBlock {
 	if h.BlockAccessListHash != nil {
 		hash := EncodeHash(*h.BlockAccessListHash)
 		block.BlockAccessListHash = &hash
+	}
+	if h.DependencyProofHash != nil {
+		hash := EncodeHash(*h.DependencyProofHash)
+		block.DependencyProofHash = &hash
+	}
+	if h.BlockDepsHash != nil {
+		hash := EncodeHash(*h.BlockDepsHash)
+		block.BlockDepsHash = &hash
 	}
 	return block
 }

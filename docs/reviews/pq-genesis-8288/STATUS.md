@@ -313,3 +313,20 @@ entries; its codec and race controls pass. The node reorg regression now retains
 the exact original bytes and ID. Historical mode-3 RPC/P2P/reorg and deferred
 Bogotá regressions still pass, and the complete main module builds. Live recovery
 and final source-wide qualification remain outstanding.
+
+The live reorg recovery is now observed twice, preserving the complete submitted
+transaction without re-signing. Both ELs subsequently select the same successful
+transaction in canonical block 208 (`0xe4b33c2a42d8e21d07ffc421ba8285299be4d1853fd90e48a67a4500dd8e134c`),
+with nonce 1 and application slot zero equal to 7. Both CLs store the exact
+validator and builder preregistration bindings. Minimal-preset expiry is correctly
+8 epochs (mainnet 8,192), matching the pinned reference presets. Common finalized
+EL height 241 and CL epoch 49 advance beyond that transaction's block. These are
+observations from the gossipsub phase, not completion of the remaining transports.
+
+Block RPC formatting also omitted the two new commitments even though the actual
+RLP header contained them. A failing independent-vector regression identifies the
+omission. Hash-only/full-transaction block responses and header notifications now
+expose `dependencyProofHash` and `blockDepsHash`; older header JSON/hashes remain
+unchanged. RPC race suites and genuine node/Engine/restart/peer tests pass with
+the new public header checks. Final source-wide CI and process-restart/transport
+qualification remain required.

@@ -432,14 +432,14 @@ func (b *RPCBackend) traceTransactions(block *types.Block, target *uint64) ([]*v
 		db.SetTxContext(tx.Hash(), int(i))
 		db.ClearTransientStorage()
 		db.SubRefund(db.GetRefund())
-		tracing := vm.Config{}
+		tracing := vm.Config{PQ8288Runner: bc.PQ8288Runner()}
 		var tracer *vm.StructLogTracer
 		if target == nil || i == last {
 			if tx.Type() > types.SetCodeTxType {
 				return nil, fmt.Errorf("transaction envelope has no qualified opcode tracer")
 			}
 			tracer = vm.NewStructLogTracer()
-			tracing = vm.Config{Debug: true, Tracer: tracer}
+			tracing = vm.Config{Debug: true, Tracer: tracer, PQ8288Runner: bc.PQ8288Runner()}
 		}
 		receipt, used, err := execution.ApplyTransactionWithVMConfig(bc.Config(), bc.GetHashFn(), db, header, tx, gp, tracing)
 		if err != nil {

@@ -148,7 +148,7 @@ func (b *RPCBackend) Simulate(options rpctypes.SimulateOptions, base *types.Head
 			if err := applySimulationOverrides(db, current.StateOverrides); err != nil {
 				return nil, simulationValidationError(err)
 			}
-			overrides := execution.EVMOverrides{BlobBaseFee: blobPrice, Context: ctx}
+			overrides := execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), BlobBaseFee: blobPrice, Context: ctx}
 			overrides.Precompiles, err = simulationPrecompiles(cfg, header, db, current.StateOverrides)
 			if err != nil {
 				return nil, err

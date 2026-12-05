@@ -74,6 +74,9 @@ func executeSystemCallScoped(evm *vm.EVM, db state.StateDB, address types.Addres
 		evm.SetBALTracker(tracker, 0)
 	}
 	output, _, err := evm.Call(types.SystemAddress, address, input, systemExecutionGas, new(big.Int))
+	if local := evm.LocalFailure(); local != nil {
+		return nil, local
+	}
 	if standalone {
 		finishSystemCallGroup(evm, db, tracker)
 	} else {

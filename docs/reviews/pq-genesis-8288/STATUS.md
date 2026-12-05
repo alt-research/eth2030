@@ -223,3 +223,32 @@ verified it across an actual disposable process. Different key/message,
 corruption and length controls reject; shutdown remains local unavailability.
 Worker race tests, native/default helper tests and the native helper build pass.
 EVM admission, request contracts and CL/process acceptance remain outstanding.
+
+## Native latest-PQ request admission
+
+The optional genesis `pq8288.requests = "pq-fe2a31bd-xmss-v1"` subprofile now
+allocates and validates three exact compiler-frozen EVM request runtimes. Their
+private addresses, calldata ABI, chain/role/record ownership domain, bounded
+queues, fee targets and XMSS precompile assignment are documented in
+`pkg/core/pqrequests/contracts/README.md`; none is presented as a published
+upstream deployment. This profile emits fe2a31bd types 0x07/0x08/0x09 with exact
+96/64/32-byte records and 64/4/16 per-payload caps, and stops producing legacy
+registration lists. Historical EIP-8483 implementations/configurations remain.
+
+Actual random-key SDK signatures at distinct unused leaves pass the production
+disposable verifier and real EVM admission. Wrong chain/key, signature,
+credentials and VRF root, cross-role statements, fee and input-width controls
+reject without state leakage. Independent Geth EVM execution matches admission
+and drain state. Queue fee/inhibitor/capacity, required code and atomic withdrawal
+rollback controls pass. Local SDK failure survives caught nested calls and RPC
+precompile-map rebinding; transaction state, fees, nonce and both gas budgets are
+restored. Native building aborts on that local failure rather than dropping work.
+
+The new native Engine HTTP campaign executes all three requests as sender frames
+in one PQ wallet transaction, builds a real aggregate (149,816 bytes in the
+observed run), checks exact requests, imports/adopts it on two durable nodes,
+restarts both and executes an encrypted eth/74 download on a third fresh node.
+All node state/receipt/proof comparisons pass. Affected core/node race suites,
+the full main-module build and frozen-runtime regeneration pass. Full current
+source qualification and independent CL/VC process finality remain release gates;
+the earlier 0c156f51 full-suite counts are not relabelled as this source.

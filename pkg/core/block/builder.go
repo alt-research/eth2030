@@ -423,11 +423,14 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
+		receipt, used, err := execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), b.pq8288Runner)
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
 			*gp = gpBefore
+			if errors.Is(err, pq8288.ErrUnavailable) {
+				return nil, nil, err
+			}
 			if contextErr := ctx.Err(); contextErr != nil {
 				return nil, nil, contextErr
 			}
@@ -806,10 +809,14 @@ func (b *BlockBuilder) BuildBlockLegacy(parent *types.Header, txsByPrice []*type
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := execution.ApplyTransactionWithBALGetHash(b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
+		receipt, used, err := execution.ApplyTransactionWithBALContext(context.Background(), b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), b.pq8288Runner)
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
+			if errors.Is(err, pq8288.ErrUnavailable) {
+				*gp = gpBefore
+				return nil, nil, err
+			}
 			slog.Debug("builder: skipped tx (legacy)", "hash", tx.Hash(), "err", err)
 			continue
 		}

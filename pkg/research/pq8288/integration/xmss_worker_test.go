@@ -17,7 +17,8 @@ import (
 	leanpq "leanvm.org/go"
 )
 
-func TestRealXMSSOwnershipWorkerAcceptsNonzeroLeafAndRejectsCorruption(t *testing.T) {
+func realXMSSOwnershipRunner(t *testing.T) *worker.Runner {
+	t.Helper()
 	binary := filepath.Join(t.TempDir(), "pq8288-worker")
 	build := exec.Command("go", "build", "-tags", "leanvm", "-o", binary, "./cmd/pq8288-worker")
 	build.Dir = ".."
@@ -33,7 +34,12 @@ func TestRealXMSSOwnershipWorkerAcceptsNonzeroLeafAndRejectsCorruption(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer runner.Close()
+	t.Cleanup(runner.Close)
+	return runner
+}
+
+func TestRealXMSSOwnershipWorkerAcceptsNonzeroLeafAndRejectsCorruption(t *testing.T) {
+	runner := realXMSSOwnershipRunner(t)
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 	if err := runner.Ready(ctx); err != nil {

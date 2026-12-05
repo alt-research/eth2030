@@ -393,6 +393,9 @@ func loadGenesisFile(cfg *Config) (*coreconfig.Genesis, error) {
 		Alloc:      alloc,
 		BaseFee:    baseFee,
 	}
+	if err := genesis.ValidatePQGenesisRequests(); err != nil {
+		return nil, err
+	}
 	return genesis, nil
 }
 

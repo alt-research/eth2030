@@ -81,6 +81,9 @@ func (g *Genesis) Validate() error {
 	if err := g.Config.Validate(); err != nil {
 		return fmt.Errorf("%w: %v", ErrInvalidGenesis, err)
 	}
+	if err := g.ValidatePQGenesisRequests(); err != nil {
+		return err
+	}
 	if g.GasLimit == 0 {
 		return ErrGenesisZeroGasLimit
 	}

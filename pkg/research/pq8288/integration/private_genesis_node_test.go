@@ -8,6 +8,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"math/big"
 	"net"
 	"net/http/httptest"
 	"os"
@@ -18,6 +19,7 @@ import (
 
 	"github.com/eth2030/eth2030/core/config"
 	worker "github.com/eth2030/eth2030/core/pq8288"
+	"github.com/eth2030/eth2030/core/pqrequests"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine"
 	"github.com/eth2030/eth2030/engine/payload"
@@ -25,12 +27,21 @@ import (
 	"github.com/eth2030/eth2030/node"
 	"github.com/eth2030/eth2030/p2p"
 	leanvm "github.com/eth2030/eth2030/pqlab/crypto"
+	leanpq "leanvm.org/go"
 )
 
 // Two real durable nodes and Engine HTTP handlers compose the source-built SDK
 // worker, HTTP pool admission, builder stripping, import, forkchoice and restart.
 // This does not replace the separate CL/VC process/finality acceptance gate.
 func TestPrivatePQ8288GenesisTwoNodeEngineHTTPAggregationAndRestart(t *testing.T) {
+	runPrivatePQ8288GenesisTwoNode(t, false)
+}
+
+func TestPrivatePQ8288GenesisRequestsEngineHTTPAggregationAndRestart(t *testing.T) {
+	runPrivatePQ8288GenesisTwoNode(t, true)
+}
+
+func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 	binary := filepath.Join(t.TempDir(), "pq8288-worker")
 	build := exec.Command("go", "build", "-tags", "leanvm", "-o", binary, "./cmd/pq8288-worker")
 	build.Dir = ".."
@@ -60,6 +71,41 @@ func TestPrivatePQ8288GenesisTwoNodeEngineHTTPAggregationAndRestart(t *testing.T
 	initial.SetState(p.Sender, types.Hash{}, types.Hash(signed.Claim.Key))
 	zero := uint64(0)
 	cfg.PQ8288 = &config.PQ8288Config{Profile: types.PQ8288GenesisRevision, Time: &zero}
+	var expectedRequests [][]byte
+	if withRequests {
+		cfg.PQ8288.Requests = config.PQRequestsGenesisProfile
+		key, err := leanpq.GenerateXmssSecretKey()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer key.Close()
+		public, err := key.PublicKey()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for role, address := range types.PQGenesisRequestAddresses() {
+			record := make([]byte, [3]int{96, 64, 32}[role])
+			copy(record, public[:])
+			if len(record) >= 64 {
+				record[32] = 1
+				record[63] = 0x55
+			}
+			if len(record) >= 96 {
+				record[95] = 0x82
+			}
+			message, err := pqrequests.PQGenesisOwnershipMessage(cfg.ChainID, address, record)
+			if err != nil {
+				t.Fatal(err)
+			}
+			signature, err := key.Sign([32]byte(message), uint32(30+role))
+			if err != nil {
+				t.Fatal(err)
+			}
+			p.Frames = append(p.Frames, types.Frame8141{Mode: types.ModeSender, Target: &address, Value: big.NewInt(1), Limits: types.FrameGasLimits{Execution: 500000, State: 1000000}, Data: append(bytes.Clone(record), signature[:]...)})
+			expectedRequests = append(expectedRequests, append([]byte{byte(role + 7)}, record...))
+		}
+		signed = resignExecution(t, sdk, p, executionSeed)
+	}
 	wire := pqGenesisWire(t, p, initial, cfg, app)
 	configs := []node.Config{pqNodeConfig(t, wire), pqNodeConfig(t, wire)}
 	for i := range configs {
@@ -134,6 +180,16 @@ func TestPrivatePQ8288GenesisTwoNodeEngineHTTPAggregationAndRestart(t *testing.T
 		t.Fatal("get real aggregate", err)
 	}
 	ep := built.ExecutionPayload
+	if withRequests {
+		if len(built.ExecutionRequests) != len(expectedRequests) {
+			t.Fatal("missing private request families", len(built.ExecutionRequests))
+		}
+		for i, expected := range expectedRequests {
+			if !bytes.Equal(built.ExecutionRequests[i], expected) {
+				t.Fatalf("private request family %d differs", i+7)
+			}
+		}
+	}
 	var historical payload.GetPayloadV6Response
 	if err := clients[0].call("engine_getPayloadV6", &historical, started.PayloadID); err == nil {
 		t.Fatal("old payload method accepted private timestamp")

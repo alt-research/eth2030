@@ -266,6 +266,9 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		logStart := len(db.GetLogs(txHash))
 		db.ClearTransientStorage()
 		left, frameErr := evm.RunFrame8141(i)
+		if err := evm.LocalFailure(); err != nil {
+			return nil, 0, err
+		}
 		result := types.FrameResult8141{Status: types.ReceiptStatusSuccessful,
 			GasUsed: types.FrameGasLimits{Execution: frame.Limits.Execution - left,
 				State: ctx.Results[i].GasUsed.State},

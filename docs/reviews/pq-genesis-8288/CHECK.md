@@ -68,11 +68,14 @@ The system contracts must verify XMSS ownership before emitting those records.
 Historical 0x05/0x06 registration lists remain in CL only for a pre-fork parent;
 a PQ-from-genesis EL must not continue producing them.
 
-- [ ] Read the latest PQ/EIP-8205 request and signed-binding authorities and freeze any still-unspecified private ABI/domain choices explicitly.
-- [ ] Add genuine XMSS verification with fail-closed local verifier failure handling, bounded admission/queues and exact 0x07/0x08/0x09 encodings/caps.
-- [ ] Bind the new allocations/profile at genesis and disable legacy registration production for the private PQ profile while preserving historical implementations.
+- [x] Read the latest PQ/EIP-8205 request and signed-binding authorities and freeze any still-unspecified private ABI/domain choices explicitly.
+- [x] Add genuine XMSS verification with fail-closed local verifier failure handling, bounded admission/queues and exact 0x07/0x08/0x09 encodings/caps.
+- [x] Bind the new allocations/profile at genesis and disable legacy registration production for the private PQ profile while preserving historical implementations.
 - [ ] Qualify real signed requests through EL processing, CL application, replay/restart and independent negative controls.
 
 - [x] Extend the pinned disposable helper to genuine XMSS verification, retaining completed rejection versus native panic/local unavailability.
 - [x] Accept an actual nonzero-leaf SDK signature and reject different key/message, corrupted and incorrectly sized signatures; fail closed after worker shutdown.
-- [ ] Connect that verifier to private EVM admission and preserve local failure through caught nested calls before queue integration.
+- [x] Connect that verifier to private EVM admission and preserve local failure through caught nested calls before queue integration.
+- [x] Match genuine admission and bounded FIFO drainage against independent Geth EVM state without changing historical oracle roots.
+- [x] Execute all three signed requests within a real PQ wallet transaction, aggregate it, import/restart two durable nodes and download/execute it over encrypted eth/74 on a third fresh node.
+- [ ] Require the new current-source full-module/native qualification and CL/VC finality before publication/merge.

@@ -221,7 +221,13 @@ func applyAmsterdamMessage(cfg *corconfig.ChainConfig, db state.StateDB, header 
 		}
 	}
 	if budget.StateGasUsed < 0 {
+		if err := evm.LocalFailure(); err != nil {
+			return nil, err
+		}
 		return nil, errors.New("negative transaction state gas")
+	}
+	if err := evm.LocalFailure(); err != nil {
+		return nil, err
 	}
 	stateUsed := uint64(budget.StateGasUsed)
 	if budget.Gas > msg.GasLimit || budget.StateGasReservoir > msg.GasLimit-budget.Gas {

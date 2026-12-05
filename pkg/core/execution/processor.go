@@ -414,7 +414,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 			}
 		}
 
-		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate})
+		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate, PQ8288Runner: p.pq8288Runner})
 		if cancelled := p.contextError(); cancelled != nil {
 			return nil, cancelled
 		}
@@ -832,6 +832,10 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			if config.IsPQRegistration(header.Time) {
 				systems = append(systems, config.PQRegistration.ValidatorAddress, config.PQRegistration.BuilderAddress)
 			}
+			if config.IsPQRequests(header.Time) {
+				addresses := types.PQGenesisRequestAddresses()
+				systems = append(systems, addresses[:]...)
+			}
 			evm.SetSystemContracts8298(systems)
 		}
 		if pq := config.PQDraft; pq != nil && pq.Time != nil && header.Time >= *pq.Time {
@@ -866,6 +870,13 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 				if _, exists := precompileAddrs[address]; exists {
 					return nil, fmt.Errorf("PQ registration address %s overlaps an active precompile", address.Hex())
 				}
+			}
+		}
+		if config.IsPQRequests(header.Time) {
+			var err error
+			precompileAddrs, err = evm.ConfigurePQRequestXMSS(precompileAddrs)
+			if err != nil {
+				return nil, err
 			}
 		}
 		evm.SetPrecompiles(precompileAddrs)
@@ -903,8 +914,12 @@ func ApplyTransactionWithBALGetHash(config *corconfig.ChainConfig, getHash vm.Ge
 // ApplyTransactionWithBALContext preserves consensus rules and BAL hooks while
 // allowing a local builder to cancel EVM work. Cancellation is never a validity
 // verdict and must abort the build rather than excuse an IL omission.
-func ApplyTransactionWithBALContext(ctx context.Context, config *corconfig.ChainConfig, getHash vm.GetHashFunc, statedb state.StateDB, header *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker) (*types.Receipt, uint64, error) {
-	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx})
+func ApplyTransactionWithBALContext(ctx context.Context, config *corconfig.ChainConfig, getHash vm.GetHashFunc, statedb state.StateDB, header *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker, runners ...*pq8288.Runner) (*types.Receipt, uint64, error) {
+	var runner *pq8288.Runner
+	if len(runners) != 0 {
+		runner = runners[0]
+	}
+	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx, PQ8288Runner: runner})
 }
 
 // applyTransaction is the internal implementation that accepts an optional GetHash function.
@@ -1050,9 +1065,13 @@ func applyTransactionInternal(config *corconfig.ChainConfig, getHash vm.GetHashF
 	if len(tracing) > 0 {
 		options.vmConfig = tracing[0]
 	}
+	gasBefore := *gp
 	result, err := applyMessageWithOptions(config, getHash, statedb, header, &msg, gp, options, tracker)
 	if err != nil {
 		statedb.RevertToSnapshot(snapshot)
+		if errors.Is(err, pq8288.ErrUnavailable) {
+			*gp = gasBefore
+		}
 		return nil, 0, err
 	}
 
@@ -1831,6 +1850,9 @@ func executeMessage(config *corconfig.ChainConfig, getHash vm.GetHashFunc, state
 		returnData, gasRemaining, execErr = evm.Call(msg.From, *msg.To, msg.Data, gasLeft, msg.Value)
 	}
 
+	if err := evm.LocalFailure(); err != nil {
+		return nil, err
+	}
 	// Calculate gas used = intrinsic + (gasLeft - gasRemaining)
 	gasUsed := igas + (gasLeft - gasRemaining)
 

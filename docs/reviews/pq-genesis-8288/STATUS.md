@@ -300,3 +300,16 @@ regression fails before the repair. The handler now reuses the existing strict
 controls pass. The genuine two-node/restart/encrypted-peer campaign also passes
 with hexadecimal requests, correcting its earlier Go-to-Go test encoding.
 Live transaction inclusion and CL request application are still being measured.
+
+The live signed transaction is accepted by both ELs after the DATA repair, but
+late-slot ePBS proposals can be reorganized away. Canonical rollback restored
+the sender nonce without restoring its full public-pool witness. A real signed
+inline-PROOF node regression reproduces this loss. Private canonical reorgs now
+recover locally admitted complete Frame inputs from the existing transaction
+journal, bind/check their private IDs and run normal current-head admission.
+They never fabricate a stripped witness or change block validity. Lookup streams
+past oversized unrelated lines, bounds records/results and ignores remote/non-Frame
+entries; its codec and race controls pass. The node reorg regression now retains
+the exact original bytes and ID. Historical mode-3 RPC/P2P/reorg and deferred
+Bogotá regressions still pass, and the complete main module builds. Live recovery
+and final source-wide qualification remain outstanding.

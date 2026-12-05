@@ -88,3 +88,4 @@ a PQ-from-genesis EL must not continue producing them.
 
 - [x] Reproduce the live production coordinator's unintended Bogotá list-view requirement with a failing empty-private-block regression; align it with the already-selected private FCU V4 contract and retain the original deferred-FOCIL regression.
 - [x] Reproduce nonempty CL request DATA failing the private V7 handler's accidental base64 decoder; reuse the existing strict hexadecimal request decoder and require canonical wire encoding in the native Engine campaign.
+- [x] Reproduce loss of a confirmed private transaction from the public pool after canonical rollback; recover exact complete witnesses from the existing local journal under bounded streaming and normal current-head admission.

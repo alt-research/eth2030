@@ -63,11 +63,13 @@ func (n *Node) applyExecutionTarget(target syncbeacon.ExecutionTarget) error {
 			return fmt.Errorf("%w: Bogotá list view is unresolved", chain.ErrStateNotFound)
 		}
 	}
+	oldHead := n.blockchain.CurrentBlock()
 	if err := n.blockchain.ApplyForkchoice(target.Head, target.Safe, target.Finalized); err != nil {
 		return err
 	}
 	n.txPool.SetForkRules(n.blockchain.Config(), n.blockchain.CurrentBlock().Time())
 	n.txPool.Reset(n.blockchain.State(), n.blockchain.CurrentBlock().Header())
+	n.restorePrivatePQReorgWitnesses(oldHead, n.blockchain.CurrentBlock())
 	return nil
 }
 

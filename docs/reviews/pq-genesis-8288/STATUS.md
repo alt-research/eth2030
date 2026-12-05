@@ -55,3 +55,21 @@ or root is changed. Cross-profile pool/execution guards preserve identity.
 All core/types, core/config, core/execution and txpool tests pass, and the entire
 main Go module builds. This is a codec/config checkpoint, not completed native
 aggregate execution, worker isolation, CL proof carriage or composed finality.
+
+## Real disposable-worker checkpoint
+
+The native helper builds directly from the pinned leanVM 0.19.2 module. Each
+bounded public-input job gets a disposable OS process; cancellation and Close
+kill and join actual work, and a fixed admission budget has no waiting queue.
+The runner copies and verifies the executable against its supplied build hash.
+Crashes, malformed/oversized responses, wrong revisions and local backend errors
+remain unavailable, never a cryptographic rejection. The pinned Rust SDK's two
+specific malformed-proof/exact-claim rejection messages are distinguished from
+panic, guest-build and unknown failures.
+
+Race-enabled transport tests pass. A real source-built helper proves two fresh
+leanSPHINCS signatures, verifies against a separate native consumer, rejects wrong
+messages, subsets and version prefixes, recursively discards a claim and rejects
+its subsequent use. The native test passes in 5.87 seconds (154,768-byte initial
+proof, 184,028-byte recursive proof). These are actual proof bytes, not the unit
+transport fixtures. Node/Engine/CL integration remains unfinished.

@@ -14,3 +14,11 @@ implementation, existing tests and immutable expected roots.
 - [ ] Run two native EL/CL/VC pairs to nonoptimistic common finality with actual PQ transactions, negative proof controls, restart and peer catch-up.
 - [ ] Qualify all three CL aggregate transports and committee rotation, independent proof verification, affected full/race tests and builds.
 - [ ] Submit English PRs, require all applicable checks at their actual heads, and merge normally without bypassing review.
+
+### Disposable native prover/verifier
+
+- [x] Build a source-pinned real leanVM helper with a bounded single-job protocol.
+- [x] Terminate and join actual native work on cancellation/close; bound concurrency, input and output.
+- [x] Keep SDK panic/build/local failures separate from completed cryptographic rejection.
+- [x] Pass race-enabled transport fault controls and actual source-built signature/prove/verify/prune/rejection acceptance.
+- [ ] Integrate the worker into native building/import and validate full block commitments and retained proof availability.

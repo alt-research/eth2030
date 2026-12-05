@@ -1537,3 +1537,20 @@ Configure explicit devnet addresses and an exact request registry. Current CL
 2f2bf7128c uses tags 0x05/0x06; EIP draft tags 0x06/0x07 are provisional and
 remain a distinct profile. Deployment salts/addresses are not finalized by the
 draft. Producer, native paired-client acceptance and CI remain in progress.
+
+### Registration execution checkpoint
+
+Both explicit source profiles now run the actual validator and builder contracts
+through the shared construction/import finalizer. Required missing/reverting
+queues invalidate the block and roll back withdrawals and earlier drains. New
+regressions exposed unjournaled SSTORE original-value boundary changes between
+system calls; these boundaries now revert with the enclosing block snapshot.
+No original fixture, root, skip or previous PQ/PROOF implementation was changed.
+
+Real pinned leanXMSS signatures pass admission and dequeue in both the native
+and independent geth EVM, with equal complete state roots after each stage.
+Negative chain/BLS/XMSS/signature/leaf/length/fee cases, prefork fee/initial reset,
+inhibition/re-enable, both 1,024-record caps, FIFO, gas exclusion and actual init
+code pass. The immutable upstream source and offline verifier preserve the exact
+contract bytes. Focused config/eips/execution/state tests pass. Engine, paired
+current-Heze CL activation, full-suite and hosted qualification remain pending.

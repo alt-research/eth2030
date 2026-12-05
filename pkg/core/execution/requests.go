@@ -68,6 +68,10 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 		return nil, nil
 	}
 
+	if err := cfg.ValidatePQRegistration(); err != nil {
+		return nil, err
+	}
+
 	depositAddress := cfg.DepositContractAddress
 	if depositAddress.IsZero() {
 		depositAddress = types.DepositContractAddress
@@ -94,6 +98,16 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 		queues = append(queues,
 			requestQueue{types.BuilderDepositRequestAddress, types.BuilderDepositRequestType, true},
 			requestQueue{types.BuilderExitRequestAddress, types.BuilderExitRequestType, true},
+		)
+	}
+	if cfg.IsPQRegistration(header.Time) {
+		validatorKind, builderKind, err := cfg.PQRegistration.RequestTypes()
+		if err != nil {
+			return nil, err
+		}
+		queues = append(queues,
+			requestQueue{cfg.PQRegistration.ValidatorAddress, validatorKind, true},
+			requestQueue{cfg.PQRegistration.BuilderAddress, builderKind, true},
 		)
 	}
 	var group *vm.EVM

@@ -62,7 +62,7 @@ func TestPQRegistrationRejectsAmbiguousNetworkParameters(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			c := registrationConfig()
 			test.change(c)
-			if c.Validate() == nil {
+			if c.ValidatePQRegistration() == nil {
 				t.Fatal("ambiguous profile accepted")
 			}
 		})

@@ -826,3 +826,13 @@ module allowlist); `debug_setHead`/`debug_dumpBlock` remain unwired dead code
 - [ ] Obtain required GitHub review for PR184; public/independent-client, SDK leaf/history and CL legacy/toolchain gates remain separate.
 
 See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
+
+## Current Heze registration and PoP qualification (2026-12-05)
+
+- [x] Preserve PR184 implementation and all previous qualification records.
+- [x] Execute exact EIP-8483 contract bytecode with real leaf-0 PoP and strict system calls.
+- [x] Verify both request registries, atomic rollback, activation, reorg and restart.
+- [x] Pass complete default/race suites, real SDK module, builds, vet and independent baseline.
+- [x] Refresh source-bound receipts from fresh complete execution logs; run all Python controls.
+- [ ] Pass hosted CI at the final head and publish a reviewable PR.
+- [ ] Complete current-Heze paired CL/EL activation and normal reviewed merge.

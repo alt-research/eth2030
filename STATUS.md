@@ -1579,3 +1579,19 @@ passes affected vet. Added source-integrity and existing-empty-allocation tests
 also pass with the complete affected suites. The bytecode verifier enforces the
 same source/hash/size checks with Python optimization enabled. These are local
 EL results, not current-Heze whole-node or hosted-CI qualification.
+
+### Complete EL registration qualification refresh
+
+Source a1cab836 passes 24,848 named default tests and the same 24,848 named
+race tests across all 250 main-module packages. The 124 optional skips are the
+unchanged default inventory; no registration test is skipped. The separate
+real-SDK module passes 166 tests without skips. Full builds, vet and all 12
+independent geth baseline cases pass. All 177 Python controls pass both normally
+and with optimization. Original receipts remain byte-for-byte in per-directory
+`history/pre-registration-1ab9eae6/` archives. Current receipts bind the fresh
+source, full/race logs and actual binaries.
+
+The first hosted run failed the intended source-fingerprint guard on stale
+pre-registration receipts. This refresh corrects the evidence after real
+execution; the guard is unchanged. Hosted CI, current-Heze paired-node acceptance
+and required repository review remain open.

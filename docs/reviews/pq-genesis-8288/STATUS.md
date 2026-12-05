@@ -386,3 +386,39 @@ seventy-five-second HTTP client budget, retaining every aggregate, request,
 state/receipt, restart and encrypted-peer assertion. This changes no consensus
 clock, verifier or expected root. Fresh complete source qualification and hosted
 Linux results remain required after this correction.
+
+
+## Final local qualification after the budget repair
+
+At unchanged executable sources through c2d70479 (plan-only descendant bdaa152b),
+the complete default and complete race module each pass 24,919 named cases across
+231 tested and 21 no-test packages. Both retain exactly the original 124 skipped
+optional cases; no new skip or removed test is introduced. All seven genuine SDK
+packages pass 207 race cases without skips/failures, including the full actual
+request/aggregate/Engine/restart/encrypted-peer assertions with the explicit
+bounded budget. Current native/default/CGO-disabled suites, vet/build/version
+checks and the independent 12-case Geth baseline also pass.
+
+Current A-E, native M1, PROOF, adoption and wallet qualification reports are
+regenerated from those complete actual logs. All their required consumers pass
+in both main modes and the real SDK module. Exact previous A reports are archived
+under `evidence/hegota-a/history/pre-pq-genesis-9b9b612f`; historical source/run
+identities remain unchanged. All 177 Hegota Python regressions pass in ordinary
+and optimized mode. Every current source/report validator passes, including
+runtime/helper/workflow hashes and all original acceptance guards.
+
+The new EL binaries restore both original roughly 750-block histories and resume
+the existing announce-pull CL/VC processes. Fresh common finality reaches epoch
+118, and both retain the same finalized successful transaction, nonce/storage and
+independently verified nonempty aggregate/negative controls. The public process
+receipt appends this source-specific follow-up without relabelling earlier
+transport captures. The updated genesis-first plan is
+`docs/plans/pq-devnet-2026-12-04/GENESIS_8288_2026-12-06.md`.
+
+CL's complete local release execution covers all 2,138 cases: 2,128 pass and the
+ten Web3Signer cases initially fail because the test PATH omitted the installed
+Java 25. All ten are rerun together from the original unchanged-code test binary
+with correct JAVA_HOME/Cargo manifest environment and pass, with zero filtering
+or ignores in that rerun. The complete initial log remains failed; it is not
+relabeled as a single green run. Six original release ignores remain unchanged.
+Current-head hosted CL/EL CI and ordinary review/merge are still required.

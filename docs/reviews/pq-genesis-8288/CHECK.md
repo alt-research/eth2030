@@ -95,5 +95,8 @@ a PQ-from-genesis EL must not continue producing them.
 - [x] Finish announce-pull fresh common finality and publish public process receipts without any signing secrets/history.
 - [ ] Qualify remaining current CL suites and exact PR-head CI before normal merges.
 
-- [ ] Refresh source-bound A-E/PROOF/adoption/wallet/M1 evidence from actual current full/race/native executions after PR188 detects stale fingerprints; preserve all checker guards and historical source identities.
-- [ ] Qualify bounded explicit Engine request/build timeouts for cold real-SDK Linux proving; preserve the eight-second default, all crypto assertions, cancellation and replacement/close controls.
+- [x] Refresh source-bound A-E/PROOF/adoption/wallet/M1 evidence from actual current full/race/native executions after PR188 detects stale fingerprints; preserve all checker guards and archive the exact prior reports.
+- [x] Qualify bounded explicit Engine request/build timeouts locally with full/default/race/native suites and actual retained-chain recovery; preserve the eight-second default and every crypto/cancellation/replacement/close assertion. Require hosted Linux acceptance separately.
+
+- [x] Pass all 177 Hegota Python regressions in ordinary and optimized modes, all source/report validators, the 12-case independent baseline, current builds/vet and immutable runtime checks.
+- [ ] Require PR188 and PR30 applicable checks at their current heads, required review and normal merges; preserve all original branch ancestry.

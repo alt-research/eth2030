@@ -276,3 +276,7 @@ func encodeStripped8288(raw []byte, stripped map[int]uint64) ([]byte, error) {
 	}
 	return packProofFields8288(fields, frames)
 }
+
+// Aggregatable8288 is a structural predicate; actual raw proof verification is
+// still mandatory before it may enter a block aggregate.
+func (p *FrameProof12714) Aggregatable8288(index int) bool { return p.eligible8288(index) }

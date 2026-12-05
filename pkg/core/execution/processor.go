@@ -12,6 +12,7 @@ import (
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/gaspool"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
@@ -140,6 +141,7 @@ var (
 
 // StateProcessor processes blocks by applying transactions sequentially.
 type StateProcessor struct {
+	pq8288Runner       *pq8288.Runner
 	ctx                context.Context
 	config             *corconfig.ChainConfig
 	getHash            vm.GetHashFunc
@@ -150,6 +152,14 @@ type StateProcessor struct {
 // NewStateProcessor creates a new state processor.
 func NewStateProcessor(config *corconfig.ChainConfig) *StateProcessor {
 	return &StateProcessor{config: config}
+}
+
+// WithPQ8288Runner binds the source-pinned bounded native worker at node startup.
+// Nil remains fail-closed whenever a nonempty aggregate must be verified.
+func (p *StateProcessor) WithPQ8288Runner(runner *pq8288.Runner) StateProcessor {
+	clone := *p
+	clone.pq8288Runner = runner
+	return clone
 }
 
 // WithContext owns cancellation only for this processor copy, such as historical replay.
@@ -282,6 +292,19 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 		return nil, err
 	}
 
+	var aggregate *pq8288.Verified
+	if p.config.IsPQ8288(header.Time) || header.DependencyProofHash != nil || header.BlockDepsHash != nil {
+		ctx := p.ctx
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		verified, err := pq8288.VerifyBlock(ctx, p.pq8288Runner, block, p.config.IsPQ8288(header.Time))
+		if err != nil {
+			return nil, err
+		}
+		aggregate = verified
+	}
+
 	// Determine if BAL tracking is active for this block.
 	balActive := p.config != nil && p.config.IsAmsterdam(header.Time)
 
@@ -391,7 +414,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 			}
 		}
 
-		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx})
+		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate})
 		if cancelled := p.contextError(); cancelled != nil {
 			return nil, cancelled
 		}
@@ -767,6 +790,7 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			IsEIP8504:         config.IsEIP8504(header.Time),
 			IsProof12714:      config.IsProof12714(header.Time),
 			IsProofClaims:     config.IsProofClaims(header.Time),
+			IsPQ8288:          config.IsPQ8288(header.Time),
 			IsEIP8298Deferred: config.IsEIP8298Deferred(header.Time),
 			IsEIP8298Latest:   config.IsLatestAdoption(header.Time),
 			IsHogota:          rules.IsHogota,

@@ -9,6 +9,7 @@ import (
 	"math/big"
 
 	"github.com/eth2030/eth2030/core/framepay"
+	"github.com/eth2030/eth2030/core/pq8288"
 	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/crypto"
@@ -109,6 +110,7 @@ type StateDB interface {
 
 // Config holds EVM configuration options.
 type Config struct {
+	PQ8288Verified         *pq8288.Verified // Immutable exact transaction-derived block proof evidence.
 	FrameAssertionTrace    func() *AssertionTrace7906
 	OnFrameLegacyNonceRead func(types.Address)                                  // optional nonce dependency instrumentation
 	OnFrameRecovery8151    func(types.Address, types.Hash, types.Address, bool) // paid public-prefix recovery
@@ -277,6 +279,7 @@ func runPrecompile(p PrecompiledContract, input []byte, gas uint64) ([]byte, uin
 // the correct jump table. The caller (processor) converts ChainConfig.Rules
 // into this struct to avoid a circular import.
 type ForkRules struct {
+	IsPQ8288          bool
 	IsEIP8298         bool
 	IsEIP7906         bool
 	IsEIP8504         bool

@@ -211,6 +211,14 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 	if len(tracing) > 0 {
 		vmConfig = tracing[0]
 	}
+	if profile := tx.ProofProfile12714(); profile != nil {
+		for index := range profile.Frames {
+			if profile.IsStripped8288(index) && (!config.IsPQ8288(header.Time) || !vmConfig.PQ8288Verified.MatchesCommitments(header)) {
+				return nil, 0, errors.New("stripped proof requires verified matching block commitments")
+			}
+		}
+	}
+
 	if config.IsEIP7906(header.Time) {
 		journal := newAssertionState7906(db, txHash)
 		db, vmConfig.FrameAssertionTrace = journal, journal.index

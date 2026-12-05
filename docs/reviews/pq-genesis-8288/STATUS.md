@@ -87,3 +87,28 @@ The parent also checks the exact requested proving statement and re-verifies
 returned proof bytes, rather than trusting worker-returned claims. Race-enabled
 types/config/worker tests and repeated actual process proving/pruning pass.
 Engine storage/retrieval, native building/import and CL SSZ are still in progress.
+
+## Native execution and final-selection aggregation checkpoint
+
+Block verification derives exact dependencies from validated stripped frames
+before deriving commitments. It distinguishes unavailable retained proof data
+from completed invalidity. Its opaque evidence authorizes only the designated
+protocol verifier's exact message/key pairs and matching block commitments.
+StateProcessor checks the proof before pre-execution state changes. EVM execution
+requires that evidence for every stripped frame, retains verifier entry/access
+semantics and charges the full proof-frame execution limit.
+
+Real SDK/worker acceptance now executes the actual HASCLAIM wallet and contract
+SSTORE for complete and aggregate-stripped forms. Both have identical private
+transaction IDs, gas and state roots; stripped execution without verified
+matching evidence fails without state leakage. The production aggregation helper
+operates on the final selected complete transaction set, preserves the original
+pooled witnesses and sidecars, and leaves excess local proving work inline.
+Builders integrate it after ordinary complete-proof execution and derive the
+new trie root and paired commitments. Optional prover failure can retain complete
+inline witnesses; aggregate-only input cannot take that fallback.
+
+All affected types/config/worker/VM/execution/builder/pool suites pass; focused
+race and real-process crypto/execution controls pass, and the main module builds.
+This does not yet establish Engine transport, durable proof retrieval or native
+CL/EL/VC composed finality. Those remain the next mandatory gates.

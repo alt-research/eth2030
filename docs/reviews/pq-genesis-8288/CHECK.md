@@ -26,3 +26,9 @@ implementation, existing tests and immutable expected roots.
 - [x] Add paired private header commitments with independent immutable Python/RLP/Keccak vectors.
 - [x] Keep proof bytes outside the RLP body, distinguish empty from unavailable, preserve owned proof availability through actual genesis allocation.
 - [x] Check the worker's returned proving statement and re-verify its proof; repeat real process and race controls.
+
+- [x] Derive exact block dependencies before commitments and verify opaque protocol-specific claim evidence.
+- [x] Enforce proof availability/validity before StateProcessor mutations and require matching verified evidence for stripped EVM execution.
+- [x] Execute a real SDK-authorized HASCLAIM wallet and contract write with equal inline/aggregate gas, ID and state root; reject absent evidence without state leakage.
+- [x] Integrate production final-selection aggregation into builders, preserving complete pooled witnesses, sidecars and optional inline fallback.
+- [ ] Wire the pinned worker through native node/chain lifecycle and qualify actual Engine/proof storage/CL/P2P composition.

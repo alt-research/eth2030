@@ -29,7 +29,7 @@ type AssertionTrace7906 struct {
 
 func (evm *EVM) assertionTrace7906() (*AssertionTrace7906, error) {
 	f := evm.frame8141
-	if !evm.forkRules.IsEIP7906 || f == nil || f.Tx.Frames[f.Index].Mode != types.ModeAssert7906 || evm.Config.FrameAssertionTrace == nil {
+	if !evm.forkRules.IsEIP7906 || f == nil || !f.Tx.IsAssertionFrame7906(f.Index) || evm.Config.FrameAssertionTrace == nil {
 		return nil, ErrAssertionTrace7906
 	}
 	return evm.Config.FrameAssertionTrace(), nil

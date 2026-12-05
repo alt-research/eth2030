@@ -1,0 +1,26 @@
+{
+  "revision": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
+  "observed_date": "2026-12-05",
+  "candidate_pr": "https://github.com/ethereum/EIPs/pull/12714",
+  "merged": false,
+  "previous_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "profile": {
+    "proof_mode": 3,
+    "public_activation": false,
+    "aggregation": false,
+    "genesis_revision_field": "proof12714Revision",
+    "existing_database_revision_change": "incompatible"
+  },
+  "sources": [
+    {
+      "path": "specs/hegota/experiments/proof-claims-75fa26cc/eip-8141.md",
+      "url": "https://github.com/lightclient/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+      "sha256": "36a6a8af100ae864118620a74d744ccfda6972782a061c6f0f9426286f8d0bc3"
+    },
+    {
+      "path": "specs/hegota/experiments/proof-claims-75fa26cc/transaction-hash-vectors.json",
+      "url": "https://github.com/lightclient/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/assets/eip-8141/transaction-hash-vectors.json",
+      "sha256": "5f61507613fd741165b7a7013dc1831c51526d68649f603408fad222076ef3ac"
+    }
+  ]
+}

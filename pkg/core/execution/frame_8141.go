@@ -258,7 +258,7 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		}
 		if frameErr != nil {
 			result.Status = types.ReceiptStatusFailed
-			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == types.ModeProof12714) || prefixOnly {
+			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || prefixOnly {
 				return nil, 0, fmt.Errorf("EIP-8141 verify frame %d: %w", i, frameErr)
 			}
 		} else {

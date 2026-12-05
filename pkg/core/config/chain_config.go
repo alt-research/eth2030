@@ -725,5 +725,9 @@ func (c *ChainConfig) IsEIP8504(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.EIP8504Time, time)
 }
 func (c *ChainConfig) FrameExtensions(time uint64) types.FrameExtensions {
-	return types.FrameExtensions{Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
+	revision := ""
+	if c.IsProofClaims(time) {
+		revision = c.Proof12714Revision
+	}
+	return types.FrameExtensions{Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), ProofClaimsRevision: revision, Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
 }

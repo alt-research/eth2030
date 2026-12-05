@@ -15,6 +15,14 @@ import (
 
 // Real leanSPHINCS authorization through the explicitly selected latest node VM.
 func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
+	testProofClaimsFreshPQPrimaryExecution(t, types.ProofClaimsRevision)
+}
+
+func TestProofClaimsMode3FreshPQPrimaryExecution(t *testing.T) {
+	testProofClaimsFreshPQPrimaryExecution(t, types.LatestProofClaimsRevision)
+}
+
+func testProofClaimsFreshPQPrimaryExecution(t *testing.T, revision string) {
 	b, err := leanvm.New(2)
 	if err != nil {
 		t.Fatal(err)
@@ -27,7 +35,7 @@ func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
 	p, db, cfg, h := proofFixture12714(t)
 	// Old-profile wallet: trusted key from slot0, trusted verifier hardcoded,
 	// canonical-message declaration required, then sender+payment approval.
-	cfg.Proof12714Revision = types.ProofClaimsRevision
+	cfg.Proof12714Revision = revision
 	cfg.Proof12714Verifiers = config.ProofClaimsVerifiers()
 	db.SetCode(p.Sender, latestPQWallet(cfg.Proof12714Verifiers.LeanSPHINCS))
 	db.SetState(p.Sender, types.Hash{}, types.Hash(probe.Claim.Key))
@@ -38,6 +46,11 @@ func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
 	p.Frames[1].Data = nil
 	p.Frames[1].Limits.Execution = 20000
 	p.Frames = append(p.Frames, types.Frame8141{Mode: types.ModeSender, Target: &app, Limits: types.FrameGasLimits{Execution: 30000, State: 200000}})
+	p, err = p.WithProofClaimsRevision(revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p.Frames[0].Mode = p.ProofMode()
 	digest, err := p.SigningHash()
 	if err != nil {
 		t.Fatal(err)
@@ -53,7 +66,7 @@ func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	bad, err := types.DecodeProof12714(badRaw)
+	bad, err := types.DecodeProofClaimsAtRevision(badRaw, revision)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +81,7 @@ func TestProofClaimsFreshPQPrimaryExecution(t *testing.T) {
 		t.Fatal("invalid PQ transaction leaked state/fee/capacity")
 	}
 	t.Run("valid-foreign-key", func(t *testing.T) {
-		foreign, err := types.DecodeProof12714(badRaw)
+		foreign, err := types.DecodeProofClaimsAtRevision(badRaw, revision)
 		if err != nil {
 			t.Fatal(err)
 		}

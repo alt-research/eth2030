@@ -44,6 +44,11 @@ type Config struct {
 	// When 0, defaults to P2PPort.
 	DiscoveryPort int
 
+	// DiscoveryV4 and DiscoveryV5 explicitly enable authenticated UDP discovery.
+	// Both default to false; static peer dialing remains available independently.
+	DiscoveryV4 bool
+	DiscoveryV5 bool
+
 	// Bootnodes is a comma-separated list of enode URLs used for bootstrapping.
 	Bootnodes string
 

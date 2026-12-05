@@ -213,7 +213,7 @@ func (evm *EVM) approve8141(target types.Address, scope uint64) error {
 }
 
 func opApprove8141(_ *uint64, evm *EVM, contract *Contract, memory *Memory, stack *Stack) ([]byte, error) {
-	if evm.frame8141.Tx.Frames[evm.frame8141.Index].Mode == types.ModeAssert7906 {
+	if evm.frame8141.Tx.IsAssertionFrame7906(evm.frame8141.Index) {
 		return nil, ErrWriteProtection
 	}
 	offset, length, scope := stack.Pop(), stack.Pop(), stack.Pop()
@@ -248,7 +248,7 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 		}()
 	}
 	evm.returnData = nil
-	if ctx.Tx.ProofProfile12714() != nil && frame.Mode == types.ModeProof12714 {
+	if ctx.Tx.ProofProfile12714() != nil && frame.Mode == ctx.Tx.ProofMode12714() {
 		return evm.runProof12714(index)
 	}
 	if frame.Mode == types.ModeProof8504 {
@@ -314,7 +314,7 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 	}
 	evm.TxContext.Origin = caller
 	previousStatic := evm.readOnly
-	evm.readOnly = frame.Mode == types.ModeVerify || frame.Mode == types.ModeAssert7906
+	evm.readOnly = frame.Mode == types.ModeVerify || ctx.Tx.IsAssertionFrame7906(index)
 	defer func() { evm.readOnly = previousStatic }()
 	if _, precompile := evm.precompile(target); !precompile && len(evm.StateDB.GetCode(target)) == 0 {
 		if frame.Mode == types.ModeVerify {
@@ -762,16 +762,18 @@ func (evm *EVM) checkFrameValidation(op OpCode, contract *Contract, stack *Stack
 			return errors.New("Frame SLOTNUM outside top-level recent-root verifier")
 		}
 	case TIMESTAMP:
-		first := 0
-		for first < len(f.Tx.Frames) && f.Tx.Frames[first].Mode == types.ModeProof8504 {
-			first++
+		first := f.Tx.ProofCount12714()
+		if f.Tx.ProofProfile12714() == nil {
+			for first < len(f.Tx.Frames) && f.Tx.Frames[first].Mode == types.ModeProof8504 {
+				first++
+			}
 		}
 		if f.Index != first || target != types.FrameExpiryVerifier || frame.Mode != types.ModeVerify || frame.Flags != 0 || evm.depth != 1 || contract.Address != types.FrameExpiryVerifier ||
 			string(contract.Code) != string(types.FrameExpiryCode) {
 			return errors.New("Frame public validation timestamp is not the expiry verifier")
 		}
 	case GAS:
-		if f.Tx.ProofProfile12714() != nil && frame.Mode == types.ModeProof12714 {
+		if f.Tx.ProofProfile12714() != nil && frame.Mode == f.Tx.ProofMode12714() {
 			return nil
 		}
 		next := contract.GetOp(pc + 1)

@@ -48,3 +48,29 @@ func TestProofClaimsRevisionIsExplicitPersistedAndIncompatible(t *testing.T) {
 		t.Fatal("revision without schedule")
 	}
 }
+
+func TestProofClaimsMode3AuthorityAndHistoryRemainSeparate(t *testing.T) {
+	base := *TestConfigHogota
+	zero := uint64(0)
+	base.Proof12714Time, base.Proof12714Verifiers = &zero, ProofClaimsVerifiers()
+	old := base
+	old.Proof12714Revision = types.ProofClaimsRevision
+	latest := base
+	latest.Proof12714Revision = types.LatestProofClaimsRevision
+	for _, cfg := range []*ChainConfig{&old, &latest} {
+		if err := cfg.Validate(); err != nil {
+			t.Fatal(err)
+		}
+		if !cfg.IsProofClaims(0) || cfg.FrameExtensions(0).ProofClaimsRevision != cfg.Proof12714Revision {
+			t.Fatal("revision did not reach frame validation")
+		}
+		encoded, _ := json.Marshal(cfg)
+		var restored ChainConfig
+		if err := json.Unmarshal(encoded, &restored); err != nil || restored.Proof12714Revision != cfg.Proof12714Revision {
+			t.Fatal("persisted authority changed", err)
+		}
+	}
+	if CheckConfigCompatible(&old, &latest, 1, 1) == nil || CheckConfigCompatible(&latest, &old, 1, 1) == nil {
+		t.Fatal("active mode assignment silently changed across history")
+	}
+}

@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / 'specs/hegota/experiments/proof-hasclaim-native/manifest.json'
 REVIEW = ROOT / json.loads(MANIFEST.read_text())['review']
 REVISION = 'c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a'
+MODE3_REVISION = '75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0'
 MODULE = 'github.com/eth2030/eth2030/'
 REQUIRED = {
     'core/types': ['TestProofClaimsOfficialIdentifyingHashVectors',
@@ -29,8 +30,17 @@ REQUIRED = {
                 'TestProofClaimsInvalidProtocolProofRejectsBeforeSenderState'],
     'node': ['TestProofClaimsThroughRPCP2PEngineReorgAndRestart'],
 }
+REQUIRED['core/types'] += ['TestProofClaimsMode3OfficialVectors', 'TestProofClaimsRevisionRejectsWrongModeAndProofReads']
+REQUIRED['core/config'] += ['TestProofClaimsMode3AuthorityAndHistoryRemainSeparate']
+REQUIRED['core/execution'] += ['TestProofClaimsNativeAuthorizationIdentityAndRollbackMode3', 'TestProofClaimsNativeTrustedWalletAndBALMode3']
+REQUIRED['txpool'] += ['TestProofClaimsPoolHelperReservationAndRevalidationMode3', 'TestProofClaimsInvalidProtocolProofRejectsBeforeSenderStateMode3']
+REQUIRED['node'] += ['TestProofClaimsMode3ThroughRPCP2PEngineReorgAndRestart', 'TestProofClaimsMode3AdoptionThroughRPCP2PEngineReorgAndRestart']
 PQ_TEST = MODULE + 'pqlab/integration::TestProofClaimsFreshPQPrimaryExecution'
 PQ_NODE_TEST = MODULE + 'pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart'
+PQ_MODE3 = {MODULE + 'pqlab/integration::' + name for name in (
+    'TestProofClaimsMode3FreshPQPrimaryExecution',
+    'TestProofClaimsMode3PQNodeHTTPBuildImportRestart',
+    'TestProofClaimsMode3AdoptionPQNodeHTTPBuildImportRestart')}
 FILES = {
     'pkg/core/types/transaction.go', 'pkg/core/types/frame_8141.go',
     'pkg/core/types/frame_extensions_d.go', 'pkg/core/config/chain_config.go',
@@ -61,7 +71,8 @@ def sources():
     paths = set(FILES)
     for pattern in ('pkg/**/proof_claims*.go',
                     'pkg/core/framepay/contracts/proof-claims/*',
-                    'specs/hegota/experiments/proof-hasclaim-native/*'):
+                    'specs/hegota/experiments/proof-hasclaim-native/*',
+                    'specs/hegota/experiments/proof-claims-75fa26cc/*'):
         paths.update(str(p.relative_to(ROOT)) for p in ROOT.glob(pattern) if p.is_file())
     return {p: sha(ROOT / p) for p in sorted(paths)}
 
@@ -71,6 +82,7 @@ def required():
 
 
 def verify(report):
+    need(report['mode3_revision'] == MODE3_REVISION and set(report['required_mode3_pq_tests']) == PQ_MODE3, 'mode-3 qualification missing')
     need(report['revision'] == REVISION and report['public_activation'] is False
          and report['independent_client_devnet'] is False, 'profile/scope changed')
     need(report['source_files'] == sources(), 'latest PROOF source evidence is stale or incomplete')
@@ -99,9 +111,10 @@ def main():
         race, b = read_events(args.race)
         pq, c = read_events(args.pq)
         need(required() <= full and required() <= race, 'latest native tests not executed in both modes')
-        need({PQ_TEST, PQ_NODE_TEST} <= pq, 'real leanSPHINCS latest native/node execution missing')
+        need({PQ_TEST, PQ_NODE_TEST} | PQ_MODE3 <= pq, 'real leanSPHINCS latest native/node execution missing')
         current = json.loads((ROOT / 'evidence/hegota-a/runtime.json').read_text())
-        report = {'date': '2026-12-04', 'timezone': 'Asia/Shanghai', 'revision': REVISION,
+        report = {'date': '2026-12-05', 'timezone': 'Asia/Shanghai', 'revision': REVISION,
+                  'mode3_revision': MODE3_REVISION, 'required_mode3_pq_tests': sorted(PQ_MODE3),
                   'source_files': sources(), 'main_source_fingerprint': current['source_fingerprint_sha256'],
                   'required_main_tests': sorted(required()), 'required_pq_test': PQ_TEST, 'required_pq_node_test': PQ_NODE_TEST,
                   'runs': [a, b, c], 'public_activation': False, 'independent_client_devnet': False,
@@ -109,7 +122,7 @@ def main():
         path.write_text(json.dumps(report, indent=2) + '\n')
     verify(json.loads(path.read_text()))
     print(json.dumps({'latest_native_proof': 'pass', 'main_required': len(required()),
-                      'real_pq_required': 2, 'public_activation': False}))
+                      'real_pq_required': 2 + len(PQ_MODE3), 'public_activation': False}))
 
 
 if __name__ == '__main__':

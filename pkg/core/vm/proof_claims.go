@@ -37,7 +37,7 @@ func opHasClaim8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) (
 	return nil, stack.Push(n)
 }
 func (evm *EVM) proofFrameData8141(p *types.FrameProof12714, index int) ([]byte, error) {
-	if evm.forkRules.IsProofClaims && p.Frames[index].Mode == types.ModeProof12714 {
+	if evm.forkRules.IsProofClaims && p.Frames[index].Mode == p.ProofMode() {
 		return nil, ErrWriteProtection
 	}
 	return p.FrameData(evm.frame8141.Index, index)

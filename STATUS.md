@@ -1490,3 +1490,36 @@ all 12 checks at 87fcc0a8 were rechecked successful.
 [Development and merge plan](docs/reviews/pr-183/CL_TRANSPORT_PLAN.md) retains
 legacy upgrade, public/independent-client finality, SDK leaf-binding and
 separate native PROOF/8288/PQ DC/DA gates. No target branch is merged here.
+
+### 2026-12-05: Explicit latest mode-3 PROOF revision
+
+EIP-8141 PR12714 advanced to 75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0:
+PROOF is mode 3. The new private genesis-selected revision preserves c7dc1a49
+and historical 9c7074e0 mode-4 behavior, rejects mismatched modes and active
+stored-revision changes, and never activates unspecified companion profiles.
+Five official upstream hash vectors and native real-signature RPC/pool/P2P/
+Engine/reorg/restart controls pass. Real leanSPHINCS execution and node/adoption
+controls also pass for the new revision. Full/race/source qualification and the
+paired CL devnet audit are tracked in docs/reviews/post-merge-pq/CHECK.md.
+
+Native EL process acceptance with the selected PQ package exposed unsupported
+--discovery.v4/--discovery.v5 CLI flags. The existing standalone DiscV5 helper
+uses a no-op transport and must not be advertised as authenticated UDP discovery.
+This is tracked as a concrete native launch/wiring gap; three CL/geth controls
+are not relabeled as native EL qualification.
+
+Explicit --discovery.v4/--discovery.v5 now select real authenticated UDP
+listeners in the native P2P server, reusing the pinned geth library, persisted
+RLPx identity and EIP-778 ENR database. Focused race tests cover real packets,
+wrong identities, shared socket shutdown, bounded monotonic candidates and
+native startup rollback. Process-level CL/EL integration remains in progress.
+
+## 2026-12-05: Native EL/PQ CL bounded acceptance
+
+- [x] Connect explicit v4/v5 discovery flags to authenticated UDP with persisted RLPx/ENR identity and bounded candidates.
+- [x] Pass six mandatory discovery/CLI/lifecycle parents in full and race executions.
+- [x] Run two native ETH2030 EL/PQ BN/VC pairs to common nonoptimistic finalized epoch 2; retain reproducible ordinary-control configuration.
+- [x] Requalify fresh full (24,791 passes), affected/required race (11,127 passes), real SDK module (166 passes), builds/vet and 12 independent baseline cases.
+- [ ] Obtain required GitHub review for PR184; public/independent-client, SDK leaf/history and CL legacy/toolchain gates remain separate.
+
+See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.

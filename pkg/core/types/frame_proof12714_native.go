@@ -12,7 +12,7 @@ func (tx *FrameTx8141) ProofProfile12714() *FrameProof12714 {
 	if !tx.proof12714 {
 		return nil
 	}
-	return &FrameProof12714{ChainID: tx.ChainID, Nonce: tx.Nonce, Sender: tx.Sender, Frames: tx.Frames, Fees: tx.Fees, BlobVersionedHashes: tx.BlobVersionedHashes}
+	return &FrameProof12714{proofMode: tx.ProofMode12714(), proofClaims: tx.ProofMode12714() == ModeProofClaims75fa, ChainID: tx.ChainID, Nonce: tx.Nonce, Sender: tx.Sender, Frames: tx.Frames, Fees: tx.Fees, BlobVersionedHashes: tx.BlobVersionedHashes}
 }
 
 func (tx *FrameTx8141) ProofCount12714() int {
@@ -20,7 +20,7 @@ func (tx *FrameTx8141) ProofCount12714() int {
 		return 0
 	}
 	n := 0
-	for n < len(tx.Frames) && tx.Frames[n].Mode == ModeProof12714 {
+	for n < len(tx.Frames) && tx.Frames[n].Mode == tx.ProofMode12714() {
 		n++
 	}
 	return n

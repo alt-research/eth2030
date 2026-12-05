@@ -36,6 +36,14 @@ func TestProofClaimsThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
 	canonicalFrameThroughEngineAndRestart(t, 0, true, true)
 }
 
+func TestProofClaimsMode3ThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
+	canonicalFrameThroughEngineAndRestart(t, 0, true, true, false, true)
+}
+
+func TestProofClaimsMode3AdoptionThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
+	canonicalFrameThroughEngineAndRestart(t, 0, true, true, true, true)
+}
+
 func TestLatestAdoptionRPCP2PEngineBALAndRestart(t *testing.T) {
 	canonicalFrameThroughEngineAndRestart(t, 0, true, true, true)
 }
@@ -44,6 +52,11 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	useProof := len(proofProfile) > 0 && proofProfile[0]
 	useClaims := len(proofProfile) > 1 && proofProfile[1]
 	useAdoption := len(proofProfile) > 2 && proofProfile[2]
+	useMode3 := len(proofProfile) > 3 && proofProfile[3]
+	revision := types.ProofClaimsRevision
+	if useMode3 {
+		revision = types.LatestProofClaimsRevision
+	}
 	const token = "canonical-frame-integration"
 	var genesis map[string]any
 	if err := json.Unmarshal(builderRequestGenesisJSON(1337), &genesis); err != nil {
@@ -53,7 +66,7 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	spec := genesis["config"].(map[string]any)
 	spec["terminalTotalDifficulty"], spec["amsterdamTime"], spec["bogotaTime"] = 0, 0, 0
 	if useClaims {
-		spec["proof12714Revision"] = types.ProofClaimsRevision
+		spec["proof12714Revision"] = revision
 	}
 	if useAdoption {
 		spec["eip8298Time"], spec["eip8298DeferredTime"], spec["eip8298Revision"] = 0, 0, config.DeferredAdoptionRevision
@@ -155,6 +168,15 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 			}
 		}
 		p := &types.FrameProof12714{ChainID: frame.ChainID, Nonce: nonce, Sender: frame.Sender, Frames: append(proofs, frame.Frames...), Fees: frame.Fees}
+		if useClaims {
+			p, err = p.WithProofClaimsRevision(revision)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i := range proofs {
+				p.Frames[i].Mode = p.ProofMode()
+			}
+		}
 		hash, err := p.SigningHash()
 		if err != nil {
 			t.Fatal(err)

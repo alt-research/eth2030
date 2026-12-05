@@ -805,3 +805,13 @@ Known limits: devnet yamls are config-checked but not re-run end to end in this
 session; `eth2030-geth` needs no change (real go-ethereum stack enforces its own
 module allowlist); `debug_setHead`/`debug_dumpBlock` remain unwired dead code
 (report overstated their reachability).
+
+## 2026-12-05: Native EL/PQ CL bounded acceptance
+
+- [x] Connect explicit v4/v5 discovery flags to authenticated UDP with persisted RLPx/ENR identity and bounded candidates.
+- [x] Pass six mandatory discovery/CLI/lifecycle parents in full and race executions.
+- [x] Run two native ETH2030 EL/PQ BN/VC pairs to common nonoptimistic finalized epoch 2; retain reproducible ordinary-control configuration.
+- [x] Requalify fresh full (24,791 passes), affected/required race (11,127 passes), real SDK module (166 passes), builds/vet and 12 independent baseline cases.
+- [ ] Obtain required GitHub review for PR184; public/independent-client, SDK leaf/history and CL legacy/toolchain gates remain separate.
+
+See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.

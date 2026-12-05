@@ -476,7 +476,7 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 			return nil, ErrWriteProtection
 		}
 
-		if op == APPROVE && evm.frame8141 != nil && evm.frame8141.Tx.Frames[evm.frame8141.Index].Mode == types.ModeAssert7906 {
+		if op == APPROVE && evm.frame8141 != nil && evm.frame8141.Tx.IsAssertionFrame7906(evm.frame8141.Index) {
 			return nil, ErrWriteProtection
 		}
 

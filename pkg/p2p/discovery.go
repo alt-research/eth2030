@@ -124,8 +124,9 @@ type nodeEntry struct {
 	Node      *Node
 	AddedAt   time.Time
 	LastSeen  time.Time
-	FailCount int  // Consecutive connection failures.
-	Static    bool // Static nodes are never removed by eviction.
+	FailCount int    // Consecutive connection failures.
+	Static    bool   // Static nodes are never removed by eviction.
+	RecordSeq uint64 // Highest authenticated EIP-778 record sequence observed.
 }
 
 // NewNodeTable creates an empty node table.
@@ -272,4 +273,24 @@ func (nt *NodeTable) Evict(maxFails int) int {
 		}
 	}
 	return evicted
+}
+
+// addDiscovered atomically bounds untrusted candidates and accepts only newer
+// signed records. Operator-configured static endpoints are never overwritten.
+func (nt *NodeTable) addDiscovered(n *Node, sequence uint64, limit int) bool {
+	nt.mu.Lock()
+	defer nt.mu.Unlock()
+	if previous, exists := nt.nodes[n.ID]; exists {
+		if previous.Static || sequence <= previous.RecordSeq {
+			return false
+		}
+		previous.Node, previous.RecordSeq, previous.LastSeen = n, sequence, time.Now()
+		return true
+	}
+	if len(nt.nodes) >= limit {
+		return false
+	}
+	now := time.Now()
+	nt.nodes[n.ID] = &nodeEntry{Node: n, RecordSeq: sequence, AddedAt: now, LastSeen: now}
+	return true
 }

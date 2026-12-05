@@ -199,3 +199,14 @@ module packages also completed with race detection and leanVM enabled: 170 named
 tests passed, zero failed and zero skipped. The source-built worker and encrypted
 three-node peer catch-up ran inside that native acceptance. Hosted exact-head CI
 and CL/VC process finality are still required; these counts do not replace them.
+
+## Remaining latest-PQ request admission gap
+
+The fe2a31bd PQ branch's new request families 0x07/0x08/0x09 are validator
+preregistration, builder preregistration and voluntary exit, not three new
+deposit formats. Existing deposit/withdrawal/consolidation requests retain their
+wire sizes and use zero-prefixed XMSS public keys. CL already decodes/applies all
+ten families, but EL does not yet supply the three new signed-request contracts.
+The completed EIP-8483 legacy BLS-to-PQ PoP contracts remain preserved; they are
+not substitutes for post-PQ preregistration/exit ownership checks. This is a
+release gap for full PQC acceptance even when genesis starts directly at PQ.

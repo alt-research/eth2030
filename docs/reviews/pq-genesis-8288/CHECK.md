@@ -57,3 +57,18 @@ implementation, existing tests and immutable expected roots.
 - [x] Pass full eth/backend race suites, including bounded canonical tables, real KZG order, unavailable/empty/prefix/replay/tamper controls.
 - [x] Execute a separately downloaded real aggregate on a third fresh durable node over actual encrypted RLPx eth/74.
 - [ ] Complete the CL/EL/VC process campaign and exact-head full qualification before opening the composed PRs.
+
+### Latest PQ request-family completeness
+
+The fe2a31bd PQ specification preserves existing deposit/withdrawal/consolidation
+wire formats with zero-prefixed XMSS keys. Its new 0x07/0x08/0x09 families are
+validator preregistration (pubkey/withdrawal credentials/VRF root), builder
+preregistration (pubkey/withdrawal credentials) and voluntary exit (pubkey).
+The system contracts must verify XMSS ownership before emitting those records.
+Historical 0x05/0x06 registration lists remain in CL only for a pre-fork parent;
+a PQ-from-genesis EL must not continue producing them.
+
+- [ ] Read the latest PQ/EIP-8205 request and signed-binding authorities and freeze any still-unspecified private ABI/domain choices explicitly.
+- [ ] Add genuine XMSS verification with fail-closed local verifier failure handling, bounded admission/queues and exact 0x07/0x08/0x09 encodings/caps.
+- [ ] Bind the new allocations/profile at genesis and disable legacy registration production for the private PQ profile while preserving historical implementations.
+- [ ] Qualify real signed requests through EL processing, CL application, replay/restart and independent negative controls.

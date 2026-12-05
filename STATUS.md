@@ -1612,3 +1612,7 @@ canonical import, proof/body retrieval and both disk restarts with a source-buil
 pinned leanVM worker. Related node/Engine/CLI tests, full native SDK packages,
 chain/rawdb/worker race suites and main-module build pass. CL/VC process finality
 and peer proof catch-up remain open; the private branch is not yet merge-ready.
+The private branch also passes fresh-node proof catch-up over actual encrypted
+RLPx eth/74 with native verification and matching execution/receipts; eth/73
+indexed-cell serving and full eth/backend race suites pass. CL/VC process
+finality and exact-head hosted checks remain open.

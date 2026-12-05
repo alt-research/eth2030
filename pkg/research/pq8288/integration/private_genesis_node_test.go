@@ -4,21 +4,26 @@ package integration
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"net"
 	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/eth2030/eth2030/core/config"
 	worker "github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine"
 	"github.com/eth2030/eth2030/engine/payload"
+	"github.com/eth2030/eth2030/eth"
 	"github.com/eth2030/eth2030/node"
+	"github.com/eth2030/eth2030/p2p"
 	leanvm "github.com/eth2030/eth2030/pqlab/crypto"
 )
 
@@ -245,6 +250,65 @@ func TestPrivatePQ8288GenesisTwoNodeEngineHTTPAggregationAndRestart(t *testing.T
 	}
 	if !errors.Is(fixtures[1].node.Blockchain().PQ8288Runner().Verify(t.Context(), []byte{0x42}, []worker.Claim{{Key: signed.Claim.Key, Message: signed.Claim.Message}}), worker.ErrRejected) {
 		t.Fatal("restarted native worker not operational")
+	}
+
+	// A fresh third node obtains the proof separately from the finalized body's
+	// RLP over negotiated encrypted eth/74, then executes with its real worker.
+	thirdConfig := pqNodeConfig(t, wire)
+	thirdConfig.PQ8288Worker, thirdConfig.PQ8288WorkerSHA256 = binary, hex.EncodeToString(digest[:])
+	third := openPQNode(t, &thirdConfig)
+	defer third.close(t)
+	source := eth.NewHandler(fixtures[0].node.Blockchain(), fixtures[0].node.TxPool(), 1337)
+	target := eth.NewHandler(third.node.Blockchain(), third.node.TxPool(), 1337)
+	source.EnablePQ8288Protocol(true)
+	target.EnablePQ8288Protocol(true)
+	startPeer := func(handler *eth.Handler) *p2p.Server {
+		server := p2p.NewServer(p2p.Config{ListenAddr: "127.0.0.1:0", EnableRLPx: true, Protocols: handler.Protocols()})
+		if err := server.Start(); err != nil {
+			t.Fatal(err)
+		}
+		return server
+	}
+	sourceServer, targetServer := startPeer(source), startPeer(target)
+	defer sourceServer.Stop()
+	defer targetServer.Stop()
+	_, port, err := net.SplitHostPort(sourceServer.ListenAddr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := targetServer.AddPeer("enode://" + sourceServer.LocalID() + "@" + net.JoinHostPort("127.0.0.1", port)); err != nil {
+		t.Fatal(err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for target.Peers().Peer(sourceServer.LocalID()) == nil && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	peer := target.Peers().Peer(sourceServer.LocalID())
+	if peer == nil || peer.Version() != eth.ETH74 {
+		t.Fatal("private proof peers did not negotiate eth/74")
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	fetched, err := target.FetchBlock(ctx, ep.BlockHash)
+	if err != nil {
+		t.Fatal("encrypted peer proof fetch", err)
+	}
+	receivedProof, available := fetched.DependencyProof8288()
+	if !available || !bytes.Equal(receivedProof, ep.DependencyProof) {
+		t.Fatal("peer sync lost out-of-body proof")
+	}
+	if err := third.node.Blockchain().InsertSyncedBlock(fetched); err != nil {
+		t.Fatal("native worker peer-block execution", err)
+	}
+	if err := third.node.Blockchain().ApplyForkchoice(ep.BlockHash, ep.BlockHash, ep.BlockHash); err != nil {
+		t.Fatal(err)
+	}
+	if third.node.Blockchain().State().GetRoot() != root || third.node.Blockchain().State().GetNonce(p.Sender) != 1 || third.node.Blockchain().State().GetState(app, types.Hash{}) != (types.Hash{31: 7}) {
+		t.Fatal("fresh peer execution diverged")
+	}
+	var thirdReceipt map[string]any
+	if err := third.rpc.call("eth_getTransactionReceipt", &thirdReceipt, admitted.Hex()); err != nil || thirdReceipt["transactionHash"] != admitted.Hex() {
+		t.Fatal("fresh peer lost private receipt identity", err)
 	}
 	t.Logf("two actual nodes imported and restarted private aggregate: proof=%d bytes, id=%s", len(ep.DependencyProof), admitted)
 }

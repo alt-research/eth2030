@@ -44,3 +44,16 @@ implementation, existing tests and immutable expected roots.
 - [x] Pass two real durable-node Engine HTTP aggregation/import/adoption/restart with the actual source-built SDK.
 - [x] Pass full nested native packages, main-module build, node/Engine/CLI suites and chain/rawdb/worker race suites.
 - [ ] Complete peer proof fetching and CL private SSZ/Engine integration, then qualify independent CL/VC processes.
+
+### Proof availability during EL peer synchronization
+
+- [ ] Read EIP-8408/8512 and preserve all older eth/72 transport behavior.
+- [ ] Gate eth/73 indexed cells and eth/74 proof exchange on the explicit private node profile.
+- [ ] Validate bounded canonical indexed tables before serving, preserve shared-form scheduling.
+- [ ] Correlate proof replies to peer/request/header, distinguish unavailable entries and validate every commitment before delivery.
+- [ ] Fetch retained proofs before execution and test actual peer catch-up with the native verifier.
+
+- [x] Implement private-gated eth/73 indexed-cell serving and eth/74 proof exchange while retaining old capabilities.
+- [x] Pass full eth/backend race suites, including bounded canonical tables, real KZG order, unavailable/empty/prefix/replay/tamper controls.
+- [x] Execute a separately downloaded real aggregate on a third fresh durable node over actual encrypted RLPx eth/74.
+- [ ] Complete the CL/EL/VC process campaign and exact-head full qualification before opening the composed PRs.

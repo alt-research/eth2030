@@ -161,3 +161,31 @@ All native nested-module packages pass (integration 57.249 seconds). The full
 main module builds, node/Engine/CLI suites pass, and full chain/rawdb/worker race
 suites pass, including atomic publication failure tests. CL private SSZ/Engine,
 peer proof fetching and actual CL/EL/VC process acceptance remain mandatory.
+
+## Native encrypted peer proof synchronization
+
+EIP-8408 was rechecked at published 13cf5884 and EIP-8512 at published deb6de1d;
+the normative texts match the archived candidates used here. Both are now pinned
+beside the private vectors. Only explicitly configured private genesis nodes
+advertise the additional eth/73 and eth/74 capabilities. Older capability lists,
+wire forms and implementations remain available.
+
+Indexed-cell requests validate bounded canonical mask tables before lookup and
+preserve indexed response form, including the empty response and reindexing
+truncated replies. The scheduler continues to emit shared requests, as EIP-8408
+permits; an indexed response cannot satisfy a shared/unsolicited request. Real
+KZG cells and proofs retain the requested transaction/index order.
+
+Proof exchange implements the assigned 0x16/0x17 packets with 32-request limits,
+per-peer serving quotas, the 2 MiB soft prefix limit and size checks before
+hashing. Replies bind to peer/request/header, distinguish unavailable data from
+an available empty proof, reject replay/overlong/tampered replies atomically and
+leave local disk errors as unavailable. The block fetcher obtains the separate
+proof before handing a candidate to execution.
+
+The actual source-built SDK integration now starts a third fresh durable node,
+negotiates eth/74 over real encrypted RLPx TCP, fetches the finalized block's
+header/body/proof separately and executes it with its native worker to the same
+state, nonce, storage and receipt identity. Full eth race tests (including real
+indexed KZG serving) and backend race tests pass. The whole main module builds.
+This is an EL protocol/processor acceptance, not CL/VC process finality.

@@ -18,7 +18,9 @@ between two VCs, chain ID 1337, a new private campaign directory, and a genesis
 timestamp at least 300 seconds after preparation finishes. SDK VRF construction
 can take time; generate keys before choosing this timestamp.
 
-Prepare a private network directory from the pinned official minimal config:
+Copy `minimal-config.yaml` into a new private network directory as `config.yaml`.
+This is the measured campaign's public configuration, based on the pinned
+official minimal config:
 `CONSENSUS_PROFILE: pq8288-87000095-sighash-v1`, all ordinary forks through
 Heze/PQ at epoch zero, `PQ_FORK_VERSION: '0x82880001'`, independent
 `EIP8483_FORK_EPOCH: 18446744073709551615`, deposit chain/network IDs 1337,

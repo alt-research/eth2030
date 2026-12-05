@@ -1,3 +1,20 @@
+## Private latest-PQ / 8288 genesis integration (2026-12-06)
+
+The explicitly approved `pq8288-87000095-sighash-v1` profile now runs two genuine
+CL/EL/VC pairs with 128 fresh protected XMSS validators. A real SPHINCS wallet
+transaction is stripped, aggregated, executed and finalized on both ELs, including
+the latest XMSS-owned validator/builder preregistration requests. Original data
+and complete signing histories survive full restarts through gossipsub, waggle
+and announce-pull, with new common finalized epochs 64, 70 and 74 respectively.
+Independent RLP/Keccak and the actual pinned SDK verify the retained 149,816-byte
+proof and reject corrupted-proof/changed-claim controls. Existing implementations
+and oracle roots remain preserved. Upstream PR186 is merged and included.
+
+Current EL full-module and seven-package native race qualification pass. Remaining
+CL matrix and hosted PR-head CI are tracked in
+`docs/reviews/pq-genesis-8288/{CHECK,STATUS}.md`; public process receipts and the
+explicit private-composition/unknown-exit scope are recorded alongside them.
+
 ## PR #179 merge and CI repair (2026-12-04)
 
 Original head `8acd44a2` has all 22 hosted checks passing, including keyed independent-CL acceptance. Reconcile it with master `2ecbe5a3`, preserving PR #176 security hardening, PR #177 merged EIP-7805 rules/type gates and the retired workflows. The five textual conflicts are source-bound evidence, which must be regenerated from actual combined-source executions. Fresh local combined-source qualification passed: 249 main packages completed, 24,658 named passes and 124 inventoried optional skips; all 50 affected/required race packages, including the repaired announcement-trie cache; 141 unique PQ native/shared race passes across eight packages without skips; three deterministic reorg repetitions; all 18 subprocess negative controls and disabled-backend/rebuilt-binary challenges; 167 Hegota and 101 devnet Python tests in each mode; baseline, build/vet and 157-page website build/export checks. Current A-E/M1 evidence is regenerated from actual final logs. The helper-dependency mutation regression prevents omitted controller hashes. See docs/reviews/pr-179/MERGE_CI.md and MERGE_CI_QUALIFICATION.json. Latest-head hosted CI and both Linux artifacts are checked directly after publication; original reports retain their own source identities.

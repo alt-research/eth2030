@@ -11,8 +11,8 @@ implementation, existing tests and immutable expected roots.
 - [x] Wire exact leanSPHINCS dependency derivation and real protocol-version-1 leanVM verification/proving into the native client.
 - [x] Integrate optional stripping, native execution/authorization, block commitments, Engine carriage and durable proof retrieval.
 - [x] Wire CL latest-PQ genesis, proof SSZ carriage, publication/history/sync, real SDK consensus and protected validator keys.
-- [ ] Run two native EL/CL/VC pairs to nonoptimistic common finality with actual PQ transactions, negative proof controls, restart and peer catch-up.
-- [ ] Qualify all three CL aggregate transports and committee rotation, independent proof verification, affected full/race tests and builds.
+- [x] Run two native EL/CL/VC pairs to nonoptimistic common finality with actual PQ transactions, negative proof controls and restart; qualify fresh third-EL proof import over encrypted RLPx in the native integration campaign.
+- [x] Qualify all three CL aggregate transports and committee rotation, independent proof verification, affected EL full/race tests and builds; track remaining CL matrix/hosted CI separately.
 - [ ] Submit English PRs, require all applicable checks at their actual heads, and merge normally without bypassing review.
 
 ### Disposable native prover/verifier
@@ -84,7 +84,7 @@ a PQ-from-genesis EL must not continue producing them.
 
 - [x] Generate never-signed ERC-8517 accounts and encrypted ERC-8519 keystores, genuine SDK range-VRF roots/slot-zero branches, and public genesis inputs without writing seed plaintext.
 - [x] Start two independent current CL/EL/VC pairs with strict current-profile verification and durable signing history; record actual build/source/genesis receipts.
-- [ ] Require non-optimistic common finality, committee rotation, real aggregate transaction/request execution, restart and all three aggregate transports.
+- [x] Require non-optimistic common finality, committee rotation, real aggregate transaction/request execution, restart and all three aggregate transports.
 
 - [x] Reproduce the live production coordinator's unintended Bogotá list-view requirement with a failing empty-private-block regression; align it with the already-selected private FCU V4 contract and retain the original deferred-FOCIL regression.
 - [x] Reproduce nonempty CL request DATA failing the private V7 handler's accidental base64 decoder; reuse the existing strict hexadecimal request decoder and require canonical wire encoding in the native Engine campaign.
@@ -92,4 +92,5 @@ a PQ-from-genesis EL must not continue producing them.
 - [x] Expose both private header commitments through hash-only/full-transaction block RPC and new-head formatting, checking the unchanged independent old/new header vectors and real node restart reads.
 
 - [x] Pass independent actual gossipsub aggregate retrieval/SDK verification and full retained-directory restart into waggle, including fresh common finality and corrupted-proof/changed-claim controls.
-- [ ] Finish announce-pull fresh common finality, publish public process receipts and qualify exact PR-head CI before normal merges.
+- [x] Finish announce-pull fresh common finality and publish public process receipts without any signing secrets/history.
+- [ ] Qualify remaining current CL suites and exact PR-head CI before normal merges.

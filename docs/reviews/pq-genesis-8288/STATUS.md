@@ -356,3 +356,15 @@ proof/receipts remain retrievable and independently verifiable. The receipt help
 checks actual process argv and requires post-restart finalized epochs; retained
 pre-restart finality alone does not qualify a transport. Announce-pull acceptance,
 remaining current-source CL matrix and hosted exact-head CI are still pending.
+
+Announce-pull subsequently passes the same genuine SDK proof/negative controls
+after another full six-process clean restart, with fresh common finalized epoch
+74. Both CLs retain finalized blocks demonstrating two committees (slot 96,
+bits 0x03), one (slot 160, 0x01), and four (slot 224, 0x0f), with identical roots.
+`PROCESS-ACCEPTANCE.json` records public source/build/genesis/checkpoint/header,
+receipt and request-application observations, including the limitations of the
+single-transaction/unknown-exit campaign. The measured public minimal config and
+read-only verifier/restart procedure are checked in under
+`pkg/devnet/pq8288-genesis`. The Python immutable-vector/restart controls pass in
+ordinary and optimized modes. Current-source CL matrix and hosted exact-head CI
+remain outstanding; this network result does not relabel those pending gates.

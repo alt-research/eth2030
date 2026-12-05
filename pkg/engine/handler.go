@@ -161,6 +161,8 @@ func (api *EngineAPI) dispatch(method string, params []json.RawMessage) (any, *j
 	case "engine_getPayloadV6":
 		return api.handleGetPayloadV6(params)
 
+	case "engine_getPayloadV8":
+		return api.handleGetPayloadV8(params)
 	case "engine_getPayloadV7":
 		return api.handleGetPayloadV7(params)
 
@@ -176,6 +178,10 @@ func (api *EngineAPI) dispatch(method string, params []json.RawMessage) (any, *j
 		return api.handleGetPayloadBodiesByHashV1(params)
 	case "engine_getPayloadBodiesByRangeV1":
 		return api.handleGetPayloadBodiesByRangeV1(params)
+	case "engine_getPayloadBodiesByHashV3":
+		return api.handleGetPayloadBodiesByHashV3(params)
+	case "engine_getPayloadBodiesByRangeV3":
+		return api.handleGetPayloadBodiesByRangeV3(params)
 	case "engine_getPayloadBodiesByHashV2":
 		return api.handleGetPayloadBodiesByHashV2(params)
 	case "engine_getPayloadBodiesByRangeV2":
@@ -539,6 +545,9 @@ func (api *EngineAPI) handleGetPayloadV7(params []json.RawMessage) (any, *jsonrp
 
 // handleNewPayloadV7 processes an engine_newPayloadV7 request (EIP-7807 SSZ).
 func (api *EngineAPI) handleNewPayloadV7(params []json.RawMessage) (any, *jsonrpcError) {
+	if len(params) == 4 {
+		return api.handleNewPayloadPQ8288V7(params)
+	}
 	if len(params) != 1 {
 		return nil, &jsonrpcError{
 			Code:    InvalidParamsCode,

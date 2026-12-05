@@ -239,6 +239,7 @@ func (b *BlobsBundleV2) UnmarshalJSON(data []byte) error {
 // ── ExecutionPayloadV3 (covers V1 + V2 + V3 fields) ─────────────────────────
 
 type executionPayloadV3JSON struct {
+	DependencyProof     *hexBytes     `json:"dependencyProof,omitempty"`
 	DependencyWitnesses *[]hexBytes   `json:"dependencyWitnesses,omitempty"`
 	ParentHash          types.Hash    `json:"parentHash"`
 	FeeRecipient        types.Address `json:"feeRecipient"`
@@ -267,6 +268,7 @@ func (p *ExecutionPayloadV3) ToV3JSON() executionPayloadV3JSON {
 		withdrawals = []*Withdrawal{}
 	}
 	return executionPayloadV3JSON{
+		DependencyProof:     optionalProofHex8288(p.DependencyProof),
 		DependencyWitnesses: optionalDependencyHex8504(p.DependencyWitnesses),
 		ParentHash:          p.ParentHash,
 		FeeRecipient:        p.FeeRecipient,
@@ -290,6 +292,10 @@ func (p *ExecutionPayloadV3) ToV3JSON() executionPayloadV3JSON {
 
 // ApplyV3JSON populates a V3 payload from its shadow struct.
 func (p *ExecutionPayloadV3) ApplyV3JSON(j executionPayloadV3JSON) {
+	p.DependencyProof = nil
+	if j.DependencyProof != nil {
+		p.DependencyProof = append([]byte{}, (*j.DependencyProof)...)
+	}
 	p.DependencyWitnesses = dependencyBytes8504(j.DependencyWitnesses)
 	p.ParentHash = j.ParentHash
 	p.FeeRecipient = j.FeeRecipient
@@ -898,4 +904,44 @@ func dependencyBytes8504(w *[]hexBytes) [][]byte {
 		out[i] = append([]byte(nil), (*w)[i]...)
 	}
 	return out
+}
+
+func optionalProofHex8288(proof []byte) *hexBytes {
+	if proof == nil {
+		return nil
+	}
+	value := hexBytes(proof)
+	return &value
+}
+
+type payloadBodyV3JSON struct {
+	payloadBodyV2JSON
+	DependencyProof *hexBytes `json:"dependencyProof"`
+}
+
+func (b ExecutionPayloadBodyV3) MarshalJSON() ([]byte, error) {
+	var accessList *hexBytes
+	if b.BlockAccessList != nil {
+		value := hexBytes(b.BlockAccessList)
+		accessList = &value
+	}
+	return json.Marshal(payloadBodyV3JSON{payloadBodyV2JSON: payloadBodyV2JSON{DependencyWitnesses: optionalDependencyHex8504(b.DependencyWitnesses), Transactions: toHexBytesSlice(b.Transactions), Withdrawals: b.Withdrawals, BlockAccessList: accessList}, DependencyProof: optionalProofHex8288(b.DependencyProof)})
+}
+func (b *ExecutionPayloadBodyV3) UnmarshalJSON(raw []byte) error {
+	var wire payloadBodyV3JSON
+	if err := json.Unmarshal(raw, &wire); err != nil {
+		return err
+	}
+	b.DependencyWitnesses = dependencyBytes8504(wire.DependencyWitnesses)
+	b.Transactions = fromHexBytesSlice(wire.Transactions)
+	b.Withdrawals = wire.Withdrawals
+	b.BlockAccessList = nil
+	if wire.BlockAccessList != nil {
+		b.BlockAccessList = append([]byte{}, (*wire.BlockAccessList)...)
+	}
+	b.DependencyProof = nil
+	if wire.DependencyProof != nil {
+		b.DependencyProof = append([]byte{}, (*wire.DependencyProof)...)
+	}
+	return nil
 }

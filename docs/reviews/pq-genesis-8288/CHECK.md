@@ -32,3 +32,8 @@ implementation, existing tests and immutable expected roots.
 - [x] Execute a real SDK-authorized HASCLAIM wallet and contract write with equal inline/aggregate gas, ID and state root; reject absent evidence without state leakage.
 - [x] Integrate production final-selection aggregation into builders, preserving complete pooled witnesses, sidecars and optional inline fallback.
 - [ ] Wire the pinned worker through native node/chain lifecycle and qualify actual Engine/proof storage/CL/P2P composition.
+
+- [x] Add the source-selected provisional Engine V7/V8/body-V3 wire surfaces without replacing historical SSZ V7 or body schemas.
+- [x] Test fork/method intervals, strict parameter encoding, invalid/missing/oversized proof distinctions and exact empty/null availability.
+- [x] Add versioned, commitment-checked proof records outside body RLP with batch and real disk/restart/error/corruption race coverage.
+- [ ] Connect those components to actual node reconstruction/publication, retention/retrieval and the CL private payload schema.

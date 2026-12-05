@@ -112,3 +112,23 @@ All affected types/config/worker/VM/execution/builder/pool suites pass; focused
 race and real-process crypto/execution controls pass, and the main module builds.
 This does not yet establish Engine transport, durable proof retrieval or native
 CL/EL/VC composed finality. Those remain the next mandatory gates.
+
+## Engine wire and retained-proof storage components
+
+The selected Engine candidate d2a7534c defines four-parameter newPayloadV7,
+getPayloadV8 and payload-body V3 proof retrieval. The older one-object SSZ V7
+surface is preserved separately. The private composition keeps the Amsterdam
+forkchoice surface; its Hogota gas/PROOF prerequisites do not jointly activate
+FOCIL. Historical submission/retrieval methods reject private timestamps.
+Strict DATA/QUANTITY, missing/null/empty proof, proof-size and body-range gates
+pass alongside all existing Engine/payload/convert tests. Body V3 distinguishes
+null historical/pruned proof data from an available empty `0x` proof; older body
+method schemas remain unchanged.
+
+New independent proof-record accessors persist a versioned empty/nonempty value
+outside body RLP, accept publication batches, verify the header commitment on
+read and distinguish local corruption from proof invalidity. Full rawdb race
+tests pass, including actual disk close/reopen, unpublished batches, byte
+ownership, corruption, oversize and injected write failure. The complete main
+module builds. These components are not yet wired through node/chain publication,
+proof retrieval, worker startup or CL transport; no paired finality is claimed.

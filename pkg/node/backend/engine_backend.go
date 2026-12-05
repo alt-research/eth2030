@@ -19,6 +19,7 @@ import (
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/mev"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine"
@@ -103,6 +104,7 @@ func NewEngineBackend(node NodeDeps) *EngineBackend {
 	buildContext, cancelBuilds := context.WithCancel(context.Background())
 	pool := &txPoolReader{pool: node.TxPool(), mevConfig: node.MEVConfig()}
 	builder := block.NewBlockBuilder(node.Blockchain().Config(), node.Blockchain(), pool)
+	builder.SetPQ8288Runner(node.Blockchain().PQ8288Runner())
 	maxPayloads := node.Config().CacheEnginePayloads
 	if maxPayloads <= 0 {
 		maxPayloads = defaultMaxPayloads
@@ -428,6 +430,12 @@ func (b *EngineBackend) processBlockInternal(
 		header.DependencyWitnessesHash = &hash
 	}
 	block := types.NewBlock(header, &types.Body{Transactions: txs, Withdrawals: withdrawals, DependencyWitnesses: p.DependencyWitnesses})
+
+	block, err := pq8288.AttachPayloadProof(block, p.DependencyProof, bc.Config().IsPQ8288(p.Timestamp))
+	if err != nil {
+		message := err.Error()
+		return payload.PayloadStatusV1{Status: engine.StatusInvalid, ValidationError: &message}, nil
+	}
 	if block.Hash() != p.BlockHash {
 		message := "payload block hash does not match reconstructed header"
 		return payload.PayloadStatusV1{Status: engine.StatusInvalid, ValidationError: &message}, nil
@@ -461,7 +469,7 @@ func (b *EngineBackend) processBlockInternal(
 		"blockHash", p.BlockHash,
 	)
 	if err := bc.InsertSyncedBlock(block); err != nil {
-		if errors.Is(err, chain.ErrStateNotFound) {
+		if errors.Is(err, chain.ErrStateNotFound) || errors.Is(err, pq8288.ErrUnavailable) {
 			return payload.PayloadStatusV1{Status: engine.StatusSyncing}, nil
 		}
 		if errors.Is(err, chain.ErrStorageFailure) {

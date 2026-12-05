@@ -132,3 +132,32 @@ tests pass, including actual disk close/reopen, unpublished batches, byte
 ownership, corruption, oversize and injected write failure. The complete main
 module builds. These components are not yet wired through node/chain publication,
 proof retrieval, worker startup or CL transport; no paired finality is claimed.
+
+## Native durable-node / Engine composition checkpoint
+
+The private node requires an explicitly SHA-256-pinned real helper before chain
+history replay. Its genesis JSON loader now retains the explicit profile. The
+worker is connected to the chain processor and production builder, with owned
+shutdown/cancellation. Validated publication stores proof bytes in the same
+batch as the header/body/receipts/validation marker. Proof retrieval retains
+empty-versus-missing semantics and detects local storage corruption; ancient
+body reads reattach the separately retained proof record.
+
+Engine reconstruction validates frame conditions before deriving both header
+commitments and checking blockHash. Payload output retains proof bytes, older
+methods reject private timestamps and local SDK failure returns SYNCING. The
+standalone Engine builders/processors also accept the immutable worker explicitly.
+
+The real source-built SDK integration passes across two durable nodes through
+actual transaction/Engine HTTP handlers: complete PQ admission, final-selection
+stripping, getPayloadV8/newPayloadV7, private stable identity, HASCLAIM execution,
+malformed proof rejection, local verifier shutdown, canonical adoption, body-V3
+hash/range retrieval and both disk restarts. The 148,728-byte real aggregate,
+receipts, application storage and execution roots survive. Missing/oversized proof,
+wrong block hash and forbidden historical method controls pass. This harness
+has no CL or VC and does not establish composed network finality.
+
+All native nested-module packages pass (integration 57.249 seconds). The full
+main module builds, node/Engine/CLI suites pass, and full chain/rawdb/worker race
+suites pass, including atomic publication failure tests. CL private SSZ/Engine,
+peer proof fetching and actual CL/EL/VC process acceptance remain mandatory.

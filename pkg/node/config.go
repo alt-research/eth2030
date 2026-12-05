@@ -14,6 +14,10 @@ import (
 
 // Config holds all configuration for an ETH2030 node.
 type Config struct {
+	// Private PQ8288 uses an explicitly pinned disposable leanVM helper.
+	PQ8288Worker       string
+	PQ8288WorkerSHA256 string
+	PQ8288WorkerJobs   int
 	// DataDir is the root directory for all data storage.
 	DataDir string
 

@@ -15,6 +15,7 @@ import (
 	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/gas"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/rawdb"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
@@ -44,6 +45,7 @@ const (
 // BlockchainOpts configures optional memory-cache sizes for a Blockchain.
 // Zero values fall back to package defaults.
 type BlockchainOpts struct {
+	PQ8288Runner *pq8288.Runner // Immutable source-pinned worker, owned by the node.
 	// BlockCacheSize is the maximum number of blocks kept in the memory cache.
 	// Older entries are evicted; rawdb is the persistent fallback.
 	BlockCacheSize int
@@ -205,6 +207,22 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 	proc := execution.NewStateProcessor(config)
 
 	// Build a self-contained MemoryStateDB snapshot of the genesis state.
+	if config.IsPQ8288(genesis.Time()) {
+		if opts.PQ8288Runner == nil {
+			return nil, fmt.Errorf("%w: private PQ8288 genesis requires its pinned native worker", pq8288.ErrUnavailable)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		err := opts.PQ8288Runner.Ready(ctx)
+		cancel()
+		if err != nil {
+			return nil, fmt.Errorf("PQ8288 worker readiness: %w", err)
+		}
+	}
+	if opts.PQ8288Runner != nil {
+		selected := proc.WithPQ8288Runner(opts.PQ8288Runner)
+		proc = &selected
+	}
+
 	// Called BEFORE ts.Commit() in node.go so that ts.mem still holds the
 	// genesis alloc accounts (Commit resets mem to empty).
 	var execGenesis *state.MemoryStateDB
@@ -279,7 +297,7 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 	}
 	if errors.Is(err, rawdb.ErrNotFound) {
 		// Fresh start: persist genesis and set head pointers.
-		if overlayConfigured {
+		if overlayConfigured || config.IsPQ8288(genesis.Time()) {
 			batch := db.NewBatch()
 			if err := writeValidatedBlock(batch, genesis, nil); err != nil {
 				return nil, err
@@ -1632,7 +1650,7 @@ func (bc *Blockchain) readBlockWithAncient(hash types.Hash, ancient *rawdb.Ancie
 		if ancient != nil {
 			block := readAncientBlock(ancient, num)
 			if block != nil && block.Hash() == hash {
-				return bc.config.BindProofBlock(block)
+				return bc.attachRetainedProof8288(block)
 			}
 		}
 		return nil
@@ -1652,7 +1670,7 @@ func (bc *Blockchain) readBlockWithAncient(hash types.Hash, ancient *rawdb.Ancie
 		if ancient != nil {
 			block := readAncientBlock(ancient, num)
 			if block != nil && block.Hash() == hash {
-				return bc.config.BindProofBlock(block)
+				return bc.attachRetainedProof8288(block)
 			}
 			return nil
 		} else {
@@ -1665,13 +1683,13 @@ func (bc *Blockchain) readBlockWithAncient(hash types.Hash, ancient *rawdb.Ancie
 		// Corrupt bodies must not masquerade as available blocks.
 		return nil
 	}
-	return bc.config.BindProofBlock(types.NewBlock(header, body))
+	return bc.attachRetainedProof8288(types.NewBlock(header, body))
 }
 
 // readBlockFromAncient reads a block by number from the AncientStore.
 // Caller must hold bc.mu (at least RLock).
 func (bc *Blockchain) readBlockFromAncient(num uint64) *types.Block {
-	return bc.config.BindProofBlock(readAncientBlock(bc.ancientStore, num))
+	return bc.attachRetainedProof8288(readAncientBlock(bc.ancientStore, num))
 }
 func readAncientBlock(as *rawdb.AncientStore, num uint64) *types.Block {
 	headerData, err := as.ReadHeader(num)

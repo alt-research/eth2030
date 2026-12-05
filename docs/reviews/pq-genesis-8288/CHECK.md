@@ -37,3 +37,10 @@ implementation, existing tests and immutable expected roots.
 - [x] Test fork/method intervals, strict parameter encoding, invalid/missing/oversized proof distinctions and exact empty/null availability.
 - [x] Add versioned, commitment-checked proof records outside body RLP with batch and real disk/restart/error/corruption race coverage.
 - [ ] Connect those components to actual node reconstruction/publication, retention/retrieval and the CL private payload schema.
+
+- [x] Require the actual pinned worker before node startup/replay; retain explicit genesis JSON profile authority.
+- [x] Publish retained proof with validated data atomically and reattach it on historical/ancient reads.
+- [x] Carry built proof bytes through Engine and derive commitments before hash checks; local SDK failure is SYNCING.
+- [x] Pass two real durable-node Engine HTTP aggregation/import/adoption/restart with the actual source-built SDK.
+- [x] Pass full nested native packages, main-module build, node/Engine/CLI suites and chain/rawdb/worker race suites.
+- [ ] Complete peer proof fetching and CL private SSZ/Engine integration, then qualify independent CL/VC processes.

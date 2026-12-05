@@ -1606,3 +1606,9 @@ genesis/config authority; original core tests and affected pool/execution tests
 pass, and the main Go module builds. Native aggregation and paired-process
 acceptance remain in progress; see [the current checklist](docs/reviews/pq-genesis-8288/CHECK.md).
 PR186 stays unchanged pending its required review.
+
+The private branch now passes actual two-node Engine HTTP PQ aggregation,
+canonical import, proof/body retrieval and both disk restarts with a source-built
+pinned leanVM worker. Related node/Engine/CLI tests, full native SDK packages,
+chain/rawdb/worker race suites and main-module build pass. CL/VC process finality
+and peer proof catch-up remain open; the private branch is not yet merge-ready.

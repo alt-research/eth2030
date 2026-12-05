@@ -273,3 +273,19 @@ five then-existing native packages pass 203 named tests with race detection and
 zero skips/failures. Native vet and disabled-backend suites pass. The two new
 bootstrap command packages separately pass their genuine native race tests;
 final combined-source qualification remains required after campaign fixes.
+
+## Live production-coordinator correction
+
+The independent CL/EL/VC campaign produced and propagated a real PQ block, then
+stalled because the native execution-sync coordinator demanded a Bogotá list
+verdict for every Hogota-timestamp payload. The private profile already selects
+Amsterdam FCU V4 without a CL inclusion-list parameter; its Hogota gas/PROOF
+prerequisite does not select FOCIL. `applyExecutionTarget` now matches that
+explicit Engine selection. A new real node/chain/coordinator regression failed
+with the observed unresolved-view error before the fix and passes afterwards.
+It uses an empty block and a readiness-only process fixture that rejects all
+crypto operations; it makes no claim of signature/proof acceptance. Genuine SDK
+acceptance remains in the native suites and live processes. The original
+deferred Bogotá wire/restart test also passes with race detection, including
+its mandatory unresolved-list rejection. The native EL binary builds locally.
+Live recovery and final combined-source qualification are still being measured.

@@ -85,3 +85,5 @@ a PQ-from-genesis EL must not continue producing them.
 - [x] Generate never-signed ERC-8517 accounts and encrypted ERC-8519 keystores, genuine SDK range-VRF roots/slot-zero branches, and public genesis inputs without writing seed plaintext.
 - [ ] Start two independent current CL/EL/VC pairs with strict current-profile verification and durable signing history; record actual build/source/genesis receipts.
 - [ ] Require non-optimistic common finality, committee rotation, real aggregate transaction/request execution, restart and all three aggregate transports.
+
+- [x] Reproduce the live production coordinator's unintended Bogotá list-view requirement with a failing empty-private-block regression; align it with the already-selected private FCU V4 contract and retain the original deferred-FOCIL regression.

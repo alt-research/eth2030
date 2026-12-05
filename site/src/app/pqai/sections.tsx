@@ -48,8 +48,8 @@ export function Now() {
         <p><Rich text={card.text} /></p>
       </article>)}
     </div>
-    <Figure kicker="Target dates" title="The Foundation’s deadline is still 2029, and two proposals want it sooner" dek="Where each post-quantum date falls. Only 2029 is the Foundation’s own."
-      src={`Sources: the [EF blog](${tracker.links.efBlog}) for the 2029 deadline and its January review, [Cointelegraph](${tracker.links.devcon}) for Drake’s Devcon 8 remarks, and [pqai27](${tracker.links.pqai27}) for the 2027 proposal.`}>
+    <Figure kicker="Target dates" title="The Foundation now backs the end of 2027, and its 2029 deadline still stands" dek="Where each post-quantum date falls. Filled dots are the Foundation’s dates and ringed ones are proposals."
+      src={`Sources: the [EF on X](${tracker.links.efX}) for the end-2027 goal, the EF blog of [7 Sep](${tracker.links.efSep}) and [23 Nov](${tracker.links.efBlog}) for the December 2029 deadline and its January review, [Cointelegraph](${tracker.links.devcon}) for Drake’s Devcon 8 remarks, and [pqai27](${tracker.links.pqai27}) for the 2027 proposal.`}>
       <Pic name="target" />
     </Figure>
     <BlockHead title="What to watch next" note="the 8 weeks after the snapshot" />

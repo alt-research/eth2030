@@ -120,7 +120,7 @@ export interface PqaiTracker {
   directory: Directory;
   limits: string[];
   glossary: { id: string; title: string; text: string }[];
-  links: { pqai27: string; eip8288: string; leanvm: string; simulation: string; ethrex: string; archive: string; efBlog: string; devcon: string };
+  links: { pqai27: string; eip8288: string; leanvm: string; simulation: string; ethrex: string; archive: string; efBlog: string; efSep: string; efX: string; devcon: string };
   figures: Record<FigureName, FigureMeta>;
 }
 

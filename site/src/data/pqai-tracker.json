@@ -1,7 +1,7 @@
 {
   "snapshot": "4 Dec 2026",
   "updated": "5 Dec 2026",
-  "linkCount": 234,
+  "linkCount": 235,
   "stages": [
     "Research",
     "Draft spec",
@@ -37,7 +37,7 @@
       "id": "timeline",
       "nav": "Timeline",
       "title": "Timeline",
-      "line": "13 dated milestones"
+      "line": "14 dated milestones"
     },
     {
       "id": "chains",
@@ -61,7 +61,7 @@
       "id": "links",
       "nav": "Links",
       "title": "Sources",
-      "line": "234 links, grouped by track"
+      "line": "235 links, grouped by track"
     },
     {
       "id": "glossary",
@@ -86,10 +86,10 @@
       },
       {
         "q": "When is it due?",
-        "a": "The {{ef|Ethereum Foundation}}’s internal deadline is 2029, with a review planned for January 2027. At Devcon 8 in November 2026 Justin Drake proposed December 2028, and a group called Ethlabs argues for 2027. Neither earlier date is a commitment, and what goes into the next upgrades was still being decided at this snapshot."
+        "a": "On 2 Dec 2026 the {{ef|Ethereum Foundation}} said it is putting its full weight behind {{pq|post-quantum}} security before the end of 2027. Its written internal deadline is still December 2029, with a review planned for January 2027. At Devcon 8 in November Justin Drake proposed December 2028, and a group called Ethlabs argues for 2027. None of these is a fork date, and what goes into the next upgrades was still being decided at this snapshot."
       }
     ],
-    "source": "Background: [ethereum.org on quantum resistance](https://ethereum.org/roadmap/security/quantum-resistance/). The signature size is from [ethrex’s prototypes](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304) and the dates from the [EF blog](https://blog.ethereum.org/2026/11/23/pqai-0) and [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351).",
+    "source": "Background: [ethereum.org on quantum resistance](https://ethereum.org/roadmap/security/quantum-resistance/). The signature size is from [ethrex’s prototypes](https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304) and the dates from the [EF on X](https://x.com/ethereumfndn/status/2128199550837948711), the [EF blog](https://blog.ethereum.org/2026/11/23/pqai-0) and [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351).",
     "personas": [
       {
         "id": "hold",
@@ -212,8 +212,8 @@
   "brief": [
     {
       "label": "Target",
-      "headline": "2029, under review",
-      "text": "The {{ef|Ethereum Foundation}} keeps 2029 as its internal {{pq|post-quantum}} deadline and plans to review it in January ([EF blog](https://blog.ethereum.org/2026/11/23/pqai-0)). Justin Drake proposed December 2028 at Devcon 8. Ethlabs argues for 2027 in [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351): post-quantum consensus and a post-quantum route for every account in {{hegota|Hegotá}}, with full capacity in the {{fork|fork}} after.",
+      "headline": "End of 2027, and 2029 still on paper",
+      "text": "On 2 Dec the {{ef|Ethereum Foundation}} said it is putting its full weight behind {{pq|post-quantum}} security before the end of 2027 ([EF on X](https://x.com/ethereumfndn/status/2128199550837948711)). It has not withdrawn the 2029 internal deadline it kept on 23 Nov, which is due for review in January ([EF blog](https://blog.ethereum.org/2026/11/23/pqai-0)). Justin Drake proposed December 2028 at Devcon 8. Ethlabs argues for 2027 in [pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351): post-quantum consensus and a post-quantum route for every account in {{hegota|Hegotá}}, with full capacity in the {{fork|fork}} after.",
       "tone": "t-blue"
     },
     {
@@ -264,7 +264,7 @@
       "date": "Jan 2027",
       "title": "Foundation review of its 2029 deadline",
       "url": "https://blog.ethereum.org/2026/11/23/pqai-0",
-      "text": "The review the Foundation scheduled when it kept 2029 as its internal deadline."
+      "text": "The review the Foundation set for its 2029 deadline. Since 2 Dec it has also backed post-quantum security before the end of 2027."
     },
     {
       "date": "26 Jan 2027",
@@ -337,13 +337,17 @@
         },
         {
           "label": "PROOF frame, EIPs PR #12714",
-          "status": "Picked for devnet",
-          "tone": "mid"
+          "status": "Merged",
+          "tone": "ok"
         }
       ],
       "summary": "A transaction type that splits validation, {{gas|gas}} payment and execution into {{frames|frames}}, so an account can verify any signature scheme. Every execution-layer PQ step builds on it.",
-      "what": "[EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) lets account code decide how a transaction is authorised. VERIFY frames check a signature of the account’s choosing, and other frames pay gas and execute. The merged text adds no {{pq|post-quantum}} scheme of its own. The PROOF-frame rewrite picked for the next devnet ([PR #12714](https://github.com/ethereum/EIPs/pull/12714), not yet merged) would add a native leanSPHINCS verifier. The [eip8141.io tracker](https://eip8141.io/pq-roadmap) states that frames deliver the protocol surface and that quantum safety needs the later steps.",
+      "what": "[EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) lets account code decide how a transaction is authorised. VERIFY frames check a signature of the account’s choosing, and other frames pay gas and execute. Since 5 Dec the spec also has PROOF frames, which can call a native leanSPHINCS verifier ([PR #12714](https://github.com/ethereum/EIPs/pull/12714), merged). That is the design picked for the next devnet. The [eip8141.io tracker](https://eip8141.io/pq-roadmap) states that frames deliver the protocol surface and that quantum safety needs the later steps.",
       "latest": [
+        {
+          "date": "5 Dec",
+          "text": "[PR #12714](https://github.com/ethereum/EIPs/pull/12714) was merged. EIP-8141 now carries PROOF frames and a native leanSPHINCS verifier, replacing the signature list."
+        },
         {
           "date": "4 Dec",
           "text": "No client had finished PROOF frames. Five were in progress and Geth and Nimbus-EL had not started, per the [bogota-devnet-3 note](https://notes.ethereum.org/@ethpandaops/bogota-devnet-3)."
@@ -786,7 +790,7 @@
         },
         {
           "date": "4 Dec",
-          "text": "[PQ-CL breakout #7](https://ethereum-magicians.org/t/pq-cl-breakout-7-december-4-2026/30576) adopted a single-layer XMSS tree for devnet 3 onward and asked for the signature parameters to be final within about a week, so the PQ deposit contract can be audited. The series has run twice a week since [17 Nov](https://ethereum-magicians.org/t/pq-cl-breakout-1-november-17-2026/30379)."
+          "text": "[PQ-CL breakout #7](https://ethereum-magicians.org/t/pq-cl-breakout-7-december-4-2026/30576) chose a single-layer XMSS tree for devnet 3, keeping the 2³² lifetime and dropping the checks on which leaf signs at which slot. It settled on a signature just above one network packet, about 1,500 bytes, for faster aggregation, and planned three pq-devnet-2 networks. The series has run twice a week since [17 Nov](https://ethereum-magicians.org/t/pq-cl-breakout-1-november-17-2026/30379)."
         },
         {
           "date": "3 Dec",
@@ -1147,7 +1151,7 @@
   "analysis": [
     {
       "title": "The execution layer is close. The consensus layer is the long pole.",
-      "text": "{{frames|Frames}} are specified, scheduled and running on {{devnet|multi-client devnets}}, and one client has prototyped a PQ signature four ways. The execution side has choices left to make: the carrier, the parameters, and whether the {{ecrecover|ecrecover}} restriction ships. On the consensus side the design itself is undecided until the end of January, EIP-8530 is days old, and both candidate designs lean on {{leanvm|leanVM}}. A 2027 consensus {{fork|fork}} would need a spec freeze, eight client implementations and testnets in roughly eleven months after that decision. So “pqai-ready in 2027” is plausible for the execution layer and at risk for consensus. Drake’s December 2028 leaves some margin, and the Foundation’s 2029 deadline more."
+      "text": "{{frames|Frames}} are specified, scheduled and running on {{devnet|multi-client devnets}}, and one client has prototyped a PQ signature four ways. The execution side has choices left to make: the carrier, the parameters, and whether the {{ecrecover|ecrecover}} restriction ships. On the consensus side the design itself is undecided until the end of January, EIP-8530 is days old, and both candidate designs lean on {{leanvm|leanVM}}. A 2027 consensus {{fork|fork}} would need a spec freeze, eight client implementations and testnets in roughly eleven months after that decision. So “pqai-ready in 2027” is plausible for the execution layer and at risk for consensus. The Foundation now backs the end of 2027 too, so its own goal carries the same consensus risk. Drake’s December 2028 leaves some margin, and the written 2029 deadline more."
     },
     {
       "title": "Readiness and scale are two milestones, and only the first is near.",
@@ -1467,7 +1471,7 @@
     },
     {
       "date": "3–6 Nov",
-      "text": "Devcon 8, Mumbai. Justin Drake proposes December 2028. The Foundation keeps 2029 as its deadline.",
+      "text": "Devcon 8, Mumbai. Justin Drake proposes December 2028. The Foundation keeps 2029 as its written deadline.",
       "url": "https://cointelegraph.com/news/ethereum-post-quantum-transition-2028-target",
       "kind": "event",
       "highlight": false
@@ -1508,6 +1512,13 @@
       "highlight": false
     },
     {
+      "date": "2 Dec",
+      "text": "The Foundation says it is putting its full weight behind post-quantum security before the end of 2027. Its 2029 deadline is not withdrawn.",
+      "url": "https://x.com/ethereumfndn/status/2128199550837948711",
+      "kind": "gov",
+      "highlight": true
+    },
+    {
       "date": "3 Dec",
       "text": "ACDE #250: FOCIL withdrawn from Hegotá, a day after US agencies said AI companies had disclosed advances against some cryptography. EIP-8530 opened.",
       "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-250-december-3-2026/30463",
@@ -1516,7 +1527,7 @@
     }
   ],
   "directory": {
-    "total": 234,
+    "total": 235,
     "kinds": [
       {
         "id": "site",
@@ -1534,7 +1545,7 @@
         "id": "post",
         "tag": "Post",
         "label": "Posts and notes",
-        "count": 64
+        "count": 65
       },
       {
         "id": "call",
@@ -1867,7 +1878,15 @@
             "url": "https://blog.ethereum.org/2026/11/23/pqai-0",
             "host": "blog.ethereum.org",
             "date": "23 Nov 2026",
-            "note": "The Foundation keeps 2029 as its deadline, with a review in January."
+            "note": "Kept 2029 as the internal deadline, with a review in January. On 2 Dec the Foundation also backed the end of 2027."
+          },
+          {
+            "kind": "post",
+            "title": "Ethereum Foundation on X: PQ security before the end of 2027",
+            "url": "https://x.com/ethereumfndn/status/2128199550837948711",
+            "host": "x.com",
+            "date": "2 Dec 2026",
+            "note": "Backs the end of 2027 without withdrawing the 2029 deadline."
           }
         ]
       },
@@ -2145,7 +2164,7 @@
             "url": "https://github.com/ethereum/EIPs/pull/12714",
             "host": "GitHub",
             "date": "24 Nov 2026",
-            "note": "The PROOF-frame rewrite of EIP-8141 picked for bogota-devnet-3. Not yet merged."
+            "note": "Adds PROOF frames and a native leanSPHINCS verifier to EIP-8141. Picked for bogota-devnet-3 and merged on 5 Dec."
           }
         ]
       },
@@ -3599,7 +3618,7 @@
             "url": "https://cointelegraph.com/news/ethereum-post-quantum-transition-2028-target",
             "host": "cointelegraph.com",
             "date": "",
-            "note": "Cointelegraph, on Drake’s Devcon 8 talk. The Foundation’s deadline stays 2029."
+            "note": "Cointelegraph, on Drake’s Devcon 8 talk."
           },
           {
             "kind": "news",
@@ -3628,7 +3647,8 @@
     "Some items were outdated. Daisugi was retired on 30 Nov, not restarted. The eth/76 aggregation-transport pull request closed unmerged. EIP-8298 was rewritten on 4 Dec. leanVM’s benchmarks changed on 5 Dec. The formal proofs cover the specification, not yet the Rust code.",
     "The pq-devnet-2 specification gives 182 nodes, not about 200. The $40,000-a-month figure is a spoken estimate from the 1 Dec breakout, now attributed as such.",
     "The end-of-January consensus decision is a working-group target, not an All Core Devs decision. EIP-8530 depends on EIP-8205, which was declined for Hegotá. The 26 Nov pipeline post mainly proposed keeping FOCIL. leanPCS targets proof verification rather than data availability.",
-    "Two Crypto Times citations that could not be retrieved were replaced with Cointelegraph and Bankless. Two eip8141.io citations for ACDE #247 now point to the call’s own notes."
+    "Two Crypto Times citations that could not be retrieved were replaced with Cointelegraph and Bankless. Two eip8141.io citations for ACDE #247 now point to the call’s own notes.",
+    "Earlier versions said the Foundation’s deadline was still 2029 and treated 2027 as Ethlabs’ proposal only. On 2 Dec the Foundation [backed post-quantum security before the end of 2027](https://x.com/ethereumfndn/status/2128199550837948711). It has not withdrawn the 2029 deadline, so both are shown."
   ],
   "glossary": [
     {
@@ -3840,7 +3860,9 @@
     "ethrex": "https://ethresear.ch/t/paths-to-post-quantum-execution-in-hegota-an-experimental-comparison/26304",
     "archive": "https://archive.devcon.org/",
     "efBlog": "https://blog.ethereum.org/2026/11/23/pqai-0",
-    "devcon": "https://cointelegraph.com/news/ethereum-post-quantum-transition-2028-target"
+    "devcon": "https://cointelegraph.com/news/ethereum-post-quantum-transition-2028-target",
+    "efX": "https://x.com/ethereumfndn/status/2128199550837948711",
+    "efSep": "https://blog.ethereum.org/2026/09/07/protocol-priorities"
   },
   "figures": {
     "swap": {
@@ -3866,18 +3888,18 @@
       }
     },
     "year": {
-      "alt": "Calendar of the 13 milestones listed for 2026. 2 fall before late August and 11 in the 14 weeks from 27 August to 3 December.",
+      "alt": "Calendar of the 14 milestones listed for 2026. 2 fall before late August and 12 in the 14 weeks from 27 August to 3 December.",
       "wide": {
         "width": 760,
-        "height": 174
+        "height": 184
       },
       "narrow": {
         "width": 380,
-        "height": 168
+        "height": 175
       }
     },
     "target": {
-      "alt": "Year axis from 2026 to 2030. The Ethereum Foundation’s internal post-quantum deadline stays at 2029, with a review planned for January 2027. Justin Drake proposed December 2028 at Devcon 8 in November. Ethlabs argues for 2027 in pqai27, published on 11 November. The snapshot is December 2026.",
+      "alt": "Year axis from 2026 to 2030. On 2 December 2026 the Ethereum Foundation backed post-quantum security before the end of 2027. Ethlabs argues for 2027 in pqai27, published on 11 November. Justin Drake proposed December 2028 at Devcon 8. The Foundation’s written deadline is still December 2029, with a review planned for January 2027. The snapshot is December 2026.",
       "wide": {
         "width": 760,
         "height": 176

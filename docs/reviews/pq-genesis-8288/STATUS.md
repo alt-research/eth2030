@@ -73,3 +73,17 @@ messages, subsets and version prefixes, recursively discards a claim and rejects
 its subsequent use. The native test passes in 5.87 seconds (154,768-byte initial
 proof, 184,028-byte recursive proof). These are actual proof bytes, not the unit
 transport fixtures. Node/Engine/CL integration remains unfinished.
+
+## Header and proof-availability checkpoint
+
+New optional paired header commitments match independently generated Python
+RLP/Keccak vectors. The exact proof bytes stay outside the RLP block body and
+are held as an owned availability record. An explicit empty proof differs from
+an unavailable/pruned proof. Copies and actual genesis state allocation preserve
+that availability; old headers/genesis remain unchanged. Partial commitments,
+8504/8288 mixed commitments and oversized proof attachments are rejected.
+
+The parent also checks the exact requested proving statement and re-verifies
+returned proof bytes, rather than trusting worker-returned claims. Race-enabled
+types/config/worker tests and repeated actual process proving/pruning pass.
+Engine storage/retrieval, native building/import and CL SSZ are still in progress.

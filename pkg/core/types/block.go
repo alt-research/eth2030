@@ -24,8 +24,9 @@ type Body struct {
 
 // Block represents an Ethereum block.
 type Block struct {
-	header *Header
-	body   Body
+	dependencyProof8288 []byte // nil means unavailable; never part of Body/RLP.
+	header              *Header
+	body                Body
 
 	hash atomic.Pointer[Hash]
 	size atomic.Uint64
@@ -231,6 +232,14 @@ func copyHeader(h *Header) *Header {
 	if h.RequestsHash != nil {
 		rh := *h.RequestsHash
 		cpy.RequestsHash = &rh
+	}
+	if h.DependencyProofHash != nil {
+		hash := *h.DependencyProofHash
+		cpy.DependencyProofHash = &hash
+	}
+	if h.BlockDepsHash != nil {
+		hash := *h.BlockDepsHash
+		cpy.BlockDepsHash = &hash
 	}
 	if h.DependencyWitnessesHash != nil {
 		hash := *h.DependencyWitnessesHash

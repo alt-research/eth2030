@@ -22,3 +22,7 @@ implementation, existing tests and immutable expected roots.
 - [x] Keep SDK panic/build/local failures separate from completed cryptographic rejection.
 - [x] Pass race-enabled transport fault controls and actual source-built signature/prove/verify/prune/rejection acceptance.
 - [ ] Integrate the worker into native building/import and validate full block commitments and retained proof availability.
+
+- [x] Add paired private header commitments with independent immutable Python/RLP/Keccak vectors.
+- [x] Keep proof bytes outside the RLP body, distinguish empty from unavailable, preserve owned proof availability through actual genesis allocation.
+- [x] Check the worker's returned proving statement and re-verify its proof; repeat real process and race controls.

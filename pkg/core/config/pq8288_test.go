@@ -2,6 +2,7 @@ package config
 
 import (
 	"encoding/json"
+	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"testing"
 )
@@ -61,5 +62,33 @@ func TestPQ8288PrivateGenesisAuthorityPersistsAndCannotReinterpretHistory(t *tes
 				t.Fatal("invalid composition admitted")
 			}
 		})
+	}
+}
+
+func TestPQ8288GenesisCommitsExplicitEmptyDependencyProof(t *testing.T) {
+	c := config8288()
+	g := &Genesis{Config: c, Timestamp: 1800000000, GasLimit: 30000000}
+	block := g.ToBlock()
+	empty, _ := types.DependenciesHash8288(nil)
+	h := block.Header()
+	if h.DependencyProofHash == nil || *h.DependencyProofHash != empty || h.BlockDepsHash == nil || *h.BlockDepsHash != empty {
+		t.Fatal("private genesis missing empty proof commitments")
+	}
+	if proof, ok := block.DependencyProof8288(); !ok || len(proof) != 0 {
+		t.Fatal("genesis proof availability lost")
+	}
+	old := *c
+	old.PQ8288 = nil
+	g.Config = &old
+	if h := g.ToBlock().Header(); h.DependencyProofHash != nil || h.BlockDepsHash != nil {
+		t.Fatal("old genesis implicitly changed")
+	}
+}
+
+func TestPQ8288ActualGenesisAllocationRetainsProofAvailability(t *testing.T) {
+	g := &Genesis{Config: config8288(), Timestamp: 1800000000, GasLimit: 30000000}
+	block := g.SetupGenesisBlock(state.NewMemoryStateDB())
+	if proof, ok := block.DependencyProof8288(); !ok || len(proof) != 0 {
+		t.Fatal("actual allocated genesis lost explicit empty proof")
 	}
 }

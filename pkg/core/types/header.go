@@ -64,6 +64,10 @@ type Header struct {
 	// EIP-8504: appended witness-list commitment, explicit optional profile.
 	DependencyWitnessesHash *Hash
 
+	// Private PQ8288: appended commitments; proof bytes live outside the RLP body.
+	DependencyProofHash *Hash
+	BlockDepsHash       *Hash
+
 	// Cache fields (not serialized).
 	hash atomic.Pointer[Hash]
 	size atomic.Uint64

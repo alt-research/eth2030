@@ -15,6 +15,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
 	"sync"
 	"time"
 )
@@ -114,6 +115,9 @@ func ValidateRequest(request Request) error {
 			return errors.New("invalid verify request")
 		}
 	case "prove":
+		if request.Keep != nil && len(request.Keep) == 0 {
+			return errors.New("empty exact proving statement")
+		}
 		if len(request.Proof)+len(request.Claims) != 0 || len(request.Children)+len(request.Signatures) == 0 {
 			return errors.New("invalid prove request")
 		}
@@ -284,9 +288,78 @@ func (r *Runner) Verify(ctx context.Context, proof []byte, claims []Claim) error
 	_, err := r.call(ctx, Request{Version: ProtocolVersion, Action: "verify", Proof: proof, Claims: claims})
 	return err
 }
+func canonicalClaims(input []Claim) ([]Claim, error) {
+	if len(input) > MaxClaims {
+		return nil, errors.New("worker claim budget")
+	}
+	out := append([]Claim(nil), input...)
+	for _, c := range out {
+		if c.Key == ([32]byte{}) {
+			return nil, errors.New("zero worker key")
+		}
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if n := bytes.Compare(out[i].Message[:], out[j].Message[:]); n != 0 {
+			return n < 0
+		}
+		return bytes.Compare(out[i].Key[:], out[j].Key[:]) < 0
+	})
+	n := 0
+	for _, c := range out {
+		if n == 0 || out[n-1] != c {
+			out[n] = c
+			n++
+		}
+	}
+	return out[:n], nil
+}
 func (r *Runner) Prove(ctx context.Context, children []Artifact, signatures []Signature, keep []Claim) (Artifact, error) {
-	response, err := r.call(ctx, Request{Version: ProtocolVersion, Action: "prove", Children: children, Signatures: signatures, Keep: keep})
+	request := Request{Version: ProtocolVersion, Action: "prove", Children: children, Signatures: signatures, Keep: keep}
+	if err := ValidateRequest(request); err != nil {
+		return Artifact{}, err
+	}
+	covered := make(map[Claim]struct{})
+	for _, child := range children {
+		for _, c := range child.Claims {
+			covered[c] = struct{}{}
+		}
+		if len(covered) > MaxClaims {
+			return Artifact{}, ErrUnavailable
+		}
+	}
+	for _, s := range signatures {
+		covered[s.Claim] = struct{}{}
+	}
+	var expected []Claim
+	if keep != nil {
+		expected = keep
+		for _, c := range keep {
+			if _, ok := covered[c]; !ok {
+				return Artifact{}, errors.New("uncovered proving claim")
+			}
+		}
+	} else {
+		for c := range covered {
+			expected = append(expected, c)
+		}
+	}
+	expected, err := canonicalClaims(expected)
 	if err != nil {
+		return Artifact{}, err
+	}
+	response, err := r.call(ctx, request)
+	if err != nil {
+		return Artifact{}, err
+	}
+	if len(response.Claims) != len(expected) {
+		return Artifact{}, fmt.Errorf("%w: worker changed proving statement", ErrUnavailable)
+	}
+	for i, c := range expected {
+		if response.Claims[i] != c {
+			return Artifact{}, fmt.Errorf("%w: worker changed proving statement", ErrUnavailable)
+		}
+	}
+	if err := r.Verify(ctx, response.Proof, expected); err != nil {
 		return Artifact{}, err
 	}
 	return Artifact{Proof: response.Proof, Claims: response.Claims}, nil

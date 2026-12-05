@@ -108,7 +108,7 @@ func (h *Header) EncodeRLP() ([]byte, error) {
 
 	// anyFrom[i] is true when any optional field at or after position i is set.
 	// This mirrors go-ethereum's generated encoder logic.
-	anyFromSlot := h.SlotNumber != nil || h.DependencyWitnessesHash != nil
+	anyFromSlot := h.SlotNumber != nil || h.DependencyWitnessesHash != nil || h.DependencyProofHash != nil || h.BlockDepsHash != nil
 	anyFromCalldataExcess := hasCalldataExcess || (EIP7706HashFields && anyFromSlot)
 	anyFromCalldataUsed := hasCalldataUsed || anyFromCalldataExcess
 	anyFromBAL := hasBALHash || anyFromCalldataUsed || anyFromSlot
@@ -231,8 +231,19 @@ func (h *Header) EncodeRLP() ([]byte, error) {
 			return nil, err
 		}
 	}
+	if (h.DependencyProofHash == nil) != (h.BlockDepsHash == nil) || h.DependencyProofHash != nil && h.DependencyWitnessesHash != nil {
+		return nil, fmt.Errorf("incomplete or conflicting dependency commitments")
+	}
 	if h.DependencyWitnessesHash != nil {
 		if err := appendItem(*h.DependencyWitnessesHash); err != nil {
+			return nil, err
+		}
+	}
+	if h.DependencyProofHash != nil {
+		if err := appendItem(*h.DependencyProofHash); err != nil {
+			return nil, err
+		}
+		if err := appendItem(*h.BlockDepsHash); err != nil {
 			return nil, err
 		}
 	}
@@ -441,6 +452,15 @@ func DecodeHeaderRLP(data []byte) (*Header, error) {
 		}
 		hash := BytesToHash(value)
 		h.DependencyWitnessesHash = &hash
+		if !s.AtListEnd() {
+			var deps Hash
+			if err := decodeHash(s, &deps); err != nil {
+				return nil, err
+			}
+			h.DependencyWitnessesHash = nil
+			h.DependencyProofHash = &hash
+			h.BlockDepsHash = &deps
+		}
 	}
 
 	return finishHeader(s, h)

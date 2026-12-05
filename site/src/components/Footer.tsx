@@ -28,6 +28,11 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/pqai/" className="text-sm text-eth-dim hover:text-eth-purple transition-colors">
+                  PQAI Tracker
+                </Link>
+              </li>
+              <li>
                 <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer"
                    className="text-sm text-eth-dim hover:text-eth-purple transition-colors">
                   GitHub

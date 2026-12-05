@@ -327,6 +327,21 @@ for (const action of ['roadmap', 'github', 'docs']) {
 assert.match(homepageHero, /href="\/roadmap\/"/);
 assert.match(pq, /stub rather than a real signature check/);
 assert.doesNotMatch(home + pq, /65\/65|26\/26 gaps|100% EF State Tests|Live on Sepolia &amp; Mainnet/);
+// PQAI tracker: one card per track, and every marked word has a glossary entry for its pop-up to read.
+const pqai = readFileSync(new URL('../out/pqai/index.html', import.meta.url), 'utf8');
+const pqaiData = readRecord('site/src/data/pqai-tracker.json');
+assert.ok(pqai.includes(`data-pqai-snapshot="${pqaiData.snapshot}"`), 'PQAI tracker snapshot date is missing');
+assert.equal((pqai.match(/data-pq-track=""/g) ?? []).length, pqaiData.tracks.length, 'PQAI tracker must render one card per track');
+const pqaiTerms = [...pqai.matchAll(/data-pq-term="([a-z]+)"/g)].map(match => match[1]);
+assert.ok(pqaiTerms.length > 0, 'PQAI tracker has no explained terms');
+for (const term of new Set(pqaiTerms)) assert.ok(pqai.includes(`id="g-${term}"`), `PQAI glossary entry missing: ${term}`);
+const pqaiListed = new Set(pqaiData.directory.groups.flatMap(group => group.items.map(item => item.url)));
+assert.equal(pqaiListed.size, pqaiData.directory.total, 'PQAI link directory lists a link twice');
+assert.equal((pqai.match(/data-pq-link="/g) ?? []).length, pqaiData.directory.total, 'PQAI link directory must render every link');
+for (const match of pqai.matchAll(/<a href="(https:\/\/[^"]+)"[^>]*target="_blank"/g)) {
+  assert.ok(pqaiListed.has(match[1].replaceAll('&amp;', '&')), `PQAI page links to a source its directory does not list: ${match[1]}`);
+}
+assert.match(pq, /href="\/pqai\/"/, 'PQ notes must link to the PQAI tracker');
 assert.match(home, /href="\/eips\/"[^>]*>EIP Progress Tracker/);
 assert.match(homepageRoadmap, /href="\/roadmap\/"/);
 assert.doesNotMatch(homepageRoadmap, /data-status="complete"/, 'Homepage work list contains a complete entry');

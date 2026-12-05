@@ -67,9 +67,9 @@ func TestForkScheduleLength(t *testing.T) {
 	cfg := MainnetConfig
 	schedule := cfg.ForkSchedule()
 
-	// Registry includes the three optional, unscheduled Group D extensions.
-	if len(schedule) != 31 {
-		t.Fatalf("expected 31 registered forks, got %d", len(schedule))
+	// Registry includes the optional Group D extensions and PQ registration.
+	if len(schedule) != 32 {
+		t.Fatalf("expected 32 registered forks, got %d", len(schedule))
 	}
 
 	// First fork should be Homestead.

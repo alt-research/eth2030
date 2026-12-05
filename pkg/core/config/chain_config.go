@@ -69,6 +69,9 @@ type ChainConfig struct {
 	// layout before the given timestamp. Nil selects the Ethereum layout.
 	LegacyNativeBLSUntil *uint64 `json:",omitempty"`
 
+	// PQRegistration selects an explicit EIP-8483 producer; nil remains inactive.
+	PQRegistration *PQRegistrationConfig `json:",omitempty"`
+
 	// PQDraft configures the pinned PQ drafts on a private chain.
 	PQDraft *PQDraftConfig `json:",omitempty"`
 

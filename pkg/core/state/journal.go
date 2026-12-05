@@ -144,6 +144,32 @@ func (ch storageChange) revert(s *MemoryStateDB) {
 	}
 }
 
+// preStateChange makes SSTORE original-value boundaries reversible by the
+// enclosing block snapshot, including when a later protocol call fails.
+type preStateSlot struct {
+	value  types.Hash
+	exists bool
+}
+
+type preStateChange struct {
+	addr    types.Address
+	touched bool
+	storage map[types.Hash]preStateSlot
+}
+
+func (ch preStateChange) revert(s *MemoryStateDB) {
+	if obj := s.getStateObject(ch.addr); obj != nil {
+		obj.touched = ch.touched
+		for key, previous := range ch.storage {
+			if previous.exists {
+				obj.committedStorage[key] = previous.value
+			} else {
+				delete(obj.committedStorage, key)
+			}
+		}
+	}
+}
+
 type selfDestructChange struct {
 	addr           types.Address
 	prevDestructed bool

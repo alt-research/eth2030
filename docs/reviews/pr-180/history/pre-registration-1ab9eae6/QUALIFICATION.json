@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-05",
+  "timezone": "Asia/Shanghai",
+  "revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "mode3_revision": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
+  "required_mode3_pq_tests": [
+    "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsMode3AdoptionPQNodeHTTPBuildImportRestart",
+    "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsMode3FreshPQPrimaryExecution",
+    "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsMode3PQNodeHTTPBuildImportRestart"
+  ],
+  "source_files": {
+    "pkg/core/chain/blockchain.go": "1805e1ab88ea6f0098c1cc3e67e804911f9089b1a013df031d5fda185b4bf873",
+    "pkg/core/config/chain_config.go": "7ba6d99fe223a94b615c09336be2b48033fd16a38cced09b14c67a4953c32210",
+    "pkg/core/config/chain_config_forks.go": "b2be6514dc476f76cf808d10a8a0eb8d05f22f150a82cea0793b0a8607f6100f",
+    "pkg/core/config/proof12714.go": "2058321bbccd6630573446c653c33a80133950fba37911f83efd437f9cb7cdca",
+    "pkg/core/config/proof_claims_test.go": "56e9d18dbc50d49ee0e467f395e35af7f0bcd1f98230a8c8727edbc4b10da588",
+    "pkg/core/execution/amsterdam_message.go": "123817f75c3bc0be4465abc9c451d87f2cbea2ba27c562dffe414f85495b5fd3",
+    "pkg/core/execution/frame_8141.go": "741c19208d2f542fee86a0d0bf54b3872d399de957ffe315fccd4601993092e2",
+    "pkg/core/execution/processor.go": "b43734d5c0e165a598edc1ee6e1701ede02cded5c79af500e22f8743bf92c66d",
+    "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
+    "pkg/core/execution/proof_claims_calls_test.go": "e9d4d29197204c69d1b4b2f2a5081fee2f08a3945b8f0f4e28641c8c08b1e8d6",
+    "pkg/core/execution/proof_claims_test.go": "98b6b1d97fc3b4935373c3f0e111d7731fe8b23cd1751621f762b1791e48a320",
+    "pkg/core/execution/proof_claims_validation.go": "e955a015d80ecc3fe58c62cd40d74bcb758383e79f361dce76509f2e943bb0c8",
+    "pkg/core/framepay/contracts/proof-claims/build.json": "2cb787a5d6df90f7b495ceb28869e4f636c43942accd360a6244e44c9af5fff2",
+    "pkg/core/framepay/contracts/proof-claims/generate.py": "e927d9380b65979ac4044afd691fb3025ac852363bb9e2aa521e7efb2e2980c5",
+    "pkg/core/framepay/contracts/proof-claims/helper-init.hex": "45f7331b23335cf65da57a8af1517d9e0967465c0845df21c8c7ee23fc5962f9",
+    "pkg/core/framepay/contracts/proof-claims/helper.hex": "854954edc48375b9005bc1e4bdb68e0d3182dd6cf648d5557bb6e9b7314ac829",
+    "pkg/core/framepay/contracts/proof-claims/paymaster-init.hex": "87bf650bcf3d5c369a9c5db641fe51629db73338b9e52ac7ab5d660ce8881e51",
+    "pkg/core/framepay/contracts/proof-claims/paymaster.hex": "2a8ff3eebd890dcb299cd2a603c2e2d3b65649dc126f10a4a9c7d353d390349b",
+    "pkg/core/framepay/paymaster_12041.go": "9af006828282c194fa8ca4207b088ddd42a674435635be5945f36f9b292ab61c",
+    "pkg/core/framepay/paymaster_proof_claims.go": "54bb3d761e50173dae892c280e4a7050b64e218a1f40271cf812eef9790095d6",
+    "pkg/core/types/frame_8141.go": "e1c37c266ba2b731beff8eb5c46a4576b5448534498fbdd62e369b12017bdc63",
+    "pkg/core/types/frame_extensions_d.go": "71b28810b392439eb5d213ba278d72af699cf392ed631ea4a993b473516c55e5",
+    "pkg/core/types/proof_claims.go": "0677c7c45baac753e116aa7f09ac64d877532bf6258a621ffd2a6f07b17f888b",
+    "pkg/core/types/proof_claims_revision.go": "cbae616df441a6980de0f3cc723791e6b191f77d65d13bec7284acce0be90edf",
+    "pkg/core/types/proof_claims_revision_test.go": "51e187bebd0414b67a8a78d7389378579ffd270b3dec6902b05e46557a6f9407",
+    "pkg/core/types/proof_claims_test.go": "fdf1d22d8a8a8493cd550cc19710e5fb93e7059d22ae6cbc0e866c35c57fba5d",
+    "pkg/core/types/transaction.go": "e2aee0f9b10cdbbb4f4a72d734b42b7d661fb8d5b79c554e93e6e24fc3650b9b",
+    "pkg/core/vm/amsterdam_gas_table.go": "98fb1f9ac79ce627767cbaa912fa43f7accfb981daeaef4d96ed097b3e741eda",
+    "pkg/core/vm/delegation_gas.go": "e51a7ac4c0f837868da722841debd60fe05e64c099b1508a543433350035c05b",
+    "pkg/core/vm/frame_8141.go": "f09d48c540a4e407a01d3c61296a901b2c10f9a6fc9f82708d4ebab2dd58a518",
+    "pkg/core/vm/instructions.go": "80e749f9f9bc41f04004775257cf9d0690d991098a33f218d9714d7110b15e71",
+    "pkg/core/vm/interpreter.go": "5c87be31eb2877d914d541a5cd39b13338ad2d636a11df9428bf6085651e5dab",
+    "pkg/core/vm/proof12714.go": "4759b815f6c3c3487933d1d2275e65a76959a7c05dbe04a64ce29173e48a0c5b",
+    "pkg/core/vm/proof_claims.go": "99b2964e3fe5346478e7dd9029ca75b47569057d260ca2c0d8676d2513141567",
+    "pkg/core/vm/proof_claims_test.go": "f94663d09f04d8b2c8872eed7ce608ec620eaa2808263869a116d8402034fffe",
+    "pkg/eth/handler.go": "38ce079dc8c80fb0624703e039df781f93d53c721cbe4f9ad04f15022038e6bb",
+    "pkg/eth/protocol_handler.go": "1f048dbc4a5eb2e6d65cf5221cbc8a937ff4e14cd4f08ede712bf148e537549e",
+    "pkg/eth/sparse_relay.go": "ecd64fc99cc334e91c9e75cf660797745a0f05d3e209fd80eece6379205a6e17",
+    "pkg/node/backend/engine_backend.go": "312854cb2e2cd3d18fab0b9297d1b0df83789f3a8edd61ce762881570c053663",
+    "pkg/node/backend/engine_bogota.go": "d7ccd3ce7402052ec8b09a67f894616d29f0ab3f772d066c3977b0bc914c41f2",
+    "pkg/node/frame_8141_integration_test.go": "4d81f66e86cb950da33d09a5ae9239aca2b407d6da4c3cee7fc4606297fa3d58",
+    "pkg/node/genesis_loader.go": "4a7ec6f87bb407f06f373498f205280545fdce9a897b6b4a24fb82afa67628c1",
+    "pkg/research/pq8288/integration/execution_controls_test.go": "94d4543f683cff9d6fdcb442f42736c55d72d4372d7e3e950a0cc8b9ccdabb00",
+    "pkg/research/pq8288/integration/node_e2e_test.go": "8b10c7c9610a319a278b1061334159a68bfd59fe6bed21fdf8a3bee847cf7062",
+    "pkg/research/pq8288/integration/node_fixture_test.go": "acf49409a978117a80f7ffed7951ffb6fa8f6da75f3d6f64164ea82a14f523fa",
+    "pkg/research/pq8288/integration/proof_claims_test.go": "df2546427afd459ba611d44e6ad269c2d1b127045fc5140ba774a5a9281ac729",
+    "pkg/txpool/frame_8141.go": "4a64872771ef2c374dd348d22e928a75270748bf90e30a48f6f27202049c0df9",
+    "pkg/txpool/proof_claims_test.go": "7665b23c40fe9b1a2f94839d2bef2d9a4fb825eae0fe713b8bc563e175289556",
+    "pkg/txpool/txpool.go": "dbfa5e1303af45d5a3b578b46fe98e1b4336021def726fee1d03828cec30cd68",
+    "specs/hegota/experiments/proof-claims-75fa26cc/eip-8141.md": "36a6a8af100ae864118620a74d744ccfda6972782a061c6f0f9426286f8d0bc3",
+    "specs/hegota/experiments/proof-claims-75fa26cc/manifest.json": "0a8f93a7fe55a83983d68235e1f38492bf378bbd9ee7cdbacab6a3d367cf05c6",
+    "specs/hegota/experiments/proof-claims-75fa26cc/transaction-hash-vectors.json": "5f61507613fd741165b7a7013dc1831c51526d68649f603408fad222076ef3ac",
+    "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymaster.sol": "5d22ca9e66d8d3a599eff7042b0aae796462c54fe823aa970524d5603e044c6e",
+    "specs/hegota/experiments/proof-hasclaim-native/CanonicalPaymasterPay.yul": "3f7b9b8c8d2fde339c78992bf27bb0c62f102c2cb82926af949b53e87d15facb",
+    "specs/hegota/experiments/proof-hasclaim-native/eip-8141-0dc509b2.md": "1009e19dddf27d41b2bf14f2f247843b6acbd36dde8cf06eb2350196a614d8a1",
+    "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
+    "specs/hegota/experiments/proof-hasclaim-native/manifest.json": "184e76dfa94bd7477144f91dd83fff608556e03aa4ede31abf981f11a8aecae7",
+    "specs/hegota/experiments/proof-hasclaim-native/transaction-hash-vectors.json": "ebf0b2517b9888f7fdb27553d28f699ceff994941eed86bf3b298524e4278c39",
+    "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
+    "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
+  },
+  "main_source_fingerprint": "e0fb4b42530d36e6473829d2dab426cebbd156c3e15fe11c7d7a235758af6bc5",
+  "required_main_tests": [
+    "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
+    "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsAccountMigrationP256RecoveryAndAuthority",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsDelegationAndOrdinarySettlement",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsNativeAuthorizationIdentityAndRollback",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsNativeAuthorizationIdentityAndRollbackMode3",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsNativeTrustedWalletAndBAL",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsNativeTrustedWalletAndBALMode3",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsNonProofEntryPreservesAccessBoundary",
+    "github.com/eth2030/eth2030/core/execution::TestProofClaimsSelfdestructBeneficiaryIsTransferNotClaim",
+    "github.com/eth2030/eth2030/core/types::TestProofClaimsMode3OfficialVectors",
+    "github.com/eth2030/eth2030/core/types::TestProofClaimsOfficialIdentifyingHashVectors",
+    "github.com/eth2030/eth2030/core/types::TestProofClaimsRejectReadWithoutChangingHistoricalProfile",
+    "github.com/eth2030/eth2030/core/types::TestProofClaimsRevisionRejectsWrongModeAndProofReads",
+    "github.com/eth2030/eth2030/core/vm::TestProofClaimsCallsContinueAndDelegationResolvesEmpty",
+    "github.com/eth2030/eth2030/core/vm::TestProofClaimsClaimOnlyCallsAndStatefulPurePrecompile",
+    "github.com/eth2030/eth2030/core/vm::TestProofClaimsMembershipFullWordsStackGasAndVisibility",
+    "github.com/eth2030/eth2030/node::TestProofClaimsMode3AdoptionThroughRPCP2PEngineReorgAndRestart",
+    "github.com/eth2030/eth2030/node::TestProofClaimsMode3ThroughRPCP2PEngineReorgAndRestart",
+    "github.com/eth2030/eth2030/node::TestProofClaimsThroughRPCP2PEngineReorgAndRestart",
+    "github.com/eth2030/eth2030/txpool::TestProofClaimsInvalidProtocolProofRejectsBeforeSenderState",
+    "github.com/eth2030/eth2030/txpool::TestProofClaimsInvalidProtocolProofRejectsBeforeSenderStateMode3",
+    "github.com/eth2030/eth2030/txpool::TestProofClaimsPoolHelperReservationAndRevalidation",
+    "github.com/eth2030/eth2030/txpool::TestProofClaimsPoolHelperReservationAndRevalidationMode3"
+  ],
+  "required_pq_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsFreshPQPrimaryExecution",
+  "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
+  "runs": [
+    {
+      "log_sha256": "e66c7e03c01f4e55c78b47b395f9197adcccf10f8c0a73469d8f74c0e7930146",
+      "named": {
+        "pass": 24791,
+        "skip": 124
+      },
+      "packages": {
+        "pass": 229,
+        "skip": 21
+      },
+      "completed_packages": 250
+    },
+    {
+      "log_sha256": "7b854364edeb02e59964259b34d266490902641389e7ecbd229a39175ce5480d",
+      "named": {
+        "pass": 11127,
+        "skip": 120
+      },
+      "packages": {
+        "pass": 45
+      },
+      "completed_packages": 45
+    },
+    {
+      "log_sha256": "d1954035aaf0ba681b60e3516cf4467eb2d6a84c755f0fbcd35f9938390771b9",
+      "named": {
+        "pass": 166
+      },
+      "packages": {
+        "pass": 4
+      },
+      "completed_packages": 4
+    }
+  ],
+  "public_activation": false,
+  "independent_client_devnet": false,
+  "scope": "Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance."
+}

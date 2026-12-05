@@ -738,11 +738,15 @@ func ValidatePQDraftSchedule(config *corconfig.ChainConfig) error {
 }
 
 func pqDraftReservedAddresses(config *corconfig.ChainConfig) []types.Address {
-	return []types.Address{
+	addresses := []types.Address{
 		eips.FactoryAddress, eips.BeaconRootAddress, eips.HistoryStorageAddress,
 		types.WithdrawalRequestAddress, types.ConsolidationRequestAddress,
 		types.SystemAddress, types.DepositContractAddress, config.DepositContractAddress,
 	}
+	if p := config.PQRegistration; p != nil {
+		addresses = append(addresses, p.ValidatorAddress, p.BuilderAddress)
+	}
+	return addresses
 }
 
 // ConfigureBlockEVM installs the same fork rules for execution and simulation.
@@ -801,6 +805,9 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			if rules.IsAmsterdam {
 				systems = append(systems, types.BuilderDepositRequestAddress, types.BuilderExitRequestAddress)
 			}
+			if config.IsPQRegistration(header.Time) {
+				systems = append(systems, config.PQRegistration.ValidatorAddress, config.PQRegistration.BuilderAddress)
+			}
 			evm.SetSystemContracts8298(systems)
 		}
 		if pq := config.PQDraft; pq != nil && pq.Time != nil && header.Time >= *pq.Time {
@@ -825,6 +832,16 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			precompileAddrs, err = evm.ConfigureProof12714(precompileAddrs, proof12714.Verifiers{Secp256k1: v.Secp256k1, P256: v.P256, LeanSPHINCS: v.LeanSPHINCS})
 			if err != nil {
 				return nil, err
+			}
+		}
+		if config.PQRegistration != nil {
+			if err := config.ValidatePQRegistration(); err != nil {
+				return nil, err
+			}
+			for _, address := range []types.Address{config.PQRegistration.ValidatorAddress, config.PQRegistration.BuilderAddress} {
+				if _, exists := precompileAddrs[address]; exists {
+					return nil, fmt.Errorf("PQ registration address %s overlaps an active precompile", address.Hex())
+				}
 			}
 		}
 		evm.SetPrecompiles(precompileAddrs)

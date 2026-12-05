@@ -1,21 +1,21 @@
 {
-  "date": "2026-11-26",
+  "date": "2026-12-05",
   "timezone": "Asia/Shanghai",
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "e66c7e03c01f4e55c78b47b395f9197adcccf10f8c0a73469d8f74c0e7930146",
+    "log_sha256": "2e9b17b8bfc70d9e2ffa31e4c9d023329ef91c46a1fd0a1cbd0439a27f73c7f9",
     "named": {
-      "pass": 24791,
+      "pass": 24848,
       "skip": 124
     },
     "packages": {
-      "pass": 229,
-      "skip": 21
+      "skip": 21,
+      "pass": 229
     },
     "completed_packages": 250
   },
-  "source_fingerprint_sha256": "bcc79cc206a3baabd809a1a9d4cb32cb3f429800c6544df326fee05e39b8d479",
+  "source_fingerprint_sha256": "042798f1a3e267526dcaa2e59438bed26f3a8087b8a03e1594426cfdbc4fcbe8",
   "artifacts": {
     "evidence/hegota-b/deployments.json": "98692332cc4ea5c6c4f2a3b65ba5592eceb44222bb690853153662004bddeefb",
     "pkg/bal/hash_test.go": "c1ee38defd1806d692866386a8e00911ee93177f0959f1b39f7d008c334c5f70",
@@ -46,7 +46,7 @@
     "pkg/core/execution/frame_warmness_test.go": "54c2951401d2ab5079a65d2c51928f3df04eef06169a1bd756d4d03af7893b22",
     "pkg/core/execution/hegota_activation_test.go": "fccbb8ad2341d2ffd310cdb9e2f1277d1db567dd03dde8c86f0bf618196dac65",
     "pkg/core/execution/hegota_semantic_goldens_test.go": "5b5d3541138f7e3da75bac47c067aa6639021f9ec6bdade303ea0ef5c3ea21b2",
-    "pkg/core/execution/processor.go": "b43734d5c0e165a598edc1ee6e1701ede02cded5c79af500e22f8743bf92c66d",
+    "pkg/core/execution/processor.go": "5dd3b674dcfbd1879cf174496bab23073ac65ab8a40fa637a57510e05d488170",
     "pkg/core/execution/system_transitions_test.go": "fc40b4ceda664a8a0de10901750e5fe2c15fa5043d618f11e26c470db2fcd3c9",
     "pkg/core/types/frame_8141.go": "e1c37c266ba2b731beff8eb5c46a4576b5448534498fbdd62e369b12017bdc63",
     "pkg/core/types/frame_8141_fees.go": "9dac8caa196d7891ffd6b4c2192d5b10986c1b8ecfd38f795cd0fe3f037282f1",
@@ -171,5 +171,7 @@
     "github.com/eth2030/eth2030/core/types::TestRecentRoot8272ReferenceVector": "pass",
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
-  "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C."
+  "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
+  "source_revision": "a1cab836e4fb580dcd4bdea5a0c8afa962b36d38",
+  "previous_qualification": "evidence/hegota-b/history/pre-registration-1ab9eae6/verification.json"
 }

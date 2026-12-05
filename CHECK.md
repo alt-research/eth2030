@@ -1,3 +1,14 @@
+## 2026-12-05: Real EIP-8483 registration and leaf-0 proof of possession
+
+- [x] Preserve PR184 source 1ab9eae6 and inspect current upstream master; keep existing PROOF/HASCLAIM and all original fixtures.
+- [x] Read EIP-8483 edba685d7f, including exact validator/builder runtime/init bytecode, queue/fee layout, leaf-0 domain and strict system calls.
+- [x] Add explicit, disabled-by-default network profile, activation and configurable devnet addresses; reject request-tag/address collisions.
+- [x] Embed source-verified official bytecode and execute real PoP, prefork fees, first-call transition, queue saturation/inhibition and atomic failure paths.
+- [x] Connect both queue calls to actual construction/import/Engine requests with dedicated gas and source-correct tags/order; pass two-node activation, alternate-branch, restart and active-registry replacement controls.
+- [x] Generate independent real leanXMSS signatures and test chain/BLS/key/leaf/message corruption without a verifier stub or changed oracle.
+- [ ] Test paired native CL consumption, owner checks, activation/fork/restart/reorg, original PQ/PROOF controls and complete CI.
+- [ ] Publish qualified PRs and merge only under normal review/check requirements; PR184 review remains required.
+
 ## PR #179 merge and CI repair (2026-12-04)
 
 - [x] Inspect the current PR, all original CI outcomes and merge conflicts against master.
@@ -815,3 +826,13 @@ module allowlist); `debug_setHead`/`debug_dumpBlock` remain unwired dead code
 - [ ] Obtain required GitHub review for PR184; public/independent-client, SDK leaf/history and CL legacy/toolchain gates remain separate.
 
 See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
+
+## Current Heze registration and PoP qualification (2026-12-05)
+
+- [x] Preserve PR184 implementation and all previous qualification records.
+- [x] Execute exact EIP-8483 contract bytecode with real leaf-0 PoP and strict system calls.
+- [x] Verify both request registries, atomic rollback, activation, reorg and restart.
+- [x] Pass complete default/race suites, real SDK module, builds, vet and independent baseline.
+- [x] Refresh source-bound receipts from fresh complete execution logs; run all Python controls.
+- [ ] Pass hosted CI at the final head and publish a reviewable PR.
+- [ ] Complete current-Heze paired CL/EL activation and normal reviewed merge.

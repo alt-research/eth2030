@@ -1523,3 +1523,75 @@ native startup rollback. Process-level CL/EL integration remains in progress.
 - [ ] Obtain required GitHub review for PR184; public/independent-client, SDK leaf/history and CL legacy/toolchain gates remain separate.
 
 See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
+
+## 2026-12-05: Native EIP-8483 producer implementation
+
+Begin from PR184 1ab9eae6, retaining its complete native PROOF/HASCLAIM and
+PQ implementations. Its 17 checks pass; normal repository review is still
+required. The registration producer must execute the exact EIP-8483 edba685d
+contracts, including real 2,404-byte leanXMSS leaf-0 PoP, queue/fee semantics
+and both strict 30,000,000-gas system calls. It must not substitute the unrelated
+leanSPHINCS verifier or accept a digest as a proof.
+
+Configure explicit devnet addresses and an exact request registry. Current CL
+2f2bf7128c uses tags 0x05/0x06; EIP draft tags 0x06/0x07 are provisional and
+remain a distinct profile. Deployment salts/addresses are not finalized by the
+draft. Producer, native paired-client acceptance and CI remain in progress.
+
+### Registration execution checkpoint
+
+Both explicit source profiles now run the actual validator and builder contracts
+through the shared construction/import finalizer. Required missing/reverting
+queues invalidate the block and roll back withdrawals and earlier drains. New
+regressions exposed unjournaled SSTORE original-value boundary changes between
+system calls; these boundaries now revert with the enclosing block snapshot.
+No original fixture, root, skip or previous PQ/PROOF implementation was changed.
+
+Real pinned leanXMSS signatures pass admission and dequeue in both the native
+and independent geth EVM, with equal complete state roots after each stage.
+Negative chain/BLS/XMSS/signature/leaf/length/fee cases, prefork fee/initial reset,
+inhibition/re-enable, both 1,024-record caps, FIFO, gas exclusion and actual init
+code pass. The immutable upstream source and offline verifier preserve the exact
+contract bytes. Focused config/eips/execution/state tests pass. Engine, paired
+current-Heze CL activation, full-suite and hosted qualification remain pending.
+
+### Native registration Engine and restart checkpoint
+
+Both request-tag profiles pass a real two-node Engine/RPC campaign: signed
+ECDSA transactions with real leanXMSS PoP enter the pool before activation,
+remain queued in the prefork block, then drain in source-correct order through
+getPayloadV6/newPayloadV5. A changed requests commitment is rejected. Protocol
+drains charge no block gas. An alternative activation replays the same pending
+records from its parent, forkchoice switches both ways, and restart preserves
+the head and complete state. Changing the active request registry under the
+same genesis is rejected by persisted config compatibility. Genesis loading now
+retains explicit registration config without installing/replacing allocations.
+
+The registered fork inventory grows from 31 to 32; its inventory-count assertion
+is updated accordingly. No expected state root or existing protocol vector is
+changed. Current-Heze CL pairing and final full-suite/CI acceptance remain open.
+
+### EL local qualification checkpoint
+
+The full default Go module suite passes at 0f86a134. The affected config/eips/
+execution/state/node/engine race suites pass, and the native command builds and
+passes affected vet. Added source-integrity and existing-empty-allocation tests
+also pass with the complete affected suites. The bytecode verifier enforces the
+same source/hash/size checks with Python optimization enabled. These are local
+EL results, not current-Heze whole-node or hosted-CI qualification.
+
+### Complete EL registration qualification refresh
+
+Source a1cab836 passes 24,848 named default tests and the same 24,848 named
+race tests across all 250 main-module packages. The 124 optional skips are the
+unchanged default inventory; no registration test is skipped. The separate
+real-SDK module passes 166 tests without skips. Full builds, vet and all 12
+independent geth baseline cases pass. All 177 Python controls pass both normally
+and with optimization. Original receipts remain byte-for-byte in per-directory
+`history/pre-registration-1ab9eae6/` archives. Current receipts bind the fresh
+source, full/race logs and actual binaries.
+
+The first hosted run failed the intended source-fingerprint guard on stale
+pre-registration receipts. This refresh corrects the evidence after real
+execution; the guard is unchanged. Hosted CI, current-Heze paired-node acceptance
+and required repository review remain open.

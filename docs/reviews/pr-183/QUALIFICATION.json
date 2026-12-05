@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "fbfda1fc1c1906267da46b4cba0d5b9cbf77a8a2",
+  "implementation_commit": "a1cab836e4fb580dcd4bdea5a0c8afa962b36d38",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -22,14 +22,14 @@
   },
   "runs": [
     {
-      "log_sha256": "e66c7e03c01f4e55c78b47b395f9197adcccf10f8c0a73469d8f74c0e7930146",
+      "log_sha256": "2e9b17b8bfc70d9e2ffa31e4c9d023329ef91c46a1fd0a1cbd0439a27f73c7f9",
       "named": {
-        "pass": 24791,
+        "pass": 24848,
         "skip": 124
       },
       "packages": {
-        "pass": 229,
-        "skip": 21
+        "skip": 21,
+        "pass": 229
       },
       "completed_packages": 250,
       "required_passes": {
@@ -38,22 +38,23 @@
       }
     },
     {
-      "log_sha256": "7b854364edeb02e59964259b34d266490902641389e7ecbd229a39175ce5480d",
+      "log_sha256": "0de0b597ca304c4d3bb9be669bcfcea27d85bca6d5055925faab499193d879d5",
       "named": {
-        "pass": 11127,
-        "skip": 120
+        "pass": 24848,
+        "skip": 124
       },
       "packages": {
-        "pass": 45
+        "skip": 21,
+        "pass": 229
       },
-      "completed_packages": 45,
+      "completed_packages": 250,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "d1954035aaf0ba681b60e3516cf4467eb2d6a84c755f0fbcd35f9938390771b9",
+      "log_sha256": "3ebe3bde7268f2abcc6f4fc737ab43b2737f7856266382faf3a2ff3c6df65d28",
       "named": {
         "pass": 166
       },
@@ -78,5 +79,6 @@
   ],
   "public_activation": false,
   "independent_cl_finality": false,
-  "ecosystem_qualified": false
+  "ecosystem_qualified": false,
+  "previous_qualification": "docs/reviews/pr-183/history/pre-registration-1ab9eae6/QUALIFICATION.json"
 }

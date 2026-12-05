@@ -744,10 +744,27 @@ func (s *MemoryStateDB) PrefetchStorage(addr types.Address, keys []types.Hash) {
 // Call this after loading pre-state but before executing transactions, so that
 // GetCommittedState returns correct "original" values for SSTORE gas calculations.
 func (s *MemoryStateDB) FinalizePreState() {
-	for _, obj := range s.stateObjects {
+	for addr, obj := range s.stateObjects {
+		if !obj.touched && len(obj.dirtyStorage) == 0 {
+			continue
+		}
+		previous := make(map[types.Hash]preStateSlot)
+		for key, value := range obj.dirtyStorage {
+			old, exists := obj.committedStorage[key]
+			if old != value || (exists && value == (types.Hash{})) {
+				previous[key] = preStateSlot{value: old, exists: exists}
+			}
+		}
+		if obj.touched || len(previous) != 0 {
+			s.journal.append(preStateChange{addr: addr, touched: obj.touched, storage: previous})
+		}
 		obj.touched = false
 		for key, value := range obj.dirtyStorage {
-			obj.committedStorage[key] = value
+			if value == (types.Hash{}) {
+				delete(obj.committedStorage, key)
+			} else {
+				obj.committedStorage[key] = value
+			}
 		}
 	}
 }

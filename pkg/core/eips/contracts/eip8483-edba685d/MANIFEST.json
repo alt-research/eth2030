@@ -1,0 +1,22 @@
+{
+  "source": "ethereum/EIPs@edba685d7f9a99910c0b5bb5d8c99ffd58e9f56d/EIPS/eip-8483.md",
+  "source_sha256": "a3fce0187e0b7c3f3ef92b5071b6d8b74435830d25378ae5702f26cebd0e17e7",
+  "files": {
+    "validator_runtime.bin": {
+      "sha256": "97ea550972a387fdebe1267137505eddc8078f61d225edf9567a2fd1cbb0336b",
+      "bytes": 1629
+    },
+    "validator_init.bin": {
+      "sha256": "61ce6db11938e60688173163f81df80ed2904dbd857086ca7c00b2850f9baf63",
+      "bytes": 1674
+    },
+    "builder_runtime.bin": {
+      "sha256": "1c4bc59845f49bbd4c780df88d2502b5e4d969be34c7e1ba96f93e6a0bfb1679",
+      "bytes": 1607
+    },
+    "builder_init.bin": {
+      "sha256": "dcd67a203075c2279b8e0c97c4bad8c681a442f2e461d0c3940353df875ac12e",
+      "bytes": 1652
+    }
+  }
+}

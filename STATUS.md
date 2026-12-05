@@ -1570,3 +1570,12 @@ retains explicit registration config without installing/replacing allocations.
 The registered fork inventory grows from 31 to 32; its inventory-count assertion
 is updated accordingly. No expected state root or existing protocol vector is
 changed. Current-Heze CL pairing and final full-suite/CI acceptance remain open.
+
+### EL local qualification checkpoint
+
+The full default Go module suite passes at 0f86a134. The affected config/eips/
+execution/state/node/engine race suites pass, and the native command builds and
+passes affected vet. Added source-integrity and existing-empty-allocation tests
+also pass with the complete affected suites. The bytecode verifier enforces the
+same source/hash/size checks with Python optimization enabled. These are local
+EL results, not current-Heze whole-node or hosted-CI qualification.

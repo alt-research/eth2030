@@ -67,11 +67,14 @@ func (api *EngineAPI) handleNewPayloadPQ8288V7(params []json.RawMessage) (any, *
 	var p ExecutionPayloadV5
 	var hashes []types.Hash
 	var parent types.Hash
-	var requests [][]byte
-	for i, target := range []any{&p, &hashes, &parent, &requests} {
+	for i, target := range []any{&p, &hashes, &parent} {
 		if err := json.Unmarshal(params[i], target); err != nil {
 			return nil, &jsonrpcError{Code: InvalidParamsCode, Message: fmt.Sprintf("invalid parameter %d: %v", i, err)}
 		}
+	}
+	requests, err := parseExecutionRequests(params[3])
+	if err != nil {
+		return nil, &jsonrpcError{Code: InvalidParamsCode, Message: err.Error()}
 	}
 	status, err := api.NewPayloadPQ8288V7(p, hashes, parent, requests)
 	if err != nil {

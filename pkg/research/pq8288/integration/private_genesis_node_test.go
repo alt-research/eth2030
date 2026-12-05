@@ -180,6 +180,11 @@ func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 		t.Fatal("get real aggregate", err)
 	}
 	ep := built.ExecutionPayload
+	// Positional Engine request elements are hex DATA, not Go []byte base64.
+	requestWire := make([]string, len(built.ExecutionRequests))
+	for i, request := range built.ExecutionRequests {
+		requestWire[i] = "0x" + hex.EncodeToString(request)
+	}
 	if withRequests {
 		if len(built.ExecutionRequests) != len(expectedRequests) {
 			t.Fatal("missing private request families", len(built.ExecutionRequests))
@@ -214,7 +219,7 @@ func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 	submit := func(i int, p *payload.ExecutionPayloadV5) payload.PayloadStatusV1 {
 		t.Helper()
 		var status payload.PayloadStatusV1
-		if err := clients[i].call("engine_newPayloadV7", &status, p, []types.Hash{}, attrs.ParentBeaconBlockRoot, built.ExecutionRequests); err != nil {
+		if err := clients[i].call("engine_newPayloadV7", &status, p, []types.Hash{}, attrs.ParentBeaconBlockRoot, requestWire); err != nil {
 			t.Fatal("Engine submission", err)
 		}
 		return status
@@ -235,7 +240,7 @@ func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 	missingProof := *ep
 	missingProof.DependencyProof = nil
 	var missingStatus payload.PayloadStatusV1
-	if err := clients[1].call("engine_newPayloadV7", &missingStatus, &missingProof, []types.Hash{}, attrs.ParentBeaconBlockRoot, built.ExecutionRequests); err == nil {
+	if err := clients[1].call("engine_newPayloadV7", &missingStatus, &missingProof, []types.Hash{}, attrs.ParentBeaconBlockRoot, requestWire); err == nil {
 		t.Fatal("missing proof accepted by wire parser")
 	}
 	block := fixtures[0].node.Blockchain().GetBlock(ep.BlockHash)

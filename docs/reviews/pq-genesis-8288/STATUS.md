@@ -289,3 +289,14 @@ acceptance remains in the native suites and live processes. The original
 deferred Bogotá wire/restart test also passes with race detection, including
 its mandatory unresolved-list rejection. The native EL binary builds locally.
 Live recovery and final combined-source qualification are still being measured.
+
+The live nodes recover with their original datadirs and reach matching
+non-optimistic finality. Submitting the real PQ wallet transaction then exposed
+a second interoperability defect: the new private V7 positional-request handler
+used Go's generic `[][]byte` JSON decoder (base64), while Engine Prague and the
+provisional V7 contract require hexadecimal DATA. A canonical three-family wire
+regression fails before the repair. The handler now reuses the existing strict
+`parseExecutionRequests`; malformed, duplicate, unordered, null and empty-data
+controls pass. The genuine two-node/restart/encrypted-peer campaign also passes
+with hexadecimal requests, correcting its earlier Go-to-Go test encoding.
+Live transaction inclusion and CL request application are still being measured.

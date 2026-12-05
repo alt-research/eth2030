@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"math/big"
@@ -15,15 +16,45 @@ type pq8288APIFixture struct {
 	Backend
 	active    bool
 	processed int
+	requests  [][]byte
 	response  *GetPayloadV6Response
 }
 
 func (b *pq8288APIFixture) IsPQ8288(uint64) bool     { return b.active }
 func (b *pq8288APIFixture) IsAmsterdam(uint64) bool  { return true }
 func (b *pq8288APIFixture) GetHeadTimestamp() uint64 { return 1 }
-func (b *pq8288APIFixture) ProcessBlockV5(*ExecutionPayloadV5, []types.Hash, types.Hash, [][]byte) (PayloadStatusV1, error) {
+func (b *pq8288APIFixture) ProcessBlockV5(_ *ExecutionPayloadV5, _ []types.Hash, _ types.Hash, requests [][]byte) (PayloadStatusV1, error) {
 	b.processed++
+	b.requests = requests
 	return PayloadStatusV1{Status: StatusValid}, nil
+}
+
+func TestPQ8288NewPayloadRequestsUseCanonicalHexData(t *testing.T) {
+	api, backend, p := apiFixture8288()
+	params := make([]json.RawMessage, 4)
+	for i, value := range []any{p, []types.Hash{}, types.Hash{}, []string{"0x0701", "0x0802", "0x0903"}} {
+		raw, err := json.Marshal(value)
+		if err != nil {
+			t.Fatal(err)
+		}
+		params[i] = raw
+	}
+	if _, err := api.dispatch("engine_newPayloadV7", params); err != nil {
+		t.Fatal("canonical nonempty requests rejected", err)
+	}
+	if len(backend.requests) != 3 || !bytes.Equal(backend.requests[0], []byte{7, 1}) || !bytes.Equal(backend.requests[1], []byte{8, 2}) || !bytes.Equal(backend.requests[2], []byte{9, 3}) {
+		t.Fatal("wire DATA decoded into different request bytes")
+	}
+	for _, bad := range []string{`null`, `["BwE="]`, `["0701"]`, `["0x701"]`, `[[7,1]]`, `["0x0701","0x0702"]`, `["0x0801","0x0702"]`, `["0x07"]`} {
+		params[3] = json.RawMessage(bad)
+		before := backend.processed
+		if _, err := api.dispatch("engine_newPayloadV7", params); err == nil || err.Code != InvalidParamsCode {
+			t.Fatal("noncanonical requests accepted", bad, err)
+		}
+		if backend.processed != before {
+			t.Fatal("malformed requests reached execution")
+		}
+	}
 }
 func (b *pq8288APIFixture) GetPayloadV6ByID(PayloadID) (*GetPayloadV6Response, error) {
 	return b.response, nil

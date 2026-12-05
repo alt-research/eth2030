@@ -87,3 +87,4 @@ a PQ-from-genesis EL must not continue producing them.
 - [ ] Require non-optimistic common finality, committee rotation, real aggregate transaction/request execution, restart and all three aggregate transports.
 
 - [x] Reproduce the live production coordinator's unintended Bogotá list-view requirement with a failing empty-private-block regression; align it with the already-selected private FCU V4 contract and retain the original deferred-FOCIL regression.
+- [x] Reproduce nonempty CL request DATA failing the private V7 handler's accidental base64 decoder; reuse the existing strict hexadecimal request decoder and require canonical wire encoding in the native Engine campaign.

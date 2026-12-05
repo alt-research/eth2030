@@ -45,6 +45,11 @@ EL arguments include `--override.genesis BOOTSTRAP/el-genesis.json`,
 `--networkid 1337 --syncmode full --maxpeers 0`, RPC/Engine loopback bindings,
 the shared private JWT file, and `--pq8288.worker WORKER
 --pq8288.worker-sha256 SHA256 --pq8288.worker-jobs 4`.
+Cold native proving on small machines can use the explicit bounded local
+`--engine.timeout 60s` setting (maximum two minutes, default eight seconds).
+This changes local request/build availability only; it does not extend slots or
+relax aggregate/request verification. The native Linux SDK campaign sets this
+budget explicitly and still requires a real nonempty aggregate.
 CLs use `--testnet-dir NETWORK bn`, their separate datadirs, local execution
 endpoint/JWT, HTTP/listen ports, `--enr-match --disable-upnp --target-peers 1
 --supernode --allow-insecure-genesis-sync --pq-prover-threads 2`, and

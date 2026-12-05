@@ -30,7 +30,9 @@ import (
 // no verifier, pool, execution, storage or RPC method is mocked.
 type pqNodeDeps struct{ *node.Node }
 
-func (d pqNodeDeps) Config() *backend.Config                        { return &backend.Config{} }
+func (d pqNodeDeps) Config() *backend.Config {
+	return &backend.Config{EngineTimeout: d.Node.Config().EngineTimeout}
+}
 func (d pqNodeDeps) GasOracle() backend.GasOracleDeps               { return nil }
 func (d pqNodeDeps) MEVConfig() *mev.MEVProtectionConfig            { return nil }
 func (d pqNodeDeps) FCStateManager() backend.FCStateManagerDeps     { return nil }
@@ -50,7 +52,7 @@ func (r pqHTTP) call(method string, out any, params ...any) error {
 	if err != nil {
 		return err
 	}
-	res, err := (&http.Client{Timeout: 15 * time.Second}).Post(r.url, "application/json", bytes.NewReader(body))
+	res, err := (&http.Client{Timeout: 75 * time.Second}).Post(r.url, "application/json", bytes.NewReader(body))
 	if err != nil {
 		return err
 	}

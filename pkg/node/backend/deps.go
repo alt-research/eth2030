@@ -5,6 +5,7 @@ package backend
 import (
 	"math/big"
 	"net"
+	"time"
 
 	"github.com/eth2030/eth2030/core/chain"
 	"github.com/eth2030/eth2030/core/mev"
@@ -61,6 +62,7 @@ type TxJournalDeps interface {
 
 // Config holds backend configuration.
 type Config struct {
+	EngineTimeout       time.Duration
 	CacheEnginePayloads int
 	SnapshotCapDepth    int
 	MigrateEveryBlocks  int

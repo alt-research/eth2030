@@ -977,6 +977,9 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	// Initialize Engine API server.
 	n.engBackend = nodebackend.NewEngineBackend(toNodeDeps(n))
 	n.engineServer = engine.NewEngineAPI(n.engBackend)
+	if config.EngineTimeout > 0 {
+		n.engineServer.SetRequestTimeout(config.EngineTimeout)
+	}
 	// Builder registration, collateral and signed bids belong to the CL's
 	// EIP-7732 registry; deposits/exits use the canonical EIP-8282 requests.
 	// Forward eth_/web3_/net_/admin_ methods on the engine port to the RPC handler.

@@ -94,3 +94,6 @@ a PQ-from-genesis EL must not continue producing them.
 - [x] Pass independent actual gossipsub aggregate retrieval/SDK verification and full retained-directory restart into waggle, including fresh common finality and corrupted-proof/changed-claim controls.
 - [x] Finish announce-pull fresh common finality and publish public process receipts without any signing secrets/history.
 - [ ] Qualify remaining current CL suites and exact PR-head CI before normal merges.
+
+- [ ] Refresh source-bound A-E/PROOF/adoption/wallet/M1 evidence from actual current full/race/native executions after PR188 detects stale fingerprints; preserve all checker guards and historical source identities.
+- [ ] Qualify bounded explicit Engine request/build timeouts for cold real-SDK Linux proving; preserve the eight-second default, all crypto assertions, cancellation and replacement/close controls.

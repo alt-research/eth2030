@@ -41,9 +41,15 @@ func (b *EngineBackend) awaitPayload(id payload.PayloadID) (*pendingPayload, err
 		return nil, fmt.Errorf("payload %v not found", id)
 	}
 
+	timeout := b.buildTimeout
+	if timeout <= 0 {
+		timeout = 8 * time.Second
+	}
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
 	select {
 	case <-p.done:
-	case <-time.After(8 * time.Second):
+	case <-timer.C:
 		slog.Warn("engine_getPayload: build timed out", "payloadID", id)
 		return nil, fmt.Errorf("payload %v build timed out", id)
 	}

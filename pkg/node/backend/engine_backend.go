@@ -109,8 +109,14 @@ func NewEngineBackend(node NodeDeps) *EngineBackend {
 	if maxPayloads <= 0 {
 		maxPayloads = defaultMaxPayloads
 	}
+	timeout := node.Config().EngineTimeout
+	if timeout <= 0 {
+		timeout = 8 * time.Second
+	} else if timeout > 2*time.Minute {
+		timeout = 2 * time.Minute
+	}
 	b := &EngineBackend{
-		buildContext: buildContext, cancelBuilds: cancelBuilds, buildTimeout: 8 * time.Second,
+		buildContext: buildContext, cancelBuilds: cancelBuilds, buildTimeout: timeout,
 		node:             node,
 		payloads:         make(map[payload.PayloadID]*pendingPayload),
 		maxPayloads:      maxPayloads,

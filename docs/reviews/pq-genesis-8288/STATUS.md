@@ -368,3 +368,21 @@ read-only verifier/restart procedure are checked in under
 `pkg/devnet/pq8288-genesis`. The Python immutable-vector/restart controls pass in
 ordinary and optimized modes. Current-source CL matrix and hosted exact-head CI
 remain outstanding; this network result does not relabel those pending gates.
+
+
+## Hosted cold-prover deadline correction
+
+PR188's first Linux amd64 and arm64 SDK jobs retain complete JSON artifacts.
+The new three-request native campaign reaches actual proving, then exceeds the
+fixed eight-second Engine construction/request budget on cold two-core runners.
+It does not fail a cryptographic or root comparison. The node now exposes a
+bounded local `--engine.timeout` (zero retains eight seconds, maximum two minutes)
+and forwards it consistently through actual backend construction, payload waiting
+and HTTP request handling. The ordinary default remains eight seconds. New
+configuration/CLI/adapter and real short-deadline wait regressions cover the
+bounds; original cancellation/replacement/close controls remain intact.
+The genuine native campaign explicitly selects sixty seconds and a bounded
+seventy-five-second HTTP client budget, retaining every aggregate, request,
+state/receipt, restart and encrypted-peer assertion. This changes no consensus
+clock, verifier or expected root. Fresh complete source qualification and hosted
+Linux results remain required after this correction.

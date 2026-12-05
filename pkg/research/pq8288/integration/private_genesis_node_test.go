@@ -110,6 +110,10 @@ func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 	configs := []node.Config{pqNodeConfig(t, wire), pqNodeConfig(t, wire)}
 	for i := range configs {
 		configs[i].PQ8288Worker, configs[i].PQ8288WorkerSHA256 = binary, hex.EncodeToString(digest[:])
+		// The real cold SDK plus three disposable XMSS jobs exceeds the default
+		// eight-second local budget on two-core Linux CI. Keep all verification
+		// and aggregate assertions, with an explicit bounded diagnostic budget.
+		configs[i].EngineTimeout = time.Minute
 	}
 	// Startup must fail closed; failures must also release the database lock.
 	missing := configs[0]
@@ -139,7 +143,9 @@ func runPrivatePQ8288GenesisTwoNode(t *testing.T, withRequests bool) {
 	}
 	openOne := func(i int) {
 		fixtures[i] = openPQNode(t, &configs[i])
-		servers[i] = httptest.NewServer(engine.NewEngineAPI(fixtures[i].engine).Handler())
+		api := engine.NewEngineAPI(fixtures[i].engine)
+		api.SetRequestTimeout(configs[i].EngineTimeout)
+		servers[i] = httptest.NewServer(api.Handler())
 		clients[i] = pqHTTP{servers[i].URL}
 	}
 	defer func() {

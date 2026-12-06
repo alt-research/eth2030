@@ -31,6 +31,11 @@ func pqGenesisWire(t *testing.T, p *types.FrameProof12714, initial state.StateDB
 	// Allocate the profile's real request contracts before committing genesis;
 	// using STOP placeholders here would hide system-call integration failures.
 	alloc := genesis["alloc"].(map[string]any)
+	if cfg.IsPQRequests(0) {
+		for address, account := range config.PQGenesisRequestContractAlloc() {
+			alloc[address.Hex()] = map[string]any{"balance": "0", "nonce": account.Nonce, "code": "0x" + hex.EncodeToString(account.Code)}
+		}
+	}
 	for _, address := range extra {
 		alloc[address.Hex()] = map[string]any{"balance": initial.GetBalance(address).String(), "code": "0x" + hex.EncodeToString(initial.GetCode(address))}
 	}

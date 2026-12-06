@@ -134,7 +134,7 @@ func (b *RPCBackend) CreateAccessListAtHeader(args rpctypes.CallArgs, header *ty
 		}
 		candidate := *msg
 		candidate.AccessList = list
-		result, err := execution.SimulateMessageWithConfig(cfg, b.traceHashFn(header), tracked, header, &candidate, new(gaspool.GasPool).AddGas(limit), execution.SimulationConfig{TransactionRules: true, Overrides: execution.EVMOverrides{Context: ctx}})
+		result, err := execution.SimulateMessageWithConfig(cfg, b.traceHashFn(header), tracked, header, &candidate, new(gaspool.GasPool).AddGas(limit), execution.SimulationConfig{TransactionRules: true, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Context: ctx}})
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}

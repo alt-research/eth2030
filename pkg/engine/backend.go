@@ -5,6 +5,7 @@ import (
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"strconv"
@@ -19,6 +20,7 @@ import (
 	"github.com/eth2030/eth2030/core/eips"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/gas"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine/actor"
@@ -57,6 +59,9 @@ type pendingPayload struct {
 
 // EngineBackendConfig holds tunable memory limits for EngineBackend.
 type EngineBackendConfig struct {
+	// PQ8288Runner is immutable; its caller owns startup readiness and shutdown.
+	PQ8288Runner *pq8288.Runner
+
 	// MaxPayloads caps the number of pending built payloads kept in memory.
 	// Defaults to defaultMaxPayloads when zero.
 	MaxPayloads int
@@ -70,6 +75,8 @@ type EngineBackendConfig struct {
 // to the block builder and state processor.
 // P1: Refactored to use fine-grained locks for better concurrency.
 type EngineBackend struct {
+	pq8288Runner *pq8288.Runner
+
 	// P1: Fine-grained locks for better concurrency.
 	// stateMu protects forkchoice state (headHash, safeHash, finalHash).
 	stateMu sync.RWMutex
@@ -153,6 +160,7 @@ func NewEngineBackendWithConfig(config *coreconfig.ChainConfig, statedb state.St
 	}
 	b := &EngineBackend{
 		config:            config,
+		pq8288Runner:      cfg.PQ8288Runner,
 		statedb:           statedb,
 		processor:         execution.NewStateProcessor(config),
 		parallelProcessor: execution.NewParallelProcessor(config),
@@ -175,14 +183,19 @@ func NewEngineBackendWithConfig(config *coreconfig.ChainConfig, statedb state.St
 		b.safeHash = h
 		b.finalHash = h
 	}
+	if cfg.PQ8288Runner != nil {
+		selected := b.processor.WithPQ8288Runner(cfg.PQ8288Runner)
+		b.processor = &selected
+	}
 	// Initialize actors for concurrent state management.
 	b.actors = actor.NewEngineActors(b.actorCtx, b.maxPayloads, b.maxILs)
 
 	// Initialize async payload builder (P0 improvement: async payload building).
 	b.asyncBuilder = enginepayload.NewAsyncBuilder(config, nil, enginepayload.AsyncBuilderConfig{
-		Workers:    2,
-		Timeout:    30 * time.Second,
-		MaxPending: cfg.MaxPayloads,
+		PQ8288Runner: cfg.PQ8288Runner,
+		Workers:      2,
+		Timeout:      30 * time.Second,
+		MaxPending:   cfg.MaxPayloads,
 	})
 	// Set parent validation to prevent building on stale parents during reorgs.
 	// This is critical to avoid ParentBlockHashMismatch errors when the CL
@@ -584,7 +597,7 @@ func (b *EngineBackend) ProcessBlock(
 		"timestamp", payload.Timestamp,
 	)
 
-	blk, err := payloadToBlock(payload, parentBeaconBlockRoot)
+	blk, err := payloadToBlock(payload, parentBeaconBlockRoot, b.config)
 	if err != nil {
 		errMsg := err.Error()
 		backendLog.Warn("payload_invalid",
@@ -658,6 +671,9 @@ func (b *EngineBackend) ProcessBlock(
 	stateCopy := b.statedb.Dup()
 	_, err = b.processor.Process(blk, stateCopy)
 	if err != nil {
+		if errors.Is(err, pq8288.ErrUnavailable) {
+			return PayloadStatusV1{Status: StatusSyncing}, nil
+		}
 		errMsg := fmt.Sprintf("state processing failed: %v", err)
 		backendLog.Error("payload_exec_fail",
 			"event", "payload_exec_fail",
@@ -1002,7 +1018,7 @@ func (b *EngineBackend) generatePayloadID(parentHash types.Hash, timestamp uint6
 // IMPORTANT: This function computes the correct TxHash, WithdrawalsHash, and
 // sets ParentBeaconRoot from the provided parameter. These fields are required
 // for the block hash to match what the CL computes.
-func payloadToBlock(payload *ExecutionPayloadV3, parentBeaconBlockRoot types.Hash) (*types.Block, error) {
+func payloadToBlock(payload *ExecutionPayloadV3, parentBeaconBlockRoot types.Hash, config *coreconfig.ChainConfig) (*types.Block, error) {
 	// Decode transactions.
 	txs := make([]*types.Transaction, len(payload.Transactions))
 	for i, enc := range payload.Transactions {
@@ -1010,6 +1026,7 @@ func payloadToBlock(payload *ExecutionPayloadV3, parentBeaconBlockRoot types.Has
 		if err != nil {
 			return nil, fmt.Errorf("invalid transaction %d: %w", i, err)
 		}
+		config.BindProofTransaction(tx, payload.Timestamp)
 		txs = append(txs[:i], tx)
 	}
 
@@ -1067,11 +1084,12 @@ func payloadToBlock(payload *ExecutionPayloadV3, parentBeaconBlockRoot types.Has
 		hash := types.DependencyWitnessesHash8504(payload.DependencyWitnesses)
 		header.DependencyWitnessesHash = &hash
 	}
-	return types.NewBlock(header, &types.Body{
+	result := types.NewBlock(header, &types.Body{
 		DependencyWitnesses: payload.DependencyWitnesses,
 		Transactions:        txs,
 		Withdrawals:         withdrawals,
-	}), nil
+	})
+	return pq8288.AttachPayloadProof(result, payload.DependencyProof, config.IsPQ8288(payload.Timestamp))
 }
 
 // restoreCalldataGasFields recomputes CalldataGasUsed and CalldataExcessGas
@@ -1103,7 +1121,7 @@ func restoreCalldataGasFields(block *types.Block, parent *types.Block, payloadBl
 	hdr := block.Header()
 	hdr.CalldataGasUsed = &calldataGasUsed
 	hdr.CalldataExcessGas = &calldataExcessGas
-	augmented := types.NewBlock(hdr, block.Body())
+	augmented := block.WithHeader(hdr)
 
 	// Only use the augmented block if its hash matches what the builder produced.
 	// This protects against incorrect recomputation.
@@ -1150,7 +1168,7 @@ func (b *EngineBackend) processRequestPayload(
 	)
 
 	// First, process the block through the standard path.
-	blk, err := payloadToBlock(&payload.ExecutionPayloadV3, parentBeaconBlockRoot)
+	blk, err := payloadToBlock(&payload.ExecutionPayloadV3, parentBeaconBlockRoot, b.config)
 	if err != nil {
 		errMsg := err.Error()
 		backendLog.Warn("payload_invalid",
@@ -1204,7 +1222,7 @@ func (b *EngineBackend) processRequestPayload(
 			header.SlotNumber = &slot
 		}
 	}
-	blk = types.NewBlock(header, blk.Body())
+	blk = blk.WithHeader(header)
 
 	// SPEC-6.4: restore CalldataGasUsed/CalldataExcessGas stripped by the
 	// engine API wire format. These fields are part of the header hash
@@ -1232,6 +1250,9 @@ func (b *EngineBackend) processRequestPayload(
 	stateCopy := b.statedb.Dup()
 	result, err := b.processor.ProcessWithBAL(blk, stateCopy)
 	if err != nil {
+		if errors.Is(err, pq8288.ErrUnavailable) {
+			return PayloadStatusV1{Status: StatusSyncing}, nil
+		}
 		errMsg := fmt.Sprintf("state processing failed: %v", err)
 		backendLog.Error("payload_exec_fail",
 			"event", "payload_exec_fail",
@@ -1367,6 +1388,7 @@ func (b *EngineBackend) ForkchoiceUpdatedV4(
 		}
 
 		builder := block.NewBlockBuilder(b.config, nil, b.payloadTxPool())
+		builder.SetPQ8288Runner(b.pq8288Runner)
 		builder.SetState(b.statedb.Dup())
 		parentHeader := parentBlock.Header()
 

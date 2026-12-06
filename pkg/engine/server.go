@@ -131,6 +131,9 @@ func (api *EngineAPI) NewPayloadV3(
 	expectedBlobVersionedHashes []types.Hash,
 	parentBeaconBlockRoot types.Hash,
 ) (PayloadStatusV1, error) {
+	if api.isPQ8288(payload.Timestamp) {
+		return PayloadStatusV1{}, ErrUnsupportedFork
+	}
 	// Validate that the payload timestamp falls within the Cancun fork.
 	if !api.backend.IsCancun(payload.Timestamp) || api.backend.IsPrague(payload.Timestamp) {
 		return PayloadStatusV1{}, ErrUnsupportedFork
@@ -180,6 +183,9 @@ func (api *EngineAPI) GetPayloadV3(payloadID PayloadID) (*GetPayloadV3Response, 
 	if resp == nil || resp.ExecutionPayload == nil {
 		return nil, ErrUnknownPayload
 	}
+	if api.isPQ8288(resp.ExecutionPayload.Timestamp) {
+		return nil, ErrUnsupportedFork
+	}
 	if !api.backend.IsCancun(resp.ExecutionPayload.Timestamp) || api.backend.IsPrague(resp.ExecutionPayload.Timestamp) {
 		return nil, ErrUnsupportedFork
 	}
@@ -227,6 +233,9 @@ func (api *EngineAPI) NewPayloadV4(
 	parentBeaconBlockRoot types.Hash,
 	executionRequests [][]byte,
 ) (PayloadStatusV1, error) {
+	if api.isPQ8288(payload.Timestamp) {
+		return PayloadStatusV1{}, ErrUnsupportedFork
+	}
 	// Validate that the payload timestamp falls within the Prague fork.
 	if !api.backend.IsPrague(payload.Timestamp) || api.backend.IsAmsterdam(payload.Timestamp) {
 		return PayloadStatusV1{}, ErrUnsupportedFork
@@ -259,6 +268,9 @@ func (api *EngineAPI) GetPayloadV4(payloadID PayloadID) (*GetPayloadV4Response, 
 	if resp == nil || resp.ExecutionPayload == nil {
 		return nil, ErrUnknownPayload
 	}
+	if api.isPQ8288(resp.ExecutionPayload.Timestamp) {
+		return nil, ErrUnsupportedFork
+	}
 	if !api.backend.IsPrague(resp.ExecutionPayload.Timestamp) || api.backend.IsOsaka(resp.ExecutionPayload.Timestamp) {
 		return nil, ErrUnsupportedFork
 	}
@@ -273,6 +285,9 @@ func (api *EngineAPI) GetPayloadV5(payloadID PayloadID) (*payload.GetPayloadV5Re
 	}
 	if resp == nil || resp.ExecutionPayload == nil {
 		return nil, ErrUnknownPayload
+	}
+	if api.isPQ8288(resp.ExecutionPayload.Timestamp) {
+		return nil, ErrUnsupportedFork
 	}
 	timestamp := resp.ExecutionPayload.Timestamp
 	if !api.backend.IsOsaka(timestamp) || api.backend.IsAmsterdam(timestamp) {
@@ -292,6 +307,9 @@ func (api *EngineAPI) NewPayloadV5(
 	parentBeaconBlockRoot types.Hash,
 	executionRequests [][]byte,
 ) (PayloadStatusV1, error) {
+	if api.isPQ8288(payload.Timestamp) {
+		return PayloadStatusV1{}, ErrUnsupportedFork
+	}
 	// Check that the timestamp falls within the Amsterdam fork.
 	if !api.backend.IsAmsterdam(payload.Timestamp) || api.isBogota(payload.Timestamp) {
 		return PayloadStatusV1{}, ErrUnsupportedFork
@@ -348,6 +366,9 @@ func (api *EngineAPI) GetPayloadV6(payloadID PayloadID) (*GetPayloadV6Response, 
 	if resp == nil || resp.ExecutionPayload == nil {
 		return nil, ErrUnknownPayload
 	}
+	if api.isPQ8288(resp.ExecutionPayload.Timestamp) {
+		return nil, ErrUnsupportedFork
+	}
 	if !api.backend.IsAmsterdam(resp.ExecutionPayload.Timestamp) {
 		return nil, ErrUnsupportedFork
 	}
@@ -367,7 +388,11 @@ func (api *EngineAPI) GetPayloadV7(payloadID PayloadID) (*GetPayloadV6Response, 
 	if !ok {
 		return nil, ErrUnsupportedFork
 	}
-	return v7.GetPayloadV7ByID(payloadID)
+	response, err := v7.GetPayloadV7ByID(payloadID)
+	if err == nil && response != nil && response.ExecutionPayload != nil && api.isPQ8288(response.ExecutionPayload.Timestamp) {
+		return nil, ErrUnsupportedFork
+	}
+	return response, err
 }
 
 // NewPayloadV7Request carries a V5 payload plus the EIP-7807 SSZ binding:
@@ -385,6 +410,9 @@ type NewPayloadV7Request struct {
 // through the Amsterdam path. The SSZ payload must decode and its hash tree
 // root must match sszBlockHash; otherwise the payload is INVALID.
 func (api *EngineAPI) NewPayloadV7(req NewPayloadV7Request) (PayloadStatusV1, error) {
+	if api.isPQ8288(req.ExecutionPayload.Timestamp) {
+		return PayloadStatusV1{}, ErrUnsupportedFork
+	}
 	sszBytes, err := decodeHexParam(req.SSZPayload)
 	if err != nil {
 		errMsg := "invalid sszPayload encoding: " + err.Error()
@@ -465,6 +493,9 @@ func (api *EngineAPI) ExchangeCapabilities(requested []string) []string {
 		"engine_getPayloadBodiesByRangeV1",
 		"engine_getPayloadBodiesByHashV2",
 		"engine_getPayloadBodiesByRangeV2",
+	}
+	if backend, ok := api.backend.(pq8288Backend); ok && backend.IsPQ8288(api.backend.GetHeadTimestamp()) {
+		supported = append(supported, "engine_getPayloadV8", "engine_getPayloadBodiesByHashV3", "engine_getPayloadBodiesByRangeV3")
 	}
 	if _, ok := api.backend.(bogotaBackend); ok {
 		supported = append(supported, "engine_newPayloadV6", "engine_forkchoiceUpdatedV5")

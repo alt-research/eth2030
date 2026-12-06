@@ -82,3 +82,21 @@ func V2SliceToV1(v2s []*ExecutionPayloadBodyV2) []*ExecutionPayloadBodyV1 {
 	}
 	return result
 }
+
+// ExecutionPayloadBodyV3 is the provisional EIP-8288 d2a7534c response.
+// Null proof data means pre-activation or unavailable; nonnil empty means 0x.
+type ExecutionPayloadBodyV3 struct {
+	ExecutionPayloadBodyV2
+	DependencyProof []byte `json:"dependencyProof"`
+}
+
+func BlockToPayloadBodyV3(block *types.Block) *ExecutionPayloadBodyV3 {
+	base := BlockToPayloadBodyV2(block)
+	result := &ExecutionPayloadBodyV3{ExecutionPayloadBodyV2: *base}
+	if block.Header().DependencyProofHash != nil {
+		if proof, ok := block.DependencyProof8288(); ok {
+			result.DependencyProof = append([]byte{}, proof...)
+		}
+	}
+	return result
+}

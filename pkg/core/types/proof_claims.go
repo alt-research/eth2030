@@ -14,11 +14,11 @@ const ProofClaimsRevision = "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a"
 // node consumers. It never changes signed/trie bytes. Separate atomic caches
 // prevent a prior structural/legacy hash read from poisoning latest lookup.
 func (tx *Transaction) BindProofClaims() {
-	if f, ok := tx.inner.(*FrameTx8141); ok && f.ProofProfile12714() != nil {
+	if f, ok := tx.inner.(*FrameTx8141); ok && f.ProofProfile12714() != nil && len(f.stripped8288) == 0 {
 		tx.proofClaims.Store(true)
 	}
 }
-func (tx *Transaction) UsesProofClaims() bool { return tx.proofClaims.Load() }
+func (tx *Transaction) UsesProofClaims() bool { return tx.proofClaims.Load() || tx.pq8288.Load() }
 func NewFrameTransactionClaims(p *FrameProof12714) *Transaction {
 	tx := NewFrameTransaction12714(p)
 	tx.BindProofClaims()
@@ -28,6 +28,9 @@ func NewFrameTransactionClaims(p *FrameProof12714) *Transaction {
 // IdentifyingHash binds every proof digest in frame order, including duplicates
 // and committed proofs. The two-item RLP is a hash preimage, never trie data.
 func (p *FrameProof12714) IdentifyingHash() (Hash, error) {
+	if p != nil && len(p.stripped8288) != 0 {
+		return Hash{}, errors.New("stripped proof has no witness-bound identifying hash")
+	}
 	signing, err := p.SigningHash()
 	if err != nil {
 		return Hash{}, err

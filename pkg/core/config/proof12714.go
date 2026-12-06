@@ -32,13 +32,18 @@ func (c *ChainConfig) IsProofClaims(time uint64) bool {
 // Binding is monotonic and must precede admission, hash matching or state/receipt indexing.
 func (c *ChainConfig) BindProofTransaction(tx *types.Transaction, time uint64) {
 	if c.IsProofClaims(time) {
-		tx.BindProofClaims()
+		if c.IsPQ8288(time) {
+			// Wrong envelope/mode still fails ordinary structural validation.
+			_ = tx.BindPQ8288()
+		} else {
+			tx.BindProofClaims()
+		}
 	}
 }
 func (c *ChainConfig) BindProofBlock(b *types.Block) *types.Block {
 	if b != nil && c.IsProofClaims(b.Header().Time) {
 		for _, tx := range b.Transactions() {
-			tx.BindProofClaims()
+			c.BindProofTransaction(tx, b.Header().Time)
 		}
 	}
 	return b

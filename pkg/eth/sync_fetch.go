@@ -16,6 +16,8 @@ type syncRequestKey struct {
 }
 
 type syncResponse struct {
+	dependencyProofs [][]byte
+
 	headers    []*types.Header
 	bodies     []*p2p.BlockBody
 	bals       [][]byte
@@ -25,6 +27,9 @@ type syncResponse struct {
 }
 
 type syncRequest struct {
+	proofHeaders   []*types.Header
+	proofDelivered bool
+
 	code          uint64
 	response      chan syncResponse
 	receiptLimits [][]uint64
@@ -43,7 +48,7 @@ func (h *Handler) deliverSyncResponse(peer *EthPeer, id, code uint64, response s
 	}
 }
 
-func (h *Handler) syncRequest(ctx context.Context, ep *EthPeer, code uint64, makePacket func(uint64) any) (syncResponse, error) {
+func (h *Handler) syncRequest(ctx context.Context, ep *EthPeer, code uint64, makePacket func(uint64) any, proofHeaders ...*types.Header) (syncResponse, error) {
 	if err := ctx.Err(); err != nil {
 		return syncResponse{}, err
 	}
@@ -57,6 +62,9 @@ func (h *Handler) syncRequest(ctx context.Context, ep *EthPeer, code uint64, mak
 		return syncResponse{}, err
 	}
 	req := &syncRequest{code: code + 1, response: make(chan syncResponse, 1), receiptLimits: limits}
+	for _, header := range proofHeaders {
+		req.proofHeaders = append(req.proofHeaders, header.Copy())
+	}
 	h.syncMu.Lock()
 	if h.syncRequests == nil {
 		h.syncRequests = make(map[syncRequestKey]*syncRequest)
@@ -136,6 +144,13 @@ func (h *Handler) fetchPeerBlock(ctx context.Context, ep *EthPeer, hash types.Ha
 	block := types.NewBlock(headers.headers[0], &types.Body{DependencyWitnesses: body.DependencyWitnesses, Transactions: body.Transactions, Uncles: body.Uncles, Withdrawals: body.Withdrawals})
 	if err := coreblock.NewBlockValidator(nil).ValidateBody(block); err != nil {
 		return nil, err
+	}
+	if header := block.Header(); header.DependencyProofHash != nil {
+		proof, err := h.fetchPeerDependencyProof(ctx, ep, header)
+		if err != nil {
+			return nil, err
+		}
+		return block.WithDependencyProof8288(proof)
 	}
 	return block, nil
 }

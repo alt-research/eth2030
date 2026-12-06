@@ -27,6 +27,7 @@ import (
 	coreconfig "github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/gigagas"
 	mevpkg "github.com/eth2030/eth2030/core/mev"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/rawdb"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/teragas"
@@ -105,6 +106,7 @@ import (
 var ErrNodeStopped = errors.New("node is stopped; create a new instance to retry")
 
 type Node struct {
+	pq8288Runner    *pq8288.Runner
 	canonicalProver *canonicalproof.Service
 	config          *Config
 	closed          bool
@@ -378,6 +380,23 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		return nil, fmt.Errorf("chain configuration recovery: %w", err)
 	}
 
+	if chainConfig.IsPQ8288(genesis.Time()) {
+		if config.PQ8288Worker == "" || config.PQ8288WorkerSHA256 == "" {
+			return nil, errors.New("private PQ8288 genesis requires --pq8288.worker and its --pq8288.worker-sha256 build receipt")
+		}
+		jobs := config.PQ8288WorkerJobs
+		if jobs == 0 {
+			jobs = 2
+		}
+		runner, err := pq8288.NewRunner(config.PQ8288Worker, config.PQ8288WorkerSHA256, jobs)
+		if err != nil {
+			return nil, fmt.Errorf("PQ8288 worker initialization: %w", err)
+		}
+		n.pq8288Runner = runner
+	} else if config.PQ8288Worker != "" || config.PQ8288WorkerSHA256 != "" || config.PQ8288WorkerJobs != 0 {
+		return nil, errors.New("PQ8288 worker flags require the explicit private genesis profile")
+	}
+
 	// Use a TrieStateDB backed by a fast in-memory store when a block DB is
 	// available. State uses rawdb.NewMemoryDB() (a Go map) rather than the
 	// file-per-key FileDB so that Commit/ClearAllState are O(N) map ops
@@ -400,6 +419,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 
 	bc, err := chain.NewBlockchain(chainConfig, genesis, statedb, n.db, chain.BlockchainOpts{
+		PQ8288Runner:     n.pq8288Runner,
 		BlockCacheSize:   config.CacheBlockSize,
 		ReceiptCacheSize: config.CacheReceiptSize,
 		StateCacheSize:   config.CacheStateSize,
@@ -632,6 +652,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	n.ethHandler = eth.NewHandler(bc, n.txPool, config.NetworkID)
 	n.ethHandler.SetForkchoiceControlled(true)
 	n.ethHandler.EnableDependencyProtocol8504(bc.Config().EIP8504Time != nil)
+	n.ethHandler.EnablePQ8288Protocol(bc.Config().IsPQ8288(bc.Genesis().Time()))
 
 	// Reset the tx pool after P2P block insertion to evict confirmed txs.
 	n.ethHandler.SetOnBlockInserted(func() {
@@ -956,6 +977,9 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	// Initialize Engine API server.
 	n.engBackend = nodebackend.NewEngineBackend(toNodeDeps(n))
 	n.engineServer = engine.NewEngineAPI(n.engBackend)
+	if config.EngineTimeout > 0 {
+		n.engineServer.SetRequestTimeout(config.EngineTimeout)
+	}
 	// Builder registration, collateral and signed bids belong to the CL's
 	// EIP-7732 registry; deposits/exits use the canonical EIP-8282 requests.
 	// Forward eth_/web3_/net_/admin_ methods on the engine port to the RPC handler.
@@ -1123,6 +1147,9 @@ func (n *Node) stopLocked() error {
 	}
 	if n.canonicalProver != nil {
 		n.canonicalProver.Close()
+	}
+	if n.pq8288Runner != nil {
+		n.pq8288Runner.Close()
 	}
 	if n.stop != nil {
 		close(n.stop)

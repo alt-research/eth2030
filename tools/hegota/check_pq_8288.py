@@ -62,11 +62,28 @@ REQUIRED_BY_PACKAGE = {
         'invalid-coverage-and-availability')},
     MODULE+'pqlab/cmd/pq-8288-lab': {'TestPQBundleReadmissionControls', 'TestPQBundleJSONStrict', 'TestPQBundleJSONUnicodeScalars', 'TestPQBundleReadmissionControls/duplicate-case'} | {
         'TestPQBundleReadmissionControls/'+n for n in ('inflated-scope', 'activation', 'dropped-case', 'aggregate-valid-digest-bad-proof', 'pruned-valid-digest-bad-proof')},
+    MODULE+'pqlab/cmd/pq8288-worker': {
+        'TestLocalNativeFailuresNeverBecomeProofRejection',
+        'TestXMSSNativeStatusRetainsCompletedRejectionAndLocalFailure'},
+    MODULE+'pqlab/cmd/pq-genesis-keys': {
+        'TestERC8517PublishedValidatorDerivation',
+        'TestERC8519GeneratedCipherAndExclusivePrivateWrites',
+        'TestFreshSDKKeysEncryptedIdentityAndRealVRFArtifact'},
+    MODULE+'pqlab/cmd/pq-devnet-genesis': {
+        'TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests'},
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
     MODULE+'core/types': {'TestProof12714DecodeBounds', 'TestProof12714DecodeBounds/frames', 'TestProof12714DecodeBounds/blob-hashes'},
     MODULE+'crypto': {'TestSignatureCache_ConcurrentAccess', 'TestSignatureCache_ConcurrentChurnPreservesEntriesAndLRU'},
     MODULE+'trie/announce': {'TestAnnounceBinaryTrie_ThreadSafety', 'TestAnnounceBinaryTrie_ConcurrentReadersHashCaching'},
 }
+REQUIRED_BY_PACKAGE[MODULE+'pqlab/integration'].update({
+    'TestPrivatePQ8288GenesisTwoNodeEngineHTTPAggregationAndRestart',
+    'TestPrivatePQ8288GenesisRequestsEngineHTTPAggregationAndRestart',
+    'TestPrivatePQGenesisGenuineRequestOwnershipAndIndependentEVM',
+    'TestRealXMSSOwnershipWorkerAcceptsNonzeroLeafAndRejectsCorruption',
+    'TestRealPQ8288DisposableWorkerProveVerifyPruneAndReject',
+    'TestRealPQ8288TransactionDerivedBlockProofAuthorization',
+})
 REQUIRED = {p+'::'+t for p, names in REQUIRED_BY_PACKAGE.items() for t in names}
 
 def require(condition, message):

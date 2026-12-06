@@ -10,10 +10,15 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // Config holds all configuration for an ETH2030 node.
 type Config struct {
+	// Private PQ8288 uses an explicitly pinned disposable leanVM helper.
+	PQ8288Worker       string
+	PQ8288WorkerSHA256 string
+	PQ8288WorkerJobs   int
 	// DataDir is the root directory for all data storage.
 	DataDir string
 
@@ -84,6 +89,9 @@ type Config struct {
 
 	// EngineMaxRequestSize is the max body size for Engine API requests, in bytes.
 	EngineMaxRequestSize int64
+	// EngineTimeout bounds local Engine requests and payload construction. Zero
+	// retains the historical eight-second default; it is not a consensus clock.
+	EngineTimeout time.Duration
 
 	// EngineAuthToken requires this bearer token for Engine API requests when set.
 	EngineAuthToken string
@@ -276,6 +284,7 @@ func DefaultConfig() Config {
 
 		// Engine API
 		EnginePort:           8551,
+		EngineTimeout:        8 * time.Second,
 		AuthAddr:             "127.0.0.1",
 		EngineMaxRequestSize: 5 * 1024 * 1024,
 		EngineAuthToken:      "",
@@ -349,6 +358,9 @@ func DefaultConfig() Config {
 
 // Validate checks configuration values for correctness.
 func (c *Config) Validate() error {
+	if c.EngineTimeout < 0 || c.EngineTimeout > 2*time.Minute {
+		return errors.New("config: engine timeout must be between zero (default) and two minutes")
+	}
 	if c.ExperimentalFramePaymasterV1 && c.ExperimentalFramePaymaster12041 {
 		return errors.New("select exactly one experimental Frame paymaster profile")
 	}

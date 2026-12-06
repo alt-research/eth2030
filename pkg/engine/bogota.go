@@ -39,6 +39,11 @@ func payloadStatusV2(status PayloadStatusV1, satisfied bool) bogotaPayloadStatus
 }
 
 func (api *EngineAPI) isBogota(timestamp uint64) bool {
+	// The explicit private PQ8288 composition uses the Amsterdam FCU surface;
+	// its Hogota gas/PROOF prerequisites do not jointly activate FOCIL.
+	if api.isPQ8288(timestamp) {
+		return false
+	}
 	backend, ok := api.backend.(bogotaBackend)
 	return ok && backend.IsHogota(timestamp)
 }

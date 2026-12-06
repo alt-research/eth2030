@@ -387,6 +387,9 @@ func (h *Handler) handleSparsePooled(ep *EthPeer, msg p2p.Msg) error {
 	return nil
 }
 func (h *Handler) handleGetCells(ep *EthPeer, msg p2p.Msg) error {
+	if handled, err := h.handleGetIndexedCells(ep, msg); handled {
+		return err
+	}
 	if ep.Peer().Version() < ETH72 {
 		return errors.New("cell request requires eth/72")
 	}
@@ -397,10 +400,19 @@ func (h *Handler) handleGetCells(ep *EthPeer, msg p2p.Msg) error {
 	if len(req.Hashes) > MaxCellHashes {
 		return errors.New("too many cell hashes")
 	}
-	reply := CellsPacket{RequestID: req.RequestID}
-	for _, hash := range req.Hashes {
+
+	reply, err := h.serveCells(req.RequestID, req.Hashes, req.Mask)
+	if err != nil {
+		return err
+	}
+	return ep.sendMessage(CellsMsg, &reply)
+}
+
+func (h *Handler) serveCells(requestID uint64, hashes []types.Hash, requestedMask types.CellMask) (CellsPacket, error) {
+	reply := CellsPacket{RequestID: requestID}
+	for _, hash := range hashes {
 		var cells [][]byte
-		mask := req.Mask.Intersection(h.relayMask(hash))
+		mask := requestedMask.Intersection(h.relayMask(hash))
 		if mask.OneCount() == 0 {
 			continue
 		}
@@ -408,7 +420,7 @@ func (h *Handler) handleGetCells(ep *EthPeer, msg p2p.Msg) error {
 			for _, blob := range tx.BlobSidecar().Blobs {
 				all, err := bls.DefaultKZGBackend().ComputeCells(blob)
 				if err != nil {
-					return err
+					return CellsPacket{}, err
 				}
 				for _, index := range mask.Indices() {
 					cells = append(cells, append([]byte(nil), all[index][:]...))
@@ -418,16 +430,23 @@ func (h *Handler) handleGetCells(ep *EthPeer, msg p2p.Msg) error {
 			cells, mask = h.relay.store.Cells(hash, mask)
 		}
 		if len(cells)*2048 > CellResponseLimit {
-			return errors.New("cell response exceeds budget")
+			return CellsPacket{}, errors.New("cell response exceeds budget")
 		}
 		reply.Hashes = []types.Hash{hash}
 		reply.Cells = [][][]byte{cells}
 		reply.Mask = mask
 		break
 	}
-	return ep.sendMessage(CellsMsg, &reply)
+	return reply, nil
 }
 func (h *Handler) handleCells(ep *EthPeer, msg p2p.Msg) error {
+	fields, err := boundedRLPList(msg.Payload, 5)
+	if err != nil {
+		return err
+	}
+	if len(fields) == 5 {
+		return fmt.Errorf("indexed response to a shared or unsolicited request")
+	}
 	if ep.Peer().Version() < ETH72 {
 		return errors.New("cell response requires eth/72")
 	}

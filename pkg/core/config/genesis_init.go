@@ -106,6 +106,9 @@ func ValidateGenesis(g *Genesis) error {
 	if err := g.Config.Validate(); err != nil {
 		return fmt.Errorf("invalid genesis fork schedule: %w", err)
 	}
+	if err := g.ValidatePQGenesisRequests(); err != nil {
+		return err
+	}
 	if g.Timestamp > maxReasonableTimestamp {
 		return fmt.Errorf("%w: %d", ErrGenesisTimestampFuture, g.Timestamp)
 	}

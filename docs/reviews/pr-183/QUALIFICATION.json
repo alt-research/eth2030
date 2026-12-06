@@ -1,67 +1,67 @@
 {
-  "date": "2026-12-05",
+  "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "a1cab836e4fb580dcd4bdea5a0c8afa962b36d38",
+  "implementation_commit": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
-    ".github/workflows/ci.yml": "9150c962e2aaf3310c19ad5bdeb08ce7fe8fb8e368308eadcfdb8d9440f03395",
+    ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     "pkg/core/framewallet/assets.go": "063dae3900e85cbbf3f57928238c55224784ceb344abfb811e5f0c298da61d9a",
     "pkg/core/framewallet/contracts/DemoAssets.sol": "62e9ec8ecf6542649cb58f1565546832cf3d73916408c08a64f164df45e50f9d",
     "pkg/core/framewallet/contracts/demo-assets.json": "72470562ee6bf27c6db0e45e56f304d868579313adc61664b0e7ee88672997cd",
     "pkg/core/framewallet/wallet.go": "6f0c209c3c1bc19f34cd12e73077aef4750159f06892fe5099e4e6cb8041a6bc",
     "pkg/core/framewallet/wallet_test.go": "282e9d89ca686f2513969ed4198d239bea00c921f3bb3189a7d971b7ace43a93",
-    "pkg/research/pq8288/integration/node_fixture_test.go": "acf49409a978117a80f7ffed7951ffb6fa8f6da75f3d6f64164ea82a14f523fa",
+    "pkg/research/pq8288/integration/node_fixture_test.go": "b12f641b2fcf1f3f9cff6a638c665e37f32b42fc79a475beca3b5ee0bdacaec7",
     "pkg/research/pq8288/integration/wallet_lifecycle_test.go": "62307225db3f6c98dfffbfd1e0b7b35cac414c70adca1b9477c1b5c8b630bfb0",
     "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
     "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
-    "tools/hegota/check_pq_8288.py": "00419b7498135a643976ba50d1d68bfe2305317ab89c10cc2397eb94b62f926d",
+    "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
     "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
   },
   "runs": [
     {
-      "log_sha256": "2e9b17b8bfc70d9e2ffa31e4c9d023329ef91c46a1fd0a1cbd0439a27f73c7f9",
+      "log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
       "named": {
-        "pass": 24848,
+        "pass": 24919,
         "skip": 124
       },
       "packages": {
-        "skip": 21,
-        "pass": 229
+        "pass": 231,
+        "skip": 21
       },
-      "completed_packages": 250,
+      "completed_packages": 252,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "0de0b597ca304c4d3bb9be669bcfcea27d85bca6d5055925faab499193d879d5",
+      "log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6",
       "named": {
-        "pass": 24848,
+        "pass": 24919,
         "skip": 124
       },
       "packages": {
-        "skip": 21,
-        "pass": 229
+        "pass": 231,
+        "skip": 21
       },
-      "completed_packages": 250,
+      "completed_packages": 252,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "3ebe3bde7268f2abcc6f4fc737ab43b2737f7856266382faf3a2ff3c6df65d28",
+      "log_sha256": "effb85c06a2d5584374d85f06592b45bf620ba0f7b0eba461ead637eb4f31d93",
       "named": {
-        "pass": 166
+        "pass": 207
       },
       "packages": {
-        "pass": 4
+        "pass": 7
       },
-      "completed_packages": 4,
+      "completed_packages": 7,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",
@@ -80,5 +80,24 @@
   "public_activation": false,
   "independent_cl_finality": false,
   "ecosystem_qualified": false,
-  "previous_qualification": "docs/reviews/pr-183/history/pre-registration-1ab9eae6/QUALIFICATION.json"
+  "tested_source": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+  "format_only_follow_up": {
+    "scope": "Exact gofmt-only whitespace in byte(7+i); no executable-token change. Complete default/race/native logs retain their actual pre-format source identity. Current formatted execution race and current-head CI are tracked separately.",
+    "file": "pkg/core/execution/requests.go",
+    "qualified_source_sha256": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
+    "formatted_source_sha256": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
+    "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
+    "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
+    "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
+  },
+  "tool_only_follow_up": {
+    "scope": "Controller-only explicit inventory extension; all qualified Go sources are unchanged after the separately recorded gofmt equivalence. Unknown packages and missing/skip/replay/incomplete cases remain rejected. Fresh Python and actual SDK bundle/log readmission are required.",
+    "qualified_go_revision": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+    "controller_base_revision": "167fcfa4a13fa411bea645b3d502d3c41024ad87",
+    "controllers": {
+      "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
+      "tools/hegota/test_pq_8288.py": "aafd6884b6669329402a07990556c86af7a73c0fd0fa996dcfc5189dab3ae2b5"
+    },
+    "actual_native_and_shared_log_sha256": "fa3bc211a991a51f72859fa9c64930b762f3e5fd72ad16683b0bc4f0f98535cc"
+  }
 }

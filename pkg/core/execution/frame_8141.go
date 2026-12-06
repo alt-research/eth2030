@@ -44,6 +44,9 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 		return nil, errors.New("missing Frame header")
 	}
 	config.BindProofTransaction(tx, header.Time)
+	if tx.UsesPQ8288() && !config.IsPQ8288(header.Time) {
+		return nil, errors.New("PQ8288 identity on another genesis profile")
+	}
 	if tx.UsesProofClaims() && !config.IsProofClaims(header.Time) {
 		return nil, errors.New("latest PROOF identity on historical profile")
 	}
@@ -157,6 +160,9 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 	profile *types.FrameTx8250Delta, prefixOnly bool, blobBaseFee *big.Int, tracing ...vm.Config,
 ) (_ *types.Receipt, _ uint64, err error) {
 	config.BindProofTransaction(transaction, header.Time)
+	if transaction.UsesPQ8288() && !config.IsPQ8288(header.Time) {
+		return nil, 0, errors.New("PQ8288 identity on another genesis profile")
+	}
 	if transaction.UsesProofClaims() && !config.IsProofClaims(header.Time) {
 		return nil, 0, errors.New("latest PROOF identity on historical profile")
 	}
@@ -205,6 +211,14 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 	if len(tracing) > 0 {
 		vmConfig = tracing[0]
 	}
+	if profile := tx.ProofProfile12714(); profile != nil {
+		for index := range profile.Frames {
+			if profile.IsStripped8288(index) && (!config.IsPQ8288(header.Time) || !vmConfig.PQ8288Verified.MatchesCommitments(header)) {
+				return nil, 0, errors.New("stripped proof requires verified matching block commitments")
+			}
+		}
+	}
+
 	if config.IsEIP7906(header.Time) {
 		journal := newAssertionState7906(db, txHash)
 		db, vmConfig.FrameAssertionTrace = journal, journal.index
@@ -252,6 +266,9 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		logStart := len(db.GetLogs(txHash))
 		db.ClearTransientStorage()
 		left, frameErr := evm.RunFrame8141(i)
+		if err := evm.LocalFailure(); err != nil {
+			return nil, 0, err
+		}
 		result := types.FrameResult8141{Status: types.ReceiptStatusSuccessful,
 			GasUsed: types.FrameGasLimits{Execution: frame.Limits.Execution - left,
 				State: ctx.Results[i].GasUsed.State},

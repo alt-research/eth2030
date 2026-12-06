@@ -133,6 +133,12 @@ func (g *Genesis) ToBlock() *types.Block {
 		head.CalldataExcessGas = &zero2
 	}
 
+	if g.Config.IsPQ8288(g.Timestamp) {
+		empty, _ := types.DependenciesHash8288(nil)
+		head.DependencyProofHash, head.BlockDepsHash = &empty, &empty
+		block, _ := types.NewBlock(head, nil).WithDependencyProof8288(nil)
+		return block
+	}
 	if g.Config.IsEIP8504(g.Timestamp) {
 		empty := types.DependencyWitnessesHash8504([][]byte{})
 		head.DependencyWitnessesHash = &empty
@@ -169,7 +175,7 @@ func (g *Genesis) SetupGenesisBlock(statedb *state.MemoryStateDB) *types.Block {
 	block := g.ToBlock()
 	header := block.Header()
 	header.Root = stateRoot
-	return types.NewBlock(header, block.Body())
+	return block.WithHeader(header)
 }
 
 // DefaultGenesisBlock returns the mainnet genesis specification.

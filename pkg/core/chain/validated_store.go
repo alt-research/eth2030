@@ -53,6 +53,9 @@ func writeValidatedBlock(batch rawdb.KeyValueWriter, blk *types.Block, receipts 
 	if err := rawdb.WriteBody(batch, blk.NumberU64(), blk.Hash(), body); err != nil {
 		return err
 	}
+	if err := rawdb.WriteBlockDependencyProof8288(batch, blk, true); err != nil {
+		return err
+	}
 	var encoded []byte
 	for _, receipt := range receipts {
 		if receipt == nil {

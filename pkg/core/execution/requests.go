@@ -110,6 +110,11 @@ func collectRequests(cfg *config.ChainConfig, getHash vm.GetHashFunc, statedb st
 			requestQueue{cfg.PQRegistration.BuilderAddress, builderKind, true},
 		)
 	}
+	if cfg.IsPQRequests(header.Time) {
+		for i, address := range types.PQGenesisRequestAddresses() {
+			queues = append(queues, requestQueue{address, byte(7 + i), true})
+		}
+	}
 	var group *vm.EVM
 	if cfg.IsLatestAdoption(header.Time) {
 		group, err = newSystemEVM(cfg, getHash, statedb, header, overrides...)

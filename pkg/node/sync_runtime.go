@@ -49,7 +49,10 @@ func (n *Node) applyExecutionTarget(target syncbeacon.ExecutionTarget) error {
 	if head == nil {
 		return fmt.Errorf("%w: execution target is unknown", chain.ErrStateNotFound)
 	}
-	if n.blockchain.Config().IsHogota(head.Time()) && head.Hash() != n.blockchain.Genesis().Hash() {
+	// Match EngineAPI.isBogota: the explicit private PQ8288 profile uses
+	// Amsterdam FCU V4, without a driving-CL inclusion-list parameter. Hogota
+	// remains its gas/PROOF prerequisite, not a selection of FOCIL list views.
+	if cfg := n.blockchain.Config(); cfg.IsHogota(head.Time()) && !cfg.IsPQ8288(head.Time()) && head.Hash() != n.blockchain.Genesis().Hash() {
 		view, err := n.blockchain.ReadBogotaPayload(target.Head)
 		if err != nil {
 			return fmt.Errorf("%w: read Bogotá list view: %w", chain.ErrStorageFailure, err)
@@ -60,11 +63,13 @@ func (n *Node) applyExecutionTarget(target syncbeacon.ExecutionTarget) error {
 			return fmt.Errorf("%w: Bogotá list view is unresolved", chain.ErrStateNotFound)
 		}
 	}
+	oldHead := n.blockchain.CurrentBlock()
 	if err := n.blockchain.ApplyForkchoice(target.Head, target.Safe, target.Finalized); err != nil {
 		return err
 	}
 	n.txPool.SetForkRules(n.blockchain.Config(), n.blockchain.CurrentBlock().Time())
 	n.txPool.Reset(n.blockchain.State(), n.blockchain.CurrentBlock().Header())
+	n.restorePrivatePQReorgWitnesses(oldHead, n.blockchain.CurrentBlock())
 	return nil
 }
 

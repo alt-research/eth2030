@@ -9,6 +9,7 @@ import (
 	"math/big"
 
 	"github.com/eth2030/eth2030/core/framepay"
+	"github.com/eth2030/eth2030/core/pq8288"
 	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/crypto"
@@ -109,6 +110,8 @@ type StateDB interface {
 
 // Config holds EVM configuration options.
 type Config struct {
+	PQ8288Runner           *pq8288.Runner   // Caller-owned disposable verifier for private XMSS admission.
+	PQ8288Verified         *pq8288.Verified // Immutable exact transaction-derived block proof evidence.
 	FrameAssertionTrace    func() *AssertionTrace7906
 	OnFrameLegacyNonceRead func(types.Address)                                  // optional nonce dependency instrumentation
 	OnFrameRecovery8151    func(types.Address, types.Hash, types.Address, bool) // paid public-prefix recovery
@@ -122,6 +125,7 @@ type Config struct {
 
 // EVM is the Ethereum Virtual Machine execution environment.
 type EVM struct {
+	localFailure         error // Local verification failure survives all EVM reverts/caught CALLs.
 	codeAdoptions        *codeAdoptionJournal
 	systemContracts8298  map[types.Address]bool
 	createdContracts     map[types.Address]bool
@@ -183,6 +187,12 @@ func (evm *EVM) SetJumpTable(jt JumpTable) {
 
 // SetPrecompiles replaces the EVM's precompile map.
 func (evm *EVM) SetPrecompiles(p map[types.Address]PrecompiledContract) {
+	// RPC override maps may originate from another temporary EVM. The private
+	// ownership verifier's local-failure journal belongs to this execution.
+	if _, ok := p[PQRequestXMSSAddress].(pqRequestXMSS); ok {
+		p = maps.Clone(p)
+		p[PQRequestXMSSAddress] = pqRequestXMSS{evm}
+	}
 	evm.precompiles = p
 }
 
@@ -277,6 +287,7 @@ func runPrecompile(p PrecompiledContract, input []byte, gas uint64) ([]byte, uin
 // the correct jump table. The caller (processor) converts ChainConfig.Rules
 // into this struct to avoid a circular import.
 type ForkRules struct {
+	IsPQ8288          bool
 	IsEIP8298         bool
 	IsEIP7906         bool
 	IsEIP8504         bool
@@ -435,6 +446,9 @@ func (evm *EVM) Run(contract *Contract, input []byte) (result []byte, runError e
 	var steps uint64
 	cancellation := evm.Config.Context
 	for {
+		if evm.localFailure != nil {
+			return nil, evm.localFailure
+		}
 		if cancellation != nil {
 			if steps&1023 == 0 {
 				if err := cancellation.Err(); err != nil {

@@ -445,6 +445,9 @@ func (pool *TxPool) add(tx *types.Transaction) error {
 	defer pool.mu.Unlock()
 
 	pool.frameConfig.BindProofTransaction(tx, pool.frameTime)
+	if tx.UsesPQ8288() && !pool.frameConfig.IsPQ8288(pool.frameTime) {
+		return errors.New("PQ8288 identity on historical pool")
+	}
 	if tx.UsesProofClaims() && !pool.frameConfig.IsProofClaims(pool.frameTime) {
 		return errors.New("latest PROOF identity on historical pool")
 	}

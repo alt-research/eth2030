@@ -34,6 +34,7 @@ func (a *nodeDepsAdapter) TxPool() *txpool.TxPool {
 
 func (a *nodeDepsAdapter) Config() *backend.Config {
 	return &backend.Config{
+		EngineTimeout:       a.n.config.EngineTimeout,
 		CacheEnginePayloads: a.n.config.CacheEnginePayloads,
 		SnapshotCapDepth:    a.n.config.SnapshotCapDepth,
 		MigrateEveryBlocks:  a.n.config.MigrateEveryBlocks,

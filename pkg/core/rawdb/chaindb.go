@@ -199,6 +199,9 @@ func (cdb *ChainDB) ReadBlockByNumber(number uint64) *types.Block {
 
 // WriteBlock stores a complete block (header + body) and associated tx lookups.
 func (cdb *ChainDB) WriteBlock(block *types.Block) error {
+	if err := WriteBlockDependencyProof8288(cdb.db, block, false); err != nil {
+		return err
+	}
 	hash := block.Hash()
 	num := block.NumberU64()
 
@@ -426,7 +429,8 @@ func (cdb *ChainDB) readBlockFromDB(number uint64, hash types.Hash) *types.Block
 	if err != nil {
 		return types.NewBlock(header, nil)
 	}
-	return types.NewBlock(header, body)
+	block, _ := AttachBlockDependencyProof8288(cdb.db, types.NewBlock(header, body))
+	return block
 }
 
 // readHeaderFromDB reads and decodes a header from the raw database.

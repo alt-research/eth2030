@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/gaspool"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -24,12 +25,16 @@ type messageOptions struct {
 // EVMOverrides carries context changes supplied by RPC simulations. The active
 // fork's original precompile set still defines transaction warming.
 type EVMOverrides struct {
-	Context     context.Context
-	Precompiles map[types.Address]vm.PrecompiledContract
-	BlobBaseFee *big.Int
+	PQ8288Runner *pq8288.Runner
+	Context      context.Context
+	Precompiles  map[types.Address]vm.PrecompiledContract
+	BlobBaseFee  *big.Int
 }
 
 func (o EVMOverrides) apply(evm *vm.EVM) {
+	if o.PQ8288Runner != nil {
+		evm.Config.PQ8288Runner = o.PQ8288Runner
+	}
 	if o.Context != nil {
 		evm.Config.Context = o.Context
 	}

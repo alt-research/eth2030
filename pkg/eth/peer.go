@@ -5,6 +5,7 @@ import (
 	"math/big"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/p2p"
@@ -12,6 +13,9 @@ import (
 
 // EthPeer wraps a p2p.Peer with eth protocol-specific send/request methods.
 type EthPeer struct {
+	proofWindow       time.Time // protected by requestMu
+	proofRequestCount int
+
 	peer         *p2p.Peer
 	transport    p2p.Transport
 	reqID        atomic.Uint64

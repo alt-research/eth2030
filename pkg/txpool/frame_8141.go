@@ -61,6 +61,9 @@ func (pool *TxPool) validateFrame8141Result(tx *types.Transaction) (*execution.F
 // Prepare against the head independently of other pending transactions. This
 // stage can remove stale entries before shared reservations are arbitrated.
 func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.FramePrefixValidation, error) {
+	if tx.UsesPQ8288() && !pool.frameConfig.IsPQ8288(pool.frameTime) {
+		return nil, errors.New("PQ8288 identity on historical pool")
+	}
 	if tx.UsesProofClaims() && !pool.frameConfig.IsProofClaims(pool.frameTime) {
 		return nil, errors.New("latest PROOF identity on historical pool")
 	}

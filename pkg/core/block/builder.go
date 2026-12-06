@@ -13,11 +13,13 @@ import (
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/gaspool"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
 	"github.com/eth2030/eth2030/rlp"
 	"github.com/eth2030/eth2030/trie"
+	gethcrypto "github.com/ethereum/go-ethereum/crypto"
 )
 
 // EIP-4844 blob gas errors for block building.
@@ -49,10 +51,11 @@ type BuildBlockAttributes struct {
 
 // BlockBuilder constructs new blocks from pending transactions.
 type BlockBuilder struct {
-	config *config.ChainConfig
-	chain  BlockchainReader
-	txPool TxPoolReader
-	state  state.StateDB
+	pq8288Runner *pq8288.Runner
+	config       *config.ChainConfig
+	chain        BlockchainReader
+	txPool       TxPoolReader
+	state        state.StateDB
 }
 
 // NewBlockBuilder creates a new block builder.
@@ -420,11 +423,14 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
+		receipt, used, err := execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), b.pq8288Runner)
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
 			*gp = gpBefore
+			if errors.Is(err, pq8288.ErrUnavailable) {
+				return nil, nil, err
+			}
 			if contextErr := ctx.Err(); contextErr != nil {
 				return nil, nil, contextErr
 			}
@@ -641,7 +647,10 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		hash := types.DependencyWitnessesHash8504(witnesses)
 		header.DependencyWitnessesHash = &hash
 	}
-	block := types.NewBlock(header, body)
+	block, err := b.finalizePQ8288(ctx, header, body)
+	if err != nil {
+		return nil, nil, err
+	}
 	if err := validateRLPBlockSize(b.config, block); err != nil {
 		return nil, nil, err
 	}
@@ -800,10 +809,14 @@ func (b *BlockBuilder) BuildBlockLegacy(parent *types.Header, txsByPrice []*type
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := execution.ApplyTransactionWithBALGetHash(b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
+		receipt, used, err := execution.ApplyTransactionWithBALContext(context.Background(), b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), b.pq8288Runner)
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
+			if errors.Is(err, pq8288.ErrUnavailable) {
+				*gp = gpBefore
+				return nil, nil, err
+			}
 			slog.Debug("builder: skipped tx (legacy)", "hash", tx.Hash(), "err", err)
 			continue
 		}
@@ -923,7 +936,10 @@ func (b *BlockBuilder) BuildBlockLegacy(parent *types.Header, txsByPrice []*type
 		hash := types.DependencyWitnessesHash8504(witnesses)
 		header.DependencyWitnessesHash = &hash
 	}
-	block := types.NewBlock(header, body)
+	block, err := b.finalizePQ8288(context.Background(), header, body)
+	if err != nil {
+		return nil, nil, err
+	}
 	if err := validateRLPBlockSize(b.config, block); err != nil {
 		return nil, nil, err
 	}
@@ -1114,4 +1130,62 @@ func fitsTransaction(cfg *config.ChainConfig, timestamp uint64, gp *gaspool.GasP
 		return gp.FitsFrame(min(tx.Gas(), vm.AmsterdamMaxExecutionGas), tx.Gas())
 	}
 	return gp.Gas() >= tx.Gas()
+}
+
+// SetPQ8288Runner is startup-only; the node owns and closes its pinned runner.
+func (b *BlockBuilder) SetPQ8288Runner(runner *pq8288.Runner) { b.pq8288Runner = runner }
+
+// Execute complete proofs first, then aggregate the final selected set. Private
+// identity, intrinsic gas and authorization are invariant; only trie bytes and
+// the two dependency commitments change. This avoids guessing future selections.
+func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header, body *types.Body) (*types.Block, error) {
+	if !b.config.IsPQ8288(header.Time) {
+		return types.NewBlock(header, body), nil
+	}
+	transactions, proof, err := pq8288.AggregateTransactions(ctx, b.pq8288Runner, body.Transactions)
+	if err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		if !errors.Is(err, pq8288.ErrUnavailable) {
+			return nil, err
+		}
+		// Proving is optional. Retained complete witnesses remain independently valid;
+		// no aggregate-only input can silently use this fallback.
+		for _, tx := range body.Transactions {
+			if f, ok := tx.Inner().(*types.FrameTx8141); ok {
+				if p := f.ProofProfile12714(); p != nil {
+					for i := range p.Frames {
+						if p.IsStripped8288(i) {
+							return nil, err
+						}
+					}
+				}
+			}
+		}
+		slog.Warn("PQ8288 prover unavailable; retaining complete inline proofs", "error", err)
+		transactions = body.Transactions
+		proof = []byte{}
+	}
+	body.Transactions = transactions
+	header.TxHash = deriveTxsRoot(transactions)
+	deps, err := pq8288.BlockDependencies(transactions)
+	if err != nil {
+		return nil, err
+	}
+	depsHash, err := types.DependenciesHash8288(deps)
+	if err != nil {
+		return nil, err
+	}
+	proofHash := types.Hash(gethcrypto.Keccak256Hash(proof))
+	header.DependencyProofHash = &proofHash
+	header.BlockDepsHash = &depsHash
+	block, err := types.NewBlock(header, body).WithDependencyProof8288(proof)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := pq8288.VerifyBlock(ctx, b.pq8288Runner, block, true); err != nil {
+		return nil, err
+	}
+	return block, nil
 }

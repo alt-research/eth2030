@@ -38,7 +38,7 @@ func (p *PQRegistrationConfig) RequestTypes() (byte, byte, error) {
 }
 
 func (c *ChainConfig) IsPQRegistration(time uint64) bool {
-	return c != nil && c.PQRegistration != nil && isTimestampForked(c.PQRegistration.Time, time)
+	return c != nil && c.PQRegistration != nil && !c.IsPQRequests(time) && isTimestampForked(c.PQRegistration.Time, time)
 }
 
 func (c *ChainConfig) ValidatePQRegistration() error {

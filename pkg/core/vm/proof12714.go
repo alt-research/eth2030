@@ -123,6 +123,14 @@ func (evm *EVM) runProof12714(index int) (left uint64, resultErr error) {
 		return 0, ErrOutOfGas
 	}
 	gas -= charge
+	if p.IsStripped8288(index) {
+		if !evm.forkRules.IsPQ8288 || !evm.Config.PQ8288Verified.Authorizes(claim.Verifier, claim.Key, resolveClaimMessage8141(claim.Message, h)) {
+			return 0, errors.New("stripped proof has no verified protocol claim")
+		}
+		// Entry/access and full proof-frame gas remain charged. The same defer
+		// establishes claim membership; only raw signature verification is elided.
+		return 0, nil
+	}
 	if evm.forkRules.IsProofClaims {
 		if scheme, ok := evm.proofVerifiers12714[claim.Verifier]; ok {
 			_, _, err := proof.VerifyBuiltin(scheme, claim.Input(h), gas)

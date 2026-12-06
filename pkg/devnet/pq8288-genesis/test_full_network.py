@@ -56,6 +56,20 @@ class LifecycleControls(unittest.TestCase):
             for service in resumed['services'].values():
                 self.assertTrue(all(port.startswith('127.0.0.1:') for port in service.get('ports', [])))
 
+    def test_concurrent_campaign_port_ranges_cannot_overlap(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root)
+            first = network.specification(root, value)
+            value['port_offset'] = 1000
+            second = network.specification(root, value)
+            ports = lambda spec: {port.split(':')[1] for service in spec['services'].values() for port in service.get('ports', [])}
+            self.assertTrue(ports(first).isdisjoint(ports(second)))
+            value['port_offset'] = 1
+            (root/'campaign.json').write_text(json.dumps(value))
+            with self.assertRaises(ValueError):
+                network.metadata(root)
+
 
 if __name__ == '__main__':
     unittest.main()

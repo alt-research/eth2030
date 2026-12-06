@@ -1,4 +1,75 @@
-# Private latest-PQ / 8288 process acceptance
+# Private latest-PQ / 8288 acceptance
+
+## Full Docker service campaign
+
+The full-service runner uses real native EL peers, separate CL/VC pairs, an
+optional fresh observer, an OTLP collector and Dora. Python 3.10+ and the pinned
+requirements below are required. Keep Docker settings local to these commands;
+the macOS campaign used a dedicated existing Colima endpoint, not a change to the
+user's default Docker context. Build glibc images with Dockerfile.el (pkg context)
+and Dockerfile.cl (the separately pinned Lighthouse checkout as context). Both
+SOURCE_REVISION arguments must identify the actual source used. lcli uses its
+portable feature; the beacon client additionally uses spec-minimal.
+
+```sh
+PQ_CAMPAIGN=/absolute/new-private-campaign
+mkdir -m 700 "$PQ_CAMPAIGN"
+docker run --rm --network none --entrypoint pq-genesis-keys \
+  -v "$PQ_CAMPAIGN:/campaign" eth2030:pq-candidate \
+  -out /campaign/keys -count 128 -chain-id 1337
+python3 pkg/devnet/pq8288-genesis/full_network.py prepare \
+  --root "$PQ_CAMPAIGN" --el-image eth2030:pq-candidate \
+  --cl-image lighthouse:pq-candidate --transactions 144 --wallets 3 \
+  --without-exit-validator --genesis-delay 600
+python3 pkg/devnet/pq8288-genesis/full_network.py start --root "$PQ_CAMPAIGN"
+python3 pkg/devnet/pq8288-genesis/full_network.py observer --root "$PQ_CAMPAIGN"
+python3 pkg/devnet/pq8288-genesis/full_monitor.py --root "$PQ_CAMPAIGN" \
+  --duration 7200 --interval 6
+```
+
+Wait for key generation to finish before preparation. Preparation requires a
+directory containing only newly generated, never-signed keys. The default
+eligible-exit workload adds a separately owned exit-only validator, for **129**
+genesis validators; omit --without-exit-validator when measuring that path.
+The three-wallet fixed-size experiment instead keeps exactly 128 validators.
+The monitor withholds the eligible exit until the actual state passes the
+unchanged duration and status checks. Unknown-key exits do not qualify.
+
+Default RPC/Engine ports are 49001/49002 and 49011/49012; CL HTTP ports are
+49152/49252; observer ports are 49021/49022 and 49352. Dora is 49080 and OTLP
+HTTP is 49418. Published ports bind only to 127.0.0.1. A separate campaign may use
+--port-offset 1000 with completely fresh keys and a different bridge subnet.
+Its own immutable identity controls its RPC and lifecycle operations.
+
+Full receipts, native proofs and independently reconstructed headers/dependencies
+are checked with full_capture.py --root CAMPAIGN --transaction ID. It checks real
+container transports and fresh finality after the latest restart. Use a newly
+included transaction for each transport's live proving acceptance, and also
+retain historical-proof captures for recovery coverage. The worker runs in an
+isolated container from the exact frozen EL image. No SDK mock is accepted.
+
+```sh
+python3 pkg/devnet/pq8288-genesis/full_network.py restart \
+  --root "$PQ_CAMPAIGN" --transport waggle
+# Require fresh finality and new canonical workload receipts before recording success.
+python3 pkg/devnet/pq8288-genesis/full_network.py restart \
+  --root "$PQ_CAMPAIGN" --transport announce-pull
+```
+
+Restart stops signers first, requires normal process exit and SQLite integrity,
+copies their complete directories and records file hashes before restarting.
+Later launches never receive first-use flags. An explicitly tested CL image
+upgrade can be passed via --upgrade-cl-image; previous and next identities are
+retained. No history, key, chain database or expected root is reset.
+
+Stock Dora's historical PQ schema cannot index this current profile. Freeze a
+tested current-profile Dora image in campaign.json's dora image receipt before
+launching that service. The maintained yq integration uses a separately pinned
+modern client submodule while keeping its original Heze/FOCIL client and history
+codecs. A live homepage alone does not establish indexing success. Results and
+the official devnet comparison are tracked in docs/reviews/pq-full-devnet.
+
+## Earlier host process campaign
 
 This campaign uses `pq8288-87000095-sighash-v1`, the explicitly private
 fresh-genesis composition approved for this project. It is not an unmodified

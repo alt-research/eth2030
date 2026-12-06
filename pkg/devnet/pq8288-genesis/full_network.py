@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sqlite3
 import subprocess
 import time
 import urllib.error
@@ -17,6 +18,7 @@ import verify
 PROFILE = 'pq8288-87000095-sighash-v1'
 HERE = Path(__file__).resolve().parent
 MODES = ['gossipsub', 'waggle', 'announce-pull']
+PORT_OFFSET = 0
 
 
 def write_json(path, value, exclusive=False):
@@ -40,11 +42,11 @@ def docker(*args, timeout=180):
 
 
 def rpc(index, method, params):
-    return verify.rpc(f'http://127.0.0.1:{49001 + (index-1)*10}', method, params)
+    return verify.rpc(f'http://127.0.0.1:{49001 + PORT_OFFSET + (index-1)*10}', method, params)
 
 
 def rest(index, path):
-    return verify.request(f'http://127.0.0.1:{49152 + (index-1)*100}' + path)
+    return verify.request(f'http://127.0.0.1:{49152 + PORT_OFFSET + (index-1)*100}' + path)
 
 
 def wait_for(description, action, timeout=180):
@@ -62,10 +64,15 @@ def wait_for(description, action, timeout=180):
 
 
 def metadata(root):
+    global PORT_OFFSET
     value = json.loads((root / 'campaign.json').read_text())
     project = 'eth2030-pq-' + hashlib.sha256(str(root).encode()).hexdigest()[:10]
     if value['profile'] != PROFILE or value['root'] != str(root) or root.is_symlink() or value['project'] != project:
         raise ValueError('campaign identity/path mismatch')
+    offset = value.get('port_offset', 0)
+    if type(offset) is not int or not 0 <= offset <= 10000 or offset % 1000:
+        raise ValueError('invalid isolated campaign port range')
+    PORT_OFFSET = offset
     return value
 
 
@@ -106,6 +113,7 @@ def choose_subnet():
 
 
 def specification(root, value, initial=False):
+    offset = value.get('port_offset', 0)
     mode = value['transport']
     if mode not in MODES:
         raise ValueError('unsupported transport')
@@ -122,7 +130,7 @@ def specification(root, value, initial=False):
             'networks': {'default': {'ipv4_address': ip(10 + index)}},
             'environment': {'GOMAXPROCS': '2', 'RAYON_NUM_THREADS': '2'},
             'volumes': [volume(f'el-{index}', '/data'), volume('bootstrap', '/bootstrap', True), volume('jwt.hex', '/jwt.hex', True)],
-            'ports': [f'127.0.0.1:{49001+(index-1)*10}:8545', f'127.0.0.1:{49002+(index-1)*10}:8551', f'127.0.0.1:{49004+(index-1)*10}:9001'],
+            'ports': [f'127.0.0.1:{49001+offset+(index-1)*10}:8545', f'127.0.0.1:{49002+offset+(index-1)*10}:8551', f'127.0.0.1:{49004+offset+(index-1)*10}:9001'],
             'command': ['--datadir', '/data', '--override.genesis', '/bootstrap/el-genesis.json',
                         '--networkid', '1337', '--syncmode', 'full', '--maxpeers', '8', '--nat', f'extip:{ip(10 + index)}',
                         '--http', '--http.addr', '0.0.0.0', '--http.port', '8545', '--http.vhosts', '*',
@@ -145,7 +153,7 @@ def specification(root, value, initial=False):
             **common, **observer, 'image': value['cl']['id'], 'command': cl_args,
             'networks': {'default': {'ipv4_address': ip(20 + index)}}, 'environment': telemetry,
             'volumes': [volume(f'cl-{index}', '/data'), volume('network', '/network', True), volume('jwt.hex', '/jwt.hex', True)],
-            'ports': [f'127.0.0.1:{49152+(index-1)*100}:5052']}
+            'ports': [f'127.0.0.1:{49152+offset+(index-1)*100}:5052']}
         if index <= 2:
             vc_args = ['--testnet-dir', '/network', 'vc', '--validators-dir', f'/campaign/keys/vc-{index}',
                        '--beacon-nodes', f'http://cl-{index}:5052', '--vrf-state-url', '/campaign/keys/validators.vrf',
@@ -160,11 +168,11 @@ def specification(root, value, initial=False):
                             volume('keys/validators.vrf', '/campaign/keys/validators.vrf', True), volume('network', '/network', True)]}
     services['collector'] = {'image': 'otel/opentelemetry-collector-contrib:0.117.0', 'pull_policy': 'never',
                              'command': ['--config=/config.yaml'], 'volumes': [volume('collector.yaml', '/config.yaml', True), volume('telemetry', '/data')],
-                             'ports': ['127.0.0.1:49418:4318']}
-    services['dora'] = {'image': 'ethpandaops/dora@sha256:991e73c22299b70c5d6292d1c04c26cc088e0d05a3e72d4edc0bb9ff1a767ade',
+                             'ports': [f'127.0.0.1:{49418+offset}:4318']}
+    services['dora'] = {'image': value.get('dora', {}).get('id', 'ethpandaops/dora@sha256:991e73c22299b70c5d6292d1c04c26cc088e0d05a3e72d4edc0bb9ff1a767ade'),
                         'pull_policy': 'never', 'command': ['-config', '/config.yaml'],
                         'volumes': [volume('dora.yaml', '/config.yaml', True), volume('dora', '/data')],
-                        'ports': ['127.0.0.1:49080:8080']}
+                        'ports': [f'127.0.0.1:{49080+offset}:8080']}
     return {'name': value['project'], 'services': services,
             'networks': {'default': {'ipam': {'config': [{'subnet': value['subnet']}]}}}}
 
@@ -181,13 +189,16 @@ def compose(root, *args, initial=False, timeout=180):
     return docker('compose', '--project-name', value['project'], '-f', config, '--profile', 'observer', *args, timeout=timeout)
 
 
-def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600):
+def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600, port_offset=0, eligible_exit=True):
+    if type(port_offset) is not int or not 0 <= port_offset <= 10000 or port_offset % 1000:
+        raise ValueError('invalid isolated campaign port range')
     if not 2 <= transactions <= 256 or not 1 <= wallets <= min(16, transactions) or genesis_delay < 300:
         raise ValueError('invalid workload size/wallet count or insufficient cold-start budget')
     fresh_keys(root)
     value = {'profile': PROFILE, 'root': str(root), 'project': 'eth2030-pq-' + hashlib.sha256(str(root).encode()).hexdigest()[:10],
              'el': image(el_image), 'cl': image(cl_image), 'transport': 'gossipsub', 'subnet': choose_subnet(),
-             'phase': 'preparing', 'created_at': int(time.time()), 'transactions': transactions, 'wallets': wallets, 'observer': False}
+             'phase': 'preparing', 'created_at': int(time.time()), 'transactions': transactions, 'wallets': wallets,
+             'port_offset': port_offset, 'eligible_exit_workload': eligible_exit, 'observer': False}
     worker = docker('run', '--rm', '--entrypoint', 'sha256sum', value['el']['id'], '/usr/local/bin/pq8288-worker').split()[0]
     value['worker_sha256'] = worker
     write_json(root / 'campaign.json', value, True)
@@ -197,7 +208,7 @@ def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600
     (root / 'jwt.hex').chmod(0o600)
     docker('run', '--rm', '--entrypoint', 'pq-devnet-genesis', '-v', f'{root}:/campaign', value['el']['id'],
            '-out', '/campaign/bootstrap', '-keys-public', '/campaign/keys/public.json', '-genesis-time', str(int(time.time())+genesis_delay),
-           '-transactions', str(transactions), '-wallets', str(wallets), '-eligible-exit-workload', timeout=180)
+           '-transactions', str(transactions), '-wallets', str(wallets), *(['-eligible-exit-workload'] if eligible_exit else []), timeout=180)
     shutil.copyfile(HERE / 'minimal-config.yaml', root / 'network/config.yaml')
     (root / 'network/deposit_contract_block.txt').write_text('0\n')
     (root / 'network/boot_enr.yaml').write_text('[]\n')
@@ -274,7 +285,7 @@ def observer(root):
     print(json.dumps({'observer_started': True, 'el_caught_up_to': baseline['hash']}), flush=True)
 
 
-def restart(root, transport):
+def restart(root, transport, cl_image=None):
     value = metadata(root)
     if value['phase'] not in ['running', 'running-initial'] or transport not in MODES:
         raise ValueError('not a resumable active campaign')
@@ -282,15 +293,30 @@ def restart(root, transport):
         if not (root/f'keys/vc-{index}/slashing_protection.sqlite').is_file():
             raise ValueError('missing complete signing history; refusing initialization')
     before = status(root)
+    upgrade = image(cl_image) if cl_image else None
     write_json(root/'captures'/f'before-{transport}-{int(time.time())}.json', before, True)
     compose(root, 'stop', 'vc-1', 'vc-2')
+    for index in [1, 2]:
+        container = compose(root, 'ps', '-a', '-q', f'vc-{index}').strip()
+        state = json.loads(docker('inspect', container))[0]['State']
+        if state['Running'] or state['ExitCode'] != 0 or state['OOMKilled']:
+            raise ValueError('signer did not stop cleanly; preserve history and investigate')
+        with sqlite3.connect(f'file:{root}/keys/vc-{index}/slashing_protection.sqlite?mode=ro', uri=True) as history:
+            if history.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                raise ValueError('complete signer database failed integrity checking')
     backup = root/'backups'/f'before-{transport}-{int(time.time())}'
     backup.mkdir(mode=0o700)
     for index in [1, 2]:
         shutil.copytree(root/f'keys/vc-{index}', backup/f'vc-{index}')
+    backup_hashes = {str(path.relative_to(backup)): hashlib.sha256(path.read_bytes()).hexdigest()
+                     for path in backup.rglob('*') if path.is_file()}
+    write_json(backup/'file-hashes.json', backup_hashes, True)
     count = 3 if value['observer'] else 2
     compose(root, 'stop', *[f'cl-{i}' for i in range(1, count+1)])
     compose(root, 'stop', *[f'el-{i}' for i in range(1, count+1)])
+    if upgrade:
+        value.setdefault('cl_upgrade_history', []).append({'previous': value['cl'], 'next': upgrade, 'time': int(time.time())})
+        value['cl'] = upgrade
     value['transport'], value['phase'], value['restarted_at'] = transport, 'running', int(time.time())
     write_json(root/'campaign.json', value)
     compose(root, 'up', '-d', '--no-deps', *[f'el-{i}' for i in range(1, count+1)])
@@ -317,11 +343,14 @@ if __name__ == '__main__':
     parser.add_argument('--transactions', type=int, default=128)
     parser.add_argument('--wallets', type=int, default=1)
     parser.add_argument('--genesis-delay', type=int, default=600)
+    parser.add_argument('--port-offset', type=int, default=0)
+    parser.add_argument('--without-exit-validator', action='store_true')
     parser.add_argument('--transport', choices=MODES)
+    parser.add_argument('--upgrade-cl-image')
     args = parser.parse_args()
     os.umask(0o077)
     if args.action == 'prepare':
-        prepare(args.root, args.el_image, args.cl_image, args.transactions, args.wallets, args.genesis_delay)
+        prepare(args.root, args.el_image, args.cl_image, args.transactions, args.wallets, args.genesis_delay, args.port_offset, not args.without_exit_validator)
     elif args.action == 'start':
         start(args.root)
     elif args.action == 'status':
@@ -329,4 +358,4 @@ if __name__ == '__main__':
     elif args.action == 'observer':
         observer(args.root)
     else:
-        restart(args.root, args.transport)
+        restart(args.root, args.transport, args.upgrade_cl_image)

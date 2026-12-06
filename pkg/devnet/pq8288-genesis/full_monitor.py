@@ -54,6 +54,8 @@ def monitor(root, duration, interval):
                         if validator['status'] != 'active_ongoing' or int(validator['validator']['activation_epoch'])+eligible_epoch > epoch:
                             raise ValueError('exit-only validator is not actually eligible')
                     target = 1+index%2
+                    if network.rpc(target, 'eth_getTransactionByHash', [transaction['id']]) is not None:
+                        continue
                     # Sampling two live peers can straddle an import. Wait for
                     # the selected endpoint's state instead of misclassifying
                     # its correct current-nonce policy as a workload failure.

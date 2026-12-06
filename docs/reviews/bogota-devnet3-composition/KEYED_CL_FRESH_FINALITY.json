@@ -1,0 +1,59 @@
+{
+  "time": 1796586994,
+  "checkpoint": {
+    "epoch": "934",
+    "root": "0x0a371d90a4d9be937cdee9faed1d35be57bbb77f94db287f445c88010ebc41c1"
+  },
+  "el": {
+    "id": "sha256:e99814926dd9db5c201bb6da8da5813d95fccea067c5907eb61a8c9f2b2db24d",
+    "architecture": "arm64",
+    "source": "7417a1efccff734c74198e0cdcb824c778facf4f"
+  },
+  "cl": {
+    "id": "sha256:ccb9cb1913f84ec5cc2baf9fddf4d75882b4b995408f1a1dbe12683fce14b4cd",
+    "architecture": "arm64",
+    "source": "d89649ccaae3d43da5ce78c555a2e9bdeaea7aef"
+  },
+  "observations": [
+    {
+      "node": 1,
+      "slot": "7472",
+      "version": "pq",
+      "finalized": true,
+      "execution_optimistic": false,
+      "proof_bytes": 161480,
+      "proof_sha256": "584e6dce48fefea03ec48b65a7d47d0455d5fcb8b8ba71c7e7afcd74a3d8d96d",
+      "signature_bytes": 2404,
+      "native_attestations": 1,
+      "complete_native_signed_block_json_sha256": "ae561485799f27d2f65b0a18f175c00ce6394c1830a2b6e78b33380ccddd3383",
+      "finality_delay_epochs": 2
+    },
+    {
+      "node": 2,
+      "slot": "7472",
+      "version": "pq",
+      "finalized": true,
+      "execution_optimistic": false,
+      "proof_bytes": 161480,
+      "proof_sha256": "584e6dce48fefea03ec48b65a7d47d0455d5fcb8b8ba71c7e7afcd74a3d8d96d",
+      "signature_bytes": 2404,
+      "native_attestations": 1,
+      "complete_native_signed_block_json_sha256": "ae561485799f27d2f65b0a18f175c00ce6394c1830a2b6e78b33380ccddd3383",
+      "finality_delay_epochs": 2
+    },
+    {
+      "node": 3,
+      "slot": "7472",
+      "version": "pq",
+      "finalized": true,
+      "execution_optimistic": false,
+      "proof_bytes": 161480,
+      "proof_sha256": "584e6dce48fefea03ec48b65a7d47d0455d5fcb8b8ba71c7e7afcd74a3d8d96d",
+      "signature_bytes": 2404,
+      "native_attestations": 1,
+      "complete_native_signed_block_json_sha256": "ae561485799f27d2f65b0a18f175c00ce6394c1830a2b6e78b33380ccddd3383",
+      "finality_delay_epochs": 2
+    }
+  ],
+  "scope": "All three final-source production CLs imported and finalized this same fresh signed native PQ block, with a real aggregate proof and retained key/genesis histories. SDK17cb unchanged; no fake crypto, unbound-leaf override, trusted-peer bypass or reinitialization."
+}

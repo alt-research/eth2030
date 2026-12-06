@@ -6,6 +6,8 @@
 - [x] Run the actual local 11-inclusion/eight-refusal EL network, importer restart and empty-observer replay.
 - [x] Fix the reproduced CL committee-scoring partition, pass the unchanged 735-case network matrix plus 70 real-crypto transport tests, and recover actual three-node PQ finality with complete signing histories preserved.
 - [x] Re-admit all 67 historical SDK aggregates and audit 144 receipts per peer, 201 tries, 109 CL roots and 67 native envelopes; preserve every prior XMSS leaf/root binding.
+- [x] Close the CL keyed-PROOF commitment-reader gap with unchanged upstream bytes and independent roots; requalify the final source through all local suites and fresh retained PQ finality/history.
+- [x] Use Dora's supported SIGINT shutdown and verify actual exit 0, complete backup and all 16 lifecycle controls without weakening original tests.
 - [x] Update review plans/status/source-bound evidence and publish English draft EL PR192 and CL PR34 to run all hosted gates.
 
 Formal review is gated on every applicable check passing on the final PR heads.

@@ -25,6 +25,16 @@ before formal review. Separate Dora PR3 fixes the reproduced deferred-payload
 statistics crash. See the current review plan/status/results for exact scope;
 earlier source-bound evidence remains archived with its original identity.
 
+Final cross-layer follow-up adds CL keyed-envelope commitment decoding with
+seven byte-identical upstream inputs, independent trie roots and 14 malformed
+controls. CL source d89649cca passes all 62 execution-layer units and a fresh
+735/70 network/real-crypto rerun. Its retained upgrade keeps all ELs running,
+reaches fresh common finality 934 and passes a complete independent audit at
+epoch 940. All 265,054 pre-upgrade leaf/root reservations remain intact; the
+audited histories contain 268,395 reservations. The owned Dora stop-signal fix
+also passes actual exit-0 shutdown, full backup/integrity checking and all 16
+lifecycle tests in both modes. The earlier source20f reports remain frozen.
+
 ## Private latest-PQ / 8288 genesis integration (2026-12-06)
 
 The explicitly approved `pq8288-87000095-sighash-v1` profile now runs two genuine

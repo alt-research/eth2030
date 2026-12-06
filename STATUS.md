@@ -1633,3 +1633,22 @@ The private branch also passes fresh-node proof catch-up over actual encrypted
 RLPx eth/74 with native verification and matching execution/receipts; eth/73
 indexed-cell serving and full eth/backend race suites pass. CL/VC process
 finality and exact-head hosted checks remain open.
+
+## 2026-12-06: Full private PQ/8288 service acceptance
+
+This entry supersedes the earlier in-progress genesis/CL acceptance notes above.
+Merged EL188 is the source base; PR186 is also merged. The full private-genesis
+campaigns finalized 272 transactions, including 144 multiwallet transactions on
+three peers. Every aggregate (67), retained exact-wire trie body (201), and
+explorer transaction page/database row (144) passed independent checks. The
+exit campaign reached exited_unslashed at finalized epoch 93; complete keys and
+signing histories remain retained. CL31 and Dora1/2 are normally merged into
+their eth2030 branches; separate modern beacon-client codecs preserve the old
+yq lineage and immutable fixtures. EL189 delivers the runner, fixes and complete
+evidence subject to final exact-head hosted checks and independent review.
+
+See [full results](docs/reviews/pq-full-devnet/RESULTS.md),
+[official devnet comparison](docs/reviews/pq-full-devnet/COMPARISON.md) and
+[remaining development plan](docs/reviews/pq-full-devnet/PLAN.md). This accepts
+the explicit private two-layer SDK 0.19.2 profile; official multi-client scale,
+draft SDK 0.21/single-layer and latest mode-4 wire compatibility remain open.

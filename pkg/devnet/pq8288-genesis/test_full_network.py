@@ -45,6 +45,8 @@ class LifecycleControls(unittest.TestCase):
             root = Path(directory)
             value = self.manifest(root, 'running')
             value['execution_timeout_multiplier'] = 3
+            value['archive_states'] = True
+            value['hardware_ref'] = 'deployment:owned:hardware.json'
             initial = network.specification(root, value, initial=True)
             resumed = network.specification(root, value)
             for name in ['vc-1', 'vc-2']:
@@ -54,11 +56,13 @@ class LifecycleControls(unittest.TestCase):
                 self.assertNotIn('--initialize-unused-pq-keys', args)
                 self.assertNotIn('--allow-unbound-pq-devnet-leaf-indices', args)
                 self.assertEqual(args[args.index('--pq-aggregate-transport')+1], 'waggle')
+                self.assertEqual(resumed['services'][name]['environment']['PQ_MEASUREMENT_HARDWARE_REF'], value['hardware_ref'])
             for service in resumed['services'].values():
                 self.assertTrue(all(port.startswith('127.0.0.1:') for port in service.get('ports', [])))
             for name in ['cl-1', 'cl-2', 'cl-3']:
                 args = resumed['services'][name]['command']
                 self.assertEqual(args[args.index('--execution-timeout-multiplier')+1], '3')
+                self.assertIn('--archive', args)
 
     def test_invalid_execution_budget_rejects_before_key_or_image_access(self):
         with tempfile.TemporaryDirectory() as directory:

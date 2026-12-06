@@ -836,3 +836,15 @@ See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
 - [x] Refresh source-bound receipts from fresh complete execution logs; run all Python controls.
 - [ ] Pass hosted CI at the final head and publish a reviewable PR.
 - [ ] Complete current-Heze paired CL/EL activation and normal reviewed merge.
+
+## 2026-12-06: Full private PQ/8288 integration
+
+- [x] Preserve EL188 and all existing native PQ, CL, explorer and historical codec implementations.
+- [x] Run complete native service campaigns: 272 finalized transactions, 67 independently checked aggregates, 201 independent retained-body trie checks and 144 verified explorer pages.
+- [x] Exercise all three transports, fresh observer sync, retained-history recovery and an eligible unslashed terminal exit.
+- [x] Complete local builds, full/race/native/immutable-baseline regressions; record actual telemetry, hardware and resource scope.
+- [x] Normally merge CL31, Dora1/2 and independent beacon-client codecs after their applicable CI checks pass.
+- [x] Publish source-bound results, official devnet-2/3 comparison and the remaining versioned-profile development plan.
+- [ ] Complete EL189 final exact-head hosted checks and required independent review before its normal mainline merge.
+
+Detailed source identities, evidence and limits: docs/reviews/pq-full-devnet/.

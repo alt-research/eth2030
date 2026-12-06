@@ -150,9 +150,13 @@ def specification(root, value, initial=False):
                    '--pq-prover-threads', '2', '--pq-aggregate-transport', mode, '--telemetry-events', 'pq,cl']
         if index != 1 and value.get('boot_enr'):
             cl_args += ['--boot-nodes', value['boot_enr']]
+        if value.get('archive_states', False):
+            cl_args += ['--archive']
         telemetry = {'OTEL_EXPORTER_OTLP_LOGS_ENDPOINT': 'http://collector:4317',
                      'OTEL_EXPORTER_OTLP_LOGS_PROTOCOL': 'grpc', 'RAYON_NUM_THREADS': '2',
                      'OTEL_SERVICE_NAME': f'cl-{index}', 'OTEL_RESOURCE_ATTRIBUTES': f'eth.node.id=cl-{index}'}
+        if value.get('hardware_ref'):
+            telemetry['PQ_MEASUREMENT_HARDWARE_REF'] = value['hardware_ref']
         services[f'cl-{index}'] = {
             **common, **observer, 'image': value['cl']['id'], 'command': cl_args,
             'networks': {'default': {'ipv4_address': ip(20 + index)}}, 'environment': telemetry,
@@ -204,14 +208,19 @@ def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600
     fresh_keys(root)
     value = {'profile': PROFILE, 'root': str(root), 'project': 'eth2030-pq-' + hashlib.sha256(str(root).encode()).hexdigest()[:10],
              'el': image(el_image), 'cl': image(cl_image), 'dora': image(dora_image),
+             'archive_states': True,
              'execution_timeout_multiplier': execution_timeout_multiplier, 'transport': 'gossipsub', 'subnet': choose_subnet(),
              'phase': 'preparing', 'created_at': int(time.time()), 'transactions': transactions, 'wallets': wallets,
              'port_offset': port_offset, 'eligible_exit_workload': eligible_exit, 'observer': False}
     worker = docker('run', '--rm', '--entrypoint', 'sha256sum', value['el']['id'], '/usr/local/bin/pq8288-worker').split()[0]
     value['worker_sha256'] = worker
+    value['hardware_ref'] = f'deployment:{value["project"]}:hardware.json'
     write_json(root / 'campaign.json', value, True)
     for directory in ['network', 'el-1', 'el-2', 'el-3', 'cl-1', 'cl-2', 'cl-3', 'dora', 'telemetry', 'captures', 'backups']:
         (root / directory).mkdir(mode=0o700)
+    daemon = json.loads(docker('info', '--format', '{{json .}}'))
+    write_json(root/'captures/hardware.json', {key: daemon[key] for key in
+               ['Architecture', 'NCPU', 'MemTotal', 'KernelVersion', 'OperatingSystem', 'OSType']}, True)
     (root / 'jwt.hex').write_text(os.urandom(32).hex())
     (root / 'jwt.hex').chmod(0o600)
     docker('run', '--rm', '--entrypoint', 'pq-devnet-genesis', '-v', f'{root}:/campaign', value['el']['id'],
@@ -224,7 +233,7 @@ def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600
            '--testnet-dir', '/campaign/network', 'pq-genesis', '--input', '/campaign/bootstrap/cl-input.json',
            '--output', '/campaign/network/genesis.ssz', timeout=120)
     (root / 'collector.yaml').write_text('receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\nexporters:\n  file:\n    path: /data/events.jsonl\nservice:\n  pipelines:\n    logs:\n      receivers: [otlp]\n      exporters: [file]\n')
-    (root / 'dora.yaml').write_text('server:\n  host: 0.0.0.0\n  port: "8080"\nlogging:\n  outputLevel: info\nchain:\n  displayName: ETH2030 private PQ8288 full acceptance\nbeaconapi:\n  endpoints:\n    - name: cl-1\n      url: http://cl-1:5052\n    - name: cl-2\n      url: http://cl-2:5052\nexecutionapi:\n  endpoints:\n    - name: el-1\n      url: http://el-1:8545\n    - name: el-2\n      url: http://el-2:8545\ndatabase:\n  engine: sqlite\n  sqlite:\n    file: /data/explorer.sqlite\nfrontend:\n  enabled: true\napi:\n  enabled: true\n')
+    (root / 'dora.yaml').write_text('server:\n  host: 0.0.0.0\n  port: "8080"\nlogging:\n  outputLevel: info\nchain:\n  displayName: ETH2030 private PQ8288 full acceptance\nbeaconapi:\n  endpoints:\n    - name: cl-1\n      url: http://cl-1:5052\n    - name: cl-2\n      url: http://cl-2:5052\nexecutionapi:\n  endpoints:\n    - name: el-1\n      url: http://el-1:8545\n    - name: el-2\n      url: http://el-2:8545\ndatabase:\n  engine: sqlite\n  sqlite:\n    file: /data/explorer.sqlite\nexecutionIndexer:\n  enabled: true\n  parallelBlocks: 2\n  detailsEnabled: true\n  tracesEnabled: false\nblockDb:\n  engine: pebble\n  pebble:\n    path: /data/blocks.peb\n    cacheSize: 32\nfrontend:\n  enabled: true\napi:\n  enabled: true\n')
     value['phase'] = 'prepared'
     write_json(root / 'campaign.json', value)
     save_spec(root, value)

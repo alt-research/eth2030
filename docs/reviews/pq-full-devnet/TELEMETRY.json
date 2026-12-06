@@ -1,0 +1,152 @@
+{
+  "a": {
+    "time": 1796545561,
+    "campaign": "a",
+    "wire": "eth.telemetry/0.5",
+    "registry": "0.10.0",
+    "snapshot_bytes": 113577416,
+    "snapshot_sha256": "d23ecdcda6837e69e82e5a227cca3b880cc4bec59d32b79e070a6887b367defc",
+    "partial_trailing_snapshot_lines": 0,
+    "total_records_checked": 43979,
+    "historical_invalid_records": 11,
+    "historical_errors": {
+      "eth.cl.context/'' should be non-empty": 11
+    },
+    "corrected_capture_cutoff": null,
+    "corrected_valid_records": 0,
+    "events": {
+      "pq.context": 17,
+      "eth.cl.context": 11,
+      "pq.aggregate_traffic": 5899,
+      "pq.duty_scheduled": 8360,
+      "pq.duty_completed": 6176,
+      "eth.cl.object_received": 2165,
+      "eth.cl.object_processed": 2167,
+      "eth.cl.object_stage": 8273,
+      "eth.cl.object_publication": 1442,
+      "pq.operation_admitted": 3424,
+      "pq.operation_completed": 3424,
+      "pq.aggregate_received": 880,
+      "pq.aggregate_processed": 880,
+      "pq.aggregate_publication": 861
+    },
+    "outcomes": {
+      "pq.duty_completed/failed": 1065,
+      "eth.cl.object_processed/accepted": 2163,
+      "eth.cl.object_stage/success": 6119,
+      "eth.cl.object_stage/valid": 2154,
+      "pq.operation_completed/success": 3193,
+      "pq.aggregate_processed/accepted": 880,
+      "pq.duty_completed/published": 860,
+      "pq.duty_completed/suppressed": 3992,
+      "pq.operation_completed/discarded_late": 105,
+      "pq.duty_completed/superseded": 256,
+      "pq.operation_completed/cancelled": 126,
+      "pq.duty_completed/missed_deadline": 2,
+      "eth.cl.object_processed/deferred": 4,
+      "pq.duty_completed/no_inputs": 1
+    },
+    "pq_joins": {
+      "message_keys": 0,
+      "unresolved_receipts": 0,
+      "unresolved_contexts": 0,
+      "missing_receipt_ids": 0
+    },
+    "cl_joins": {
+      "unresolved_contexts": 0,
+      "unresolved_receipts": 0,
+      "missing_receipt_ids": 0,
+      "unresolved_stage_receipts": 0,
+      "unresolved_stage_attempts": 0
+    },
+    "client_commits": [
+      "unavailable"
+    ],
+    "hardware_refs": [
+      "unavailable:CPU model, allocation, quota, affinity, memory limit and execution environment; deployment must supply host metadata"
+    ],
+    "source": {
+      "fixtures/schema.json": "2f044e9d75c1ba3f03316b81dee55b9b42e679eadec785b148cf88ef51e95cc8",
+      "fixtures/cl.schema.json": "d9bd6bdcf42cdf86e26775926d5e57a6dd5d48334d572055afe8f30fb6e892ce",
+      "metadata.py": "6bdb117d2b053b301025af7a4147faf1479bfbf8c568c5349d494746b971886e",
+      "cl_metadata.py": "437e97938654633d77be8680cadc6810746afd4ea29526916d39a9ae1a7ab44c",
+      "cl_readiness.py": "c0d01433ccafcb38148abcc462b9fb168d63167d3b7eb6e5e1d9790b4f2348fc"
+    }
+  },
+  "b": {
+    "time": 1796545571,
+    "campaign": "b",
+    "wire": "eth.telemetry/0.5",
+    "registry": "0.10.0",
+    "snapshot_bytes": 77903340,
+    "snapshot_sha256": "d69600eb21fc59406b2be5dd48256cd0857a0754b127b11ca6bf6367c5daf164",
+    "partial_trailing_snapshot_lines": 1,
+    "total_records_checked": 31944,
+    "historical_invalid_records": 14,
+    "historical_errors": {
+      "eth.cl.context/'' should be non-empty": 14
+    },
+    "corrected_capture_cutoff": 1796545326,
+    "corrected_valid_records": 2404,
+    "events": {
+      "pq.context": 34,
+      "eth.cl.context": 20,
+      "pq.aggregate_traffic": 3471,
+      "pq.duty_scheduled": 7471,
+      "eth.cl.object_received": 1836,
+      "eth.cl.object_processed": 1845,
+      "eth.cl.object_stage": 5917,
+      "eth.cl.object_publication": 1003,
+      "pq.duty_completed": 4847,
+      "pq.operation_admitted": 2327,
+      "pq.operation_completed": 2327,
+      "pq.aggregate_received": 306,
+      "pq.aggregate_processed": 307,
+      "pq.aggregate_publication": 233
+    },
+    "outcomes": {
+      "eth.cl.object_processed/accepted": 1832,
+      "eth.cl.object_stage/success": 4419,
+      "eth.cl.object_stage/valid": 1498,
+      "pq.duty_completed/failed": 1411,
+      "pq.duty_completed/superseded": 160,
+      "pq.operation_completed/success": 2253,
+      "pq.aggregate_processed/accepted": 306,
+      "pq.duty_completed/published": 233,
+      "pq.duty_completed/suppressed": 3041,
+      "pq.operation_completed/discarded_late": 45,
+      "pq.duty_completed/missed_deadline": 2,
+      "eth.cl.object_processed/deferred": 13,
+      "pq.operation_completed/cancelled": 29,
+      "pq.aggregate_processed/cancelled": 1
+    },
+    "pq_joins": {
+      "message_keys": 0,
+      "unresolved_receipts": 0,
+      "unresolved_contexts": 0,
+      "missing_receipt_ids": 0
+    },
+    "cl_joins": {
+      "unresolved_contexts": 0,
+      "unresolved_receipts": 0,
+      "missing_receipt_ids": 0,
+      "unresolved_stage_receipts": 0,
+      "unresolved_stage_attempts": 0
+    },
+    "client_commits": [
+      "a3cf5f2f80b39ccf92be310fd61f283be9ba81b7",
+      "unavailable"
+    ],
+    "hardware_refs": [
+      "deployment:eth2030-pq-f9dcb15305:hardware.json",
+      "unavailable:CPU model, allocation, quota, affinity, memory limit and execution environment; deployment must supply host metadata"
+    ],
+    "source": {
+      "fixtures/schema.json": "2f044e9d75c1ba3f03316b81dee55b9b42e679eadec785b148cf88ef51e95cc8",
+      "fixtures/cl.schema.json": "d9bd6bdcf42cdf86e26775926d5e57a6dd5d48334d572055afe8f30fb6e892ce",
+      "metadata.py": "6bdb117d2b053b301025af7a4147faf1479bfbf8c568c5349d494746b971886e",
+      "cl_metadata.py": "437e97938654633d77be8680cadc6810746afd4ea29526916d39a9ae1a7ab44c",
+      "cl_readiness.py": "c0d01433ccafcb38148abcc462b9fb168d63167d3b7eb6e5e1d9790b4f2348fc"
+    }
+  }
+}

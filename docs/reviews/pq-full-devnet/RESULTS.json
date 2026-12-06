@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "profile": "pq8288-87000095-sighash-v1",
+  "request_profile": "pq-fe2a31bd-xmss-v1",
+  "consensus_revision": "fe2a31bd5314a673b4fcb21ae8b6a353ca824f35",
+  "sdk_revision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+  "el_go_image_source": "f43b4aed",
+  "cl_source": "a3cf5f2f80b39ccf92be310fd61f283be9ba81b7",
+  "explorer_source": "1d388651ad4854cf313eecbe0bdbb302e560e358",
+  "campaign_a": {
+    "validators": 129,
+    "signing_accounts": 128,
+    "wallets": 1,
+    "finalized_transactions": 128,
+    "eligible_exit_epoch": 86,
+    "terminal_status": "exited_unslashed",
+    "last_finalized_epoch": 93,
+    "cleanly_stopped_histories_retained": true
+  },
+  "campaign_b": {
+    "validators": 128,
+    "signing_accounts": 128,
+    "wallets": 3,
+    "finalized_transactions": 144,
+    "distinct_aggregate_blocks": 67,
+    "native_sdk_verified_every_distinct_aggregate": true,
+    "negative_controls_every_aggregate": [
+      "corrupt proof rejected",
+      "changed claim rejected"
+    ],
+    "nodes": 3,
+    "consensus_implementations": 1,
+    "execution_implementations": 1,
+    "stages": [
+      {
+        "transport": "gossipsub",
+        "transactions": 48,
+        "distinct_proof_blocks": 28,
+        "claim_counts": {
+          "2": 12,
+          "1": 12,
+          "3": 4
+        },
+        "three_wallet_example": {
+          "block": "0xbaa4945f19397eaa7a8c7b2d012d49e8fde2345f92b6c4738fb5523017a377f3",
+          "transaction": "0xab89dad992a39b55754592813c8911644a1dbcc14f5643ba6f4a13f0503fb7dc",
+          "claim_count": 3,
+          "proof_bytes": 159824,
+          "proof_sha256": "8a42007bd3d5dce5dd04503c832bae7be1b8f2303d837d1f2f2b2a087c5e00d2",
+          "capture_sha256": "2ab72ae205e35d1fb058249f3525e60efb775b7e963c74cdf2ba510f9212790b",
+          "peers": 3
+        }
+      },
+      {
+        "transport": "waggle",
+        "transactions": 48,
+        "distinct_proof_blocks": 21,
+        "claim_counts": {
+          "3": 11,
+          "2": 5,
+          "1": 5
+        },
+        "three_wallet_example": {
+          "block": "0x143d528c9235103128b7d9dc47ac0ba4d9728eb45761990a1199dd56b049d0b0",
+          "transaction": "0xfae2b8894070133879dad65aa8e0c534fe670006773aabf01698266b408d7669",
+          "claim_count": 3,
+          "proof_bytes": 158704,
+          "proof_sha256": "4b2dd88f4cbd5a5f50f786918daec6b6ded99101f4ff82e88907761416e78124",
+          "capture_sha256": "a2067f11f639490237e0c08b526bbec53544874fdb3a3f972d037ccf99718af5",
+          "peers": 3
+        }
+      },
+      {
+        "transport": "announce-pull",
+        "transactions": 48,
+        "distinct_proof_blocks": 18,
+        "claim_counts": {
+          "3": 14,
+          "2": 2,
+          "1": 2
+        },
+        "three_wallet_example": {
+          "block": "0x831cef61029410b054674ca49ecd64c2e8cad68a0ffebc78f996ca0dbbc48f03",
+          "transaction": "0xfebef99b65eecdadd00dac05b63bb4fbb392426360c164391e040eae0af851ee",
+          "claim_count": 3,
+          "proof_bytes": 159920,
+          "proof_sha256": "3b8aa3e84a453b361824a25ae0e56c81b07b9a35c3a3323f6ed5d25fd2a16253",
+          "capture_sha256": "c9093193e4696e2536c666f57025b9d3ac734782be20d3b7af3982499094b214",
+          "peers": 3
+        }
+      }
+    ],
+    "explorer_rows_and_pages_verified": 144,
+    "wallet_finalized_nonces": [
+      48,
+      48,
+      48
+    ],
+    "application_storage_slot0": 7,
+    "live_genesis_time": 1796541924,
+    "current_sample_time": 1796547267,
+    "execution_timeout_multiplier": 3,
+    "archive_states": true,
+    "running": true
+  },
+  "source_files": {
+    "pkg/devnet/pq8288-genesis/Dockerfile.el": "46c5f1e5d502e0d6d4892672f71f4ec7f1db81fe12426b71e8a602e36a190df5",
+    "pkg/devnet/pq8288-genesis/Dockerfile.cl": "e47caf93eaa4dad381f68423a7e25d3124f9ccdb6fc34321fb3b166b12021a11",
+    "pkg/devnet/pq8288-genesis/full_network.py": "4f2458b29d103fa1edeca5afbf4ec863d7dd17b8b65f087ffd141fc081a92f05",
+    "pkg/devnet/pq8288-genesis/full_monitor.py": "4925646086fb62a40de2767190bbce77c1554aedfe2a22edcc28da3f1d1206d9",
+    "pkg/devnet/pq8288-genesis/full_capture.py": "5fe9678a082ba67bbb09b6bc9dacdff29bbd377f568874909ed17f45b2384fa0",
+    "pkg/devnet/pq8288-genesis/verify.py": "a68324a1a5d4ef08ad2e8a72ac3ac04782ea8eb22c2be45dc874cb8057857172",
+    "pkg/devnet/pq8288-genesis/minimal-config.yaml": "b79d5d9fa8f5f8a9b0574f4d5bd32c81fef5915db75e9d42875106ea73833edb",
+    "pkg/devnet/pq8288-genesis/requirements.txt": "9afa6d08d73bbb3dd60d689d7954b7a7e48c19311f8bb520fc8543d02079ed3c"
+  },
+  "main_qualification_fingerprint": "f0a4501b6df3c1fc6b008dfc5a42f2e4c4121ae8f81d43add7dfdb0565390714",
+  "limitations": [
+    "Explicit private identity/wire/header/request composition, not an unmodified official devnet.",
+    "Sequential functional transport/recovery checks; observer added during gossipsub, runtime budget fixed after an initial stall, and archive/provenance repaired later. Do not interpret sizes or timing as controlled transport performance comparisons.",
+    "Official 65,536-validator / 182-node / eight-CL scale and independent EL interoperability remain unqualified.",
+    "Draft devnet-3 single-layer XMSS, SDK 0.21 and full lifetime tooling are not implemented by this two-layer 0.19.2 profile.",
+    "Current seven-field 8141 and mode-4 8288 drafts require a separately versioned normative profile; unresolved hashes and reserved schemes are not silently activated.",
+    "Early archived-image CL context records had empty client revisions and fail schema; originals retained, corrected actual-image capture validated separately."
+  ],
+  "artifacts": {
+    "EXIT.json": "5707e4ed69058490f7d4405aaff0baf29116325c0cedd481143cf13a225b3680",
+    "SIGNER-RECOVERY.json": "9ff79909f668a496c8dcba48568af1a0b64ac69fc7954d3ceef94540045a7966",
+    "HARDWARE.json": "d50dc0c9810ff30cf4d5c1f79f1350bf8e33ec1d25c03c883ee937b06b5eb866",
+    "AUDIT-144.json": "2f7e36d99bef59aace00b9a67d6bdb18b8c1632d04cfade410b8dd4fb6ad10ed",
+    "RESOURCES.json": "b2b541a3e1ecde5934aea5895b57e7571818ed34b0b61dd36550e9a2cd8ce2b3",
+    "CURRENT-NETWORK.json": "2b273a77adf7013da4b7424de9324b60916bb76f73c58589347891d00e41f17a",
+    "TELEMETRY.json": "7441cd521a7fb14648f8f0d5b99314538e5ac128e7e7db0de88892f3e2e5bd83",
+    "TRIE-ROOTS.json": "3e8678844356f1478755742f08e8440f53416ca1628f6c074a6005b1c560c4a2",
+    "EXPLORER.json": "93faade02ba6a45d407d95970eb4bc40f0a0769b33f0bd400c7c52b36e8341b6"
+  }
+}

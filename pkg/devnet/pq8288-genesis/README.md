@@ -7,9 +7,13 @@ optional fresh observer, an OTLP collector and Dora. Python 3.10+ and the pinned
 requirements below are required. Keep Docker settings local to these commands;
 the macOS campaign used a dedicated existing Colima endpoint, not a change to the
 user's default Docker context. Build glibc images with Dockerfile.el (pkg context)
-and Dockerfile.cl (the separately pinned Lighthouse checkout as context). Both
+and Dockerfile.cl (a fresh `git archive` of the pinned Lighthouse checkout as context). Both
 SOURCE_REVISION arguments must identify the actual source used. lcli uses its
 portable feature; the beacon client additionally uses spec-minimal.
+The CL build argument must be its full 40-character source commit. The build
+fetches that exact commit to supply real in-band version metadata and checks
+the archived tracked source bytes, excluding the separately supplied deployment
+Dockerfile. Use an archive so a worktree's host-only .git pointer is not copied.
 
 ```sh
 PQ_CAMPAIGN=/absolute/new-private-campaign
@@ -69,6 +73,14 @@ image receipt. The maintained yq integration uses a separately pinned
 modern client submodule while keeping its original Heze/FOCIL client and history
 codecs. A live homepage alone does not establish indexing success. Results and
 the official devnet comparison are tracked in docs/reviews/pq-full-devnet.
+
+The full-service profile enables Lighthouse's native --archive option and Dora's
+execution indexer plus a persistent Pebble detail store. A non-archive CL returns
+404 for pruned historical states and cannot support a complete explorer rescan.
+Enabling --archive on the retained node database reconstructs those states; it
+does not reset the chain. The runner also records actual Docker daemon hardware
+metadata and supplies its stable reference to PQ telemetry. The native CL source
+commit is emitted by the executable itself, not inferred from a container tag.
 
 The local four-CPU native ARM64 run needs the supported Lighthouse
 --execution-timeout-multiplier 3 (six seconds for getPayload) to build real

@@ -64,6 +64,87 @@ class LifecycleControls(unittest.TestCase):
                 self.assertEqual(args[args.index('--execution-timeout-multiplier')+1], '3')
                 self.assertIn('--archive', args)
 
+    def observer_records(self, value):
+        value['observer'] = True
+        value['archive_states'] = True
+        value['observer_execution_override'] = {'image': {'id': 'sha256:' + 'd'*64}}
+        value['observer_consensus_override'] = {
+            'image': {'id': 'sha256:' + 'e'*64},
+            'trusted_checkpoint': {'root': '0x' + 'f'*64, 'epoch': '379'},
+        }
+
+    def test_private_discovery_is_enabled_on_every_owned_beacon_node(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec = network.specification(root, self.manifest(root))
+            for index in [1, 2, 3]:
+                self.assertIn('--enable-private-discovery', spec['services'][f'cl-{index}']['command'])
+
+    def test_compose_regeneration_preserves_cold_observer_images_and_trust(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root, 'running')
+            self.observer_records(value)
+            (root/'campaign.json').write_text(json.dumps(value))
+            with patch.object(network, 'docker', return_value='retained') as docker:
+                self.assertEqual(network.compose(root, 'config'), 'retained')
+            config = json.loads((root/'compose.json').read_text())['services']
+            self.assertEqual(config['el-3']['image'], value['observer_execution_override']['image']['id'])
+            self.assertEqual(config['cl-3']['image'], value['observer_consensus_override']['image']['id'])
+            for index in [1, 2]:
+                self.assertEqual(config[f'el-{index}']['image'], value['el']['id'])
+                self.assertEqual(config[f'cl-{index}']['image'], value['cl']['id'])
+            args = config['cl-3']['command']
+            self.assertEqual(args[args.index('--wss-checkpoint')+1], '0x' + 'f'*64 + ':379')
+            self.assertEqual(args[args.index('--checkpoint-sync-url')+1], 'http://cl-1:5052')
+            for flag in ['--genesis-backfill', '--archive', '--enable-private-discovery']:
+                self.assertIn(flag, args)
+            for flag in ['--allow-insecure-genesis-sync', '--ignore-ws-check']:
+                self.assertNotIn(flag, args)
+            self.assertEqual(docker.call_args.args.count('-f'), 1)
+
+    def test_execution_only_observer_record_does_not_invent_checkpoint_trust(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root, 'running')
+            self.observer_records(value)
+            del value['observer_consensus_override']
+            services = network.specification(root, value)['services']
+            self.assertEqual(services['el-3']['image'], 'sha256:' + 'd'*64)
+            self.assertEqual(services['cl-3']['image'], value['cl']['id'])
+            self.assertNotIn('--wss-checkpoint', services['cl-3']['command'])
+
+    def test_retained_observer_cannot_be_rendered_as_unused_keys_or_disabled_observer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root, 'running')
+            self.observer_records(value)
+            with self.assertRaises(ValueError):
+                network.specification(root, value, initial=True)
+            value['observer'] = False
+            with self.assertRaises(ValueError):
+                network.specification(root, value)
+
+    def test_malformed_retained_observer_images_and_checkpoints_fail_before_docker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for record in [False, {}, {'image': {}}, {'image': {'id': 'latest'}},
+                           {'image': {'id': 'sha256:' + 'z'*64}}]:
+                value = self.manifest(root, 'running')
+                self.observer_records(value)
+                value['observer_execution_override'] = record
+                with self.subTest(record=record), self.assertRaises(ValueError):
+                    network.specification(root, value)
+            for checkpoint in [None, {}, {'root': '0x' + '0'*64, 'epoch': '1'},
+                               {'root': '0x' + 'g'*64, 'epoch': '1'},
+                               *[{'root': '0x' + 'f'*64, 'epoch': epoch}
+                                 for epoch in [True, -1, 2**64, '', '-1', '1:--ignore-ws-check']]]:
+                value = self.manifest(root, 'running')
+                self.observer_records(value)
+                value['observer_consensus_override']['trusted_checkpoint'] = checkpoint
+                with self.subTest(checkpoint=checkpoint), self.assertRaises(ValueError):
+                    network.specification(root, value)
+
     def test_invalid_execution_budget_rejects_before_key_or_image_access(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

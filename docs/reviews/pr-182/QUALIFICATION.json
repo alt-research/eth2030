@@ -9,9 +9,9 @@
     "pkg/bal/tracker.go": "4852187e93e1dbd5e3b91bb59818e0ebd6a3e00cc48e509d8ac504fb0afabadd",
     "pkg/core/config/adoption_8298.go": "8292b54e637f6d9c271827e83e9a2fa5de1e5ad7ef61cd3a1b55879447e012fa",
     "pkg/core/config/adoption_8298_test.go": "cb80b0cb2d0d1eb87d36d287e931c31e5f14b0f66496cbdf843837b909a14568",
-    "pkg/core/config/chain_config.go": "e07f55216be07d2e6d286a3a130ea390381e0cb43bc12321ec098d0724afa36e",
-    "pkg/core/config/chain_config_ext.go": "a43bb859341db1f058c25fb32eac9a642ddef37ab708b2159d33c0027e25ec0f",
-    "pkg/core/config/chain_config_forks.go": "15c60a7c3ae25d9114711722987031cef70411ddb429e30a291cabf11d79befc",
+    "pkg/core/config/chain_config.go": "35b22cb41668576c5323b5ebd1f4d9b157af43f96214a11fa8c89f0282305c7e",
+    "pkg/core/config/chain_config_ext.go": "627371224dbd6bbbd22c6830473bd3ba23a4d9fe458022bb5a9a1430f41e3fa7",
+    "pkg/core/config/chain_config_forks.go": "eabc31be68d3b13ec3648b37071209e69560fc224b5793406709330af9d728f1",
     "pkg/core/execution/adoption_8298_latest_test.go": "9801e382668e665a3a49a558cc819c10c953f3a007db4e95db27336e97285427",
     "pkg/core/execution/assertion_adoption_7906_test.go": "6144f246e6f4b965156c10198507319633ff2f046f1df3ba89015cc94fde6b70",
     "pkg/core/execution/processor.go": "0eba0e19086fa85f4bed09a6a6cd510b58be4e808ccfb6bf24fd7a3bc16e6c74",
@@ -22,7 +22,7 @@
     "pkg/core/vm/interpreter.go": "63ef44b846fee36f13695ca2676a39f97982c8d7f0f0b5b421cfd5a14e38cacc",
     "pkg/core/vm/setcodefrom_8298.go": "7adc50e392ef7ada097edfc61fb8d476106b9cd8c5776b4597ec79512d48e435",
     "pkg/node/frame_8141_integration_test.go": "4d81f66e86cb950da33d09a5ae9239aca2b407d6da4c3cee7fc4606297fa3d58",
-    "pkg/node/genesis_loader.go": "6a0ec118ec7b4bd06d7105cf08a965e044361dffee5b0c18818275ed4dce5f6d",
+    "pkg/node/genesis_loader.go": "e4d0f1e5bc92f73957d931809aa1ab1a3e7c01f7209d8ef0d25edca0ec5c1ee2",
     "pkg/research/pq8288/integration/node_e2e_test.go": "79e866f9f27cfc024d4503976bc7407e8749496d141e3f326a8bc598620ec748",
     "pkg/research/pq8288/integration/node_fixture_test.go": "b12f641b2fcf1f3f9cff6a638c665e37f32b42fc79a475beca3b5ee0bdacaec7",
     "pkg/research/pq8288/integration/proof_claims_test.go": "df2546427afd459ba611d44e6ad269c2d1b127045fc5140ba774a5a9281ac729",
@@ -46,17 +46,17 @@
     "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "66be49742c2c7059d49a1163b1929c49701062b825cddbb0bbdb03e4c851239f",
+  "main_source_fingerprint": "bd0e7f3a500d860d35a352326d42eb62e042a523cbb05f3d2817d1bafb54df5e",
   "runs": [
     {
-      "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
+      "log_sha256": "c41fe85ce416e17403213594cb787acba3c370d4376ca7458fe11e5218253699",
       "named": {
-        "pass": 24930,
+        "pass": 24982,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252,
       "required_passes": {
@@ -73,14 +73,14 @@
       }
     },
     {
-      "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
+      "log_sha256": "0d24a0755e2eb301d84c4313703e1892ed8d60db713886c23a7a2b29aacdb72a",
       "named": {
-        "pass": 24930,
+        "pass": 24982,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252,
       "required_passes": {
@@ -97,14 +97,14 @@
       }
     },
     {
-      "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f",
+      "log_sha256": "2996fe948d3d7781fc11026ab6f75e8a95688ed47ff2e507d811ef51d38d28fe",
       "named": {
-        "pass": 210
+        "pass": 229
       },
       "packages": {
-        "pass": 7
+        "pass": 8
       },
-      "completed_packages": 7,
+      "completed_packages": 8,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/adopted-wallet-authorizes-after-restart": "pass",
@@ -116,5 +116,5 @@
   ],
   "public_activation": false,
   "independent_client_devnet": false,
-  "tested_source": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
+  "tested_source": "e0004b0067cce8515647ae025e75b90d1419ec40"
 }

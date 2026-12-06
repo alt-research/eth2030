@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632",
+  "implementation_commit": "e0004b0067cce8515647ae025e75b90d1419ec40",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -22,14 +22,14 @@
   },
   "runs": [
     {
-      "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
+      "log_sha256": "c41fe85ce416e17403213594cb787acba3c370d4376ca7458fe11e5218253699",
       "named": {
-        "pass": 24930,
+        "pass": 24982,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252,
       "required_passes": {
@@ -38,14 +38,14 @@
       }
     },
     {
-      "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
+      "log_sha256": "0d24a0755e2eb301d84c4313703e1892ed8d60db713886c23a7a2b29aacdb72a",
       "named": {
-        "pass": 24930,
+        "pass": 24982,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252,
       "required_passes": {
@@ -54,14 +54,14 @@
       }
     },
     {
-      "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f",
+      "log_sha256": "2996fe948d3d7781fc11026ab6f75e8a95688ed47ff2e507d811ef51d38d28fe",
       "named": {
-        "pass": 210
+        "pass": 229
       },
       "packages": {
-        "pass": 7
+        "pass": 8
       },
-      "completed_packages": 7,
+      "completed_packages": 8,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",
@@ -80,5 +80,5 @@
   "public_activation": false,
   "independent_cl_finality": false,
   "ecosystem_qualified": false,
-  "tested_source": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
+  "tested_source": "e0004b0067cce8515647ae025e75b90d1419ec40"
 }

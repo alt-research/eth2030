@@ -1,0 +1,14 @@
+{
+  "evidence/hegota-a/runtime.json": "2a3e05730d6d51112b82dadc0ae00af0308ea223dedc3a6333b7f69b0d5fe9f8",
+  "evidence/hegota-a/verification.json": "4e38a344ee5e52ba4b580c2425bfb7e6622f2caa1e61017f8c59029fa97bd793",
+  "evidence/hegota-a/skipped-tests.json": "fdec1bcf75c7c00ea22b141b113c2472eb1d4698707f0319e1d08a039b39cda8",
+  "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
+  "evidence/hegota-b/verification.json": "5b0ee1531cdabdbb04909a71f91482ae1bde8474f54a9186957bf3ac678f0ba6",
+  "evidence/hegota-c/verification.json": "e4ec9ec41c826f060020681e8b3f5241eb2c22e185b0b79c09f6d3a93ce42a51",
+  "evidence/hegota-d/verification.json": "9d485ee088e2e554079b4dc33968e01c7c475d1acae18b2eccae7974c2834381",
+  "evidence/hegota-e/verification.json": "91e7a43c4bdcd826094bc7babe6a6fd09c28bfc2f895b82f3f66f33f522b7fd8",
+  "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "75a76cbdcda8d48db44d974396da2678f877b6bcf10847ab07350353e016b917",
+  "docs/reviews/pr-180/QUALIFICATION.json": "0fe5394aa9bcc326176bf90a1714966b4188680e8e2af4d4c81512e6400bca7e",
+  "docs/reviews/pr-182/QUALIFICATION.json": "86987490e633bf7a5e00c7df942f405a8662648a9cf419872653f723b272b3ae",
+  "docs/reviews/pr-183/QUALIFICATION.json": "0ba46bb1a574bf609f58fa5ed79a0028518088eed85a4e6058b666ad8856e40e"
+}

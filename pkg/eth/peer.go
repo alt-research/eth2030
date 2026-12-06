@@ -15,6 +15,8 @@ import (
 type EthPeer struct {
 	proofWindow       time.Time // protected by requestMu
 	proofRequestCount int
+	proofFetchSlot    chan struct{}
+	proofFetchAfter   time.Time // protected by proofFetchSlot
 
 	peer         *p2p.Peer
 	transport    p2p.Transport
@@ -34,11 +36,12 @@ func NewEthPeer(peer *p2p.Peer, t p2p.Transport) *EthPeer {
 		peer.SetVersion(ETH68)
 	}
 	return &EthPeer{
-		peer:         peer,
-		transport:    t,
-		done:         make(chan struct{}),
-		balRequests:  make(map[uint64][]types.Hash),
-		rangeUpdates: make(chan blockRange, 1),
+		peer:           peer,
+		transport:      t,
+		done:           make(chan struct{}),
+		balRequests:    make(map[uint64][]types.Hash),
+		proofFetchSlot: make(chan struct{}, 1),
+		rangeUpdates:   make(chan blockRange, 1),
 	}
 }
 

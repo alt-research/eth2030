@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "source_revision": "cd93440a7e29fbceb348ef610acf2cc8e46dfae7",
+  "source_revision": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -246,9 +246,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "347fd3312e2735cab8df88803da406218976fcd8744520989921b9e72fd6b1d8",
+    "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
     "named": {
-      "pass": 24920,
+      "pass": 24930,
       "skip": 124
     },
     "packages": {

@@ -1,0 +1,209 @@
+{
+  "scope": "Private PQ/8288 empty execution-database full sync and proof retention. CL historical backfill is separately blocked by UnsupportedPq and is not accepted by this report.",
+  "source_revision": "0c7869cfff40769bdb0db2a2d95f4bd45c505e5c",
+  "image": {
+    "id": "sha256:833ed3402ac45c89d23dddd3c410f07df7dfc828118ba8aaec5c97f6ccf7bd25",
+    "architecture": "arm64",
+    "source": "0c7869cfff40769bdb0db2a2d95f4bd45c505e5c"
+  },
+  "worker_sha256": "fafdcd1ba26d345a94d5d4daf73d6d9e7ed9f8cb782c7a2ef0accb71036f230a",
+  "source_fingerprint_sha256": "66be49742c2c7059d49a1163b1929c49701062b825cddbb0bbdb03e4c851239f",
+  "default": {
+    "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
+    "named_test_or_subtest_events": {
+      "pass": 24930,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 231,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 252,
+    "completed_packages": 252,
+    "exit_code": 0,
+    "command": "env -u GOROOT go test -json ./... (Go cache permitted for unchanged packages)"
+  },
+  "race": {
+    "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
+    "named_test_or_subtest_events": {
+      "pass": 24930,
+      "fail": 0,
+      "skip": 124
+    },
+    "package_events": {
+      "pass": 231,
+      "fail": 0,
+      "skip": 21
+    },
+    "started_packages": 252,
+    "completed_packages": 252,
+    "exit_code": 0,
+    "command": "env -u GOROOT GOMAXPROCS=2 go test -p=2 -race -json -count=1 ./..."
+  },
+  "native_sdk": {
+    "packages": 7,
+    "named_passes": 210,
+    "failures": 0,
+    "skips": 0,
+    "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f"
+  },
+  "python": {
+    "normal_tests": 178,
+    "optimized_tests": 178,
+    "normal_log_sha256": "ce539475ed8bb6683f2a66b7cf09818634d1ad4ace4dffca9646d6f0d1872c64",
+    "optimized_log_sha256": "6ddce267d34b0f6b925ce289b48e6834ef877b819ea7a71b15dea51a8030d496"
+  },
+  "negative_controls": {
+    "original_code_log_sha256": "c96b7fe7d3ac06a19c42468c0abe41647d0df1bccff6af2ba0e12acea50219b5",
+    "original_failures": [
+      "real serving quota rejects four of eight concurrent proof downloads",
+      "available empty proof lost before forward execution",
+      "nonempty proof lost before forward execution",
+      "separate proof bytes excluded from cache accounting"
+    ]
+  },
+  "observer": {
+    "trusted_checkpoint": {
+      "epoch": "284",
+      "root": "0x580cba16f53ef032117631377c694fdebf20497b2aa63e6a25b72e38b64a4ad7"
+    },
+    "finalized_epochs": [
+      "307",
+      "307",
+      "307"
+    ],
+    "network": {
+      "time": 1796556790,
+      "transport": "announce-pull",
+      "nodes": [
+        {
+          "index": 1,
+          "el_head": "0x919",
+          "el_peers": "0x2",
+          "syncing": {
+            "is_syncing": false,
+            "is_optimistic": false,
+            "el_offline": false,
+            "head_slot": "2477",
+            "sync_distance": "0"
+          },
+          "finality": {
+            "previous_justified": {
+              "epoch": "307",
+              "root": "0x0e843e44d2e6db6131ba2232594d1afc686a85cee4dc5e86609a0550b0694f11"
+            },
+            "current_justified": {
+              "epoch": "308",
+              "root": "0xf26be1443b0bbc874a45c3c460cf8643ac83dabb399f6f50fc23630327a99885"
+            },
+            "finalized": {
+              "epoch": "307",
+              "root": "0x0e843e44d2e6db6131ba2232594d1afc686a85cee4dc5e86609a0550b0694f11"
+            }
+          }
+        },
+        {
+          "index": 2,
+          "el_head": "0x918",
+          "el_peers": "0x2",
+          "syncing": {
+            "is_syncing": false,
+            "is_optimistic": false,
+            "el_offline": false,
+            "head_slot": "2477",
+            "sync_distance": "0"
+          },
+          "finality": {
+            "previous_justified": {
+              "epoch": "307",
+              "root": "0x0e843e44d2e6db6131ba2232594d1afc686a85cee4dc5e86609a0550b0694f11"
+            },
+            "current_justified": {
+              "epoch": "308",
+              "root": "0xf26be1443b0bbc874a45c3c460cf8643ac83dabb399f6f50fc23630327a99885"
+            },
+            "finalized": {
+              "epoch": "307",
+              "root": "0x0e843e44d2e6db6131ba2232594d1afc686a85cee4dc5e86609a0550b0694f11"
+            }
+          }
+        },
+        {
+          "index": 3,
+          "el_head": "0x918",
+          "el_peers": "0x2",
+          "syncing": {
+            "is_syncing": false,
+            "is_optimistic": false,
+            "el_offline": false,
+            "head_slot": "2477",
+            "sync_distance": "0"
+          },
+          "finality": {
+            "previous_justified": {
+              "epoch": "307",
+              "root": "0x0e843e44d2e6db6131ba2232594d1afc686a85cee4dc5e86609a0550b0694f11"
+            },
+            "current_justified": {
+              "epoch": "308",
+              "root": "0xf26be1443b0bbc874a45c3c460cf8643ac83dabb399f6f50fc23630327a99885"
+            },
+            "finalized": {
+              "epoch": "307",
+              "root": "0x0e843e44d2e6db6131ba2232594d1afc686a85cee4dc5e86609a0550b0694f11"
+            }
+          }
+        }
+      ]
+    },
+    "receipts_per_node": {
+      "1": 144,
+      "2": 144,
+      "3": 144
+    },
+    "finalized_wallet_nonces": {
+      "1": {
+        "0x21f85f33cc7ee90f961d0bc32dd99ff6d5e9ecb5": 48,
+        "0x8297e0cf4603a7393e7225e248c04d025cbc4d32": 48,
+        "0xf7bcd43ef34da70f6e00ab1ded09ad490545ad7d": 48
+      },
+      "2": {
+        "0x21f85f33cc7ee90f961d0bc32dd99ff6d5e9ecb5": 48,
+        "0x8297e0cf4603a7393e7225e248c04d025cbc4d32": 48,
+        "0xf7bcd43ef34da70f6e00ab1ded09ad490545ad7d": 48
+      },
+      "3": {
+        "0x21f85f33cc7ee90f961d0bc32dd99ff6d5e9ecb5": 48,
+        "0x8297e0cf4603a7393e7225e248c04d025cbc4d32": 48,
+        "0xf7bcd43ef34da70f6e00ab1ded09ad490545ad7d": 48
+      }
+    },
+    "weak_subjectivity_guard_enabled": true,
+    "initial_checkpoint_rotation": "A later startup used a fresh finalized checkpoint independently agreed by the same two producers because historical backfill was still pending; no verification guard was disabled.",
+    "genesis_backfill_requested": true,
+    "cl_historical_backfill_complete": false,
+    "signing_nodes_not_restarted": true,
+    "original_observer_database_files_rehashed": 57082,
+    "original_observer_database_manifest_sha256": "fdfd94862936788a5568ebc00abc4500936e6e018a8b05a3fb605ea1a3f7f8dd",
+    "execution_acceptance_sha256": "57ff19f15002afea014b1feefe5b5916da573654e89e0e7c6e4522293e6521a3",
+    "independent_trie_audit_sha256": "73317a66b283c8d3a2fc2960fc2764f2394320f209aa39861a9237860e413faa",
+    "independent_peer_bodies": 201,
+    "original_trie_roots_unchanged": true
+  },
+  "preservation": {
+    "original_roots_and_gas_baseline_unchanged": true,
+    "old_source_reports_archived": "evidence/hegota-a/history/pre-proof-sync-fd6f2a7b/manifest.json",
+    "serving_rate_limit_unchanged": true,
+    "wire_block_rlp_unchanged": true,
+    "no_new_skips": true,
+    "no_validator_key_or_signing_history_reset": true
+  },
+  "delivery": {
+    "el_pr": "https://github.com/alt-research/eth2030/pull/190",
+    "el_ci": "pending final evidence commit",
+    "cl_flow_control_pr": "https://github.com/jiayaoqijia/lighthouse/pull/32",
+    "cl_historical_backfill": "separate implementation and qualification in progress"
+  }
+}

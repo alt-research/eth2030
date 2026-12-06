@@ -4,7 +4,7 @@
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
       "test": "TestNewAncientStore_ReadOnlyFlag",
-      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.03s)\n"
+      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
@@ -143,31 +143,6 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stRevertTest",
-      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stStaticCall",
-      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP1559",
-      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryTest",
-      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP150Specific",
-      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stCallCodes",
       "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
     },
@@ -178,8 +153,18 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stArgsZeroOneBalance",
       "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -188,18 +173,38 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stExpectSection",
-      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stSLoadTest",
       "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stZeroCallsRevert",
       "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stExpectSection",
+      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/rawdb",
+      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
+      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.11s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
@@ -542,11 +547,6 @@
       "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
-      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.08s)\n"
-    },
-    {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_ExecuteAndProve",
       "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.00s)\n"
@@ -745,43 +745,13 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCodeCopyTest",
-      "reason": "=== RUN   TestEF_stCodeCopyTest\n=== PAUSE TestEF_stCodeCopyTest\n=== CONT  TestEF_stCodeCopyTest\n    fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest\n--- SKIP: TestEF_stCodeCopyTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stStaticCall",
-      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP1559",
-      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stRevertTest",
       "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP150Specific",
-      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryTest",
-      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCallCodes",
-      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stArgsZeroOneBalance",
-      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
+      "test": "TestEF_stCodeCopyTest",
+      "reason": "=== RUN   TestEF_stCodeCopyTest\n=== PAUSE TestEF_stCodeCopyTest\n=== CONT  TestEF_stCodeCopyTest\n    fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest\n--- SKIP: TestEF_stCodeCopyTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -790,8 +760,23 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryStressTest",
-      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stSLoadTest",
+      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stArgsZeroOneBalance",
+      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -800,33 +785,48 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryStressTest",
+      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCallCodes",
+      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stZeroCallsRevert",
       "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stSLoadTest",
-      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
       "test": "TestNewAncientStore_ReadOnlyFlag",
-      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.08s)\n"
+      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.15s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
       "test": "TestAncientStore_PruneTail_ReadOnly",
-      "reason": "=== RUN   TestAncientStore_PruneTail_ReadOnly\n    ancient_store_test.go:307: read-only store creation failed\n--- SKIP: TestAncientStore_PruneTail_ReadOnly (0.00s)\n"
+      "reason": "=== RUN   TestAncientStore_PruneTail_ReadOnly\n    ancient_store_test.go:307: read-only store creation failed\n--- SKIP: TestAncientStore_PruneTail_ReadOnly (0.01s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
       "test": "TestAncientStore_Compact_ReadOnly",
-      "reason": "=== RUN   TestAncientStore_Compact_ReadOnly\n    ancient_store_test.go:323: read-only store creation failed\n--- SKIP: TestAncientStore_Compact_ReadOnly (0.00s)\n"
+      "reason": "=== RUN   TestAncientStore_Compact_ReadOnly\n    ancient_store_test.go:323: read-only store creation failed\n--- SKIP: TestAncientStore_Compact_ReadOnly (0.01s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/rawdb",
       "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
-      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.22s)\n"
+      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.15s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
@@ -971,7 +971,7 @@
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonAllOpcodes/EXP",
-      "reason": "=== RUN   TestJsonAllOpcodes/EXP\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EXP (1.01s)\n"
+      "reason": "=== RUN   TestJsonAllOpcodes/EXP\n    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n--- SKIP: TestJsonAllOpcodes/EXP (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-07",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "e0004b0067cce8515647ae025e75b90d1419ec40",
+  "tested_worktree_base": "7417a1efccff734c74198e0cdcb824c778facf4f",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -30,7 +30,7 @@
   },
   "run": {
     "named": {
-      "pass": 24982,
+      "pass": 24983,
       "skip": 124
     },
     "packages": {
@@ -39,14 +39,14 @@
     },
     "completed_packages": 252,
     "logs": [
-      "c41fe85ce416e17403213594cb787acba3c370d4376ca7458fe11e5218253699"
+      "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e"
     ]
   },
   "runs": [
     {
-      "log_sha256": "c41fe85ce416e17403213594cb787acba3c370d4376ca7458fe11e5218253699",
+      "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
       "named": {
-        "pass": 24982,
+        "pass": 24983,
         "skip": 124
       },
       "packages": {
@@ -266,7 +266,7 @@
     "pkg/core/types/consensus_payload_8504_test.go": "bc8db5a5a52cc59bb2dfbf2d0bc147175ce52e3c6faa257824b413cc99a18ba9",
     "pkg/core/types/dependency_8504.go": "2993fbb9cf398e949d7e6fe768d3276c10d1805b6214172188353b71e9b18fcc",
     "pkg/core/types/deposit.go": "8b5b6dc1747a0784fb5c0d9ea0dac5aea025ad0e3097367ac8ba89fa0f776085",
-    "pkg/core/types/frame_8141.go": "37e586c72ab2f130a0162a8258081c8e7f893bd0126d79d5142c7bd3eb45b539",
+    "pkg/core/types/frame_8141.go": "4595687be7b4443f150b22f8c57772bd458dacbf933d19fa831cbfe600b31dc0",
     "pkg/core/types/frame_8141_fees.go": "9dac8caa196d7891ffd6b4c2192d5b10986c1b8ecfd38f795cd0fe3f037282f1",
     "pkg/core/types/frame_8141_goldens_test.go": "93376b6ff7d6ecfe58fbfa42483794993de2b24af59119403244b8c7dcfdd409",
     "pkg/core/types/frame_8141_network.go": "791afd52a321bd663ad87195e761046f03aaac5acce27e032c37b7308c2e6389",
@@ -279,7 +279,7 @@
     "pkg/core/types/frame_8250_test.go": "dc932f747d4214525a3c456d7ac260ba18494a6273e541c3162d4949bd050e09",
     "pkg/core/types/frame_8272.go": "0be28d18506b64ee666624d96cc346123db19873a7059ac588fa6003fcec6bf9",
     "pkg/core/types/frame_8272_test.go": "780497f8768da9ecbacc5c2a3fb751f6e6ae63a8ac2d61afe0ea085b5ca43dec",
-    "pkg/core/types/frame_bogota3_test.go": "f0be07f956ddc5bbf13cf3fcb5c971ea8f30e73c22d15b048bd4158e5bfbb776",
+    "pkg/core/types/frame_bogota3_test.go": "f0af22bcd612abcb4d9a7af781a98eff05103b6e706630c2d81be3b3466cf540",
     "pkg/core/types/frame_extensions_d.go": "9d292c070c74bdd62c0ff176fc4099de127a61ea7b8b54d42bbfe4496e6866d0",
     "pkg/core/types/frame_extensions_d_test.go": "483ace78f92325515b126e043ba9833392045cdf1dcbef43f014b20d27b6e9c8",
     "pkg/core/types/frame_proof12714.go": "fe32e1670420ad9f02e4202f3c07d5bd19f19f1789e7d2289ed66ffa72ca1061",
@@ -536,8 +536,8 @@
     "pkg/research/hegota/proof12714/verifier.go": "a5dd73fdfca4a5b37dc8c1ac205e26f087cb6b444c8361cf1abefc1cdd5298f3",
     "pkg/research/hegota/proof12714/verifier_test.go": "eb02b6e579dea58e748ccd55ef6217129f9139a3f2ee880dd31105d51346da06",
     "pkg/research/pq8288/cmd/bogota3-workload/main.go": "57923921a4f6e27d91506451b87e4733ef484fda9585930c85e4e6dbb43007fe",
-    "pkg/research/pq8288/cmd/bogota3-workload/native.go": "508d1e8161b15742176c111d8098444d0e8f1dfbdbdfdbe816038ab1b52da583",
-    "pkg/research/pq8288/cmd/bogota3-workload/native_test.go": "192eb3849a3db2ad7bacf3c358966a7111010887d0136406076d6cdbf2e08858",
+    "pkg/research/pq8288/cmd/bogota3-workload/native.go": "b1f9bed852e49503e35e308e4e30d90a50ece87dd1ef745ff5aec3b66ca2a4fc",
+    "pkg/research/pq8288/cmd/bogota3-workload/native_test.go": "ecbd8493bb582f067a1838e83657340ba68c83c0e01ab2f8038158008c2b8172",
     "pkg/research/pq8288/cmd/bogota3-workload/unavailable.go": "f70af09bf9a34875798baffc780f7ebc5904e3855d6d8a266be52c085126ead0",
     "pkg/research/pq8288/cmd/bogota3-workload/unavailable_test.go": "7d7e4174896b17c7db511e5acb9605d1860575bcdcd1b443c1f3a3f5304f1f3a",
     "pkg/research/pq8288/cmd/pq-devnet-genesis/main.go": "ebbb0dfcbbca7a3ec5898fdb9aa4e4f9bd841f7ad941c7d02fc440f8a944cfc3",
@@ -675,7 +675,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "a2bfc7cb6244b239d3a342815e65eac15ece03bba1c9a8119d9877278265512c",
+  "source_fingerprint": "56a974e75fe8e0c4cb1ada0df3d91d59631a8bbebf63b7b7424c88cf34d1a7aa",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

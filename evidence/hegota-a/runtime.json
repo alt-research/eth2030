@@ -1,8 +1,8 @@
 {
   "date": "2026-12-06",
-  "source_base_commit": "e0004b0067cce8515647ae025e75b90d1419ec40",
+  "source_base_commit": "7417a1efccff734c74198e0cdcb824c778facf4f",
   "branch_baseline": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
-  "source_fingerprint_sha256": "bd0e7f3a500d860d35a352326d42eb62e042a523cbb05f3d2817d1bafb54df5e",
+  "source_fingerprint_sha256": "5650359ee213c6e030dc9c97b9c055a7c29f150e8c951beeb1209d148f17e423",
   "source_file_sha256": {
     ".github/workflows/bogota3-composition.yml": "f0543ae09d20107e278848b2f1fd4d20e1af16daf51fc4dc327c39a167554870",
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
@@ -208,7 +208,7 @@
     "pkg/core/types/consensus_payload_8504_test.go": "bc8db5a5a52cc59bb2dfbf2d0bc147175ce52e3c6faa257824b413cc99a18ba9",
     "pkg/core/types/dependency_8504.go": "2993fbb9cf398e949d7e6fe768d3276c10d1805b6214172188353b71e9b18fcc",
     "pkg/core/types/deposit.go": "8b5b6dc1747a0784fb5c0d9ea0dac5aea025ad0e3097367ac8ba89fa0f776085",
-    "pkg/core/types/frame_8141.go": "37e586c72ab2f130a0162a8258081c8e7f893bd0126d79d5142c7bd3eb45b539",
+    "pkg/core/types/frame_8141.go": "4595687be7b4443f150b22f8c57772bd458dacbf933d19fa831cbfe600b31dc0",
     "pkg/core/types/frame_8141_fees.go": "9dac8caa196d7891ffd6b4c2192d5b10986c1b8ecfd38f795cd0fe3f037282f1",
     "pkg/core/types/frame_8141_goldens_test.go": "93376b6ff7d6ecfe58fbfa42483794993de2b24af59119403244b8c7dcfdd409",
     "pkg/core/types/frame_8141_network.go": "791afd52a321bd663ad87195e761046f03aaac5acce27e032c37b7308c2e6389",
@@ -221,7 +221,7 @@
     "pkg/core/types/frame_8250_test.go": "dc932f747d4214525a3c456d7ac260ba18494a6273e541c3162d4949bd050e09",
     "pkg/core/types/frame_8272.go": "0be28d18506b64ee666624d96cc346123db19873a7059ac588fa6003fcec6bf9",
     "pkg/core/types/frame_8272_test.go": "780497f8768da9ecbacc5c2a3fb751f6e6ae63a8ac2d61afe0ea085b5ca43dec",
-    "pkg/core/types/frame_bogota3_test.go": "f0be07f956ddc5bbf13cf3fcb5c971ea8f30e73c22d15b048bd4158e5bfbb776",
+    "pkg/core/types/frame_bogota3_test.go": "f0af22bcd612abcb4d9a7af781a98eff05103b6e706630c2d81be3b3466cf540",
     "pkg/core/types/frame_extensions_d.go": "9d292c070c74bdd62c0ff176fc4099de127a61ea7b8b54d42bbfe4496e6866d0",
     "pkg/core/types/frame_extensions_d_test.go": "483ace78f92325515b126e043ba9833392045cdf1dcbef43f014b20d27b6e9c8",
     "pkg/core/types/frame_proof12714.go": "fe32e1670420ad9f02e4202f3c07d5bd19f19f1789e7d2289ed66ffa72ca1061",
@@ -477,8 +477,8 @@
     "pkg/research/hegota/proof12714/verifier.go": "a5dd73fdfca4a5b37dc8c1ac205e26f087cb6b444c8361cf1abefc1cdd5298f3",
     "pkg/research/hegota/proof12714/verifier_test.go": "eb02b6e579dea58e748ccd55ef6217129f9139a3f2ee880dd31105d51346da06",
     "pkg/research/pq8288/cmd/bogota3-workload/main.go": "57923921a4f6e27d91506451b87e4733ef484fda9585930c85e4e6dbb43007fe",
-    "pkg/research/pq8288/cmd/bogota3-workload/native.go": "508d1e8161b15742176c111d8098444d0e8f1dfbdbdfdbe816038ab1b52da583",
-    "pkg/research/pq8288/cmd/bogota3-workload/native_test.go": "192eb3849a3db2ad7bacf3c358966a7111010887d0136406076d6cdbf2e08858",
+    "pkg/research/pq8288/cmd/bogota3-workload/native.go": "b1f9bed852e49503e35e308e4e30d90a50ece87dd1ef745ff5aec3b66ca2a4fc",
+    "pkg/research/pq8288/cmd/bogota3-workload/native_test.go": "ecbd8493bb582f067a1838e83657340ba68c83c0e01ab2f8038158008c2b8172",
     "pkg/research/pq8288/cmd/bogota3-workload/unavailable.go": "f70af09bf9a34875798baffc780f7ebc5904e3855d6d8a266be52c085126ead0",
     "pkg/research/pq8288/cmd/bogota3-workload/unavailable_test.go": "7d7e4174896b17c7db511e5acb9605d1860575bcdcd1b443c1f3a3f5304f1f3a",
     "pkg/research/pq8288/cmd/pq-devnet-genesis/main.go": "ebbb0dfcbbca7a3ec5898fdb9aa4e4f9bd841f7ad941c7d02fc440f8a944cfc3",
@@ -617,16 +617,16 @@
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "0a40885b69fbc72eab80475be18f5c744205415e2412d77ed5a8b28d762dfadb",
-      "version_output": "eth2030 v0.1.0-dev (commit e0004b0067cce8515647ae025e75b90d1419ec40)",
-      "run": "Actual current-source Darwin ARM64 build and version invocation. Separate Linux ARM64 image receipt identifies exact runtime source e0004b0067cce8515647ae025e75b90d1419ec40."
+      "sha256": "0cd0346d98665f6ada9194928a9404f079bc2f4902511ed20d27a28b467bdcc2",
+      "version_output": "eth2030 v0.1.0-dev (commit 7417a1ef)",
+      "run": "Actual current-source Darwin ARM64 build and version invocation. Separate Linux ARM64 image receipt identifies exact runtime source 7417a1efccff734c74198e0cdcb824c778facf4f."
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "f1e928e344f9711416d75d4d0ccc02aebd7eaee09ff9f6d04feafa5b427a2999",
+      "sha256": "9ca4ab052bcf900b2a9dbd2364e35ba330d89c8d6fa6091bea7c810aa2d0df77",
       "version_output": "eth2030-geth v0.2.0 (commit unknown)",
-      "run": "Actual current-source Darwin ARM64 build and version invocation. Separate Linux ARM64 image receipt identifies exact runtime source e0004b0067cce8515647ae025e75b90d1419ec40."
+      "run": "Actual current-source Darwin ARM64 build and version invocation. Separate Linux ARM64 image receipt identifies exact runtime source 7417a1efccff734c74198e0cdcb824c778facf4f."
     }
   ],
   "native_runtime_identity": "hegota_backend_test.go:43: runtime=native node=*node.Node engine=*backend.EngineBackend processor=core/execution.StateProcessor",
@@ -651,9 +651,9 @@
   "historical_evidence": "evidence/hegota-a/history/6a17479/runtime.json",
   "previous_snapshot": "https://github.com/alt-research/eth2030/blob/81e63f586642a1406d56db9fa7cbf00941feb7bf/evidence/hegota-a/runtime.json",
   "previous_qualification": {
-    "published_revision": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
-    "runtime": "evidence/hegota-a/history/pre-bogota-devnet3-06ef75ff/evidence/hegota-a/runtime.json",
-    "verification": "evidence/hegota-a/history/pre-bogota-devnet3-06ef75ff/evidence/hegota-a/verification.json",
+    "published_revision": "e0004b0067cce8515647ae025e75b90d1419ec40",
+    "runtime": "evidence/hegota-a/history/pre-bogota-envelope-e0004b00/evidence/hegota-a/runtime.json",
+    "verification": "evidence/hegota-a/history/pre-bogota-envelope-e0004b00/evidence/hegota-a/verification.json",
     "scope": "Exact previous reports, sources, counters and log identities retained. Earlier network campaigns remain historical snapshots; new Bogota and private retention campaigns are separate."
   },
   "merged_7805_follow_up": {

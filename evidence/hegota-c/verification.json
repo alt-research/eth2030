@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "source_revision": "e0004b0067cce8515647ae025e75b90d1419ec40",
+  "source_revision": "7417a1efccff734c74198e0cdcb824c778facf4f",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -53,7 +53,7 @@
     "pkg/core/framepay/paymaster_12041_test.go": "dd107db2feccb9f62112fb30ae3c89cd6068ddaa4bdb8c5476005badd962e37e",
     "pkg/core/framepay/sponsorship.go": "0b5471492e70cde80debff2d1e6f58eca0e0bdbf85a9e30c2254b7ecac0b2bff",
     "pkg/core/framepay/sponsorship_test.go": "4df023d609f70d4db8b58a5d5252eb94bc75073acd03dd473683ca6937fbddf5",
-    "pkg/core/types/frame_8141.go": "37e586c72ab2f130a0162a8258081c8e7f893bd0126d79d5142c7bd3eb45b539",
+    "pkg/core/types/frame_8141.go": "4595687be7b4443f150b22f8c57772bd458dacbf933d19fa831cbfe600b31dc0",
     "pkg/core/types/frame_8141_network.go": "791afd52a321bd663ad87195e761046f03aaac5acce27e032c37b7308c2e6389",
     "pkg/core/types/frame_8141_pool.go": "556265554c8b4663137c6e17885ae9f57a99592de2171a576d511fc1d3596dd2",
     "pkg/core/types/frame_8141_pool_test.go": "e3a2117673c142155c7eb4de657fd4b192e906b3bfb610cdec7bf1ceb8009b01",
@@ -136,7 +136,7 @@
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "257bbf97264a4c56f0afab62b721d917ee253be5777490c10002c8e75472dc4d",
+  "source_fingerprint_sha256": "4a3dd2b526237068910d778a2f4a4c8c21f8c497dc576c55c66ecc298c019500",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,9 +246,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "c41fe85ce416e17403213594cb787acba3c370d4376ca7458fe11e5218253699",
+    "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
     "named": {
-      "pass": 24982,
+      "pass": 24983,
       "skip": 124
     },
     "packages": {

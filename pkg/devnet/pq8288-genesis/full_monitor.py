@@ -48,7 +48,10 @@ def monitor(root, duration, interval):
                         sample['receipts'][transaction['id']] = {'block': result['blockHash'], 'number': result['blockNumber']}
                 nonces = {sender: int(network.rpc(1, 'eth_getTransactionCount', [sender, 'latest']), 16)
                           for sender in {tx['sender'] for tx in transactions}}
-                for index, transaction in next_transactions(transactions, nonces, sample['receipts'], exit_index, epoch, eligible_epoch):
+                limit = network.metadata(root).get('workload_limit', len(transactions))
+                if type(limit) is not int or not 0 <= limit <= len(transactions):
+                    raise ValueError('invalid frozen workload admission limit')
+                for index, transaction in next_transactions(transactions[:limit], nonces, sample['receipts'], exit_index, epoch, eligible_epoch):
                     if index == exit_index:
                         validator = network.rest(1, f'/eth/v1/beacon/states/head/validators/{receipt["exit_validator_index"]}')['data']
                         if validator['status'] != 'active_ongoing' or int(validator['validator']['activation_epoch'])+eligible_epoch > epoch:

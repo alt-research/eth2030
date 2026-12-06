@@ -63,3 +63,26 @@ until the live network reaches the unchanged activation-duration requirement.
 Host capacity was reclaimed only from inactive disposable Rust compilation
 objects, with a path/inode receipt; all binaries, logs, source, keys and histories
 were retained. After the user's interruption, available capacity is now ample.
+
+Fresh current-source validation completed: default and race each pass 24,920
+named test/subtest events across 252 completed packages, with zero failures and
+the same 124 pre-existing optional skips. The unchanged 12-case native/upstream
+baseline matches every original root, log hash and gas result. Native SDK tests,
+full builds, vet and 178 Python regressions in normal and optimized modes pass.
+All original A-E/M1/PROOF/adoption/wallet consumers were re-executed; exact prior
+reports are archived before current source evidence is regenerated.
+
+Campaign A has cleanly stopped with complete signer backups and chain data
+retained: 128 transactions finalized on three peers, all three transports
+measured, and the separately owned eligible validator reached finalized
+exited_unslashed status after the unchanged activation-duration requirement.
+Campaign B independently uses 128 validators and three wallets: 48 gossipsub
+and 48 waggle transactions are accepted; the latter has a genuine 158,704-byte
+three-claim proof independently verified on three fully synchronized peers.
+Announce-pull and the final 48 transactions are running on the same keys/history.
+
+A real multiwallet stall was traced to Lighthouse's two-second Engine HTTP
+budget on the four-CPU native ARM64 VM. Its existing timeout multiplier 3
+restored same-database production and finality, without changing slot timing or
+validation. The runner now freezes that runtime budget and the qualified Dora
+image. Current explorer payload decoding and final hosted checks remain open.

@@ -114,6 +114,9 @@ def choose_subnet():
 
 def specification(root, value, initial=False):
     offset = value.get('port_offset', 0)
+    execution_multiplier = value.get('execution_timeout_multiplier', 1)
+    if type(execution_multiplier) is not int or not 1 <= execution_multiplier <= 10:
+        raise ValueError('invalid local Engine HTTP timeout multiplier')
     mode = value['transport']
     if mode not in MODES:
         raise ValueError('unsupported transport')
@@ -143,6 +146,7 @@ def specification(root, value, initial=False):
                    '--http-port', '5052', '--listen-address', '0.0.0.0', '--enr-address', ip(20 + index),
                    '--port', '9000', '--disable-upnp', '--target-peers', '2', '--supernode', '--allow-insecure-genesis-sync',
                    '--execution-endpoint', f'http://el-{index}:8551', '--execution-jwt', '/jwt.hex',
+                   '--execution-timeout-multiplier', str(execution_multiplier),
                    '--pq-prover-threads', '2', '--pq-aggregate-transport', mode, '--telemetry-events', 'pq,cl']
         if index != 1 and value.get('boot_enr'):
             cl_args += ['--boot-nodes', value['boot_enr']]
@@ -189,14 +193,18 @@ def compose(root, *args, initial=False, timeout=180):
     return docker('compose', '--project-name', value['project'], '-f', config, '--profile', 'observer', *args, timeout=timeout)
 
 
-def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600, port_offset=0, eligible_exit=True):
+def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600, port_offset=0, eligible_exit=True,
+            dora_image=None, execution_timeout_multiplier=3):
     if type(port_offset) is not int or not 0 <= port_offset <= 10000 or port_offset % 1000:
         raise ValueError('invalid isolated campaign port range')
     if not 2 <= transactions <= 256 or not 1 <= wallets <= min(16, transactions) or genesis_delay < 300:
         raise ValueError('invalid workload size/wallet count or insufficient cold-start budget')
+    if not dora_image or type(execution_timeout_multiplier) is not int or not 1 <= execution_timeout_multiplier <= 10:
+        raise ValueError('a qualified current-profile Dora image and execution timeout multiplier 1..10 are required')
     fresh_keys(root)
     value = {'profile': PROFILE, 'root': str(root), 'project': 'eth2030-pq-' + hashlib.sha256(str(root).encode()).hexdigest()[:10],
-             'el': image(el_image), 'cl': image(cl_image), 'transport': 'gossipsub', 'subnet': choose_subnet(),
+             'el': image(el_image), 'cl': image(cl_image), 'dora': image(dora_image),
+             'execution_timeout_multiplier': execution_timeout_multiplier, 'transport': 'gossipsub', 'subnet': choose_subnet(),
              'phase': 'preparing', 'created_at': int(time.time()), 'transactions': transactions, 'wallets': wallets,
              'port_offset': port_offset, 'eligible_exit_workload': eligible_exit, 'observer': False}
     worker = docker('run', '--rm', '--entrypoint', 'sha256sum', value['el']['id'], '/usr/local/bin/pq8288-worker').split()[0]
@@ -338,8 +346,10 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['prepare', 'start', 'status', 'observer', 'restart'])
     parser.add_argument('--root', type=lambda p: Path(p).resolve(strict=True), required=True)
-    parser.add_argument('--el-image', default='eth2030:pq-full-2a4f937c')
-    parser.add_argument('--cl-image', default='lighthouse:pq-full-ff839e84')
+    parser.add_argument('--el-image', default='eth2030:pq-full-f43b4aed')
+    parser.add_argument('--cl-image', default='lighthouse:pq-full-a3cf5f2f8')
+    parser.add_argument('--dora-image')
+    parser.add_argument('--execution-timeout-multiplier', type=int, default=3)
     parser.add_argument('--transactions', type=int, default=128)
     parser.add_argument('--wallets', type=int, default=1)
     parser.add_argument('--genesis-delay', type=int, default=600)
@@ -350,7 +360,8 @@ if __name__ == '__main__':
     args = parser.parse_args()
     os.umask(0o077)
     if args.action == 'prepare':
-        prepare(args.root, args.el_image, args.cl_image, args.transactions, args.wallets, args.genesis_delay, args.port_offset, not args.without_exit_validator)
+        prepare(args.root, args.el_image, args.cl_image, args.transactions, args.wallets, args.genesis_delay,
+                args.port_offset, not args.without_exit_validator, args.dora_image, args.execution_timeout_multiplier)
     elif args.action == 'start':
         start(args.root)
     elif args.action == 'status':

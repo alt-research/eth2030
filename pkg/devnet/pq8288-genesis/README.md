@@ -19,7 +19,8 @@ docker run --rm --network none --entrypoint pq-genesis-keys \
   -out /campaign/keys -count 128 -chain-id 1337
 python3 pkg/devnet/pq8288-genesis/full_network.py prepare \
   --root "$PQ_CAMPAIGN" --el-image eth2030:pq-candidate \
-  --cl-image lighthouse:pq-candidate --transactions 144 --wallets 3 \
+  --cl-image lighthouse:pq-candidate --dora-image dora:pq-current \
+  --transactions 144 --wallets 3 --execution-timeout-multiplier 3 \
   --without-exit-validator --genesis-delay 600
 python3 pkg/devnet/pq8288-genesis/full_network.py start --root "$PQ_CAMPAIGN"
 python3 pkg/devnet/pq8288-genesis/full_network.py observer --root "$PQ_CAMPAIGN"
@@ -62,12 +63,21 @@ Later launches never receive first-use flags. An explicitly tested CL image
 upgrade can be passed via --upgrade-cl-image; previous and next identities are
 retained. No history, key, chain database or expected root is reset.
 
-Stock Dora's historical PQ schema cannot index this current profile. Freeze a
-tested current-profile Dora image in campaign.json's dora image receipt before
-launching that service. The maintained yq integration uses a separately pinned
+Stock Dora's historical PQ schema cannot index this current profile. Preparation
+requires a tested current-profile image via --dora-image and freezes its exact
+image receipt. The maintained yq integration uses a separately pinned
 modern client submodule while keeping its original Heze/FOCIL client and history
 codecs. A live homepage alone does not establish indexing success. Results and
 the official devnet comparison are tracked in docs/reviews/pq-full-devnet.
+
+The local four-CPU native ARM64 run needs the supported Lighthouse
+--execution-timeout-multiplier 3 (six seconds for getPayload) to build real
+multiwallet aggregates while the other services are active. The two-second
+default caused repeated builder cancellation. This is an Engine HTTP budget;
+the six-second consensus slots and all signature/proof checks are unchanged.
+The runner records and checks this setting. For staged transport measurements,
+campaign.json's workload_limit pauses submission at a transaction count; raise
+it only after the current mode has new finalized proof-bearing transactions.
 
 ## Earlier host process campaign
 

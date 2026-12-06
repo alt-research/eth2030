@@ -1,0 +1,133 @@
+{
+  "qualified_at": 1796562015,
+  "runner_source": "93bd4694ef7eea1626a4cb286c33d5af618b0506",
+  "base_mainline": "6007734ac296019b133f657022a99ca18ac8742c",
+  "source_files_sha256": {
+    "pkg/devnet/pq8288-genesis/full_network.py": "4a674ccb0cf1c193a66fdfb736dc0436d0f520b11b8e560cac3fbf62d16a9cc6",
+    "pkg/devnet/pq8288-genesis/test_full_network.py": "41bd88e87746e626abbb81e6ff9a68483de054f5403d99470f8463d3fa7edf23"
+  },
+  "go_source_unchanged": true,
+  "existing_go_source_evidence_preserved": true,
+  "profile": "pq8288-87000095-sighash-v1",
+  "checks": {
+    "runner_normal": 15,
+    "runner_optimized": 15,
+    "source_gates_normal": 178,
+    "source_gates_optimized": 178,
+    "el_commands_build": "pass",
+    "old_runner_negative": {
+      "time": 1796560872,
+      "old_source": "6007734ac296019b133f657022a99ca18ac8742c",
+      "old_runner_sha256": "4f2458b29d103fa1edeca5afbf4ec863d7dd17b8b65f087ffd141fc081a92f05",
+      "tests_run": 10,
+      "failing_regressions": [
+        "test_compose_regeneration_preserves_cold_observer_images_and_trust",
+        "test_execution_only_observer_record_does_not_invent_checkpoint_trust",
+        "test_malformed_retained_observer_images_and_checkpoints_fail_before_docker",
+        "test_private_discovery_is_enabled_on_every_owned_beacon_node",
+        "test_retained_observer_cannot_be_rendered_as_unused_keys_or_disabled_observer"
+      ],
+      "errors": 0,
+      "skips": 0,
+      "expected_regressions_reproduced": true
+    }
+  },
+  "images": {
+    "el": {
+      "id": "sha256:833ed3402ac45c89d23dddd3c410f07df7dfc828118ba8aaec5c97f6ccf7bd25",
+      "architecture": "arm64",
+      "source": "0c7869cfff40769bdb0db2a2d95f4bd45c505e5c"
+    },
+    "cl": {
+      "id": "sha256:0565f80b91e197c1ec75dd5c9d7cece652244556df234406042fd23575b3027d",
+      "architecture": "arm64",
+      "source": "dca978c8d8c7fc1fa09cb5d674ecd05b1f659508"
+    }
+  },
+  "live": {
+    "same_genesis_and_databases": true,
+    "backup_files_verified": 397,
+    "signer_databases_verified": 2,
+    "common_key_material_included": true,
+    "first_use_unbound_or_weak_subjectivity_bypass_flags": false,
+    "peer_connections": [
+      2,
+      2,
+      2
+    ],
+    "before_finalized_epoch": 398,
+    "new_finalized_epochs": [
+      "408",
+      "408",
+      "408"
+    ],
+    "old_receipts_per_peer": {
+      "1": 144,
+      "2": 144,
+      "3": 144
+    },
+    "wallet_nonces": [
+      48,
+      48,
+      48
+    ],
+    "active_unslashed_validators": 128,
+    "archive_state_roots_rechecked": 109,
+    "native_envelopes_unchanged": 71,
+    "native_peer_envelopes_checked": 213,
+    "independent_transaction_bodies_checked": 201,
+    "original_trie_observations_unchanged": true,
+    "explorer_unique_transactions": 144,
+    "new_telemetry_records_validated": 2504,
+    "historical_invalid_telemetry_records_retained": 14,
+    "private_enr_filter_errors_after_fix": 0
+  },
+  "performance_limits": {
+    "complete_restart_seconds": 317,
+    "initial_broadcast_delay_ms": 760,
+    "delayed_block_canonical_finalized_on_all_three_peers": true,
+    "official_scale_or_zero_duty_loss_claimed": false
+  },
+  "log_receipts": {
+    "runner_tests": {
+      "file": "eth2030-retained-runner-python643.log",
+      "bytes": 114,
+      "sha256": "9fc652a196457d4ff9b3a9b3d2f85a4d04bbc6bc99761301c9be2b7d148a4d0e"
+    },
+    "runner_optimized": {
+      "file": "eth2030-retained-runner-python-opt644.log",
+      "bytes": 114,
+      "sha256": "fb3ea65a4bab7b6545afd59010d05c3db895f33800a0a87553a3a10e558bb5e2"
+    },
+    "source_gate_tests": {
+      "file": "eth2030-retained-hegota650.log",
+      "bytes": 279,
+      "sha256": "b986a1c47bd4314f1afcb0be4989b2b47f80ff071a3a359897ab35250998da68"
+    },
+    "source_gate_optimized": {
+      "file": "eth2030-retained-hegota-opt651.log",
+      "bytes": 279,
+      "sha256": "0c40330d79cb3ca09b743ba6b66463c65b88c01fd8cbd2168ebdb3b39894be79"
+    },
+    "old_runner_negative": {
+      "file": "eth2030-retained-runner-negative649.log",
+      "bytes": 22910,
+      "sha256": "5e60eef615d206687c6b4f59594cb5b3596d7d737c4ef89b918de8cb9604ee00"
+    },
+    "go_build": {
+      "file": "eth2030-retained-runner-build645.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "live_artifact_receipts": {
+    "retained-full-rollout-backups-verified.json": "78013fa61a948645902184b3e24b36cfae6fa58ed95a5b5ecb67d273faab14e8",
+    "retained-full-rollout-start.json": "3468794b0790d6dbf4eb6e221b81c1e08eac1a958ac7092aa7259537b7980283",
+    "retained-full-rollout-accepted.json": "fe5e18cbec275dc5df9cc3cc2d979f9fc9070a5af073613e79e81cd2fef3bf9f",
+    "retained-rollout-native-authentication.json": "9eae27dae490039e38792a3ecd7579e2235dda7667f2f1392453449ea756350a",
+    "retained-rollout-transaction-trie-audit.json": "24c0ef7423c0a0440508355bdbcfd879606776fde18e05edd7fb501ff5788bf9",
+    "retained-rollout-telemetry-validation.json": "fd2a8868a641f08952ef0c0ca05705d17efe33bda992a6073a2ea832016a4605",
+    "retained-rollout-latency-triage.json": "471378101b25413bc474f70b997e4e054ee0d239ea9e734611b844a8cab262a1"
+  },
+  "delivery": "All applicable hosted checks and required reviews must be satisfied before normal merge; merge-commit CI is followed separately."
+}

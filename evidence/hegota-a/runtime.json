@@ -2,7 +2,7 @@
   "date": "2026-12-06",
   "source_base_commit": "7417a1efccff734c74198e0cdcb824c778facf4f",
   "branch_baseline": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
-  "source_fingerprint_sha256": "4060cf76ebab5f06990c04bdfd70f09929ec407efef8f8eb07fe71a07d5f3944",
+  "source_fingerprint_sha256": "77398fc8646e0138719a6d4379fba5bad5fd30e8fb40f7e02f1420af024031db",
   "source_file_sha256": {
     ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
@@ -326,9 +326,11 @@
     "pkg/devnet/kurtosis/scripts/test_frame_history.py": "012b79e5e90d13a6a7dfbee9081098a5d1b4219992c53ec3ca08639b2f006aa9",
     "pkg/devnet/kurtosis/scripts/test_hegota_feature_e2e.py": "5777189696b69c775b1376af8a7362b0c829eba06fca22a0c12714f64d1834b6",
     "pkg/devnet/kurtosis/scripts/verify-heze-focil.py": "16a0d8edefda4ebad4139ac4929b5e60f240a6546bbddfda321ddb1504f6b745",
+    "pkg/devnet/pq8288-genesis/full_network.py": "e5653c1d3b0c78616762e49563a3a31719119400efa17910519857b68f87b648",
     "pkg/devnet/pq8288-genesis/minimal-config.yaml": "b79d5d9fa8f5f8a9b0574f4d5bd32c81fef5915db75e9d42875106ea73833edb",
     "pkg/devnet/pq8288-genesis/requirements.txt": "9afa6d08d73bbb3dd60d689d7954b7a7e48c19311f8bb520fc8543d02079ed3c",
     "pkg/devnet/pq8288-genesis/restart.py": "9d60c7fc2bea21a9aad9081f6a797cf14fed3903bb4e19b0e4bfa5abf973c382",
+    "pkg/devnet/pq8288-genesis/test_full_network.py": "9e2f80b79f915cabb7cce13a129d4097f61e3213942000201c82aead25f95587",
     "pkg/devnet/pq8288-genesis/test_verify.py": "6ae4032177d2483ab706689f3e113f46be478d2206feffd7fb4b536109421794",
     "pkg/devnet/pq8288-genesis/verify.py": "a68324a1a5d4ef08ad2e8a72ac3ac04782ea8eb22c2be45dc874cb8057857172",
     "pkg/e2e_roadmap_test.go": "e81bb47f455657be2ce37998ca4c8904ef6de81863f1cafb1eb0243fc1701477",
@@ -673,19 +675,21 @@
     "master_before_merge": "https://github.com/alt-research/eth2030/blob/2ecbe5a3040f231fa70f11c4e9930499305a945d/evidence/hegota-a/runtime.json"
   },
   "ci_dependency_qualification": {
-    "scope": "Only Python native-evidence admission changed after the complete Go/SDK runs; Go/Rust runtime and test sources remain identical to 7417a1ef. Require the actual new workload package and all19 native subcases, preserving the exact old requirements and rejecting omitted, skipped and replayed records. Real combined native logs admit238 passing events across12 required packages. No expected root or test result is edited.",
-    "previous_revision": "8da9062b",
-    "archived_reports": "evidence/hegota-a/history/pre-bogota-native-admission-8da9062b",
-    "controller_log_sha256": "2bafa9e6572a335c568c113699508915a45fcab098ba436cd31265c4b19b4077",
+    "scope": "Only the owned Python Compose lifecycle changed after the complete Go/SDK runs; Go runtime/test sources remain identical to7417a1ef. Dora handles SIGINT, while the prior Compose default SIGTERM reproduced exit2 during maintenance. Explicit SIGINT now closes the real explorer with exit0, complete DB backup and quick_check. All16 lifecycle tests pass normally and under optimization. No old expected root, skip, test selection or deadline is modified.",
+    "previous_revision": "4e38b9e305ee8c3aa47ac972a74386c807620202",
+    "archived_reports": "evidence/hegota-a/history/pre-bogota-dora-stop-4e38b9e3",
+    "lifecycle_red_log_sha256": "326140e3e572ddc96c18f418f5a430498c72888dd7e6d44100d8176375b873a9",
+    "lifecycle_green_log_sha256": "1661e4f987ad14d157fa631457ad784e820d296603a7fd546f9451cfc87189ec",
     "complete_native_log_sha256": "b0b95eca59c52361348ac32b28f21cc6c3a67d52190a08106f0a709ef39a40b1",
     "clean_process_log_sha256": "447ef293408280b1f5ccba7a21dd9fd25285b0c934b3d2b6d22f6dad3220720d",
     "clean_process_result_sha256": "8ad9c571d53f0cc7e1cc25dabac5ee2d2a7f880e23c56c54d68927b94b4959fa"
   },
   "previous_ci_dependency_qualification": {
-    "scope": "Only the newly added workflow dependency installation and its requirements changed after the complete Go/SDK runs; all Go/Rust runtime and test sources are identical to source 7417a1ef. A clean Python 3.14 environment installs this requirements file and passes both oracle modes and the complete 11-inclusion/eight-rejection process campaign. No old expected root or test result is edited.",
-    "previous_revision": "2398ffc80e295093c9dfc0cb4c146001aecdd139",
-    "archived_reports": "evidence/hegota-a/history/pre-bogota-python-dependencies-2398ffc8",
-    "clean_python_log_sha256": "158a214cd1fc4b59b34b8476bf3a6c1f10e32409547752550c25cfae488bd23d",
+    "scope": "Only Python native-evidence admission changed after the complete Go/SDK runs; Go/Rust runtime and test sources remain identical to 7417a1ef. Require the actual new workload package and all19 native subcases, preserving the exact old requirements and rejecting omitted, skipped and replayed records. Real combined native logs admit238 passing events across12 required packages. No expected root or test result is edited.",
+    "previous_revision": "8da9062b",
+    "archived_reports": "evidence/hegota-a/history/pre-bogota-native-admission-8da9062b",
+    "controller_log_sha256": "2bafa9e6572a335c568c113699508915a45fcab098ba436cd31265c4b19b4077",
+    "complete_native_log_sha256": "b0b95eca59c52361348ac32b28f21cc6c3a67d52190a08106f0a709ef39a40b1",
     "clean_process_log_sha256": "447ef293408280b1f5ccba7a21dd9fd25285b0c934b3d2b6d22f6dad3220720d",
     "clean_process_result_sha256": "8ad9c571d53f0cc7e1cc25dabac5ee2d2a7f880e23c56c54d68927b94b4959fa"
   }

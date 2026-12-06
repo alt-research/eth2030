@@ -1,0 +1,8 @@
+{
+  "evidence/hegota-a/runtime.json": "fe7587a72f277dc0c669f1524e0c225aefcc0dfa8f757948d5aeca76e1885598",
+  "evidence/hegota-a/verification.json": "b200a21bd2d8bcc3a18934a159c937d902d0712c9d7a263c8fa21d374b638b4c",
+  "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "17a7d6032faf46e180926c51c6fdebb0098b4f193a728b228ec39b4de1346ec7",
+  "docs/reviews/pr-180/QUALIFICATION.json": "5d606a03ac3428c2706e3e13ed65b9ca8afbb55f1fb3defaf740fd13262d4c03",
+  "docs/reviews/pr-182/QUALIFICATION.json": "af19b7541115f17bcba6900df6726ad5d486b04c4630907cd79640d27646cdf7",
+  "docs/reviews/pr-183/QUALIFICATION.json": "f9b45f4d28c0e9c79efee13639efe9552134c25453dab2b1adddd1fe61d478eb"
+}

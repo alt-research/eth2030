@@ -23,3 +23,22 @@ intermediates may be reclaimed after identity and active-use checks.
 Execution and the detailed comparison are in progress. No new successful run,
 large-scale interoperability, eligible live exit or devnet-3 SDK support is
 claimed by this initial tracking entry.
+
+Native ARM64/glibc EL and CL images are now built from the merged source trees.
+The dedicated EL image includes the actual pinned native SDK worker and genesis
+tools; the ordinary Alpine image alone does not provide that deployment.
+The CL tooling image is being completed with lcli. The default full-feature
+Kurtosis YAML still selects upstream ordinary BLS images and is not this private
+PQ launch configuration. Docker Compose will provide the separately frozen
+private full-service topology without changing the user's Docker context.
+
+Genuine SDK workload tests pass: consecutive stateless signatures execute with
+their exact private IDs and nonces; a signature reused at another nonce rejects;
+one-time request signatures are not repeated. The optional delayed exit workload
+authenticates an additional exit-only genesis key and emits its actual exit record
+only in the final transaction. Its real CL eligibility and exit remain untested
+until the live network reaches the unchanged activation-duration requirement.
+
+Host capacity was reclaimed only from inactive disposable Rust compilation
+objects, with a path/inode receipt; all binaries, logs, source, keys and histories
+were retained. After the user's interruption, available capacity is now ample.

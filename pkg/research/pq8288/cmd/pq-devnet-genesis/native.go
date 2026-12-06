@@ -45,6 +45,15 @@ func emptyListRoot(depth int) string {
 func sha256Bytes(input []byte) []byte { hash := sha256.Sum256(input); return hash[:] }
 
 func generate(o options) error {
+	if o.transactions == 0 {
+		o.transactions = 1
+	}
+	if o.transactions > 256 {
+		return errors.New("at most 256 pre-signed workload transactions")
+	}
+	if o.eligibleExit && o.transactions < 2 {
+		return errors.New("eligible exit requires a separately delayed final transaction")
+	}
 	file, err := os.Open(o.keys)
 	if err != nil {
 		return err
@@ -120,7 +129,11 @@ func generate(o options) error {
 	if err != nil {
 		return err
 	}
+	walletFrameCount := len(transaction.Frames)
 	var expectedRequests [][]byte
+	var exitFrame *types.Frame8141
+	var exitRequest []byte
+	var exitPublic string
 	for role, address := range types.PQGenesisRequestAddresses() {
 		key, err := leanpq.GenerateXmssSecretKey()
 		if err != nil {
@@ -168,8 +181,39 @@ func generate(o options) error {
 			if err != nil {
 				return err
 			}
-			transaction.Frames = append(transaction.Frames, types.Frame8141{Mode: types.ModeSender, Target: &address, Value: big.NewInt(1), Limits: types.FrameGasLimits{Execution: 500000, State: 1000000}, Data: append(bytes.Clone(record), signature[:]...)})
-			expectedRequests = append(expectedRequests, append([]byte{byte(role + 7)}, record...))
+			frame := types.Frame8141{Mode: types.ModeSender, Target: &address, Value: big.NewInt(1), Limits: types.FrameGasLimits{Execution: 500000, State: 1000000}, Data: append(bytes.Clone(record), signature[:]...)}
+			request := append([]byte{byte(role + 7)}, record...)
+			if role == 2 && o.eligibleExit {
+				// This isolated validator never proposes or attests. Its only
+				// XMSS signature is the durably reserved exit above; no VC gets
+				// this disposable key. The run must disclose its offline duties.
+				var seed [32]byte
+				if _, err := rand.Read(seed[:]); err != nil {
+					return err
+				}
+				vrf, err := leanpq.VrfKeyFromSeed(seed, 0, 1<<20)
+				clear(seed[:])
+				if err != nil {
+					return err
+				}
+				defer vrf.Close()
+				root, err := vrf.Root()
+				if err != nil {
+					return err
+				}
+				exitPublic = "0x" + hex.EncodeToString(public[:])
+				credentials := make([]byte, 32)
+				credentials[0], credentials[31] = 1, 0xee
+				validator, err := json.Marshal(map[string]any{"pubkey": exitPublic, "vrf_root": "0x" + hex.EncodeToString(root[:]), "withdrawal_credentials": "0x" + hex.EncodeToString(credentials), "balance": uint64(32000000000)})
+				if err != nil {
+					return err
+				}
+				keys.Validators = append(keys.Validators, validator)
+				exitFrame, exitRequest = &frame, request
+			} else {
+				transaction.Frames = append(transaction.Frames, frame)
+				expectedRequests = append(expectedRequests, request)
+			}
 			return nil
 		}()
 		if err != nil {
@@ -221,8 +265,52 @@ func generate(o options) error {
 	if err := save(o.output, "cl-input.json", map[string]any{"genesis_time": o.genesisTime, "eth1_block_hash": block.Hash(), "execution_payload_header": header, "validators": keys.Validators}); err != nil {
 		return err
 	}
-	if err := save(o.output, "transaction.json", map[string]any{"raw": "0x" + hex.EncodeToString(wire), "id": tx.Hash(), "sender": sender, "app": app, "expected_storage_value": "0x07", "expected_requests": expectedRequests}); err != nil {
+	first := map[string]any{"raw": "0x" + hex.EncodeToString(wire), "id": tx.Hash(), "sender": sender, "app": app, "expected_storage_value": "0x07", "expected_requests": expectedRequests}
+	if err := save(o.output, "transaction.json", first); err != nil {
 		return err
 	}
-	return save(o.output, "receipt.json", map[string]any{"profile": cfg.PQ8288, "genesis_hash": block.Hash(), "genesis_state_root": root, "validator_count": len(keys.Validators), "genesis_time": o.genesisTime, "note": "Public bootstrap artifacts; consensus keys remain never-signed. Disposable request keys are distinct and never loaded by a VC."})
+	// SLH-DSA is stateless: each distinct nonce gets its own genuine signature.
+	// The three one-time XMSS request signatures occur only in transaction zero.
+	if o.transactions > 1 {
+		workload := []map[string]any{first}
+		for nonce := uint64(1); nonce < o.transactions; nonce++ {
+			next := *transaction
+			next.Nonce = nonce
+			next.Frames = append([]types.Frame8141(nil), transaction.Frames[:walletFrameCount]...)
+			next.Frames[0].Data = bytes.Clone(transaction.Frames[0].Data)
+			requests := [][]byte{}
+			if exitFrame != nil && nonce == o.transactions-1 {
+				next.Frames = append(next.Frames, *exitFrame)
+				requests = append(requests, exitRequest)
+			}
+			message, err := next.SigningHash()
+			if err != nil {
+				return err
+			}
+			signature, err := wallet.Sign([32]byte(message))
+			if err != nil {
+				return err
+			}
+			copy(next.Frames[0].Data[64:], signature[:])
+			wire, err := next.Encode()
+			if err != nil {
+				return err
+			}
+			tx := types.NewFrameTransaction12714(&next)
+			if err := tx.BindPQ8288(); err != nil {
+				return err
+			}
+			workload = append(workload, map[string]any{"raw": "0x" + hex.EncodeToString(wire), "id": tx.Hash(), "sender": sender, "app": app, "expected_storage_value": "0x07", "expected_requests": requests})
+		}
+		if err := save(o.output, "transactions.json", workload); err != nil {
+			return err
+		}
+	}
+	receipt := map[string]any{"profile": cfg.PQ8288, "genesis_hash": block.Hash(), "genesis_state_root": root, "validator_count": len(keys.Validators), "genesis_time": o.genesisTime, "note": "Public bootstrap artifacts; consensus keys remain never-signed. Disposable request keys are distinct and never loaded by a VC."}
+	if exitPublic != "" {
+		receipt["exit_validator_pubkey"], receipt["exit_transaction_index"] = exitPublic, o.transactions-1
+		receipt["exit_validator_index"] = len(keys.Validators) - 1
+		receipt["exit_only_validator_never_signs_consensus"] = true
+	}
+	return save(o.output, "receipt.json", receipt)
 }

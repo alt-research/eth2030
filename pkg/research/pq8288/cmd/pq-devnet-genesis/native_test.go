@@ -120,3 +120,136 @@ func TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests(t *te
 		t.Fatal("bootstrap output overwritten")
 	}
 }
+
+func TestWorkloadUsesConsecutivePQNoncesWithoutReusingRequestSignatures(t *testing.T) {
+	testWorkload(t, false)
+}
+
+func TestEligibleExitWorkloadHasOwnedGenesisKeyAndDelayedExit(t *testing.T) {
+	testWorkload(t, true)
+}
+
+func testWorkload(t *testing.T, eligibleExit bool) {
+	t.Helper()
+	root := t.TempDir()
+	public := filepath.Join(root, "public.json")
+	if err := os.WriteFile(public, []byte(`{"chain_id":1337,"never_signed":true,"validators":[{"pubkey":"0x01"}]}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	out := filepath.Join(root, "bootstrap")
+	if err := generate(options{output: out, keys: public, genesisTime: 1800000000, transactions: 3, eligibleExit: eligibleExit}); err != nil {
+		t.Fatal(err)
+	}
+	var workload []struct {
+		Raw         string
+		ID          types.Hash
+		Sender, App types.Address
+	}
+	encoded, err := os.ReadFile(filepath.Join(out, "transactions.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(encoded, &workload); err != nil || len(workload) != 3 {
+		t.Fatal("complete pre-signed workload missing", err)
+	}
+	var exitPublic types.Hash
+	if eligibleExit {
+		var input struct {
+			Validators []struct{ Pubkey string }
+		}
+		encoded, err := os.ReadFile(filepath.Join(out, "cl-input.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := json.Unmarshal(encoded, &input); err != nil || len(input.Validators) != 2 {
+			t.Fatal("exit-only genesis validator missing", err)
+		}
+		pubkey, err := hex.DecodeString(input.Validators[1].Pubkey[2:])
+		if err != nil || len(pubkey) != 32 {
+			t.Fatal("invalid exit-only genesis key", err)
+		}
+		copy(exitPublic[:], pubkey)
+	}
+	worker := filepath.Join(root, "pq8288-worker")
+	build := exec.Command("go", "build", "-tags", "leanvm", "-o", worker, "./cmd/pq8288-worker")
+	build.Dir = "../.."
+	if output, err := build.CombinedOutput(); err != nil {
+		t.Fatalf("real worker build: %v: %s", err, output)
+	}
+	workerBytes, err := os.ReadFile(worker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	digest := sha256.Sum256(workerBytes)
+	cfg := node.DefaultConfig()
+	cfg.DataDir, cfg.MaxPeers = filepath.Join(root, "node"), 0
+	cfg.GenesisPath = filepath.Join(out, "el-genesis.json")
+	cfg.PQ8288Worker, cfg.PQ8288WorkerSHA256 = worker, hex.EncodeToString(digest[:])
+	n, err := node.New(&cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer n.Stop()
+	bc := n.Blockchain()
+	db := bc.State().Dup()
+	h := bc.CurrentBlock().Header()
+	h.Number, h.Time = big.NewInt(1), 6
+	seen := map[types.Hash]bool{}
+	var last *types.FrameProof12714
+	for index, item := range workload {
+		wire, err := hex.DecodeString(item.Raw[2:])
+		if err != nil {
+			t.Fatal(err)
+		}
+		last, err = types.DecodeProof12714(wire)
+		if err != nil || last.Nonce != uint64(index) {
+			t.Fatal("workload nonce mismatch", err)
+		}
+		tx := types.NewFrameTransaction12714(last)
+		if err := tx.BindPQ8288(); err != nil || tx.Hash() != item.ID || seen[item.ID] {
+			t.Fatal("workload identity mismatch", err)
+		}
+		seen[item.ID] = true
+		db.SetTxContext(tx.Hash(), index)
+		r, _, err := execution.ApplyTransactionWithVMConfig(bc.Config(), nil, db, h, tx, new(gaspool.GasPool).AddGas(h.GasLimit), vm.Config{PQ8288Runner: bc.PQ8288Runner()})
+		if err != nil || r.Status != types.ReceiptStatusSuccessful || db.GetNonce(item.Sender) != uint64(index+1) || db.GetState(item.App, types.Hash{}) != (types.Hash{31: 7}) {
+			t.Fatal("genuine PQ workload failed native execution", index, err)
+		}
+		requests, err := execution.ProcessRequests(bc.Config(), db, h, r)
+		want := 0
+		if index == 0 {
+			want = 3
+			if eligibleExit {
+				want = 2
+			}
+		} else if eligibleExit && index == len(workload)-1 {
+			want = 1
+		}
+		if err != nil || len(requests) != want {
+			t.Fatal("one-time XMSS request signatures repeated or omitted", index, err)
+		}
+		if eligibleExit && index == len(workload)-1 && !bytes.Equal(requests[0].Encode(), append([]byte{9}, exitPublic[:]...)) {
+			t.Fatal("delayed authenticated exit does not name its actual genesis validator")
+		}
+	}
+	last.Nonce++
+	invalid := types.NewFrameTransaction12714(last)
+	if err := invalid.BindPQ8288(); err != nil {
+		t.Fatal(err)
+	}
+	db.SetTxContext(invalid.Hash(), len(workload))
+	r, _, err := execution.ApplyTransactionWithVMConfig(bc.Config(), nil, db, h, invalid, new(gaspool.GasPool).AddGas(h.GasLimit), vm.Config{PQ8288Runner: bc.PQ8288Runner()})
+	if err == nil && r.Status == types.ReceiptStatusSuccessful {
+		t.Fatal("a signature reused at a different nonce was accepted")
+	}
+	tooLarge := filepath.Join(root, "too-large")
+	if err := generate(options{output: tooLarge, keys: public, transactions: 257}); err == nil {
+		t.Fatal("unbounded workload accepted")
+	}
+	if _, err := os.Stat(tooLarge); !os.IsNotExist(err) {
+		t.Fatal("invalid workload created an output directory")
+	}
+	if err := generate(options{output: tooLarge, keys: public, transactions: 1, eligibleExit: true}); err == nil {
+		t.Fatal("eligible exit was not separated from initial registration")
+	}
+}

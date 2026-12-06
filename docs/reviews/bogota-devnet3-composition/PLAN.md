@@ -10,6 +10,10 @@ Add a chain-selected combination of the six-field PROOF envelope and the EIP-825
 
 Integrate recent-root validation after leading PROOF frames and optional expiry verification. Preserve actual contract execution, slot freshness, bounded public validation and candidate/reorg revalidation. Test ASSERT rollback and transaction-context visibility with proof claims, keyed nonce consumption and recent-root checks.
 
+Use the explicit fresh-genesis `bogota-devnet3-75fa26cc-v1` selection for the official Frames-only Engine composition. The older Hogota integration also selected FOCIL; the new devnet must not wait for an inclusion-list view when syncing a Gloas/Frames execution target. Persist and compare the selection independently of block hashes. Preserve the existing legacy FOCIL and private aggregation surfaces.
+
 ## Qualification and delivery
 
 Use independent authoritative codec/hash vectors, meaningful old-runtime negative controls and full applicable Go tests. Build the actual node image and run local real-cryptography devnet workloads, including restart and retained private 8288/PQC qualification. Never skip tests, rewrite expected roots, reuse used XMSS keys in a new genesis, or reset existing databases. Record limitations honestly. Commit only owned changes; submit the PR with complete evidence and follow CI to success.
+
+The local new-composition runner is an explicit Engine-driven EL network, not validator-driven consensus finality. The retained three-node private network supplies separate actual PQ CL/VC/EL qualification. CI adds native Linux amd64/arm64 process integration while leaving every existing workflow and test gate intact. Preserve failed bring-up evidence: early harness runs omitted target gas/predeploys, and a prior observer used snap rather than full-history sync and exposed the legacy FOCIL-view coupling. Only complete reruns qualify delivery.

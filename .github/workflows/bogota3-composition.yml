@@ -1,0 +1,58 @@
+name: Bogota devnet-3 composition
+
+on:
+  pull_request:
+    paths: ['pkg/**', 'specs/hegota/experiments/bogota-devnet3/**', '.github/workflows/bogota3-composition.yml']
+  push:
+    branches: [master]
+    paths: ['pkg/**', 'specs/hegota/experiments/bogota-devnet3/**', '.github/workflows/bogota3-composition.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native-devnet:
+    name: Real PQ Bogota composition (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.11'
+          cache-dependency-path: |
+            pkg/go.sum
+            pkg/research/pq8288/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Check independent upstream identity vectors without optimized-mode bypasses
+        run: |
+          python3 -m pip install -r pkg/devnet/pq8288-genesis/requirements.txt
+          python3 -m unittest discover -s pkg/devnet/bogota3 -p 'test_*.py'
+          python3 -O -m unittest discover -s pkg/devnet/bogota3 -p 'test_*.py'
+      - name: Build actual node and actual pinned SDK workload
+        run: |
+          env -u GOROOT go -C pkg build -o "$RUNNER_TEMP/eth2030-bogota3" ./cmd/eth2030
+          env -u GOROOT go -C pkg/research/pq8288 build -tags leanvm -o "$RUNNER_TEMP/bogota3-workload" ./cmd/bogota3-workload
+          env -u GOROOT go -C pkg/research/pq8288 test -race -tags leanvm -json -count=1 ./cmd/bogota3-workload > "$RUNNER_TEMP/bogota3-native.jsonl"
+      - name: Exercise actual gossip import restart and empty-observer recovery
+        run: |
+          "$RUNNER_TEMP/bogota3-workload" --out "$RUNNER_TEMP/bogota3-bootstrap" --root-slot 7
+          python3 pkg/devnet/bogota3/run.py --root "$RUNNER_TEMP/bogota3-network" --binary "$RUNNER_TEMP/eth2030-bogota3" --bootstrap "$RUNNER_TEMP/bogota3-bootstrap"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bogota3-${{ matrix.runner }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/bogota3-native.jsonl
+            ${{ runner.temp }}/bogota3-network/results.json
+            ${{ runner.temp }}/bogota3-network/*.log
+            ${{ runner.temp }}/bogota3-bootstrap/manifest.json
+            ${{ runner.temp }}/bogota3-bootstrap/transactions.json
+          if-no-files-found: error

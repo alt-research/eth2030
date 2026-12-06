@@ -15,7 +15,9 @@ import (
 )
 
 func (b *EngineBackend) IsHogota(timestamp uint64) bool {
-	return b.node.Blockchain().Config().IsHogota(timestamp)
+	// This legacy Engine interface selects the inclusion-list surface, not
+	// merely the Frame/gas prerequisites shared by Frames-only devnets.
+	return b.node.Blockchain().Config().UsesBogotaInclusionLists(timestamp)
 }
 
 // ProcessBlockV6 runs the shared Amsterdam checks and retains the exact list

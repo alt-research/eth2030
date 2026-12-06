@@ -37,4 +37,25 @@ func TestBogota3CompositionAuthorityAndPrivateIsolation(t *testing.T) {
 	if CheckConfigCompatible(&old, &c, 1, 1) == nil {
 		t.Fatal("revision reinterpreted executed history")
 	}
+	frames := c
+	frames.BogotaDevnet3 = BogotaDevnet3Revision
+	if err := frames.Validate(); err != nil || !frames.IsBogotaDevnet3(0) || frames.UsesBogotaInclusionLists(0) {
+		t.Fatal("Frames-only devnet activated FOCIL", err)
+	}
+	if !c.UsesBogotaInclusionLists(0) {
+		t.Fatal("historical inclusion-list composition removed")
+	}
+	if CheckConfigCompatible(&c, &frames, 1, 1) == nil || CheckConfigCompatible(&frames, &c, 1, 1) == nil {
+		t.Fatal("executed Engine profile silently changed")
+	}
+	bad := frames
+	bad.BogotaDevnet3 = "latest"
+	if bad.Validate() == nil {
+		t.Fatal("unpinned profile accepted")
+	}
+	bad = frames
+	bad.EIP8250Time = nil
+	if bad.Validate() == nil {
+		t.Fatal("incomplete devnet combination accepted")
+	}
 }

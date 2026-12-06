@@ -1,3 +1,30 @@
+## Bogota devnet-3 composition and retained PQ recovery (2026-12-06)
+
+Implemented the merged PROOF/keyed-nonce/ASSERT/recent-root combination with an
+explicit Frames-only genesis profile and persisted Engine selection. The local
+real-SDK EL process network passes 11 inclusions, eight rejection controls,
+importer restart and empty-observer replay. Full normal and race runs each pass
+24,983 named events; eight native SDK packages pass 230 events without skips.
+All original oracle roots and the private PQ/8288 aggregation profile remain
+preserved. The existing 124 optional main-module skips are unchanged.
+
+The actual retained three-node PQ network recovers common finality from epoch
+757 to 880 with CL source 20f7439f7 and EL source 7417a1ef. Independent audit at
+epoch 883 verifies all 144 receipts per peer, 67 real SDK aggregate blocks,
+201 actual-wire tries, 109 historical CL roots and 67 native envelopes on all
+three peers. All 128 validators remain active and unslashed; all 248,858 prior
+leaf/root reservations and their genesis bindings survive complete-history
+restart. The fresh native PQ block, durable histories, source identities and
+observed slow startup/build-time OOM are recorded in
+`docs/reviews/bogota-devnet3-composition/`. The official-composition EL harness
+is Engine-driven; actual PQ finality is separately demonstrated by the retained
+private network.
+
+Draft EL PR192 and CL PR34 require every applicable final-head hosted check
+before formal review. Separate Dora PR3 fixes the reproduced deferred-payload
+statistics crash. See the current review plan/status/results for exact scope;
+earlier source-bound evidence remains archived with its original identity.
+
 ## Private latest-PQ / 8288 genesis integration (2026-12-06)
 
 The explicitly approved `pq8288-87000095-sighash-v1` profile now runs two genuine

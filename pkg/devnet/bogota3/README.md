@@ -42,6 +42,7 @@ separately from consensus validity; the latter does not inherit pool limits.
 
 For a private-PQ candidate image, `Dockerfile.el` rebuilds the EL from a tracked
 source archive and preserves the immutable already-qualified SDK runtime parent.
-Pass the parent's actual image ID and the source's full commit as build args.
+Resolve and record the parent's actual image ID before using its verified local
+reference, and pass the source's full commit as a build argument.
 Never replace used XMSS keys, reinitialize signing history or reset a retained
 network's genesis while updating its EL.

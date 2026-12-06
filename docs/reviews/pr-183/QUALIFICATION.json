@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "7417a1efccff734c74198e0cdcb824c778facf4f",
+  "implementation_commit": "8da9062b2e56a39719d1c731976aa6dbc29b5fd1",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -17,7 +17,7 @@
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
     "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
-    "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
+    "tools/hegota/check_pq_8288.py": "9ee8bcb67f52b6af41f721334c49768657cb9bdf50e59b2e86499cd99633239c",
     "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
   },
   "runs": [
@@ -79,6 +79,5 @@
   ],
   "public_activation": false,
   "independent_cl_finality": false,
-  "ecosystem_qualified": false,
-  "tested_source": "7417a1efccff734c74198e0cdcb824c778facf4f"
+  "ecosystem_qualified": false
 }

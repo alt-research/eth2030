@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "date": "2026-12-06",
+  "runtime_source": "7417a1efccff734c74198e0cdcb824c778facf4f",
+  "upstream_base": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
+  "specification": {
+    "official_profile": "Bogota devnet-3",
+    "proof_merged_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+    "proof_author_head": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
+    "8250_upstream_vectors": 7,
+    "original_vectors_and_roots_modified": false,
+    "private_aggregation_profile_preserved": "pq8288-87000095-sighash-v1",
+    "private_requests_profile_preserved": "pq-fe2a31bd-xmss-v1",
+    "new_official_profile_marker": "bogota-devnet3-75fa26cc-v1",
+    "8272_wording_PR12822": "open; leading PROOF plus optional expiry composition selected explicitly, not claimed as merged wording",
+    "8288_successor_PR12787": "open; preserved authorized private combination, no automatic migration to proposed mode5/0.21 changes"
+  },
+  "main_module": {
+    "complete_named_passes": 24983,
+    "complete_race_named_passes": 24983,
+    "packages_passed": 231,
+    "packages_without_tests": 21,
+    "unchanged_optional_skips": 124,
+    "new_skips": 0,
+    "failures": 0,
+    "native_and_geth_wrapper_builds": "passed",
+    "vet": "passed"
+  },
+  "pinned_native_sdk": {
+    "commit": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+    "go_module": "leanvm.org/go v0.19.2",
+    "real_sdk_race_named_passes": 230,
+    "packages": 8,
+    "skips": 0,
+    "failures": 0,
+    "default_disabled_backend_builds_and_vet": "passed"
+  },
+  "engine_driven_el_process_campaign": {
+    "real_consensus_finality_claimed": false,
+    "included": 11,
+    "rejection_controls": 8,
+    "schemes": [
+      "secp256k1",
+      "P-256",
+      "real SDK leanSPHINCS"
+    ],
+    "authenticated_engine": true,
+    "encrypted_peer_gossip": true,
+    "official_identifying_hashes_and_actual_wire_tries": "independently verified in Python",
+    "every_receipt_frame_and_proof_charge": "verified",
+    "historical_state_and_nonce_slots": "verified",
+    "empty_full_history_observer_blocks": 11,
+    "fresh_python314_clean_install_rerun": "passed",
+    "result_sha256": "8ad9c571d53f0cc7e1cc25dabac5ee2d2a7f880e23c56c54d68927b94b4959fa",
+    "root_slots_or_other_oracles_changed": false,
+    "retained_importer_restart_receipts": 11
+  },
+  "negative_control_scope": {
+    "six_field_before8250": "valid real-signed transaction when keyed mode is disabled",
+    "six_field_type_validator_red": "previous type-level validation accepts an envelope forbidden by active 8250; regression fails under previous logic",
+    "six_field_pool_control": "both old and new pools already reject this envelope; no old full-node admission bug claimed",
+    "old_engine": "original Engine/sync overlay fails the valid Frames-only regression",
+    "old_configuration": "actual old image with correctly supplied genesis rejects the new explicit profile; earlier missing-bind setup failure excluded"
+  },
+  "python": {
+    "independent_hegota_controls_per_mode": 178,
+    "original_private_network_tooling_tests_per_mode": 15,
+    "bogota_tooling_tests_per_mode": 3,
+    "clean_python": "3.14; full manifest installation, normal and optimized mode passed",
+    "complete_current_178_controls_normal_sha256": "4e1ba9452fcb35e1757264e74fc1a4d5d901d84c7cfc24ffbe2c59174a08a2e9",
+    "complete_current_178_controls_optimized_sha256": "da548920be6b6e69f26c00b55e66bcc3dfba7c4674170ab38854633a0164603c"
+  },
+  "log_sha256": {
+    "eth2030-bogota3-replacement-full.jsonl": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
+    "eth2030-bogota3-replacement-race.jsonl": "99d20d0edf6cb0bdffb34927992cc5e6031e188edd69f4b4a1b8ee3c5b49cc10",
+    "eth2030-bogota3-replacement-sdk.jsonl": "fb8ba39c17364b6f9a73c6b863972206838c80c0f470f82813dc2f1528a4b521",
+    "eth2030-bogota3-sixfield-red.log": "a319bdb3e194e2c6d17f8ab8a990b4de9e7528b751fa1280b796417359e807f0",
+    "eth2030-bogota3-sixfield-green.log": "1dfa73ba3c036b6832584f6db88dd8c6354fd830a842b53643ab5e684cf3c0b9",
+    "eth2030-bogota3-clean-python.log": "158a214cd1fc4b59b34b8476bf3a6c1f10e32409547752550c25cfae488bd23d",
+    "eth2030-bogota3-native-python314-net.log": "447ef293408280b1f5ccba7a21dd9fd25285b0c934b3d2b6d22f6dad3220720d"
+  },
+  "private_retained_consensus": {
+    "status": "passed actual current-image retained recovery and independent historical audit",
+    "el": {
+      "id": "sha256:e99814926dd9db5c201bb6da8da5813d95fccea067c5907eb61a8c9f2b2db24d",
+      "architecture": "arm64",
+      "source": "7417a1efccff734c74198e0cdcb824c778facf4f"
+    },
+    "cl": {
+      "id": "sha256:6903517defebda3fb722782203d9ae1d1985bf6ddad558622ba5dd9d55761438",
+      "architecture": "arm64",
+      "source": "20f7439f7d82811580590982000d5c9422f42d1e"
+    },
+    "worker_sha256": "fafdcd1ba26d345a94d5d4daf73d6d9e7ed9f8cb782c7a2ef0accb71036f230a",
+    "transport": "announce-pull",
+    "nodes": 3,
+    "signers": 2,
+    "active_unslashed_validators": 128,
+    "partition_finalized_epoch": 757,
+    "recovered_fresh_common_checkpoint": {
+      "epoch": "880",
+      "root": "0x0852737b815018ccef0c89817799026034a841e2901b108d0fa3d23d90f8c521"
+    },
+    "audit_common_finalized_epoch": 883,
+    "cl_peer_connections": [
+      2,
+      2,
+      2
+    ],
+    "nonoptimistic_and_execution_online": true,
+    "sdk_verified_historical_aggregate_blocks": 67,
+    "independent_actual_wire_trie_observations": 201,
+    "exact_success_receipts_per_peer": 144,
+    "wallet_nonces": [
+      48,
+      48,
+      48
+    ],
+    "historical_cl_state_roots": 109,
+    "historical_native_envelopes": 67,
+    "historical_native_peer_observations": 201,
+    "durable_signing_history": [
+      {
+        "vc": 1,
+        "previous_reserved_leaves": 124502,
+        "current_reserved_leaves": 125603,
+        "all_prior_leaf_root_bindings_preserved": true,
+        "same_genesis_bound_validators": 64,
+        "sqlite_integrity": "ok"
+      },
+      {
+        "vc": 2,
+        "previous_reserved_leaves": 124356,
+        "current_reserved_leaves": 125203,
+        "all_prior_leaf_root_bindings_preserved": true,
+        "same_genesis_bound_validators": 64,
+        "sqlite_integrity": "ok"
+      }
+    ],
+    "complete_signer_backup_files": [
+      197,
+      197
+    ],
+    "fresh_native_pq_finalized_block": [
+      {
+        "node": 1,
+        "slot": "7040",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 191092,
+        "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+        "signature_bytes": 2404,
+        "native_attestations": 3,
+        "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+        "finality_delay_epochs": 2
+      },
+      {
+        "node": 2,
+        "slot": "7040",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 191092,
+        "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+        "signature_bytes": 2404,
+        "native_attestations": 3,
+        "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+        "finality_delay_epochs": 2
+      },
+      {
+        "node": 3,
+        "slot": "7040",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 191092,
+        "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+        "signature_bytes": 2404,
+        "native_attestations": 3,
+        "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+        "finality_delay_epochs": 2
+      }
+    ],
+    "private_accepted_report_sha256": "be64ab059e8bf378c9d94f9a11592e1b6faae0282a825251f5898155a62c6684",
+    "fresh_pq_finality_report_sha256": "a3c654cd1da285afe075f357d5b3627aa71270adf87add6b63a42a34146343fe",
+    "new_genesis_or_signing_history_initialization": false,
+    "explorer_http_and_unique_transactions": "healthy HTTP and144 unique transactions",
+    "cold_replay_scope": "Earlier empty-EL3 replay on e0004b00 reexecuted the retained144 transactions and67 aggregates. Final image7417a1ef passed retained restart/history/root/SDK re-admission on all peers. Its last types-only8250 schema guard is behaviorally identical when8250 is disabled by the private profile. Fresh proof generation and empty-observer replay on the official composition use the actual final7417 binary. No new private-wallet signing key was exported or reconstructed."
+  },
+  "hosted_checks": "Draft EL PR192; formal review requires every applicable check on final head to pass.",
+  "strict_native_log_admission": {
+    "actual_passed_test_events": 238,
+    "required_packages": 12,
+    "minimum_required_named_cases": 130,
+    "new_bogota_workload_top_level_and_all19_subcases_required": true,
+    "omitted_package_or_case_skipped_case_and_replayed_package": "all rejected",
+    "original_native_requirements_preserved": true,
+    "genuine_log_sha256": "b0b95eca59c52361348ac32b28f21cc6c3a67d52190a08106f0a709ef39a40b1",
+    "controller_log_sha256": "2bafa9e6572a335c568c113699508915a45fcab098ba436cd31265c4b19b4077"
+  },
+  "observed_failures_and_limits": {
+    "first_bogota_CI": "Missing independent trie dependency, corrected with an owned pinned manifest; clean Python3.14 normal/optimized and full process reruns passed, both Linux architectures passed.",
+    "native_CI": "The old exact package allowlist rejected the new workload. Require the new package and all19 scenarios, preserve all original requirements with130 total required names and fail-closed omission/skip/replay controls.",
+    "long_retained_EL_startup": "Original temporary180-second readiness failed; retained startup measured325.836seconds. Final coordinated retained startup:EL1 367.718s,EL2 367.759s,observer727.27s from group start. Original repository180/300-second helper deadlines remain unchanged and are not claimed to pass.",
+    "peer_partition": "Real head-dependent waggle committee penalties banned honest fork peers. CL20f fix retains mandatory rejection and all crypto/resource checks; only optional scoring is suppressed beyond configured inactivity delay. Fresh finality880 recovered; healthy delay2epochs restores normal scoring.",
+    "shared_VM_build_OOM": "Concurrent source image linking in4CPU/10GiB VM OOM-killed CL2 and Dora, not signing clients. Full incident captured before restart; Dora SQLite quick_check passed. Build completed and retained sources recovered. Build images separately from live devnet workloads.",
+    "coordinator_continuation": "Only the read-only monitor was interrupted to resume ready producers while the observer restored. Signer histories and every database were retained; original observer startup budget preserved.",
+    "earlier_invalid_setups": "Wrong host Rust fixture preset/features and default thread stack produced diagnostic failures. Exact unchanged Makefile matrix subsequently passed735 executions, including unchanged stable_arbitrary expected root. Early invalid harness gas/predeploy/snap setups and missing Docker bind are preserved and excluded from acceptance.",
+    "scope": "Local ETH2030 peers and the maintained Lighthouse fork. Official composition harness is Engine-driven. Real private PQ finality is separately demonstrated. No official multi-client interoperability, mainnet activation, production-scale throughput or zero-duty-loss claim."
+  }
+}

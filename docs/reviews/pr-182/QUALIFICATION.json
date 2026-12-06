@@ -43,10 +43,10 @@
     "specs/hegota/experiments/proof-adoption-latest/manifest.json": "8f883886e5c0770e4b4b6f8df2b1e4c19e4ea7b2e9d8b31b93453900587c39ea",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/check_adoption_8298.py": "7d00695b62003beada141d85236f6e7f47b8925579b2195a289564fed5e79eea",
-    "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
+    "tools/hegota/check_pq_8288.py": "9ee8bcb67f52b6af41f721334c49768657cb9bdf50e59b2e86499cd99633239c",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "6a3179654714fb505691c38d5e472f9570e6380f30318f95552e9c9231952801",
+  "main_source_fingerprint": "4060cf76ebab5f06990c04bdfd70f09929ec407efef8f8eb07fe71a07d5f3944",
   "runs": [
     {
       "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",

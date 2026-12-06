@@ -1,0 +1,49 @@
+{
+  "time": 1796584341,
+  "checkpoint": {
+    "epoch": "880",
+    "root": "0x0852737b815018ccef0c89817799026034a841e2901b108d0fa3d23d90f8c521"
+  },
+  "observations": [
+    {
+      "node": 1,
+      "slot": "7040",
+      "version": "pq",
+      "finalized": true,
+      "execution_optimistic": false,
+      "proof_bytes": 191092,
+      "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+      "signature_bytes": 2404,
+      "native_attestations": 3,
+      "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+      "finality_delay_epochs": 2
+    },
+    {
+      "node": 2,
+      "slot": "7040",
+      "version": "pq",
+      "finalized": true,
+      "execution_optimistic": false,
+      "proof_bytes": 191092,
+      "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+      "signature_bytes": 2404,
+      "native_attestations": 3,
+      "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+      "finality_delay_epochs": 2
+    },
+    {
+      "node": 3,
+      "slot": "7040",
+      "version": "pq",
+      "finalized": true,
+      "execution_optimistic": false,
+      "proof_bytes": 191092,
+      "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+      "signature_bytes": 2404,
+      "native_attestations": 3,
+      "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+      "finality_delay_epochs": 2
+    }
+  ],
+  "consensus_verification": "All three production non-fake-crypto CLs imported and finalized this same fresh native PQ block with nonempty aggregate proof and proposer signature. SDK revision17cb5cc6 unchanged; no unbound-leaf exception or trusted-peer bypass. Local real-crypto70 transport tests plus actual SDK238 admission events supply negative controls."
+}

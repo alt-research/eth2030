@@ -71,6 +71,14 @@ REQUIRED_BY_PACKAGE = {
         'TestFreshSDKKeysEncryptedIdentityAndRealVRFArtifact'},
     MODULE+'pqlab/cmd/pq-devnet-genesis': {
         'TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests'},
+    MODULE+'pqlab/cmd/bogota3-workload': {
+        'TestBogota3ActualSDKAllSchemesAndStatefulComposition'} | {
+        'TestBogota3ActualSDKAllSchemesAndStatefulComposition/'+name for name in (
+            'secp-legacy', 'keyed-store', 'keyed-next', 'single-use',
+            'assert-revert', 'assert-exception', 'publish-root', 'recent-root',
+            'expiry-root', 'p256', 'final-keyed', 'bad-proof', 'wrong-key',
+            'underfunded-proof', 'proof-budget', 'expired', 'wrong-root',
+            'non-suffix', 'six-field-envelope')},
     MODULE+'core/vm': {'TestResearchHasClaim8141GasStackAndSelectors'},
     MODULE+'core/types': {'TestProof12714DecodeBounds', 'TestProof12714DecodeBounds/frames', 'TestProof12714DecodeBounds/blob-hashes'},
     MODULE+'crypto': {'TestSignatureCache_ConcurrentAccess', 'TestSignatureCache_ConcurrentChurnPreservesEntriesAndLRU'},

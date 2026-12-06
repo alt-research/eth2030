@@ -202,7 +202,7 @@ func (tx *FrameTx8141) Validate() error {
 func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error {
 	if tx.proof12714 {
 		latest := extensions.ProofClaims && extensions.ProofClaimsRevision == LatestProofClaimsRevision
-		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 && !extensions.KeyedNonces || len(tx.Signatures) != 0 {
+		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != extensions.KeyedNonces || len(tx.Signatures) != 0 {
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
 		}
 		p := tx.ProofProfile12714()

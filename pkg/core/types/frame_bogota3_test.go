@@ -63,6 +63,37 @@ func TestBogota3NoProofAssertionUsesChainAuthority(t *testing.T) {
 	}
 }
 
+func TestBogota3KeyedActivationRequiresReplacementEnvelope(t *testing.T) {
+	// EIP-8250 replaces nonce with consecutive nonce_keys/nonce_seq fields;
+	// the six-field PROOF payload is valid only before that activation.
+	p := &FrameProof12714{ChainID: big.NewInt(1), Frames: []Frame8141{{Mode: 1, Flags: 3}, {Mode: ModeAssertClaims7906}}}
+	p, err := p.WithProofClaimsRevision(LatestProofClaimsRevision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire, err := p.Encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx, err := DecodeTxRLP(wire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.BindProofClaimsAtRevision(LatestProofClaimsRevision); err != nil {
+		t.Fatal(err)
+	}
+	f := tx.Inner().(*FrameTx8141)
+	ext := bogota3Extensions()
+	ext.KeyedNonces = false
+	if err := f.ValidateWithExtensions(ext); err != nil {
+		t.Fatal("standalone PROOF no longer valid", err)
+	}
+	ext.KeyedNonces = true
+	if err := f.ValidateWithExtensions(ext); err == nil {
+		t.Fatal("six-field payload accepted after nonce replacement activation")
+	}
+}
+
 func TestBogota3OfficialKeyedProofHashVectors(t *testing.T) {
 	raw, err := os.ReadFile("../../../specs/hegota/experiments/bogota-devnet3/keyed-transaction-hash-vectors.json")
 	if err != nil {

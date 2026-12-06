@@ -94,6 +94,18 @@ func TestBogota3ActualSDKAllSchemesAndStatefulComposition(t *testing.T) {
 				copyState.SetTxContext(tx.Hash(), 0)
 				root := copyState.GetRoot()
 				gp := new(gaspool.GasPool).AddGas(header.GasLimit)
+				if row.Name == "six-field-envelope" {
+					standalone := *bc.Config()
+					standalone.BogotaDevnet3 = ""
+					standalone.EIP8250Time = nil
+					if err := standalone.Validate(); err != nil {
+						t.Fatal(err)
+					}
+					control := copyState.Dup()
+					if _, _, err := execution.ApplyTransaction(&standalone, control, header, tx, new(gaspool.GasPool).AddGas(header.GasLimit)); err != nil {
+						t.Fatal("six-field control is invalid before nonce replacement", err)
+					}
+				}
 				_, _, err := execution.ApplyTransaction(bc.Config(), copyState, header, tx, gp)
 				if row.Name == "proof-budget" {
 					if err != nil {
@@ -137,7 +149,7 @@ func TestBogota3ActualSDKAllSchemesAndStatefulComposition(t *testing.T) {
 			passed++
 		})
 	}
-	if passed != 11 || rejected != 7 {
+	if passed != 11 || rejected != 8 {
 		t.Fatal("incomplete workload", passed, rejected)
 	}
 }

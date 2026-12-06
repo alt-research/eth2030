@@ -121,7 +121,7 @@ func generate(out string, rootSlot uint64) error {
 	alloc[app] = config.GenesisAccount{Balance: new(big.Int), Nonce: 1, Code: []byte{0x5f, 0x35, 0x5f, 0x55, 0x5f, 0x5f, 0xa0, 0}}
 	alloc[assertion] = config.GenesisAccount{Balance: new(big.Int), Nonce: 1, Code: append(require([]byte{0x5f, 0x60, 1, 0xb6, 0x5f, 0x35, 0x14}), 0)}
 	alloc[exception] = config.GenesisAccount{Balance: new(big.Int), Nonce: 1, Code: []byte{0xfe}}
-	names := []string{"secp-legacy", "keyed-store", "keyed-next", "single-use", "assert-revert", "assert-exception", "publish-root", "recent-root", "expiry-root", "p256", "final-keyed", "bad-proof", "wrong-key", "underfunded-proof", "proof-budget", "expired", "wrong-root", "non-suffix"}
+	names := []string{"secp-legacy", "keyed-store", "keyed-next", "single-use", "assert-revert", "assert-exception", "publish-root", "recent-root", "expiry-root", "p256", "final-keyed", "bad-proof", "wrong-key", "underfunded-proof", "proof-budget", "expired", "wrong-root", "non-suffix", "six-field-envelope"}
 	rows := make([]stimulus, 0, len(names))
 	appValue := uint64(0)
 	for index, name := range names {
@@ -132,7 +132,7 @@ func generate(out string, rootSlot uint64) error {
 		public := types.Hash(pk)
 		proofBytes := 7740
 		proofGas := uint64(13300)
-		if name == "secp-legacy" {
+		if name == "secp-legacy" || name == "six-field-envelope" {
 			keys = nil
 			who = secpSender
 			public = types.Hash{}
@@ -159,8 +159,11 @@ func generate(out string, rootSlot uint64) error {
 			seq = math.MaxUint64
 		}
 		// Keep independent replay domains for every remaining accepted stimulus.
-		if index >= 4 {
+		if index >= 4 && name != "six-field-envelope" {
 			keys = []*big.Int{big.NewInt(int64(index + 100))}
+		}
+		if name == "six-field-envelope" {
+			seq = 1 // The accepted legacy-domain transaction consumed sequence 0.
 		}
 		data := make([]byte, 64+proofBytes)
 		copy(data, public[:])
@@ -209,14 +212,29 @@ func generate(out string, rootSlot uint64) error {
 		if name == "non-suffix" {
 			frames = append(frames, frames[2])
 		}
-		tx := types.NewFrameTransactionProof8250(&types.FrameTx8250Delta{ChainID: cfg.ChainID, Sender: who, NonceKeys: keys, NonceSeq: seq, Frames: frames, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(2)}})
+		makeTx := func() (*types.Transaction, error) {
+			fees := types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(2)}
+			if name == "six-field-envelope" {
+				p := &types.FrameProof12714{ChainID: cfg.ChainID, Sender: who, Nonce: seq, Frames: frames, Fees: fees}
+				p, err := p.WithProofClaimsRevision(types.LatestProofClaimsRevision)
+				if err != nil {
+					return nil, err
+				}
+				return types.NewFrameTransactionClaims(p), nil
+			}
+			return types.NewFrameTransactionProof8250(&types.FrameTx8250Delta{ChainID: cfg.ChainID, Sender: who, NonceKeys: keys, NonceSeq: seq, Frames: frames, Fees: fees}), nil
+		}
+		tx, err := makeTx()
+		if err != nil {
+			return err
+		}
 		p := tx.Inner().(*types.FrameTx8141).ProofProfile12714()
 		hash, err := p.SigningHash()
 		if err != nil {
 			return err
 		}
 		switch name {
-		case "secp-legacy":
+		case "secp-legacy", "six-field-envelope":
 			sig, err := gethcrypto.Sign(hash[:], ecdsaKey)
 			if err != nil {
 				return err
@@ -249,7 +267,10 @@ func generate(out string, rootSlot uint64) error {
 		}
 		// The constructor owns its inputs; rebuild from the newly signed frames.
 		frames[0].Data = bytes.Clone(data)
-		tx = types.NewFrameTransactionProof8250(&types.FrameTx8250Delta{ChainID: cfg.ChainID, Sender: who, NonceKeys: keys, NonceSeq: seq, Frames: frames, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(2)}})
+		tx, err = makeTx()
+		if err != nil {
+			return err
+		}
 		if err := tx.BindProofClaimsAtRevision(types.LatestProofClaimsRevision); err != nil {
 			return err
 		}

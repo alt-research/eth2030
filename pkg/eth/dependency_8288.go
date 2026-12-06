@@ -155,6 +155,11 @@ func (h *Handler) fetchPeerDependencyProof(ctx context.Context, ep *EthPeer, hea
 	if !h.pq8288Enabled || ep.Peer().Version() < ETH74 {
 		return nil, fmt.Errorf("no private eth/74 proof capability")
 	}
+	release, err := ep.acquireProofFetch(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer release()
 	response, err := h.syncRequest(ctx, ep, GetDependencyProofsMsg, func(id uint64) any {
 		return &getDependencyProofsPacket{RequestID: id, Hashes: []types.Hash{header.Hash()}}
 	}, header)
@@ -165,4 +170,44 @@ func (h *Handler) fetchPeerDependencyProof(ctx context.Context, ep *EthPeer, hea
 		return nil, fmt.Errorf("peer did not serve dependency proof")
 	}
 	return append([]byte{}, response.dependencyProofs[0]...), nil
+}
+
+// The serving policy admits four requests per second. Start the next request
+// only a quarter second after the preceding response, so network latency and
+// concurrent ancestry walks cannot turn a legitimate download into a burst.
+// Waiting neither holds requestMu nor disconnects the peer on cancellation.
+func (ep *EthPeer) acquireProofFetch(ctx context.Context) (func(), error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-ep.done:
+		return nil, fmt.Errorf("eth: peer disconnected")
+	case ep.proofFetchSlot <- struct{}{}:
+	}
+	unlock := func() { <-ep.proofFetchSlot }
+	timer := time.NewTimer(time.Until(ep.proofFetchAfter))
+	defer timer.Stop()
+	select {
+	case <-ctx.Done():
+		unlock()
+		return nil, ctx.Err()
+	case <-ep.done:
+		unlock()
+		return nil, fmt.Errorf("eth: peer disconnected")
+	case <-timer.C:
+	}
+	if err := ctx.Err(); err != nil {
+		unlock()
+		return nil, err
+	}
+	select {
+	case <-ep.done:
+		unlock()
+		return nil, fmt.Errorf("eth: peer disconnected")
+	default:
+	}
+	return func() {
+		ep.proofFetchAfter = time.Now().Add(time.Second / 4)
+		unlock()
+	}, nil
 }

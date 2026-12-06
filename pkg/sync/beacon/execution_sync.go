@@ -298,7 +298,7 @@ func (s *ExecutionSyncer) downloadedBlock(ctx context.Context, hash types.Hash) 
 	if block == nil {
 		if encoded, ok := s.downloadBodies.Get(hash); ok {
 			var err error
-			block, err = types.DecodeBlockRLP(encoded)
+			block, err = decodeDownloadedBlock(encoded)
 			if err != nil {
 				return nil, fmt.Errorf("beacon execution sync: staged block: %w", err)
 			}
@@ -314,7 +314,7 @@ func (s *ExecutionSyncer) downloadedBlock(ctx context.Context, hash types.Hash) 
 	if block == nil || block.Header().Number == nil || !block.Header().Number.IsUint64() || block.Hash() != hash || block.NumberU64() == 0 {
 		return nil, fmt.Errorf("beacon execution sync: invalid ancestry at %s", hash)
 	}
-	encoded, err := block.EncodeRLP()
+	encoded, err := encodeDownloadedBlock(block)
 	if err != nil {
 		return nil, err
 	}

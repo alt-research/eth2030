@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "f0a4501b6df3c1fc6b008dfc5a42f2e4c4121ae8f81d43add7dfdb0565390714",
+  "main_source_fingerprint": "66be49742c2c7059d49a1163b1929c49701062b825cddbb0bbdb03e4c851239f",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,9 +101,9 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "347fd3312e2735cab8df88803da406218976fcd8744520989921b9e72fd6b1d8",
+      "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
       "named": {
-        "pass": 24920,
+        "pass": 24930,
         "skip": 124
       },
       "packages": {
@@ -113,9 +113,9 @@
       "completed_packages": 252
     },
     {
-      "log_sha256": "c5e5e1f46fcb3a25208816dabd8eb719b8dd726a882cbd2b3e63f5d1e459aaf1",
+      "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
       "named": {
-        "pass": 24920,
+        "pass": 24930,
         "skip": 124
       },
       "packages": {
@@ -125,7 +125,7 @@
       "completed_packages": 252
     },
     {
-      "log_sha256": "44fd3d8bf128ea09ea2e7da2a4241d048c5a252d35b0ccaeafa017386118d965",
+      "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f",
       "named": {
         "pass": 210
       },
@@ -137,5 +137,6 @@
   ],
   "public_activation": false,
   "independent_client_devnet": false,
-  "scope": "Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance."
+  "scope": "Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance.",
+  "tested_source": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
 }

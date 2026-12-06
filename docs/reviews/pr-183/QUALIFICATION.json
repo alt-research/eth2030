@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "cd93440a7e29fbceb348ef610acf2cc8e46dfae7",
+  "implementation_commit": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -22,9 +22,9 @@
   },
   "runs": [
     {
-      "log_sha256": "347fd3312e2735cab8df88803da406218976fcd8744520989921b9e72fd6b1d8",
+      "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
       "named": {
-        "pass": 24920,
+        "pass": 24930,
         "skip": 124
       },
       "packages": {
@@ -38,9 +38,9 @@
       }
     },
     {
-      "log_sha256": "c5e5e1f46fcb3a25208816dabd8eb719b8dd726a882cbd2b3e63f5d1e459aaf1",
+      "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
       "named": {
-        "pass": 24920,
+        "pass": 24930,
         "skip": 124
       },
       "packages": {
@@ -54,7 +54,7 @@
       }
     },
     {
-      "log_sha256": "44fd3d8bf128ea09ea2e7da2a4241d048c5a252d35b0ccaeafa017386118d965",
+      "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f",
       "named": {
         "pass": 210
       },
@@ -79,5 +79,6 @@
   ],
   "public_activation": false,
   "independent_cl_finality": false,
-  "ecosystem_qualified": false
+  "ecosystem_qualified": false,
+  "tested_source": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
 }

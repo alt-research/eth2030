@@ -1,7 +1,11 @@
 # PQ historical proof synchronization status
 
-The merged EL PR189 passed all 16 checks on both its reviewed head and merge commit. A subsequent empty-database observer experiment exposed an additional full-sync path: sequential historical proof requests exhaust the unchanged serving quota. Downloaded block RLP also omits the separately stored dependency proof, so the staging cache must retain both proof bytes and their availability.
+EL cold sync passed on native Linux ARM64 with the real pinned worker: all three peers retain 144 successful receipts and finalized wallet nonces of 48, and reached common nonoptimistic finalized epoch 307. All 201 independent transaction trie checks match the original roots. Original observer databases and all signer keys/histories remain retained. The worker digest is unchanged.
 
-The original observer databases and logs are retained. Both signing nodes continue running with their original keys and complete histories. The replacement observer uses a finalized checkpoint independently agreed by those nodes; weak subjectivity checks remain enabled. Its execution layer is still optimistic while this issue is being corrected. This experiment has not yet passed acceptance.
+Both new defects are reproduced by tests against the original implementation: serving-quota exhaustion and separate proof loss/undercounting in execution staging. Pacing and a jointly bounded internal cache record correct them without changing block RLP, proof verification, expected roots, serving quotas or network timeouts.
 
-Reference: EIP-8288, Block Structure Modification, Block Validity Rules, Engine API historical retrieval and proof retention. This fix retains the approved private genesis profile and does not claim compatibility with the unresolved latest wire format.
+The complete default and uncached race suites each passed 24,930 named cases across 252 completed packages; the same 124 optional exclusions remain. All 210 genuine SDK cases in seven packages and 178 Python checks in both normal/optimized modes passed. Builds, vet, checker gates and the unchanged independent 12-case root/log/gas baseline passed. Twelve original reports are retained byte-for-byte under `evidence/hegota-a/history/pre-proof-sync-fd6f2a7b` before source-bound replacements were generated from actual logs.
+
+CL historical backfill is not accepted by this EL report: its existing explicit `UnsupportedPq` guard was reproduced after checkpoint startup and is being corrected separately. Current chain-head convergence does not imply archive reconstruction. Lighthouse PR32 flow-control CI and this EL PR190's final CI/review remain delivery gates.
+
+The latest merged EIP comparison and separate-profile development plan are in `PLAN.md`; historical reports keep their original reference pins and are not silently rewritten.

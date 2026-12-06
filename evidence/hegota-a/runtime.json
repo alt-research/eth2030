@@ -1,8 +1,8 @@
 {
   "date": "2026-12-06",
-  "source_base_commit": "cd93440a7e29fbceb348ef610acf2cc8e46dfae7",
-  "branch_baseline": "5b2bac96f9d0bc7553576012a352b947a9300bb3",
-  "source_fingerprint_sha256": "f0a4501b6df3c1fc6b008dfc5a42f2e4c4121ae8f81d43add7dfdb0565390714",
+  "source_base_commit": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632",
+  "branch_baseline": "fd6f2a7bb804903ffb11c7d92edbdb16a747353a",
+  "source_fingerprint_sha256": "66be49742c2c7059d49a1163b1929c49701062b825cddbb0bbdb03e4c851239f",
   "source_file_sha256": {
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
@@ -363,7 +363,8 @@
     "pkg/epbs/validation.go": "c038984d6c387600c069c58852ecede93367c1398617946e81d016376a3992a2",
     "pkg/epbs/validation_test.go": "6264181fc5ec52515bf05ad0aa51b47db56f2d51fd5610331a22fe3f5e53ef0a",
     "pkg/eth/codec.go": "adc81112316f7bf28d6d454e72e44a21967598195da82bf8c0c4f3034303ed07",
-    "pkg/eth/dependency_8288.go": "4317e5a65b49d3b2aa399ed19d73a83e8cfde290b265ad17c6a6f54127c780f8",
+    "pkg/eth/dependency_8288.go": "540f2e44d2837a6be8dcb54042f16aa8e7fd70c7f1f3fbd1433a6b30d48e9441",
+    "pkg/eth/dependency_8288_sync_test.go": "b626e267b4ea16f9dab94720f9104eedeaf9c0b0de3c4bf9c1dc6a05152dbbbd",
     "pkg/eth/dependency_8288_test.go": "9f6edf07a19ebd0aa4857851fc3858dc7a29a4843a0813a7bcedd64eabb8ecee",
     "pkg/eth/dependency_8504.go": "edb356dd5317fed02ca1d0d38b9391a19d97f797416f6847a9f5f72a86625564",
     "pkg/eth/dependency_8504_test.go": "a04cbc04322629c343b74dfc2f1b88a85c87a5c561a8ecc971f31ed08dbdbdc3",
@@ -371,7 +372,7 @@
     "pkg/eth/handler.go": "372f40d44ad27b8825bbae5878383c1144a24a8cfd245ccbfa14dd7e9a443b02",
     "pkg/eth/indexed_cells_8408.go": "891eb35964ee6da8188363a1db7714e9a1deae62b871168d17c8a8dc6706563c",
     "pkg/eth/indexed_cells_8408_test.go": "d5372ab92186cc37732261e2bd3b0d052e2446dfb54e575ef7dd01118ff3e73a",
-    "pkg/eth/peer.go": "81c5d2657ee80f935ade5baaf3962e748ef53aae87f5394d80b2267fa9edab16",
+    "pkg/eth/peer.go": "e7062383864438b9240c78f9f86f3e9e367a48a35b42636ab44d259c8b97aa46",
     "pkg/eth/protocol_handler.go": "1f048dbc4a5eb2e6d65cf5221cbc8a937ff4e14cd4f08ede712bf148e537549e",
     "pkg/eth/sparse_relay.go": "b64e5e8c5bb0d9d5d8422e153c6b00c29c9738ad901c49381265c15b952c4699",
     "pkg/eth/sync_fetch.go": "626fef59e7cfdadb96597a50f2bc11d82d4472bbe881588247b095df66664092",
@@ -502,6 +503,9 @@
     "pkg/rpc/types/frame_simulation.go": "5b78e0ffd261a44a7474f07df0982073efc73b5820a9f06ca22c7f63d920bda7",
     "pkg/rpc/types/pq8288_test.go": "d929ed724ade6ea7cd355651391e277096baa7d041c915c826ad03e4134e3de8",
     "pkg/rpc/types/types.go": "f11c388e82abf5d1f7d12357e16fb9ae3fc4986cfb8e1735e60cc5ace6fc9a04",
+    "pkg/sync/beacon/execution_download.go": "02bbbbad0c79165402d6877471ea5232d32727bffec0b0ef38828aa84d199200",
+    "pkg/sync/beacon/execution_sync.go": "034d2176aaaf0fe7a00c063f57d73f638c9c5f2c16c31b959ddab5b781e3ecf5",
+    "pkg/sync/beacon/execution_sync_pq8288_test.go": "8665ceff18175004a8aa0dcb11fda8b768e6efe4e876939e587914affcb9a3d8",
     "pkg/sync/checkpoint/checkpoint_store_test.go": "764935e294bac04d3316626d4494ea18e06b5f59f6f46b7eec6d629d439b0aa0",
     "pkg/sync/inserter/block_processor.go": "669814b7460ceaad838c03f1e4860ce64e705353e75079a9342f70e7cbd5840c",
     "pkg/sync/inserter/chain_inserter.go": "fde9bffda78b11da691f63928845359ce77462b5642f9ea31c1701ddd4387b8f",
@@ -591,16 +595,16 @@
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "1036e1eef40fb35d2e3a29774157264bd771052eadbd486ff723481fc491825f",
+      "sha256": "c0d9ae160f427b6b0b7095e9e899c970cd6b62310d1d33fb657621ee26d51e31",
       "version_output": "eth2030 v0.1.0-dev (commit unknown)",
-      "run": "Fresh current-source Darwin arm64 build and actual version invocation. Native Linux ARM64 full devnet acceptance is separately recorded in docs/reviews/pq-full-devnet."
+      "run": "Actual current-source Darwin ARM64 build and version invocation; the production observer image separately identifies source 0c7869cfff40769bdb0db2a2d95f4bd45c505e5c."
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "aa9f4417ece2b1f73eaca92c7484b80e476b560cd4c2b18176c6ba684c8fb82a",
+      "sha256": "349e9919683070c863706b0cecd38981f74a177aa8616d0239984a206cf734a7",
       "version_output": "eth2030-geth v0.2.0 (commit unknown)",
-      "run": "Fresh current-source Darwin arm64 build and actual version invocation. Native Linux ARM64 full devnet acceptance is separately recorded in docs/reviews/pq-full-devnet."
+      "run": "Actual current-source Darwin ARM64 build and version invocation; the production observer image separately identifies source 0c7869cfff40769bdb0db2a2d95f4bd45c505e5c."
     }
   ],
   "native_runtime_identity": "hegota_backend_test.go:43: runtime=native node=*node.Node engine=*backend.EngineBackend processor=core/execution.StateProcessor",
@@ -625,10 +629,10 @@
   "historical_evidence": "evidence/hegota-a/history/6a17479/runtime.json",
   "previous_snapshot": "https://github.com/alt-research/eth2030/blob/81e63f586642a1406d56db9fa7cbf00941feb7bf/evidence/hegota-a/runtime.json",
   "previous_qualification": {
-    "published_revision": "5b2bac96f9d0bc7553576012a352b947a9300bb3",
-    "runtime": "evidence/hegota-a/history/pre-pq-full-5b2bac96/evidence/hegota-a/runtime.json",
-    "verification": "evidence/hegota-a/history/pre-pq-full-5b2bac96/evidence/hegota-a/verification.json",
-    "scope": "Exact prior reports retained without rewriting their source identities, logs or counters."
+    "published_revision": "fd6f2a7bb804903ffb11c7d92edbdb16a747353a",
+    "runtime": "evidence/hegota-a/history/pre-proof-sync-fd6f2a7b/evidence/hegota-a/runtime.json",
+    "verification": "evidence/hegota-a/history/pre-proof-sync-fd6f2a7b/evidence/hegota-a/verification.json",
+    "scope": "Exact previous reports, sources, counters and log identities retained. The earlier full-devnet campaign is a historical snapshot; the new cold-observer run is separate."
   },
   "merged_7805_follow_up": {
     "record": "docs/reviews/eip7805-merged-20261203/README.md",

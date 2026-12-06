@@ -4,9 +4,9 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "347fd3312e2735cab8df88803da406218976fcd8744520989921b9e72fd6b1d8",
+    "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
     "named": {
-      "pass": 24920,
+      "pass": 24930,
       "skip": 124
     },
     "packages": {
@@ -171,5 +171,6 @@
     "github.com/eth2030/eth2030/core/types::TestRecentRoot8272ReferenceVector": "pass",
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
-  "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C."
+  "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
+  "source_revision": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
 }

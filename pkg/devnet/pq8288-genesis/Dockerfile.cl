@@ -6,7 +6,9 @@ WORKDIR /lighthouse
 COPY . .
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,id=lighthouse-target-cgu1,target=/lighthouse/target \
-    FEATURES=spec-minimal,portable make install install-lcli
+    touch common/eth2_network_config/build.rs \
+    && FEATURES=spec-minimal,portable make install \
+    && FEATURES=portable make install-lcli
 
 FROM ubuntu:24.04
 RUN apt-get update && apt-get install -y --no-install-recommends libssl-dev ca-certificates \

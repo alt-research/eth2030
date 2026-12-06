@@ -122,14 +122,18 @@ func TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests(t *te
 }
 
 func TestWorkloadUsesConsecutivePQNoncesWithoutReusingRequestSignatures(t *testing.T) {
-	testWorkload(t, false)
+	testWorkload(t, false, 1)
 }
 
 func TestEligibleExitWorkloadHasOwnedGenesisKeyAndDelayedExit(t *testing.T) {
-	testWorkload(t, true)
+	testWorkload(t, true, 1)
 }
 
-func testWorkload(t *testing.T, eligibleExit bool) {
+func TestIndependentPQWalletsAuthorizeParallelCurrentNonces(t *testing.T) {
+	testWorkload(t, false, 3)
+}
+
+func testWorkload(t *testing.T, eligibleExit bool, wallets uint64) {
 	t.Helper()
 	root := t.TempDir()
 	public := filepath.Join(root, "public.json")
@@ -137,7 +141,7 @@ func testWorkload(t *testing.T, eligibleExit bool) {
 		t.Fatal(err)
 	}
 	out := filepath.Join(root, "bootstrap")
-	if err := generate(options{output: out, keys: public, genesisTime: 1800000000, transactions: 3, eligibleExit: eligibleExit}); err != nil {
+	if err := generate(options{output: out, keys: public, genesisTime: 1800000000, transactions: 3, eligibleExit: eligibleExit, wallets: wallets}); err != nil {
 		t.Fatal(err)
 	}
 	var workload []struct {
@@ -202,7 +206,7 @@ func testWorkload(t *testing.T, eligibleExit bool) {
 			t.Fatal(err)
 		}
 		last, err = types.DecodeProof12714(wire)
-		if err != nil || last.Nonce != uint64(index) {
+		if err != nil || last.Nonce != uint64(index)/wallets {
 			t.Fatal("workload nonce mismatch", err)
 		}
 		tx := types.NewFrameTransaction12714(last)
@@ -212,7 +216,7 @@ func testWorkload(t *testing.T, eligibleExit bool) {
 		seen[item.ID] = true
 		db.SetTxContext(tx.Hash(), index)
 		r, _, err := execution.ApplyTransactionWithVMConfig(bc.Config(), nil, db, h, tx, new(gaspool.GasPool).AddGas(h.GasLimit), vm.Config{PQ8288Runner: bc.PQ8288Runner()})
-		if err != nil || r.Status != types.ReceiptStatusSuccessful || db.GetNonce(item.Sender) != uint64(index+1) || db.GetState(item.App, types.Hash{}) != (types.Hash{31: 7}) {
+		if err != nil || r.Status != types.ReceiptStatusSuccessful || db.GetNonce(item.Sender) != uint64(index)/wallets+1 || db.GetState(item.App, types.Hash{}) != (types.Hash{31: 7}) {
 			t.Fatal("genuine PQ workload failed native execution", index, err)
 		}
 		requests, err := execution.ProcessRequests(bc.Config(), db, h, r)

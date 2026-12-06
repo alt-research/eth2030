@@ -57,6 +57,12 @@ contains the one-time XMSS preregistration/request signatures; later transaction
 do not sign those keys again. The private wallet secret is never written out.
 The default remains the original single-transaction campaign.
 
+`--wallets W` creates up to 16 independent funded PQ accounts and distributes the
+pre-signed transactions round-robin, with consecutive nonces within each account.
+This permits simultaneous current-nonce pool entries without weakening the
+Frame public-pool nonce policy. Genuine native execution tests cover three
+wallets and reject a signature reused under another nonce.
+
 `--eligible-exit-workload` adds one separately owned exit-only genesis validator
 and moves its authenticated exit to the last pre-signed transaction. With 128
 ordinary generated accounts the network therefore has **129** genesis validators;

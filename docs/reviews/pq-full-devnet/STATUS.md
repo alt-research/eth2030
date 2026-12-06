@@ -24,6 +24,27 @@ Execution and the detailed comparison are in progress. No new successful run,
 large-scale interoperability, eligible live exit or devnet-3 SDK support is
 claimed by this initial tracking entry.
 
+The actual Docker network now has two independent EL/CL/VC pairs, an OTLP file
+collector and Dora. Both producers reached common nonoptimistic finalized epoch
+24. A real transaction's 149,592-byte retained aggregate was independently
+verified with the actual isolated SDK; corrupted-proof and changed-claim controls
+both rejected. Public proof capture is retained in the private campaign's
+captures directory; private signing databases and secrets are not published.
+
+A third fresh observer exposed a real CL range-sync bug at slot 20: current fork
+enums were missing from Frame blob-hash parsing, so valid type-6 payloads were
+rejected and the honest peer penalized. The isolated CL fix is committed on
+codex/pq-range-sync-frame-tx (a3cf5f2f8); cargo check, targeted tests and native
+image qualification are in progress. Do not claim observer acceptance yet.
+
+Stock Dora fails the current PQ SSZ layout. The yq fork's existing Heze history
+feature and all original implementations remain preserved. A trial upstream
+merge was aborted cleanly before edits rather than committing unresolved
+conflicts. No explorer indexing success is claimed. The comparison, including
+newer EIP-8141/8288 wire changes beyond the frozen private profile, is recorded
+in COMPARISON.md. A bounded live workload/monitor is running with public samples;
+eligible exit and multi-mode recovery remain pending.
+
 Native ARM64/glibc EL and CL images are now built from the merged source trees.
 The dedicated EL image includes the actual pinned native SDK worker and genesis
 tools; the ordinary Alpine image alone does not provide that deployment.

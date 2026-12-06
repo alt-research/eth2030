@@ -15,6 +15,7 @@ type options struct {
 	genesisTime  uint64
 	transactions uint64
 	eligibleExit bool
+	wallets      uint64
 }
 
 func main() {
@@ -24,6 +25,7 @@ func main() {
 	flag.Uint64Var(&o.genesisTime, "genesis-time", uint64(time.Now().Unix()+180), "CL genesis Unix timestamp")
 	flag.Uint64Var(&o.transactions, "transactions", 1, "pre-sign 1 to 256 consecutive stateless PQ wallet transactions")
 	flag.BoolVar(&o.eligibleExit, "eligible-exit-workload", false, "add one exit-only genesis validator and put its single-use exit in the last workload transaction")
+	flag.Uint64Var(&o.wallets, "wallets", 1, "independent stateless PQ wallets (1 to 16); each wallet's nonces remain consecutive")
 	flag.Parse()
 	err := errors.New("require --out, --keys-public and a positive genesis time")
 	if o.output != "" && o.keys != "" && o.genesisTime > 0 && flag.NArg() == 0 {

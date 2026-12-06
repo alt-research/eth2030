@@ -51,6 +51,12 @@ func generate(o options) error {
 	if o.transactions > 256 {
 		return errors.New("at most 256 pre-signed workload transactions")
 	}
+	if o.wallets == 0 {
+		o.wallets = 1
+	}
+	if o.wallets > 16 || o.wallets > o.transactions {
+		return errors.New("require 1 to 16 wallets, with at least one transaction per wallet")
+	}
 	if o.eligibleExit && o.transactions < 2 {
 		return errors.New("eligible exit requires a separately delayed final transaction")
 	}
@@ -119,6 +125,26 @@ func generate(o options) error {
 	code = append(code, 0xb4)
 	code = append(code, 0x60, byte(len(code)+6), 0x57, 0x5f, 0x5f, 0xfd, 0x5b, 0x60, 3, 0x5f, 0x5f, 0xaa)
 	alloc[sender] = config.GenesisAccount{Balance: new(big.Int).Exp(big.NewInt(10), big.NewInt(25), nil), Code: code, Storage: map[types.Hash]types.Hash{{}: types.Hash(public)}}
+	walletKeys := []*leanpq.SphincsSecretKey{wallet}
+	walletSenders := []types.Address{sender}
+	walletPublic := [][32]byte{public}
+	for index := uint64(1); index < o.wallets; index++ {
+		key, err := leanpq.GenerateSphincsSecretKey()
+		if err != nil {
+			return err
+		}
+		defer key.Close()
+		public, err := key.PublicKey()
+		if err != nil {
+			return err
+		}
+		var address types.Address
+		if _, err := rand.Read(address[:]); err != nil {
+			return err
+		}
+		alloc[address] = config.GenesisAccount{Balance: new(big.Int).Exp(big.NewInt(10), big.NewInt(25), nil), Code: bytes.Clone(code), Storage: map[types.Hash]types.Hash{{}: types.Hash(public)}}
+		walletKeys, walletSenders, walletPublic = append(walletKeys, key), append(walletSenders, address), append(walletPublic, public)
+	}
 	alloc[app] = config.GenesisAccount{Balance: new(big.Int), Code: []byte{0x60, 7, 0x5f, 0x55, 0}}
 	transaction := &types.FrameProof12714{ChainID: cfg.ChainID, Sender: sender, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(2)}, Frames: []types.Frame8141{
 		{Mode: types.ModeProofClaims75fa, Target: &verifier, Data: make([]byte, 64+7740), Limits: types.FrameGasLimits{Execution: 13300}},
@@ -275,9 +301,11 @@ func generate(o options) error {
 		workload := []map[string]any{first}
 		for nonce := uint64(1); nonce < o.transactions; nonce++ {
 			next := *transaction
-			next.Nonce = nonce
+			walletIndex := nonce % o.wallets
+			next.Nonce, next.Sender = nonce/o.wallets, walletSenders[walletIndex]
 			next.Frames = append([]types.Frame8141(nil), transaction.Frames[:walletFrameCount]...)
 			next.Frames[0].Data = bytes.Clone(transaction.Frames[0].Data)
+			copy(next.Frames[0].Data[:32], walletPublic[walletIndex][:])
 			requests := [][]byte{}
 			if exitFrame != nil && nonce == o.transactions-1 {
 				next.Frames = append(next.Frames, *exitFrame)
@@ -287,7 +315,7 @@ func generate(o options) error {
 			if err != nil {
 				return err
 			}
-			signature, err := wallet.Sign([32]byte(message))
+			signature, err := walletKeys[walletIndex].Sign([32]byte(message))
 			if err != nil {
 				return err
 			}
@@ -300,13 +328,16 @@ func generate(o options) error {
 			if err := tx.BindPQ8288(); err != nil {
 				return err
 			}
-			workload = append(workload, map[string]any{"raw": "0x" + hex.EncodeToString(wire), "id": tx.Hash(), "sender": sender, "app": app, "expected_storage_value": "0x07", "expected_requests": requests})
+			workload = append(workload, map[string]any{"raw": "0x" + hex.EncodeToString(wire), "id": tx.Hash(), "sender": next.Sender, "app": app, "expected_storage_value": "0x07", "expected_requests": requests})
 		}
 		if err := save(o.output, "transactions.json", workload); err != nil {
 			return err
 		}
 	}
 	receipt := map[string]any{"profile": cfg.PQ8288, "genesis_hash": block.Hash(), "genesis_state_root": root, "validator_count": len(keys.Validators), "genesis_time": o.genesisTime, "note": "Public bootstrap artifacts; consensus keys remain never-signed. Disposable request keys are distinct and never loaded by a VC."}
+	if o.wallets > 1 {
+		receipt["wallet_senders"] = walletSenders
+	}
 	if exitPublic != "" {
 		receipt["exit_validator_pubkey"], receipt["exit_transaction_index"] = exitPublic, o.transactions-1
 		receipt["exit_validator_index"] = len(keys.Validators) - 1

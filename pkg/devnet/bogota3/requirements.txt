@@ -1,0 +1,2 @@
+-r ../pq8288-genesis/requirements.txt
+trie==4.0.0

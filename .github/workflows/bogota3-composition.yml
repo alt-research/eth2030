@@ -33,7 +33,7 @@ jobs:
           python-version: '3.14'
       - name: Check independent upstream identity vectors without optimized-mode bypasses
         run: |
-          python3 -m pip install -r pkg/devnet/pq8288-genesis/requirements.txt
+          python3 -m pip install -r pkg/devnet/bogota3/requirements.txt
           python3 -m unittest discover -s pkg/devnet/bogota3 -p 'test_*.py'
           python3 -O -m unittest discover -s pkg/devnet/bogota3 -p 'test_*.py'
       - name: Build actual node and actual pinned SDK workload

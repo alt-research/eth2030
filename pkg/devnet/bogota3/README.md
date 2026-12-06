@@ -20,7 +20,7 @@ Build the actual node and actual pinned SDK workload generator:
 env -u GOROOT go -C pkg build -o /tmp/eth2030-bogota3 ./cmd/eth2030
 env -u GOROOT go -C pkg/research/pq8288 build -tags leanvm -o /tmp/bogota3-workload ./cmd/bogota3-workload
 /tmp/bogota3-workload --out /absolute/new-bootstrap --root-slot 7
-python3 -m pip install -r pkg/devnet/pq8288-genesis/requirements.txt
+python3 -m pip install -r pkg/devnet/bogota3/requirements.txt
 python3 pkg/devnet/bogota3/run.py --root /absolute/new-campaign --binary /tmp/eth2030-bogota3 --bootstrap /absolute/new-bootstrap
 ```
 

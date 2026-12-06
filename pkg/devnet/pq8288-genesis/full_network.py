@@ -112,11 +112,47 @@ def choose_subnet():
     raise ValueError('private campaign subnet candidates are already occupied')
 
 
+def retained_observer(value, initial=False):
+    """Render explicit cold-observer records without replaying arbitrary Compose files."""
+    records = {name: value.get(name) for name in
+               ['observer_execution_override', 'observer_consensus_override']}
+    if all(record is None for record in records.values()):
+        return {}
+    if initial or value.get('observer') is not True:
+        raise ValueError('retained observer settings require a resumed observer campaign')
+    result = {}
+    for name, record in records.items():
+        if record is None:
+            continue
+        image = record.get('image') if isinstance(record, dict) else None
+        identity = image.get('id') if isinstance(image, dict) else None
+        if (not isinstance(identity, str) or not identity.startswith('sha256:')
+                or len(identity) != 71 or any(c not in '0123456789abcdef' for c in identity[7:])):
+            raise ValueError('invalid retained observer image: ' + name)
+        result['el_image' if name == 'observer_execution_override' else 'cl_image'] = identity
+    consensus = records['observer_consensus_override']
+    if consensus is not None:
+        checkpoint = consensus.get('trusted_checkpoint')
+        if not isinstance(checkpoint, dict):
+            raise ValueError('missing independently trusted observer checkpoint')
+        root, epoch = checkpoint.get('root'), checkpoint.get('epoch')
+        if (not isinstance(root, str) or not root.startswith('0x') or len(root) != 66
+                or any(c not in '0123456789abcdef' for c in root[2:]) or int(root[2:], 16) == 0):
+            raise ValueError('invalid retained observer checkpoint root')
+        if (type(epoch) not in [str, int] or not str(epoch)
+                or any(c not in '0123456789' for c in str(epoch))
+                or not 0 <= int(epoch) < 2**64):
+            raise ValueError('invalid retained observer checkpoint epoch')
+        result['checkpoint'] = root + ':' + str(int(epoch))
+    return result
+
+
 def specification(root, value, initial=False):
     offset = value.get('port_offset', 0)
     execution_multiplier = value.get('execution_timeout_multiplier', 1)
     if type(execution_multiplier) is not int or not 1 <= execution_multiplier <= 10:
         raise ValueError('invalid local Engine HTTP timeout multiplier')
+    retained = retained_observer(value, initial)
     mode = value['transport']
     if mode not in MODES:
         raise ValueError('unsupported transport')
@@ -129,7 +165,7 @@ def specification(root, value, initial=False):
         common = {'restart': 'no', 'stop_signal': 'SIGINT', 'stop_grace_period': '60s',
                   'pull_policy': 'never', 'logging': {'options': {'max-size': '30m', 'max-file': '3'}}}
         services[f'el-{index}'] = {
-            **common, **observer, 'image': value['el']['id'],
+            **common, **observer, 'image': retained.get('el_image', value['el']['id']) if index == 3 else value['el']['id'],
             'networks': {'default': {'ipv4_address': ip(10 + index)}},
             'environment': {'GOMAXPROCS': '2', 'RAYON_NUM_THREADS': '2'},
             'volumes': [volume(f'el-{index}', '/data'), volume('bootstrap', '/bootstrap', True), volume('jwt.hex', '/jwt.hex', True)],
@@ -144,7 +180,7 @@ def specification(root, value, initial=False):
                         '--engine.timeout', '60s', '--metrics', '--metrics.addr', '0.0.0.0', '--metrics.port', '9001']}
         cl_args = ['--testnet-dir', '/network', 'bn', '--datadir', '/data', '--http', '--http-address', '0.0.0.0',
                    '--http-port', '5052', '--listen-address', '0.0.0.0', '--enr-address', ip(20 + index),
-                   '--port', '9000', '--disable-upnp', '--target-peers', '2', '--supernode', '--allow-insecure-genesis-sync',
+                   '--port', '9000', '--disable-upnp', '--enable-private-discovery', '--target-peers', '2', '--supernode', '--allow-insecure-genesis-sync',
                    '--execution-endpoint', f'http://el-{index}:8551', '--execution-jwt', '/jwt.hex',
                    '--execution-timeout-multiplier', str(execution_multiplier),
                    '--pq-prover-threads', '2', '--pq-aggregate-transport', mode, '--telemetry-events', 'pq,cl']
@@ -152,13 +188,17 @@ def specification(root, value, initial=False):
             cl_args += ['--boot-nodes', value['boot_enr']]
         if value.get('archive_states', False):
             cl_args += ['--archive']
+        if index == 3 and 'checkpoint' in retained:
+            cl_args.remove('--allow-insecure-genesis-sync')
+            cl_args += ['--checkpoint-sync-url', 'http://cl-1:5052',
+                        '--wss-checkpoint', retained['checkpoint'], '--genesis-backfill']
         telemetry = {'OTEL_EXPORTER_OTLP_LOGS_ENDPOINT': 'http://collector:4317',
                      'OTEL_EXPORTER_OTLP_LOGS_PROTOCOL': 'grpc', 'RAYON_NUM_THREADS': '2',
                      'OTEL_SERVICE_NAME': f'cl-{index}', 'OTEL_RESOURCE_ATTRIBUTES': f'eth.node.id=cl-{index}'}
         if value.get('hardware_ref'):
             telemetry['PQ_MEASUREMENT_HARDWARE_REF'] = value['hardware_ref']
         services[f'cl-{index}'] = {
-            **common, **observer, 'image': value['cl']['id'], 'command': cl_args,
+            **common, **observer, 'image': retained.get('cl_image', value['cl']['id']) if index == 3 else value['cl']['id'], 'command': cl_args,
             'networks': {'default': {'ipv4_address': ip(20 + index)}}, 'environment': telemetry,
             'volumes': [volume(f'cl-{index}', '/data'), volume('network', '/network', True), volume('jwt.hex', '/jwt.hex', True)],
             'ports': [f'127.0.0.1:{49152+offset+(index-1)*100}:5052']}

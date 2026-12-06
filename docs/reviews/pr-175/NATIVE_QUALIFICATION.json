@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "date": "2026-12-07",
+  "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "7417a1efccff734c74198e0cdcb824c778facf4f",
+  "tested_worktree_base": "a4d53716464e3b0e88243ed3890380b52cf30a19",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -57,7 +57,7 @@
     }
   ],
   "source_files": {
-    ".github/workflows/bogota3-composition.yml": "f0543ae09d20107e278848b2f1fd4d20e1af16daf51fc4dc327c39a167554870",
+    ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
     ".github/workflows/pq-8288-i012.yml": "e2baf89bfd7f9da65aab1214d297b7d57ee482a6be4f154e3d6238cbb30bfd41",
@@ -370,6 +370,7 @@
     "pkg/das/streaming/streaming_proto.go": "41f53c838eda3a44bf071859aa0f0ee3ad57beb57771aeff5cf16f933fefb7d9",
     "pkg/das/streaming/streaming_proto_test.go": "65c522aa27f6d0f783f16e2823b50dc5ba075312d6429364e9d7ee0320c42a91",
     "pkg/devnet/bogota3/Dockerfile.el": "3a5af6abdc2f4831ddf573ec93eb67ab0d6a54b907d4842e9df298e62a7bca38",
+    "pkg/devnet/bogota3/requirements.txt": "b3a009f010fa5206e918c6b938a2127a14209006705be3dd05174a7f7cef108a",
     "pkg/devnet/bogota3/run.py": "4db8c2088f7173bd44bcc8131a945ee87e0fd1d06c82b8a2ff84f3d822fcf151",
     "pkg/devnet/bogota3/test_run.py": "80e5c9ac32a1e06474775b0cda43d28298467e50891ce4f4a2c28a265bfef94b",
     "pkg/devnet/kurtosis/qualification/Dockerfile.hegota-proof": "be7265c10542b71a017fd18f06abeefd4cb677f10dcd1c33a58234b71a37fc24",
@@ -675,7 +676,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "56a974e75fe8e0c4cb1ada0df3d91d59631a8bbebf63b7b7424c88cf34d1a7aa",
+  "source_fingerprint": "035700fc79071687305befd1af79d5b498159229266174068e5ad4434fb933c2",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

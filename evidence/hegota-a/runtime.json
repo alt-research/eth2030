@@ -2,9 +2,9 @@
   "date": "2026-12-06",
   "source_base_commit": "7417a1efccff734c74198e0cdcb824c778facf4f",
   "branch_baseline": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
-  "source_fingerprint_sha256": "5650359ee213c6e030dc9c97b9c055a7c29f150e8c951beeb1209d148f17e423",
+  "source_fingerprint_sha256": "6a3179654714fb505691c38d5e472f9570e6380f30318f95552e9c9231952801",
   "source_file_sha256": {
-    ".github/workflows/bogota3-composition.yml": "f0543ae09d20107e278848b2f1fd4d20e1af16daf51fc4dc327c39a167554870",
+    ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
     ".github/workflows/pq-8288-i012.yml": "e2baf89bfd7f9da65aab1214d297b7d57ee482a6be4f154e3d6238cbb30bfd41",
@@ -312,6 +312,7 @@
     "pkg/das/streaming/streaming_proto.go": "41f53c838eda3a44bf071859aa0f0ee3ad57beb57771aeff5cf16f933fefb7d9",
     "pkg/das/streaming/streaming_proto_test.go": "65c522aa27f6d0f783f16e2823b50dc5ba075312d6429364e9d7ee0320c42a91",
     "pkg/devnet/bogota3/Dockerfile.el": "3a5af6abdc2f4831ddf573ec93eb67ab0d6a54b907d4842e9df298e62a7bca38",
+    "pkg/devnet/bogota3/requirements.txt": "b3a009f010fa5206e918c6b938a2127a14209006705be3dd05174a7f7cef108a",
     "pkg/devnet/bogota3/run.py": "4db8c2088f7173bd44bcc8131a945ee87e0fd1d06c82b8a2ff84f3d822fcf151",
     "pkg/devnet/bogota3/test_run.py": "80e5c9ac32a1e06474775b0cda43d28298467e50891ce4f4a2c28a265bfef94b",
     "pkg/devnet/kurtosis/scripts/features/verify-frame-mempool.sh": "2c65fe9e85713d7626705bddbdac3cd01ff57162dc4297a44d2f05e3881d10f7",
@@ -670,5 +671,13 @@
   "merge_history": {
     "pr179_original": "https://github.com/fyInALT/eth2030/blob/8acd44a22cf1a4cdc5aaaab87d8f77bfe5a5876a/evidence/hegota-a/runtime.json",
     "master_before_merge": "https://github.com/alt-research/eth2030/blob/2ecbe5a3040f231fa70f11c4e9930499305a945d/evidence/hegota-a/runtime.json"
+  },
+  "ci_dependency_qualification": {
+    "scope": "Only the newly added workflow dependency installation and its requirements changed after the complete Go/SDK runs; all Go/Rust runtime and test sources are identical to source 7417a1ef. A clean Python 3.14 environment installs this requirements file and passes both oracle modes and the complete 11-inclusion/eight-rejection process campaign. No old expected root or test result is edited.",
+    "previous_revision": "2398ffc80e295093c9dfc0cb4c146001aecdd139",
+    "archived_reports": "evidence/hegota-a/history/pre-bogota-python-dependencies-2398ffc8",
+    "clean_python_log_sha256": "158a214cd1fc4b59b34b8476bf3a6c1f10e32409547752550c25cfae488bd23d",
+    "clean_process_log_sha256": "447ef293408280b1f5ccba7a21dd9fd25285b0c934b3d2b6d22f6dad3220720d",
+    "clean_process_result_sha256": "8ad9c571d53f0cc7e1cc25dabac5ee2d2a7f880e23c56c54d68927b94b4959fa"
   }
 }

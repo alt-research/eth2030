@@ -3,7 +3,7 @@
   "timezone": "Asia/Shanghai",
   "source_base_commit": "7417a1efccff734c74198e0cdcb824c778facf4f",
   "branch_baseline": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
-  "source_fingerprint_sha256": "5650359ee213c6e030dc9c97b9c055a7c29f150e8c951beeb1209d148f17e423",
+  "source_fingerprint_sha256": "6a3179654714fb505691c38d5e472f9570e6380f30318f95552e9c9231952801",
   "host": {
     "os": "darwin",
     "architecture": "arm64",
@@ -83,7 +83,7 @@
     "matrix": "specs/hegota/acceptance.json",
     "tasks": 7,
     "criteria": 26,
-    "source_fingerprint_sha256": "5650359ee213c6e030dc9c97b9c055a7c29f150e8c951beeb1209d148f17e423",
+    "source_fingerprint_sha256": "6a3179654714fb505691c38d5e472f9570e6380f30318f95552e9c9231952801",
     "test_log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
     "passed_tests": {
       "github.com/eth2030/eth2030/core/block::TestCanonicalFrame8141BuildImportReorgAndRestart": "pass",
@@ -163,7 +163,7 @@
     "Current exact-head hosted CI and CL broad matrix remain separately tracked release gates"
   ],
   "artifacts": {
-    ".github/workflows/bogota3-composition.yml": "f0543ae09d20107e278848b2f1fd4d20e1af16daf51fc4dc327c39a167554870",
+    ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
     ".github/workflows/pq-8288-i012.yml": "e2baf89bfd7f9da65aab1214d297b7d57ee482a6be4f154e3d6238cbb30bfd41",
@@ -200,7 +200,7 @@
     "docs/reviews/pr-173/QUALIFICATION.json": "fb4192dd6017172c4c0a03221599799ab39ac7d8656f32229481a937bdee5b39",
     "docs/reviews/pr-179/SITE_BASELINE_RECHECK.json": "76e3550cfc66817ce8858eccff9f3f497f773757b6d96090b287dcc786431d85",
     "evidence/hegota-a/baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
-    "evidence/hegota-a/runtime.json": "014163e5fbd27b80c14c0adb3167ace30c22c9c9d4a9cf4b852de2489f618b6e",
+    "evidence/hegota-a/runtime.json": "6afe4c8fa3a1647b7398d7ea747108a22bac2d598df8f6df79960c1738bbd158",
     "evidence/hegota-a/skipped-tests.json": "f649f12a7f3de817ddf094e9557725f13b4e23c3823642b2ec37c539857e7596",
     "evidence/hegota-b/verification.json": "e80286981362588c2fc2cec00f6eeb1f72b05b8fbb19007f5fcdfa7e53e88f81",
     "evidence/hegota-c/verification.json": "dcae01553941da7a1ebb7560ee906bc22be0d07db7046b88868d0e8dd2633392",
@@ -866,7 +866,8 @@
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f",
     "tools/hegota/test_semantic_goldens.py": "bcb92d26c10e277f376433fa90c3a0047fc9be5746af4efd4f7506bc88f15d40",
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
-    "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
+    "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5",
+    "pkg/devnet/bogota3/requirements.txt": "b3a009f010fa5206e918c6b938a2127a14209006705be3dd05174a7f7cef108a"
   },
   "group_b_qualification": {
     "source_revision": "7417a1efccff734c74198e0cdcb824c778facf4f",

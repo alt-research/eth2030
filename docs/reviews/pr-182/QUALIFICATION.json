@@ -46,7 +46,7 @@
     "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "5650359ee213c6e030dc9c97b9c055a7c29f150e8c951beeb1209d148f17e423",
+  "main_source_fingerprint": "6a3179654714fb505691c38d5e472f9570e6380f30318f95552e9c9231952801",
   "runs": [
     {
       "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
@@ -115,6 +115,5 @@
     }
   ],
   "public_activation": false,
-  "independent_client_devnet": false,
-  "tested_source": "7417a1efccff734c74198e0cdcb824c778facf4f"
+  "independent_client_devnet": false
 }

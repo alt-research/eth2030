@@ -23,6 +23,7 @@ var NonceManagerCode8250 = []byte{0x60, 0, 0x60, 0, 0xfd}
 // fee budget (EIPs #11968 and #12414). It is also the independent semantic
 // representation used by the nonce conformance vectors.
 type FrameTx8250Delta struct {
+	proof12714          bool
 	ChainID             *big.Int
 	NonceKeys           []*big.Int
 	NonceSeq            uint64
@@ -36,7 +37,11 @@ type FrameTx8250Delta struct {
 // ExecutionFields returns the unchanged 8141 fields. NonceSeq is deliberately
 // not a legacy nonce: the selected nonce domains must be checked separately.
 func (tx *FrameTx8250Delta) ExecutionFields() *FrameTx8141 {
-	return &FrameTx8141{ChainID: tx.ChainID, Sender: tx.Sender, Frames: tx.Frames,
+	var nonce uint64
+	if tx.proof12714 {
+		nonce = tx.NonceSeq
+	}
+	return &FrameTx8141{proof12714: tx.proof12714, ChainID: tx.ChainID, Nonce: nonce, Sender: tx.Sender, Frames: tx.Frames,
 		Signatures: tx.Signatures, Fees: tx.Fees, BlobVersionedHashes: tx.BlobVersionedHashes}
 }
 
@@ -72,6 +77,9 @@ func (tx *FrameTx8250Delta) Encode() ([]byte, error) {
 	if err := ValidateNonceKeys8250(tx.NonceKeys, tx.NonceSeq); err != nil {
 		return nil, err
 	}
+	if tx.proof12714 {
+		return tx.proofProfile8250().Encode()
+	}
 	payload, err := rlp.EncodeToBytes(tx)
 	if err != nil {
 		return nil, err
@@ -91,6 +99,9 @@ func DecodeFrameTx8250Delta(payload []byte) (*FrameTx8250Delta, error) {
 }
 
 func (tx *FrameTx8250Delta) Hash() (Hash, error) {
+	if tx.proof12714 {
+		return tx.proofProfile8250().IdentifyingHash()
+	}
 	wire, err := tx.Encode()
 	if err != nil {
 		return Hash{}, err
@@ -99,6 +110,9 @@ func (tx *FrameTx8250Delta) Hash() (Hash, error) {
 }
 
 func (tx *FrameTx8250Delta) SigningHash() (Hash, error) {
+	if tx.proof12714 {
+		return tx.proofProfile8250().SigningHash()
+	}
 	signatures := make([][]any, 0, len(tx.Signatures))
 	for _, sig := range tx.Signatures {
 		var witness any = sig.Signature
@@ -121,6 +135,10 @@ func (tx *FrameTx8250Delta) Validate() error {
 func (tx *FrameTx8250Delta) ValidateWithExtensions(extensions FrameExtensions) error {
 	if err := ValidateNonceKeys8250(tx.NonceKeys, tx.NonceSeq); err != nil {
 		return err
+	}
+	if tx.proof12714 {
+		base := NewFrameTransaction8250(tx).Inner().(*FrameTx8141)
+		return base.ValidateWithExtensions(extensions)
 	}
 	base := tx.ExecutionFields()
 	base.Signatures = nil
@@ -208,7 +226,7 @@ func (tx *FrameTx8141) NonceProfile8250() *FrameTx8250Delta {
 	if !tx.nonce8250 {
 		return nil
 	}
-	return &FrameTx8250Delta{ChainID: tx.ChainID, NonceKeys: tx.nonceKeys8250,
+	return &FrameTx8250Delta{proof12714: tx.proof12714, ChainID: tx.ChainID, NonceKeys: tx.nonceKeys8250,
 		NonceSeq: tx.Nonce, Sender: tx.Sender, Frames: tx.Frames, Signatures: tx.Signatures,
 		Fees: tx.Fees, BlobVersionedHashes: tx.BlobVersionedHashes}
 }
@@ -228,3 +246,10 @@ func (tx *FrameTx8141) SameReplayIdentity(other *FrameTx8141) bool {
 
 // HasKeyedNonces separates replay sequences from the legacy account nonce.
 func (tx *FrameTx8141) HasKeyedNonces() bool { return tx.nonce8250 && len(tx.nonceKeys8250) > 0 }
+
+func (tx *FrameTx8250Delta) proofProfile8250() *FrameProof12714 {
+	p := tx.ExecutionFields().ProofProfile12714()
+	p.nonce8250, p.nonceKeys8250 = true, tx.NonceKeys
+	p.proofMode, p.proofClaims = ModeProofClaims75fa, true
+	return p
+}

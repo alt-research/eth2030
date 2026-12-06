@@ -58,7 +58,7 @@ func (p *FrameProof12714) eligible8288(i int) bool {
 // StripProofs8288 owns its output. Its zero backing reserves observable length
 // for pricing, not witness bytes. Encoders emit only the explicit stripped pair.
 func (p *FrameProof12714) StripProofs8288(indices []int) (*FrameProof12714, error) {
-	if p == nil || p.ProofMode() != ModeProofClaims75fa {
+	if p == nil || p.nonce8250 || p.ProofMode() != ModeProofClaims75fa {
 		return nil, errors.New("PQ8288 requires latest PROOF revision")
 	}
 	raw, err := p.Encode()

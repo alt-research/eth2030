@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "source_revision": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+  "source_revision": "cd93440a7e29fbceb348ef610acf2cc8e46dfae7",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -17,8 +17,8 @@
     "docs/reviews/pr-170/CANONICAL_PAYMASTER.md": "62f0e0182a281aeb141777e669af45ac6394165523cdf5aae3f17000c7388163",
     "docs/reviews/pr-170/LATEST_DEPENDENCIES.md": "9aa561646545280514303898dc43511674e79e68948633b59430b3356e87401c",
     "docs/reviews/pr-170/RECHECK.md": "9c9317e52ef6c88294a084e4c0c000e8b9e14b88f4f787d22d78a407974e0fd3",
-    "pkg/cmd/eth2030/main.go": "66d0406cc61c7f2810be4535649e327a5bc964dfba366fc87b1af1e713912b95",
-    "pkg/cmd/eth2030/main_test.go": "3519f0deb8ca6eb3312a7266a858b70865b071ebf7251065e5fe466b4d65da84",
+    "pkg/cmd/eth2030/main.go": "94fd2bcddac768c63ac58aeb3de5f12287b7c182fcd3ab50a5b31ab36e954932",
+    "pkg/cmd/eth2030/main_test.go": "9622335f430ad81a0577770a725ba11c611e731448482d914d0b6a01002e874b",
     "pkg/cmd/send-frame/main.go": "f00ac67ccc1d63091db4810a12ae2561b1dafac40996ff9d3b9d57ceecd1b7e1",
     "pkg/cmd/send-frame/main_test.go": "e33150ded2afe17f9be6185c6228b2a0ea733a1740e746160882d8d15ce4351c",
     "pkg/cmd/send-frame/submission_test.go": "550c50fe81e3d6c163e0e2b3d1f0b1c7ba555c7c8c1755eed8a2ece3ac3833af",
@@ -136,7 +136,7 @@
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "e5e74134374206745022c0319fac136e4e73d752ebadb93afbbbaf34731e051c",
+  "source_fingerprint_sha256": "51e74417b8a49bfc7d733d13d083e4f55216beaaf476f713601ca610a41c4409",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,9 +246,9 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
+    "log_sha256": "347fd3312e2735cab8df88803da406218976fcd8744520989921b9e72fd6b1d8",
     "named": {
-      "pass": 24919,
+      "pass": 24920,
       "skip": 124
     },
     "packages": {

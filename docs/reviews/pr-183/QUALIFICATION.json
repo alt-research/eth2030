@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
+  "implementation_commit": "cd93440a7e29fbceb348ef610acf2cc8e46dfae7",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -22,9 +22,9 @@
   },
   "runs": [
     {
-      "log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
+      "log_sha256": "347fd3312e2735cab8df88803da406218976fcd8744520989921b9e72fd6b1d8",
       "named": {
-        "pass": 24919,
+        "pass": 24920,
         "skip": 124
       },
       "packages": {
@@ -38,9 +38,9 @@
       }
     },
     {
-      "log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6",
+      "log_sha256": "c5e5e1f46fcb3a25208816dabd8eb719b8dd726a882cbd2b3e63f5d1e459aaf1",
       "named": {
-        "pass": 24919,
+        "pass": 24920,
         "skip": 124
       },
       "packages": {
@@ -54,9 +54,9 @@
       }
     },
     {
-      "log_sha256": "effb85c06a2d5584374d85f06592b45bf620ba0f7b0eba461ead637eb4f31d93",
+      "log_sha256": "44fd3d8bf128ea09ea2e7da2a4241d048c5a252d35b0ccaeafa017386118d965",
       "named": {
-        "pass": 207
+        "pass": 210
       },
       "packages": {
         "pass": 7
@@ -79,25 +79,5 @@
   ],
   "public_activation": false,
   "independent_cl_finality": false,
-  "ecosystem_qualified": false,
-  "tested_source": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
-  "format_only_follow_up": {
-    "scope": "Exact gofmt-only whitespace in byte(7+i); no executable-token change. Complete default/race/native logs retain their actual pre-format source identity. Current formatted execution race and current-head CI are tracked separately.",
-    "file": "pkg/core/execution/requests.go",
-    "qualified_source_sha256": "4b01af8f64320a489146340676df80ad6f17440bc6e80c8a3d23c385ec441baf",
-    "formatted_source_sha256": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
-    "qualified_source_revision": "6fe4ff04f862c156103a6c214267f5c324a15feb",
-    "default_log_sha256": "252e985bc299d73134ae9be562a5be50fd41b72e54b0a87a85c5cefbd075b845",
-    "race_log_sha256": "70a62b78b3cd6d878514f7645d5f2a39177879827d3427dd9e55e233b3b92ce6"
-  },
-  "tool_only_follow_up": {
-    "scope": "Controller-only explicit inventory extension; all qualified Go sources are unchanged after the separately recorded gofmt equivalence. Unknown packages and missing/skip/replay/incomplete cases remain rejected. Fresh Python and actual SDK bundle/log readmission are required.",
-    "qualified_go_revision": "bdaa152b1efea4e1cb89986ed624e7301035b8ed",
-    "controller_base_revision": "167fcfa4a13fa411bea645b3d502d3c41024ad87",
-    "controllers": {
-      "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
-      "tools/hegota/test_pq_8288.py": "aafd6884b6669329402a07990556c86af7a73c0fd0fa996dcfc5189dab3ae2b5"
-    },
-    "actual_native_and_shared_log_sha256": "fa3bc211a991a51f72859fa9c64930b762f3e5fd72ad16683b0bc4f0f98535cc"
-  }
+  "ecosystem_qualified": false
 }

@@ -1,0 +1,22 @@
+{
+  "Architecture": "aarch64",
+  "NCPU": 4,
+  "MemTotal": 10404315136,
+  "KernelVersion": "6.8.0-117-generic",
+  "OperatingSystem": "Ubuntu 24.04.4 LTS",
+  "OSType": "linux",
+  "cpu_allocation": "shared dedicated Colima VM; no per-container CPU quota or affinity pin",
+  "thread_configuration": {
+    "el_gomaxprocs": 2,
+    "native_sdk_rayon": 2,
+    "cl_prover_threads": 2
+  },
+  "container_memory_limit": "none beyond VM capacity",
+  "host_cpu_model": "Apple M5",
+  "execution_environment": "native Linux ARM64 in dedicated Colima virtual machine on macOS; shared unpinned vCPUs",
+  "guest_cpu_model": "not exposed by the virtual machine",
+  "cl_build_features": [
+    "spec-minimal",
+    "portable"
+  ]
+}

@@ -56,6 +56,26 @@ func TestParseFlags_Defaults(t *testing.T) {
 	}
 }
 
+func TestPositionalArgumentsCannotSilentlyStartANode(t *testing.T) {
+	for _, args := range [][]string{{"version"}, {"unknown-command", "--version"}, {"--version", "unexpected"}, {"--", "unexpected"}} {
+		_, exit, code := parseFlags(args)
+		if !exit || code != 2 {
+			t.Fatalf("unexpected arguments %q permitted node startup: exit=%v code=%d", args, exit, code)
+		}
+	}
+	directory := filepath.Join(t.TempDir(), "must-not-be-initialized")
+	_, exit, code := parseFlags([]string{"--datadir", directory, "unexpected"})
+	if !exit || code != 2 {
+		t.Fatal("unexpected argument after valid flags permitted startup")
+	}
+	if _, err := os.Stat(directory); !os.IsNotExist(err) {
+		t.Fatal("invalid command initialized node storage")
+	}
+	if _, exit, code := parseFlags([]string{"--version"}); !exit || code != 0 {
+		t.Fatal("documented version flag stopped working")
+	}
+}
+
 func TestPR12041FlagSelection(t *testing.T) {
 	defaultCfg, exit, _ := parseFlags(nil)
 	if exit || defaultCfg.ExperimentalFramePaymaster12041 || defaultCfg.ExperimentalFramePaymasterV1 {

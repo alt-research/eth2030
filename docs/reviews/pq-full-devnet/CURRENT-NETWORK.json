@@ -1,0 +1,84 @@
+{
+  "time": 1796547267,
+  "transport": "announce-pull",
+  "nodes": [
+    {
+      "index": 1,
+      "el_head": "0x302",
+      "el_peers": "0x2",
+      "syncing": {
+        "is_syncing": false,
+        "is_optimistic": false,
+        "el_offline": false,
+        "head_slot": "890",
+        "sync_distance": "0"
+      },
+      "finality": {
+        "previous_justified": {
+          "epoch": "109",
+          "root": "0x6dd1378008f7bfc9dd29eff480b2f196450f3a6e3b665f0de5ff569c9073025c"
+        },
+        "current_justified": {
+          "epoch": "110",
+          "root": "0x65a3423213b92bb1da9c778d9a8139eb8efe544a0070e1d51b003798b32c9486"
+        },
+        "finalized": {
+          "epoch": "109",
+          "root": "0x6dd1378008f7bfc9dd29eff480b2f196450f3a6e3b665f0de5ff569c9073025c"
+        }
+      }
+    },
+    {
+      "index": 2,
+      "el_head": "0x303",
+      "el_peers": "0x2",
+      "syncing": {
+        "is_syncing": false,
+        "is_optimistic": false,
+        "el_offline": false,
+        "head_slot": "890",
+        "sync_distance": "0"
+      },
+      "finality": {
+        "previous_justified": {
+          "epoch": "109",
+          "root": "0x6dd1378008f7bfc9dd29eff480b2f196450f3a6e3b665f0de5ff569c9073025c"
+        },
+        "current_justified": {
+          "epoch": "110",
+          "root": "0x65a3423213b92bb1da9c778d9a8139eb8efe544a0070e1d51b003798b32c9486"
+        },
+        "finalized": {
+          "epoch": "109",
+          "root": "0x6dd1378008f7bfc9dd29eff480b2f196450f3a6e3b665f0de5ff569c9073025c"
+        }
+      }
+    },
+    {
+      "index": 3,
+      "el_head": "0x302",
+      "el_peers": "0x2",
+      "syncing": {
+        "is_syncing": false,
+        "is_optimistic": false,
+        "el_offline": false,
+        "head_slot": "890",
+        "sync_distance": "0"
+      },
+      "finality": {
+        "previous_justified": {
+          "epoch": "109",
+          "root": "0x6dd1378008f7bfc9dd29eff480b2f196450f3a6e3b665f0de5ff569c9073025c"
+        },
+        "current_justified": {
+          "epoch": "110",
+          "root": "0x65a3423213b92bb1da9c778d9a8139eb8efe544a0070e1d51b003798b32c9486"
+        },
+        "finalized": {
+          "epoch": "109",
+          "root": "0x6dd1378008f7bfc9dd29eff480b2f196450f3a6e3b665f0de5ff569c9073025c"
+        }
+      }
+    }
+  ]
+}

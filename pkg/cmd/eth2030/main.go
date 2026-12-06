@@ -134,6 +134,10 @@ func parseFlags(args []string) (node.Config, bool, int) {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return cfg, true, 2
 	}
+	if fs.NArg() != 0 {
+		fmt.Fprintf(os.Stderr, "Error: unexpected positional arguments: %q (use --version for version information)\n", fs.Args())
+		return cfg, true, 2
+	}
 
 	if *showVersion {
 		fmt.Printf("eth2030 %s (commit %s)\n", version, commit)

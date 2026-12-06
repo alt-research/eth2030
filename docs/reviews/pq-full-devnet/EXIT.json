@@ -1,0 +1,187 @@
+{
+  "transaction": "0xd149422ba8bedb9c0d59d18aeb79242fbd7b0917b451fad47084f68cc87cecf2",
+  "finalized_request": {
+    "transaction": "0xd149422ba8bedb9c0d59d18aeb79242fbd7b0917b451fad47084f68cc87cecf2",
+    "expected_requests": [
+      "CYp9ztt5cE1wSwJCln/vjjIey15CqKPQzySnsdoLw1IB"
+    ],
+    "nodes": [
+      {
+        "node": 1,
+        "finalized_nonce": "0x80",
+        "validator": {
+          "index": "128",
+          "balance": "31947677331",
+          "status": "active_exiting",
+          "validator": {
+            "pubkey": "0x8a7dcedb79704d704b0242967fef8e321ecb5e42a8a3d0cf24a7b1da0bc35201",
+            "vrf_root": "0xd981c23148f56c2497ad602ad8c73f1dec5683e5a4e93cda943a91cb3d012fc4",
+            "withdrawal_credentials": "0x01000000000000000000000000000000000000000000000000000000000000ee",
+            "effective_balance": "32000000000",
+            "slashed": false,
+            "activation_eligibility_epoch": "0",
+            "activation_epoch": "0",
+            "exit_epoch": "86",
+            "withdrawable_epoch": "342"
+          }
+        }
+      },
+      {
+        "node": 2,
+        "finalized_nonce": "0x80",
+        "validator": {
+          "index": "128",
+          "balance": "31947677331",
+          "status": "active_exiting",
+          "validator": {
+            "pubkey": "0x8a7dcedb79704d704b0242967fef8e321ecb5e42a8a3d0cf24a7b1da0bc35201",
+            "vrf_root": "0xd981c23148f56c2497ad602ad8c73f1dec5683e5a4e93cda943a91cb3d012fc4",
+            "withdrawal_credentials": "0x01000000000000000000000000000000000000000000000000000000000000ee",
+            "effective_balance": "32000000000",
+            "slashed": false,
+            "activation_eligibility_epoch": "0",
+            "activation_epoch": "0",
+            "exit_epoch": "86",
+            "withdrawable_epoch": "342"
+          }
+        }
+      },
+      {
+        "node": 3,
+        "finalized_nonce": "0x80",
+        "validator": {
+          "index": "128",
+          "balance": "31947677331",
+          "status": "active_exiting",
+          "validator": {
+            "pubkey": "0x8a7dcedb79704d704b0242967fef8e321ecb5e42a8a3d0cf24a7b1da0bc35201",
+            "vrf_root": "0xd981c23148f56c2497ad602ad8c73f1dec5683e5a4e93cda943a91cb3d012fc4",
+            "withdrawal_credentials": "0x01000000000000000000000000000000000000000000000000000000000000ee",
+            "effective_balance": "32000000000",
+            "slashed": false,
+            "activation_eligibility_epoch": "0",
+            "activation_epoch": "0",
+            "exit_epoch": "86",
+            "withdrawable_epoch": "342"
+          }
+        }
+      }
+    ]
+  },
+  "terminal_observation": {
+    "time": 1796542034,
+    "validator": {
+      "index": "128",
+      "balance": "31945784931",
+      "status": "exited_unslashed",
+      "validator": {
+        "pubkey": "0x8a7dcedb79704d704b0242967fef8e321ecb5e42a8a3d0cf24a7b1da0bc35201",
+        "vrf_root": "0xd981c23148f56c2497ad602ad8c73f1dec5683e5a4e93cda943a91cb3d012fc4",
+        "withdrawal_credentials": "0x01000000000000000000000000000000000000000000000000000000000000ee",
+        "effective_balance": "32000000000",
+        "slashed": false,
+        "activation_eligibility_epoch": "0",
+        "activation_epoch": "0",
+        "exit_epoch": "86",
+        "withdrawable_epoch": "342"
+      }
+    },
+    "nodes": [
+      {
+        "index": 1,
+        "el_head": "0x2b1",
+        "el_peers": "0x2",
+        "syncing": {
+          "is_syncing": false,
+          "is_optimistic": false,
+          "el_offline": false,
+          "head_slot": "761",
+          "sync_distance": "0"
+        },
+        "finality": {
+          "previous_justified": {
+            "epoch": "93",
+            "root": "0x621ac8051ecc76042feacd41ed73a31b3487bedcb89830144b9e97f6e0ba2492"
+          },
+          "current_justified": {
+            "epoch": "94",
+            "root": "0x061eeda948a9db9a9690bb3ab24b0d29d21be562730c96ec4bd7a44dfd60ef2e"
+          },
+          "finalized": {
+            "epoch": "93",
+            "root": "0x621ac8051ecc76042feacd41ed73a31b3487bedcb89830144b9e97f6e0ba2492"
+          }
+        }
+      },
+      {
+        "index": 2,
+        "el_head": "0x2b0",
+        "el_peers": "0x2",
+        "syncing": {
+          "is_syncing": false,
+          "is_optimistic": false,
+          "el_offline": false,
+          "head_slot": "761",
+          "sync_distance": "0"
+        },
+        "finality": {
+          "previous_justified": {
+            "epoch": "93",
+            "root": "0x621ac8051ecc76042feacd41ed73a31b3487bedcb89830144b9e97f6e0ba2492"
+          },
+          "current_justified": {
+            "epoch": "94",
+            "root": "0x061eeda948a9db9a9690bb3ab24b0d29d21be562730c96ec4bd7a44dfd60ef2e"
+          },
+          "finalized": {
+            "epoch": "93",
+            "root": "0x621ac8051ecc76042feacd41ed73a31b3487bedcb89830144b9e97f6e0ba2492"
+          }
+        }
+      },
+      {
+        "index": 3,
+        "el_head": "0x2b0",
+        "el_peers": "0x2",
+        "syncing": {
+          "is_syncing": false,
+          "is_optimistic": false,
+          "el_offline": false,
+          "head_slot": "761",
+          "sync_distance": "0"
+        },
+        "finality": {
+          "previous_justified": {
+            "epoch": "93",
+            "root": "0x621ac8051ecc76042feacd41ed73a31b3487bedcb89830144b9e97f6e0ba2492"
+          },
+          "current_justified": {
+            "epoch": "94",
+            "root": "0x061eeda948a9db9a9690bb3ab24b0d29d21be562730c96ec4bd7a44dfd60ef2e"
+          },
+          "finalized": {
+            "epoch": "93",
+            "root": "0x621ac8051ecc76042feacd41ed73a31b3487bedcb89830144b9e97f6e0ba2492"
+          }
+        }
+      }
+    ],
+    "source_monitor_sha256": "1a36e314a50e7c124aea10d0a7a0a0f36cc20423571305c9a12ad6a5b6ab1092"
+  },
+  "clean_stop": {
+    "time": 1796542034,
+    "signers": [
+      {
+        "signer": 1,
+        "exit_code": 0,
+        "database_integrity": "ok"
+      },
+      {
+        "signer": 2,
+        "exit_code": 0,
+        "database_integrity": "ok"
+      }
+    ],
+    "histories_preserved": true
+  }
+}

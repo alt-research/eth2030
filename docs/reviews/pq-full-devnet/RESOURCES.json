@@ -1,0 +1,20 @@
+{
+  "samples": 90,
+  "first_time": 1796545890,
+  "last_time": 1796546786,
+  "window_seconds": 896,
+  "maximum_sampled_total_memory_bytes": 4144488251,
+  "maximum_sampled_container_memory_bytes": {
+    "dora-1": 2505039675,
+    "vc-1-1": 57073991,
+    "vc-2-1": 63124275,
+    "cl-2-1": 1221918195,
+    "cl-3-1": 331454873,
+    "cl-1-1": 1098437885,
+    "el-3-1": 76619448,
+    "collector-1": 49450844,
+    "el-1-1": 91718942,
+    "el-2-1": 89212846
+  },
+  "scope": "Observed samples from the ten devnet services; not a certified cross-client performance comparison. Image builds shared the same VM during part of this window."
+}

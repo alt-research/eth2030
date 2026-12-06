@@ -49,3 +49,28 @@ ERC-8519 files, restore their actual SDK identities/VRF branches, and load the
 advertised EL genesis into a real node before executing the signed transaction.
 The native genesis hash, application write and exact three request records must
 match. Full CL/EL/VC operation is a separate acceptance campaign.
+
+For a sustained workload, `pq-devnet-genesis --transactions N` pre-signs up to
+256 distinct consecutive wallet nonces and writes the public `transactions.json`.
+Every nonce has its own stateless SPHINCS signature. Only transaction zero
+contains the one-time XMSS preregistration/request signatures; later transactions
+do not sign those keys again. The private wallet secret is never written out.
+The default remains the original single-transaction campaign.
+
+`--wallets W` creates up to 16 independent funded PQ accounts and distributes the
+pre-signed transactions round-robin, with consecutive nonces within each account.
+This permits simultaneous current-nonce pool entries without weakening the
+Frame public-pool nonce policy. Genuine native execution tests cover three
+wallets and reject a signature reused under another nonce.
+
+`--eligible-exit-workload` adds one separately owned exit-only genesis validator
+and moves its authenticated exit to the last pre-signed transaction. With 128
+ordinary generated accounts the network therefore has **129** genesis validators;
+the additional validator has no VC and can deliberately miss proposal duties.
+Its only XMSS signature is reserved in request-history-2.json before signing;
+its disposable secret is destroyed and must never be imported by a signer.
+The operator must withhold the final transaction until the actual CL state
+passes its unchanged SHARD_COMMITTEE_PERIOD and other exit checks. Preparation
+and EL execution do not establish CL exit eligibility. Verify the real validator's
+exit_epoch on the running finalized chain; do not count the default unknown-key
+exit or an early ignored request as successful eligible-exit acceptance.

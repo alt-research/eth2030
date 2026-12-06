@@ -1,0 +1,117 @@
+{
+  "complete_backups": [
+    {
+      "campaign": "a",
+      "backup": "before-announce-pull-1796540248",
+      "complete_files_verified": 394,
+      "manifest_sha256": "0182a70f21cade0ad924d79bcb6f3cdf95821a7c01d71837faf435cb4f14847b",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "a",
+      "backup": "before-waggle-1796539788",
+      "complete_files_verified": 394,
+      "manifest_sha256": "017d03138c1c5ce0f7ac252ee175f3cd4fdb897636a58bbe06a8caf58e488257",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "a",
+      "backup": "final-clean-stop-1796542034",
+      "complete_files_verified": 394,
+      "manifest_sha256": "da91834fc5c87d5740e9f2c50ef063501cd259789319193e316cde13fca72bdd",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "b",
+      "backup": "before-announce-pull-1796543462",
+      "complete_files_verified": 394,
+      "manifest_sha256": "2f52226a1a212cdae8567fdfb0b1e659c06286d9a238c56ba841c9fb0ab47f4b",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "b",
+      "backup": "before-announce-pull-1796544167",
+      "complete_files_verified": 394,
+      "manifest_sha256": "e60a61bb1a1edb02cb43e681748559a697c48f4c50079ac187b99eded0b56984",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "b",
+      "backup": "before-announce-pull-1796544243",
+      "complete_files_verified": 394,
+      "manifest_sha256": "b5be1b51b658b8f49f8bdf7b5929ac42e29a7ea72ff12f90426892d387f1ef1d",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "b",
+      "backup": "before-announce-pull-1796545319",
+      "complete_files_verified": 394,
+      "manifest_sha256": "15a556311a593cf7f5e1f5064a1c46123e143076e8e2fbd02af04b1a6acf5133",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "b",
+      "backup": "before-gossipsub-1796542380",
+      "complete_files_verified": 394,
+      "manifest_sha256": "bd34be7ce02eca404824052cc4e1e71c9d5a1cf65e7cd97beb4c263b59d2d642",
+      "signer_databases": "both ok"
+    },
+    {
+      "campaign": "b",
+      "backup": "before-waggle-1796543141",
+      "complete_files_verified": 394,
+      "manifest_sha256": "3bdad551a9ac640948f313550477b4af7acfa7f6fc91be05bc3367c291cccaa0",
+      "signer_databases": "both ok"
+    }
+  ],
+  "current_runtime": [
+    {
+      "service": "cl-1",
+      "running": true,
+      "no_first_use_flags": true,
+      "oom_killed": false,
+      "image": "sha256:4a660af26f7f93d329cb3be28c68613f1859ff9dd79e34e02ba8159c3cedd983"
+    },
+    {
+      "service": "cl-2",
+      "running": true,
+      "no_first_use_flags": true,
+      "oom_killed": false,
+      "image": "sha256:4a660af26f7f93d329cb3be28c68613f1859ff9dd79e34e02ba8159c3cedd983"
+    },
+    {
+      "service": "cl-3",
+      "running": true,
+      "no_first_use_flags": true,
+      "oom_killed": false,
+      "image": "sha256:4a660af26f7f93d329cb3be28c68613f1859ff9dd79e34e02ba8159c3cedd983"
+    },
+    {
+      "service": "vc-1",
+      "running": true,
+      "no_first_use_flags": true,
+      "oom_killed": false,
+      "image": "sha256:4a660af26f7f93d329cb3be28c68613f1859ff9dd79e34e02ba8159c3cedd983"
+    },
+    {
+      "service": "vc-2",
+      "running": true,
+      "no_first_use_flags": true,
+      "oom_killed": false,
+      "image": "sha256:4a660af26f7f93d329cb3be28c68613f1859ff9dd79e34e02ba8159c3cedd983"
+    }
+  ],
+  "original_clean_stop": [
+    {
+      "signer": 1,
+      "exit_code": 0,
+      "database_integrity": "ok"
+    },
+    {
+      "signer": 2,
+      "exit_code": 0,
+      "database_integrity": "ok"
+    }
+  ],
+  "secret_files_published": false
+}

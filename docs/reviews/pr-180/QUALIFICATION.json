@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "61fb77069667ec9305c5c7fb8d6a0bb66235a3839e631f6b08d05bd439a8959e",
+  "main_source_fingerprint": "84c60a9579b345e561ab633e2d172e0e887a1a51fbc3d62c1987c0828e51dbb7",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",

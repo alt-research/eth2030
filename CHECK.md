@@ -888,3 +888,11 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [ ] Explicit owned persistent EL volumes, preserving bind-mode campaigns.
 - [ ] Full cold volume archive verification and empty-volume recovery.
 - [ ] Fresh and retained actual full-node acceptance under original deadlines.
+
+## Dora PQC display startup follow-up (2026-12-07)
+
+- [x] Preserve the PR194-qualified source and runtime; work in this separate branch.
+- [x] Persist the explorer's read-only aggregation status mount/config across compose regeneration.
+- [x] Cover initial/resumed and historical non-service deployments without secrets in YAML.
+- [x] Run all private devnet operations tests normally and under Python optimization.
+- [ ] Verify the actual retained-network Dora upgrade and publish English review evidence.

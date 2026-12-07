@@ -231,6 +231,8 @@ def specification(root, value, initial=False):
                         'command': ['-config', '/config.yaml'],
                         'volumes': [volume('dora.yaml', '/config.yaml', True), volume('dora', '/data')],
                         'ports': [f'127.0.0.1:{49080+offset}:8080']}
+    if proving.record(value) is not None:
+        services['dora']['volumes'].append(volume('aggregator.token', '/aggregator.token', True))
     result = {'name': value['project'], 'services': services,
               'networks': {'default': {'ipam': {'config': [{'subnet': value['subnet']}]}}}}
     if storage.definitions(value):
@@ -294,6 +296,8 @@ def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600
            '--output', '/campaign/network/genesis.ssz', timeout=120)
     (root / 'collector.yaml').write_text('receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint: 0.0.0.0:4317\n      http:\n        endpoint: 0.0.0.0:4318\nexporters:\n  file:\n    path: /data/events.jsonl\nservice:\n  pipelines:\n    logs:\n      receivers: [otlp]\n      exporters: [file]\n')
     (root / 'dora.yaml').write_text('server:\n  host: 0.0.0.0\n  port: "8080"\nlogging:\n  outputLevel: info\nchain:\n  displayName: ETH2030 private PQ8288 full acceptance\nbeaconapi:\n  endpoints:\n    - name: cl-1\n      url: http://cl-1:5052\n    - name: cl-2\n      url: http://cl-2:5052\nexecutionapi:\n  endpoints:\n    - name: el-1\n      url: http://el-1:8545\n    - name: el-2\n      url: http://el-2:8545\ndatabase:\n  engine: sqlite\n  sqlite:\n    file: /data/explorer.sqlite\nexecutionIndexer:\n  enabled: true\n  parallelBlocks: 2\n  detailsEnabled: true\n  tracesEnabled: false\nblockDb:\n  engine: pebble\n  pebble:\n    path: /data/blocks.peb\n    cacheSize: 32\nfrontend:\n  enabled: true\napi:\n  enabled: true\n')
+    with (root/'dora.yaml').open('a') as config:
+        config.write(proving.dora_configuration(value))
     value['phase'] = 'prepared'
     write_json(root / 'campaign.json', value)
     save_spec(root, value)

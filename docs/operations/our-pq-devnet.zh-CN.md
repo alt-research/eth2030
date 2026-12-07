@@ -99,15 +99,14 @@ Linux 直接使用自己的 Docker daemon。macOS 的 campaign 必须放在 VM �
 
 以下目录必须是新建的源码目录，不覆盖已有工作区。CL 明确取我们的 fork，不取 stock
 Lighthouse 来代替 PQ 实现。CL PR34 已普通合并到 `eth2030`，下面固定其完整实现提交
-以便复现；也可选择已包含该提交的分支版本。Dora 的 genesis epoch0 修复见 PR4，
-在合并前按下列完整提交构建。每次运维都应保存实际的三个完整 commit。
+以便复现；也可选择已包含该提交的分支版本。Dora 的 genesis epoch0 修复 PR4 已合并；下面固定包含详细 PQC/8288 展示的实现。每次运维都应保存实际的三个完整 commit。
 
 ```bash
-git clone --branch codex/pq8288-operations-services https://github.com/fyInALT/eth2030.git "$EL_REPO"
+git clone --branch codex/dora-pq8288-observability https://github.com/alt-research/eth2030.git "$EL_REPO"
 git clone --no-checkout https://github.com/jiayaoqijia/lighthouse.git "$CL_REPO"
 git -C "$CL_REPO" checkout --detach d60a798a5754e45a44d680dc5b81576f36bf6a2b
-git clone --branch codex/pq-genesis-epoch-stats --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
-git -C "$DORA_REPO" checkout --detach 2caf950ee7c6f725298f79fe574eb5603337d5e5
+git clone --branch codex/pq8288-explorer --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
+git -C "$DORA_REPO" checkout --detach b3f71097fcc27b3c19caad50aaaa2c47263e55d5
 
 export EL_REVISION=$(git -C "$EL_REPO" rev-parse HEAD)
 export CL_REVISION=$(git -C "$CL_REPO" rev-parse HEAD)
@@ -490,6 +489,49 @@ docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" logs --tail 40 co
 CL 已启用 `--archive`；Dora 开启 execution indexer，并保留 SQLite 和 Pebble 两部分。
 只备份 SQLite 或关闭 archive 会丢失完整历史重扫能力。遥测原始文件可能很大，按本机
 保留策略归档，不把整份私有 campaign 上传到 CI。
+
+### 13.1 验证 8288/PQC 展示和聚合服务状态
+
+runner 自动生成 Dora 的服务 endpoint、凭据路径和固定 worker SHA-256，并挂载只读
+聚合 token 文件。token 内容不会写入 YAML 或浏览器，compose 再生成时仍保留挂载。
+Dora 只发送认证的 `GET /readyz`，不会提交证明任务。服务计数在重启后清零，与链上
+历史聚合数量不同；零次进程请求不代表没有历史聚合。
+
+```bash
+curl -fsS "$DORA_HTTP/pqc" -o "$DEVNET_WORK/evidence/dora-pqc-overview.html"
+"$PY" - "$DORA_HTTP" "$DEVNET_WORK/evidence" <<'PY'
+import json,re,sys,urllib.request
+from pathlib import Path
+base=sys.argv[1]; evidence=Path(sys.argv[2]); html=(evidence/'dora-pqc-overview.html').read_text()
+links=list(dict.fromkeys(re.findall(r'href="(/slot/0x[0-9a-f]{64}/pqc)"',html)))
+assert links, 'Wait for real nonempty payloads to be indexed'
+selected=None
+for link in links:
+    with urllib.request.urlopen(base+link+'?format=json',timeout=15) as response:
+        block=json.load(response)
+    if block.get('payload_canonical')=='canonical' and block.get('aggregation',{}).get('status')=='aggregate':
+        selected=block;break
+assert selected, 'No canonical aggregate payload on this page'
+assert selected['envelope_root']==selected['root']
+assert selected['commitments']['status']=='match'
+assert selected['aggregation']['claim_count']>0
+with urllib.request.urlopen(base+'/slot/'+selected['root']+'/pqc/proof',timeout=15) as response:
+    proof=response.read()
+assert len(proof)==selected['aggregation']['proof_bytes']
+(evidence/'dora-pqc-block.json').write_text(json.dumps(selected,indent=2)+'\n')
+(evidence/'dora-pqc-proof.bin').write_bytes(proof)
+print('canonical aggregate:',selected['slot'],len(proof),'bytes')
+PY
+```
+
+浏览器从首页 **PQC / EIP-8288** 进入，检查 aggregate/inline 区块、真实 PROOF
+公钥与消息、header 哈希绑定、原始保留 wire/proof 下载和交易 inclusion 链接。
+CL 的 XMSS 叶索引、VRF、attestation proof 单独展示；登记和退出请求区分当前/父
+payload。哈希绑定成功不等于 Dora 执行了密码学证明验证。
+
+总览保留 losing payload 历史，但仅把 EL 的 `block number → hash` 映射确认的
+独立 canonical payload 计入指标。beacon finality 不能替代 EL inclusion；旧索引标志
+与当前 EL 映射不一致时会明确显示。小批次 proof 可能大于原始签名材料，不虚报压缩。
 
 ## 14. 日常健康检查和故障定位
 

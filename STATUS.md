@@ -1705,3 +1705,42 @@ test selection or signer history may be replaced to claim success.
 See docs/reviews/pq8288-operations/CHECK.md for the working checklist.
 
 The independent native process campaign now passes the complete144-transaction/three-peer workload,57 real on-chain aggregates and two full-inline fallback blocks, retained CL envelopes/private requests, Dora indexing and full three-volume cold backup/empty-target recovery. The cold rehearsal reproduced and fixed the stopped-network RPC-before-resume defect; no initialization, signer rollback, skipped test or expected-root replacement is used. Exact results and remaining mempool-wrapper work are tracked in docs/reviews/pq8288-operations/.
+
+Dora PQC display follow-up starts from immutable PR194/d9d17a2c in a separate
+branch. Its optional authenticated readiness view needs a durable read-only
+credential mount and generated endpoint/worker identity configuration. This
+small operations change must survive compose regeneration without changing EL,
+CL, validator keys, signatures, genesis or any protected expected root.
+
+The generated independent devnet now supplies Dora with the aggregation service's
+public endpoint/verified worker identity and a server-only read-only token mount.
+Both initial and resumed compose specifications preserve the mount; legacy
+campaigns without the service remain unchanged. New regressions prove there is
+no token value or validator key mount in explorer configuration. All50 operations
+tests pass normally and under Python optimization; no expected roots change.
+
+PR194 is merged at96e99776; this operations-only follow-up starts from that
+actual upstream master. The independent runbook builds the detailed Dora source
+and checks real canonical aggregate evidence, proof downloads and separate CL
+versus EL provenance. Both normal and optimized50-test operations suites pass.
+Actual retained-network acceptance and final hosted CI are tracked separately;
+no old qualified report is overwritten and no consensus code changes.
+
+The strict hosted source-binding failure is corrected without relaxing gates:
+all five affected active reports are copied byte-for-byte under
+`evidence/hegota-a/history/pre-dora-pqc-display-96e99776`, and only the three
+changed Python digests, dependent fingerprints and report/runbook artifact hashes
+are rebound. No Go source, baseline oracle, expected root, previous log or
+qualification scope changes. All178 Hegota tests pass normally and optimized,
+all50 operations tests pass normally and optimized, and the actual native M1
+race run passes all21 required criteria. Group A acceptance passes.
+SOURCE_REBIND.json records scope, old/new hashes, exact archives and fresh run
+digests. Final hosted reruns remain required before review.
+
+The runbook now pins Dora's bounded Docker build as well as the complete PQ
+inclusion fix. Both running networks pass all144 public transaction-page audits
+with the exact canonical evidence links; source-root/claim/trie/proof downloads
+are independently checked on all3 EL peers. The newer campaign counts57 actual
+canonical aggregates and2 inline blocks, retaining10 losing payloads. The older
+network counts67 canonical aggregates and all144 public transaction pages; its
+preexisting137 relational rows remain intact with the retained/EL fallback.

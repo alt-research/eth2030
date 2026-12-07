@@ -1779,3 +1779,8 @@ pass. Repository protection requires another review before ordinary merge.
 This design-only change does not implement or qualify M1-M8; all protocol,
 native and real-devnet gates remain explicit in the design rather than being
 misreported as completed runtime support.
+
+Post-merge review starts from master1bb1315c. PR197 is design-only; no runtime
+pkg code changed in that merge. Current full public8288 support is therefore
+still not implemented. User chose to pause the retained network and start a
+fresh private-genesis campaign, preserving its databases and signing history.

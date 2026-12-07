@@ -127,6 +127,10 @@ func (c *Client) send(ctx context.Context, code uint64, packet any) error {
 	case <-c.done:
 		return fmt.Errorf("snap: peer disconnected")
 	}
+	if err := ctx.Err(); err != nil {
+		<-writes
+		return err
+	}
 	sent := make(chan error, 1)
 	go func() {
 		defer func() { <-writes }()

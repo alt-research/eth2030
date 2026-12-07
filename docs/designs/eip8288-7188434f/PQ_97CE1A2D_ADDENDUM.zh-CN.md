@@ -41,7 +41,7 @@
    判定；最终exact keep执行merge/prune，输出proof/header/Engine历史材料。
    worker不可用保持availability错误，不能放宽mandatory约束或认定INVALID。
 6. **外置8288聚合服务和本机新genesis。** 新服务与旧protocol1服务分别部署、认证、
-   固定二进制/SDK/VK并本地重验输出。旧51080网络已干净暂停并完整备份；49080继续运行。
+   固定二进制/SDK/VK并本地重验输出。旧4套网络已清理并完整保留密钥、签名历史和冷备；当前没有运行中的持久devnet。
    新网络必须EL/CL/VC/prover/Dora全部推进，真实stored-key零message钱包能改变状态，
    覆盖direct/recursive/IL、恶意proof、重启/历史/observer及Dora数据核对。
 7. **最后交付门槛。** 正常、race、原生SDK、原根值、完整CL/build及source-bound
@@ -54,3 +54,17 @@
 [builder](https://github.com/ethereum/consensus-specs/blob/97ce1a2d340024498c9f22fa02a6830f9211c41e/specs/_features/pq/builder.md)、
 [fork choice](https://github.com/ethereum/consensus-specs/blob/97ce1a2d340024498c9f22fa02a6830f9211c41e/specs/_features/pq/fork-choice.md)、
 [fork](https://github.com/ethereum/consensus-specs/blob/97ce1a2d340024498c9f22fa02a6830f9211c41e/specs/_features/pq/fork.md)。
+
+## SDK0.22 与钱包组件检查点（2026-12-08）
+
+CL `96356206a` 已加入独立1556-byte真实XMSS、官方KAT/SSZ负例、
+明确pruned key范围及认证cache，并把持久化counter接到提交后才调用的
+真实签名adapter。block/attestation保留同事务slashability检查；其它职责
+共享key级counter和精确重试绑定。57+2项slashing、15项XMSS、旧fake
+构建下3项新真实密码学测试及独立双SDK pin突变检查通过，五个主CL包
+cargo check通过。新签名schema/PTC/fork选择及producer调用仍未完成。
+
+EL新增独立mode5存储公钥钱包runtime，保留旧HASCLAIM原字节。真实SDK
+对实际交易签名哈希签署，direct wrapper与aggregate block proof均验证，
+认证轮换和区块证明回放state root一致；另有公钥双半部替换、显式message、
+无声明及未授权轮换负例。生产密钥工具、完整网络与最终CI仍是开放门槛。

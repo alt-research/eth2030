@@ -9,8 +9,8 @@
   "ordering": "Close all implementation/audit gaps before starting full new-genesis devnet acceptance; final hosted CI before PR.",
   "additional_crosscutting_gaps": [
     "Latest1556-byte CL schemas, SDK0.22 producer/aggregation verifier and PTC_SIZE_PQ selection; preserve all old roots/types.",
-    "Latest registration/PoP request contract/verifier generation and counter history across every signing purpose.",
-    "Mode5 production stored-key/zero-message wallet and SDK signing submission, not the explicitly permissionless plumbing fixtures.",
+    "Latest registration/PoP contracts and complete producer wiring remain open. CL96356206a supplies real SDK0.22 signing with committed key-global counter/slashability/recovery adapters; latest fork/PTC/schema selection is still pending.",
+    "Mode5 stored-full-key/raw-zero-message reference runtime now passes genuine transaction-hash SPHINCS/direct-wrapper/aggregate-block-proof and same-root replay components. Production key tooling, RPC submission and full-network acceptance remain open.",
     "Dora full mode5/PQC/prover/IL/canonical-orphaned/history data views and independent operations documentation.",
     "Final full-source normal/race/native/CL/build evidence, full-network acceptance, source-bound checker regeneration and exact-head hosted CI."
   ],
@@ -31,7 +31,10 @@
     "D05": [
       "pkg/core/types/frame_8141_fees.go",
       "pkg/core/vm/dependency_8288_test.go",
-      "pkg/core/block/dependency8288_native_test.go"
+      "pkg/core/block/dependency8288_native_test.go",
+      "pkg/core/framewallet/dependency8288.go",
+      "pkg/core/execution/dependency8288_wallet_test.go",
+      "pkg/core/execution/dependency8288_wallet_native_test.go"
     ],
     "D06": [
       "pkg/core/dependency8288/block.go",

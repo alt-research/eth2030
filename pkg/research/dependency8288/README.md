@@ -105,3 +105,12 @@ unavailable; only native verification rejection is cryptographic invalidity.
 
 The caller pins both executable SHA256 and genesis VK. This library does not
 enable a public preset or claim that full node/CL/pool/IL integration is qualified.
+
+## Offline public wallet fixture
+
+`--public-sphincs-fixture MESSAGE_JSON` accepts one JSON array of32 message
+bytes (maximum4096 input bytes) and outputs a signature under the deliberately
+public `--qualify` SPHINCS seed. It accepts no secret/key parameter and is not
+an IPC or HTTP action. Mandatory native wallet component tests use it to sign
+the exact transaction signature hash. Never use this public key for funds.
+The serving API continues to accept only public proving/verification material.

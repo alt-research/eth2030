@@ -218,6 +218,31 @@ fn qualify(directory: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Offline qualification only: signs with the same deliberately PUBLIC seed
+/// as `--qualify`, never an operator-provided secret. Not an IPC action and not
+/// a wallet signing service. Allows native tests to bind the actual tx hash.
+fn public_sphincs_fixture(path: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let input = std::fs::File::open(path)?;
+    let mut bytes = Vec::new();
+    input.take(4097).read_to_end(&mut bytes)?;
+    if bytes.len() > 4096 {
+        return Err("public fixture input budget".into());
+    }
+    let message: [u8; 32] = serde_json::from_slice(&bytes)?;
+    let seed = [0x82; 32];
+    let signature = Signature {
+        claim: Claim {
+            key: lean_vm::lean_sphincs::key_gen(&seed).to_bytes(),
+            message,
+        },
+        signature: lean_vm::lean_sphincs::sign(&seed, &message)
+            .to_bytes()
+            .to_vec(),
+    };
+    serde_json::to_writer(std::io::stdout().lock(), &signature)?;
+    Ok(())
+}
+
 // Tiny local serialization trait keeps the qualification writer heterogeneous.
 mod erased {
     pub trait Save {
@@ -236,7 +261,8 @@ fn main() {
     let result = match args.as_slice() {
         [_, flag] if flag == "--serve-one" => serve(),
         [_, flag, directory] if flag == "--qualify" => qualify(directory),
-        _ => Err("usage: dependency8288-worker --serve-one | --qualify DIRECTORY".into()),
+        [_, flag, path] if flag == "--public-sphincs-fixture" => public_sphincs_fixture(path),
+        _ => Err("usage: dependency8288-worker --serve-one | --qualify DIRECTORY | --public-sphincs-fixture MESSAGE_JSON".into()),
     };
     if let Err(error) = result {
         eprintln!("dependency8288-worker: {error}");

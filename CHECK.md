@@ -970,3 +970,9 @@ Base6857cca5 preserves the still-open PR198 on top of current master1bb1315c.
 The implementation is a separately versioned experimental genesis profile;
 upstream VK/digest assignments and Frame/7805 composition remain explicitly
 identified project choices, not claimed official mainnet parameters.
+
+### Mode5 wallet authority completion
+
+- [x] Add an independent immutable mode5 runtime scanning raw declarations for scheme0x10, zero message and a complete trusted stored key; preserve the original HASCLAIM runtime byte-for-byte.
+- [x] Test primary/recovery/rotation, unrelated declarations, key-prefix substitution, explicit message, PROOF-only and unauthenticated self-call rejection with unchanged state on failure.
+- [ ] Add genuine SDK signature/wrapper/build/replay controls for the signed transaction before full devnet acceptance.

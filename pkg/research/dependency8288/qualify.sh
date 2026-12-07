@@ -18,5 +18,5 @@ worker="$target_dir/release/eth2030-dependency8288-worker"
 "$worker" --qualify "$artifact_dir"
 export DEPENDENCY8288_WORKER="$worker"
 export DEPENDENCY8288_FIXTURES="$artifact_dir"
-go -C "$repo/pkg" test -p=1 -count=1 -tags dependency8288_native ./core/dependency8288 ./core/block ./node ./cmd/dependency8288-aggregator ./cmd/eth2030
+go -C "$repo/pkg" test -p=1 -count=1 -tags dependency8288_native ./core/dependency8288 ./core/execution ./core/block ./node ./cmd/dependency8288-aggregator ./cmd/eth2030
 go -C "$repo/pkg" test -race -count=1 ./core/dependency8288

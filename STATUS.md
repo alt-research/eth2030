@@ -1,3 +1,28 @@
+## 2026-12-08: Real mode5 stored-key wallet component and current CL signer
+
+The separate `framewallet.DependencyRuntime8288()` scans raw mode5 declaration
+frames for scheme0x10, a zero message and the complete nonzero stored authority.
+It preserves the old HASCLAIM runtime bytes and shares authenticated SENDER
+self-call rotation commands. Ordinary tests cover primary/recovery, later and
+unrelated declarations, wrong key halves, explicit messages, zero disabled
+recovery and missing/unsigned authority with no state/fee/nonce changes.
+
+A mandatory native component signs this transaction's actual canonical hash
+with the public qualification SPHINCS key, verifies its direct wrapper, executes
+key rotation, proves the exact dependency set, and replays through genuine block
+proof coverage to the identical state root. Changed transaction bytes cannot
+reuse that authority. No persistent devnet is started. The offline public-only
+fixture helper accepts no secret and adds no signing action to worker IPC/HTTP.
+The native qualification script now includes core/execution; missing inputs fail.
+All execution/framewallet race tests and the genuine native wallet control pass.
+Production key tooling and full devnet/CI qualification remain open.
+
+CL commit96356206a independently preserves old SDK/2404-byte/BLS types and adds
+real SDK0.22/1556-byte verification/signing, strict dual-family dependency pins
+and commit-before-crypto counter adapters. Its local release component checks
+pass; latest fork/state/PTC/producer and authenticated PQ IL/builder remain open.
+See the current gap audit; no final-acceptance row is promoted by this checkpoint.
+
 ## Bogota devnet-3 composition and retained PQ recovery (2026-12-06)
 
 Implemented the merged PROOF/keyed-nonce/ASSERT/recent-root combination with an

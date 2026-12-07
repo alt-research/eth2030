@@ -248,6 +248,18 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 		}()
 	}
 	evm.returnData = nil
+	if frame.Mode == types.ModeDependency8288 {
+		if !evm.forkRules.IsDependency8288 || ctx.Tx.ProofProfile12714() == nil || ctx.Tx.ProofMode12714() != types.ModeProofClaims75fa {
+			return 0, errors.New("dependency frame before explicit EIP-8288 activation")
+		}
+		if _, err := types.DependencyDeclarations8288(ctx.Tx.Frames); err != nil {
+			return 0, err
+		}
+		// The block/wrapper verifier establishes the statement. This declaration
+		// has a successful receipt at its original index and consumes its full
+		// execution limit without calling/warming the resolved target.
+		return 0, nil
+	}
 	if ctx.Tx.ProofProfile12714() != nil && frame.Mode == ctx.Tx.ProofMode12714() {
 		return evm.runProof12714(index)
 	}
@@ -772,6 +784,9 @@ func (evm *EVM) checkFrameValidation(op OpCode, contract *Contract, stack *Stack
 		}
 	case TIMESTAMP:
 		first := f.Tx.ProofCount12714()
+		for first < len(f.Tx.Frames) && f.Tx.Frames[first].Mode == types.ModeDependency8288 {
+			first++
+		}
 		if f.Tx.ProofProfile12714() == nil {
 			for first < len(f.Tx.Frames) && f.Tx.Frames[first].Mode == types.ModeProof8504 {
 				first++

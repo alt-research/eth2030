@@ -1824,3 +1824,14 @@ Priority: mode5 and exact native statements, full wrapper admission/ownership,
 then actual scheduling, PQ IL/builder and source-bound local full-node gates.
 Public presets remain disabled until the explicit experimental profile is
 fully qualified. No original roots, source refs or tests are relaxed.
+
+2026-12-08 M1 foundation: mode5 has independent activation, strict1..256
+declaration/atomic rules, canonical owned dependency resolution, unchanged
+witness-bound identity, raw-declaration intrinsic/floor fees and no-call VM
+dispatch. New independent Python vectors include16/17/256 declarations and
+keyed-PROOF plus long zero ASSERT. They exposed a latest keyed execution-view
+mode inference bug, now fixed without changing any existing fixture. Complete
+core/types and core/vm normal/race suites pass. Public-prefix index/work tests
+include interleaved declarations and recent roots. This is not full-node
+activation: execution receipts, native header binding, wrappers and M3-M8 are
+still pending, and the new profile remains disabled.

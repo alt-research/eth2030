@@ -202,11 +202,15 @@ func (tx *FrameTx8141) Validate() error {
 func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error {
 	if tx.proof12714 {
 		latest := extensions.ProofClaims && extensions.ProofClaimsRevision == LatestProofClaimsRevision
+		if extensions.Dependency8288 && (!latest || extensions.PQ8288 || extensions.Proof8504) {
+			return errors.New("EIP-8288 dependency profile requires latest PROOF and excludes private/8504 rules")
+		}
 		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != extensions.KeyedNonces || len(tx.Signatures) != 0 {
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
 		}
 		p := tx.ProofProfile12714()
 		p.assert7906 = extensions.Assert7906
+		p.dependency8288 = extensions.Dependency8288
 		if len(p.stripped8288) != 0 && !extensions.PQ8288 {
 			return errors.New("stripped proof before explicit PQ8288 profile")
 		}

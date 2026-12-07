@@ -291,6 +291,7 @@ type ForkRules struct {
 	IsEIP8298         bool
 	IsEIP7906         bool
 	IsEIP8504         bool
+	IsDependency8288  bool
 	IsProof12714      bool
 	IsProofClaims     bool
 	IsEIP8298Deferred bool

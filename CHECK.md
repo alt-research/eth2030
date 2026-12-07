@@ -925,6 +925,8 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 
 - [ ] Pin/read current8288/8141/7805 and maintained CL sources; preserve PR198/PR8 and existing private implementations.
 - [ ] M1: independent mode5 activation, canonical codec/identity/dependencies, VM visibility/receipt and intrinsic/floor gas.
+  Foundation implemented and normal/race types/VM suites pass; real processor
+  receipts and full-node activation remain gated on M2/M3.
 - [ ] M2: real SDK exported statement digest/VK binding, exact recursive merge/prune and negative controls.
 - [ ] M3: block/Engine/CL/history validation, unavailable/invalid separation, genesis/recovery isolation.
 - [ ] M4: full wrapper codec, native direct/recursive admission, hash references, atomic ownership and durable coverage.

@@ -11,6 +11,7 @@ import (
 type FrameExtensions struct {
 	KeyedNonces         bool // EIP-8250 replacement envelope under chain authority.
 	PQ8288              bool // Private genesis-selected complete/stripped signature-hash identity.
+	Dependency8288      bool // Explicit latest-draft mode5; distinct from private PQ8288/8504.
 	ProofClaimsRevision string
 	ProofClaims         bool
 	Proof12714          bool

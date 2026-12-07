@@ -13,3 +13,7 @@ The user explicitly scopes this work to our own independent devnet.
 - [ ] Profile and fix retained database startup without deleting history, skipping verification or extending acceptance deadlines.
 - [ ] Preserve every existing expected root/vector/test selection and all prior private signing histories, leaf/root reservations and genesis bindings.
 - [ ] Complete builds, meaningful normal/race/native tests, local devnet acceptance, source-bound evidence and exact-head CI before English PR submission.
+
+- [ ] Use explicitly owned native Docker EL volumes to avoid measured shared-filesystem startup cost; preserve legacy bind campaigns.
+- [ ] Export all stopped EL volumes into verified full snapshots and restore only empty owned volumes, preserving every file/guard and latest signer history.
+- [ ] Compare identical retained backup on both filesystems and qualify whole-node restart/recovery under original deadlines.

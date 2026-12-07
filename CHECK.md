@@ -873,3 +873,9 @@ Detailed source identities, evidence and limits: docs/reviews/pq-full-devnet/.
 - [ ] Preserve private 8288/PQ behavior and complete signing histories; pass local acceptance and exact-head CI before formal PR review.
 
 Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
+
+## Independent PQ8288 native execution storage
+
+- [ ] Explicit owned persistent EL volumes, preserving bind-mode campaigns.
+- [ ] Full cold volume archive verification and empty-volume recovery.
+- [ ] Fresh and retained actual full-node acceptance under original deadlines.

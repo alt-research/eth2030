@@ -1705,3 +1705,9 @@ test selection or signer history may be replaced to claim success.
 See docs/reviews/pq8288-operations/CHECK.md for the working checklist.
 
 The independent native process campaign now passes the complete144-transaction/three-peer workload,57 real on-chain aggregates and two full-inline fallback blocks, retained CL envelopes/private requests, Dora indexing and full three-volume cold backup/empty-target recovery. The cold rehearsal reproduced and fixed the stopped-network RPC-before-resume defect; no initialization, signer rollback, skipped test or expected-root replacement is used. Exact results and remaining mempool-wrapper work are tracked in docs/reviews/pq8288-operations/.
+
+Dora PQC display follow-up starts from immutable PR194/d9d17a2c in a separate
+branch. Its optional authenticated readiness view needs a durable read-only
+credential mount and generated endpoint/worker identity configuration. This
+small operations change must survive compose regeneration without changing EL,
+CL, validator keys, signatures, genesis or any protected expected root.

@@ -3,7 +3,6 @@ import Link from 'next/link';
 import Script from 'next/script';
 import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
 import { EIPS } from '@/data/eips';
-import pqaiChains from '@/data/pqai-chains.json';
 import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
 import { roadmapStatusNames } from '@/lib/roadmap';
 import { THEME_INIT } from '@/lib/theme';
@@ -49,7 +48,6 @@ function searchIndex(): { items: SearchItem[]; names: Record<string, string> } {
     { kind: 'Page', title: 'Remaining work', sub: 'What still needs work, by phase', href: '/roadmap/#remaining-work' },
     { kind: 'Page', title: 'EIP tracker', sub: `${EIPS.length} EIPs and features, with code and tests`, href: '/eips/' },
     { kind: 'Page', title: 'PQ notes', sub: 'Post-quantum research notes for ETH2030', href: '/pq-roadmap/' },
-    { kind: 'Page', title: 'PQAI tracker', sub: 'Ethereum’s move to quantum-safe cryptography', href: '/pqai/' },
     { kind: 'Page', title: 'Terms of Service', sub: 'Legal', href: '/terms/' },
     { kind: 'Page', title: 'Privacy Policy', sub: 'Legal', href: '/privacy/' },
     ...EIPS.map((e) => ({
@@ -59,17 +57,9 @@ function searchIndex(): { items: SearchItem[]; names: Record<string, string> } {
       href: `/eips/${e.id}/`,
       keys: `${e.id} ${e.number ?? ''} ${e.category}`,
     })),
-    ...pqaiChains.chains.map((c) => ({
-      kind: 'Chain' as const,
-      title: c.name,
-      sub: 'Post-quantum progress on another chain',
-      href: `/pqai/chains/${c.id}/`,
-      keys: c.id,
-    })),
   ];
   const names: Record<string, string> = { privacy: 'Privacy', terms: 'Terms' };
   for (const e of EIPS) names[`eips/${e.id}`] = e.number ? `EIP-${e.number}` : e.title;
-  for (const c of pqaiChains.chains) names[`pqai/chains/${c.id}`] = c.name;
   return { items, names };
 }
 
@@ -102,7 +92,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <nav aria-label="Elsewhere">
               <Link href="/roadmap/">Roadmap</Link>
               <Link href="/eips/">EIPs</Link>
-              <Link href="/pqai/">PQAI tracker</Link>
               <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
               <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">Docs</a>
               <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noopener noreferrer">Issues</a>

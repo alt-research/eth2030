@@ -327,34 +327,10 @@ for (const action of ['roadmap', 'github', 'docs']) {
 assert.match(homepageHero, /href="\/roadmap\/"/);
 assert.match(pq, /stub rather than a real signature check/);
 assert.doesNotMatch(home + pq, /65\/65|26\/26 gaps|100% EF State Tests|Live on Sepolia &amp; Mainnet/);
-// PQAI tracker: one card per track, and every marked word has a glossary entry for its pop-up to read.
-const pqai = readFileSync(new URL('../out/pqai/index.html', import.meta.url), 'utf8');
-const pqaiData = readRecord('site/src/data/pqai-tracker.json');
-assert.ok(pqai.includes(`data-pqai-snapshot="${pqaiData.snapshot}"`), 'PQAI tracker snapshot date is missing');
-assert.equal((pqai.match(/data-pq-track=""/g) ?? []).length, pqaiData.tracks.length, 'PQAI tracker must render one card per track');
-const pqaiTerms = [...pqai.matchAll(/data-pq-term="([a-z]+)"/g)].map(match => match[1]);
-assert.ok(pqaiTerms.length > 0, 'PQAI tracker has no explained terms');
-for (const term of new Set(pqaiTerms)) assert.ok(pqai.includes(`id="g-${term}"`), `PQAI glossary entry missing: ${term}`);
-const pqaiListed = new Set(pqaiData.directory.groups.flatMap(group => group.items.map(item => item.url)));
-assert.equal(pqaiListed.size, pqaiData.directory.total, 'PQAI link directory lists a link twice');
-assert.equal((pqai.match(/data-pq-link="/g) ?? []).length, pqaiData.directory.total, 'PQAI link directory must render every link');
-// Only the tracker's own markup: the site header and footer around it link to GitHub and docs.
-const pqaiOwn = pqai.slice(pqai.indexOf('data-pq-root'), pqai.includes('site-foot') ? pqai.indexOf('site-foot') : undefined);
-for (const match of pqaiOwn.matchAll(/<a href="(https:\/\/[^"]+)"[^>]*target="_blank"/g)) {
-  assert.ok(pqaiListed.has(match[1].replaceAll('&amp;', '&')), `PQAI page links to a source its directory does not list: ${match[1]}`);
-}
-assert.match(pq, /href="\/pqai\/"/, 'PQ notes must link to the PQAI tracker');
-// Other chains: the tracker lists every chain and links to its page; each page exists and shows both stages.
-const chainData = readRecord('site/src/data/pqai-chains.json');
-assert.ok(chainData.chains.length > 0, 'PQAI chains data is empty');
-for (const chain of chainData.chains) {
-  assert.ok(pqai.includes(`href="/pqai/chains/${chain.id}/"`), `PQAI tracker does not link to the ${chain.id} page`);
-  const chainPage = readFileSync(new URL(`../out/pqai/chains/${chain.id}/index.html`, import.meta.url), 'utf8');
-  assert.ok(chainPage.includes(chain.name), `PQAI chain page for ${chain.id} lacks its name`);
-  for (const side of ['accounts', 'consensus']) assert.ok(chain[side].stage === null || (Number.isInteger(chain[side].stage) && chain[side].stage >= 0 && chain[side].stage <= 6), `${chain.id} ${side} stage out of range`);
-  // An X post may be called first-hand only with a link to the post itself.
-  for (const account of chain.x) for (const post of account.posts) if (post.read === 'x' || post.read === 'mirror') assert.match(post.url, /^https:\/\/(x|twitter)\.com\/[^/]+\/status\//, `${chain.id}: first-hand X post without a post link`);
-}
+// The PQAI tracker moved to pqtracker.xyz: the PQ notes link there and old /pqai/ links redirect.
+assert.match(pq, /href="https:\/\/pqtracker\.xyz\/"/, 'PQ notes must link to the PQ Tracker');
+const pqaiMoved = readFileSync(new URL('../out/pqai/index.html', import.meta.url), 'utf8');
+assert.match(pqaiMoved, /http-equiv="refresh" content="0; url=https:\/\/pqtracker\.xyz\//, '/pqai/ must redirect to pqtracker.xyz');
 assert.match(home, /href="\/eips\/"[^>]*>EIP Progress Tracker/);
 assert.match(homepageRoadmap, /href="\/roadmap\/"/);
 assert.doesNotMatch(homepageRoadmap, /data-status="complete"/, 'Homepage work list contains a complete entry');

@@ -21,6 +21,6 @@ export default function PQRoadmapPage() {
     </div>
     <h2 className="text-2xl font-bold mt-16 mb-4 text-eth-purple">Primary sources</h2>
     <ul className="space-y-3 text-sm leading-6"><li><a className="text-eth-teal underline" href="https://strawmap.org/">EF Architecture Strawmap and current drawing</a></li><li><a className="text-eth-teal underline" href="https://blog.ethereum.org/2026/09/07/protocol-priorities">EF Protocol: Current and Emerging Priorities, September 2026</a></li><li><a className="text-eth-teal underline" href="https://eips.ethereum.org/EIPS/eip-8141">EIP-8141: Frame Transaction</a></li></ul>
-    <p className="mt-10 text-sm leading-7 text-eth-text/80">For where the wider Ethereum effort stands, workstream by workstream, see the <Link className="text-eth-teal underline" href="/pqai/">PQAI Tracker</Link>.</p>
+    <p className="mt-10 text-sm leading-7 text-eth-text/80">For where Ethereum and other chains stand on post-quantum work, see the <a className="text-eth-teal underline" href="https://pqtracker.xyz/">PQ Tracker</a>.</p>
   </div></main>;
 }

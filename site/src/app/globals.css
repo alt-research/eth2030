@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
-/* ETH2030 site styles. Same palette, type and components as the PQ Tracker (pqtracker.xyz) and
-   the PQAI tracker (/pqai/). Colours are variables, so the light theme only swaps variables.
+/* ETH2030 site styles. Same palette, type and components as the PQ Tracker (pqtracker.xyz).
+   Colours are variables, so the light theme only swaps variables.
    The Tailwind eth-* colours used across the pages point at the same variables. */
 
 @theme inline {
@@ -102,11 +102,6 @@ details > summary{cursor:pointer}
 .foot{margin-top:4.6rem; border-top:1px solid var(--line); padding-block:1.6rem 3.6rem; color:var(--fg-2); font-size:.84rem; line-height:1.6; display:flex; flex-wrap:wrap; gap:.6rem 2rem; justify-content:space-between}
 .foot a{color:var(--fg); text-decoration:underline; text-decoration-color:var(--lilac); text-underline-offset:.2em}
 .foot nav{display:flex; flex-wrap:wrap; gap:.4rem 1.2rem}
-
-/* The PQAI tracker brings its own sticky section bar and footer, so the site bar scrolls away
-   there and the site footer stays out. */
-body:has([data-pq-root]) .site-bar{position:relative}
-body:has([data-pq-root]) .site-foot{display:none}
 
 /* Homepage hero: name, line, actions; fork progress as a meter list beside it */
 .hero{max-width:72rem; margin-inline:auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,22rem); gap:2rem 3.5rem; align-items:center; padding:3.4rem 0 1rem}

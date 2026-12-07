@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-08",
+  "scope": "Independent SDK0.22 aggregation service, local native re-verification and actual Node/RLPx/recovery checkpoint; not full PQ IL/new-schema devnet or hosted CI acceptance",
+  "sdk_revision": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "proof_protocol": 5,
+  "ipc": 3,
+  "worker_sha256": "416fdc58b86375ef246487f9c2764d2734de44ed29abfbcdbfcd590e2cb682f6",
+  "sources": {
+    "pkg/core/dependency8288/worker.go": "4b818cee079f460b2da38a201b274b41b8fc6042ccc86620392e2a9c50f714a9",
+    "pkg/core/dependency8288/prover_client.go": "6ae5857ce0b2c0f1238c2a2dcefa315a826088791f76080046c4ce592a3949df",
+    "pkg/core/dependency8288/prover_request.go": "731e909e04ec3ba25462513fbd1b8b940e2a0ae4dea1177e1e4e996a9c5aa024",
+    "pkg/core/dependency8288/prover_service.go": "ed057f3481677d9ea31468e4f2b3498412b60986c2e2795b30c917f659088ea4",
+    "pkg/core/dependency8288/native_integration_test.go": "2e08d2c62ddeed6e63fc3bfbfd04a36c6f040fb6a361e0517df201a5a35f4fed",
+    "pkg/node/node.go": "b5ebfe97b7abc0f7d30075ddcc1169eff123e92e0dadc31c3b962ebf983dced6",
+    "pkg/node/config.go": "51ca53bc4891e22b788e050df5778f81cafced4e5ad6e59dc660003d158ef94b",
+    "pkg/node/dependency8288_native_test.go": "2462eee384df4e85ad696433bac6c8baba0ae579a358ff00569ae040c2b3f3c6",
+    "pkg/cmd/dependency8288-aggregator/main.go": "ef6b78ff67d479d0f9b0743f3980f7a0c26ee621b9c965cf78acccef478a6470"
+  },
+  "logs": {
+    "eth2030-mode5-service-race.log": "085f6e7729ac7b8fc9f32926e0bccd91c62b94d1277010816e33adb67f27aabe",
+    "eth2030-mode5-service-native.log": "73004ddd71c6d3f8acd7cd7d6fe3bd9dc8cf9f3f7ae6091b5122e27b121060aa",
+    "eth2030-mode5-service-node-native.log": "15c7bc91db4b2f86a3c667e14fc06c589899253474535c82c82261d2cba722d1"
+  }
+}

@@ -9,6 +9,8 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -89,6 +91,62 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 	if err = r.VerifyXMSS(ctx, xmss.Key, xmss.Message, make([]byte, 2404)); !errors.Is(err, ErrRejected) {
 		t.Fatal("legacy XMSS shape reinterpreted", err)
 	}
+	t.Run("independent-aggregation-service-local-verification", func(t *testing.T) {
+		handler, err := NewProverService(r, testProverToken, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		server := httptest.NewServer(handler)
+		defer server.Close()
+		remote, err := NewRemoteProver(server.URL, testProverToken, hex.EncodeToString(sum[:]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		consumer, err := NewRunnerWithProver(binary, hex.EncodeToString(sum[:]), receipt.VerifyingKey, 1, remote)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer consumer.Close()
+		if err = consumer.Ready(ctx); err != nil {
+			t.Fatal(err)
+		}
+		var merged Artifact
+		read("merged", &merged)
+		keep := merged.Claims[:1]
+		artifact, err := consumer.Prove(ctx, []Artifact{merged}, nil, keep)
+		if err != nil || len(artifact.Claims) != 1 {
+			t.Fatal("real external exact-prune proof failed", err)
+		}
+		if err = r.Verify(ctx, artifact.Proof, keep); err != nil {
+			t.Fatal("independent worker rejected external result", err)
+		}
+		status, err := remote.Status(ctx)
+		if err != nil || status.ProofRequests != 1 || status.CompletedProofs != 1 {
+			t.Fatal("service did not account for actual proof generation", err)
+		}
+		// An authenticated service is still untrusted. Return matching identities
+		// and claims with a genuinely invalid proof; local crypto must reject it.
+		bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+			w.Header().Set(ProverWorkerHeader, hex.EncodeToString(sum[:]))
+			_ = json.NewEncoder(w).Encode(response{Version: ProtocolVersion, LeanVMRevision: LeanVMRevision, ProofProtocol: ProofProtocol, Profile: Profile, VerifyingKey: receipt.VerifyingKey, Status: "proved", Claims: artifact.Claims, Proof: []byte{1, 2, 3}})
+		}))
+		defer bad.Close()
+		untrusted, err := NewRemoteProver(bad.URL, testProverToken, hex.EncodeToString(sum[:]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		bound, err := NewRunnerWithProver(binary, hex.EncodeToString(sum[:]), receipt.VerifyingKey, 1, untrusted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer bound.Close()
+		if _, err = bound.Prove(ctx, []Artifact{merged}, nil, keep); !errors.Is(err, ErrUnavailable) {
+			t.Fatal("service output bypassed local native verification", err)
+		}
+		if err = bound.Verify(ctx, artifact.Proof, keep); err != nil {
+			t.Fatal("service failure disabled independent local verification", err)
+		}
+	})
 	var signatures []Signature
 	read("signatures", &signatures)
 	if len(signatures) != 2 {

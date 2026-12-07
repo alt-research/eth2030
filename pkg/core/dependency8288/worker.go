@@ -137,6 +137,8 @@ func Claims(deps []types.FrameDependency8288) ([]Claim, error) {
 
 type Runner struct {
 	binary, directory string
+	workerSHA256      string
+	prover            *RemoteProver
 	vk                [32]byte
 	slots             chan struct{}
 	ctx               context.Context
@@ -149,9 +151,15 @@ type Runner struct {
 // NewRunner pins an immutable executable AND a genesis-bound native VK. A
 // successful ready response cannot silently select another verification key.
 func NewRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int) (*Runner, error) {
+	return NewRunnerWithProver(binary, expectedSHA256, vk, maxJobs, nil)
+}
+func NewRunnerWithProver(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *RemoteProver) (*Runner, error) {
 	expected, err := hex.DecodeString(expectedSHA256)
 	if err != nil || len(expected) != 32 || vk == ([32]byte{}) || maxJobs < 1 || maxJobs > 16 {
 		return nil, errors.New("invalid native worker configuration")
+	}
+	if prover != nil && prover.worker != hex.EncodeToString(expected) {
+		return nil, errors.New("remote mode5 worker receipt differs")
 	}
 	source, err := os.Open(binary)
 	if err != nil {
@@ -191,7 +199,7 @@ func NewRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int) (*Runner
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	ok = true
-	return &Runner{binary: path, directory: dir, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}, nil
+	return &Runner{binary: path, directory: dir, workerSHA256: hex.EncodeToString(expected), prover: prover, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}, nil
 }
 func (r *Runner) Close() {
 	r.mu.Lock()
@@ -199,6 +207,9 @@ func (r *Runner) Close() {
 	r.cancel()
 	r.mu.Unlock()
 	r.jobs.Wait()
+	if r.prover != nil {
+		r.prover.Close()
+	}
 	os.RemoveAll(r.directory)
 }
 func (r *Runner) VerifyingKey() [32]byte { return r.vk }
@@ -239,15 +250,24 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 	defer cancel()
 	stop := context.AfterFunc(r.ctx, cancel)
 	defer stop()
-	command := exec.CommandContext(job, r.binary, "--serve-one")
-	command.Stdin = bytes.NewReader(raw)
-	output := &boundedOutput{limit: MaxResponseBytes}
-	command.Stdout = output
-	command.Stderr = io.Discard
-	if err := command.Run(); err != nil {
-		return out, fmt.Errorf("%w: native process: %v", ErrUnavailable, err)
+	var result []byte
+	if req.Action == "prove" && r.prover != nil {
+		result, err = r.prover.prove(job, raw)
+		if err != nil {
+			return out, err
+		}
+	} else {
+		command := exec.CommandContext(job, r.binary, "--serve-one")
+		command.Stdin = bytes.NewReader(raw)
+		output := &boundedOutput{limit: MaxResponseBytes}
+		command.Stdout = output
+		command.Stderr = io.Discard
+		if err := command.Run(); err != nil {
+			return out, fmt.Errorf("%w: native process: %v", ErrUnavailable, err)
+		}
+		result = output.Bytes()
 	}
-	d := json.NewDecoder(bytes.NewReader(output.Bytes()))
+	d := json.NewDecoder(bytes.NewReader(result))
 	d.DisallowUnknownFields()
 	if err := d.Decode(&out); err != nil {
 		return out, fmt.Errorf("%w: response: %v", ErrUnavailable, err)
@@ -287,6 +307,9 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 }
 func (r *Runner) Ready(ctx context.Context) error {
 	_, err := r.call(ctx, request{Version: ProtocolVersion, Action: "ready"})
+	if err == nil && r.prover != nil {
+		return r.prover.Ready(ctx)
+	}
 	return err
 }
 func (r *Runner) VerifyHeader(ctx context.Context, proof []byte, digest types.Hash) error {

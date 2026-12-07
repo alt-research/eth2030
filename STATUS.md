@@ -1927,3 +1927,18 @@ race shape checks pass. Public inputs only: no signing keys or counter actions
 were added to the worker API. This does not activate new CL schemas, latest
 registration contracts or PQ IL; their integration and final devnet/CI remain
 required. Source/binary/log hashes are recorded in xmss022-qualification.json.
+
+2026-12-08 independent SDK0.22 service checkpoint: added the separate
+dependency8288-aggregator command, authenticated bounded /v3/proofs service,
+receipt/SDK/profile/VK health checks and distinct EL flags. Remote generation
+never replaces the local immutable verifier; genuine exact-prune generation
+passes, and an authenticated matching-identity service returning a malformed
+proof is rejected by local crypto. Service failure does not disable local
+verification. Actual Node startup with a separately owned service worker,
+RLPx wrapper/hash-reference recovery and aggregate-only cold replay pass.
+Service/CLI/node race tests, vet and both local binaries build successfully.
+Native package qualification is serial to bound proof-worker peak memory;
+all original tests remain selected. The old private service is unchanged.
+Source/log hashes are recorded in service022-qualification.json. Latest CL
+schemas, PQ IL/builder, real wallet and complete fresh-devnet/hosted-CI gates
+remain open, so no PR or full-devnet completion is claimed.

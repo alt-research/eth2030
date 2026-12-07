@@ -165,6 +165,8 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.StringVar(&cfg.Dependency8288Worker, "dependency8288.worker", cfg.Dependency8288Worker, "pinned SDK protocol5 worker for the independent mode5 genesis")
 	fs.StringVar(&cfg.Dependency8288WorkerSHA256, "dependency8288.worker-sha256", cfg.Dependency8288WorkerSHA256, "SHA-256 from the protocol5 worker build receipt")
 	fs.IntVar(&cfg.Dependency8288WorkerJobs, "dependency8288.worker-jobs", cfg.Dependency8288WorkerJobs, "maximum concurrent mode5 worker jobs (default1)")
+	fs.StringVar(&cfg.Dependency8288ProverURL, "dependency8288.prover-url", cfg.Dependency8288ProverURL, "independent SDK0.22 mode5 proving service; verification remains local")
+	fs.StringVar(&cfg.Dependency8288ProverToken, "dependency8288.prover-token", cfg.Dependency8288ProverToken, "path to the mode5 service authentication token")
 	fs.StringVar(&cfg.PQ8288Worker, "pq8288.worker", cfg.PQ8288Worker, "pinned leanVM helper executable for the explicit private PQ8288 genesis")
 	fs.StringVar(&cfg.PQ8288WorkerSHA256, "pq8288.worker-sha256", cfg.PQ8288WorkerSHA256, "SHA-256 from the helper's actual build receipt")
 	fs.IntVar(&cfg.PQ8288WorkerJobs, "pq8288.worker-jobs", cfg.PQ8288WorkerJobs, "maximum concurrent private PQ8288 worker jobs (default 2)")

@@ -32,6 +32,41 @@ leaf binding, changed message/key/path/leaf, range overflow and refusal of the
 historical2404-byte shape. This primitive is not a claim that the new CL schema,
 durable counter, PQ IL or latest registration contracts are already activated.
 
+## Independent aggregation service
+
+Build the service from the main Go module with
+`go -C pkg build -o /absolute/bin/dependency8288-aggregator ./cmd/dependency8288-aggregator`.
+It is separate from `pq8288-aggregator`, which retains its IPC2/proof1 backend.
+Create an owned0600 file containing32 random hex-encoded bytes, then run:
+
+```sh
+/absolute/bin/dependency8288-aggregator \
+  --listen 127.0.0.1:8390 --worker /absolute/bin/eth2030-dependency8288-worker \
+  --worker-sha256 ACTUAL_BUILD_SHA256 --token-file /absolute/private/mode5.token --jobs 1
+/absolute/bin/dependency8288-aggregator health --url http://127.0.0.1:8390 \
+  --worker-sha256 ACTUAL_BUILD_SHA256 --token-file /absolute/private/mode5.token
+```
+
+Health must report the exact profile, SDK revision, proof protocol5, IPC3,
+native VK and worker receipt. The authenticated proving endpoint is
+`POST /v3/proofs`; it accepts bounded public proving jobs only. Verification,
+XMSS signing, secrets and counter allocation are not service actions. Admission
+is bounded before reading large bodies. Requests have a two-minute deadline;
+shutdown cancels native work and drains the HTTP server. Tokens are never logged.
+
+For a genesis explicitly selecting this mode5 profile, configure the EL with
+`--dependency8288.worker`, `--dependency8288.worker-sha256`,
+`--dependency8288.prover-url` and `--dependency8288.prover-token`. Both ends
+currently pin the same-platform worker executable receipt. The EL still owns
+its separate local verifier and verifies every returned exact-keep proof.
+Wrong service identity, changed claims, malformed proof or service downtime
+remain availability failures; an authenticated server is not crypto authority.
+Already available aggregates can still be verified locally during prover failure.
+
+These commands qualify the independent service. They do not create a complete
+new1556-byte CL genesis; the new schema/counter/IL/builder acceptance gates in
+the development plan must be completed before claiming that network works.
+
 ## Explicit experimental statement binding
 
 EIP8288 at7188434f still leaves `DEPS_HASH` and `AGGREGATED_VK` TBD. This project

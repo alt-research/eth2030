@@ -18,6 +18,8 @@ type Config struct {
 	Dependency8288Worker       string
 	Dependency8288WorkerSHA256 string
 	Dependency8288WorkerJobs   int
+	Dependency8288ProverURL    string
+	Dependency8288ProverToken  string
 	// Private PQ8288 uses an explicitly pinned disposable leanVM helper.
 	PQ8288Worker       string
 	PQ8288WorkerSHA256 string
@@ -363,6 +365,9 @@ func DefaultConfig() Config {
 
 // Validate checks configuration values for correctness.
 func (c *Config) Validate() error {
+	if (c.Dependency8288ProverURL == "") != (c.Dependency8288ProverToken == "") {
+		return errors.New("mode5 proof service requires both URL and token file")
+	}
 	if (c.PQ8288ProverURL == "") != (c.PQ8288ProverToken == "") {
 		return errors.New("PQ8288 proof service requires both URL and token file")
 	}

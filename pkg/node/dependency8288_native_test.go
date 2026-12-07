@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"math/big"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -40,6 +41,25 @@ func TestNativeMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
 	cfg.EngineAuthToken = "mode5-node-native-test"
 	cfg.GenesisPath = filepath.Join(cfg.DataDir, "genesis.json")
 	cfg.Dependency8288Worker, cfg.Dependency8288WorkerSHA256 = binary, hex.EncodeToString(sum[:])
+	// Use a separately owned service worker. Node verification and replay keep
+	// their own immutable worker even when proving is configured remotely.
+	serviceWorker, err := dependency8288.NewRunner(binary, hex.EncodeToString(sum[:]), [32]byte(chainConfig.Dependency8288.VerifyingKey), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(serviceWorker.Close)
+	const serviceToken = "4444444444444444444444444444444444444444444444444444444444444444"
+	handler, err := dependency8288.NewProverService(serviceWorker, serviceToken, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	service := httptest.NewServer(handler)
+	t.Cleanup(service.Close)
+	cfg.Dependency8288ProverURL = service.URL
+	cfg.Dependency8288ProverToken = filepath.Join(cfg.DataDir, "mode5-prover.token")
+	if err = os.WriteFile(cfg.Dependency8288ProverToken, []byte(serviceToken), 0600); err != nil {
+		t.Fatal(err)
+	}
 	if err = os.WriteFile(cfg.GenesisPath, genesis, 0600); err != nil {
 		t.Fatal(err)
 	}

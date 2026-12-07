@@ -391,12 +391,26 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		if jobs == 0 {
 			jobs = 1
 		}
-		runner, err := dependency8288.NewRunner(config.Dependency8288Worker, config.Dependency8288WorkerSHA256, [32]byte(chainConfig.Dependency8288.VerifyingKey), jobs)
+		var prover *dependency8288.RemoteProver
+		if config.Dependency8288ProverURL != "" {
+			token, err := dependency8288.ReadProverTokenFile(config.Dependency8288ProverToken)
+			if err != nil {
+				return nil, err
+			}
+			prover, err = dependency8288.NewRemoteProver(config.Dependency8288ProverURL, token, config.Dependency8288WorkerSHA256)
+			if err != nil {
+				return nil, err
+			}
+		}
+		runner, err := dependency8288.NewRunnerWithProver(config.Dependency8288Worker, config.Dependency8288WorkerSHA256, [32]byte(chainConfig.Dependency8288.VerifyingKey), jobs, prover)
 		if err != nil {
+			if prover != nil {
+				prover.Close()
+			}
 			return nil, err
 		}
 		n.dependency8288Runner = runner
-	} else if config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 {
+	} else if config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 || config.Dependency8288ProverURL != "" || config.Dependency8288ProverToken != "" {
 		return nil, errors.New("mode5 worker flags require the independent dependency8288 genesis profile")
 	}
 	if chainConfig.IsPQ8288(genesis.Time()) || chainConfig.IsDependency8288(genesis.Time()) && chainConfig.IsPQRequests(genesis.Time()) {

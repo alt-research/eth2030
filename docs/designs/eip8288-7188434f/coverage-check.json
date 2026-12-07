@@ -1,0 +1,12 @@
+{
+  "source_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "source_lines": 597,
+  "source_sections": 49,
+  "constants": 14,
+  "requirements": 151,
+  "runtime_requirements": 120,
+  "draft_test_scenarios": 11,
+  "design_sections": 16,
+  "runtime_conformance_claimed": false,
+  "scope": "Mechanical source coverage and links; human semantic review and all runtime gates remain necessary."
+}

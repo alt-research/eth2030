@@ -1750,3 +1750,14 @@ dab7dafa in an isolated worktree. Authoritative draft7188434f uses mode5 and
 charges dependency-proof intrinsic gas under the calldata floor; local readonly
 refs lag these rules. Existing private genesis and all implementations remain
 unchanged. Track draft TBDs and reserved leanSTARK rejection explicitly.
+
+Complete EIP-8288 design now accounts for597 lines,49 sections,14 constants
+and all11 draft test scenarios:120 runtime obligations and31 context records.
+Sixteen design sections define activation/identity, mode5, exact native
+statements, gas/floor, Engine/CL retention, atomic ownership, wrappers, actual
+peer protocol, scheduling/reorg, FOCIL, builder and source-bound acceptance.
+Twelve ADRs record explicit project choices and unresolved upstream assignments.
+All8 tamper controls pass under normal and optimized Python; main EL binary
+build passes. This is M0 only: M1-M8 implementation/native/process qualification
+is explicitly pending, and no runtime conformance is claimed. Existing private
+genesis, source refs, runtime services and expected roots remain unchanged.

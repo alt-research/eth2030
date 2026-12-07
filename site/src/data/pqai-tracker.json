@@ -1,7 +1,7 @@
 {
   "snapshot": "4 Dec 2026",
-  "updated": "5 Dec 2026",
-  "linkCount": 235,
+  "updated": "7 Dec 2026",
+  "linkCount": 243,
   "stages": [
     "Research",
     "Draft spec",
@@ -37,7 +37,7 @@
       "id": "timeline",
       "nav": "Timeline",
       "title": "Timeline",
-      "line": "14 dated milestones"
+      "line": "15 dated milestones"
     },
     {
       "id": "chains",
@@ -61,7 +61,7 @@
       "id": "links",
       "nav": "Links",
       "title": "Sources",
-      "line": "235 links, grouped by track"
+      "line": "243 links, grouped by track"
     },
     {
       "id": "glossary",
@@ -224,8 +224,8 @@
     },
     {
       "label": "Trigger",
-      "headline": "A US statement, then an unconfirmed claim",
-      "text": "On 2 Dec the White House cyber office, the NSA and CISA said US companies building frontier AI models had disclosed discoveries that affect some cryptography in use, but judged them no immediate, widespread threat ([joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)). It names no algorithm. On 3 Dec Justin Drake said a frontier AI model found an improved classical attack on {{ecdsa|elliptic-curve}} discrete log. [Press reports](https://tech.yahoo.com/cybersecurity/articles/justin-drake-says-ai-found-182208610.html) say the runtime is not public and no lab or agency has confirmed it. An Ethereum Foundation statement was promised at {{acde|ACDE}} #250. None was on the [EF blog](https://blog.ethereum.org) at this snapshot.",
+      "headline": "A US statement, an unconfirmed claim, then a warning",
+      "text": "On 2 Dec the White House cyber office, the NSA and CISA said US companies building frontier AI models had disclosed discoveries that affect some cryptography in use, but judged them no immediate, widespread threat ([joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities)). It names no algorithm. On 3 Dec Justin Drake said a frontier AI model found an improved classical attack on {{ecdsa|elliptic-curve}} discrete log. [Press reports](https://tech.yahoo.com/cybersecurity/articles/justin-drake-says-ai-found-182208610.html) say the runtime is not public and no lab or agency has confirmed it. An Ethereum Foundation statement was promised at {{acde|ACDE}} #250. None was on the [EF blog](https://blog.ethereum.org) at this snapshot. After the snapshot, on 6 Dec, the Foundation said {{bncurve|BN254}}, a curve behind Tornado Cash and other SNARK systems, should be treated as insecure even against classical attackers ([EF blog](https://blog.ethereum.org/en/2026/12/06/bn254-security-warning)). Ethereum L1 is not at risk, but privacy pools on the curve held $539.67M on 7 Dec ([ETHBEAT](https://ethbeat.org/privacy/bn254-flows)).",
       "tone": "t-white"
     }
   ],
@@ -565,6 +565,10 @@
       "what": "In [EIP-8288](https://eips.ethereum.org/EIPS/eip-8288) a transaction declares dependencies (scheme, data hash, verification-key hash) in a frame that is never executed. {{mempool|Mempool}} nodes {{aggregation|re-aggregate}} once a second and the {{builder|builder}} supplies one recursive STARK that block validity requires. A {{leansphincs|leanSPHINCS}} dependency costs 3,000 {{gas|gas}} of verification in the {{eip|EIP}}’s constants, plus 30,000 gas of intrinsic cost for each declared dependency. The [tracker](https://eip8141.io/pq-roadmap) notes that only the leanSPHINCS scheme is usable until the STARK scheme’s digest is defined.",
       "latest": [
         {
+          "date": "6 Dec",
+          "text": "Drake named leanPCS as a planned upgrade for post-quantum privacy and proofs ([post](https://x.com/drakefjustin/status/2129579814008893844)), and Vitalik Buterin wants it on mainnet as soon as possible ([post](https://x.com/VitalikButerin/status/2129619575419617493)). The [draft EIP](https://github.com/leanEthereum/leanPCS/blob/main/eip-draft_leanPCS.md), written by Greg Hirsch on 1 Nov, lets transactions declare polynomial-commitment claims through EIP-8288 and EIP-8141, and proves all of a block’s openings in one {{stark|STARK}}."
+        },
+        {
           "date": "30 Nov",
           "text": "[ACDT #105](https://forkcast.org/calls/acdt/105) kept aggregation out of the bogota devnet series until its place in Hegotá is confirmed. A separate PQ execution devnet was proposed."
         },
@@ -643,11 +647,15 @@
         {
           "label": "EIP history",
           "url": "https://github.com/ethereum/EIPs/commits/master/EIPS/eip-8288.md"
+        },
+        {
+          "label": "leanPCS draft",
+          "url": "https://github.com/leanEthereum/leanPCS/blob/main/eip-draft_leanPCS.md"
         }
       ],
       "links": {
         "group": "agg",
-        "count": 15
+        "count": 16
       }
     },
     {
@@ -784,6 +792,10 @@
       "summary": "Replace validator {{bls|BLS}} signatures with hash-based XMSS, with {{stark|STARK}} proofs standing in for BLS {{aggregation|aggregation}}. Devnets run, but the consensus design is undecided.",
       "what": "[EIP-8530](https://ethereum-magicians.org/t/eip-8530-post-quantum-consensus-signatures/30592), opened on 3 Dec, swaps BLS for XMSS at a {{fork|fork}}. Validators and {{builder|builders}} register XMSS keys beforehand through [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483), and those that have not are exited. Two designs compete. {{gasper|PQ Gasper}} keeps today’s protocol and is the faster emergency route. PQ decoupled consensus is the preferred end state and is still in research. EIP-8530 requires EIP-8205, which was declined for Hegotá, so the full signature swap targets a later fork. Only key registration is aimed at Hegotá. pq-devnet-1 runs post-quantum from genesis, so it does not test a switch from BLS, and its blobs still use KZG proofs.",
       "latest": [
+        {
+          "date": "6 Dec",
+          "text": "Vitalik Buterin said BLS12-381, the curve behind validators’ {{bls|BLS}} signatures, is no longer comfortably safe and may be within nation-state reach. He said plans for a bare-bones move to post-quantum consensus have been accelerated ([post](https://x.com/VitalikButerin/status/2129619575419617493))."
+        },
         {
           "date": "5 Dec",
           "text": "A consensus-specs pull request moves key registration (EIP-8483) into Heze ([#5933](https://github.com/ethereum/consensus-specs/pull/5933)). The day before, [#5927](https://github.com/ethereum/consensus-specs/pull/5927) removed FOCIL from Heze."
@@ -1088,6 +1100,14 @@
       "what": "[pqai27](https://ethereum-magicians.org/t/an-ethlabs-view-on-post-quantum-and-post-ai-timelines-pqai27/30351) defines post-AI as two things: cryptography built on as few assumptions as possible, since nobody knows how strong AI mathematics will get, and clients hardened with formal verification and client diversity against models that find vulnerabilities at scale. The {{hash|hash-based}} direction covers the first, and formal verification work the second.",
       "latest": [
         {
+          "date": "6 Dec",
+          "text": "The Foundation said {{bncurve|BN254}} should be treated as insecure even against classical attackers, and told Tornado Cash users to withdraw ([EF blog](https://blog.ethereum.org/en/2026/12/06/bn254-security-warning)). Drake called it the end of an era for curve-based SNARKs on Ethereum and asked teams to move to hash-based ones without rushing ([post](https://x.com/drakefjustin/status/2129579814008893844)). [PQ Tracker](https://pqtracker.xyz/bn254/) lists the apps, rollups and bridges that depend on the curve."
+        },
+        {
+          "date": "6 Dec",
+          "text": "Vitalik Buterin put BN254 at about 78 bits before any new attack ([post](https://x.com/VitalikButerin/status/2129619575419617493)). Ledger’s CTO Charles Guillemet said no attack, cost or security level has been published ([thread](https://x.com/P3b7_/status/2129627514158956732)). A fully costed estimate puts an attack on BN254 at about 2^95.4 instructions and finds no practical break today ([ePrint 2026/2831](https://eprint.iacr.org/2026/2831))."
+        },
+        {
           "date": "3 Dec",
           "text": "FOCIL’s champions withdrew it, citing that week’s NSA announcement and statements from major US companies. Drake separately claimed an AI-found classical attack on elliptic curves, which is unconfirmed ([press](https://tech.yahoo.com/cybersecurity/articles/justin-drake-says-ai-found-182208610.html))."
         },
@@ -1140,11 +1160,15 @@
         {
           "label": "US joint statement, 2 Dec",
           "url": "https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities"
+        },
+        {
+          "label": "EF BN254 warning",
+          "url": "https://blog.ethereum.org/en/2026/12/06/bn254-security-warning"
         }
       ],
       "links": {
         "group": "ai",
-        "count": 16
+        "count": 20
       }
     }
   ],
@@ -1524,28 +1548,35 @@
       "url": "https://ethereum-magicians.org/t/all-core-devs-execution-acde-250-december-3-2026/30463",
       "kind": "gov",
       "highlight": true
+    },
+    {
+      "date": "6 Dec",
+      "text": "The Foundation says BN254, the curve behind Tornado Cash and other SNARK systems, should be treated as insecure even against classical attackers. Ethereum L1 is not at risk.",
+      "url": "https://blog.ethereum.org/en/2026/12/06/bn254-security-warning",
+      "kind": "event",
+      "highlight": false
     }
   ],
   "directory": {
-    "total": 235,
+    "total": 243,
     "kinds": [
       {
         "id": "site",
         "tag": "Site",
         "label": "Sites and trackers",
-        "count": 30
+        "count": 32
       },
       {
         "id": "spec",
         "tag": "Spec",
         "label": "Specs and proposals",
-        "count": 42
+        "count": 43
       },
       {
         "id": "post",
         "tag": "Post",
         "label": "Posts and notes",
-        "count": 65
+        "count": 69
       },
       {
         "id": "call",
@@ -1575,7 +1606,7 @@
         "id": "paper",
         "tag": "Paper",
         "label": "Papers",
-        "count": 9
+        "count": 10
       },
       {
         "id": "news",
@@ -2531,6 +2562,14 @@
             "host": "GitHub",
             "date": "24 Nov 2026",
             "note": "Closed unmerged on 30 Nov."
+          },
+          {
+            "kind": "spec",
+            "title": "leanPCS (draft EIP)",
+            "url": "https://github.com/leanEthereum/leanPCS/blob/main/eip-draft_leanPCS.md",
+            "host": "github.com",
+            "date": "1 Nov 2026",
+            "note": "Proves a block’s polynomial-commitment openings in one STARK. Requires EIP-8141 and EIP-8288."
           }
         ]
       },
@@ -3477,6 +3516,38 @@
             "host": "cisa.gov",
             "date": "2 Dec 2026",
             "note": "The White House cyber office, the NSA and CISA, on AI-found advances against some cryptography."
+          },
+          {
+            "kind": "post",
+            "title": "Justin Drake on X: BN254 warning",
+            "url": "https://x.com/drakefjustin/status/2129579814008893844",
+            "host": "x.com",
+            "date": "6 Dec 2026",
+            "note": "The end of an era for curve-based SNARKs. Move to hash-based ones without rushing."
+          },
+          {
+            "kind": "post",
+            "title": "Vitalik Buterin on X: why BN254 is treated as insecure",
+            "url": "https://x.com/VitalikButerin/status/2129619575419617493",
+            "host": "x.com",
+            "date": "6 Dec 2026",
+            "note": "About 78 bits before new attacks. BLS12-381 is no longer comfortably safe."
+          },
+          {
+            "kind": "post",
+            "title": "Charles Guillemet on X: how credible is the BN254 warning",
+            "url": "https://x.com/P3b7_/status/2129627514158956732",
+            "host": "x.com",
+            "date": "6 Dec 2026",
+            "note": "No attack, cost or security level has been published."
+          },
+          {
+            "kind": "paper",
+            "title": "Twisted Towers: Fully Costed Special Tower NFS Attacks on BLS12-381 and BN254",
+            "url": "https://eprint.iacr.org/2026/2831",
+            "host": "IACR ePrint",
+            "date": "2 Dec 2026",
+            "note": "About 2^95.4 instructions for BN254 and 2^120.4 for BLS12-381. No practical break today."
           }
         ]
       },
@@ -3580,6 +3651,30 @@
             "host": "YouTube",
             "date": "",
             "note": "Skas · Devcon 8"
+          },
+          {
+            "kind": "post",
+            "title": "A security warning about the BN254 curve",
+            "url": "https://blog.ethereum.org/en/2026/12/06/bn254-security-warning",
+            "host": "blog.ethereum.org",
+            "date": "6 Dec 2026",
+            "note": "Treat BN254 as insecure, even against classical attackers. Ethereum L1 is not at risk."
+          },
+          {
+            "kind": "site",
+            "title": "BN254 Privacy Protocol Flows",
+            "url": "https://ethbeat.org/privacy/bn254-flows",
+            "host": "ethbeat.org",
+            "date": "",
+            "note": "What the privacy pools that rely on BN254 hold, and what has left them since the warning."
+          },
+          {
+            "kind": "site",
+            "title": "BN254 exposure",
+            "url": "https://pqtracker.xyz/bn254/",
+            "host": "pqtracker.xyz",
+            "date": "",
+            "note": "Every chain, app and proof system that depends on BN254, and how far each fix has got."
           }
         ]
       },
@@ -3636,11 +3731,12 @@
     "Stages are our classification, not an official status. A track’s stage is the furthest point any of its parts has reached.",
     "Pull-request detail for EIP-8141 and EIP-8288 comes from the eip8141.io tracker and from the EIP files’ git history. GitHub’s pull-request pages were not read directly.",
     "Call summaries on Ethereum Magicians are machine-generated and garble some names. Where it mattered they were cross-checked against EIPsInsight notes and ETH Daily.",
-    "We did not read posts on X or watch the talk recordings. All 27 talk links were checked against their YouTube titles. Forum and EIP titles in the link list are the pages’ own.",
-    "Of the 220 outbound links in the 4 Dec snapshot, 212 were confirmed in a first check on 5 Dec 2026: 156 pages loaded, 28 videos resolved through YouTube, and 28 GitHub links were confirmed through git because GitHub refuses automated page requests. In a second check the same day the five pages on eip8141.io, sig.golf and eip.tools and the leanEthereum organisation page loaded. Two Crypto Times articles could not be retrieved and were replaced with Cointelegraph and Bankless reports of the same events. The 14 sources added on 5 Dec were each opened that day.",
+    "We did not watch the talk recordings. The posts on X added on 7 Dec were read through the fxtwitter API, not on X itself. All 27 talk links were checked against their YouTube titles. Forum and EIP titles in the link list are the pages’ own.",
+    "Of the 220 outbound links in the 4 Dec snapshot, 212 were confirmed in a first check on 5 Dec 2026: 156 pages loaded, 28 videos resolved through YouTube, and 28 GitHub links were confirmed through git because GitHub refuses automated page requests. In a second check the same day the five pages on eip8141.io, sig.golf and eip.tools and the leanEthereum organisation page loaded. Two Crypto Times articles could not be retrieved and were replaced with Cointelegraph and Bankless reports of the same events. The 14 sources added on 5 Dec were each opened that day. The 8 sources added on 7 Dec were each opened that day.",
     "Commit counts were measured from repository history on 4 Dec 2026."
   ],
   "corrections": [
+    "On 7 Dec we added the Foundation’s 6 Dec warning that {{bncurve|BN254}} should be treated as insecure, and the main replies to it, to the brief, the timeline, three track records, the glossary and the link list.",
     "The snapshot said the Foundation had moved its target from 2029 to 2028. Its [own post](https://blog.ethereum.org/2026/11/23/pqai-0) of 23 Nov keeps 2029 as the internal deadline, with a review in January. December 2028 is the date Justin Drake proposed at Devcon 8.",
     "The snapshot left out the 2 Dec [joint statement](https://www.cisa.gov/news-events/news/joint-statement-recent-advances-cryptographic-and-cybersecurity-capabilities) by the White House cyber office, the NSA and CISA. On the call, FOCIL’s champions cited US announcements, not Drake’s post. Drake’s claim is still unconfirmed.",
     "ACDT #105 picked the PROOF-frame design for bogota-devnet-3 on 30 Nov, so the carrier is no longer open for devnet purposes. That design prices a leanSPHINCS check at 13,200 gas. The 60,000-gas figure appears only on eip8141.io.",
@@ -3690,6 +3786,11 @@
       "id": "bls",
       "title": "BLS",
       "text": "The signature scheme validators use today. Many BLS signatures can be merged into one, so replacing it also needs a new way to aggregate."
+    },
+    {
+      "id": "bncurve",
+      "title": "BN254",
+      "text": "A pairing-friendly elliptic curve that Ethereum has offered to contracts since 2017. Tornado Cash, other privacy pools and many rollup proof checks rely on it. On 6 Dec 2026 the Foundation said it should be treated as insecure even against classical attackers. Ethereum’s own accounts and validators use other curves."
     },
     {
       "id": "frames",
@@ -3888,7 +3989,7 @@
       }
     },
     "year": {
-      "alt": "Calendar of the 14 milestones listed for 2026. 2 fall before late August and 12 in the 14 weeks from 27 August to 3 December.",
+      "alt": "Calendar of the 15 milestones listed for 2026. 2 fall before late August and 13 in the 15 weeks from 27 August to 6 December.",
       "wide": {
         "width": 760,
         "height": 184

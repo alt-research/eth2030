@@ -51,7 +51,7 @@ export function Library() {
         <div><h4>Limits</h4><ul className={cx('open')}>{tracker.limits.map(text => <li key={text}>{text}</li>)}</ul></div>
       </div>
     </Fold>
-    {tracker.corrections.length > 0 && <Fold title={`What changed on ${tracker.updated}`} note="Corrections after checking primary sources" id="corrections">
+    {tracker.corrections.length > 0 && <Fold title={`What changed after the ${tracker.snapshot} snapshot`} note={`Corrections and additions from primary sources, to ${tracker.updated}`} id="corrections">
       <ul className={cx('open')}>{tracker.corrections.map(text => <li key={text}><Rich text={text} /></li>)}</ul>
     </Fold>}
   </section>;

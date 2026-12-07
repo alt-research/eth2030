@@ -1,0 +1,38 @@
+{
+  "time": 1796654238,
+  "raw_failed_samples_preserved": true,
+  "rows": [
+    {
+      "file": "monitor-1796652248425369000.jsonl",
+      "sha256": "4acb359f80d669258261b896226a1b50facd03484c0887ebf5de15075a74536a",
+      "samples": 64,
+      "error_samples": [
+        {
+          "time": 1796652470,
+          "error": "ValueError: eth_sendRawTransaction: {'code': -32603, 'message': 'Frame public nonce must match the current sender nonce'}"
+        }
+      ],
+      "first_receipts": 0,
+      "last_receipts": 36,
+      "race_deferrals": 0
+    },
+    {
+      "file": "monitor-1796652683619700000.jsonl",
+      "sha256": "2a42c44d9ee9057c1f20dbd471e07f881a6d51d38088ed7b317a02d311083570",
+      "samples": 12,
+      "error_samples": [],
+      "first_receipts": 36,
+      "last_receipts": 36,
+      "race_deferrals": 0
+    },
+    {
+      "file": "monitor-1796652828799838000.jsonl",
+      "sha256": "ebd9d18a502a7cd1a230fd4fa1e95882d21167656dc63bb1d5a00b46397997e7",
+      "samples": 122,
+      "error_samples": [],
+      "first_receipts": 36,
+      "last_receipts": 144,
+      "race_deferrals": 33
+    }
+  ]
+}

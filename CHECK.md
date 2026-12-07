@@ -918,5 +918,5 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [x] Build/pin actual EL, CL and Dora sources without changing old network identity or roots.
 - [x] Generate new protected keys and bound EL/CL genesis in a new owned directory.
 - [x] Start all services including independent8288 prover, plus a fresh observer.
-- [ ] Verify native proof generation, negative controls, receipts/state, finality and explorer data.
-- [ ] Record exact capabilities, remaining implementation gaps, ports, evidence and resume instructions.
+- [x] Verify native proof generation, negative controls, receipts/state, finality and explorer data.
+- [x] Record exact capabilities, remaining implementation gaps, ports, evidence and resume instructions.

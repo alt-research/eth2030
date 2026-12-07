@@ -1,0 +1,24 @@
+{
+  "transaction": "0x22c933e9a36f1cde7a1881a1b48cdc62c75b7ee8c4efb8ee56e6d7d8b215c8ee",
+  "rows": [
+    {
+      "view": "overview",
+      "sha256": "ce57848d47d784ee2b2096ef5450e8a12568be02588bae3c00c2f0c3a4e76db0",
+      "slot_links": [
+        "/slot/0x9f44af692c78318aa79916bb7c953a9a9010ef94aed1107bbfdfdaee8a8f810d/pqc",
+        "/slot/0x9f44af692c78318aa79916bb7c953a9a9010ef94aed1107bbfdfdaee8a8f810d"
+      ],
+      "has_pq_evidence_link": true
+    },
+    {
+      "view": "?v=frames",
+      "sha256": "2fef305dd2bf6eb457683ed7baa874a7bd56f255782c831879b43c0ad9898acd",
+      "slot_links": [
+        "/slot/0x9f44af692c78318aa79916bb7c953a9a9010ef94aed1107bbfdfdaee8a8f810d/pqc",
+        "/slot/0x9f44af692c78318aa79916bb7c953a9a9010ef94aed1107bbfdfdaee8a8f810d"
+      ],
+      "has_pq_evidence_link": true
+    }
+  ],
+  "same_url_main_view_rechecked": true
+}

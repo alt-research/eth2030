@@ -1,0 +1,238 @@
+{
+  "native_capture_count": 57,
+  "canonical_workload_blocks": 54,
+  "representations": {
+    "on-chain-aggregate": 53,
+    "complete-inline-witnesses": 1
+  },
+  "captures": [
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653098476441000.json",
+      "sha256": "80d8dc1c176b91d3a55b557195b737d57a09f06aca949dfbc69ba05c5069a07f"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653662462110000.json",
+      "sha256": "cbfd9f848ce7023f39bb499169a5919fbb0dc6065c29923fcaa17a831213bd52"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653667288929000.json",
+      "sha256": "181a8085a39717d83a88a29107d097f490bdef8bdb46bde68286e9950330619e"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653695828278000.json",
+      "sha256": "a11d6da994037fc4a6d56920fb722a90ee2df3d59d64fcf7447eae47660345cf"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653700426997000.json",
+      "sha256": "0a7a65d962496a2f388b8ab4066e758e3c4f5d7535a4ea7fdf100b9e8d20b9d2"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653705106545000.json",
+      "sha256": "c029ae65ba8704afefdea0d083825361f1c72b2b0219e97e43c2326c051045fc"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653709115642000.json",
+      "sha256": "c3cca697a6ae34dea0f612448489bd90e75c9b34b92459546f7dbb9c52023c23"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653713458133000.json",
+      "sha256": "887667cad74edaaae48c1c5e21134e92ff61921b8548e09ff6df84f08dbfc74a"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653718861891000.json",
+      "sha256": "2e307a381e3daccb545b313267a50ea66c97c87f2ea195019893fde57a4a4a04"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653723240866000.json",
+      "sha256": "1610c3ea21bc65ca84cad3c344a1dab6207d1cf2243558233f15c4155353ff29"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653726494148000.json",
+      "sha256": "72524931b073df94af6024c203e2bb04faee176e400aa69275ad4139c519910e"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653730014463000.json",
+      "sha256": "db3c6f15ec68cd2db217ffed8ccebb9688cbb5f8873e29a6afdbabf4df34b3a5"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653733425977000.json",
+      "sha256": "356a6135dd6592d75d0a993ca61944319aadde555ed382f00aab80c0b96d68c1"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653737309978000.json",
+      "sha256": "7ea07169c34f78e522d3730da6417e9040568d0b60f0d87194d72a5d16058e82"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653741476597000.json",
+      "sha256": "d85527a529d82a66b747bd9b51d1f9559b62ede0f111a3f72152c6779b7a0050"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653745112639000.json",
+      "sha256": "2c0be5f770026d168dd3106e93b05eaf2a99fddf145a4262f5b9fff59a3b53dc"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653748983024000.json",
+      "sha256": "13b0ed46c8c2c1bf8508b6ad9cd04c3d5c9a6d9b4e9a5cb1c2625dcb43b26695"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653752691012000.json",
+      "sha256": "a6e19bc19f6813b5394397d9b7ee23d9f4a2511130f51565ec9755bc234c85a0"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653756359050000.json",
+      "sha256": "c8b03ad93c3dd06e26dd50b82b5bdbb806220f090cfb3886dbd73d4ba161598a"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653759774833000.json",
+      "sha256": "586fa3f9eaba14bb6cfb5af2cb2fb96e36070474b8e1fa4b6398cf6a2badcd8b"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653763253210000.json",
+      "sha256": "01fa231cbc598bde8a15cb5274db2ad73d809e5f20a23d2240c12a1bc221a1fd"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653767579765000.json",
+      "sha256": "d119313f286670b4175ca1f3c55bf08a1796aab2b4ccf8bf16ee46f224698774"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653771295827000.json",
+      "sha256": "c67f4dc0adba3c8a1f0d88852d598acbdae5d68846d5b04918b48eb43c26af47"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653774826692000.json",
+      "sha256": "267086bafa03bb25ec4a089d9b41e0c963ffe6acceaced7ead92d71b3636160f"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653778481819000.json",
+      "sha256": "e74e35d23944efb7ed046bedf6a874bc743eb5282e8e75ce78a541200a059258"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653782231697000.json",
+      "sha256": "eb49b7b49b5dafcac78ed35d16c1611e8b835511e13f69d9f183b3257703e8af"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653786329667000.json",
+      "sha256": "e354883cf6a26b0ae363673d65688178db9315c5814d515e2f6be3a9971ee0d9"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653790003174000.json",
+      "sha256": "d0dbacc3c5973f1ded663f406fae5ca0312b5351423566aaeefc5a51f580b791"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653793638290000.json",
+      "sha256": "8e92c79b5ee688b836e0e5b9e3fe9badd2def012ae2875bb7ff35ad55e914c69"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653797263222000.json",
+      "sha256": "0695eed8c7d330e8d8b62cba6a6f4a5c78eb9d432f2137f667424559c8c009fb"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653800882376000.json",
+      "sha256": "30a746057641401d49542f116fd8d33d6d4e759aee40db82b7d9415bc968c6a3"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653804442956000.json",
+      "sha256": "2e0d60baefb310b9d167b07d71947842593cea43f8c5544c84a4dcb791fcbc5a"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653807889091000.json",
+      "sha256": "dda6187bd841b384c06bf7ed48ec6bb1e5ad39e449ad8f0b34386d35d064a74c"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653811656603000.json",
+      "sha256": "a307a2e4d9c4eb58951e318c2e9fd223d0d56241d0b29f60d913704eaa66c006"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653815006037000.json",
+      "sha256": "9271a6a4ce83f5ce0cbaf0e1984ec9d795efc17826c346dcde515304dba054c7"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653818847932000.json",
+      "sha256": "40f1ddbaf268445b5e855211cfd3baf48d0898130ad401ff91df6d861d7eec73"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653822466355000.json",
+      "sha256": "1f8b5b8f70b27ec2920e74a90cdf3b81a25f787be6a2ac2c5eb016393fc2369f"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653825848547000.json",
+      "sha256": "8839ddb3f38685c647f6fce3edc4e0a30cdf890b7208c46f8d4ceb34a12645bd"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653829150175000.json",
+      "sha256": "61b5ecd1e0f7c3f22d6b18a73ba9b4157dadf05c2b6373b1b4044d21f3fa485f"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653833869140000.json",
+      "sha256": "16e0b4df5abd7ae74ee56f1cd928bdb5043dcc7da16402eb79e2818b37320639"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653837734498000.json",
+      "sha256": "60fae8041266b073d0e93fd01aa79eeeb6a514b2f8082503c38254e3c85f5e24"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653841264386000.json",
+      "sha256": "2d45bb55b6f9fee9b1793fa5f4e2a3d0f64c82d89e959ccfa554a00884267407"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653844756788000.json",
+      "sha256": "351604bd95cc4b92ddda85b872ea3c6ec087161588f590cfa9a14bfafd94379a"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653848605961000.json",
+      "sha256": "cef39c172e389c7ca089985db9a7e91cb97126defafb6d7a756684e97935af24"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653852492376000.json",
+      "sha256": "7551e9ae0936c51b252f120b3d96d9281be10c563e5d02ce098ee57fbad466a2"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653856098600000.json",
+      "sha256": "793b0dd7e2b02243821d96437790a8c2fe3cdb764569dab494a1541f96050c42"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653859870425000.json",
+      "sha256": "741895b41c3f66d5369a5a455976ed014d5426d0ed6a2d491ea11337bb60c34a"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653863678666000.json",
+      "sha256": "8f5332c168a5bc154090c06ec03fe318a9408b866d0215917ce2bc8d7bd9cd56"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653867439482000.json",
+      "sha256": "3dac46f62f060603b06aa64d9cc8d1622eec509af5bf2a7826c6a8cbccfd8b67"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653871248530000.json",
+      "sha256": "8d791a7dd8db00ad6161fe1a6ae22b0a9900bd4f9dffb5441d2311c0d0340c98"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653875366237000.json",
+      "sha256": "1c50fe85d102cd3fb6eb49c00f7178d53634db3cd92d6af8aedc59a2118b7426"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653879420223000.json",
+      "sha256": "3a3289532cf22088888e55411e94da9f8faf0ce79b071758535105613505ba7c"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653883396140000.json",
+      "sha256": "2dcf58306b0eb1752e67a8c78a889aebe614ce1a09a6f74b81e857a30318f377"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653887545825000.json",
+      "sha256": "891acb7f8cb645ee66afd8cbedcddbca47d7a4aab4d65d3bf49f5f6c379ebd50"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653891565717000.json",
+      "sha256": "348713653f9b030feaa72419267252cbda64bb9a209044e1a0f2b1edfbff5155"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-announce-pull-1796653895028102000.json",
+      "sha256": "e166e67d9b291186c93b20da004ecd0a70a280ba83114b1968ab878e43be761c"
+    },
+    {
+      "path": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/captures/proof-gossipsub-1796652719545146000.json",
+      "sha256": "d14f13468c875fa5969d78b620024d507440862bdf62a38f7aeb836af125875d"
+    }
+  ]
+}

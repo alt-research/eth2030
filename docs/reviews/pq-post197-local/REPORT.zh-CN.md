@@ -89,3 +89,17 @@ curl -fsS http://127.0.0.1:51352/eth/v1/node/syncing
 重启流程先正常停止签名者并完整备份两份目录，再恢复已有EL/CL/VC；不能添加`--initialize-unused-pq-keys`或`--init-slashing-protection`。完整的新机器编译、创建新genesis、启动及每步验证见 [独立网络运维文档](../../operations/our-pq-devnet.zh-CN.md)。
 
 旧保留网目录`/Users/fy/Projects/.eth2030-pq-full-20261206-b`保持暂停；新网使用同一个`eth2030-pq` daemon，不能同时恢复占满RAM。旧网最新397个签名目录文件与暂停时清单逐项相同，所有数据库/容器仍保留。旧collector退出1/ENOSPC是独立故障，严格cold-resume会拒绝它；不能假造exit0或跳过检查。恢复旧网前需先正常停止并备份新网，处理旧collector故障，再按原网络身份和完整历史恢复。现有49080主网始终保留运行。
+
+## 最终本机验收结果
+
+完整原脚本通过：3EL各144笔相同成功且最终确认的收据，3个钱包nonce各48，54个实际工作负载区块（53个链上聚合、1个完整内联签名），CL保留历史、私有请求、状态、header和trie均逐项验证。真实SDK按唯一聚合区块执行正向、坏proof、改claim控制；内联块单独验证完整原始签名。没有将内联块计成聚合。
+
+两份签名历史分别从1306/1276条增长至3896/3880条；旧leaf/root集合全部保留、各64个genesis绑定未变，冲突leaf绑定为0。两套完整目录各197文件冷备份逐项SHA相同。在线读取遇锁的失败保留，最终使用签名者正常停止后的可靠冷读取。一次维护期间并行触发的验收因严格running-signer检查而失败，原日志保留；维护结束后完整重跑通过，没有降低检查。
+
+Dora发现并修复提前查询pending交易后缓存30分钟的真实缺陷：同一overview URL原先仅有零root，而新frames标签已经正确。新source65855a49/imageb10f7960保留全部既有实现，未最终确认/未绑定实际root的视图最多缓存5秒，并升级cache key使旧v2条目失效。旧Dora正常exit0，SQLite及Pebble完整目录30文件冷备份哈希一致，保留241条inclusion及280条slot记录，仅更新本次新网Dora。
+
+修复后全部144个交易详情链接实际canonical证明；公开分析覆盖54个canonical载荷、8359424字节聚合证明、6个保留的losing载荷。128个validator公钥/VRF/export、144笔canonical fee、97条孤块inclusion以及3个余额均一致。3条历史索引payload状态提示为orphaned但EL为canonical，页面和报告明确区分二者，未重写历史。原生SDK证明验收与Dora只读哈希核对分别留证。
+
+枚举117个注册GET面，实际请求821次；无transport、JSON或template错误。参数缺失/故意坏参数的400以及未启用的attester/提交/外部tracing功能404完整列在dora-surfaces.json，不能声称821次均200或所有可选Dora功能已启用。此前使用退役slot363的首轮扫描也保留在/tmp；最终driver使用实际finalized slot。
+
+Dora完整Go race/vet、7项主题和5项审计工具控制通过，EL构建和六包race、56项正常/优化工具控制通过。新网后续6次健康采样再次确认持续EL出块和最终性。浏览器检查PQC、交易、slot、验证者列表/详情，最后保留在新网PQC页面。最终提交的GitHub检查与PR链接以交付记录为准。

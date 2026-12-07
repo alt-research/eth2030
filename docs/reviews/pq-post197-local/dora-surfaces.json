@@ -1,0 +1,723 @@
+{
+  "time": 1796654215,
+  "dora": "http://127.0.0.1:51080",
+  "registered_get_surfaces": [
+    {
+      "pattern": "/",
+      "handler": "ClientsCL",
+      "path": "/"
+    },
+    {
+      "pattern": "/",
+      "handler": "Index",
+      "path": "/"
+    },
+    {
+      "pattern": "/address/{address}",
+      "handler": "Address",
+      "path": "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d"
+    },
+    {
+      "pattern": "/address/{address}/balances",
+      "handler": "AddressBalances",
+      "path": "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d/balances"
+    },
+    {
+      "pattern": "/api/v1/clients/consensus",
+      "handler": "APIConsensusClients",
+      "path": "/api/v1/clients/consensus"
+    },
+    {
+      "pattern": "/api/v1/clients/execution",
+      "handler": "APIExecutionClients",
+      "path": "/api/v1/clients/execution"
+    },
+    {
+      "pattern": "/api/v1/consolidation_requests",
+      "handler": "APIConsolidationRequestsV1",
+      "path": "/api/v1/consolidation_requests"
+    },
+    {
+      "pattern": "/api/v1/deposits/included",
+      "handler": "APIDepositsIncludedV1",
+      "path": "/api/v1/deposits/included"
+    },
+    {
+      "pattern": "/api/v1/deposits/queue",
+      "handler": "APIDepositsQueueV1",
+      "path": "/api/v1/deposits/queue"
+    },
+    {
+      "pattern": "/api/v1/deposits/transactions",
+      "handler": "APIDepositsTransactionsV1",
+      "path": "/api/v1/deposits/transactions"
+    },
+    {
+      "pattern": "/api/v1/epoch/{epoch}",
+      "handler": "ApiEpochV1",
+      "path": "/api/v1/epoch/36"
+    },
+    {
+      "pattern": "/api/v1/epoch/{epoch}/duties",
+      "handler": "APIEpochDutiesV1",
+      "path": "/api/v1/epoch/36/duties"
+    },
+    {
+      "pattern": "/api/v1/epoch/{epoch}/health",
+      "handler": "ApiEpochHealthV1",
+      "path": "/api/v1/epoch/36/health"
+    },
+    {
+      "pattern": "/api/v1/epochs",
+      "handler": "APIEpochsV1",
+      "path": "/api/v1/epochs"
+    },
+    {
+      "pattern": "/api/v1/mev_blocks",
+      "handler": "APIMevBlocksV1",
+      "path": "/api/v1/mev_blocks"
+    },
+    {
+      "pattern": "/api/v1/network/client_head_forks",
+      "handler": "APINetworkClientHeadForksV1",
+      "path": "/api/v1/network/client_head_forks"
+    },
+    {
+      "pattern": "/api/v1/network/fast_confirmation",
+      "handler": "APINetworkFastConfirmationV1",
+      "path": "/api/v1/network/fast_confirmation"
+    },
+    {
+      "pattern": "/api/v1/network/forks",
+      "handler": "APINetworkForksV1",
+      "path": "/api/v1/network/forks"
+    },
+    {
+      "pattern": "/api/v1/network/overview",
+      "handler": "APINetworkOverviewV1",
+      "path": "/api/v1/network/overview"
+    },
+    {
+      "pattern": "/api/v1/network/splits",
+      "handler": "APINetworkSplitsV1",
+      "path": "/api/v1/network/splits"
+    },
+    {
+      "pattern": "/api/v1/slashings",
+      "handler": "APISlashingsV1",
+      "path": "/api/v1/slashings"
+    },
+    {
+      "pattern": "/api/v1/slot/{slotOrHash}",
+      "handler": "APISlotV1",
+      "path": "/api/v1/slot/288"
+    },
+    {
+      "pattern": "/api/v1/slot/{slotOrHash}/bids",
+      "handler": "APISlotBidsV1",
+      "path": "/api/v1/slot/288/bids"
+    },
+    {
+      "pattern": "/api/v1/slot/{slotOrHash}/block_access_list",
+      "handler": "APISlotBlockAccessListV1",
+      "path": "/api/v1/slot/288/block_access_list"
+    },
+    {
+      "pattern": "/api/v1/slot/{slotOrHash}/inclusion_lists",
+      "handler": "APISlotInclusionListsV1",
+      "path": "/api/v1/slot/288/inclusion_lists"
+    },
+    {
+      "pattern": "/api/v1/slot/{slotOrHash}/payload_header",
+      "handler": "APISlotPayloadHeaderV1",
+      "path": "/api/v1/slot/288/payload_header"
+    },
+    {
+      "pattern": "/api/v1/slot/{slotOrHash}/ptc_votes",
+      "handler": "APISlotPtcVotesV1",
+      "path": "/api/v1/slot/288/ptc_votes"
+    },
+    {
+      "pattern": "/api/v1/slot/{slot}/committees",
+      "handler": "APISlotCommitteesV1",
+      "path": "/api/v1/slot/288/committees"
+    },
+    {
+      "pattern": "/api/v1/slots",
+      "handler": "APISlotsV1",
+      "path": "/api/v1/slots"
+    },
+    {
+      "pattern": "/api/v1/validator/eth1/{eth1address}",
+      "handler": "ApiValidatorByEth1AddressV1",
+      "path": "/api/v1/validator/eth1/0x327e224b54e5121af18548ddf3bc2af7eeff933d"
+    },
+    {
+      "pattern": "/api/v1/validator/withdrawalCredentials/{withdrawalCredentialsOrEth1address}",
+      "handler": "ApiWithdrawalCredentialsValidatorsV1",
+      "path": "/api/v1/validator/withdrawalCredentials/0x01000000000000000000000000000000000000000000000000000000000000ee"
+    },
+    {
+      "pattern": "/api/v1/validator/{indexOrPubkey}",
+      "handler": "ApiValidatorGetV1",
+      "path": "/api/v1/validator/0"
+    },
+    {
+      "pattern": "/api/v1/validator/{indexOrPubkey}/deposits",
+      "handler": "ApiValidatorDepositsV1",
+      "path": "/api/v1/validator/0/deposits"
+    },
+    {
+      "pattern": "/api/v1/validator_names",
+      "handler": "APIValidatorNamesV1",
+      "path": "/api/v1/validator_names"
+    },
+    {
+      "pattern": "/api/v1/validators",
+      "handler": "APIValidatorsV1",
+      "path": "/api/v1/validators"
+    },
+    {
+      "pattern": "/api/v1/validators/activity",
+      "handler": "APIValidatorsActivityV1",
+      "path": "/api/v1/validators/activity"
+    },
+    {
+      "pattern": "/api/v1/validators/status",
+      "handler": "APIValidatorsStatusV1",
+      "path": "/api/v1/validators/status"
+    },
+    {
+      "pattern": "/api/v1/voluntary_exits",
+      "handler": "APIVoluntaryExitsV1",
+      "path": "/api/v1/voluntary_exits"
+    },
+    {
+      "pattern": "/api/v1/withdrawal_requests",
+      "handler": "APIWithdrawalRequestsV1",
+      "path": "/api/v1/withdrawal_requests"
+    },
+    {
+      "pattern": "/blobs",
+      "handler": "Blobs",
+      "path": "/blobs"
+    },
+    {
+      "pattern": "/block/{numberOrHash}",
+      "handler": "Block",
+      "path": "/block/1"
+    },
+    {
+      "pattern": "/blocks",
+      "handler": "Blocks",
+      "path": "/blocks"
+    },
+    {
+      "pattern": "/blocks/filtered",
+      "handler": "BlocksFiltered",
+      "path": "/blocks/filtered"
+    },
+    {
+      "pattern": "/builder/{idxOrPubKey}",
+      "handler": "BuilderDetail",
+      "path": "/builder/0"
+    },
+    {
+      "pattern": "/builders",
+      "handler": "Builders",
+      "path": "/builders"
+    },
+    {
+      "pattern": "/builders/deposits",
+      "handler": "BuilderDeposits",
+      "path": "/builders/deposits"
+    },
+    {
+      "pattern": "/builders/exits",
+      "handler": "BuilderExits",
+      "path": "/builders/exits"
+    },
+    {
+      "pattern": "/builders/submit_deposit",
+      "handler": "SubmitBuilderDeposit",
+      "path": "/builders/submit_deposit"
+    },
+    {
+      "pattern": "/builders/submit_exit",
+      "handler": "SubmitBuilderExit",
+      "path": "/builders/submit_exit"
+    },
+    {
+      "pattern": "/chain-forks",
+      "handler": "ChainForks",
+      "path": "/chain-forks"
+    },
+    {
+      "pattern": "/clients/consensus",
+      "handler": "ClientsCL",
+      "path": "/clients/consensus"
+    },
+    {
+      "pattern": "/clients/consensus/nodes",
+      "handler": "ClientsCLNodes",
+      "path": "/clients/consensus/nodes"
+    },
+    {
+      "pattern": "/clients/consensus/nodes/{peerId}/peers",
+      "handler": "ClientsCLNodePeers",
+      "path": "/clients/consensus/nodes/16Uiu2HAmL6USCar1mTeam6zHjHvFnhkDfuDZThqz2r1rUo3F4e8R/peers"
+    },
+    {
+      "pattern": "/clients/consensus/peermap",
+      "handler": "ClientsCLPeerMap",
+      "path": "/clients/consensus/peermap"
+    },
+    {
+      "pattern": "/clients/consensus/refresh/status",
+      "handler": "ClientsCLRefreshStatus",
+      "path": "/clients/consensus/refresh/status"
+    },
+    {
+      "pattern": "/clients/execution",
+      "handler": "ClientsEl",
+      "path": "/clients/execution"
+    },
+    {
+      "pattern": "/clients/execution/refresh/status",
+      "handler": "ClientsELRefreshStatus",
+      "path": "/clients/execution/refresh/status"
+    },
+    {
+      "pattern": "/clients/execution/status/{clientName}",
+      "handler": "ClientsElStatus",
+      "path": "/clients/execution/status/el-1"
+    },
+    {
+      "pattern": "/debug/cache",
+      "handler": "DebugPage",
+      "unprobed_reason": "debug surface; not a public data route"
+    },
+    {
+      "pattern": "/epoch/{epoch}",
+      "handler": "Epoch",
+      "path": "/epoch/36"
+    },
+    {
+      "pattern": "/epoch/{epoch}/attesters",
+      "handler": "EpochAttesters",
+      "path": "/epoch/36/attesters"
+    },
+    {
+      "pattern": "/epoch/{epoch}/attesters/node",
+      "handler": "EpochAttestersNode",
+      "path": "/epoch/36/attesters/node"
+    },
+    {
+      "pattern": "/epochs",
+      "handler": "Epochs",
+      "path": "/epochs"
+    },
+    {
+      "pattern": "/forks",
+      "handler": "Forks",
+      "path": "/forks"
+    },
+    {
+      "pattern": "/index",
+      "handler": "Index",
+      "path": "/index"
+    },
+    {
+      "pattern": "/index/data",
+      "handler": "IndexData",
+      "path": "/index/data"
+    },
+    {
+      "pattern": "/mev/blocks",
+      "handler": "MevBlocks",
+      "path": "/mev/blocks"
+    },
+    {
+      "pattern": "/pqc",
+      "handler": "PQC",
+      "path": "/pqc"
+    },
+    {
+      "pattern": "/search",
+      "handler": "Search",
+      "path": "/search"
+    },
+    {
+      "pattern": "/search/{type}",
+      "handler": "SearchAhead",
+      "path": "/search/slots"
+    },
+    {
+      "pattern": "/slot/{root}/blob/{index}",
+      "handler": "SlotBlob",
+      "path": "/slot/0x0000000000000000000000000000000000000000000000000000000000000000/blob/0"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}",
+      "handler": "Slot",
+      "path": "/slot/288"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/arrival",
+      "handler": "SlotArrival",
+      "path": "/slot/288/arrival"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/attesters",
+      "handler": "SlotAttesters",
+      "path": "/slot/288/attesters"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/attesters/node",
+      "handler": "SlotAttestersNode",
+      "path": "/slot/288/attesters/node"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/bal",
+      "handler": "SlotBlockAccessList",
+      "path": "/slot/288/bal"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/bidseen",
+      "handler": "SlotBidSeen",
+      "path": "/slot/288/bidseen"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/duties",
+      "handler": "SlotDuties",
+      "path": "/slot/288/duties"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/inclusionlists",
+      "handler": "SlotInclusionLists",
+      "path": "/slot/288/inclusionlists"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/pqc",
+      "handler": "SlotPQC",
+      "path": "/slot/288/pqc"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/pqc/{kind:proof}",
+      "handler": "SlotPQDownload",
+      "unprobed_reason": "every real PQ proof/wire is covered by pqc_display_audit.py"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/pqc/{kind:tx}/{index}",
+      "handler": "SlotPQDownload",
+      "unprobed_reason": "every real PQ proof/wire is covered by pqc_display_audit.py"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/proofs",
+      "handler": "SlotExecutionProofs",
+      "path": "/slot/288/proofs"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/proofs/{type}/{prover}",
+      "handler": "SlotExecutionProofDownload",
+      "path": "/slot/288/proofs/slots/0"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/tracoor",
+      "handler": "SlotTracoor",
+      "path": "/slot/288/tracoor"
+    },
+    {
+      "pattern": "/slot/{slotOrHash}/waves",
+      "handler": "SlotWaves",
+      "path": "/slot/288/waves"
+    },
+    {
+      "pattern": "/slots",
+      "handler": "Slots",
+      "path": "/slots"
+    },
+    {
+      "pattern": "/slots/filtered",
+      "handler": "SlotsFiltered",
+      "path": "/slots/filtered"
+    },
+    {
+      "pattern": "/token/{address}",
+      "handler": "Token",
+      "path": "/token/0x327e224b54e5121af18548ddf3bc2af7eeff933d"
+    },
+    {
+      "pattern": "/tokens",
+      "handler": "Tokens",
+      "path": "/tokens"
+    },
+    {
+      "pattern": "/transactions",
+      "handler": "Transactions",
+      "path": "/transactions"
+    },
+    {
+      "pattern": "/transfers",
+      "handler": "Transfers",
+      "path": "/transfers"
+    },
+    {
+      "pattern": "/tx/{hash}",
+      "handler": "Transaction",
+      "path": "/tx/0x0f9dd830463e53d5c229484b4738eaed57d9ac4ccc4bfcec47564a36ec6fbce4"
+    },
+    {
+      "pattern": "/validator/{idxOrPubKey}",
+      "handler": "Validator",
+      "path": "/validator/0"
+    },
+    {
+      "pattern": "/validator/{index}/slots",
+      "handler": "ValidatorSlots",
+      "path": "/validator/0/slots"
+    },
+    {
+      "pattern": "/validators",
+      "handler": "Validators",
+      "path": "/validators"
+    },
+    {
+      "pattern": "/validators/activity",
+      "handler": "ValidatorsActivity",
+      "path": "/validators/activity"
+    },
+    {
+      "pattern": "/validators/consolidations",
+      "handler": "Consolidations",
+      "path": "/validators/consolidations"
+    },
+    {
+      "pattern": "/validators/deposits",
+      "handler": "Deposits",
+      "path": "/validators/deposits"
+    },
+    {
+      "pattern": "/validators/deposits/submit",
+      "handler": "SubmitDeposit",
+      "path": "/validators/deposits/submit"
+    },
+    {
+      "pattern": "/validators/el_consolidations",
+      "handler": "ElConsolidations",
+      "path": "/validators/el_consolidations"
+    },
+    {
+      "pattern": "/validators/el_withdrawals",
+      "handler": "ElWithdrawals",
+      "path": "/validators/el_withdrawals"
+    },
+    {
+      "pattern": "/validators/exits",
+      "handler": "Exits",
+      "path": "/validators/exits"
+    },
+    {
+      "pattern": "/validators/included_deposits",
+      "handler": "IncludedDeposits",
+      "path": "/validators/included_deposits"
+    },
+    {
+      "pattern": "/validators/initiated_deposits",
+      "handler": "InitiatedDeposits",
+      "path": "/validators/initiated_deposits"
+    },
+    {
+      "pattern": "/validators/offline",
+      "handler": "ValidatorsOffline",
+      "path": "/validators/offline"
+    },
+    {
+      "pattern": "/validators/queued_consolidations",
+      "handler": "QueuedConsolidations",
+      "path": "/validators/queued_consolidations"
+    },
+    {
+      "pattern": "/validators/queued_deposits",
+      "handler": "QueuedDeposits",
+      "path": "/validators/queued_deposits"
+    },
+    {
+      "pattern": "/validators/queued_withdrawals",
+      "handler": "QueuedWithdrawals",
+      "path": "/validators/queued_withdrawals"
+    },
+    {
+      "pattern": "/validators/slashings",
+      "handler": "Slashings",
+      "path": "/validators/slashings"
+    },
+    {
+      "pattern": "/validators/submit_consolidations",
+      "handler": "SubmitConsolidation",
+      "path": "/validators/submit_consolidations"
+    },
+    {
+      "pattern": "/validators/submit_withdrawals",
+      "handler": "SubmitWithdrawal",
+      "path": "/validators/submit_withdrawals"
+    },
+    {
+      "pattern": "/validators/summary",
+      "handler": "ValidatorsSummary",
+      "path": "/validators/summary"
+    },
+    {
+      "pattern": "/validators/voluntary_exits",
+      "handler": "VoluntaryExits",
+      "path": "/validators/voluntary_exits"
+    },
+    {
+      "pattern": "/validators/withdrawal-dashboard",
+      "handler": "ValidatorsWithdrawalDashboard",
+      "path": "/validators/withdrawal-dashboard"
+    },
+    {
+      "pattern": "/validators/withdrawals",
+      "handler": "Withdrawals",
+      "path": "/validators/withdrawals"
+    },
+    {
+      "pattern": "/validators/withdrawals/filtered",
+      "handler": "WithdrawalsList",
+      "path": "/validators/withdrawals/filtered"
+    }
+  ],
+  "requests": 821,
+  "pagination": [
+    {
+      "family": "/transactions",
+      "pages": [
+        "/transactions",
+        "/transactions?c=25&p=764504178688-2",
+        "/transactions?c=25&p=695784701954-3",
+        "/transactions?c=25&p=605590388737-4",
+        "/transactions?c=25&p=541165879296-5",
+        "/transactions?c=25&p=468151435265-6",
+        "/transactions?c=25&p=403726925824-7",
+        "/transactions?c=25&p=339302416384-8",
+        "/transactions?c=25&p=124554051584-9",
+        "/transactions?c=25&p=42949672961-10"
+      ],
+      "bound": 32
+    },
+    {
+      "family": "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d",
+      "pages": [
+        "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d",
+        "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d?v=transactions&c=25&p=614180323330-2",
+        "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d?v=transactions&c=25&p=408021893120-3",
+        "/address/0x327e224b54e5121af18548ddf3bc2af7eeff933d?v=transactions&c=25&p=42949672961-4"
+      ],
+      "bound": 32
+    },
+    {
+      "family": "/address/0x33e340e95bcae9ff0e1d1c069108652900154771",
+      "pages": [
+        "/address/0x33e340e95bcae9ff0e1d1c069108652900154771",
+        "/address/0x33e340e95bcae9ff0e1d1c069108652900154771?v=transactions&c=25&p=597000454144-2",
+        "/address/0x33e340e95bcae9ff0e1d1c069108652900154771?v=transactions&c=25&p=386547056640-3",
+        "/address/0x33e340e95bcae9ff0e1d1c069108652900154771?v=transactions&c=25&p=47244640256-4"
+      ],
+      "bound": 32
+    },
+    {
+      "family": "/address/0xe9c3d61fb6696d5e61235eafa8a80d072846e7d0",
+      "pages": [
+        "/address/0xe9c3d61fb6696d5e61235eafa8a80d072846e7d0",
+        "/address/0xe9c3d61fb6696d5e61235eafa8a80d072846e7d0?v=transactions&c=25&p=614180323328-2",
+        "/address/0xe9c3d61fb6696d5e61235eafa8a80d072846e7d0?v=transactions&c=25&p=408021893122-3",
+        "/address/0xe9c3d61fb6696d5e61235eafa8a80d072846e7d0?v=transactions&c=25&p=42949672962-4"
+      ],
+      "bound": 32
+    }
+  ],
+  "transport_errors": [],
+  "invalid_json": [],
+  "template_errors": [],
+  "http_non_200": [
+    {
+      "path": "/api/v1/validator_names",
+      "status": 400
+    },
+    {
+      "path": "/api/v1/validators/status",
+      "status": 400
+    },
+    {
+      "path": "/builders/submit_deposit",
+      "status": 404
+    },
+    {
+      "path": "/builders/submit_exit",
+      "status": 404
+    },
+    {
+      "path": "/epoch/36/attesters",
+      "status": 404
+    },
+    {
+      "path": "/epoch/36/attesters/node",
+      "status": 404
+    },
+    {
+      "path": "/pqc?before=bad",
+      "status": 400
+    },
+    {
+      "path": "/slot/0x0000000000000000000000000000000000000000000000000000000000000000/blob/0",
+      "status": 404
+    },
+    {
+      "path": "/slot/288/arrival",
+      "status": 404
+    },
+    {
+      "path": "/slot/288/attesters",
+      "status": 404
+    },
+    {
+      "path": "/slot/288/attesters/node",
+      "status": 404
+    },
+    {
+      "path": "/slot/288/proofs/slots/0",
+      "status": 400
+    },
+    {
+      "path": "/slot/288/tracoor",
+      "status": 404
+    },
+    {
+      "path": "/slot/288/waves",
+      "status": 404
+    },
+    {
+      "path": "/validators/deposits/submit",
+      "status": 404
+    },
+    {
+      "path": "/validators/submit_consolidations",
+      "status": 404
+    },
+    {
+      "path": "/validators/submit_withdrawals",
+      "status": 404
+    },
+    {
+      "path": "/validators/summary",
+      "status": 404
+    },
+    {
+      "path": "/validators/summary?json",
+      "status": 404
+    }
+  ],
+  "public_response_inventory_sha256": "4ffcd9c4ae0fd9d63903bb10ca3c4ab82114a1a72ba1f3e4d3e03c6eca2823b5",
+  "responses_retained_at": "/tmp/eth2030-post197-dora-surface-final/responses"
+}

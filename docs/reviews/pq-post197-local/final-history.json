@@ -1,0 +1,32 @@
+{
+  "time": 1796653670,
+  "snapshot": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/backups/final-history-1796653665814361000",
+  "method": "both signers cleanly stopped; complete cold directories copied and SHA256 checked; exact leaf/root subset and genesis bindings checked; resumed without initialization",
+  "rows": [
+    {
+      "vc": 1,
+      "before_leaves": 1306,
+      "after_leaves": 3896,
+      "history_subset": true,
+      "bindings_unchanged": true,
+      "genesis_bindings": 64,
+      "integrity": "ok",
+      "complete_directory_backup_files": 197,
+      "all_file_hashes_match": true,
+      "exit_code": 0
+    },
+    {
+      "vc": 2,
+      "before_leaves": 1276,
+      "after_leaves": 3880,
+      "history_subset": true,
+      "bindings_unchanged": true,
+      "genesis_bindings": 64,
+      "integrity": "ok",
+      "complete_directory_backup_files": 197,
+      "all_file_hashes_match": true,
+      "exit_code": 0
+    }
+  ],
+  "monitor_stopped_after_all144_finalized": 96314
+}

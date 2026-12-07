@@ -1,0 +1,291 @@
+{
+  "time": 1796654215,
+  "root": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a",
+  "phase": "running",
+  "transport": "announce-pull",
+  "containers": [
+    {
+      "service": "cl-1",
+      "container": "01065992f8dc5aa642fc79a8b2b1df422c610dfa7152d5c5a761717de245edcf",
+      "image": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:12:59.809027633Z",
+      "health": null
+    },
+    {
+      "service": "cl-2",
+      "container": "38e3da0d50afaa873bcc1f5dd7b27d97b801bbddf4bbb923d9097396c582b76c",
+      "image": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:13:03.221371551Z",
+      "health": null
+    },
+    {
+      "service": "cl-3",
+      "container": "216b7392f72988d30c771a281dcf841a07f3b9d29411e99944be8ca30cd2472d",
+      "image": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:13:03.108716593Z",
+      "health": null
+    },
+    {
+      "service": "collector",
+      "container": "b7cb70e335e73ff6e39d573c7616662105fa4b5ea5078475342af212e530285b",
+      "image": "sha256:631637f7b33668eda594011d5f173100a3fe245da7fa8dae0885b368da4d0a6e",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:02:03.998160028Z",
+      "health": null
+    },
+    {
+      "service": "dora",
+      "container": "d0c47a263b3313c409d7d46919658e722569487a046e82bb813cb97c58aebfc0",
+      "image": "sha256:b10f7960f62af2c243ab6916e5a8e5bafe37e7e8aac24e9aabaa1d88393febbd",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:36:15.861865507Z",
+      "health": null
+    },
+    {
+      "service": "el-1",
+      "container": "384a865678886ee7f9583bbacc00945bbd7ded6a5cdd084c9f0be178392d6ca5",
+      "image": "sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:12:56.246173048Z",
+      "health": null
+    },
+    {
+      "service": "el-2",
+      "container": "0705007e271c322a0e549ed171bc3734a4d94fbf44a5302cd296f29431e1975f",
+      "image": "sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:12:56.368499173Z",
+      "health": null
+    },
+    {
+      "service": "el-3",
+      "container": "3bb60fabf3f48666feecb33689ea3c370ecf2835b2dbd0e0129ff824b93bafb1",
+      "image": "sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:12:56.144666839Z",
+      "health": null
+    },
+    {
+      "service": "pq-aggregator",
+      "container": "8423dc074e3197bbe63c4371a88ebe3b383f6ad1acf256588aefbde1f91acab0",
+      "image": "sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:12:54.25430788Z",
+      "health": "healthy"
+    },
+    {
+      "service": "vc-1",
+      "container": "7fec7d039327537d4e09100beecbf96cf6fcdbe614989e0c8cd5be4a23322b97",
+      "image": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:27:50.374089432Z",
+      "health": null
+    },
+    {
+      "service": "vc-2",
+      "container": "6d2fb1ad43f2a51a67dcc89c1ea29662eac572406ab5305fc583833017921061",
+      "image": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+      "running": true,
+      "exit_code": 0,
+      "oom": false,
+      "started": "2026-12-07T14:27:50.047956515Z",
+      "health": null
+    }
+  ],
+  "bounded_runtime_log_observations": [
+    {
+      "service": "cl-1",
+      "bounded_log_lines": 1847,
+      "counts": {
+        "ERROR": 38,
+        "WARN": 605
+      }
+    },
+    {
+      "service": "cl-2",
+      "bounded_log_lines": 1878,
+      "counts": {
+        "ERROR": 27,
+        "WARN": 644
+      }
+    },
+    {
+      "service": "cl-3",
+      "bounded_log_lines": 950,
+      "counts": {
+        "WARN": 3
+      }
+    },
+    {
+      "service": "collector",
+      "bounded_log_lines": 7,
+      "counts": {}
+    },
+    {
+      "service": "dora",
+      "bounded_log_lines": 70,
+      "counts": {}
+    },
+    {
+      "service": "el-1",
+      "bounded_log_lines": 10000,
+      "counts": {}
+    },
+    {
+      "service": "el-2",
+      "bounded_log_lines": 2962,
+      "counts": {
+        "WARN": 26
+      }
+    },
+    {
+      "service": "el-3",
+      "bounded_log_lines": 1170,
+      "counts": {
+        "WARN": 2
+      }
+    },
+    {
+      "service": "pq-aggregator",
+      "bounded_log_lines": 150,
+      "counts": {}
+    },
+    {
+      "service": "vc-1",
+      "bounded_log_lines": 4399,
+      "counts": {
+        "CRIT": 158,
+        "WARN": 28,
+        "No PQ aggregate available": 316
+      }
+    },
+    {
+      "service": "vc-2",
+      "bounded_log_lines": 4401,
+      "counts": {
+        "CRIT": 147,
+        "WARN": 29,
+        "No PQ aggregate available": 294
+      }
+    }
+  ],
+  "current_status": {
+    "time": 1796654215,
+    "transport": "announce-pull",
+    "nodes": [
+      {
+        "index": 1,
+        "el_head": "0x105",
+        "el_peers": "0x2",
+        "syncing": {
+          "is_syncing": false,
+          "is_optimistic": false,
+          "el_offline": false,
+          "head_slot": "309",
+          "sync_distance": "0"
+        },
+        "finality": {
+          "previous_justified": {
+            "epoch": "36",
+            "root": "0x72e6b78f799b64d3b483ae0398edd803d4e4cf62c923aab2f124cbe6870df283"
+          },
+          "current_justified": {
+            "epoch": "37",
+            "root": "0xd12797beb2b0942c98220805651204b132fe3a34cf1eb1eb548a26f9da8364a9"
+          },
+          "finalized": {
+            "epoch": "36",
+            "root": "0x72e6b78f799b64d3b483ae0398edd803d4e4cf62c923aab2f124cbe6870df283"
+          }
+        }
+      },
+      {
+        "index": 2,
+        "el_head": "0x106",
+        "el_peers": "0x2",
+        "syncing": {
+          "is_syncing": false,
+          "is_optimistic": false,
+          "el_offline": false,
+          "head_slot": "309",
+          "sync_distance": "0"
+        },
+        "finality": {
+          "previous_justified": {
+            "epoch": "36",
+            "root": "0x72e6b78f799b64d3b483ae0398edd803d4e4cf62c923aab2f124cbe6870df283"
+          },
+          "current_justified": {
+            "epoch": "37",
+            "root": "0xd12797beb2b0942c98220805651204b132fe3a34cf1eb1eb548a26f9da8364a9"
+          },
+          "finalized": {
+            "epoch": "36",
+            "root": "0x72e6b78f799b64d3b483ae0398edd803d4e4cf62c923aab2f124cbe6870df283"
+          }
+        }
+      },
+      {
+        "index": 3,
+        "el_head": "0x105",
+        "el_peers": "0x2",
+        "syncing": {
+          "is_syncing": false,
+          "is_optimistic": false,
+          "el_offline": false,
+          "head_slot": "309",
+          "sync_distance": "0"
+        },
+        "finality": {
+          "previous_justified": {
+            "epoch": "36",
+            "root": "0x72e6b78f799b64d3b483ae0398edd803d4e4cf62c923aab2f124cbe6870df283"
+          },
+          "current_justified": {
+            "epoch": "37",
+            "root": "0xd12797beb2b0942c98220805651204b132fe3a34cf1eb1eb548a26f9da8364a9"
+          },
+          "finalized": {
+            "epoch": "36",
+            "root": "0x72e6b78f799b64d3b483ae0398edd803d4e4cf62c923aab2f124cbe6870df283"
+          }
+        }
+      }
+    ],
+    "prover": {
+      "version": 2,
+      "leanVMRevision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+      "workerSHA256": "c4c53db2c5ab10acfc3e67fc38125c04b3e95b60ba1e9471a2c24cfaf0f7032a",
+      "status": "ready",
+      "proofRequests": 113,
+      "completedProofs": 109,
+      "failedProofs": 4,
+      "activeRequests": 0,
+      "capacity": 2
+    }
+  },
+  "signer_initialization_flags_absent": true
+}

@@ -1791,3 +1791,22 @@ rejection after observing a changed nonce; unchanged-state or crypto/policy
 errors still fail, and a deferral never becomes a receipt or successful
 submission. All56 tooling controls pass in normal/optimized Python. Original
 failed samples remain preserved; full144-receipt acceptance is still required.
+
+Fresh private genesis is now fully accepted for the frozen workload: all3 ELs
+agree on144 successful finalized receipts,54 canonical workload blocks, wallet
+nonces48 each, exact requests/state/tries and real native proof controls
+(53 on-chain aggregates plus1 complete-inline block). Both service instances
+have proof-SHA-bound generation logs. All old leaf/root tuples and64 genesis
+bindings per signer survived restart; complete cold backups have matching
+hashes and no conflicting leaf bindings. The old397-file key inventory and
+paused databases remain intact; the49080 primary keeps progressing.
+
+Fresh Dora reproduced a30-minute pending-page cache bug. Dora65855a49 limits
+unstable pages to5 seconds; the clean backed-up upgrade preserves241 inclusion
+rows and passes144 exact evidence links,128 validator exports,144 fee and3
+balance checks. Public audit covers54 canonical payloads/8359424 aggregate
+bytes and6 losing payloads. Three historical index hints remain explicitly
+distinct from EL canonical truth. Actual CL late-broadcast/aggregate-availability
+and EL canceled-build observations remain open performance work. This is not
+full public8288: M1-M8, public mode5/wrappers/scheduler/IL/builder remain pending.
+Final exact-head hosted results are tracked on the delivery PRs.

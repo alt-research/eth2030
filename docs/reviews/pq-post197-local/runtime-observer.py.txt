@@ -1,0 +1,13 @@
+import sys,os,pathlib,json,time,collections,re,subprocess
+sys.path.insert(0,'/Users/fy/Projects/eth2030-pq-local-acceptance/pkg/devnet/pq8288-genesis');import full_network as n
+os.environ['DOCKER_HOST']='unix:///Users/fy/.colima/eth2030-pq/docker.sock';os.environ['DOCKER_CONFIG']='/tmp/eth2030-pq-full-docker-config';os.environ.pop('DOCKER_CONTEXT',None)
+r=pathlib.Path('/Users/fy/Projects/.eth2030-pq-post197-20261207-a');m=n.metadata(r)
+ids=n.compose(r,'ps','-a','-q').split();infos=json.loads(n.docker('inspect',*ids));out=[];logs=[]
+for c in infos:
+ name=c['Config']['Labels']['com.docker.compose.service'];s=c['State'];out.append({'service':name,'container':c['Id'],'image':c['Image'],'running':s['Running'],'exit_code':s['ExitCode'],'oom':s['OOMKilled'],'started':s['StartedAt'],'health':s.get('Health',{}).get('Status')})
+ if name.startswith('vc-'):assert not any(a in c['Args'] for a in ['--init-slashing-protection','--initialize-unused-pq-keys'])
+ run=subprocess.run(['docker','logs','--tail','10000',c['Id']],text=True,capture_output=True,check=True);log=run.stdout+run.stderr;pathlib.Path('/tmp/eth2030-post197-log-'+name+'.txt').write_text(log);patterns=['CRIT','ERROR','WARN','No PQ aggregate available','PQ aggregate early attempt failed','Block broadcasted too late','proof failed','invalid proof','ENOSPC','out of memory']
+ logs.append({'service':name,'bounded_log_lines':len(log.splitlines()),'counts':{p:log.count(p) for p in patterns if p in log}})
+assert len(infos)==11 and all(c['running'] and not c['oom'] for c in out)
+result={'time':int(time.time()),'root':str(r),'phase':m['phase'],'transport':m['transport'],'containers':out,'bounded_runtime_log_observations':logs,'current_status':n.status(r),'signer_initialization_flags_absent':True}
+pathlib.Path('/tmp/eth2030-post197-runtime-observations.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps({'containers':len(infos),'observations':logs}),flush=True)

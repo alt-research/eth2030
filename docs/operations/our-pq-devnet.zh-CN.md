@@ -108,7 +108,7 @@ git -C "$EL_REPO" checkout --detach e11e6548d8dbb8d8c851123da4bc6a5ea35f946b
 git clone --no-checkout https://github.com/jiayaoqijia/lighthouse.git "$CL_REPO"
 git -C "$CL_REPO" checkout --detach d60a798a5754e45a44d680dc5b81576f36bf6a2b
 git clone --no-checkout https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
-git -C "$DORA_REPO" checkout --detach 33c2e3c915cdfbadfd6b4b6da9ccb2cdc3b520aa
+git -C "$DORA_REPO" checkout --detach 65855a49273e892129ad3aec04f6f11a4a8e40be
 git -C "$DORA_REPO" submodule update --init --recursive
 
 export EL_REVISION=$(git -C "$EL_REPO" rev-parse HEAD)
@@ -133,7 +133,7 @@ git -C "$DORA_REPO" submodule status --recursive
 nonce 竞态修复工具。实际新网运行镜像构建自 `1bb1315c`，发送脚本使用 `e11e6548`；
 没有更改共识根值。CL 的 `d60a798a` 与维护 fork 的 `eth2030` 合并提交
 `8b0baeb2` 源码树完全一致。不要用其他默认分支 HEAD 替换维护分支的完整 PQ 接入。
-固定 Dora `33c2e3c9` 包含最新数据、导出与展示修复，避免旧 pin 丢失这些实现。
+固定 Dora `65855a49` 保留全部已合并数据、导出与展示修复，并限制尚未最终确认/未绑定实际beacon root的交易页面缓存，避免首次提前查询后长时间看不到PQC证据。
 本配置是私有 genesis 实现，公开 EIP-8288 mode5/wrapper/调度等完整支持仍待开发；
 完整检查与本机新网地址见 [合并后验收](../reviews/pq-post197-local/REPORT.zh-CN.md)。
 

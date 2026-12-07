@@ -1,0 +1,19 @@
+[
+  {
+    "network": "fresh",
+    "dora": "http://127.0.0.1:51080",
+    "requests": 821,
+    "validator_identities_checked": 128,
+    "validator_export_matches": true,
+    "unique_list_transaction_ids": 144,
+    "unique_list_inclusions": 241,
+    "inclusion_states": {
+      "canonical": 144,
+      "orphaned": 97,
+      "unavailable": 0
+    },
+    "canonical_receipt_fees_checked": 144,
+    "wallet_balances_checked": 3,
+    "errors": []
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "time": 1796653233,
+  "image": "sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da",
+  "sdk_revision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+  "native_beacon_signatures": 2,
+  "negative_controls": 2,
+  "signing_or_proving_jobs": 0,
+  "scope": "Exact native proposer XMSS verification; attestation aggregate proofs remain validated by the live CLs, not this independent driver.",
+  "rows": [
+    {
+      "network": "fresh",
+      "slot": 1,
+      "root": "0x4bc36aa49161bf5641b2ed651d63c9e71ec4cf8512faa8379f5f40292a2a47b8",
+      "proposer": 73,
+      "leaf": 1610645512,
+      "signature_sha256": "45724a11c147b382e50fdb128264c4a87db4ee6fb329c8e8794b169026b68846",
+      "native_status": "valid"
+    },
+    {
+      "network": "fresh",
+      "slot": 79,
+      "root": "0xc1acd501144a651ef6f8789d2e42ff1ef11c3bc0c04408f3ec7ba75f8eeec2a4",
+      "proposer": 77,
+      "leaf": 1610646136,
+      "signature_sha256": "ddb60a2d6e6eaa803a9b12711d684ee8add1c51c9a30abf3420ccf9f4c5775c0",
+      "native_status": "valid"
+    }
+  ]
+}

@@ -102,11 +102,14 @@ Lighthouse 来代替 PQ 实现。CL PR34 已普通合并到 `eth2030`，下面�
 以便复现；也可选择已包含该提交的分支版本。Dora 的 genesis epoch0 修复 PR4 已合并；下面固定包含详细 PQC/8288 展示的实现。每次运维都应保存实际的三个完整 commit。
 
 ```bash
-git clone --branch codex/dora-pq8288-observability https://github.com/alt-research/eth2030.git "$EL_REPO"
+git clone --no-checkout https://github.com/alt-research/eth2030.git "$EL_REPO"
+git -C "$EL_REPO" fetch https://github.com/fyInALT/eth2030.git codex/pq-local-acceptance
+git -C "$EL_REPO" checkout --detach e11e6548d8dbb8d8c851123da4bc6a5ea35f946b
 git clone --no-checkout https://github.com/jiayaoqijia/lighthouse.git "$CL_REPO"
 git -C "$CL_REPO" checkout --detach d60a798a5754e45a44d680dc5b81576f36bf6a2b
-git clone --branch codex/pq8288-explorer --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
-git -C "$DORA_REPO" checkout --detach b3f71097fcc27b3c19caad50aaaa2c47263e55d5
+git clone --no-checkout https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
+git -C "$DORA_REPO" checkout --detach 33c2e3c915cdfbadfd6b4b6da9ccb2cdc3b520aa
+git -C "$DORA_REPO" submodule update --init --recursive
 
 export EL_REVISION=$(git -C "$EL_REPO" rev-parse HEAD)
 export CL_REVISION=$(git -C "$CL_REPO" rev-parse HEAD)
@@ -125,6 +128,14 @@ git -C "$DORA_REPO" submodule status --recursive
 三个祖先检查应退出 0，工作区应干净；Dora 子模块状态不能有 `-`、`+` 或 `U`。
 两个 client 子模块分别保留历史 Heze/FOCIL 和当前 PQ 类型，不能互相覆盖。
 本文件后续的 Dockerfile 和脚本均来自固定的 EL 源码。
+
+本轮已合并 EL 主线为 `1bb1315c`（PR197）；上述 `e11e6548` 在它之上保留
+nonce 竞态修复工具。实际新网运行镜像构建自 `1bb1315c`，发送脚本使用 `e11e6548`；
+没有更改共识根值。CL 的 `d60a798a` 与维护 fork 的 `eth2030` 合并提交
+`8b0baeb2` 源码树完全一致。不要用其他默认分支 HEAD 替换维护分支的完整 PQ 接入。
+固定 Dora `33c2e3c9` 包含最新数据、导出与展示修复，避免旧 pin 丢失这些实现。
+本配置是私有 genesis 实现，公开 EIP-8288 mode5/wrapper/调度等完整支持仍待开发；
+完整检查与本机新网地址见 [合并后验收](../reviews/pq-post197-local/REPORT.zh-CN.md)。
 
 ## 4. 编译 EL 和真实 PQ SDK 工具
 

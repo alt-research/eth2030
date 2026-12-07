@@ -1962,3 +1962,20 @@ exported runtime data are retired. Only the build VM remains running; no new
 persistent devnet was started. Disk availability is now about14GiB. Evidence:
 docs/reviews/draft8288-runtime/old-devnet-cleanup.json. Finish all implementation
 and audit gaps before the next complete independent devnet acceptance.
+
+2026-12-08 IL/builder component checkpoint: native complete-IL proof validation
+is independent of the wrapper16-claim policy. Actual17-dependency IL, reverse
+nonce retry, direct/IL18-transaction merge, final16-transaction pruning and
+state replay pass. Coverage is exact immutable wire authority, not committee
+authentication or a mandatory-set verdict. Per-build sources also reach the
+async builder; payload IDs bind material scopes without changing absent-source
+IDs. Async deadlines now cancel work, terminal transitions are idempotent,
+replacements/evictions/stop cancel old generations and duplicate IDs have
+bounded order storage. Genuine remote native cancellation drains admission.
+Mode5 selects generic ETH proof-history transport separately from the private
+identity flag; actual body/proof download and native observer import pass.
+Main-module normal tests pass234 packages, affected race and local vet/build
+pass. Prior native runs are component evidence, not final devnet acceptance.
+Latest signed PQ IL, attester/Engine bridge, CL1556 schema and wallet remain
+open. The complete120-row gap audit is in docs/reviews/draft8288-runtime/;
+all final-acceptance flags remain false until the whole new profile qualifies.

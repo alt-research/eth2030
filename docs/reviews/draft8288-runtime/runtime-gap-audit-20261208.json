@@ -1,0 +1,1172 @@
+{
+  "date": "2026-12-08",
+  "scope": "Every120 runtime requirement from the pinned EIP8288 design; no row declares final acceptance.31 context entries remain source-review context.",
+  "eip8288_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "latest_pq_commit": "97ce1a2d340024498c9f22fa02a6830f9211c41e",
+  "old_private_implementation_preserved": true,
+  "old_runtime_cleanup": "old-devnet-cleanup.json",
+  "new_persistent_devnet_started": false,
+  "ordering": "Close all implementation/audit gaps before starting full new-genesis devnet acceptance; final hosted CI before PR.",
+  "additional_crosscutting_gaps": [
+    "Latest1556-byte CL schemas, SDK0.22 producer/aggregation verifier and PTC_SIZE_PQ selection; preserve all old roots/types.",
+    "Latest registration/PoP request contract/verifier generation and counter history across every signing purpose.",
+    "Mode5 production stored-key/zero-message wallet and SDK signing submission, not the explicitly permissionless plumbing fixtures.",
+    "Dora full mode5/PQC/prover/IL/canonical-orphaned/history data views and independent operations documentation.",
+    "Final full-source normal/race/native/CL/build evidence, full-network acceptance, source-bound checker regeneration and exact-head hosted CI."
+  ],
+  "evidence_groups": {
+    "D02": [
+      "pkg/core/config/dependency8288.go",
+      "pkg/node/genesis_loader.go",
+      "pkg/node/dependency8288_native_test.go"
+    ],
+    "D03": [
+      "pkg/core/types/dependency_8288.go",
+      "pkg/core/types/dependency_8288_test.go"
+    ],
+    "D04": [
+      "pkg/core/types/dependency_8288.go",
+      "pkg/core/types/dependency_8288_test.go"
+    ],
+    "D05": [
+      "pkg/core/types/frame_8141_fees.go",
+      "pkg/core/vm/dependency_8288_test.go",
+      "pkg/core/block/dependency8288_native_test.go"
+    ],
+    "D06": [
+      "pkg/core/dependency8288/block.go",
+      "pkg/core/block/dependency8288_native_test.go",
+      "pkg/node/dependency8288_native_test.go"
+    ],
+    "D07": [
+      "pkg/research/dependency8288/src/lib.rs",
+      "pkg/core/dependency8288/worker.go",
+      "pkg/core/dependency8288/native_integration_test.go"
+    ],
+    "D08": [
+      "pkg/engine/pq8288.go",
+      "pkg/engine/payload/pq8288.go",
+      "pkg/node/dependency8288_native_test.go"
+    ],
+    "D09": [
+      "pkg/core/dependency8288/wrapper.go",
+      "pkg/txpool/dependency8288.go",
+      "pkg/rpc/ethapi/dependency8288.go"
+    ],
+    "D10": [
+      "pkg/core/dependency8288/round.go",
+      "pkg/node/dependency8288_peer.go",
+      "pkg/txpool/dependency8288_round.go"
+    ],
+    "D11": [
+      "pkg/core/dependency8288/inclusion.go",
+      "pkg/core/block/dependency_inclusion.go"
+    ],
+    "D12": [
+      "pkg/core/block/builder.go",
+      "pkg/engine/payload/async_builder.go",
+      "pkg/core/block/dependency8288_native_test.go"
+    ],
+    "D13": [
+      "pkg/core/dependency8288/wrapper.go",
+      "pkg/core/dependency8288/prover_service.go",
+      "pkg/core/dependency8288/native_integration_test.go"
+    ]
+  },
+  "status_counts": {
+    "component_implemented_local_checks_only": 88,
+    "partial_reorg_retention_campaign_pending": 3,
+    "sdk_security_assumption": 3,
+    "partial_latest_cl_schema_pending": 5,
+    "optional_disabled": 2,
+    "partial_deadline_gate_open": 3,
+    "partial_priority_integration_pending": 1,
+    "pending": 7,
+    "partial_native_material_only": 4,
+    "partial_full_activation_gate_open": 2,
+    "explicit_private_binding": 1,
+    "pending_measurements": 1
+  },
+  "requirements": [
+    {
+      "id": "FR01",
+      "requirement": "只在新 profile 激活 dependency mode 5；其它未分配 mode 仍非法",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR02",
+      "requirement": "每帧 data 为 96*k 字节，1<=k<=256",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR03",
+      "requirement": "scheme word 高31字节必须为零，低字节仅接受0x10",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR04",
+      "requirement": "公钥为 PK.seed16||PK.root16 原32字节；不再次哈希或颠倒",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR05",
+      "requirement": "target 必须 absent，而非零地址，resolved_target=sender",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR06",
+      "requirement": "value=0、flags=0、limits.state=0",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR07",
+      "requirement": "禁止 dependency 帧作为 atomic batch 成员或终止帧",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR08",
+      "requirement": "limits.execution 精确等于声明数*3000",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "FR09",
+      "requirement": "dependency 帧不执行 EVM，但保留 status1、全额execution limit、state0、空日志的收据",
+      "classification": "consensus",
+      "design_group": "D03",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DP01",
+      "requirement": "交易依赖遍历每个dependency帧，逐一解析scheme/message/key",
+      "classification": "consensus",
+      "design_group": "D04",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DP02",
+      "requirement": "encoded message=0替换为该交易compute_sig_hash，原data保持不变",
+      "classification": "consensus",
+      "design_group": "D04",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DP03",
+      "requirement": "先按scheme,data_hash,key的字节字典序排序再去重",
+      "classification": "consensus",
+      "design_group": "D04",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DP04",
+      "requirement": "block dependencies 是所有被包含交易依赖的去重并集",
+      "classification": "consensus",
+      "design_group": "D04",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DP05",
+      "requirement": "签名hash覆盖完整帧data中的零占位，不能填回自身hash",
+      "classification": "consensus",
+      "design_group": "D04",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "VI01",
+      "requirement": "FRAMEPARAM(0x02,i)返回mode5，0x04返回原始data长度",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "VI02",
+      "requirement": "FRAMEDATACOPY复制原始96字节三元组，零message仍为零",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "VI03",
+      "requirement": "默认/VERIFY/SENDER可按正常8141可见性检查依赖",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "VI04",
+      "requirement": "不能把PROOF禁读限制误套到dependency帧，也不能擅自改变HASCLAIM规则",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH01",
+      "requirement": "在激活fork现有完整header之后依序附加proof hash和deps hash",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH02",
+      "requirement": "proof hash为原始proof bytes的Keccak256",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH03",
+      "requirement": "空依赖必须空proof，proof hash为Keccak(empty)",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH04",
+      "requirement": "get_deps_hash使用电路实际statement digest，同一函数绑定header与验证器",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH05",
+      "requirement": "proof字节不进入header或RLP block body",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH06",
+      "requirement": "只持有header+proof可以验statement，只持有header+tx可以验digest",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH07",
+      "requirement": "原始交易trie仍存typed wire，不存交易ID或wrapper",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BH08",
+      "requirement": "proof可独立fetch/retain/prune，不能因body存在就视为proof可用",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "partial_reorg_retention_campaign_pending",
+      "note": "Native proof-history fetch/import and recovery component tests pass; full new-profile reorg/weak-subjectivity retention and complete fresh-network campaign remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR01",
+      "requirement": "直接proof逐项验证依赖对应的原生SPHINCS签名",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR02",
+      "requirement": "递归child必须先验证固定VK及准确child statement",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR03",
+      "requirement": "合并直接依赖和所有child依赖，并允许相同声明去重",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR04",
+      "requirement": "按单依赖digest应用discards，最后计算规范最终依赖digest",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR05",
+      "requirement": "最终public inputs绑定准确deps_hash和固定AGGREGATED_VK",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR06",
+      "requirement": "不能信任proof旁边的claims，必须从真实tx重算",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR07",
+      "requirement": "无限深递归是proof系统安全要求，不等于允许无限transport嵌套",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "sdk_security_assumption",
+      "note": "Genuine direct/recursive/merge/prune/deep/wide proof tests and negative controls exist; finite tests do not establish arbitrary-depth cryptographic soundness. Preserve the pinned SDK security assumptions and review the guest/verifier binding.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR08",
+      "requirement": "SDK固定电路、协议、field/trace约束及proof序列化",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR09",
+      "requirement": "LEANSTARK直接依赖当前必须拒绝；递归聚合STARK仍可使用",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "CR10",
+      "requirement": "新profile不能沿用私有Keccak(claim list)冒充电路digest",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BV01",
+      "requirement": "header deps hash等于所有交易的实际依赖digest",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BV02",
+      "requirement": "proof长度不超过1048576，在hash/SDK之前检查",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BV03",
+      "requirement": "proof hash等于实际payload proof的Keccak",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BV04",
+      "requirement": "空依赖只接受显式空proof；有依赖必须成功原生验proof",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BV05",
+      "requirement": "交易仍须满足全部8141及其它交易类型规则",
+      "classification": "consensus",
+      "design_group": "D06",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN01",
+      "requirement": "ExecutionPayload携带dependencyProof，版本由激活fork选定",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "partial_latest_cl_schema_pending",
+      "note": "EL mode5 and profile-selected CL header/Engine/history foundation exists; latest PQ97ce1a2d schema1556/PTC and full paired production paths are not yet integrated.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN02",
+      "requirement": "newPayload对过长、格式错误、空依赖非空proof及确定验签失败返回INVALID",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN03",
+      "requirement": "本地verifier不可用/超时/崩溃不能返回INVALID",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN04",
+      "requirement": "getPayload将准确选中交易聚合为一个proof并填入payload",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN05",
+      "requirement": "blockHash必须覆盖重建的完整header及两项承诺",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "partial_latest_cl_schema_pending",
+      "note": "EL mode5 and profile-selected CL header/Engine/history foundation exists; latest PQ97ce1a2d schema1556/PTC and full paired production paths are not yet integrated.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN06",
+      "requirement": "验证proof可与execution并行但提交必须等待两者成功",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN07",
+      "requirement": "CL用ByteList[1048576]保存proof并承诺SSZ根",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "partial_latest_cl_schema_pending",
+      "note": "EL mode5 and profile-selected CL header/Engine/history foundation exists; latest PQ97ce1a2d schema1556/PTC and full paired production paths are not yet integrated.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN08",
+      "requirement": "历史getPayloadBodiesByHash/Range都返回proof",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "partial_latest_cl_schema_pending",
+      "note": "EL mode5 and profile-selected CL header/Engine/history foundation exists; latest PQ97ce1a2d schema1556/PTC and full paired production paths are not yet integrated.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN09",
+      "requirement": "完整proof至少保留weak-subjectivity窗口",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "partial_reorg_retention_campaign_pending",
+      "note": "Native proof-history fetch/import and recovery component tests pass; full new-profile reorg/weak-subjectivity retention and complete fresh-network campaign remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "EN10",
+      "requirement": "可选CL裁剪仅用原SSZ hash_tree_root替换且保留Merkle承诺",
+      "classification": "consensus",
+      "design_group": "D08",
+      "status": "optional_disabled",
+      "note": "Optional optimization is disabled; do not claim it implemented or enable it as a workaround.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR01",
+      "requirement": "wrapper是RLP三项[transactions,mode,content]，不是有效链上transaction",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR02",
+      "requirement": "transactions项是完整Frame typed wire或已广播交易的32字节ID",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR03",
+      "requirement": "mode仅0或1，content两项[deps,proofs-or-proof]",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR04",
+      "requirement": "mode0每个规范dep有且只有一个直接proof且原生验签",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR05",
+      "requirement": "mode1恰好一个STARK且statement为deps的精确digest",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR06",
+      "requirement": "两种mode的deps都必须等于真实交易依赖的排序去重并集",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR07",
+      "requirement": "每wrapper最多16个去重SPHINCS及1个STARK依赖",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR08",
+      "requirement": "mode1每秒一个wrapper覆盖本地全部active交易",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "partial_deadline_gate_open",
+      "note": "One-second tick, full active-set guards and ready-proof reuse exist; missed rounds are explicit. Cold/change proving SLA, measurements and final all-active acceptance are not closed.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR09",
+      "requirement": "mode0允许SPHINCS-only节点选择直接转发优化",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "optional_disabled",
+      "note": "Optional optimization is disabled; do not claim it implemented or enable it as a workaround.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR10",
+      "requirement": "已广播项可用hash减少流量但不改变交易身份",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR11",
+      "requirement": "wrapper/FOCIL/block统一使用同一原生aggregate proof格式",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "WR12",
+      "requirement": "不能把wrapper proof本身当交易验证/nonce/payer/费用通过",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP01",
+      "requirement": "接收wrapper后先完成crypto及正常pool验证再原子发布",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP02",
+      "requirement": "included、same-sender nonce消费或其它expiry规则触发依赖裁剪",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP03",
+      "requirement": "每1000ms生成本轮准确mode1聚合并只发当前active快照",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "partial_deadline_gate_open",
+      "note": "One-second tick, full active-set guards and ready-proof reuse exist; missed rounds are explicit. Cold/change proving SLA, measurements and final all-active acceptance are not closed.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP04",
+      "requirement": "先复用上一轮自己的已验证aggregate",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP05",
+      "requirement": "优先移除失效依赖，再合并peer aggregate",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "partial_priority_integration_pending",
+      "note": "Exact pruning and previous-own-aggregate reuse exist; complete pending-input scheduling priority is not implemented.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP06",
+      "requirement": "peer aggregate按新增有效交易数量降序选择",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "pending",
+      "note": "A bounded waiting/input scheduler must rank peer aggregates by newly added eligible transactions and user inputs by priority fee; current immediate atomic admission/capacity refusal is not this algorithm.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP07",
+      "requirement": "用户交易按priority fee降序，允许与peer aggregate交替",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "pending",
+      "note": "A bounded waiting/input scheduler must rank peer aggregates by newly added eligible transactions and user inputs by priority fee; current immediate atomic admission/capacity refusal is not this algorithm.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP08",
+      "requirement": "复用proof时去掉排除交易，但保留其它交易共享的claim",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "MP09",
+      "requirement": "reorg后重新验证交易/证明覆盖，不能回放签名或重用XMSS叶",
+      "classification": "mempool",
+      "design_group": "D10",
+      "status": "partial_reorg_retention_campaign_pending",
+      "note": "Native proof-history fetch/import and recovery component tests pass; full new-profile reorg/weak-subjectivity retention and complete fresh-network campaign remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LM01",
+      "requirement": "每transaction最多16个去重SPHINCS、1个STARK依赖",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LM02",
+      "requirement": "每wrapper同样执行去重后的scheme数量上限",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LM03",
+      "requirement": "上述是mempool策略，不能误加为block共识上限",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LM04",
+      "requirement": "每帧256和每交易MAX_FRAMES64与gas限制独立存在",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LM05",
+      "requirement": "byte/CPU/并发/peer与proof引用预算单独限制DoS",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LM06",
+      "requirement": "限制active集合而非广播遗漏active交易",
+      "classification": "mempool",
+      "design_group": "D09",
+      "status": "partial_deadline_gate_open",
+      "note": "One-second tick, full active-set guards and ready-proof reuse exist; missed rounds are explicit. Cold/change proving SLA, measurements and final all-active acceptance are not closed.",
+      "final_acceptance": false
+    },
+    {
+      "id": "IL01",
+      "requirement": "FOCIL携带transactions,deps_hash,dependency_proof",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "partial_native_material_only",
+      "note": "Native complete-IL statement verification and actual builder direct/child/IL exact-keep work locally, including17-dependency proof and18-transaction mixed build. This grants crypto coverage only; signed container, CL authentication, Engine bridge and mandatory-set semantics remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "IL02",
+      "requirement": "FOCIL deps由其真实交易并集推导，proof精确覆盖",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "partial_native_material_only",
+      "note": "Native complete-IL statement verification and actual builder direct/child/IL exact-keep work locally, including17-dependency proof and18-transaction mixed build. This grants crypto coverage only; signed container, CL authentication, Engine bridge and mandatory-set semantics remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "IL03",
+      "requirement": "FOCIL不是普通wrapper；保留Heze slot/validator/dependent root认证边界",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "pending",
+      "note": "New1556-byte authenticated IL container, SDK actual-leaf signing with committed counter, beacon gossip/RPC, committee/domain checks and attester/Engine mandatory-set validation are not wired. Old BLS IL remains intact.",
+      "final_acceptance": false
+    },
+    {
+      "id": "IL04",
+      "requirement": "CL与EL绑定同一套扩展字段和传输契约",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "pending",
+      "note": "New1556-byte authenticated IL container, SDK actual-leaf signing with committed counter, beacon gossip/RPC, committee/domain checks and attester/Engine mandatory-set validation are not wired. Old BLS IL remains intact.",
+      "final_acceptance": false
+    },
+    {
+      "id": "AT01",
+      "requirement": "attester确定mandatory集合前验证交易正常有效性及FOCIL proof",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "pending",
+      "note": "New1556-byte authenticated IL container, SDK actual-leaf signing with committed counter, beacon gossip/RPC, committee/domain checks and attester/Engine mandatory-set validation are not wired. Old BLS IL remains intact.",
+      "final_acceptance": false
+    },
+    {
+      "id": "AT02",
+      "requirement": "local crypto unavailable不能当对方proof invalid或已验证",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "pending",
+      "note": "New1556-byte authenticated IL container, SDK actual-leaf signing with committed counter, beacon gossip/RPC, committee/domain checks and attester/Engine mandatory-set validation are not wired. Old BLS IL remains intact.",
+      "final_acceptance": false
+    },
+    {
+      "id": "AT03",
+      "requirement": "有效dependency不能因局部没有raw签名就丢出mandatory集合",
+      "classification": "consensus",
+      "design_group": "D11",
+      "status": "pending",
+      "note": "New1556-byte authenticated IL container, SDK actual-leaf signing with committed counter, beacon gossip/RPC, committee/domain checks and attester/Engine mandatory-set validation are not wired. Old BLS IL remains intact.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU01",
+      "requirement": "接收并统一验证FOCIL与两种mode的mempool wrapper",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "partial_native_material_only",
+      "note": "Native complete-IL statement verification and actual builder direct/child/IL exact-keep work locally, including17-dependency proof and18-transaction mixed build. This grants crypto coverage only; signed container, CL authentication, Engine bridge and mandatory-set semantics remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU02",
+      "requirement": "选择交易满足有效FOCIL强制包含、nonce、余额、gas等规则",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "partial_native_material_only",
+      "note": "Native complete-IL statement verification and actual builder direct/child/IL exact-keep work locally, including17-dependency proof and18-transaction mixed build. This grants crypto coverage only; signed container, CL authentication, Engine bridge and mandatory-set semantics remain open.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU03",
+      "requirement": "收集所选交易实际deps及覆盖它们的所有direct/child proofs",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU04",
+      "requirement": "对proof并集做exact keep/prune，删除未包含交易的专属deps",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU05",
+      "requirement": "生成单个最终recursive proof并本地再次验精确statement",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU06",
+      "requirement": "填ExecutionPayload proof及两项header承诺",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU07",
+      "requirement": "复用mempool/FOCIL相同聚合任务与proof格式",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BU08",
+      "requirement": "builder不能用本地16wrapper/256raw/16children预算判block INVALID",
+      "classification": "consensus",
+      "design_group": "D12",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LE01",
+      "requirement": "使用原生Lean SPHINCS及递归STARK，不用hash伪造verify",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LE02",
+      "requirement": "circuit处理平坦deps/witnesses/children/discards，不信任交易语义",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LE03",
+      "requirement": "固定协议level VK由电路构造导出并绑定genesis",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "LE04",
+      "requirement": "将SDK/ABI/guest/VK/digest一致性作为激活门槛",
+      "classification": "crypto",
+      "design_group": "D07",
+      "status": "partial_full_activation_gate_open",
+      "note": "EL genesis/worker/VK/SDK recovery guards exist. Latest new CL schema and joint activation/refusal/storage identity must be fully connected and tested.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA01",
+      "requirement": "每dependency frame执行limit按每条声明计3000，不按唯一deps计",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA02",
+      "requirement": "每transaction附加proof intrinsic=30000*全部声明数",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA03",
+      "requirement": "同一附加费用同时加入calldata floor",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA04",
+      "requirement": "proof intrinsic计入transaction gas和block gas，由payer支付",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA05",
+      "requirement": "除上述外不按block proof大小再次收gas",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA06",
+      "requirement": "execution revert不撤销声明/依赖也不退还相应费用",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA07",
+      "requirement": "重复dependency允许但逐条计费，mempool去重限额分离",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA08",
+      "requirement": "依赖帧不可因为skip改变收据索引或省略其gas",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "GA09",
+      "requirement": "state gas/floor/refund规则保持latest8141双维结算",
+      "classification": "consensus",
+      "design_group": "D05",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BC01",
+      "requirement": "新mode/header/payload字段必须显式fork激活",
+      "classification": "activation",
+      "design_group": "D02",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BC02",
+      "requirement": "普通交易行为不变，原私有mode3链解释不变",
+      "classification": "activation",
+      "design_group": "D02",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BC03",
+      "requirement": "不实现的节点拒绝新block/transaction，不能降级丢字段",
+      "classification": "activation",
+      "design_group": "D02",
+      "status": "partial_full_activation_gate_open",
+      "note": "EL genesis/worker/VK/SDK recovery guards exist. Latest new CL schema and joint activation/refusal/storage identity must be fully connected and tested.",
+      "final_acceptance": false
+    },
+    {
+      "id": "BC04",
+      "requirement": "激活需要EL+CL配置一致的network upgrade或独立genesis",
+      "classification": "activation",
+      "design_group": "D02",
+      "status": "partial_latest_cl_schema_pending",
+      "note": "EL mode5 and profile-selected CL header/Engine/history foundation exists; latest PQ97ce1a2d schema1556/PTC and full paired production paths are not yet integrated.",
+      "final_acceptance": false
+    },
+    {
+      "id": "TR01",
+      "requirement": "依赖原生电路正确性，验证器soundness不能用unit stub证明",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "sdk_security_assumption",
+      "note": "Genuine direct/recursive/merge/prune/deep/wide proof tests and negative controls exist; finite tests do not establish arbitrary-depth cryptographic soundness. Preserve the pinned SDK security assumptions and review the guest/verifier binding.",
+      "final_acceptance": false
+    },
+    {
+      "id": "TR02",
+      "requirement": "header digest必须是电路实际hash；BLAKE2s当前、BLAKE3仅候选",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "explicit_private_binding",
+      "note": "EIP digest/VK remain TBD. SDK0.22 native Keccak statement binding is explicit; the older Blake2s rationale text is not treated as a fixed consensus parameter. Do not claim an upstream-assigned value.",
+      "final_acceptance": false
+    },
+    {
+      "id": "TR03",
+      "requirement": "递归任意深度soundness与用户VK风险需要额外crypto审查",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "sdk_security_assumption",
+      "note": "Genuine direct/recursive/merge/prune/deep/wide proof tests and negative controls exist; finite tests do not establish arbitrary-depth cryptographic soundness. Preserve the pinned SDK security assumptions and review the guest/verifier binding.",
+      "final_acceptance": false
+    },
+    {
+      "id": "TR04",
+      "requirement": "signature key顺序及claim重放domain严格绑定",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DS01",
+      "requirement": "同时执行tx、wrapper、frame、gas所有界限",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DS02",
+      "requirement": "在分配/解析前限制wire和proof大小，hash前限制proof",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DS03",
+      "requirement": "peer限速和CPU/内存预算不得改变共识validity",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DS04",
+      "requirement": "避免开放无限证明队列，取消必须终止native进程并回收",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DS05",
+      "requirement": "评估PQ比ECDSA更高的实际DoS成本",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "pending_measurements",
+      "note": "The new profile still needs measured PQ-vs-ECDSA CPU/memory/DoS budgets and scheduler deadline evidence; unit timing alone is not that qualification.",
+      "final_acceptance": false
+    },
+    {
+      "id": "DS06",
+      "requirement": "保留ERC7562/8141验证prefix策略，而非仅验crypto",
+      "classification": "security",
+      "design_group": "D13",
+      "status": "component_implemented_local_checks_only",
+      "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
+      "final_acceptance": false
+    }
+  ]
+}

@@ -33,6 +33,13 @@ type dependencyProofSource interface {
 // Older nodes retain their existing capability inventory and eth/72 wire forms.
 func (h *Handler) EnablePQ8288Protocol(enabled bool) { h.pq8288Enabled = enabled }
 
+// Only the generic proof-history transport is shared. Genesis status and the
+// chain configuration select identity/verification; mode5 wrappers use dep5/1
+// and remain forbidden on raw ETH transaction paths. These private wire
+// versions are not an upstream EIP-assigned capability.
+func (h *Handler) EnableDependency8288BlockProtocol(enabled bool) { h.mode5ProofTransport = enabled }
+func (h *Handler) dependencyProofsEnabled() bool                  { return h.pq8288Enabled || h.mode5ProofTransport }
+
 func decodeDependencyProofsMessage(msg p2p.Msg, response bool, out any) error {
 	fields, err := boundedRLPList(msg.Payload, 2)
 	if err != nil || len(fields) != 2 {
@@ -58,7 +65,7 @@ func decodeDependencyProofsMessage(msg p2p.Msg, response bool, out any) error {
 	return gethrlp.DecodeBytes(msg.Payload, out)
 }
 func (h *Handler) handleGetDependencyProofs(ep *EthPeer, msg p2p.Msg) error {
-	if !h.pq8288Enabled || ep.Peer().Version() < ETH74 {
+	if !h.dependencyProofsEnabled() || ep.Peer().Version() < ETH74 {
 		return fmt.Errorf("dependency proofs require private eth/74")
 	}
 	var request getDependencyProofsPacket
@@ -104,7 +111,7 @@ func (h *Handler) handleGetDependencyProofs(ep *EthPeer, msg p2p.Msg) error {
 }
 
 func (h *Handler) handleDependencyProofs(ep *EthPeer, msg p2p.Msg) error {
-	if !h.pq8288Enabled || ep.Peer().Version() < ETH74 {
+	if !h.dependencyProofsEnabled() || ep.Peer().Version() < ETH74 {
 		return fmt.Errorf("dependency proofs require private eth/74")
 	}
 	var response dependencyProofsPacket
@@ -152,7 +159,7 @@ func (h *Handler) handleDependencyProofs(ep *EthPeer, msg p2p.Msg) error {
 }
 
 func (h *Handler) fetchPeerDependencyProof(ctx context.Context, ep *EthPeer, header *types.Header) ([]byte, error) {
-	if !h.pq8288Enabled || ep.Peer().Version() < ETH74 {
+	if !h.dependencyProofsEnabled() || ep.Peer().Version() < ETH74 {
 		return nil, fmt.Errorf("no private eth/74 proof capability")
 	}
 	release, err := ep.acquireProofFetch(ctx)

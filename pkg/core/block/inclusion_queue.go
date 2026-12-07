@@ -19,14 +19,15 @@ type buildCandidate struct {
 // blob carriers are excluded from obligations, without filtering normal pool
 // candidates or activating the proposed AA-VOPS enforcement.
 type inclusionQueue struct {
-	ready    []*buildCandidate
-	position int
-	waiting  map[types.Address]map[uint64][]*buildCandidate
-	all      []*buildCandidate
+	ready        []*buildCandidate
+	position     int
+	waiting      map[types.Address]map[uint64][]*buildCandidate
+	all          []*buildCandidate
+	frameWaiting map[*buildCandidate]bool
 }
 
-func newInclusionQueue(raw [][]byte, pending []*types.Transaction, _ TxPoolReader) *inclusionQueue {
-	q := &inclusionQueue{waiting: make(map[types.Address]map[uint64][]*buildCandidate)}
+func newInclusionQueue(raw [][]byte, pending []*types.Transaction, _ TxPoolReader, policies ...func(*types.Transaction) bool) *inclusionQueue {
+	q := &inclusionQueue{waiting: make(map[types.Address]map[uint64][]*buildCandidate), frameWaiting: make(map[*buildCandidate]bool)}
 	seen := make(map[types.Hash]bool)
 	add := func(tx *types.Transaction, il bool) {
 		if tx == nil || seen[tx.Hash()] {
@@ -39,7 +40,14 @@ func newInclusionQueue(raw [][]byte, pending []*types.Transaction, _ TxPoolReade
 	}
 	for _, data := range raw {
 		tx, err := types.DecodeBlockTransaction(data)
-		if err != nil || types.IsFOCILExcluded(tx) {
+		if err != nil {
+			continue
+		}
+		if len(policies) > 0 {
+			if !policies[0](tx) {
+				continue
+			}
+		} else if types.IsFOCILExcluded(tx) {
 			continue
 		}
 		add(tx, true)
@@ -72,6 +80,10 @@ func (q *inclusionQueue) block(c *buildCandidate) {
 	if !c.inclusion {
 		return
 	}
+	if c.tx.HasDependencyFrames8288() {
+		q.frameWaiting[c] = true
+		return
+	}
 	if sender := c.tx.Sender(); sender != nil {
 		if q.waiting[*sender] == nil {
 			q.waiting[*sender] = make(map[uint64][]*buildCandidate)
@@ -80,6 +92,12 @@ func (q *inclusionQueue) block(c *buildCandidate) {
 	}
 }
 func (q *inclusionQueue) wake(db state.StateDB, changes *bal.BlockAccessList) {
+	// Keyed Frames may depend on multiple nonce keys, helpers or payer state;
+	// the scalar-EOA sender/nonce optimization is not sound for these ILs.
+	for candidate := range q.frameWaiting {
+		q.enqueue(candidate)
+		delete(q.frameWaiting, candidate)
+	}
 	if changes == nil {
 		for _, c := range q.all {
 			if c.inclusion {

@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
@@ -124,6 +125,34 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 		if err != nil || status.ProofRequests != 1 || status.CompletedProofs != 1 {
 			t.Fatal("service did not account for actual proof generation", err)
 		}
+		cancelCtx, cancel := context.WithCancel(ctx)
+		canceled := make(chan error, 1)
+		go func() { _, err := consumer.Prove(cancelCtx, []Artifact{merged}, nil, keep); canceled <- err }()
+		until := time.Now().Add(3 * time.Second)
+		for len(r.slots) == 0 && time.Now().Before(until) {
+			time.Sleep(time.Millisecond)
+		}
+		if len(r.slots) == 0 {
+			cancel()
+			t.Fatal("remote native proving job never started")
+		}
+		time.Sleep(25 * time.Millisecond)
+		cancel()
+		select {
+		case err := <-canceled:
+			if !errors.Is(err, ErrUnavailable) {
+				t.Fatal("canceled native service job became a valid artifact", err)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatal("canceled HTTP/native job did not drain")
+		}
+		until = time.Now().Add(5 * time.Second)
+		for len(r.slots) != 0 && time.Now().Before(until) {
+			time.Sleep(time.Millisecond)
+		}
+		if len(r.slots) != 0 {
+			t.Fatal("remote cancellation left native worker admission occupied")
+		}
 		// An authenticated service is still untrusted. Return matching identities
 		// and claims with a genuinely invalid proof; local crypto must reject it.
 		bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
@@ -187,6 +216,43 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 			}
 		})
 	}
+	t.Run("genuine-IL-exceeds-wrapper-dependency-policy", func(t *testing.T) {
+		var wide Artifact
+		read("wide", &wide)
+		if len(wide.Claims) != 17 {
+			t.Fatal("missing real17-claim qualification proof")
+		}
+		var wires [][]byte
+		var deps []types.FrameDependency8288
+		for i, claim := range wide.Claims {
+			wire, _, d := transaction(t, claim, uint64(i), 1)
+			wires = append(wires, wire)
+			deps = append(deps, d...)
+		}
+		deps = types.SortDependencies8504(deps)
+		digest, err := DependenciesHash(deps)
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, err := VerifyInclusionProof(ctx, r, wires, digest, wide.Proof, extensions())
+		if err != nil {
+			t.Fatal("real IL inherited wrapper16 limit", err)
+		}
+		inputs, err := v.ProvingInputs()
+		if err != nil || len(inputs) != 1 || len(inputs[0].Claims) != 17 {
+			t.Fatal("IL lost native full statement", err)
+		}
+		if _, err = EncodeWrapper(Wrapper{Mode: 1, Transactions: wires, Dependencies: deps, Proof: wide.Proof}); err == nil {
+			t.Fatal("IL allowance changed wrapper policy")
+		}
+		subsetDigest, err := DependenciesHash(types.SortDependencies8504(deps[:16]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = VerifyInclusionProof(ctx, r, wires[:16], subsetDigest, wide.Proof, extensions()); !errors.Is(err, ErrRejected) {
+			t.Fatal("superset IL proof relabelled as subset", err)
+		}
+	})
 	w := Wrapper{}
 	for i, s := range signatures {
 		wire, _, deps := transaction(t, s.Claim, uint64(i), 17)

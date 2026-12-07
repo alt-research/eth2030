@@ -959,6 +959,9 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
   docs/designs/eip8288-7188434f/PQ_97CE1A2D_ADDENDUM.zh-CN.md supersedes
   the old proposed IL fixed-leaf offset. Old2404 schemas/roots stay intact.
 - [ ] M7: builder consumption of direct/recursive/IL retained coverage, exact selected keep and cancellation.
+  Native17-dependency IL,18-transaction direct/IL merge and16-transaction prune
+  replay pass. Per-build immutable materials and async ownership/deadline/
+  generation guards exist; signed IL/Engine/attester bridge remains open.
 - [ ] M8: complete independent local devnet, SDK positive/negative controls, observer/restart/history and explorer evidence.
 - [ ] Run unchanged original fixtures and appropriate full/race/native/build/vet checks; do not introduce skips or change expected roots.
 - [ ] Update source-bound plans/evidence, pass final-head CI and submit English PRs only after qualification.

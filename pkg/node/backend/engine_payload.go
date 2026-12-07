@@ -376,10 +376,25 @@ func copyBlobCellProofs(blob []byte, proofs [][]byte) *payload.BlobAndProofV2 {
 }
 
 func generatePayloadID(parentHash types.Hash, attrs *block.BuildBlockAttributes, slot uint64) (payload.PayloadID, error) {
-	data, err := rlp.EncodeToBytes([]any{
+	fields := []any{
 		parentHash, attrs.Timestamp, attrs.FeeRecipient, attrs.Random,
 		attrs.Withdrawals, attrs.BeaconRoot, attrs.GasLimit, attrs.InclusionListTxs, slot,
-	})
+	}
+	// Existing payload IDs retain their original bytes. New native material
+	// affects recursive proof reuse and the block commitment, so it must not
+	// collide with a concurrent build using different IL proof scopes.
+	if len(attrs.DependencyInclusions) > 0 {
+		ids := make([]types.Hash, len(attrs.DependencyInclusions))
+		for i, source := range attrs.DependencyInclusions {
+			id, err := source.MaterialID()
+			if err != nil {
+				return payload.PayloadID{}, err
+			}
+			ids[i] = id
+		}
+		fields = append(fields, ids)
+	}
+	data, err := rlp.EncodeToBytes(fields)
 	if err != nil {
 		return payload.PayloadID{}, err
 	}

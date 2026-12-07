@@ -1,6 +1,8 @@
 package payload
 
 import (
+	"bytes"
+	"context"
 	"fmt"
 	"math/big"
 	"sync"
@@ -58,17 +60,21 @@ type BuildRequest struct {
 	State        state.StateDB
 	Attrs        *BuildAttributes
 	ResultChan   chan *BuildResult
+	ctx          context.Context
+	pending      *PendingPayload
 }
 
 // BuildAttributes contains the attributes for building a payload.
 type BuildAttributes struct {
-	Timestamp        uint64
-	FeeRecipient     types.Address
-	PrevRandao       types.Hash
-	GasLimit         uint64
-	Withdrawals      []*types.Withdrawal
-	BeaconRoot       *types.Hash // ParentBeaconBlockRoot from CL (EIP-4788)
-	InclusionListTxs [][]byte
+	Timestamp            uint64
+	FeeRecipient         types.Address
+	PrevRandao           types.Hash
+	GasLimit             uint64
+	Withdrawals          []*types.Withdrawal
+	BeaconRoot           *types.Hash // ParentBeaconBlockRoot from CL (EIP-4788)
+	SlotNumber           *uint64
+	InclusionListTxs     [][]byte
+	DependencyInclusions []*dependency8288.VerifiedInclusion
 }
 
 // BuildResult contains the result of a payload build operation.
@@ -85,7 +91,9 @@ type BuildResult struct {
 
 // PendingPayload holds a payload that is being built or has been built.
 type PendingPayload struct {
-	mu sync.RWMutex
+	mu     sync.RWMutex
+	ctx    context.Context
+	cancel context.CancelFunc
 
 	// Immutable fields set at creation
 	ID           PayloadID
@@ -165,13 +173,26 @@ func (p *PendingPayload) Status() BuildStatus {
 func (p *PendingPayload) SetBuilding() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	p.status = BuildStatusBuilding
+	if p.status == BuildStatusPending {
+		p.status = BuildStatusBuilding
+	}
 }
 
 // SetCompleted marks the payload as completed with the given result.
 func (p *PendingPayload) SetCompleted(block *types.Block, receipts []*types.Receipt, bal *bal.BlockAccessList, blockValue *big.Int, requests ...*types.Request) {
+	p.setCompleted(block, receipts, bal, blockValue, requests...)
+}
+func (p *PendingPayload) setCompleted(block *types.Block, receipts []*types.Receipt, bal *bal.BlockAccessList, blockValue *big.Int, requests ...*types.Request) bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.status == BuildStatusFailed || p.status == BuildStatusCompleted {
+		return false
+	}
+	if p.ctx != nil && p.ctx.Err() != nil {
+		p.status, p.err = BuildStatusFailed, p.ctx.Err()
+		close(p.readyChan)
+		return false
+	}
 	p.status = BuildStatusCompleted
 	p.block = block
 	p.receipts = receipts
@@ -179,15 +200,25 @@ func (p *PendingPayload) SetCompleted(block *types.Block, receipts []*types.Rece
 	p.bal = bal
 	p.blockValue = blockValue
 	close(p.readyChan)
+	if p.cancel != nil {
+		p.cancel()
+	}
+	return true
 }
 
 // SetFailed marks the payload as failed with the given error.
 func (p *PendingPayload) SetFailed(err error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	if p.status == BuildStatusFailed || p.status == BuildStatusCompleted {
+		return
+	}
 	p.status = BuildStatusFailed
 	p.err = err
 	close(p.readyChan)
+	if p.cancel != nil {
+		p.cancel()
+	}
 }
 
 // Wait blocks until the build completes or fails, with a timeout.
@@ -257,6 +288,7 @@ type AsyncBuilder struct {
 	queue   chan *BuildRequest
 	stopCh  chan struct{}
 	running atomic.Bool
+	closed  atomic.Bool
 	wg      sync.WaitGroup
 }
 
@@ -326,6 +358,11 @@ func (b *AsyncBuilder) SetValidateParent(fn ValidateParentFunc) {
 
 // Start starts the builder workers.
 func (b *AsyncBuilder) Start() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.closed.Load() {
+		return
+	}
 	if b.running.Swap(true) {
 		return // Already running
 	}
@@ -340,11 +377,16 @@ func (b *AsyncBuilder) Start() {
 
 // Stop stops the builder workers.
 func (b *AsyncBuilder) Stop() {
-	if !b.running.Swap(false) {
-		return // Not running
+	if b.closed.Swap(true) {
+		return
 	}
-
 	close(b.stopCh)
+	b.mu.Lock()
+	b.running.Store(false)
+	for _, pending := range b.pending {
+		pending.SetFailed(fmt.Errorf("async builder stopped"))
+	}
+	b.mu.Unlock()
 	b.wg.Wait()
 
 	asyncBuilderLog.Info("async_builder_stopped")
@@ -361,15 +403,47 @@ func (b *AsyncBuilder) QueueBuild(
 	statedb state.StateDB,
 	attrs *BuildAttributes,
 ) (*PendingPayload, error) {
+	// Own IL byte containers before asynchronous publication. Native
+	// capabilities themselves own immutable wires/proofs and can be shared.
+	owned := *attrs
+	if attrs.SlotNumber != nil {
+		slot := *attrs.SlotNumber
+		owned.SlotNumber = &slot
+	}
+	owned.InclusionListTxs = make([][]byte, len(attrs.InclusionListTxs))
+	for i, raw := range attrs.InclusionListTxs {
+		owned.InclusionListTxs[i] = bytes.Clone(raw)
+	}
+	owned.DependencyInclusions = append([]*dependency8288.VerifiedInclusion(nil), attrs.DependencyInclusions...)
+	attrs = &owned
 	pending := NewPendingPayload(id, parentHash, attrs.Timestamp,
 		attrs.FeeRecipient, attrs.PrevRandao, attrs.Withdrawals)
+	ctx, cancel := context.WithTimeout(context.Background(), b.timeout)
+	pending.ctx, pending.cancel = ctx, cancel
+	context.AfterFunc(ctx, func() { pending.SetFailed(ctx.Err()) })
+	if attrs.SlotNumber != nil {
+		pending.SlotNumber = *attrs.SlotNumber
+	}
 
 	// Store in pending map
 	b.mu.Lock()
+	if b.closed.Load() {
+		b.mu.Unlock()
+		err := fmt.Errorf("async builder stopped")
+		pending.SetFailed(err)
+		return pending, err
+	}
 
 	// Check if this ID already exists - fail the old one if so
 	if old, exists := b.pending[id]; exists {
 		old.SetFailed(fmt.Errorf("replaced by new build request with same ID"))
+		order := b.pendingOrder[:0]
+		for _, previous := range b.pendingOrder {
+			if previous != id {
+				order = append(order, previous)
+			}
+		}
+		b.pendingOrder = order
 	}
 
 	b.pending[id] = pending
@@ -400,9 +474,15 @@ func (b *AsyncBuilder) QueueBuild(
 		ParentHeader: parentHeader,
 		State:        statedb,
 		Attrs:        attrs,
+		ctx:          ctx,
+		pending:      pending,
 	}
 
 	select {
+	case <-b.stopCh:
+		err := fmt.Errorf("async builder stopped")
+		pending.SetFailed(err)
+		return pending, err
 	case b.queue <- req:
 		asyncBuilderLog.Debug("build_queued", "payloadID", fmt.Sprintf("%x", id))
 		return pending, nil
@@ -432,6 +512,9 @@ func (b *AsyncBuilder) EvictOldest() {
 	for len(b.pending) > b.maxPending && len(b.pendingOrder) > 0 {
 		oldest := b.pendingOrder[0]
 		b.pendingOrder = b.pendingOrder[1:]
+		if pending := b.pending[oldest]; pending != nil {
+			pending.SetFailed(fmt.Errorf("evicted from async builder"))
+		}
 		delete(b.pending, oldest)
 	}
 }
@@ -468,8 +551,11 @@ func (b *AsyncBuilder) processRequest(req *BuildRequest, workerID int) {
 	pending, ok := b.pending[req.ID]
 	b.mu.RUnlock()
 
-	if !ok {
+	if !ok || pending != req.pending {
 		asyncBuilderLog.Warn("payload_not_found", "payloadID", fmt.Sprintf("%x", req.ID))
+		return
+	}
+	if req.ctx == nil || req.ctx.Err() != nil || pending.Status() == BuildStatusFailed {
 		return
 	}
 
@@ -505,14 +591,16 @@ func (b *AsyncBuilder) processRequest(req *BuildRequest, workerID int) {
 	builder.SetDependency8288Runner(b.dependency8288Runner)
 	builder.SetState(req.State.Dup())
 
-	blk, result, err := builder.BuildBlockWithResult(req.ParentHeader, &block.BuildBlockAttributes{
-		Timestamp:        req.Attrs.Timestamp,
-		FeeRecipient:     req.Attrs.FeeRecipient,
-		Random:           req.Attrs.PrevRandao,
-		GasLimit:         req.Attrs.GasLimit,
-		Withdrawals:      req.Attrs.Withdrawals,
-		BeaconRoot:       req.Attrs.BeaconRoot,
-		InclusionListTxs: req.Attrs.InclusionListTxs,
+	blk, result, err := builder.BuildBlockWithResultContext(req.ctx, req.ParentHeader, &block.BuildBlockAttributes{
+		Timestamp:            req.Attrs.Timestamp,
+		FeeRecipient:         req.Attrs.FeeRecipient,
+		Random:               req.Attrs.PrevRandao,
+		GasLimit:             req.Attrs.GasLimit,
+		Withdrawals:          req.Attrs.Withdrawals,
+		BeaconRoot:           req.Attrs.BeaconRoot,
+		SlotNumber:           req.Attrs.SlotNumber,
+		InclusionListTxs:     req.Attrs.InclusionListTxs,
+		DependencyInclusions: req.Attrs.DependencyInclusions,
 	})
 
 	if err != nil {
@@ -530,7 +618,19 @@ func (b *AsyncBuilder) processRequest(req *BuildRequest, workerID int) {
 	// Calculate block value
 	blockValue := calcBlockValue(b.config, blk, result.Receipts, blk.Header().BaseFee)
 
-	pending.SetCompleted(blk, result.Receipts, result.BlockAccessList, blockValue, result.Requests...)
+	parentStillValid := b.validateParent == nil || b.validateParent(req.ParentHash)
+	b.mu.RLock()
+	current := b.pending[req.ID] == pending && !b.closed.Load() && parentStillValid
+	if !current {
+		b.mu.RUnlock()
+		pending.SetFailed(fmt.Errorf("build generation/parent changed during execution"))
+		return
+	}
+	published := pending.setCompleted(blk, result.Receipts, result.BlockAccessList, blockValue, result.Requests...)
+	b.mu.RUnlock()
+	if !published {
+		return
+	}
 	metrics.EnginePayloadBuildSuccess.Inc()
 
 	asyncBuilderLog.Info("build_completed",

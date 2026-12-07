@@ -190,6 +190,25 @@ fn qualify(directory: &str) -> Result<(), Box<dyn std::error::Error>> {
         assert!(!verify_exact(&artifact.proof, &claims));
     }
     save("signatures", &signatures)?;
+    // Consensus ILs are not subject to the wrapper16-claim policy. Produce a
+    // genuine17-claim proof, preserving the six original qualification stages.
+    let mut wide_signatures = vec![];
+    for byte in 3..20 {
+        let message = [byte; 32];
+        let signature = lean_vm::lean_sphincs::sign(&seed, &message);
+        wide_signatures.push(Signature {
+            claim: Claim {
+                key: key.to_bytes(),
+                message,
+            },
+            signature: signature.to_bytes().to_vec(),
+        });
+    }
+    let wide = prove(&[], &wide_signatures, None)?;
+    if wide.claims.len() != 17 || !verify_exact(&wide.proof, &wide.claims) {
+        return Err("wide IL qualification failed".into());
+    }
+    save("wide", &wide)?;
     let mut output = std::fs::File::create(format!("{directory}/qualification.json"))?;
     writeln!(
         output,

@@ -3,6 +3,7 @@
 package node
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -13,9 +14,17 @@ import (
 	"testing"
 	"time"
 
+	coreblock "github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
+	"github.com/eth2030/eth2030/txpool"
 )
+
+type nativeNodeMode5Pool struct{ *txpool.TxPool }
+
+func (p nativeNodeMode5Pool) Pending() []*types.Transaction {
+	return p.TxPool.PendingFlat()
+}
 
 func TestNativeMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
 	directory, binary := os.Getenv("DEPENDENCY8288_FIXTURES"), os.Getenv("DEPENDENCY8288_WORKER")
@@ -164,4 +173,61 @@ func TestNativeMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
 		_ = broken.Stop()
 		t.Fatal("corrupt recovery journal was silently discarded")
 	}
+	t.Run("mode5-proof-history-over-real-ETH-and-native-import", func(t *testing.T) {
+		fresh := func() *Node {
+			t.Helper()
+			owned := cfg
+			owned.DataDir = t.TempDir()
+			owned.GenesisPath = filepath.Join(owned.DataDir, "genesis.json")
+			if err := os.WriteFile(owned.GenesisPath, genesis, 0600); err != nil {
+				t.Fatal(err)
+			}
+			return newTestNode(t, &owned)
+		}
+		source, target := fresh(), fresh()
+		if _, err := source.txPool.AddDependencyWrapper(t.Context(), wrapper, source.dependency8288Runner); err != nil {
+			t.Fatal(err)
+		}
+		builder := coreblock.NewBlockBuilder(source.blockchain.Config(), source.blockchain, nativeNodeMode5Pool{source.txPool})
+		builder.SetDependency8288Runner(source.dependency8288Runner)
+		builder.SetState(source.blockchain.State().Dup())
+		slot := uint64(1)
+		beaconRoot := types.Hash{}
+		built, receipts, err := builder.BuildBlock(source.blockchain.Genesis().Header(), &coreblock.BuildBlockAttributes{Timestamp: 12, SlotNumber: &slot, BeaconRoot: &beaconRoot, GasLimit: source.blockchain.Genesis().GasLimit()})
+		if err != nil || len(receipts) != 1 {
+			t.Fatal("native node build failed", err)
+		}
+		if _, err = source.blockchain.InsertSyncedBlockWithResult(built); err != nil {
+			t.Fatal("source native import failed", err)
+		}
+		if err = source.blockchain.ApplyForkchoice(built.Hash(), types.Hash{}, types.Hash{}); err != nil {
+			t.Fatal(err)
+		}
+		if err = source.Start(); err != nil {
+			t.Fatal(err)
+		}
+		if err = target.Start(); err != nil {
+			t.Fatal(err)
+		}
+		connectSyncNodes(t, source, target)
+		fetchCtx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+		defer cancel()
+		fetched, err := target.ethHandler.FetchBlock(fetchCtx, built.Hash())
+		if err != nil {
+			t.Fatal("negotiated mode5 history could not fetch body/proof", err)
+		}
+		proof, available := fetched.DependencyProof8288()
+		if !available || hex.EncodeToString(proof) != hex.EncodeToString(artifact.Proof) {
+			t.Fatal("history fetch lost exact aggregate bytes")
+		}
+		if _, err = target.blockchain.InsertSyncedBlockWithResult(fetched); err != nil {
+			t.Fatal("downloaded mode5 block did not re-execute natively", err)
+		}
+		if err = target.blockchain.ApplyForkchoice(built.Hash(), types.Hash{}, types.Hash{}); err != nil {
+			t.Fatal(err)
+		}
+		if target.blockchain.State().GetRoot() != built.Root() {
+			t.Fatal("observer history re-execution root differs")
+		}
+	})
 }

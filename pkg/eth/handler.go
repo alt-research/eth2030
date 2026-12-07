@@ -35,7 +35,8 @@ type SyncNotifier interface {
 // Handler implements the eth protocol message handling. It connects
 // incoming P2P messages to the blockchain and transaction pool.
 type Handler struct {
-	pq8288Enabled bool // Immutable after startup; selects private eth/73 and eth/74.
+	pq8288Enabled       bool // Immutable after startup; selects private eth/73 and eth/74.
+	mode5ProofTransport bool // Independent genesis, same generic proof-history packets.
 
 	dependencyEnabled8504 bool
 	dependencyMu8504      sync.RWMutex
@@ -160,7 +161,7 @@ func (h *Handler) Protocol() p2p.Protocol { return h.protocol(ETH72) }
 // the highest common version before any version-specific status is sent.
 func (h *Handler) Protocols() []p2p.Protocol {
 	protocols := []p2p.Protocol{h.protocol(ETH72), h.protocol(ETH71), h.protocol(ETH70), h.protocol(ETH69), h.protocol(ETH68)}
-	if h.pq8288Enabled {
+	if h.dependencyProofsEnabled() {
 		protocols = append([]p2p.Protocol{h.protocol(ETH74), h.protocol(ETH73)}, protocols...)
 	}
 	if h.dependencyEnabled8504 {

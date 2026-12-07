@@ -48,6 +48,9 @@ type BuildBlockAttributes struct {
 	// that MUST be included in this block (EIP-7547/7805 FOCIL).
 	// Candidates are retried when later IL/pool transactions change eligibility.
 	InclusionListTxs [][]byte
+	// Native IL proof material selected by the authenticated CL/FOCIL adapter.
+	// It never turns an unauthenticated list into a mandatory obligation.
+	DependencyInclusions []*dependency8288.VerifiedInclusion
 }
 
 // BlockBuilder constructs new blocks from pending transactions.
@@ -156,6 +159,10 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 	}
 	if parent == nil || attrs == nil {
 		return nil, nil, fmt.Errorf("missing build context")
+	}
+	ilSources, inclusionErr := b.prepareDependencyInclusions(attrs)
+	if inclusionErr != nil {
+		return nil, nil, inclusionErr
 	}
 	getHash := b.getHashFnForParent(parent)
 	// Determine gas limit: use attributes if provided, otherwise derive from parent.
@@ -340,7 +347,7 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 	// receipt trie root) alongside the inline receipt accumulator below.
 	recGen := execution.NewReceiptGenerator(execution.DefaultReceiptGeneratorConfig())
 
-	queue := newInclusionQueue(attrs.InclusionListTxs, allSorted, b.txPool)
+	queue := newInclusionQueue(attrs.InclusionListTxs, allSorted, b.txPool, b.dependencyInclusionPolicy(header.Time, ilSources))
 	for candidate, ok := queue.next(); ok; candidate, ok = queue.next() {
 		if err := ctx.Err(); err != nil {
 			return nil, nil, err
@@ -425,7 +432,7 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := b.applyCandidate(ctx, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
+		receipt, used, err := b.applyCandidate(ctx, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), ilSources)
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
@@ -649,7 +656,7 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		hash := types.DependencyWitnessesHash8504(witnesses)
 		header.DependencyWitnessesHash = &hash
 	}
-	block, err := b.finalizePQ8288(ctx, header, body)
+	block, err := b.finalizePQ8288(ctx, header, body, ilSources)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1140,19 +1147,24 @@ func (b *BlockBuilder) SetDependency8288Runner(runner dependency8288.NativeBacke
 	b.dependency8288Runner = runner
 }
 
-func (b *BlockBuilder) applyCandidate(ctx context.Context, getHash vm.GetHashFunc, db state.StateDB, h *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker) (*types.Receipt, uint64, error) {
+func (b *BlockBuilder) applyCandidate(ctx context.Context, getHash vm.GetHashFunc, db state.StateDB, h *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker, il ...*dependencyInclusionBuild) (*types.Receipt, uint64, error) {
 	if !b.config.IsDependency8288(h.Time) {
 		return execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, db, h, tx, gp, tracker, b.pq8288Runner)
 	}
 	var coverage *dependency8288.Verified
 	if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
+		if len(il) > 0 {
+			coverage = il[0].forFrame(f)
+		}
 		provider, ok := b.txPool.(interface {
 			Dependency8288Coverage(types.Hash) *dependency8288.Verified
 		})
-		if !ok {
+		if coverage == nil && !ok {
 			return nil, 0, dependency8288.ErrUnavailable
 		}
-		coverage = provider.Dependency8288Coverage(tx.Hash())
+		if coverage == nil {
+			coverage = provider.Dependency8288Coverage(tx.Hash())
+		}
 		if !coverage.AuthorizesFrame(f) {
 			return nil, 0, dependency8288.ErrUnavailable
 		}
@@ -1163,16 +1175,25 @@ func (b *BlockBuilder) applyCandidate(ctx context.Context, getHash vm.GetHashFun
 // Execute complete proofs first, then aggregate the final selected set. Private
 // identity, intrinsic gas and authorization are invariant; only trie bytes and
 // the two dependency commitments change. This avoids guessing future selections.
-func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header, body *types.Body) (*types.Block, error) {
+func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header, body *types.Body, il ...*dependencyInclusionBuild) (*types.Block, error) {
 	if b.config.IsDependency8288(header.Time) {
+		var sources *dependencyInclusionBuild
+		if len(il) > 0 {
+			sources = il[0]
+		}
 		var ids []types.Hash
 		for _, tx := range body.Transactions {
 			if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
-				ids = append(ids, tx.Hash())
+				if sources.forFrame(f) == nil {
+					ids = append(ids, tx.Hash())
+				}
 			}
 		}
 		var children []dependency8288.Artifact
 		var direct []dependency8288.Signature
+		if sources != nil {
+			children = append(children, sources.children...)
+		}
 		if len(ids) > 0 {
 			provider, ok := b.txPool.(interface {
 				Dependency8288Inputs([]types.Hash) ([]dependency8288.Artifact, []dependency8288.Signature, error)
@@ -1181,10 +1202,12 @@ func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header,
 				return nil, dependency8288.ErrUnavailable
 			}
 			var err error
-			children, direct, err = provider.Dependency8288Inputs(ids)
+			var pooled []dependency8288.Artifact
+			pooled, direct, err = provider.Dependency8288Inputs(ids)
 			if err != nil {
 				return nil, err
 			}
+			children = append(children, pooled...)
 		}
 		proof, err := dependency8288.AggregateSelected(ctx, b.dependency8288Runner, body.Transactions, b.config.FrameExtensions(header.Time), children, direct)
 		if err != nil {

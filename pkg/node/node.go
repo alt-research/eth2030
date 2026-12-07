@@ -701,6 +701,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	n.ethHandler.SetForkchoiceControlled(true)
 	n.ethHandler.EnableDependencyProtocol8504(bc.Config().EIP8504Time != nil)
 	n.ethHandler.EnablePQ8288Protocol(bc.Config().IsPQ8288(bc.Genesis().Time()))
+	n.ethHandler.EnableDependency8288BlockProtocol(bc.Config().IsDependency8288(bc.Genesis().Time()))
 
 	// Reset the tx pool after P2P block insertion to evict confirmed txs.
 	n.ethHandler.SetOnBlockInserted(func() {

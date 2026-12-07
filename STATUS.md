@@ -1817,3 +1817,10 @@ and all60 mandatory E consumers in11 complete native packages pass. Source
 records were regenerated from the actual3680-pass JSON log, retaining the six
 existing opt-in external campaigns and immutable prior qualification. No
 checker, test skip or expected consensus root changed; final hosted CI reruns.
+
+2026-12-08: Started complete latest8288 runtime integration in an isolated
+worktree based on6857cca5, preserving the private profile and pending PR198.
+Priority: mode5 and exact native statements, full wrapper admission/ownership,
+then actual scheduling, PQ IL/builder and source-bound local full-node gates.
+Public presets remain disabled until the explicit experimental profile is
+fully qualified. No original roots, source refs or tests are relaxed.

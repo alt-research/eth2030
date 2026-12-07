@@ -920,3 +920,22 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [x] Start all services including independent8288 prover, plus a fresh observer.
 - [x] Verify native proof generation, negative controls, receipts/state, finality and explorer data.
 - [x] Record exact capabilities, remaining implementation gaps, ports, evidence and resume instructions.
+
+## Complete draft8288 runtime integration (2026-12-08)
+
+- [ ] Pin/read current8288/8141/7805 and maintained CL sources; preserve PR198/PR8 and existing private implementations.
+- [ ] M1: independent mode5 activation, canonical codec/identity/dependencies, VM visibility/receipt and intrinsic/floor gas.
+- [ ] M2: real SDK exported statement digest/VK binding, exact recursive merge/prune and negative controls.
+- [ ] M3: block/Engine/CL/history validation, unavailable/invalid separation, genesis/recovery isolation.
+- [ ] M4: full wrapper codec, native direct/recursive admission, hash references, atomic ownership and durable coverage.
+- [ ] M5: actual peer capability/known state,1000ms scheduler, full active coverage, expiry/replacement/reorg/restart.
+- [ ] M6: PQ-authenticated IL container/domain/leaf reservations, exact dependency proof and attester/mandatory semantics.
+- [ ] M7: builder consumption of direct/recursive/IL retained coverage, exact selected keep and cancellation.
+- [ ] M8: complete independent local devnet, SDK positive/negative controls, observer/restart/history and explorer evidence.
+- [ ] Run unchanged original fixtures and appropriate full/race/native/build/vet checks; do not introduce skips or change expected roots.
+- [ ] Update source-bound plans/evidence, pass final-head CI and submit English PRs only after qualification.
+
+Base6857cca5 preserves the still-open PR198 on top of current master1bb1315c.
+The implementation is a separately versioned experimental genesis profile;
+upstream VK/digest assignments and Frame/7805 composition remain explicitly
+identified project choices, not claimed official mainnet parameters.

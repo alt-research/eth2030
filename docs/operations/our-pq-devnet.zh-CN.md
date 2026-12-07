@@ -253,7 +253,7 @@ pq-genesis` 创建 SSZ。它同时生成 JWT、三个 EL/CL 数据目录、Dora 
 "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" prepare \
   --root "$PQ_CAMPAIGN" --el-image "$EL_IMAGE" --cl-image "$CL_IMAGE" \
   --dora-image "$DORA_IMAGE" --transactions 144 --wallets 3 \
-  --without-exit-validator --execution-timeout-multiplier 3 \
+  --without-exit-validator --execution-timeout-multiplier 3 --execution-storage docker-volume \
   --genesis-delay 600 --port-offset "$PORT_OFFSET"
 
 jq -e '.profile=="pq8288-87000095-sighash-v1" and .phase=="prepared" and .transactions==144 and .aggregation_service_required==true and .prover.protocol==2' "$PQ_CAMPAIGN/campaign.json"
@@ -281,6 +281,13 @@ docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observe
 `--without-exit-validator` 保持恰好 128 人。需要验证真实 eligible exit 时，用另一套
 **新密钥、新目录**省略该参数，形成 129 人网络；最后一笔 exit 必须等到实际 CL 状态
 满足资格后才能提交，不能把 unknown-key 或过早被忽略的请求算作成功退出。
+
+macOS/Colima 的 EL 数据使用 `docker-volume`，留在 VM 原生文件系统中；旧网络没有此字段
+时保留原 bind 模式。同一份约 15.5 万文件的完整保留库，原代码在共享目录打开需
+175.5 秒、原生卷为 1.53 秒。导入成本单独计时，不能计作启动通过。
+卷不是可丢弃缓存：完整快照必须包含所有已使用 EL 的 tar，恢复只允许空的自有卷。
+首次 `start`/monitor 之前，先执行第 17 节的 `admit_workload 36`；首批验收后完成该节
+故障和三种模式演练，最后回到第 10、11 节核对全部 144 笔及完整索引。
 
 ## 9. 第一次启动并逐层检查
 
@@ -576,6 +583,24 @@ Dora transaction inventory，以及旧 signed-leaf/root 集合是当前集合的
 这条命令只读核对两套 VC 的旧 leaf/index/root 保留集合和完全一致的 genesis 绑定，
 允许新记录增加，拒绝回滚、替换某个已保留 signing root 或换绑到另一条链；不会恢复、
 覆盖或初始化任何密钥。它验证签名历史，不代替完整快照文件核验。
+
+原生 EL 卷的检查与恢复命令如下。卷的名字、labels、local driver 和完整归档都必须
+匹配本 campaign；缺卷时不要直接 `compose up` 生成空库。完整快照包含
+`execution-volumes-*/el-*.tar`，仅备份宿主目录中的空 `el-*` 目录是不完整的。
+恢复工具仅写 EL 数据，拒绝覆盖非空卷，不写验证者密钥或签名历史：
+
+```bash
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/execution_storage.py" check --root "$PQ_CAMPAIGN"
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/cold_snapshot.py" verify --out "$SNAPSHOT"
+# 仅在灾后目标卷不存在或为空、原有服务已正常停止时执行；非空卷会拒绝。
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/execution_storage.py" restore \
+  --root "$PQ_CAMPAIGN" --snapshot "$SNAPSHOT"
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/execution_storage.py" check --root "$PQ_CAMPAIGN"
+```
+
+跨 VM/主机恢复前重新核对当前 `DOCKER_HOST`，并先载入快照所固定的 EL 镜像。
+验证者始终使用最新完整历史，不能让两个 VC 实例同时使用相同密钥。
+EL 验证恢复可先单独运行不带 VC 的观察实例，验证旧收据、proof 和状态，再恢复全网。
 
 ## 15. 开发与验收入口
 

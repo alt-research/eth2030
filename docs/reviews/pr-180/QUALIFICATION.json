@@ -10,12 +10,12 @@
   ],
   "source_files": {
     "pkg/core/chain/blockchain.go": "c8706c6e724690175c08a93f1e8c547710a09f5d6b91fc6b4192393907c98c3e",
-    "pkg/core/config/chain_config.go": "e07f55216be07d2e6d286a3a130ea390381e0cb43bc12321ec098d0724afa36e",
-    "pkg/core/config/chain_config_forks.go": "15c60a7c3ae25d9114711722987031cef70411ddb429e30a291cabf11d79befc",
-    "pkg/core/config/proof12714.go": "4b1aefa8cc309189e9f9dc921241a704b6236924fa7c7026b15416d5599af3df",
+    "pkg/core/config/chain_config.go": "35b22cb41668576c5323b5ebd1f4d9b157af43f96214a11fa8c89f0282305c7e",
+    "pkg/core/config/chain_config_forks.go": "eabc31be68d3b13ec3648b37071209e69560fc224b5793406709330af9d728f1",
+    "pkg/core/config/proof12714.go": "df94a1403375537bffc9049d08d4afed105219d765172422687ffc3e88a9d5dd",
     "pkg/core/config/proof_claims_test.go": "56e9d18dbc50d49ee0e467f395e35af7f0bcd1f98230a8c8727edbc4b10da588",
     "pkg/core/execution/amsterdam_message.go": "de216d3cbed6dae31a73ce221286c6dc6d14d78d1bfa2a74c0f4d4f5ea086052",
-    "pkg/core/execution/frame_8141.go": "cd5de39d8adab4657a204b92e301397bbaaddbc91654ec8af6234e8192631d44",
+    "pkg/core/execution/frame_8141.go": "59a686a9c632247acf41294813207d120ae41ab191c6a6c879b9800747425b01",
     "pkg/core/execution/processor.go": "0eba0e19086fa85f4bed09a6a6cd510b58be4e808ccfb6bf24fd7a3bc16e6c74",
     "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
     "pkg/core/execution/proof_claims_calls_test.go": "e9d4d29197204c69d1b4b2f2a5081fee2f08a3945b8f0f4e28641c8c08b1e8d6",
@@ -29,16 +29,16 @@
     "pkg/core/framepay/contracts/proof-claims/paymaster.hex": "2a8ff3eebd890dcb299cd2a603c2e2d3b65649dc126f10a4a9c7d353d390349b",
     "pkg/core/framepay/paymaster_12041.go": "9af006828282c194fa8ca4207b088ddd42a674435635be5945f36f9b292ab61c",
     "pkg/core/framepay/paymaster_proof_claims.go": "54bb3d761e50173dae892c280e4a7050b64e218a1f40271cf812eef9790095d6",
-    "pkg/core/types/frame_8141.go": "70a1a711f3f0415294c2508bf7a99e7de56acb8fdac02bccf1fc76f22d80a770",
-    "pkg/core/types/frame_extensions_d.go": "849f9af18a9d2373aaaebea666ad15889111a41145daea3569fc1658eabe7ca2",
-    "pkg/core/types/proof_claims.go": "4331cd5103a22d24129262943683c9b8ad9343200deb12ecf598b1b34de35c4d",
-    "pkg/core/types/proof_claims_revision.go": "cbae616df441a6980de0f3cc723791e6b191f77d65d13bec7284acce0be90edf",
+    "pkg/core/types/frame_8141.go": "4595687be7b4443f150b22f8c57772bd458dacbf933d19fa831cbfe600b31dc0",
+    "pkg/core/types/frame_extensions_d.go": "9d292c070c74bdd62c0ff176fc4099de127a61ea7b8b54d42bbfe4496e6866d0",
+    "pkg/core/types/proof_claims.go": "c0a14fb6714214dc05f0ca3481791e5b263933c2942e56b7a412769d2e7264ae",
+    "pkg/core/types/proof_claims_revision.go": "91b0c89c44870cea81f891d25ab1916139ff78938fb77ed6586211d510f672e2",
     "pkg/core/types/proof_claims_revision_test.go": "51e187bebd0414b67a8a78d7389378579ffd270b3dec6902b05e46557a6f9407",
     "pkg/core/types/proof_claims_test.go": "fdf1d22d8a8a8493cd550cc19710e5fb93e7059d22ae6cbc0e866c35c57fba5d",
     "pkg/core/types/transaction.go": "59aa932d106428cd12f8064ef624cddfff2e3412001fc636f638984aa1f3b4a6",
     "pkg/core/vm/amsterdam_gas_table.go": "98fb1f9ac79ce627767cbaa912fa43f7accfb981daeaef4d96ed097b3e741eda",
     "pkg/core/vm/delegation_gas.go": "e51a7ac4c0f837868da722841debd60fe05e64c099b1508a543433350035c05b",
-    "pkg/core/vm/frame_8141.go": "f09d48c540a4e407a01d3c61296a901b2c10f9a6fc9f82708d4ebab2dd58a518",
+    "pkg/core/vm/frame_8141.go": "70e33dc0019f77f24ebeb50b90201e2f11c051e2996b88596c1740240b17899e",
     "pkg/core/vm/instructions.go": "80e749f9f9bc41f04004775257cf9d0690d991098a33f218d9714d7110b15e71",
     "pkg/core/vm/interpreter.go": "63ef44b846fee36f13695ca2676a39f97982c8d7f0f0b5b421cfd5a14e38cacc",
     "pkg/core/vm/proof12714.go": "c085223ffca89c2f2b90e9a0808394b3dedade52d28cd2b21e33812cc0e606a4",
@@ -48,9 +48,9 @@
     "pkg/eth/protocol_handler.go": "1f048dbc4a5eb2e6d65cf5221cbc8a937ff4e14cd4f08ede712bf148e537549e",
     "pkg/eth/sparse_relay.go": "b64e5e8c5bb0d9d5d8422e153c6b00c29c9738ad901c49381265c15b952c4699",
     "pkg/node/backend/engine_backend.go": "e7de73d4429702d766f4f33cf9d4882570c2d13faadd8227cdd8d35bbda69a56",
-    "pkg/node/backend/engine_bogota.go": "d7ccd3ce7402052ec8b09a67f894616d29f0ab3f772d066c3977b0bc914c41f2",
+    "pkg/node/backend/engine_bogota.go": "258713ec700b28b254f604c4cccc1ae33e016a0533dbfbeb64f3e15e8637b05f",
     "pkg/node/frame_8141_integration_test.go": "4d81f66e86cb950da33d09a5ae9239aca2b407d6da4c3cee7fc4606297fa3d58",
-    "pkg/node/genesis_loader.go": "6a0ec118ec7b4bd06d7105cf08a965e044361dffee5b0c18818275ed4dce5f6d",
+    "pkg/node/genesis_loader.go": "e4d0f1e5bc92f73957d931809aa1ab1a3e7c01f7209d8ef0d25edca0ec5c1ee2",
     "pkg/research/pq8288/integration/execution_controls_test.go": "94d4543f683cff9d6fdcb442f42736c55d72d4372d7e3e950a0cc8b9ccdabb00",
     "pkg/research/pq8288/integration/node_e2e_test.go": "79e866f9f27cfc024d4503976bc7407e8749496d141e3f326a8bc598620ec748",
     "pkg/research/pq8288/integration/node_fixture_test.go": "b12f641b2fcf1f3f9cff6a638c665e37f32b42fc79a475beca3b5ee0bdacaec7",
@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "66be49742c2c7059d49a1163b1929c49701062b825cddbb0bbdb03e4c851239f",
+  "main_source_fingerprint": "77398fc8646e0138719a6d4379fba5bad5fd30e8fb40f7e02f1420af024031db",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,42 +101,41 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
+      "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
       "named": {
-        "pass": 24930,
+        "pass": 24983,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252
     },
     {
-      "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
+      "log_sha256": "99d20d0edf6cb0bdffb34927992cc5e6031e188edd69f4b4a1b8ee3c5b49cc10",
       "named": {
-        "pass": 24930,
+        "pass": 24983,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252
     },
     {
-      "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f",
+      "log_sha256": "fb8ba39c17364b6f9a73c6b863972206838c80c0f470f82813dc2f1528a4b521",
       "named": {
-        "pass": 210
+        "pass": 230
       },
       "packages": {
-        "pass": 7
+        "pass": 8
       },
-      "completed_packages": 7
+      "completed_packages": 8
     }
   ],
   "public_activation": false,
   "independent_client_devnet": false,
-  "scope": "Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance.",
-  "tested_source": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
+  "scope": "Explicit latest native PROOF/HASCLAIM, real signatures and node RPC/P2P/Engine/reorg/disk restart; not aggregation or official devnet acceptance."
 }

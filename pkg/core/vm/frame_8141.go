@@ -251,7 +251,7 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 	if ctx.Tx.ProofProfile12714() != nil && frame.Mode == ctx.Tx.ProofMode12714() {
 		return evm.runProof12714(index)
 	}
-	if frame.Mode == types.ModeProof8504 {
+	if ctx.Tx.ProofProfile12714() == nil && frame.Mode == types.ModeProof8504 {
 		if !evm.forkRules.IsEIP8504 {
 			return 0, errors.New("proof frame before EIP-8504 activation")
 		}
@@ -429,8 +429,17 @@ func opTxParam8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([
 	}
 	ctx := evm.frame8141
 	tx := ctx.Tx
+	selector := param.Uint64()
+	if evm.forkRules.IsProofClaims && selector >= 12 && selector <= 15 {
+		if ctx.NonceProfile == nil {
+			return nil, ErrInvalidTxParamIndex
+		}
+		selector++ // Keep historical keyed selectors unchanged below.
+	} else if evm.forkRules.IsProofClaims && selector == 16 {
+		return nil, ErrInvalidTxParamIndex
+	}
 	var value *big.Int
-	switch param.Uint64() {
+	switch selector {
 	case 0:
 		value = big.NewInt(int64(types.FrameTxType))
 	case 1:
@@ -485,7 +494,7 @@ func opTxParam8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([
 		}
 		keys := ctx.NonceProfile.NonceKeys
 		value = new(big.Int)
-		switch param.Uint64() {
+		switch selector {
 		case 13:
 			if evm.Config.OnFrameLegacyNonceRead != nil {
 				evm.Config.OnFrameLegacyNonceRead(tx.Sender)

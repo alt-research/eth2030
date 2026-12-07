@@ -46,6 +46,9 @@ func (c *ChainConfig) Validate() error {
 	if err := c.ValidatePQ8288(); err != nil {
 		return err
 	}
+	if err := c.validateBogotaDevnet3(); err != nil {
+		return err
+	}
 	if err := c.ValidatePQRegistration(); err != nil {
 		return err
 	}

@@ -49,10 +49,10 @@ func (n *Node) applyExecutionTarget(target syncbeacon.ExecutionTarget) error {
 	if head == nil {
 		return fmt.Errorf("%w: execution target is unknown", chain.ErrStateNotFound)
 	}
-	// Match EngineAPI.isBogota: the explicit private PQ8288 profile uses
-	// Amsterdam FCU V4, without a driving-CL inclusion-list parameter. Hogota
-	// remains its gas/PROOF prerequisite, not a selection of FOCIL list views.
-	if cfg := n.blockchain.Config(); cfg.IsHogota(head.Time()) && !cfg.IsPQ8288(head.Time()) && head.Hash() != n.blockchain.Genesis().Hash() {
+	// Match the selected Engine surface: private PQ8288 and official Frames-only
+	// profiles use Amsterdam FCU V4 without a driving-CL inclusion-list view.
+	// Their Hogota gas/Frame prerequisite does not independently activate FOCIL.
+	if cfg := n.blockchain.Config(); cfg.UsesBogotaInclusionLists(head.Time()) && head.Hash() != n.blockchain.Genesis().Hash() {
 		view, err := n.blockchain.ReadBogotaPayload(target.Head)
 		if err != nil {
 			return fmt.Errorf("%w: read Bogotá list view: %w", chain.ErrStorageFailure, err)

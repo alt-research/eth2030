@@ -1,0 +1,414 @@
+{
+  "schema": 1,
+  "date": "2026-12-06",
+  "runtime_source": "7417a1efccff734c74198e0cdcb824c778facf4f",
+  "upstream_base": "06ef75ff11a811bec798f4d9fe3e3c5235de7862",
+  "specification": {
+    "official_profile": "Bogota devnet-3",
+    "proof_merged_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+    "proof_author_head": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
+    "8250_upstream_vectors": 7,
+    "original_vectors_and_roots_modified": false,
+    "private_aggregation_profile_preserved": "pq8288-87000095-sighash-v1",
+    "private_requests_profile_preserved": "pq-fe2a31bd-xmss-v1",
+    "new_official_profile_marker": "bogota-devnet3-75fa26cc-v1",
+    "8272_wording_PR12822": "open; leading PROOF plus optional expiry composition selected explicitly, not claimed as merged wording",
+    "8288_successor_PR12787": "open; preserved authorized private combination, no automatic migration to proposed mode5/0.21 changes"
+  },
+  "main_module": {
+    "complete_named_passes": 24983,
+    "complete_race_named_passes": 24983,
+    "packages_passed": 231,
+    "packages_without_tests": 21,
+    "unchanged_optional_skips": 124,
+    "new_skips": 0,
+    "failures": 0,
+    "native_and_geth_wrapper_builds": "passed",
+    "vet": "passed"
+  },
+  "pinned_native_sdk": {
+    "commit": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+    "go_module": "leanvm.org/go v0.19.2",
+    "real_sdk_race_named_passes": 230,
+    "packages": 8,
+    "skips": 0,
+    "failures": 0,
+    "default_disabled_backend_builds_and_vet": "passed"
+  },
+  "engine_driven_el_process_campaign": {
+    "real_consensus_finality_claimed": false,
+    "included": 11,
+    "rejection_controls": 8,
+    "schemes": [
+      "secp256k1",
+      "P-256",
+      "real SDK leanSPHINCS"
+    ],
+    "authenticated_engine": true,
+    "encrypted_peer_gossip": true,
+    "official_identifying_hashes_and_actual_wire_tries": "independently verified in Python",
+    "every_receipt_frame_and_proof_charge": "verified",
+    "historical_state_and_nonce_slots": "verified",
+    "empty_full_history_observer_blocks": 11,
+    "fresh_python314_clean_install_rerun": "passed",
+    "result_sha256": "8ad9c571d53f0cc7e1cc25dabac5ee2d2a7f880e23c56c54d68927b94b4959fa",
+    "root_slots_or_other_oracles_changed": false,
+    "retained_importer_restart_receipts": 11
+  },
+  "negative_control_scope": {
+    "six_field_before8250": "valid real-signed transaction when keyed mode is disabled",
+    "six_field_type_validator_red": "previous type-level validation accepts an envelope forbidden by active 8250; regression fails under previous logic",
+    "six_field_pool_control": "both old and new pools already reject this envelope; no old full-node admission bug claimed",
+    "old_engine": "original Engine/sync overlay fails the valid Frames-only regression",
+    "old_configuration": "actual old image with correctly supplied genesis rejects the new explicit profile; earlier missing-bind setup failure excluded"
+  },
+  "python": {
+    "independent_hegota_controls_per_mode": 178,
+    "original_private_network_tooling_tests_per_mode": 16,
+    "bogota_tooling_tests_per_mode": 3,
+    "clean_python": "3.14; full manifest installation, normal and optimized mode passed",
+    "complete_current_178_controls_normal_sha256": "6609fdc4c1c5af06fb9d4c08a0d4626f799b24040e41b243034ebb6513e2d6c4",
+    "complete_current_178_controls_optimized_sha256": "f5e8a8f786a02f3715bd2d97ad22241503ebff7315d04315a57ef3522cd19a90"
+  },
+  "log_sha256": {
+    "eth2030-bogota3-replacement-full.jsonl": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
+    "eth2030-bogota3-replacement-race.jsonl": "99d20d0edf6cb0bdffb34927992cc5e6031e188edd69f4b4a1b8ee3c5b49cc10",
+    "eth2030-bogota3-replacement-sdk.jsonl": "fb8ba39c17364b6f9a73c6b863972206838c80c0f470f82813dc2f1528a4b521",
+    "eth2030-bogota3-sixfield-red.log": "a319bdb3e194e2c6d17f8ab8a990b4de9e7528b751fa1280b796417359e807f0",
+    "eth2030-bogota3-sixfield-green.log": "1dfa73ba3c036b6832584f6db88dd8c6354fd830a842b53643ab5e684cf3c0b9",
+    "eth2030-bogota3-clean-python.log": "158a214cd1fc4b59b34b8476bf3a6c1f10e32409547752550c25cfae488bd23d",
+    "eth2030-bogota3-native-python314-net.log": "447ef293408280b1f5ccba7a21dd9fd25285b0c934b3d2b6d22f6dad3220720d"
+  },
+  "hosted_checks": "Final-source local acceptance complete. EL PR192 and CL PR34 require every applicable hosted check on the final head before formal review.",
+  "strict_native_log_admission": {
+    "actual_passed_test_events": 238,
+    "required_packages": 12,
+    "minimum_required_named_cases": 130,
+    "new_bogota_workload_top_level_and_all19_subcases_required": true,
+    "omitted_package_or_case_skipped_case_and_replayed_package": "all rejected",
+    "original_native_requirements_preserved": true,
+    "genuine_log_sha256": "b0b95eca59c52361348ac32b28f21cc6c3a67d52190a08106f0a709ef39a40b1",
+    "controller_log_sha256": "2bafa9e6572a335c568c113699508915a45fcab098ba436cd31265c4b19b4077"
+  },
+  "observed_failures_and_limits": {
+    "first_bogota_CI": "Missing independent trie dependency, corrected with an owned pinned manifest; clean Python3.14 normal/optimized and full process reruns passed, both Linux architectures passed.",
+    "native_CI": "The old exact package allowlist rejected the new workload. Require the new package and all19 scenarios, preserve all original requirements with130 total required names and fail-closed omission/skip/replay controls.",
+    "long_retained_EL_startup": "Original temporary180-second readiness failed; retained startup measured325.836seconds. Final coordinated retained startup:EL1 367.718s,EL2 367.759s,observer727.27s from group start. Original repository180/300-second helper deadlines remain unchanged and are not claimed to pass.",
+    "peer_partition": "Real head-dependent waggle committee penalties banned honest fork peers. CL20f fix retains mandatory rejection and all crypto/resource checks; only optional scoring is suppressed beyond configured inactivity delay. Fresh finality880 recovered; healthy delay2epochs restores normal scoring.",
+    "shared_VM_build_OOM": "Concurrent source image linking in4CPU/10GiB VM OOM-killed CL2 and Dora, not signing clients. Full incident captured before restart; Dora SQLite quick_check passed. Build completed and retained sources recovered. Build images separately from live devnet workloads.",
+    "coordinator_continuation": "Only the read-only monitor was interrupted to resume ready producers while the observer restored. Signer histories and every database were retained; original observer startup budget preserved.",
+    "earlier_invalid_setups": "Wrong host Rust fixture preset/features and default thread stack produced diagnostic failures. Exact unchanged Makefile matrix subsequently passed735 executions, including unchanged stable_arbitrary expected root. Early invalid harness gas/predeploy/snap setups and missing Docker bind are preserved and excluded from acceptance.",
+    "scope": "Local ETH2030 peers and the maintained Lighthouse fork. Official composition harness is Engine-driven. Real private PQ finality is separately demonstrated. No official multi-client interoperability, mainnet activation, production-scale throughput or zero-duty-loss claim.",
+    "source_archive_integrity": "Initial Python data extraction normalized the tracked IFLOW.md symlink target. The unchanged Docker integrity gate rejected it before compilation. Exact targets and all2278 tracked Git blob hashes were verified for the corrected owned archive; no source-integrity exclusion or consensus/test oracle was relaxed.",
+    "final_controlled_build": "The new native source image was linked with only observerCL3 and Dora stopped and backed up; all seven producer/EL containers remained running and unchanged with no OOM. The final upgrade restarted CL/VC only, preserving every EL process and database."
+  },
+  "earlier_private_recovery_20f": {
+    "status": "passed actual current-image retained recovery and independent historical audit",
+    "el": {
+      "id": "sha256:e99814926dd9db5c201bb6da8da5813d95fccea067c5907eb61a8c9f2b2db24d",
+      "architecture": "arm64",
+      "source": "7417a1efccff734c74198e0cdcb824c778facf4f"
+    },
+    "cl": {
+      "id": "sha256:6903517defebda3fb722782203d9ae1d1985bf6ddad558622ba5dd9d55761438",
+      "architecture": "arm64",
+      "source": "20f7439f7d82811580590982000d5c9422f42d1e"
+    },
+    "worker_sha256": "fafdcd1ba26d345a94d5d4daf73d6d9e7ed9f8cb782c7a2ef0accb71036f230a",
+    "transport": "announce-pull",
+    "nodes": 3,
+    "signers": 2,
+    "active_unslashed_validators": 128,
+    "partition_finalized_epoch": 757,
+    "recovered_fresh_common_checkpoint": {
+      "epoch": "880",
+      "root": "0x0852737b815018ccef0c89817799026034a841e2901b108d0fa3d23d90f8c521"
+    },
+    "audit_common_finalized_epoch": 883,
+    "cl_peer_connections": [
+      2,
+      2,
+      2
+    ],
+    "nonoptimistic_and_execution_online": true,
+    "sdk_verified_historical_aggregate_blocks": 67,
+    "independent_actual_wire_trie_observations": 201,
+    "exact_success_receipts_per_peer": 144,
+    "wallet_nonces": [
+      48,
+      48,
+      48
+    ],
+    "historical_cl_state_roots": 109,
+    "historical_native_envelopes": 67,
+    "historical_native_peer_observations": 201,
+    "durable_signing_history": [
+      {
+        "vc": 1,
+        "previous_reserved_leaves": 124502,
+        "current_reserved_leaves": 125603,
+        "all_prior_leaf_root_bindings_preserved": true,
+        "same_genesis_bound_validators": 64,
+        "sqlite_integrity": "ok"
+      },
+      {
+        "vc": 2,
+        "previous_reserved_leaves": 124356,
+        "current_reserved_leaves": 125203,
+        "all_prior_leaf_root_bindings_preserved": true,
+        "same_genesis_bound_validators": 64,
+        "sqlite_integrity": "ok"
+      }
+    ],
+    "complete_signer_backup_files": [
+      197,
+      197
+    ],
+    "fresh_native_pq_finalized_block": [
+      {
+        "node": 1,
+        "slot": "7040",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 191092,
+        "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+        "signature_bytes": 2404,
+        "native_attestations": 3,
+        "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+        "finality_delay_epochs": 2
+      },
+      {
+        "node": 2,
+        "slot": "7040",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 191092,
+        "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+        "signature_bytes": 2404,
+        "native_attestations": 3,
+        "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+        "finality_delay_epochs": 2
+      },
+      {
+        "node": 3,
+        "slot": "7040",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 191092,
+        "proof_sha256": "bc8e8f498127dca8627820b9c6411fb8a3f723d1b8df022d9149474b4b940e6e",
+        "signature_bytes": 2404,
+        "native_attestations": 3,
+        "complete_native_signed_block_json_sha256": "22710f21dd80849a1d49987780a33e7f2358b6c1a9fd948947e547180f4b4d99",
+        "finality_delay_epochs": 2
+      }
+    ],
+    "private_accepted_report_sha256": "be64ab059e8bf378c9d94f9a11592e1b6faae0282a825251f5898155a62c6684",
+    "fresh_pq_finality_report_sha256": "a3c654cd1da285afe075f357d5b3627aa71270adf87add6b63a42a34146343fe",
+    "new_genesis_or_signing_history_initialization": false,
+    "explorer_http_and_unique_transactions": "healthy HTTP and144 unique transactions",
+    "cold_replay_scope": "Earlier empty-EL3 replay on e0004b00 reexecuted the retained144 transactions and67 aggregates. Final image7417a1ef passed retained restart/history/root/SDK re-admission on all peers. Its last types-only8250 schema guard is behaviorally identical when8250 is disabled by the private profile. Fresh proof generation and empty-observer replay on the official composition use the actual final7417 binary. No new private-wallet signing key was exported or reconstructed."
+  },
+  "current_private_consensus": {
+    "status": "passed on actual final runtime images",
+    "el": {
+      "id": "sha256:e99814926dd9db5c201bb6da8da5813d95fccea067c5907eb61a8c9f2b2db24d",
+      "architecture": "arm64",
+      "source": "7417a1efccff734c74198e0cdcb824c778facf4f"
+    },
+    "cl": {
+      "id": "sha256:ccb9cb1913f84ec5cc2baf9fddf4d75882b4b995408f1a1dbe12683fce14b4cd",
+      "architecture": "arm64",
+      "source": "d89649ccaae3d43da5ce78c555a2e9bdeaea7aef"
+    },
+    "sdk": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+    "worker_sha256": "fafdcd1ba26d345a94d5d4daf73d6d9e7ed9f8cb782c7a2ef0accb71036f230a",
+    "nodes": 3,
+    "signers": 2,
+    "active_unslashed_validators": 128,
+    "el_containers_kept_running_and_unchanged": true,
+    "retained_cl_vc_upgrade_no_genesis_or_history_initialization": true,
+    "cl_peer_connections": [
+      2,
+      2,
+      2
+    ],
+    "common_recovered_checkpoint": {
+      "epoch": "934",
+      "root": "0x0a371d90a4d9be937cdee9faed1d35be57bbb77f94db287f445c88010ebc41c1"
+    },
+    "minimum_fresh_finalized_epoch": 934,
+    "common_checkpoint_after_full_audit": {
+      "epoch": "940",
+      "root": "0x76e2f90d8fa5b68bd14b0067e9185642c264d0bfac8d2ab3f6bddd90ebef38cc"
+    },
+    "nonoptimistic_and_EL_online": true,
+    "SDK_historical_aggregate_blocks_verified": 67,
+    "independent_actual_wire_tries": 201,
+    "retained_success_receipts_per_peer": {
+      "1": 144,
+      "2": 144,
+      "3": 144
+    },
+    "wallet_nonces": [
+      48,
+      48,
+      48
+    ],
+    "historical_cl_roots": 109,
+    "native_historical_envelopes": 67,
+    "native_historical_peer_observations": 201,
+    "durable_signing_history": [
+      {
+        "vc": 1,
+        "previous_reserved_leaves": 132742,
+        "current_reserved_leaves": 134413,
+        "all_prior_leaf_root_bindings_preserved": true,
+        "same_genesis_bound_validators": 64,
+        "sqlite_integrity": "ok"
+      },
+      {
+        "vc": 2,
+        "previous_reserved_leaves": 132312,
+        "current_reserved_leaves": 133982,
+        "all_prior_leaf_root_bindings_preserved": true,
+        "same_genesis_bound_validators": 64,
+        "sqlite_integrity": "ok"
+      }
+    ],
+    "complete_signer_backup_files": [
+      197,
+      197
+    ],
+    "fresh_native_pq_block_observations": [
+      {
+        "node": 1,
+        "slot": "7472",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 161480,
+        "proof_sha256": "584e6dce48fefea03ec48b65a7d47d0455d5fcb8b8ba71c7e7afcd74a3d8d96d",
+        "signature_bytes": 2404,
+        "native_attestations": 1,
+        "complete_native_signed_block_json_sha256": "ae561485799f27d2f65b0a18f175c00ce6394c1830a2b6e78b33380ccddd3383",
+        "finality_delay_epochs": 2
+      },
+      {
+        "node": 2,
+        "slot": "7472",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 161480,
+        "proof_sha256": "584e6dce48fefea03ec48b65a7d47d0455d5fcb8b8ba71c7e7afcd74a3d8d96d",
+        "signature_bytes": 2404,
+        "native_attestations": 1,
+        "complete_native_signed_block_json_sha256": "ae561485799f27d2f65b0a18f175c00ce6394c1830a2b6e78b33380ccddd3383",
+        "finality_delay_epochs": 2
+      },
+      {
+        "node": 3,
+        "slot": "7472",
+        "version": "pq",
+        "finalized": true,
+        "execution_optimistic": false,
+        "proof_bytes": 161480,
+        "proof_sha256": "584e6dce48fefea03ec48b65a7d47d0455d5fcb8b8ba71c7e7afcd74a3d8d96d",
+        "signature_bytes": 2404,
+        "native_attestations": 1,
+        "complete_native_signed_block_json_sha256": "ae561485799f27d2f65b0a18f175c00ce6394c1830a2b6e78b33380ccddd3383",
+        "finality_delay_epochs": 2
+      }
+    ],
+    "accepted_report_sha256": "0d4393c93acd0bb52b31c9575a12e10e03f5b875ca06e5a92ed9af5b968bab47",
+    "fresh_finality_report_sha256": "e4f3109bb3ace6d75950277de2c8af8d1941bf82242f062498632e27525a3242",
+    "fresh_EL_wallet_signatures": "Separate final-source real-SDK230 tests and official11-inclusion/eight-refusal EL process campaign. Historical private144-wallet workload keys are not exported or reconstructed."
+  },
+  "CL_keyed_commitment_bridge": {
+    "runtime_source": "d89649ccaae3d43da5ce78c555a2e9bdeaea7aef",
+    "original_upstream_vector_bytes_sha256": "3c5a45d2ec9b608a89aba418d846d6775d6e5ea58a050a574826ce3a44e7955b",
+    "original_upstream_vectors": 7,
+    "additional_boundary_and_historical_vectors": 2,
+    "malformed_wire_controls": 14,
+    "full_execution_layer_unit_tests_passed": 62,
+    "post_bridge_existing_network_matrix_passed": 735,
+    "post_bridge_real_crypto_transport_passed": 70,
+    "check_clippy_format_sort": "passed",
+    "Python314_independent_oracle_normal_and_optimized": "passed",
+    "legacy_six_field_and_signature_list_compatibility": "preserved, including keyed historical eight-field form",
+    "raw_wire_trie_commitment": "unchanged; no witness projection",
+    "public_Gloas_FRAMES_ENABLED_activation": "not introduced; existing fork gates retained",
+    "new_hosted_gates": "Independently regenerate exact fixtures and require both new tests, preserving all original bridge/native gates and deadlines."
+  },
+  "owned_explorer_shutdown": {
+    "cause": "Dora handles SIGINT while prior Compose default SIGTERM bypassed graceful cleanup and exited2.",
+    "fix": "Explicit stop_signal SIGINT and60-second service grace, matching owned node lifecycle conventions. No protocol or test deadline changed.",
+    "real_shutdown_after_fix": "exit0, full230-file explorer backup verified, SQLite quick_check passed",
+    "red_log_sha256": "326140e3e572ddc96c18f418f5a430498c72888dd7e6d44100d8176375b873a9",
+    "green_log_sha256": "1661e4f987ad14d157fa631457ad784e820d296603a7fd546f9451cfc87189ec",
+    "current_normal_and_optimized_lifecycle_tests": 16
+  },
+  "final_CL_build": {
+    "candidate": {
+      "id": "sha256:ccb9cb1913f84ec5cc2baf9fddf4d75882b4b995408f1a1dbe12683fce14b4cd",
+      "architecture": "arm64",
+      "source": "d89649ccaae3d43da5ce78c555a2e9bdeaea7aef"
+    },
+    "version": "Lighthouse v8.4.0-rc.0-d89649c\nBLS library: blst-portable\nBLS hardware acceleration: true\nSHA256 hardware acceleration: false\nAllocator: jemalloc (4K)\nProfile: release\nSpecs: mainnet (true), minimal (true), gnosis (false)\n",
+    "sdk": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+    "tracked_source_archive": {
+      "source": "d89649ccaae3d43da5ce78c555a2e9bdeaea7aef",
+      "tree": "f6fed3333b67f6818d5222d13f8ed97e281b9614",
+      "archive_sha256": "282167b3ef5afab6623ebb9cfd24e5a019d618b19d3c62c979cf675dbed03450",
+      "context": "/tmp/eth2030-bogota3-cl-build-d89649cca-preserved",
+      "dockerfile_sha256": "e47caf93eaa4dad381f68423a7e25d3124f9ccdb6fc34321fb3b166b12021a11",
+      "tracked_blobs_verified_before_deployment_Dockerfile": 2278,
+      "exact_symlink_blob_targets_preserved": true,
+      "prior_failed_context": "/tmp/eth2030-bogota3-cl-build-d89649cca",
+      "prior_failure": "Python data extraction normalized ./CLAUDE.md symlink text; the unchanged Docker source-integrity gate rejected IFLOW.md. No source file was excluded to bypass it."
+    },
+    "build_log_sha256": "e7f37b42e23467f67b3ee4e20d6ea2174d10097da419be32e30b382e447f02ea",
+    "producer_and_el_containers_unchanged_after_build": true
+  },
+  "direct_all_original_signer_history_preservation": {
+    "checks": [
+      {
+        "vc": 1,
+        "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-coordinated-signer-history-1796583375099497000/vc-1",
+        "prior_leaf_root_reservations": 124502,
+        "current_leaf_root_reservations": 135676,
+        "all_original_bindings_preserved": true,
+        "same_genesis_bound_validators": 64
+      },
+      {
+        "vc": 1,
+        "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-keyed-cl-signer-history-1796586652312415000/vc-1",
+        "prior_leaf_root_reservations": 132742,
+        "current_leaf_root_reservations": 135676,
+        "all_original_bindings_preserved": true,
+        "same_genesis_bound_validators": 64
+      },
+      {
+        "vc": 2,
+        "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-coordinated-signer-history-1796583375099497000/vc-2",
+        "prior_leaf_root_reservations": 124356,
+        "current_leaf_root_reservations": 135188,
+        "all_original_bindings_preserved": true,
+        "same_genesis_bound_validators": 64
+      },
+      {
+        "vc": 2,
+        "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-keyed-cl-signer-history-1796586652312415000/vc-2",
+        "prior_leaf_root_reservations": 132312,
+        "current_leaf_root_reservations": 135188,
+        "all_original_bindings_preserved": true,
+        "same_genesis_bound_validators": 64
+      }
+    ],
+    "public_report_sha256": "7bd66b7d7955ae11051d0dad2cabfe6c06928dca5b4d526ce5810ddae0d2ee85",
+    "public_report": "EL PR192 docs/reviews/bogota-devnet3-composition/ALL_SIGNER_HISTORY_PRESERVED.json"
+  }
+}

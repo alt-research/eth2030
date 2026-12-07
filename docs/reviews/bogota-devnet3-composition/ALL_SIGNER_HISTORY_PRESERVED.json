@@ -1,0 +1,38 @@
+{
+  "time": 1796587533,
+  "purpose": "Directly verify both the earliest retained signer backup and the final bridge-upgrade backup against current complete histories, without relying on transitive reservation counts.",
+  "checks": [
+    {
+      "vc": 1,
+      "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-coordinated-signer-history-1796583375099497000/vc-1",
+      "prior_leaf_root_reservations": 124502,
+      "current_leaf_root_reservations": 135676,
+      "all_original_bindings_preserved": true,
+      "same_genesis_bound_validators": 64
+    },
+    {
+      "vc": 1,
+      "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-keyed-cl-signer-history-1796586652312415000/vc-1",
+      "prior_leaf_root_reservations": 132742,
+      "current_leaf_root_reservations": 135676,
+      "all_original_bindings_preserved": true,
+      "same_genesis_bound_validators": 64
+    },
+    {
+      "vc": 2,
+      "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-coordinated-signer-history-1796583375099497000/vc-2",
+      "prior_leaf_root_reservations": 124356,
+      "current_leaf_root_reservations": 135188,
+      "all_original_bindings_preserved": true,
+      "same_genesis_bound_validators": 64
+    },
+    {
+      "vc": 2,
+      "backup": "/Users/fy/Projects/.eth2030-pq-full-20261206-b/backups/bogota3-keyed-cl-signer-history-1796586652312415000/vc-2",
+      "prior_leaf_root_reservations": 132312,
+      "current_leaf_root_reservations": 135188,
+      "all_original_bindings_preserved": true,
+      "same_genesis_bound_validators": 64
+    }
+  ]
+}

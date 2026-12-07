@@ -24,6 +24,9 @@ const (
 // FrameProof12714 is the proposal's six-field envelope, deliberately distinct from
 // FrameTx8141's seven-field signature-list envelope and keyed variants.
 type FrameProof12714 struct {
+	nonce8250           bool
+	nonceKeys8250       []*big.Int
+	assert7906          bool
 	proofMode           uint8
 	proofClaims         bool
 	stripped8288        map[int]uint64
@@ -38,6 +41,9 @@ type FrameProof12714 struct {
 func DecodeProof12714(raw []byte) (*FrameProof12714, error) {
 	if len(raw) == 0 || raw[0] != FrameTxType {
 		return nil, errors.New("PROOF experiment requires type 0x06")
+	}
+	if isProof8250Envelope(raw[1:]) {
+		return decodeProof8250(raw[1:])
 	}
 	if err := preflightProof12714Lists(raw[1:]); err != nil {
 		return nil, fmt.Errorf("six-field PROOF envelope: %w", err)
@@ -103,7 +109,7 @@ func (tx *FrameProof12714) Encode() ([]byte, error) {
 	if tx == nil {
 		return nil, errors.New("nil PROOF transaction")
 	}
-	payload, err := rlp.EncodeToBytes(tx)
+	payload, err := rlp.EncodeToBytes(tx.payloadFields(tx.Frames))
 	if err != nil {
 		return nil, err
 	}
@@ -143,7 +149,7 @@ func (tx *FrameProof12714) SigningHash() (Hash, error) {
 		}
 		frames[i] = []any{f.Mode, f.Flags, target, f.Limits, proof12714Zero(f.Value), data}
 	}
-	payload, err := rlp.EncodeToBytes([]any{proof12714Zero(tx.ChainID), tx.Nonce, tx.Sender, frames, tx.Fees, tx.BlobVersionedHashes})
+	payload, err := rlp.EncodeToBytes(tx.payloadFields(frames))
 	if err != nil {
 		return Hash{}, err
 	}
@@ -202,8 +208,16 @@ func (tx *FrameProof12714) Validate() error {
 	if tx == nil {
 		return errors.New("nil PROOF transaction")
 	}
-	if !proof12714Uint256(tx.ChainID) || !proof12714Uint256(tx.Fees.MaxFee) || !proof12714Uint256(tx.Fees.MaxPriorityFeePerGas) || tx.Nonce == math.MaxUint64 {
+	if !proof12714Uint256(tx.ChainID) || !proof12714Uint256(tx.Fees.MaxFee) || !proof12714Uint256(tx.Fees.MaxPriorityFeePerGas) || !tx.nonce8250 && tx.Nonce == math.MaxUint64 {
 		return errors.New("invalid PROOF nonce, chain ID or fees")
+	}
+	if tx.nonce8250 {
+		if tx.ProofMode() != ModeProofClaims75fa || !tx.proofClaims {
+			return errors.New("keyed PROOF requires latest claims revision")
+		}
+		if err := ValidateNonceKeys8250(tx.nonceKeys8250, tx.Nonce); err != nil {
+			return err
+		}
 	}
 	if len(tx.Frames) == 0 || len(tx.Frames) > 64 {
 		return errors.New("frame count outside 1..64")
@@ -221,7 +235,13 @@ func (tx *FrameProof12714) Validate() error {
 	if tx.proofClaims {
 		proofFlags = ProofCommitFlag12714
 	}
+	assertionSeen := false
 	for i, f := range tx.Frames {
+		assertion := tx.assert7906 && tx.proofClaims && tx.ProofMode() == ModeProofClaims75fa && f.Mode == ModeAssertClaims7906
+		if assertionSeen && !assertion {
+			return errors.New("ASSERT frames must form a trailing suffix")
+		}
+		assertionSeen = assertionSeen || assertion
 		if !proof12714Uint256(f.Value) || f.Mode != ModeSender && proof12714Zero(f.Value).Sign() != 0 {
 			return fmt.Errorf("frame %d: invalid value", i)
 		}
@@ -232,13 +252,13 @@ func (tx *FrameProof12714) Validate() error {
 			if bytes.Equal(f.Data[:32], make([]byte, 32)) || f.Flags&ProofCommitFlag12714 != 0 && bytes.Equal(f.Data[32:64], make([]byte, 32)) {
 				return errors.New("zero proof key or self-committed canonical proof")
 			}
-		} else if f.Mode > ModeSender || f.Flags & ^uint8(7) != 0 {
+		} else if f.Mode > ModeSender && !assertion || f.Flags & ^uint8(7) != 0 && f.Mode != tx.ProofMode() {
 			return fmt.Errorf("frame %d: invalid mode or flags", i)
 		}
 		if f.Flags&FrameApproveExecution != 0 && f.Target != nil && *f.Target != tx.Sender {
 			return errors.New("execution approval target is not sender")
 		}
-		if f.Flags&FrameAtomicBatch != 0 && (f.Mode == ModeVerify || i+1 == len(tx.Frames) || tx.Frames[i+1].Mode == ModeVerify) {
+		if f.Flags&FrameAtomicBatch != 0 && (f.Mode == ModeVerify || assertion || i+1 == len(tx.Frames) || tx.Frames[i+1].Mode == ModeVerify || tx.assert7906 && tx.Frames[i+1].Mode == ModeAssertClaims7906) {
 			return errors.New("invalid atomic batch")
 		}
 		if (f.Flags&FrameAtomicBatch != 0 || i > 0 && tx.Frames[i-1].Flags&FrameAtomicBatch != 0) && f.Flags&3 != 0 {
@@ -259,6 +279,9 @@ func (tx *FrameProof12714) GasBudget() (FrameGasBudget, error) {
 	var b FrameGasBudget
 	if tx == nil {
 		return b, errors.New("nil PROOF transaction")
+	}
+	if tx.nonce8250 {
+		return tx.keyedProfile8250().GasBudget()
 	}
 	if len(tx.Frames) == 0 || len(tx.Frames) > 64 {
 		return b, errors.New("frame count outside 1..64")

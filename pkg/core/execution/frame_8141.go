@@ -290,7 +290,7 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 			}
 		}
 		ctx.Results[i] = result
-		if config.IsEIP7906(header.Time) && frame.Mode == types.ModeAssert7906 && frameErr != nil {
+		if config.IsEIP7906(header.Time) && tx.IsAssertionFrame7906(i) && frameErr != nil {
 			if bodySnapshot < 0 {
 				return nil, 0, errors.New("ASSERT failed before payment approval")
 			}

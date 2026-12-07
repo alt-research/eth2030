@@ -1,7 +1,7 @@
 {
   "date": "2026-12-06",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632",
+  "implementation_commit": "4e38b9e305ee8c3aa47ac972a74386c807620202",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -17,19 +17,19 @@
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/build_frame_wallet_fixtures.py": "af12189b149751e45ca1337947ecb5423a543a8856eee026df3756700b940709",
     "tools/hegota/check_frame_wallet.py": "5fefde57a9cb9880b60a17dd8067fe3fccf5d8cbcfe4e39cb18cf18b18846c62",
-    "tools/hegota/check_pq_8288.py": "c1f4e1079faf20d42ce32598d55c8ea40575501636b200a451adfa24b4171c19",
+    "tools/hegota/check_pq_8288.py": "9ee8bcb67f52b6af41f721334c49768657cb9bdf50e59b2e86499cd99633239c",
     "tools/hegota/test_frame_wallet.py": "a975036e60df9208341e32affbb873215da85b3ddfd9f4adbdef614042b7d313"
   },
   "runs": [
     {
-      "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
+      "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
       "named": {
-        "pass": 24930,
+        "pass": 24983,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252,
       "required_passes": {
@@ -38,14 +38,14 @@
       }
     },
     {
-      "log_sha256": "9ddd98b658e3d00728872d514c8210f31acc73a50294b520dc79e3738133b5b6",
+      "log_sha256": "99d20d0edf6cb0bdffb34927992cc5e6031e188edd69f4b4a1b8ee3c5b49cc10",
       "named": {
-        "pass": 24930,
+        "pass": 24983,
         "skip": 124
       },
       "packages": {
-        "pass": 231,
-        "skip": 21
+        "skip": 21,
+        "pass": 231
       },
       "completed_packages": 252,
       "required_passes": {
@@ -54,14 +54,14 @@
       }
     },
     {
-      "log_sha256": "4e2109dd394dd8ad115e7c819b185edbb7b33dfb5b07782ba005689e7807a39f",
+      "log_sha256": "fb8ba39c17364b6f9a73c6b863972206838c80c0f470f82813dc2f1528a4b521",
       "named": {
-        "pass": 210
+        "pass": 230
       },
       "packages": {
-        "pass": 7
+        "pass": 8
       },
-      "completed_packages": 7,
+      "completed_packages": 8,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",
@@ -79,6 +79,5 @@
   ],
   "public_activation": false,
   "independent_cl_finality": false,
-  "ecosystem_qualified": false,
-  "tested_source": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
+  "ecosystem_qualified": false
 }

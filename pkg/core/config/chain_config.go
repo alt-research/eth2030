@@ -50,6 +50,7 @@ type ChainConfig struct {
 	EIP8298DeferredTime *uint64                   `json:",omitempty"`
 	EIP8298Revision     string                    `json:",omitempty"`
 	PQ8288              *PQ8288Config             `json:"pq8288,omitempty"`
+	BogotaDevnet3       string                    `json:"bogotaDevnet3,omitempty"`
 	Proof12714Revision  string                    `json:",omitempty"`
 	Proof12714Time      *uint64                   `json:",omitempty"`
 	Proof12714Verifiers *Proof12714VerifierConfig `json:",omitempty"`
@@ -733,5 +734,5 @@ func (c *ChainConfig) FrameExtensions(time uint64) types.FrameExtensions {
 	if c.IsProofClaims(time) {
 		revision = c.Proof12714Revision
 	}
-	return types.FrameExtensions{PQ8288: c.IsPQ8288(time), Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), ProofClaimsRevision: revision, Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
+	return types.FrameExtensions{KeyedNonces: c.IsEIP8250(time), PQ8288: c.IsPQ8288(time), Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), ProofClaimsRevision: revision, Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
 }

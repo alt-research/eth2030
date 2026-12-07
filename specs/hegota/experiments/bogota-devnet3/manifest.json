@@ -1,0 +1,33 @@
+{
+  "revision": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "proof_revision": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
+  "sources": [
+    {
+      "path": "eip-8141.md",
+      "blob": "c4c0e6c422e7b26ec80c61bb2e7549fa56c11f08",
+      "url": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8141.md"
+    },
+    {
+      "path": "eip-8250.md",
+      "blob": "dbf71e94c81be44651f3b17efc2a55db3a6afd0b",
+      "url": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8250.md"
+    },
+    {
+      "path": "eip-7906.md",
+      "blob": "98fa6ef28454b9c6a8c0947203d78ea637c68446",
+      "url": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-7906.md"
+    },
+    {
+      "path": "eip-8272.md",
+      "blob": "0acc21ad8359be83c0929c7cc70e45326be8acff",
+      "url": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8272.md"
+    }
+  ],
+  "vectors": {
+    "path": "keyed-transaction-hash-vectors.json",
+    "blob": "7d374b43a2613b84ce0d33ef1d795ced63796510",
+    "url": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/assets/eip-8250/transaction-hash-vectors.json"
+  },
+  "composition_note": "Leading PROOF frames precede the optional expiry and recent-root verifiers, following EIP-8141's leading-proof rule. EIP-8272 PR12822 clarifies this stale positional wording and is not claimed merged.",
+  "historical_profiles_unchanged": true
+}

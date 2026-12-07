@@ -73,6 +73,18 @@ class LifecycleControls(unittest.TestCase):
             'trusted_checkpoint': {'root': '0x' + 'f'*64, 'epoch': '379'},
         }
 
+    def test_explorer_shutdown_uses_supported_signal_and_retains_database(self):
+        # Dora WaitForCtrlC handles SIGINT. Docker's SIGTERM default bypasses
+        # StopService/MustCloseDB and reproduced an exit-2 maintenance failure.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root, 'running')
+            service = network.specification(root, value)['services']['dora']
+            self.assertEqual(service.get('stop_signal'), 'SIGINT')
+            self.assertEqual(service.get('stop_grace_period'), '60s')
+            self.assertIn(f'{root / "dora"}:/data', service['volumes'])
+            self.assertEqual(service['command'], ['-config', '/config.yaml'])
+
     def test_private_discovery_is_enabled_on_every_owned_beacon_node(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

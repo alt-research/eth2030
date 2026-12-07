@@ -32,6 +32,7 @@ func (c *ChainConfig) IsProofClaims(time uint64) bool {
 // Binding is monotonic and must precede admission, hash matching or state/receipt indexing.
 func (c *ChainConfig) BindProofTransaction(tx *types.Transaction, time uint64) {
 	if c.IsProofClaims(time) {
+		_ = tx.BindProofClaimsAtRevision(c.Proof12714Revision)
 		if c.IsPQ8288(time) {
 			// Wrong envelope/mode still fails ordinary structural validation.
 			_ = tx.BindPQ8288()
@@ -69,7 +70,8 @@ func (c *ChainConfig) validateProof12714() error {
 	if c.HogotaTime == nil || *c.Proof12714Time < *c.HogotaTime || c.GlamsterdanTime == nil || *c.Proof12714Time < *c.GlamsterdanTime || c.Proof12714Verifiers == nil {
 		return errors.New("PROOF profile requires Hegota, prerequisite gas schedule and explicit verifier addresses")
 	}
-	if c.EIP8504Time != nil || c.EIP8250Time != nil || c.EIP7906Time != nil || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
+	latestComposition := c.Proof12714Revision == types.LatestProofClaimsRevision && c.PQ8288 == nil
+	if c.EIP8504Time != nil || (c.EIP8250Time != nil || c.EIP7906Time != nil) && !latestComposition || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
 		return errors.New("PROOF profile has an unspecified companion/pure-precompile composition")
 	}
 	if types.IsProofClaimsRevision(c.Proof12714Revision) && *c.Proof12714Verifiers != *ProofClaimsVerifiers() {

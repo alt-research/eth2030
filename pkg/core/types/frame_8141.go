@@ -9,6 +9,7 @@ import (
 	"math"
 	"math/big"
 	"math/bits"
+	"sync/atomic"
 
 	gethcrypto "github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/rlp"
@@ -17,6 +18,7 @@ import (
 // FrameTx8141 holds the common Frame fields. The private nonce profile selects
 // the EIP-8250 replacement envelope; it is never encoded as an extra RLP field.
 type FrameTx8141 struct {
+	proofModeAuthority  *atomic.Uint32
 	proof12714          bool
 	stripped8288        map[int]uint64
 	nonce8250           bool
@@ -111,6 +113,10 @@ func (tx *FrameTx8141) gas() uint64 {
 
 func (tx *FrameTx8141) copy() TxData {
 	copied := *tx
+	copied.proofModeAuthority = new(atomic.Uint32)
+	if tx.proofModeAuthority != nil {
+		copied.proofModeAuthority.Store(tx.proofModeAuthority.Load())
+	}
 	copied.stripped8288 = copyStripped8288(tx.stripped8288)
 	copied.nonceKeys8250 = make([]*big.Int, len(tx.nonceKeys8250))
 	for i, key := range tx.nonceKeys8250 {
@@ -195,10 +201,12 @@ func (tx *FrameTx8141) Validate() error {
 
 func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error {
 	if tx.proof12714 {
-		if !extensions.Proof12714 || extensions.Proof8504 || extensions.Assert7906 || tx.nonce8250 || len(tx.Signatures) != 0 {
+		latest := extensions.ProofClaims && extensions.ProofClaimsRevision == LatestProofClaimsRevision
+		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != extensions.KeyedNonces || len(tx.Signatures) != 0 {
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
 		}
 		p := tx.ProofProfile12714()
+		p.assert7906 = extensions.Assert7906
 		if len(p.stripped8288) != 0 && !extensions.PQ8288 {
 			return errors.New("stripped proof before explicit PQ8288 profile")
 		}
@@ -221,6 +229,9 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 			p.proofMode, err = proofClaimsMode(revision)
 			if err != nil {
 				return err
+			}
+			if tx.proofModeAuthority != nil && tx.proofModeAuthority.Load() != 0 && tx.proofModeAuthority.Load() != uint32(p.proofMode) {
+				return errors.New("PROOF transaction is bound to another revision")
 			}
 			for _, f := range p.Frames {
 				if f.Mode == p.ProofMode() && f.Flags & ^uint8(ProofCommitFlag12714) != 0 {
@@ -547,6 +558,13 @@ func decodeFrameEnvelope(payload []byte) (*Transaction, error) {
 		}
 		return NewFrameTransaction12714(profile), nil
 	case 7:
+		if isProof8250Envelope(payload) {
+			profile, err := decodeProof8250(payload)
+			if err != nil {
+				return nil, err
+			}
+			return NewFrameTransaction12714(profile), nil
+		}
 		tx, err := DecodeFrameTx8141(payload)
 		if err != nil {
 			return nil, err

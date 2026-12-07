@@ -10,6 +10,25 @@ import (
 // historical 9c7074e0 experiment. Neither profile is a public fork assignment.
 const ProofClaimsRevision = "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a"
 
+// BindProofClaimsAtRevision resolves ambiguous mode-only envelopes from explicit
+// chain authority before hashing or execution. Atomic, monotonic metadata never
+// changes wire bytes and cannot rebind a shared transaction to another profile.
+func (tx *Transaction) BindProofClaimsAtRevision(revision string) error {
+	mode, err := proofClaimsMode(revision)
+	if err != nil {
+		return err
+	}
+	f, ok := tx.inner.(*FrameTx8141)
+	if !ok || !f.proof12714 {
+		return nil
+	}
+	if !f.proofModeAuthority.CompareAndSwap(0, uint32(mode)) && f.proofModeAuthority.Load() != uint32(mode) {
+		return errors.New("PROOF transaction is bound to another revision")
+	}
+	tx.BindProofClaims()
+	return nil
+}
+
 // BindProofClaims fixes the identifying-hash policy before a transaction enters
 // node consumers. It never changes signed/trie bytes. Separate atomic caches
 // prevent a prior structural/legacy hash read from poisoning latest lookup.

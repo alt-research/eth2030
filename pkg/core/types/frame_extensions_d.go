@@ -9,6 +9,7 @@ import (
 // FrameExtensions selects explicit fork rules without changing transaction
 // bytes or mutating shared transactions during head/candidate revalidation.
 type FrameExtensions struct {
+	KeyedNonces         bool // EIP-8250 replacement envelope under chain authority.
 	PQ8288              bool // Private genesis-selected complete/stripped signature-hash identity.
 	ProofClaimsRevision string
 	ProofClaims         bool

@@ -1,3 +1,19 @@
+## 2026-12-06: Bogota devnet-3 composition and retained PQ recovery
+
+- [x] Pin and read merged PROOF 8141, keyed 8250, ASSERT 7906 and recent-root 8272; retain open-proposal boundaries.
+- [x] Implement the explicit fresh-genesis Frames-only combination and preserve historical/private aggregation profiles.
+- [x] Pass all original and new Go/SDK tests, complete normal/race, independent vectors, builds, vet and Python controls without changing original roots or adding skips.
+- [x] Run the actual local 11-inclusion/eight-refusal EL network, importer restart and empty-observer replay.
+- [x] Fix the reproduced CL committee-scoring partition, pass the unchanged 735-case network matrix plus 70 real-crypto transport tests, and recover actual three-node PQ finality with complete signing histories preserved.
+- [x] Re-admit all 67 historical SDK aggregates and audit 144 receipts per peer, 201 tries, 109 CL roots and 67 native envelopes; preserve every prior XMSS leaf/root binding.
+- [x] Close the CL keyed-PROOF commitment-reader gap with unchanged upstream bytes and independent roots; requalify the final source through all local suites and fresh retained PQ finality/history.
+- [x] Use Dora's supported SIGINT shutdown and verify actual exit 0, complete backup and all 16 lifecycle controls without weakening original tests.
+- [x] Update review plans/status/source-bound evidence and publish English draft EL PR192 and CL PR34 to run all hosted gates.
+
+Formal review is gated on every applicable check passing on the final PR heads.
+Detailed results and observed host resource/startup limits are in
+`docs/reviews/bogota-devnet3-composition/`.
+
 ## 2026-12-05: Real EIP-8483 registration and leaf-0 proof of possession
 
 - [x] Preserve PR184 source 1ab9eae6 and inspect current upstream master; keep existing PROOF/HASCLAIM and all original fixtures.

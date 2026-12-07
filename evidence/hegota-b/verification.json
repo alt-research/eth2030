@@ -4,18 +4,18 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "efbfadea23aadf256343a37b88b7429c7e0e7e222923c94c03c8d9de4874f2b7",
+    "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
     "named": {
-      "pass": 24930,
+      "pass": 24983,
       "skip": 124
     },
     "packages": {
-      "pass": 231,
-      "skip": 21
+      "skip": 21,
+      "pass": 231
     },
     "completed_packages": 252
   },
-  "source_fingerprint_sha256": "5afa1ecaa3c4e54cc8b55e3dc8242661764b712bfbf9aa1af5d9a760124b2a3f",
+  "source_fingerprint_sha256": "b8ff3c8ce840cfc7aaeadcf6a1c4d7115830a7c0146f8cba2943d8f2b5e67cff",
   "artifacts": {
     "evidence/hegota-b/deployments.json": "98692332cc4ea5c6c4f2a3b65ba5592eceb44222bb690853153662004bddeefb",
     "pkg/bal/hash_test.go": "c1ee38defd1806d692866386a8e00911ee93177f0959f1b39f7d008c334c5f70",
@@ -32,7 +32,7 @@
     "pkg/core/chain/transaction_readback.go": "49bd254fbeae2ca8e253e4ac9ee9d999aae4a4a2249f6b64544a51b79004fedb",
     "pkg/core/eftest/hegota_goldens_test.go": "eec2d755e42b6239c867f4270014c0490e196d3d276d2a3f99e26f13395681f7",
     "pkg/core/execution/amsterdam_system_gas_test.go": "0e0aa523c92cb6e80e30a227e6fb1bbbce09236f6c5e2a5044e49b4bba2ac337",
-    "pkg/core/execution/frame_8141.go": "cd5de39d8adab4657a204b92e301397bbaaddbc91654ec8af6234e8192631d44",
+    "pkg/core/execution/frame_8141.go": "59a686a9c632247acf41294813207d120ae41ab191c6a6c879b9800747425b01",
     "pkg/core/execution/frame_8141_conformance_test.go": "681e49d1f66f2cdbb6de28c98bcc7e7281abad8c331070122612d6e4236a0abe",
     "pkg/core/execution/frame_8141_test.go": "c506e0de2054c4bc9b221c8a70fc00b5869fb081520078aa4a8e8538dc64f99b",
     "pkg/core/execution/frame_8250.go": "e130028d3a247878bcaafaaf80e9b4060835455e9a6dd3f8ff542fca430cd36a",
@@ -48,13 +48,13 @@
     "pkg/core/execution/hegota_semantic_goldens_test.go": "5b5d3541138f7e3da75bac47c067aa6639021f9ec6bdade303ea0ef5c3ea21b2",
     "pkg/core/execution/processor.go": "0eba0e19086fa85f4bed09a6a6cd510b58be4e808ccfb6bf24fd7a3bc16e6c74",
     "pkg/core/execution/system_transitions_test.go": "fc40b4ceda664a8a0de10901750e5fe2c15fa5043d618f11e26c470db2fcd3c9",
-    "pkg/core/types/frame_8141.go": "70a1a711f3f0415294c2508bf7a99e7de56acb8fdac02bccf1fc76f22d80a770",
+    "pkg/core/types/frame_8141.go": "4595687be7b4443f150b22f8c57772bd458dacbf933d19fa831cbfe600b31dc0",
     "pkg/core/types/frame_8141_fees.go": "9dac8caa196d7891ffd6b4c2192d5b10986c1b8ecfd38f795cd0fe3f037282f1",
     "pkg/core/types/frame_8141_goldens_test.go": "93376b6ff7d6ecfe58fbfa42483794993de2b24af59119403244b8c7dcfdd409",
     "pkg/core/types/frame_8141_receipt.go": "5088c89854222c170f3e4fafc7500ed047b7e8834b840d6eb6b1a51d82245ffe",
     "pkg/core/types/frame_8141_receipt_conformance_test.go": "8a5d8894dc5f9ac37d4747ffb00af23e73bffd8504075028b234a568ee0441ec",
     "pkg/core/types/frame_8141_test.go": "3137a9b4855b2bdddfd9770e5d01d5704e941ffaaf6d3f1be5f85d02644a5fd9",
-    "pkg/core/types/frame_8250.go": "f05fc545ee667a4cd881f39590f18dea7fec65a76ad7d26024cd97ac4056ca6b",
+    "pkg/core/types/frame_8250.go": "231f3833981915ddd2f1e3ed0273ac38044f3e49c8470768a02803cd1397f7ed",
     "pkg/core/types/frame_8250_test.go": "dc932f747d4214525a3c456d7ac260ba18494a6273e541c3162d4949bd050e09",
     "pkg/core/types/frame_8272.go": "0be28d18506b64ee666624d96cc346123db19873a7059ac588fa6003fcec6bf9",
     "pkg/core/types/frame_8272_test.go": "780497f8768da9ecbacc5c2a3fb751f6e6ae63a8ac2d61afe0ea085b5ca43dec",
@@ -64,7 +64,7 @@
     "pkg/core/types/tx_frame_test.go": "0ed4abee48bc3e1e28525e8bbf5753f07f9d768ec988df43ac1572ecb86c71e6",
     "pkg/core/vm/amsterdam_gas_table.go": "98fb1f9ac79ce627767cbaa912fa43f7accfb981daeaef4d96ed097b3e741eda",
     "pkg/core/vm/delegation_gas.go": "e51a7ac4c0f837868da722841debd60fe05e64c099b1508a543433350035c05b",
-    "pkg/core/vm/frame_8141.go": "f09d48c540a4e407a01d3c61296a901b2c10f9a6fc9f82708d4ebab2dd58a518",
+    "pkg/core/vm/frame_8141.go": "70e33dc0019f77f24ebeb50b90201e2f11c051e2996b88596c1740240b17899e",
     "pkg/core/vm/frame_8141_bal.go": "b665343c69af44b76032ce1e42258ce2f91a6f7827e08c555ed4e070f4bbd199",
     "pkg/core/vm/frame_8250.go": "4438f4eca10f2968858104f9e1bafb1d905833e091d5c797a4a502ac439bc953",
     "pkg/core/vm/frame_noncontext_test.go": "67be15df2a10a21871a37d4e83ed16b8c6a003397b648328323447f73f601fe5",
@@ -172,5 +172,5 @@
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
-  "source_revision": "d9f5a3d804acd5d7b3ef6ab12d13073fb336b632"
+  "source_revision": "7417a1efccff734c74198e0cdcb824c778facf4f"
 }

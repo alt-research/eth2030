@@ -205,6 +205,9 @@ func CheckConfigCompatible(local, remote *ChainConfig, headNum uint64, headTime 
 	if local == nil || remote == nil {
 		return nil
 	}
+	if local.BogotaDevnet3 != remote.BogotaDevnet3 && (local.IsHogota(headTime) || remote.IsHogota(headTime)) {
+		return &ConfigCompatError{ForkName: "BogotaDevnet3", LocalVal: local.BogotaDevnet3, RemoteVal: remote.BogotaDevnet3, HeadBlock: headNum, HeadTime: headTime}
+	}
 	if !reflect.DeepEqual(local.PQ8288, remote.PQ8288) && (local.IsPQ8288(headTime) || remote.IsPQ8288(headTime)) {
 		return &ConfigCompatError{ForkName: "PQ8288", LocalVal: fmt.Sprint(local.PQ8288), RemoteVal: fmt.Sprint(remote.PQ8288), HeadBlock: headNum, HeadTime: headTime}
 	}

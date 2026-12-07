@@ -71,6 +71,12 @@ func NewFrameTransactionClaimsAtRevision(p *FrameProof12714, revision string) (*
 // admission/execution. No fork activation or hash policy is inferred here.
 func (tx *FrameTx8141) ProofMode12714() uint8 {
 	if tx != nil && tx.proof12714 {
+		if tx.proofModeAuthority != nil && tx.proofModeAuthority.Load() != 0 {
+			return uint8(tx.proofModeAuthority.Load())
+		}
+		if tx.nonce8250 {
+			return ModeProofClaims75fa
+		}
 		for _, frame := range tx.Frames {
 			if frame.Mode == ModeProofClaims75fa {
 				return ModeProofClaims75fa
@@ -83,5 +89,11 @@ func (tx *FrameTx8141) ProofMode12714() uint8 {
 // The historical ASSERT assignment belongs to the signature-list profile.
 // Numeric mode 3 in a six-field PROOF envelope is never an ASSERT frame.
 func (tx *FrameTx8141) IsAssertionFrame7906(index int) bool {
-	return tx != nil && !tx.proof12714 && index >= 0 && index < len(tx.Frames) && tx.Frames[index].Mode == ModeAssert7906
+	if tx == nil || index < 0 || index >= len(tx.Frames) {
+		return false
+	}
+	if tx.proof12714 {
+		return tx.ProofMode12714() == ModeProofClaims75fa && tx.Frames[index].Mode == ModeAssertClaims7906
+	}
+	return tx.Frames[index].Mode == ModeAssert7906
 }

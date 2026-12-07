@@ -158,6 +158,7 @@ class SourceAndOracleControls(unittest.TestCase):
             'pqlab/cmd/pq8288-worker': 'TestXMSSNativeStatusRetainsCompletedRejectionAndLocalFailure',
             'pqlab/cmd/pq-genesis-keys': 'TestFreshSDKKeysEncryptedIdentityAndRealVRFArtifact',
             'pqlab/cmd/pq-devnet-genesis': 'TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests',
+            'pqlab/cmd/bogota3-workload': 'TestBogota3ActualSDKAllSchemesAndStatefulComposition/six-field-envelope',
             'pqlab/integration': 'TestPrivatePQ8288GenesisRequestsEngineHTTPAggregationAndRestart',
         }
         rows = []

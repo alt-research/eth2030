@@ -218,7 +218,8 @@ def specification(root, value, initial=False):
                              'command': ['--config=/config.yaml'], 'volumes': [volume('collector.yaml', '/config.yaml', True), volume('telemetry', '/data')],
                              'ports': [f'127.0.0.1:{49418+offset}:4318']}
     services['dora'] = {'image': value.get('dora', {}).get('id', 'ethpandaops/dora@sha256:991e73c22299b70c5d6292d1c04c26cc088e0d05a3e72d4edc0bb9ff1a767ade'),
-                        'pull_policy': 'never', 'command': ['-config', '/config.yaml'],
+                        'pull_policy': 'never', 'stop_signal': 'SIGINT', 'stop_grace_period': '60s',
+                        'command': ['-config', '/config.yaml'],
                         'volumes': [volume('dora.yaml', '/config.yaml', True), volume('dora', '/data')],
                         'ports': [f'127.0.0.1:{49080+offset}:8080']}
     return {'name': value['project'], 'services': services,

@@ -37,6 +37,10 @@ func (tx *FrameTx8141) validationPrefix8141(timestamp uint64) (int, error) {
 		}
 		return indices[end], nil
 	}
+	return tx.validationPrefixBase8141(timestamp)
+}
+
+func (tx *FrameTx8141) validationPrefixBase8141(timestamp uint64) (int, error) {
 	start := 0
 	if tx.Frames[0].Target != nil && *tx.Frames[0].Target == FrameExpiryVerifier {
 		frame := tx.Frames[0]
@@ -110,7 +114,7 @@ func (tx *FrameTx8141) ValidationDeployIndex8141() int {
 		logical := *tx
 		logical.proof12714 = false
 		logical.Frames = tx.Frames[n:]
-		i := logical.ValidationDeployIndex8141()
+		i := logical.validationDeployIndexBase8141()
 		if i < 0 {
 			return -1
 		}
@@ -124,6 +128,10 @@ func (tx *FrameTx8141) ValidationDeployIndex8141() int {
 		}
 		return indices[index]
 	}
+	return tx.validationDeployIndexBase8141()
+}
+
+func (tx *FrameTx8141) validationDeployIndexBase8141() int {
 	index := 0
 	if index < len(tx.Frames) && tx.Frames[index].Target != nil && *tx.Frames[index].Target == FrameExpiryVerifier {
 		index++

@@ -57,11 +57,24 @@ def check_sdk(image, proof, claims, expected='valid'):
         raise ValueError('genuine SDK verification/control result differs')
 
 
-def capture(root, transaction_id, require_service_proving=False):
-    campaign = network.metadata(root)
-    service = network.proving.status(root, campaign)
+def capture_service_status(root, campaign, require_service_proving):
+    # Historical verification uses the independent local EL verifier. Only
+    # transport availability is optional; deployment/SDK identity is not.
+    network.proving.record(campaign)
+    try:
+        service = network.proving.status(root, campaign)
+    except OSError:
+        if require_service_proving:
+            raise ValueError('independent aggregation service is unavailable')
+        return {'status': 'unavailable'}
     if require_service_proving and (service is None or service['proofRequests'] == 0 or service['completedProofs'] == 0):
         raise ValueError('the configured independent service has not completed real proof generation since startup')
+    return service
+
+
+def capture(root, transaction_id, require_service_proving=False):
+    campaign = network.metadata(root)
+    service = capture_service_status(root, campaign, require_service_proving)
     spec = network.rest(1, '/eth/v1/config/spec')['data']
     if spec.get('CONSENSUS_PROFILE') != campaign['profile']:
         raise ValueError('live consensus profile differs from the frozen campaign')

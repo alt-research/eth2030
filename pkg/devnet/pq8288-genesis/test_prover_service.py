@@ -111,6 +111,21 @@ class IndependentProverTests(unittest.TestCase):
             with patch.object(network.proving.verify, 'request', side_effect=AssertionError('legacy campaign must not contact a new service')):
                 self.assertIsNone(network.proving.status(root, value))
 
+    def test_historical_local_verification_is_independent_of_service_outage(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root)
+            with patch.object(network.proving, 'status', side_effect=ConnectionRefusedError()):
+                self.assertEqual(full_capture.capture_service_status(root, value, False), {'status': 'unavailable'})
+                with self.assertRaisesRegex(ValueError, 'unavailable'):
+                    full_capture.capture_service_status(root, value, True)
+            with patch.object(network.proving, 'status', side_effect=ValueError('SDK mismatch')):
+                with self.assertRaisesRegex(ValueError, 'SDK mismatch'):
+                    full_capture.capture_service_status(root, value, False)
+            del value['prover']
+            with self.assertRaises(ValueError):
+                full_capture.capture_service_status(root, value, False)
+
     def test_service_counter_cannot_substitute_for_actual_current_block_proof_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

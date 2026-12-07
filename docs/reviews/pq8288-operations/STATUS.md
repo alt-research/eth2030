@@ -82,3 +82,14 @@ an independent Python MPT oracle. The unchanged existing private canonical
 block5 root is a new regression input; transaction IDs, reordered, missing,
 duplicated and modified wire bytes all fail. The regression first reproduces
 the missing check. Existing expected roots remain untouched.
+
+The complete default suite finds the existing snap cancellation race: request
+cancellation can close a healthy multiplexed peer after a successful message
+handoff. A deterministic gated-transport regression reproduces it before the
+fix. Request cancellation now abandons its wait independently, with one admitted
+write goroutine per peer and the unchanged five-second transport write budget.
+Fifty uncached race repetitions of cancellation controls pass; the initial
+failed full-suite log remains preserved and final full runs will be repeated.
+The retained observer backup is copied with its guard intact, leaving the live
+network untouched. Its isolated baseline FileDB open measures175.526 seconds;
+CPU profiling and WAL-read attribution are in progress.

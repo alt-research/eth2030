@@ -2,7 +2,10 @@ package snap
 
 import (
 	"context"
+	"errors"
 	"math/big"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -179,5 +182,68 @@ func TestSnapRequestCancellation(t *testing.T) {
 	// response wait without tearing down the healthy multiplexed connection.
 	if err := right.WriteMsg(wire.Msg{Code: ByteCodesMsg, Payload: []byte{0xc0}}); err != nil {
 		t.Fatalf("cancellation disconnected healthy peer: %v", err)
+	}
+}
+
+// Delay the writer's return after the pipe has accepted its message. This makes
+// the cancellation/handoff race reproducible without timing or scheduler luck.
+type sentWriteGate struct {
+	wire.Transport
+	sent    chan struct{}
+	release chan struct{}
+	once    sync.Once
+	calls   atomic.Int32
+}
+
+func (g *sentWriteGate) WriteMsg(msg wire.Msg) error {
+	g.calls.Add(1)
+	err := g.Transport.WriteMsg(msg)
+	g.once.Do(func() { close(g.sent); <-g.release })
+	return err
+}
+func TestSnapCancellationDuringSentWriteKeepsPeerUsable(t *testing.T) {
+	left, right := wire.MsgPipe()
+	defer left.Close()
+	defer right.Close()
+	gate := &sentWriteGate{Transport: left, sent: make(chan struct{}), release: make(chan struct{})}
+	var release sync.Once
+	defer release.Do(func() { close(gate.release) })
+	client := &Client{id: "handoff", transport: gate, pending: make(map[uint64]pendingResponse)}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() { _, err := client.WithContext(ctx).RequestBytecodes(statesync.BytecodeRequest{}); done <- err }()
+	<-gate.sent
+	if _, err := right.ReadMsg(); err != nil {
+		t.Fatal(err)
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatal("cancelled request", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("sent-write cancellation did not return promptly")
+	}
+	// A second cancelled request must not launch another blocked writer or close
+	// the connection while the first writer completes its bounded handoff.
+	second, stop := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer stop()
+	if _, err := client.WithContext(second).RequestBytecodes(statesync.BytecodeRequest{}); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal(err)
+	}
+	if gate.calls.Load() != 1 {
+		t.Fatal("cancelled waiter launched another writer")
+	}
+	if err := right.WriteMsg(wire.Msg{Code: ByteCodesMsg, Payload: []byte{0xc0}}); err != nil {
+		t.Fatal("cancelled request closed healthy connection", err)
+	}
+	release.Do(func() { close(gate.release) })
+	client.mu.Lock()
+	pending := len(client.pending)
+	client.mu.Unlock()
+	if pending != 0 {
+		t.Fatal("cancelled requests leaked correlation entries", pending)
 	}
 }

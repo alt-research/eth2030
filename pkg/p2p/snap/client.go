@@ -36,6 +36,7 @@ type Client struct {
 	mu        sync.Mutex
 	pending   map[uint64]pendingResponse
 	done      chan struct{}
+	writes    chan struct{} // one bounded transport write; cancelled callers never queue goroutines
 }
 
 func (c *Client) ID() string { return c.id }
@@ -84,16 +85,13 @@ func (c *Client) request(ctx context.Context, code uint64, packet func(uint64) a
 	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	stopClose := context.AfterFunc(ctx, func() { _ = c.transport.Close() })
-	defer stopClose()
 	id := c.seq.Add(1)
 	ch := make(chan wire.Msg, 1)
 	c.mu.Lock()
 	c.pending[id] = pendingResponse{code + 1, ch}
 	c.mu.Unlock()
 	defer func() { c.mu.Lock(); delete(c.pending, id); c.mu.Unlock() }()
-	err := sendSnapMsg(c.transport, code, packet(id))
-	stopClose()
+	err := c.send(ctx, code, packet(id))
 	if err != nil {
 		return err
 	}
@@ -107,6 +105,45 @@ func (c *Client) request(ctx context.Context, code uint64, packet func(uint64) a
 			return decoder.DecodeRLP(msg.Payload)
 		}
 		return rlp.DecodeBytes(msg.Payload, out)
+	}
+}
+
+// send separates request cancellation from connection write failure. A cancelled
+// pivot may abandon its response while an already-sent write returns. Closing
+// the shared connection from that request's context races successful handoff.
+// At most one write goroutine is admitted per peer; a genuinely blocked write
+// still closes the transport at the existing five-second write budget.
+func (c *Client) send(ctx context.Context, code uint64, packet any) error {
+	c.mu.Lock()
+	if c.writes == nil {
+		c.writes = make(chan struct{}, 1)
+	}
+	writes := c.writes
+	c.mu.Unlock()
+	select {
+	case writes <- struct{}{}:
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-c.done:
+		return fmt.Errorf("snap: peer disconnected")
+	}
+	sent := make(chan error, 1)
+	go func() {
+		defer func() { <-writes }()
+		writeCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		stopClose := context.AfterFunc(writeCtx, func() { _ = c.transport.Close() })
+		err := sendSnapMsg(c.transport, code, packet)
+		stopClose()
+		sent <- err
+	}()
+	select {
+	case err := <-sent:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-c.done:
+		return fmt.Errorf("snap: peer disconnected")
 	}
 }
 

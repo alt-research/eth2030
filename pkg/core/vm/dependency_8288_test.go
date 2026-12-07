@@ -42,3 +42,18 @@ func TestDependency8288ExecutionHasNoAccountOrStateEffects(t *testing.T) {
 		t.Fatal("executed without independent activation")
 	}
 }
+
+func TestDependency8288ExplicitXMSSRequestBridge(t *testing.T) {
+	evm := NewEVM(BlockContext{}, TxContext{}, Config{})
+	if _, err := evm.ConfigurePQRequestXMSS(map[types.Address]PrecompiledContract{}); err == nil {
+		t.Fatal("request bridge active on historical profile")
+	}
+	evm.SetForkRules(ForkRules{IsDependency8288: true})
+	contracts, err := evm.ConfigurePQRequestXMSS(map[types.Address]PrecompiledContract{})
+	if err != nil || contracts[PQRequestXMSSAddress] == nil {
+		t.Fatal("mode5 request profile cannot install XMSS verification", err)
+	}
+	if _, err = evm.ConfigurePQRequestXMSS(contracts); err == nil {
+		t.Fatal("address collision ignored")
+	}
+}

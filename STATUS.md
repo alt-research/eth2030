@@ -1874,3 +1874,9 @@ native execution-volume exports are verified, including signing histories;
 independent APFS clones reclaim duplicate space without changing bytes or
 receipt hashes. The49080 primary CL health remains200. Original source data,
 volumes, keys, histories and images were not removed.
+
+Follow-up configuration review caught an XMSS request-bridge gate that still
+accepted only the old private profile. The independent mode5 fork now enables
+that same explicitly selected request verifier while retaining inactive and
+address-collision refusals. Normal/race config and VM suites cover the new gate;
+real registration/PoP and paired CL consumption remain part of M8 qualification.

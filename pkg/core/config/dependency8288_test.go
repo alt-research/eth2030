@@ -43,6 +43,18 @@ func TestDependency8288IndependentGenesisAndPersistence(t *testing.T) {
 		}
 	}
 }
+
+func TestDependency8288RetainsExplicitPQRequestSafety(t *testing.T) {
+	c := mode5Config()
+	c.Dependency8288.Requests = PQRequestsGenesisProfile
+	if err := c.Validate(); err != nil || !c.IsPQRequests(0) {
+		t.Fatal("explicit PQ requests not selected", err)
+	}
+	c.PQRegistration = &PQRegistrationConfig{}
+	if err := c.Validate(); err == nil {
+		t.Fatal("invalid request-registration composition bypassed validation")
+	}
+}
 func TestDependency8288RejectsUnpinnedOrMixedConfiguration(t *testing.T) {
 	for _, name := range []string{"vk", "revision", "protocol", "private", "8504", "no-keyed", "no-assert", "future", "requests"} {
 		t.Run(name, func(t *testing.T) {

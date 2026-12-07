@@ -50,7 +50,7 @@ func (p pqRequestXMSS) Run(input []byte) ([]byte, error) {
 func (evm *EVM) LocalFailure() error { return evm.localFailure }
 
 func (evm *EVM) ConfigurePQRequestXMSS(base map[types.Address]PrecompiledContract) (map[types.Address]PrecompiledContract, error) {
-	if !evm.forkRules.IsPQ8288 {
+	if !evm.forkRules.IsPQ8288 && !evm.forkRules.IsDependency8288 {
 		return nil, errors.New("private XMSS requires PQ8288")
 	}
 	if _, exists := base[PQRequestXMSSAddress]; exists {

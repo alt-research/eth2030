@@ -12,6 +12,7 @@ import stat
 import time
 
 import full_network as network
+import execution_storage as storage
 
 
 def stopped_processes(root):
@@ -125,7 +126,12 @@ def snapshot(root, output):
                     ignore=lambda directory, names: ['backups'] if Path(directory) == root and 'backups' in names else [])
     if inventory(output) != original or inventory(root) != original or stopped_processes(root) != before:
         raise ValueError('source changed or snapshot files/links differ; incomplete snapshot retained')
-    metadata.update({'complete': True, 'inventory': original, 'signing_histories': history_check(root/'keys', output/'keys')})
+    value = network.metadata(root)
+    exports = storage.export(root, output, value, before, network.docker)
+    if inventory(root) != original or stopped_processes(root) != before:
+        raise ValueError('source or stopped processes changed during volume export')
+    metadata.update({'complete': True, 'inventory': inventory(output), 'execution_volumes': exports,
+                     'signing_histories': history_check(root/'keys', output/'keys')})
     network.write_json(receipt, metadata)
     return {'snapshot': str(output), 'receipt': str(receipt), 'complete': True, 'entries': len(original)}
 
@@ -139,6 +145,7 @@ def verify(output):
     for index in (1, 2):
         signing_history(output/f'keys/vc-{index}/slashing_protection.sqlite')
     explorer_integrity(output)
+    storage.verify_exports(output, json.loads((output/'campaign.json').read_text()), metadata.get('execution_volumes', {}))
     return {'snapshot': str(output), 'complete': True, 'entries': len(metadata['inventory'])}
 
 

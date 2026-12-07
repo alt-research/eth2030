@@ -1,5 +1,6 @@
 """Cold-backup and rollback controls; no signer or genesis is initialized."""
 import os
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -35,6 +36,9 @@ class SnapshotControls(unittest.TestCase):
 
     def source(self, root):
         root.mkdir()
+        resolved = root.resolve()
+        (root/'campaign.json').write_text(json.dumps({'root':str(resolved), 'profile':cold.network.PROFILE,
+            'project':'eth2030-pq-'+hashlib.sha256(str(resolved).encode()).hexdigest()[:10]}))
         for index in (1, 2):
             key = root/f'keys/vc-{index}'
             key.mkdir(parents=True)

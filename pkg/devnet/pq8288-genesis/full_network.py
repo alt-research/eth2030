@@ -14,6 +14,7 @@ import urllib.error
 
 import verify
 import aggregation_service as proving
+import execution_storage as storage
 
 
 PROFILE = 'pq8288-87000095-sighash-v1'
@@ -172,7 +173,7 @@ def specification(root, value, initial=False):
             **common, **observer, 'image': retained.get('el_image', value['el']['id']) if index == 3 else value['el']['id'],
             'networks': {'default': {'ipv4_address': ip(10 + index)}},
             'environment': {'GOMAXPROCS': '2', 'RAYON_NUM_THREADS': '2'},
-            'volumes': [volume(f'el-{index}', '/data'), volume('bootstrap', '/bootstrap', True), volume('jwt.hex', '/jwt.hex', True)],
+            'volumes': [(f'el-{index}-data:/data' if storage.definitions(value) else volume(f'el-{index}', '/data')), volume('bootstrap', '/bootstrap', True), volume('jwt.hex', '/jwt.hex', True)],
             'ports': [f'127.0.0.1:{49001+offset+(index-1)*10}:8545', f'127.0.0.1:{49002+offset+(index-1)*10}:8551', f'127.0.0.1:{49004+offset+(index-1)*10}:9001'],
             'command': ['--datadir', '/data', '--override.genesis', '/bootstrap/el-genesis.json',
                         '--networkid', '1337', '--syncmode', 'full', '--maxpeers', '8', '--nat', f'extip:{ip(10 + index)}',
@@ -230,8 +231,11 @@ def specification(root, value, initial=False):
                         'command': ['-config', '/config.yaml'],
                         'volumes': [volume('dora.yaml', '/config.yaml', True), volume('dora', '/data')],
                         'ports': [f'127.0.0.1:{49080+offset}:8080']}
-    return {'name': value['project'], 'services': services,
-            'networks': {'default': {'ipam': {'config': [{'subnet': value['subnet']}]}}}}
+    result = {'name': value['project'], 'services': services,
+              'networks': {'default': {'ipam': {'config': [{'subnet': value['subnet']}]}}}}
+    if storage.definitions(value):
+        result['volumes'] = storage.definitions(value)
+    return result
 
 
 def save_spec(root, value, initial=False):
@@ -247,7 +251,7 @@ def compose(root, *args, initial=False, timeout=180):
 
 
 def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600, port_offset=0, eligible_exit=True,
-            dora_image=None, execution_timeout_multiplier=3):
+            dora_image=None, execution_timeout_multiplier=3, execution_storage='bind'):
     if type(port_offset) is not int or not 0 <= port_offset <= 10000 or port_offset % 1000:
         raise ValueError('invalid isolated campaign port range')
     if not 2 <= transactions <= 256 or not 1 <= wallets <= min(16, transactions) or genesis_delay < 300:
@@ -257,10 +261,11 @@ def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600
     fresh_keys(root)
     value = {'profile': PROFILE, 'root': str(root), 'project': 'eth2030-pq-' + hashlib.sha256(str(root).encode()).hexdigest()[:10],
              'el': image(el_image), 'cl': image(cl_image), 'dora': image(dora_image),
-             'archive_states': True,
+             'archive_states': True, 'execution_storage': execution_storage,
              'execution_timeout_multiplier': execution_timeout_multiplier, 'transport': 'gossipsub', 'subnet': choose_subnet(),
              'phase': 'preparing', 'created_at': int(time.time()), 'transactions': transactions, 'wallets': wallets,
              'port_offset': port_offset, 'eligible_exit_workload': eligible_exit, 'observer': False}
+    storage.assert_new(value, docker)
     worker = docker('run', '--rm', '--entrypoint', 'sha256sum', value['el']['id'], '/usr/local/bin/pq8288-worker').split()[0]
     value['worker_sha256'] = worker
     version = docker('run', '--rm', '--network', 'none', '--entrypoint', 'pq8288-aggregator', value['el']['id'], '--version')
@@ -359,6 +364,7 @@ def start_prover(root):
 
 
 def observer(root):
+    storage.inspect(metadata(root), docker)
     compose(root, 'up', '-d', '--no-deps', 'el-3')
     wait_for('observer EL startup', lambda: rpc(3, 'eth_chainId', []) == '0x539')
     peer_els(3)
@@ -383,6 +389,7 @@ def restart(root, transport, cl_image=None):
     for index in [1, 2]:
         if not (root/f'keys/vc-{index}/slashing_protection.sqlite').is_file():
             raise ValueError('missing complete signing history; refusing initialization')
+    storage.inspect(value, docker)
     before = status(root)
     upgrade = image(cl_image) if cl_image else None
     write_json(root/'captures'/f'before-{transport}-{int(time.time())}.json', before, True)
@@ -439,6 +446,7 @@ if __name__ == '__main__':
     parser.add_argument('--el-image', default='eth2030:pq-full-f43b4aed')
     parser.add_argument('--cl-image', default='lighthouse:pq-full-a3cf5f2f8')
     parser.add_argument('--dora-image')
+    parser.add_argument('--execution-storage', choices=['bind', 'docker-volume'], default='bind')
     parser.add_argument('--execution-timeout-multiplier', type=int, default=3)
     parser.add_argument('--transactions', type=int, default=128)
     parser.add_argument('--wallets', type=int, default=1)
@@ -451,7 +459,7 @@ if __name__ == '__main__':
     os.umask(0o077)
     if args.action == 'prepare':
         prepare(args.root, args.el_image, args.cl_image, args.transactions, args.wallets, args.genesis_delay,
-                args.port_offset, not args.without_exit_validator, args.dora_image, args.execution_timeout_multiplier)
+                args.port_offset, not args.without_exit_validator, args.dora_image, args.execution_timeout_multiplier, args.execution_storage)
     elif args.action == 'start':
         start(args.root)
     elif args.action == 'status':

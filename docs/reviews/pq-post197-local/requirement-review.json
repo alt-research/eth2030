@@ -1,0 +1,1089 @@
+{
+  "reviewed_mainline": "1bb1315c36c4275282e65b741f07792846476065",
+  "merged_PR197_runtime_pkg_change": "",
+  "runtime_requirements": 120,
+  "public_profile_qualified": false,
+  "note": "All120 requirements are reviewed against the absent public-profile activation. Private/component reuse is separately identified, not falsely marked wholly unsupported or publicly qualified. Fresh devnet acceptance covers only the existing private profile.",
+  "requirements": [
+    {
+      "id": "FR01",
+      "requirement": "只在新 profile 激活 dependency mode 5；其它未分配 mode 仍非法",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "未激活/6/255 拒绝，mode3 PROOF、mode4 ASSERT 各按自身规则执行"
+    },
+    {
+      "id": "FR02",
+      "requirement": "每帧 data 为 96*k 字节，1<=k<=256",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "长度0/95/97、257项拒绝；1/256边界通过"
+    },
+    {
+      "id": "FR03",
+      "requirement": "scheme word 高31字节必须为零，低字节仅接受0x10",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "每个 padding 字节逐一污染拒绝；0x11和未知scheme拒绝"
+    },
+    {
+      "id": "FR04",
+      "requirement": "公钥为 PK.seed16||PK.root16 原32字节；不再次哈希或颠倒",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "key与逆序key负例、native公钥向量交叉验证"
+    },
+    {
+      "id": "FR05",
+      "requirement": "target 必须 absent，而非零地址，resolved_target=sender",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "nil通过，address(0)拒绝，FRAMEPARAM返回sender"
+    },
+    {
+      "id": "FR06",
+      "requirement": "value=0、flags=0、limits.state=0",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "每个字段单独篡改拒绝"
+    },
+    {
+      "id": "FR07",
+      "requirement": "禁止 dependency 帧作为 atomic batch 成员或终止帧",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "当前/前驱batch flag以及失败跳过路径均拒绝"
+    },
+    {
+      "id": "FR08",
+      "requirement": "limits.execution 精确等于声明数*3000",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "少1/多1拒绝；重复声明也计费"
+    },
+    {
+      "id": "FR09",
+      "requirement": "dependency 帧不执行 EVM，但保留 status1、全额execution limit、state0、空日志的收据",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Mode5 is rejected by current structural validation; activation permits only the existing private mode3 profile.",
+      "design": "D03",
+      "required_acceptance": "与执行帧交错时索引不移动，receipt root及FRAMEPARAM一致"
+    },
+    {
+      "id": "DP01",
+      "requirement": "交易依赖遍历每个dependency帧，逐一解析scheme/message/key",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private stripped PROOF claim extraction exists; public mode5 tuple parsing and circuit-native digest binding are not activated.",
+      "design": "D04",
+      "required_acceptance": "多帧、多交易、混合普通交易的独立解析向量"
+    },
+    {
+      "id": "DP02",
+      "requirement": "encoded message=0替换为该交易compute_sig_hash，原data保持不变",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private stripped PROOF claim extraction exists; public mode5 tuple parsing and circuit-native digest binding are not activated.",
+      "design": "D04",
+      "required_acceptance": "零/显式消息、两交易同key不同sig_hash、不可变wire对照"
+    },
+    {
+      "id": "DP03",
+      "requirement": "先按scheme,data_hash,key的字节字典序排序再去重",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private stripped PROOF claim extraction exists; public mode5 tuple parsing and circuit-native digest binding are not activated.",
+      "design": "D04",
+      "required_acceptance": "置换、重复、相同key不同message及不同key同message向量"
+    },
+    {
+      "id": "DP04",
+      "requirement": "block dependencies 是所有被包含交易依赖的去重并集",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private stripped PROOF claim extraction exists; public mode5 tuple parsing and circuit-native digest binding are not activated.",
+      "design": "D04",
+      "required_acceptance": "shared claim、tx乱序、空块、被排除tx的负例"
+    },
+    {
+      "id": "DP05",
+      "requirement": "签名hash覆盖完整帧data中的零占位，不能填回自身hash",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private stripped PROOF claim extraction exists; public mode5 tuple parsing and circuit-native digest binding are not activated.",
+      "design": "D04",
+      "required_acceptance": "oracle重算签名preimage；回写占位导致签名失败"
+    },
+    {
+      "id": "VI01",
+      "requirement": "FRAMEPARAM(0x02,i)返回mode5，0x04返回原始data长度",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current frame introspection exists, but mode5 execution, visibility and its composed validation are not admitted.",
+      "design": "D05",
+      "required_acceptance": "多帧索引、边界、不可见PROOF与可见dependency帧区分"
+    },
+    {
+      "id": "VI02",
+      "requirement": "FRAMEDATACOPY复制原始96字节三元组，零message仍为零",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current frame introspection exists, but mode5 execution, visibility and its composed validation are not admitted.",
+      "design": "D05",
+      "required_acceptance": "截断copy、越界、zero sentinel与真实消息分别核验"
+    },
+    {
+      "id": "VI03",
+      "requirement": "默认/VERIFY/SENDER可按正常8141可见性检查依赖",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current frame introspection exists, but mode5 execution, visibility and its composed validation are not admitted.",
+      "design": "D05",
+      "required_acceptance": "account从storage取可信key，禁止只检查任意攻击者key"
+    },
+    {
+      "id": "VI04",
+      "requirement": "不能把PROOF禁读限制误套到dependency帧，也不能擅自改变HASCLAIM规则",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current frame introspection exists, but mode5 execution, visibility and its composed validation are not admitted.",
+      "design": "D05",
+      "required_acceptance": "PROOF仍禁读；mode5仅声明不自动成为mode3 HASCLAIM"
+    },
+    {
+      "id": "BH01",
+      "requirement": "在激活fork现有完整header之后依序附加proof hash和deps hash",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "使用fork原字段数N而非固定23；新长度N+2，旧root不变"
+    },
+    {
+      "id": "BH02",
+      "requirement": "proof hash为原始proof bytes的Keccak256",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "byte flip、更换proof但未改header、先限长再hash"
+    },
+    {
+      "id": "BH03",
+      "requirement": "空依赖必须空proof，proof hash为Keccak(empty)",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "空块与无dependency交易块；nonempty proof拒绝"
+    },
+    {
+      "id": "BH04",
+      "requirement": "get_deps_hash使用电路实际statement digest，同一函数绑定header与验证器",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "native导出digest/VK向量与Go独立实现逐字节一致"
+    },
+    {
+      "id": "BH05",
+      "requirement": "proof字节不进入header或RLP block body",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "block RLP与side-record/Engine payload分开对照"
+    },
+    {
+      "id": "BH06",
+      "requirement": "只持有header+proof可以验statement，只持有header+tx可以验digest",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "对两条独立路径分别篡改输入"
+    },
+    {
+      "id": "BH07",
+      "requirement": "原始交易trie仍存typed wire，不存交易ID或wrapper",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "full/stripped仅旧私有profile；新profile向量不可改写"
+    },
+    {
+      "id": "BH08",
+      "requirement": "proof可独立fetch/retain/prune，不能因body存在就视为proof可用",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Two header commitments and separate proof storage exist under private Keccak commitments; the public circuit digest/VK contract is not installed.",
+      "design": "D06",
+      "required_acceptance": "body先到/proof后到、缺失、损坏、恢复测试"
+    },
+    {
+      "id": "CR01",
+      "requirement": "直接proof逐项验证依赖对应的原生SPHINCS签名",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "真签名、改key/message/signature三类拒绝"
+    },
+    {
+      "id": "CR02",
+      "requirement": "递归child必须先验证固定VK及准确child statement",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "假child、错claim清单、superset冒充subset拒绝"
+    },
+    {
+      "id": "CR03",
+      "requirement": "合并直接依赖和所有child依赖，并允许相同声明去重",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "direct+child、多child、重复child、跨层共享claim"
+    },
+    {
+      "id": "CR04",
+      "requirement": "按单依赖digest应用discards，最后计算规范最终依赖digest",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "删除不存在项、删除共享tx仍需claim、保留/丢弃集合边界"
+    },
+    {
+      "id": "CR05",
+      "requirement": "最终public inputs绑定准确deps_hash和固定AGGREGATED_VK",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "正确proof用于错digest或不同VK拒绝"
+    },
+    {
+      "id": "CR06",
+      "requirement": "不能信任proof旁边的claims，必须从真实tx重算",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "修改manifest但不改交易、缺失/多余claim拒绝"
+    },
+    {
+      "id": "CR07",
+      "requirement": "无限深递归是proof系统安全要求，不等于允许无限transport嵌套",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "多层原生merge向量；本地deadline/child资源上限不变成区块INVALID"
+    },
+    {
+      "id": "CR08",
+      "requirement": "SDK固定电路、协议、field/trace约束及proof序列化",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "SDK替换、错误protocol/VK、trace超过2^24边界拒绝或不予激活"
+    },
+    {
+      "id": "CR09",
+      "requirement": "LEANSTARK直接依赖当前必须拒绝；递归聚合STARK仍可使用",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "reserved scheme负例与SPHINCS-only递归正例同时保留"
+    },
+    {
+      "id": "CR10",
+      "requirement": "新profile不能沿用私有Keccak(claim list)冒充电路digest",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Pinned SDK supports genuine exact claims/merge/prune; production block builder currently passes only direct selected signatures, with no retained child coverage.",
+      "design": "D07",
+      "required_acceptance": "私有既有根值不变；跨profile digest互验失败"
+    },
+    {
+      "id": "BV01",
+      "requirement": "header deps hash等于所有交易的实际依赖digest",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private block commitment/proof validation exists. This does not activate new public frame semantics or digest.",
+      "design": "D06",
+      "required_acceptance": "缺失、额外、错序、错message的承诺拒绝"
+    },
+    {
+      "id": "BV02",
+      "requirement": "proof长度不超过1048576，在hash/SDK之前检查",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private block commitment/proof validation exists. This does not activate new public frame semantics or digest.",
+      "design": "D06",
+      "required_acceptance": "1048576/1048577边界与预分配资源测试"
+    },
+    {
+      "id": "BV03",
+      "requirement": "proof hash等于实际payload proof的Keccak",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private block commitment/proof validation exists. This does not activate new public frame semantics or digest.",
+      "design": "D06",
+      "required_acceptance": "truncation、trailing bytes、proof替换拒绝"
+    },
+    {
+      "id": "BV04",
+      "requirement": "空依赖只接受显式空proof；有依赖必须成功原生验proof",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private block commitment/proof validation exists. This does not activate new public frame semantics or digest.",
+      "design": "D06",
+      "required_acceptance": "null与空分开，缺失材料unavailable；空proof不能授权"
+    },
+    {
+      "id": "BV05",
+      "requirement": "交易仍须满足全部8141及其它交易类型规则",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private block commitment/proof validation exists. This does not activate new public frame semantics or digest.",
+      "design": "D06",
+      "required_acceptance": "nonce、payer、fees、rollback、receipts/root失败即拒绝"
+    },
+    {
+      "id": "EN01",
+      "requirement": "ExecutionPayload携带dependencyProof，版本由激活fork选定",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "所有生产get/newPayload与builder变体往返，不私造官方版本号"
+    },
+    {
+      "id": "EN02",
+      "requirement": "newPayload对过长、格式错误、空依赖非空proof及确定验签失败返回INVALID",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "各原因独立fixture，并验证latestValidHash处理"
+    },
+    {
+      "id": "EN03",
+      "requirement": "本地verifier不可用/超时/崩溃不能返回INVALID",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "进程kill、队列满、checksum错、网络prover断开返回SYNCING或error"
+    },
+    {
+      "id": "EN04",
+      "requirement": "getPayload将准确选中交易聚合为一个proof并填入payload",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "wrapper-only输入、FOCIL+wrapper并集和候选变化"
+    },
+    {
+      "id": "EN05",
+      "requirement": "blockHash必须覆盖重建的完整header及两项承诺",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "proof有效但header hash错仍INVALID"
+    },
+    {
+      "id": "EN06",
+      "requirement": "验证proof可与execution并行但提交必须等待两者成功",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "cancellation、任一失败、共享state无提前写入"
+    },
+    {
+      "id": "EN07",
+      "requirement": "CL用ByteList[1048576]保存proof并承诺SSZ根",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "空/最大长度、多EL/CL codec及actual REST SSZ一致"
+    },
+    {
+      "id": "EN08",
+      "requirement": "历史getPayloadBodiesByHash/Range都返回proof",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "顺序、unknown block、limit、available-empty与pruned-null"
+    },
+    {
+      "id": "EN09",
+      "requirement": "完整proof至少保留weak-subjectivity窗口",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "边界epoch、深reorg、WS参数缺失时禁prune"
+    },
+    {
+      "id": "EN10",
+      "requirement": "可选CL裁剪仅用原SSZ hash_tree_root替换且保留Merkle承诺",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Private Engine proof/body retrieval and CL SSZ transport exist; new public-profile configuration and its full qualification are absent.",
+      "design": "D08",
+      "required_acceptance": "独立H_TR重建；不得用proof Keccak代替SSZ根"
+    },
+    {
+      "id": "WR01",
+      "requirement": "wrapper是RLP三项[transactions,mode,content]，不是有效链上transaction",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "非canonical RLP、arity错误、wrapper作为eth_sendRawTransaction拒绝"
+    },
+    {
+      "id": "WR02",
+      "requirement": "transactions项是完整Frame typed wire或已广播交易的32字节ID",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "非Frame、重复ID、错误大小、truncated typed tx拒绝"
+    },
+    {
+      "id": "WR03",
+      "requirement": "mode仅0或1，content两项[deps,proofs-or-proof]",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "mode未知、类型错、额外字段拒绝"
+    },
+    {
+      "id": "WR04",
+      "requirement": "mode0每个规范dep有且只有一个直接proof且原生验签",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "缺proof、多proof、交换proof与dep、无效signature拒绝"
+    },
+    {
+      "id": "WR05",
+      "requirement": "mode1恰好一个STARK且statement为deps的精确digest",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "list代替bytes、空proof、superset/subset/错VK拒绝"
+    },
+    {
+      "id": "WR06",
+      "requirement": "两种mode的deps都必须等于真实交易依赖的排序去重并集",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "peer声明合法但与tx不一致仍拒绝"
+    },
+    {
+      "id": "WR07",
+      "requirement": "每wrapper最多16个去重SPHINCS及1个STARK依赖",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "16/17边界，reserved STARK仍拒绝而非因此被允许"
+    },
+    {
+      "id": "WR08",
+      "requirement": "mode1每秒一个wrapper覆盖本地全部active交易",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "bounded-active窗口、空池无依赖、证明赶不上tick的行为按D10验收"
+    },
+    {
+      "id": "WR09",
+      "requirement": "mode0允许SPHINCS-only节点选择直接转发优化",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "默认mode1；显式mode0策略不得混入reserved STARK"
+    },
+    {
+      "id": "WR10",
+      "requirement": "已广播项可用hash减少流量但不改变交易身份",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "多peer不同known集、unknown ref、disconnect/reconnect、reorg"
+    },
+    {
+      "id": "WR11",
+      "requirement": "wrapper/FOCIL/block统一使用同一原生aggregate proof格式",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "三条路径交叉原生verify，禁止复用通用tick模拟proof"
+    },
+    {
+      "id": "WR12",
+      "requirement": "不能把wrapper proof本身当交易验证/nonce/payer/费用通过",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Existing8504 wrappers are a different format. No selected native8288 mode0/mode1 wrapper ingress with exact ownership is present.",
+      "design": "D09",
+      "required_acceptance": "crypto通过但EVM prefix不合法时不准入"
+    },
+    {
+      "id": "MP01",
+      "requirement": "接收wrapper后先完成crypto及正常pool验证再原子发布",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "任一tx失败、验证超时、head改变时无半准入"
+    },
+    {
+      "id": "MP02",
+      "requirement": "included、same-sender nonce消费或其它expiry规则触发依赖裁剪",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "当前head包含、nonce替换、时间到期、state invalidation"
+    },
+    {
+      "id": "MP03",
+      "requirement": "每1000ms生成本轮准确mode1聚合并只发当前active快照",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "单job、tick合并、超时不发stale/superset proof"
+    },
+    {
+      "id": "MP04",
+      "requirement": "先复用上一轮自己的已验证aggregate",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "previous round复用，资源紧张不丢现有覆盖"
+    },
+    {
+      "id": "MP05",
+      "requirement": "优先移除失效依赖，再合并peer aggregate",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "pending discard优先级高于新增tx"
+    },
+    {
+      "id": "MP06",
+      "requirement": "peer aggregate按新增有效交易数量降序选择",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "重复/已有交易不能刷new-count；确定性tie-break"
+    },
+    {
+      "id": "MP07",
+      "requirement": "用户交易按priority fee降序，允许与peer aggregate交替",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "固定head准确effective fee与nonce/payer约束"
+    },
+    {
+      "id": "MP08",
+      "requirement": "复用proof时去掉排除交易，但保留其它交易共享的claim",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "引用计数2到1不prune，1到0再prune"
+    },
+    {
+      "id": "MP09",
+      "requirement": "reorg后重新验证交易/证明覆盖，不能回放签名或重用XMSS叶",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Generic500ms STARK tick is not native8288: no complete1000ms wrapper/peer-known/expiry/reorg child-aggregate pipeline.",
+      "design": "D10",
+      "required_acceptance": "journal恢复完整wire及已验proof，head generation CAS"
+    },
+    {
+      "id": "LM01",
+      "requirement": "每transaction最多16个去重SPHINCS、1个STARK依赖",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Some private/public frame limits and generic pool budgets exist; native8288 wrapper admission is absent.",
+      "design": "D09",
+      "required_acceptance": ">16声明但<=16唯一依赖可准入；reserved scheme仍拒绝"
+    },
+    {
+      "id": "LM02",
+      "requirement": "每wrapper同样执行去重后的scheme数量上限",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Some private/public frame limits and generic pool budgets exist; native8288 wrapper admission is absent.",
+      "design": "D09",
+      "required_acceptance": "transaction各合法但并集17拒绝"
+    },
+    {
+      "id": "LM03",
+      "requirement": "上述是mempool策略，不能误加为block共识上限",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Some private/public frame limits and generic pool budgets exist; native8288 wrapper admission is absent.",
+      "design": "D09",
+      "required_acceptance": "block含>16合法依赖仍验收"
+    },
+    {
+      "id": "LM04",
+      "requirement": "每帧256和每交易MAX_FRAMES64与gas限制独立存在",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Some private/public frame limits and generic pool budgets exist; native8288 wrapper admission is absent.",
+      "design": "D09",
+      "required_acceptance": "全重复数据也受帧/编码/gas限制"
+    },
+    {
+      "id": "LM05",
+      "requirement": "byte/CPU/并发/peer与proof引用预算单独限制DoS",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Some private/public frame limits and generic pool budgets exist; native8288 wrapper admission is absent.",
+      "design": "D09",
+      "required_acceptance": "解码前限长、16child本地budget、压力和取消回收"
+    },
+    {
+      "id": "LM06",
+      "requirement": "限制active集合而非广播遗漏active交易",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Some private/public frame limits and generic pool budgets exist; native8288 wrapper admission is absent.",
+      "design": "D09",
+      "required_acceptance": "17个独立claim同时到来明确resource refusal，不能悄悄只发前16"
+    },
+    {
+      "id": "IL01",
+      "requirement": "FOCIL携带transactions,deps_hash,dependency_proof",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current Heze and both signed-IL structures remain BLS; proof-bearing PQ IL and public Frame/7805 composition are absent.",
+      "design": "D11",
+      "required_acceptance": "codec与真实签名root/fork digest黄金向量"
+    },
+    {
+      "id": "IL02",
+      "requirement": "FOCIL deps由其真实交易并集推导，proof精确覆盖",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current Heze and both signed-IL structures remain BLS; proof-bearing PQ IL and public Frame/7805 composition are absent.",
+      "design": "D11",
+      "required_acceptance": "提供错误deps_hash、少/多claim和proof替换拒绝"
+    },
+    {
+      "id": "IL03",
+      "requirement": "FOCIL不是普通wrapper；保留Heze slot/validator/dependent root认证边界",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current Heze and both signed-IL structures remain BLS; proof-bearing PQ IL and public Frame/7805 composition are absent.",
+      "design": "D11",
+      "required_acceptance": "无签名、错committee/slot、迟到/equivocation处理不退化"
+    },
+    {
+      "id": "IL04",
+      "requirement": "CL与EL绑定同一套扩展字段和传输契约",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Current Heze and both signed-IL structures remain BLS; proof-bearing PQ IL and public Frame/7805 composition are absent.",
+      "design": "D11",
+      "required_acceptance": "两客户端独立serialize/verify，EL不伪造CL shuffling"
+    },
+    {
+      "id": "AT01",
+      "requirement": "attester确定mandatory集合前验证交易正常有效性及FOCIL proof",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "No native8288 FOCIL proof/transaction validation bridge with the proposed PQ IL type has been wired.",
+      "design": "D11",
+      "required_acceptance": "proof有效但交易nonce/payer非法，不能强制包含"
+    },
+    {
+      "id": "AT02",
+      "requirement": "local crypto unavailable不能当对方proof invalid或已验证",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "No native8288 FOCIL proof/transaction validation bridge with the proposed PQ IL type has been wired.",
+      "design": "D11",
+      "required_acceptance": "三态结果贯穿CL/EL边界"
+    },
+    {
+      "id": "AT03",
+      "requirement": "有效dependency不能因局部没有raw签名就丢出mandatory集合",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "No native8288 FOCIL proof/transaction validation bridge with the proposed PQ IL type has been wired.",
+      "design": "D11",
+      "required_acceptance": "aggregate-only IL可验证、builder必须消费coverage"
+    },
+    {
+      "id": "BU01",
+      "requirement": "接收并统一验证FOCIL与两种mode的mempool wrapper",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "FOCIL-only、wrapper-only、混合及普通transaction输入"
+    },
+    {
+      "id": "BU02",
+      "requirement": "选择交易满足有效FOCIL强制包含、nonce、余额、gas等规则",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "deadline、冲突、capacity、invalid IL各有规范原因"
+    },
+    {
+      "id": "BU03",
+      "requirement": "收集所选交易实际deps及覆盖它们的所有direct/child proofs",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "不能只从完整签名调用Prove(nil,signatures,nil)"
+    },
+    {
+      "id": "BU04",
+      "requirement": "对proof并集做exact keep/prune，删除未包含交易的专属deps",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "subset、shared claim、replacement、reorg向量"
+    },
+    {
+      "id": "BU05",
+      "requirement": "生成单个最终recursive proof并本地再次验精确statement",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "远程prover返回错claims/假proof不进入payload"
+    },
+    {
+      "id": "BU06",
+      "requirement": "填ExecutionPayload proof及两项header承诺",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "build-getPayload-newPayload-commit全链一致"
+    },
+    {
+      "id": "BU07",
+      "requirement": "复用mempool/FOCIL相同聚合任务与proof格式",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "同一artifact可被其它EL独立verify"
+    },
+    {
+      "id": "BU08",
+      "requirement": "builder不能用本地16wrapper/256raw/16children预算判block INVALID",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Builder aggregates raw signatures directly and rejects aggregate-only inputs without retained coverage; no full wrapper/FOCIL consumption.",
+      "design": "D12",
+      "required_acceptance": "多层合并超过单job数量仍可接受valid block"
+    },
+    {
+      "id": "LE01",
+      "requirement": "使用原生Lean SPHINCS及递归STARK，不用hash伪造verify",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Real pinned Lean SDK exists, but fixed native public statement digest/VK export and new-profile activation gates remain pending.",
+      "design": "D07",
+      "required_acceptance": "native enable正例与disabled返回unavailable，不能fallback为success"
+    },
+    {
+      "id": "LE02",
+      "requirement": "circuit处理平坦deps/witnesses/children/discards，不信任交易语义",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Real pinned Lean SDK exists, but fixed native public statement digest/VK export and new-profile activation gates remain pending.",
+      "design": "D07",
+      "required_acceptance": "同样crypto可用于mempool、FOCIL、block，交易验证独立"
+    },
+    {
+      "id": "LE03",
+      "requirement": "固定协议level VK由电路构造导出并绑定genesis",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Real pinned Lean SDK exists, but fixed native public statement digest/VK export and new-profile activation gates remain pending.",
+      "design": "D07",
+      "required_acceptance": "构建receipt+导出VK双向自检，不接受request/peer传入的VK"
+    },
+    {
+      "id": "LE04",
+      "requirement": "将SDK/ABI/guest/VK/digest一致性作为激活门槛",
+      "public_profile_qualified": false,
+      "current_status": "component_reuse_pending_integration",
+      "reason": "Real pinned Lean SDK exists, but fixed native public statement digest/VK export and new-profile activation gates remain pending.",
+      "design": "D07",
+      "required_acceptance": "不同worker/SDK二进制启动失败，保留原profile"
+    },
+    {
+      "id": "GA01",
+      "requirement": "每dependency frame执行limit按每条声明计3000，不按唯一deps计",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "相同dep重复n次receipt execution=n*3000"
+    },
+    {
+      "id": "GA02",
+      "requirement": "每transaction附加proof intrinsic=30000*全部声明数",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "多帧/重复/显式message，边界溢出checked arithmetic"
+    },
+    {
+      "id": "GA03",
+      "requirement": "同一附加费用同时加入calldata floor",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "calldata floor绑定仍支付全额proof intrinsic"
+    },
+    {
+      "id": "GA04",
+      "requirement": "proof intrinsic计入transaction gas和block gas，由payer支付",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "余额、escrow、refund、tip/burn与收据cumulative对照"
+    },
+    {
+      "id": "GA05",
+      "requirement": "除上述外不按block proof大小再次收gas",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "同statement不同合法proof长度不改变transaction费用"
+    },
+    {
+      "id": "GA06",
+      "requirement": "execution revert不撤销声明/依赖也不退还相应费用",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "DEFAULT/SENDER revert、atomic失败，依赖仍验证"
+    },
+    {
+      "id": "GA07",
+      "requirement": "重复dependency允许但逐条计费，mempool去重限额分离",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "同时校验gas增长和唯一claim计数不增长"
+    },
+    {
+      "id": "GA08",
+      "requirement": "依赖帧不可因为skip改变收据索引或省略其gas",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "所有帧位置与FRAMEPARAM 05/0A/0B一致"
+    },
+    {
+      "id": "GA09",
+      "requirement": "state gas/floor/refund规则保持latest8141双维结算",
+      "public_profile_qualified": false,
+      "current_status": "not_implemented",
+      "reason": "Public mode5 per-declaration3000+30000 intrinsic/floor combination is not installed; private pricing remains unchanged.",
+      "design": "D05",
+      "required_acceptance": "floor-bound加state、不把proof费用混入state维度"
+    },
+    {
+      "id": "BC01",
+      "requirement": "新mode/header/payload字段必须显式fork激活",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Explicit existing private genesis is supported, while new public draft profile is rejected.",
+      "design": "D02",
+      "required_acceptance": "public presets默认关闭，未激活拒绝mode5及额外字段"
+    },
+    {
+      "id": "BC02",
+      "requirement": "普通交易行为不变，原私有mode3链解释不变",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Explicit existing private genesis is supported, while new public draft profile is rejected.",
+      "design": "D02",
+      "required_acceptance": "原vectors、trie/receipt/header roots、DB reopen和旧SDK证据不改"
+    },
+    {
+      "id": "BC03",
+      "requirement": "不实现的节点拒绝新block/transaction，不能降级丢字段",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Explicit existing private genesis is supported, while new public draft profile is rejected.",
+      "design": "D02",
+      "required_acceptance": "capability协商、旧peer、Engine unknown-field严格性"
+    },
+    {
+      "id": "BC04",
+      "requirement": "激活需要EL+CL配置一致的network upgrade或独立genesis",
+      "public_profile_qualified": false,
+      "current_status": "private_profile_only",
+      "reason": "Explicit existing private genesis is supported, while new public draft profile is rejected.",
+      "design": "D02",
+      "required_acceptance": "本项目选择新profile独立genesis，禁止原库更改profile"
+    },
+    {
+      "id": "TR01",
+      "requirement": "依赖原生电路正确性，验证器soundness不能用unit stub证明",
+      "public_profile_qualified": false,
+      "current_status": "not_qualified",
+      "reason": "Native correctness controls do not establish full public-profile, generic STARK, recursion or formal soundness qualification.",
+      "design": "D13",
+      "required_acceptance": "pinned native正反控与独立实现、审计来源"
+    },
+    {
+      "id": "TR02",
+      "requirement": "header digest必须是电路实际hash；BLAKE2s当前、BLAKE3仅候选",
+      "public_profile_qualified": false,
+      "current_status": "not_qualified",
+      "reason": "Native correctness controls do not establish full public-profile, generic STARK, recursion or formal soundness qualification.",
+      "design": "D13",
+      "required_acceptance": "两算法向量互不混淆，未评估不升级"
+    },
+    {
+      "id": "TR03",
+      "requirement": "递归任意深度soundness与用户VK风险需要额外crypto审查",
+      "public_profile_qualified": false,
+      "current_status": "not_qualified",
+      "reason": "Native correctness controls do not establish full public-profile, generic STARK, recursion or formal soundness qualification.",
+      "design": "D13",
+      "required_acceptance": "错VK、递归坏child、资源压力；不宣称有限测试等于形式化证明"
+    },
+    {
+      "id": "TR04",
+      "requirement": "signature key顺序及claim重放domain严格绑定",
+      "public_profile_qualified": false,
+      "current_status": "not_qualified",
+      "reason": "Native correctness controls do not establish full public-profile, generic STARK, recursion or formal soundness qualification.",
+      "design": "D13",
+      "required_acceptance": "chain/profile/signature hash不同的负例"
+    },
+    {
+      "id": "DS01",
+      "requirement": "同时执行tx、wrapper、frame、gas所有界限",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Worker subprocess cancellation and bounds exist; full native wrapper/peer/storage/IL resource integration remains pending.",
+      "design": "D13",
+      "required_acceptance": "每项上限及组合攻击单独测试"
+    },
+    {
+      "id": "DS02",
+      "requirement": "在分配/解析前限制wire和proof大小，hash前限制proof",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Worker subprocess cancellation and bounds exist; full native wrapper/peer/storage/IL resource integration remains pending.",
+      "design": "D13",
+      "required_acceptance": "巨大RLP计数/递归深度/压缩bomb早拒绝"
+    },
+    {
+      "id": "DS03",
+      "requirement": "peer限速和CPU/内存预算不得改变共识validity",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Worker subprocess cancellation and bounds exist; full native wrapper/peer/storage/IL resource integration remains pending.",
+      "design": "D13",
+      "required_acceptance": "peer滥用降分；本地耗尽仍unavailable而非INVALID"
+    },
+    {
+      "id": "DS04",
+      "requirement": "避免开放无限证明队列，取消必须终止native进程并回收",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Worker subprocess cancellation and bounds exist; full native wrapper/peer/storage/IL resource integration remains pending.",
+      "design": "D13",
+      "required_acceptance": "queue saturation、deadline、cancel、shutdown无goroutine/handle泄露"
+    },
+    {
+      "id": "DS05",
+      "requirement": "评估PQ比ECDSA更高的实际DoS成本",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Worker subprocess cancellation and bounds exist; full native wrapper/peer/storage/IL resource integration remains pending.",
+      "design": "D13",
+      "required_acceptance": "有资源上限的真实签名/proof负载、tail latency和peak RSS"
+    },
+    {
+      "id": "DS06",
+      "requirement": "保留ERC7562/8141验证prefix策略，而非仅验crypto",
+      "public_profile_qualified": false,
+      "current_status": "partial_existing_policy",
+      "reason": "Worker subprocess cancellation and bounds exist; full native wrapper/peer/storage/IL resource integration remains pending.",
+      "design": "D13",
+      "required_acceptance": "第三方storage、opcode与paymaster预留失效触发重验证"
+    }
+  ]
+}

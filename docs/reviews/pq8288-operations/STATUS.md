@@ -127,3 +127,11 @@ checks. Empty-volume recovery writes only EL data, never signer material;
 actual volume export/restore and process-level readiness qualification remain
 pending. Complete main default tests pass25,017 named cases; all233 real SDK
 cases pass with zero SDK skips, and full race/source qualification continues.
+
+Fresh own genesis d998d818 with128 unused PQ validators is prepared and started
+on the isolated service VM, using the real98ec972c EL/aggregator image, D60 CL
+and8c79 Dora builds. The first36 of144 frozen transactions are reserved for the
+initial service instance. Capture also compares the final application call in
+each proof-bearing block with its fixed historical slot value; receipt success
+alone no longer substitutes for the workload's actual state effect. Genesis
+activation, observer catch-up and finalized proving acceptance are in progress.

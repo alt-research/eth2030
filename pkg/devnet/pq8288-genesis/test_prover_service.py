@@ -111,6 +111,16 @@ class IndependentProverTests(unittest.TestCase):
             with patch.object(network.proving.verify, 'request', side_effect=AssertionError('legacy campaign must not contact a new service')):
                 self.assertIsNone(network.proving.status(root, value))
 
+    def test_capture_checks_final_application_value_at_the_historical_block(self):
+        transactions = {'first': {'app':'owned-app','expected_storage_value':'0x7'},
+                        'last': {'app':'owned-app','expected_storage_value':'0x8'}}
+        block = {'transactions':['first','last'],'number':'0x5'}
+        with patch.object(network,'rpc',return_value='0x0008') as rpc:
+            self.assertEqual(full_capture.check_application_state(2,block,transactions), {'owned-app':'0x0008'})
+            rpc.assert_called_once_with(2,'eth_getStorageAt',['owned-app','0x0','0x5'])
+        with patch.object(network,'rpc',return_value='0x7'):
+            with self.assertRaises(ValueError):full_capture.check_application_state(2,block,transactions)
+
     def test_historical_local_verification_is_independent_of_service_outage(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

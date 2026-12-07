@@ -57,6 +57,23 @@ def check_sdk(image, proof, claims, expected='valid'):
         raise ValueError('genuine SDK verification/control result differs')
 
 
+def check_application_state(node, block, transactions):
+    # The fixed workload publishes the expected slot after each transaction.
+    # If a block contains successive calls to one app, compare its final call,
+    # at that historical block rather than the later head.
+    expected = {}
+    for tx_id in block['transactions']:
+        transaction = transactions[tx_id]
+        expected[transaction['app']] = transaction['expected_storage_value']
+    observed = {}
+    for app, wanted in expected.items():
+        actual = network.rpc(node, 'eth_getStorageAt', [app, '0x0', block['number']])
+        if int(actual, 16) != int(wanted, 16):
+            raise ValueError('historical application storage differs from frozen workload')
+        observed[app] = actual
+    return observed
+
+
 def capture_service_status(root, campaign, require_service_proving):
     # Historical verification uses the independent local EL verifier. Only
     # transport availability is optional; deployment/SDK identity is not.
@@ -126,6 +143,7 @@ def capture(root, transaction_id, require_service_proving=False):
                 raise ValueError('block includes a transaction outside the frozen workload')
             tx_claims, _ = verify.check_transaction(original['raw'], stripped, tx_id)
             claims.update(tx_claims)
+        application_storage = check_application_state(index, block, transactions)
         claims = sorted(claims)
         if '0x'+verify.digest(b''.join(message+key for message, key in claims)).hex() != block['blockDepsHash']:
             raise ValueError('independent aggregate dependency commitment differs')
@@ -145,7 +163,8 @@ def capture(root, transaction_id, require_service_proving=False):
         observations.append({'node': index, 'block': block, 'receipt': receipt, 'finalized_el': finalized['hash'],
                              'finalized_cl': checkpoint['data']['finalized'], 'proof_bytes': len(proof),
                              'proof_sha256': proof_sha, 'claim_count': len(claims), 'sdk_status': 'valid',
-                             'corrupted_proof_status': 'invalid', 'changed_claim_status': 'invalid'})
+                             'corrupted_proof_status': 'invalid', 'changed_claim_status': 'invalid',
+                             'application_storage': application_storage})
     if len({item['block']['hash'] for item in observations}) != 1 or len({item['proof_sha256'] for item in observations}) != 1:
         raise ValueError('peers disagree on the canonical proof-bearing block')
     result = {'profile': campaign['profile'], 'transport': campaign['transport'], 'time': int(time.time()),

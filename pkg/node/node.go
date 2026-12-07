@@ -25,6 +25,7 @@ import (
 	"github.com/eth2030/eth2030/consensus/vdf"
 	"github.com/eth2030/eth2030/core/chain"
 	coreconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/gigagas"
 	mevpkg "github.com/eth2030/eth2030/core/mev"
 	"github.com/eth2030/eth2030/core/pq8288"
@@ -106,14 +107,15 @@ import (
 var ErrNodeStopped = errors.New("node is stopped; create a new instance to retry")
 
 type Node struct {
-	pq8288Runner    *pq8288.Runner
-	canonicalProver *canonicalproof.Service
-	config          *Config
-	closed          bool
-	listeners       []net.Listener
-	background      sync.WaitGroup
-	lifecycleCtx    context.Context
-	lifecycleCancel context.CancelFunc
+	pq8288Runner         *pq8288.Runner
+	dependency8288Runner *dependency8288.Runner
+	canonicalProver      *canonicalproof.Service
+	config               *Config
+	closed               bool
+	listeners            []net.Listener
+	background           sync.WaitGroup
+	lifecycleCtx         context.Context
+	lifecycleCancel      context.CancelFunc
 
 	// Subsystems.
 	db            rawdb.Database
@@ -380,7 +382,23 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		return nil, fmt.Errorf("chain configuration recovery: %w", err)
 	}
 
-	if chainConfig.IsPQ8288(genesis.Time()) {
+	if chainConfig.IsDependency8288(genesis.Time()) {
+		if config.Dependency8288Worker == "" || config.Dependency8288WorkerSHA256 == "" {
+			return nil, errors.New("mode5 genesis requires --dependency8288.worker and its --dependency8288.worker-sha256 receipt")
+		}
+		jobs := config.Dependency8288WorkerJobs
+		if jobs == 0 {
+			jobs = 1
+		}
+		runner, err := dependency8288.NewRunner(config.Dependency8288Worker, config.Dependency8288WorkerSHA256, [32]byte(chainConfig.Dependency8288.VerifyingKey), jobs)
+		if err != nil {
+			return nil, err
+		}
+		n.dependency8288Runner = runner
+	} else if config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 {
+		return nil, errors.New("mode5 worker flags require the independent dependency8288 genesis profile")
+	}
+	if chainConfig.IsPQ8288(genesis.Time()) || chainConfig.IsDependency8288(genesis.Time()) && chainConfig.IsPQRequests(genesis.Time()) {
 		if config.PQ8288Worker == "" || config.PQ8288WorkerSHA256 == "" {
 			return nil, errors.New("private PQ8288 genesis requires --pq8288.worker and its --pq8288.worker-sha256 build receipt")
 		}
@@ -430,10 +448,11 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 
 	bc, err := chain.NewBlockchain(chainConfig, genesis, statedb, n.db, chain.BlockchainOpts{
-		PQ8288Runner:     n.pq8288Runner,
-		BlockCacheSize:   config.CacheBlockSize,
-		ReceiptCacheSize: config.CacheReceiptSize,
-		StateCacheSize:   config.CacheStateSize,
+		Dependency8288Runner: n.dependency8288Runner,
+		PQ8288Runner:         n.pq8288Runner,
+		BlockCacheSize:       config.CacheBlockSize,
+		ReceiptCacheSize:     config.CacheReceiptSize,
+		StateCacheSize:       config.CacheStateSize,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("init blockchain: %w", err)
@@ -1161,6 +1180,9 @@ func (n *Node) stopLocked() error {
 	}
 	if n.pq8288Runner != nil {
 		n.pq8288Runner.Close()
+	}
+	if n.dependency8288Runner != nil {
+		n.dependency8288Runner.Close()
 	}
 	if n.stop != nil {
 		close(n.stop)

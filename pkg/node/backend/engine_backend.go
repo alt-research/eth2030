@@ -15,6 +15,7 @@ import (
 
 	"github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/chain"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/eips"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/gas"
@@ -98,6 +99,12 @@ func (r *txPoolReader) ValidateFrameForBuild(tx *types.Transaction, db state.Sta
 func (r *txPoolReader) FrameBuildResult(hash types.Hash, approved bool) {
 	r.pool.FrameBuildResult(hash, approved)
 }
+func (r *txPoolReader) Dependency8288Coverage(id types.Hash) *dependency8288.Verified {
+	return r.pool.Dependency8288Coverage(id)
+}
+func (r *txPoolReader) Dependency8288Inputs(ids []types.Hash) ([]dependency8288.Artifact, []dependency8288.Signature, error) {
+	return r.pool.Dependency8288Inputs(ids)
+}
 
 // NewEngineBackend creates and starts the engine backend.
 func NewEngineBackend(node NodeDeps) *EngineBackend {
@@ -105,6 +112,7 @@ func NewEngineBackend(node NodeDeps) *EngineBackend {
 	pool := &txPoolReader{pool: node.TxPool(), mevConfig: node.MEVConfig()}
 	builder := block.NewBlockBuilder(node.Blockchain().Config(), node.Blockchain(), pool)
 	builder.SetPQ8288Runner(node.Blockchain().PQ8288Runner())
+	builder.SetDependency8288Runner(node.Blockchain().Dependency8288Runner())
 	maxPayloads := node.Config().CacheEnginePayloads
 	if maxPayloads <= 0 {
 		maxPayloads = defaultMaxPayloads
@@ -437,8 +445,16 @@ func (b *EngineBackend) processBlockInternal(
 	}
 	block := types.NewBlock(header, &types.Body{Transactions: txs, Withdrawals: withdrawals, DependencyWitnesses: p.DependencyWitnesses})
 
-	block, err := pq8288.AttachPayloadProof(block, p.DependencyProof, bc.Config().IsPQ8288(p.Timestamp))
+	var err error
+	if bc.Config().IsDependency8288(p.Timestamp) {
+		block, err = dependency8288.AttachPayloadProof(block, p.DependencyProof, bc.Config().FrameExtensions(p.Timestamp))
+	} else {
+		block, err = pq8288.AttachPayloadProof(block, p.DependencyProof, bc.Config().IsPQ8288(p.Timestamp))
+	}
 	if err != nil {
+		if errors.Is(err, dependency8288.ErrUnavailable) {
+			return payload.PayloadStatusV1{Status: engine.StatusSyncing}, nil
+		}
 		message := err.Error()
 		return payload.PayloadStatusV1{Status: engine.StatusInvalid, ValidationError: &message}, nil
 	}
@@ -475,7 +491,7 @@ func (b *EngineBackend) processBlockInternal(
 		"blockHash", p.BlockHash,
 	)
 	if err := bc.InsertSyncedBlock(block); err != nil {
-		if errors.Is(err, chain.ErrStateNotFound) || errors.Is(err, pq8288.ErrUnavailable) {
+		if errors.Is(err, chain.ErrStateNotFound) || errors.Is(err, pq8288.ErrUnavailable) || errors.Is(err, dependency8288.ErrUnavailable) {
 			return payload.PayloadStatusV1{Status: engine.StatusSyncing}, nil
 		}
 		if errors.Is(err, chain.ErrStorageFailure) {

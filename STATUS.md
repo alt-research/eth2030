@@ -1850,3 +1850,27 @@ are in docs/reviews/draft8288-runtime/native-qualification.json. Hosted amd64
 and arm64 qualification is now mandatory in the existing PQ workflow, but has
 not yet run for this branch. Full RPC/P2P/journal/scheduler/IL/builder and local
 devnet acceptance remain pending; no complete-node or final-CI claim is made.
+
+2026-12-08 node integration checkpoint: independent genesis/SDK/VK recovery
+guards now select mode5 across processor, Engine payload reconstruction and
+proof-history storage. Unavailable native verification returns SYNCING rather
+than INVALID. The experimental eth_sendDependencyWrapper8288 RPC performs
+complete native verification followed by atomic pool/payer/nonce/capacity
+admission on a private staging pool; raw mode5 admission fails closed. Prefix
+execution and builders consume sealed exact-wire coverage. Builders consume
+retained recursive/direct material, prune to the final selection and locally
+verify the output; an exact retained aggregate is reused without proving again.
+Genuine SDK aggregate-only build and full state replay pass with equal roots,
+plus bad-proof and unavailable-verifier controls. The explicit permissionless
+fixture account isolates this plumbing and is not a qualified PQ wallet.
+Complete main-module tests, affected11-package race, vet and node build pass;
+no existing root or fixture expectation changed. Wrapper journal/recovery,
+actual peer scheduler, CL mode5 interoperability, PQ IL and full devnet/CI remain
+pending. The maintained CL still needs a separate profile-selected header digest.
+
+For the next independent genesis, the old51080 post197 campaign is cleanly
+paused: all11 services exited0 without OOM. Its complete stopped snapshot and
+native execution-volume exports are verified, including signing histories;
+independent APFS clones reclaim duplicate space without changing bytes or
+receipt hashes. The49080 primary CL health remains200. Original source data,
+volumes, keys, histories and images were not removed.

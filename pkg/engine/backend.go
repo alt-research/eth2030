@@ -17,6 +17,7 @@ import (
 	"github.com/eth2030/eth2030/bal"
 	"github.com/eth2030/eth2030/core/block"
 	coreconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/eips"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/gas"
@@ -59,6 +60,7 @@ type pendingPayload struct {
 
 // EngineBackendConfig holds tunable memory limits for EngineBackend.
 type EngineBackendConfig struct {
+	Dependency8288Runner *dependency8288.Runner
 	// PQ8288Runner is immutable; its caller owns startup readiness and shutdown.
 	PQ8288Runner *pq8288.Runner
 
@@ -75,7 +77,8 @@ type EngineBackendConfig struct {
 // to the block builder and state processor.
 // P1: Refactored to use fine-grained locks for better concurrency.
 type EngineBackend struct {
-	pq8288Runner *pq8288.Runner
+	dependency8288Runner *dependency8288.Runner
+	pq8288Runner         *pq8288.Runner
 
 	// P1: Fine-grained locks for better concurrency.
 	// stateMu protects forkchoice state (headHash, safeHash, finalHash).
@@ -159,21 +162,22 @@ func NewEngineBackendWithConfig(config *coreconfig.ChainConfig, statedb state.St
 		cfg.MaxILs = defaultMaxILs
 	}
 	b := &EngineBackend{
-		config:            config,
-		pq8288Runner:      cfg.PQ8288Runner,
-		statedb:           statedb,
-		processor:         execution.NewStateProcessor(config),
-		parallelProcessor: execution.NewParallelProcessor(config),
-		parallelEnabled:   true, // Enable by default for EIP-7928 blocks
-		blocks:            make(map[types.Hash]*types.Block),
-		bals:              make(map[types.Hash]*bal.BlockAccessList),
-		payloads:          make(map[PayloadID]*pendingPayload),
-		maxPayloads:       cfg.MaxPayloads,
-		maxILs:            cfg.MaxILs,
-		numberIndex:       make(map[uint64]types.Hash),
-		actorCtx:          context.Background(),
-		actorTimeout:      actor.DefaultTimeout,
-		asyncPayloads:     make(map[PayloadID]*enginepayload.PendingPayload),
+		config:               config,
+		pq8288Runner:         cfg.PQ8288Runner,
+		dependency8288Runner: cfg.Dependency8288Runner,
+		statedb:              statedb,
+		processor:            execution.NewStateProcessor(config),
+		parallelProcessor:    execution.NewParallelProcessor(config),
+		parallelEnabled:      true, // Enable by default for EIP-7928 blocks
+		blocks:               make(map[types.Hash]*types.Block),
+		bals:                 make(map[types.Hash]*bal.BlockAccessList),
+		payloads:             make(map[PayloadID]*pendingPayload),
+		maxPayloads:          cfg.MaxPayloads,
+		maxILs:               cfg.MaxILs,
+		numberIndex:          make(map[uint64]types.Hash),
+		actorCtx:             context.Background(),
+		actorTimeout:         actor.DefaultTimeout,
+		asyncPayloads:        make(map[PayloadID]*enginepayload.PendingPayload),
 	}
 	if genesis != nil {
 		h := genesis.Hash()
@@ -187,15 +191,20 @@ func NewEngineBackendWithConfig(config *coreconfig.ChainConfig, statedb state.St
 		selected := b.processor.WithPQ8288Runner(cfg.PQ8288Runner)
 		b.processor = &selected
 	}
+	if cfg.Dependency8288Runner != nil {
+		selected := b.processor.WithDependency8288Runner(cfg.Dependency8288Runner)
+		b.processor = &selected
+	}
 	// Initialize actors for concurrent state management.
 	b.actors = actor.NewEngineActors(b.actorCtx, b.maxPayloads, b.maxILs)
 
 	// Initialize async payload builder (P0 improvement: async payload building).
 	b.asyncBuilder = enginepayload.NewAsyncBuilder(config, nil, enginepayload.AsyncBuilderConfig{
-		PQ8288Runner: cfg.PQ8288Runner,
-		Workers:      2,
-		Timeout:      30 * time.Second,
-		MaxPending:   cfg.MaxPayloads,
+		Dependency8288Runner: cfg.Dependency8288Runner,
+		PQ8288Runner:         cfg.PQ8288Runner,
+		Workers:              2,
+		Timeout:              30 * time.Second,
+		MaxPending:           cfg.MaxPayloads,
 	})
 	// Set parent validation to prevent building on stale parents during reorgs.
 	// This is critical to avoid ParentBlockHashMismatch errors when the CL
@@ -671,7 +680,7 @@ func (b *EngineBackend) ProcessBlock(
 	stateCopy := b.statedb.Dup()
 	_, err = b.processor.Process(blk, stateCopy)
 	if err != nil {
-		if errors.Is(err, pq8288.ErrUnavailable) {
+		if errors.Is(err, pq8288.ErrUnavailable) || errors.Is(err, dependency8288.ErrUnavailable) {
 			return PayloadStatusV1{Status: StatusSyncing}, nil
 		}
 		errMsg := fmt.Sprintf("state processing failed: %v", err)
@@ -1089,6 +1098,9 @@ func payloadToBlock(payload *ExecutionPayloadV3, parentBeaconBlockRoot types.Has
 		Transactions:        txs,
 		Withdrawals:         withdrawals,
 	})
+	if config.IsDependency8288(payload.Timestamp) {
+		return dependency8288.AttachPayloadProof(result, payload.DependencyProof, config.FrameExtensions(payload.Timestamp))
+	}
 	return pq8288.AttachPayloadProof(result, payload.DependencyProof, config.IsPQ8288(payload.Timestamp))
 }
 
@@ -1250,7 +1262,7 @@ func (b *EngineBackend) processRequestPayload(
 	stateCopy := b.statedb.Dup()
 	result, err := b.processor.ProcessWithBAL(blk, stateCopy)
 	if err != nil {
-		if errors.Is(err, pq8288.ErrUnavailable) {
+		if errors.Is(err, pq8288.ErrUnavailable) || errors.Is(err, dependency8288.ErrUnavailable) {
 			return PayloadStatusV1{Status: StatusSyncing}, nil
 		}
 		errMsg := fmt.Sprintf("state processing failed: %v", err)
@@ -1389,6 +1401,7 @@ func (b *EngineBackend) ForkchoiceUpdatedV4(
 
 		builder := block.NewBlockBuilder(b.config, nil, b.payloadTxPool())
 		builder.SetPQ8288Runner(b.pq8288Runner)
+		builder.SetDependency8288Runner(b.dependency8288Runner)
 		builder.SetState(b.statedb.Dup())
 		parentHeader := parentBlock.Header()
 

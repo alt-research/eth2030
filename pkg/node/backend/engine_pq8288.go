@@ -9,6 +9,9 @@ import (
 func (b *EngineBackend) IsPQ8288(timestamp uint64) bool {
 	return b.node.Blockchain().Config().IsPQ8288(timestamp)
 }
+func (b *EngineBackend) IsDependency8288(timestamp uint64) bool {
+	return b.node.Blockchain().Config().IsDependency8288(timestamp)
+}
 
 func (b *EngineBackend) GetPayloadBodiesByHashV3(hashes []types.Hash) ([]*payload.ExecutionPayloadBodyV3, error) {
 	base, err := b.GetPayloadBodiesByHash(hashes)

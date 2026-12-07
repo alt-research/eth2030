@@ -6,6 +6,9 @@ import (
 )
 
 func (b *EngineBackend) IsPQ8288(timestamp uint64) bool { return b.config.IsPQ8288(timestamp) }
+func (b *EngineBackend) IsDependency8288(timestamp uint64) bool {
+	return b.config.IsDependency8288(timestamp)
+}
 
 func (b *EngineBackend) GetPayloadBodiesByHashV3(hashes []types.Hash) ([]*enginepayload.ExecutionPayloadBodyV3, error) {
 	headHash := b.getHeadHash()

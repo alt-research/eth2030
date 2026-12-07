@@ -9,6 +9,7 @@ import (
 
 	"github.com/eth2030/eth2030/bal"
 	"github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gas"
@@ -51,11 +52,12 @@ type BuildBlockAttributes struct {
 
 // BlockBuilder constructs new blocks from pending transactions.
 type BlockBuilder struct {
-	pq8288Runner *pq8288.Runner
-	config       *config.ChainConfig
-	chain        BlockchainReader
-	txPool       TxPoolReader
-	state        state.StateDB
+	dependency8288Runner dependency8288.NativeBackend
+	pq8288Runner         *pq8288.Runner
+	config               *config.ChainConfig
+	chain                BlockchainReader
+	txPool               TxPoolReader
+	state                state.StateDB
 }
 
 // NewBlockBuilder creates a new block builder.
@@ -423,12 +425,12 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), b.pq8288Runner)
+		receipt, used, err := b.applyCandidate(ctx, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
 			*gp = gpBefore
-			if errors.Is(err, pq8288.ErrUnavailable) {
+			if errors.Is(err, pq8288.ErrUnavailable) || errors.Is(err, dependency8288.ErrUnavailable) {
 				return nil, nil, err
 			}
 			if contextErr := ctx.Err(); contextErr != nil {
@@ -809,11 +811,11 @@ func (b *BlockBuilder) BuildBlockLegacy(parent *types.Header, txsByPrice []*type
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := execution.ApplyTransactionWithBALContext(context.Background(), b.config, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), b.pq8288Runner)
+		receipt, used, err := b.applyCandidate(context.Background(), getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker))
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)
-			if errors.Is(err, pq8288.ErrUnavailable) {
+			if errors.Is(err, pq8288.ErrUnavailable) || errors.Is(err, dependency8288.ErrUnavailable) {
 				*gp = gpBefore
 				return nil, nil, err
 			}
@@ -1134,11 +1136,69 @@ func fitsTransaction(cfg *config.ChainConfig, timestamp uint64, gp *gaspool.GasP
 
 // SetPQ8288Runner is startup-only; the node owns and closes its pinned runner.
 func (b *BlockBuilder) SetPQ8288Runner(runner *pq8288.Runner) { b.pq8288Runner = runner }
+func (b *BlockBuilder) SetDependency8288Runner(runner dependency8288.NativeBackend) {
+	b.dependency8288Runner = runner
+}
+
+func (b *BlockBuilder) applyCandidate(ctx context.Context, getHash vm.GetHashFunc, db state.StateDB, h *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker) (*types.Receipt, uint64, error) {
+	if !b.config.IsDependency8288(h.Time) {
+		return execution.ApplyTransactionWithBALContext(ctx, b.config, getHash, db, h, tx, gp, tracker, b.pq8288Runner)
+	}
+	var coverage *dependency8288.Verified
+	if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
+		provider, ok := b.txPool.(interface {
+			Dependency8288Coverage(types.Hash) *dependency8288.Verified
+		})
+		if !ok {
+			return nil, 0, dependency8288.ErrUnavailable
+		}
+		coverage = provider.Dependency8288Coverage(tx.Hash())
+		if !coverage.AuthorizesFrame(f) {
+			return nil, 0, dependency8288.ErrUnavailable
+		}
+	}
+	return execution.ApplyTransactionWithDependency8288(ctx, b.config, getHash, db, h, tx, gp, tracker, b.pq8288Runner, coverage)
+}
 
 // Execute complete proofs first, then aggregate the final selected set. Private
 // identity, intrinsic gas and authorization are invariant; only trie bytes and
 // the two dependency commitments change. This avoids guessing future selections.
 func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header, body *types.Body) (*types.Block, error) {
+	if b.config.IsDependency8288(header.Time) {
+		var ids []types.Hash
+		for _, tx := range body.Transactions {
+			if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
+				ids = append(ids, tx.Hash())
+			}
+		}
+		var children []dependency8288.Artifact
+		var direct []dependency8288.Signature
+		if len(ids) > 0 {
+			provider, ok := b.txPool.(interface {
+				Dependency8288Inputs([]types.Hash) ([]dependency8288.Artifact, []dependency8288.Signature, error)
+			})
+			if !ok {
+				return nil, dependency8288.ErrUnavailable
+			}
+			var err error
+			children, direct, err = provider.Dependency8288Inputs(ids)
+			if err != nil {
+				return nil, err
+			}
+		}
+		proof, err := dependency8288.AggregateSelected(ctx, b.dependency8288Runner, body.Transactions, b.config.FrameExtensions(header.Time), children, direct)
+		if err != nil {
+			return nil, err
+		}
+		block, err := dependency8288.AttachPayloadProof(types.NewBlock(header, body), proof, b.config.FrameExtensions(header.Time))
+		if err != nil {
+			return nil, err
+		}
+		if _, err = dependency8288.VerifyBlock(ctx, b.dependency8288Runner, block, b.config.FrameExtensions(header.Time)); err != nil {
+			return nil, err
+		}
+		return block, nil
+	}
 	if !b.config.IsPQ8288(header.Time) {
 		return types.NewBlock(header, body), nil
 	}

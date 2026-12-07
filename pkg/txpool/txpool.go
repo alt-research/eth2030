@@ -10,6 +10,7 @@ import (
 	"sync"
 
 	"github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/eips"
 	"github.com/eth2030/eth2030/core/gas"
 	corestate "github.com/eth2030/eth2030/core/state"
@@ -151,6 +152,7 @@ type StateReader interface {
 
 // txLookup tracks transactions by hash for fast duplicate detection.
 type txLookup struct {
+	mode5Wrappers      map[types.Hash]*dependency8288.VerifiedWrapper
 	dependencyWrappers map[types.Hash]types.Hash
 	dependencyHashes   map[types.Hash]types.Hash
 	dependencySizes    map[types.Hash]uint64
@@ -165,7 +167,7 @@ type txLookup struct {
 }
 
 func newTxLookup() *txLookup {
-	return &txLookup{dependencyWrappers: make(map[types.Hash]types.Hash), dependencyHashes: make(map[types.Hash]types.Hash), dependencySizes: make(map[types.Hash]uint64), frameBuildFailures: make(map[types.Hash]uint8), all: make(map[types.Hash]*types.Transaction), framePayers: make(map[types.Hash]types.Address), frameValidations: make(map[types.Hash]*execution.FramePrefixValidation), frameDependencies: make(map[execution.FrameDependency]map[types.Hash]struct{})}
+	return &txLookup{mode5Wrappers: make(map[types.Hash]*dependency8288.VerifiedWrapper), dependencyWrappers: make(map[types.Hash]types.Hash), dependencyHashes: make(map[types.Hash]types.Hash), dependencySizes: make(map[types.Hash]uint64), frameBuildFailures: make(map[types.Hash]uint8), all: make(map[types.Hash]*types.Transaction), framePayers: make(map[types.Hash]types.Address), frameValidations: make(map[types.Hash]*execution.FramePrefixValidation), frameDependencies: make(map[execution.FrameDependency]map[types.Hash]struct{})}
 }
 
 func (l *txLookup) Get(hash types.Hash) *types.Transaction {
@@ -187,6 +189,7 @@ func (l *txLookup) Add(tx *types.Transaction) {
 }
 
 func (l *txLookup) Remove(hash types.Hash) {
+	delete(l.mode5Wrappers, hash)
 	if wrapper, ok := l.dependencyHashes[hash]; ok {
 		delete(l.dependencyWrappers, wrapper)
 		delete(l.dependencyHashes, hash)
@@ -300,19 +303,21 @@ func (l *txSortedList) Ready(baseNonce uint64) []*types.Transaction {
 
 // TxPool implements a transaction pool for pending and queued transactions.
 type TxPool struct {
-	config      Config
-	frameConfig *config.ChainConfig
-	frameTime   uint64
-	frameNumber uint64
-	frameSlot   *uint64
-	chainID     *big.Int
-	pqForkKnown bool
-	pqActive    bool
-	state       StateReader
-	codeReader  FrameStateReader     // optional: enables VERIFY frame code check (AA-3.1)
-	baseFee     *big.Int             // current base fee, nil if unknown
-	blobBaseFee *big.Int             // current blob base fee (EIP-4844), nil if unknown
-	suggestor   *pricing.PriceBumper // gas price suggestion engine
+	staging        bool // Private admission candidates cannot publish pool metrics.
+	headGeneration uint64
+	config         Config
+	frameConfig    *config.ChainConfig
+	frameTime      uint64
+	frameNumber    uint64
+	frameSlot      *uint64
+	chainID        *big.Int
+	pqForkKnown    bool
+	pqActive       bool
+	state          StateReader
+	codeReader     FrameStateReader     // optional: enables VERIFY frame code check (AA-3.1)
+	baseFee        *big.Int             // current base fee, nil if unknown
+	blobBaseFee    *big.Int             // current blob base fee (EIP-4844), nil if unknown
+	suggestor      *pricing.PriceBumper // gas price suggestion engine
 
 	mu      sync.RWMutex
 	pending map[types.Address]*txSortedList // processable transactions
@@ -347,6 +352,7 @@ func (pool *TxPool) RecordBlock(header *types.Header, txs []*types.Transaction) 
 		return
 	}
 	pool.mu.Lock()
+	pool.headGeneration++
 	if pool.updateHeadFeesLocked(header) {
 		pool.revalidateFrames8141()
 	}
@@ -397,6 +403,7 @@ func (pool *TxPool) updateHeadFeesLocked(header *types.Header) bool {
 func (pool *TxPool) SetForkRules(cfg *config.ChainConfig, time uint64) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.headGeneration++
 	pool.frameConfig, pool.frameTime = cfg, time
 	pool.config.IsPrague = cfg.IsPrague(time)
 	pool.config.IsGlamsterdan = cfg.IsGlamsterdan(time)
@@ -443,6 +450,13 @@ func (pool *TxPool) AddRemote(tx *types.Transaction) error {
 func (pool *TxPool) add(tx *types.Transaction) error {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	return pool.addLocked(tx, true)
+}
+
+func (pool *TxPool) addLocked(tx *types.Transaction, recordMetrics bool) error {
+	if tx == nil {
+		return errors.New("nil transaction")
+	}
 
 	pool.frameConfig.BindProofTransaction(tx, pool.frameTime)
 	if tx.UsesPQ8288() && !pool.frameConfig.IsPQ8288(pool.frameTime) {
@@ -472,6 +486,9 @@ func (pool *TxPool) add(tx *types.Transaction) error {
 			"hash", hash.Hex(),
 		)
 		return ErrAlreadyKnown
+	}
+	if frame, ok := tx.Inner().(*types.FrameTx8141); ok && frame.HasDependencyFrames8288() && pool.lookup.mode5Wrappers[hash] == nil {
+		return errors.New("mode5 requires authenticated wrapper admission")
 	}
 
 	// Prospective metadata is local until every admission check succeeds.
@@ -629,9 +646,11 @@ func (pool *TxPool) add(tx *types.Transaction) error {
 	// Promote queued txs that are now processable.
 	pool.promoteQueue(from)
 
-	metrics.TxPoolAdded.Inc()
-	metrics.TxPoolPending.Set(int64(len(pool.pending)))
-	metrics.TxPoolQueued.Set(int64(len(pool.queue)))
+	if recordMetrics {
+		metrics.TxPoolAdded.Inc()
+		metrics.TxPoolPending.Set(int64(len(pool.pending)))
+		metrics.TxPoolQueued.Set(int64(len(pool.queue)))
+	}
 	return nil
 }
 
@@ -1440,6 +1459,7 @@ func (pool *TxPool) QueuedCount() int {
 func (pool *TxPool) Reset(stateReader StateReader, heads ...*types.Header) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.headGeneration++
 
 	pool.state = stateReader
 	if len(heads) > 0 {
@@ -1821,9 +1841,11 @@ func (pool *TxPool) evictLowest(baseFee *big.Int) int {
 			}
 		}
 	}
-	metrics.TxPoolDropped.Inc()
-	metrics.TxPoolPending.Set(int64(len(pool.pending)))
-	metrics.TxPoolQueued.Set(int64(len(pool.queue)))
+	if !pool.staging {
+		metrics.TxPoolDropped.Inc()
+		metrics.TxPoolPending.Set(int64(len(pool.pending)))
+		metrics.TxPoolQueued.Set(int64(len(pool.queue)))
+	}
 	return 1
 }
 

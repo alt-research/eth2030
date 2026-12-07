@@ -329,6 +329,23 @@ func (v *VerifiedWrapper) RetainedBytes() uint64 {
 	return n
 }
 
+// ProvingInputs returns owned public material, never a mutable native handle.
+// Every recursive consumer still verifies children and its exact output keep.
+func (v *VerifiedWrapper) ProvingInputs() ([]Artifact, []Signature) {
+	if v == nil || !v.valid {
+		return nil, nil
+	}
+	var children []Artifact
+	var direct []Signature
+	if v.artifact != nil {
+		children = append(children, Artifact{Proof: bytes.Clone(v.artifact.Proof), Claims: append([]Claim(nil), v.artifact.Claims...)})
+	}
+	for _, s := range v.direct {
+		direct = append(direct, Signature{Claim: s.Claim, Signature: bytes.Clone(s.Signature)})
+	}
+	return children, direct
+}
+
 func VerifyWrapper(ctx context.Context, raw []byte, ext types.FrameExtensions, resolver Resolver, native NativeBackend) (*VerifiedWrapper, error) {
 	if !ext.Dependency8288 || native == nil {
 		return nil, ErrUnavailable

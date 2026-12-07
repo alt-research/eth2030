@@ -931,7 +931,12 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
   Native protocol5 and header-only/full-claim pairing pass six genuine stages
   plus16 negative controls on arm64; hosted cross-platform gate remains pending.
 - [ ] M3: block/Engine/CL/history validation, unavailable/invalid separation, genesis/recovery isolation.
+  EL selection, exact-wire execution, Engine error mapping and genuine native
+  builder/replay pass; paired CL/history/node-process gates remain pending.
 - [ ] M4: full wrapper codec, native direct/recursive admission, hash references, atomic ownership and durable coverage.
+  RPC and atomic pool reservations pass; durable journal and actual peer ingress
+  remain pending. Active claims16 and transport transaction capacity need joint
+  scheduler qualification before this stage is complete.
 - [ ] M5: actual peer capability/known state,1000ms scheduler, full active coverage, expiry/replacement/reorg/restart.
 - [ ] M6: PQ-authenticated IL container/domain/leaf reservations, exact dependency proof and attester/mandatory semantics.
 - [ ] M7: builder consumption of direct/recursive/IL retained coverage, exact selected keep and cancellation.

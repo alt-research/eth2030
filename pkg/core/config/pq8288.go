@@ -16,7 +16,7 @@ type PQ8288Config struct {
 const PQRequestsGenesisProfile = "pq-fe2a31bd-xmss-v1"
 
 func (c *ChainConfig) IsPQRequests(time uint64) bool {
-	return c.IsPQ8288(time) && c.PQ8288.Requests == PQRequestsGenesisProfile
+	return c.IsPQ8288(time) && c.PQ8288.Requests == PQRequestsGenesisProfile || c.IsDependency8288(time) && c.Dependency8288.Requests == PQRequestsGenesisProfile
 }
 
 func (c *ChainConfig) IsPQ8288(time uint64) bool {

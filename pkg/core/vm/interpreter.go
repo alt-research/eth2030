@@ -8,6 +8,7 @@ import (
 	"math"
 	"math/big"
 
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/pq8288"
 	proof "github.com/eth2030/eth2030/core/proof12714"
@@ -110,6 +111,7 @@ type StateDB interface {
 
 // Config holds EVM configuration options.
 type Config struct {
+	Dependency8288Verified *dependency8288.Verified
 	PQ8288Runner           *pq8288.Runner   // Caller-owned disposable verifier for private XMSS admission.
 	PQ8288Verified         *pq8288.Verified // Immutable exact transaction-derived block proof evidence.
 	FrameAssertionTrace    func() *AssertionTrace7906

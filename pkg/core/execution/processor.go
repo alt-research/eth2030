@@ -8,6 +8,7 @@ import (
 
 	"github.com/eth2030/eth2030/bal"
 	corconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/eips"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gas"
@@ -141,12 +142,13 @@ var (
 
 // StateProcessor processes blocks by applying transactions sequentially.
 type StateProcessor struct {
-	pq8288Runner       *pq8288.Runner
-	ctx                context.Context
-	config             *corconfig.ChainConfig
-	getHash            vm.GetHashFunc
-	slasher            corconfig.PaymasterSlasher // optional: slashes paymasters on bad settlement (AA-1.3)
-	paymasterValidator eips.PaymasterValidator    // optional: validates AA paymaster willingness (EIP-7701)
+	dependency8288Runner dependency8288.NativeBackend
+	pq8288Runner         *pq8288.Runner
+	ctx                  context.Context
+	config               *corconfig.ChainConfig
+	getHash              vm.GetHashFunc
+	slasher              corconfig.PaymasterSlasher // optional: slashes paymasters on bad settlement (AA-1.3)
+	paymasterValidator   eips.PaymasterValidator    // optional: validates AA paymaster willingness (EIP-7701)
 }
 
 // NewStateProcessor creates a new state processor.
@@ -159,6 +161,12 @@ func NewStateProcessor(config *corconfig.ChainConfig) *StateProcessor {
 func (p *StateProcessor) WithPQ8288Runner(runner *pq8288.Runner) StateProcessor {
 	clone := *p
 	clone.pq8288Runner = runner
+	return clone
+}
+
+func (p *StateProcessor) WithDependency8288Runner(runner dependency8288.NativeBackend) StateProcessor {
+	clone := *p
+	clone.dependency8288Runner = runner
 	return clone
 }
 
@@ -293,7 +301,18 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 	}
 
 	var aggregate *pq8288.Verified
-	if p.config.IsPQ8288(header.Time) || header.DependencyProofHash != nil || header.BlockDepsHash != nil {
+	var dependencies *dependency8288.Verified
+	if p.config.IsDependency8288(header.Time) {
+		ctx := p.ctx
+		if ctx == nil {
+			ctx = context.Background()
+		}
+		var err error
+		dependencies, err = dependency8288.VerifyBlock(ctx, p.dependency8288Runner, block, p.config.FrameExtensions(header.Time))
+		if err != nil {
+			return nil, err
+		}
+	} else if p.config.IsPQ8288(header.Time) || header.DependencyProofHash != nil || header.BlockDepsHash != nil {
 		ctx := p.ctx
 		if ctx == nil {
 			ctx = context.Background()
@@ -414,7 +433,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 			}
 		}
 
-		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate, PQ8288Runner: p.pq8288Runner})
+		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate, PQ8288Runner: p.pq8288Runner, Dependency8288Verified: dependencies})
 		if cancelled := p.contextError(); cancelled != nil {
 			return nil, cancelled
 		}
@@ -791,6 +810,7 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			IsProof12714:      config.IsProof12714(header.Time),
 			IsProofClaims:     config.IsProofClaims(header.Time),
 			IsPQ8288:          config.IsPQ8288(header.Time),
+			IsDependency8288:  config.IsDependency8288(header.Time),
 			IsEIP8298Deferred: config.IsEIP8298Deferred(header.Time),
 			IsEIP8298Latest:   config.IsLatestAdoption(header.Time),
 			IsHogota:          rules.IsHogota,
@@ -920,6 +940,10 @@ func ApplyTransactionWithBALContext(ctx context.Context, config *corconfig.Chain
 		runner = runners[0]
 	}
 	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx, PQ8288Runner: runner})
+}
+
+func ApplyTransactionWithDependency8288(ctx context.Context, config *corconfig.ChainConfig, getHash vm.GetHashFunc, statedb state.StateDB, header *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker, runner *pq8288.Runner, coverage *dependency8288.Verified) (*types.Receipt, uint64, error) {
+	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx, PQ8288Runner: runner, Dependency8288Verified: coverage})
 }
 
 // applyTransaction is the internal implementation that accepts an optional GetHash function.

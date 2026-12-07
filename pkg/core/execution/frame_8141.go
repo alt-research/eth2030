@@ -6,6 +6,7 @@ import (
 	"math/big"
 
 	corconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gaspool"
@@ -39,7 +40,7 @@ func ValidateFrame8141Dependencies(config *corconfig.ChainConfig, db state.State
 
 // ValidateFrame8141DependenciesWithPaymaster pins an explicitly selected local
 // PAY runtime profile. Consensus always executes the actual deployed code.
-func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile) (*FramePrefixValidation, error) {
+func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile, coverage ...*dependency8288.Verified) (*FramePrefixValidation, error) {
 	if header == nil {
 		return nil, errors.New("missing Frame header")
 	}
@@ -128,6 +129,9 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 		recoveries[FrameSignerRecovery8151{Address: address, Canonical: digest == canonicalHash, Pay: pay, Paymaster: paymaster}] = struct{}{}
 	}, FramePaymasterProfile: paymasterProfile,
 		OnFrameLegacyNonceRead: func(addr types.Address) { copied.record(addr, FrameNonceDependency, types.Hash{}) }}
+	if len(coverage) > 0 {
+		tracing.Dependency8288Verified = coverage[0]
+	}
 	receipt, _, err := executeFrame8141(config, nil, copied, header, tx, new(gaspool.GasPool).AddGas(header.GasLimit), nil, nil, true, blobBaseFee, tracing)
 	if err != nil {
 		return nil, err
@@ -167,6 +171,11 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		return nil, 0, errors.New("latest PROOF identity on historical profile")
 	}
 	tx := transaction.Inner().(*types.FrameTx8141)
+	// A selected fork alone does not establish dependency validity. This check
+	// runs before reservation, nonce/balance reads or any execution effects.
+	if tx.HasDependencyFrames8288() && (len(tracing) == 0 || !tracing[0].Dependency8288Verified.AuthorizesFrame(tx)) {
+		return nil, 0, errors.New("mode5 execution requires exact verified dependency coverage")
+	}
 	prepared, err := prepareFrame8141(config, db, header, tx, profile, blobBaseFee)
 	if err != nil {
 		return nil, 0, err

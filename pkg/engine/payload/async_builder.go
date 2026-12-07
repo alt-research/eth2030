@@ -10,6 +10,7 @@ import (
 	"github.com/eth2030/eth2030/bal"
 	"github.com/eth2030/eth2030/core/block"
 	coreconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
@@ -239,7 +240,8 @@ type ValidateParentFunc func(parentHash types.Hash) bool
 
 // AsyncBuilder manages asynchronous payload building with a worker pool.
 type AsyncBuilder struct {
-	pq8288Runner *pq8288.Runner
+	dependency8288Runner dependency8288.NativeBackend
+	pq8288Runner         *pq8288.Runner
 
 	config         *coreconfig.ChainConfig
 	txPool         block.TxPoolReader
@@ -260,7 +262,8 @@ type AsyncBuilder struct {
 
 // AsyncBuilderConfig holds configuration for AsyncBuilder.
 type AsyncBuilderConfig struct {
-	PQ8288Runner *pq8288.Runner // Immutable, caller-owned native worker.
+	Dependency8288Runner dependency8288.NativeBackend
+	PQ8288Runner         *pq8288.Runner // Immutable, caller-owned native worker.
 
 	// Workers is the number of concurrent build workers.
 	Workers int
@@ -296,15 +299,16 @@ func NewAsyncBuilder(config *coreconfig.ChainConfig, txPool block.TxPoolReader, 
 
 	queueSize := cfg.Workers * queueSizeMultiplier
 	return &AsyncBuilder{
-		config:       config,
-		pq8288Runner: cfg.PQ8288Runner,
-		txPool:       txPool,
-		workers:      cfg.Workers,
-		timeout:      cfg.Timeout,
-		pending:      make(map[PayloadID]*PendingPayload),
-		maxPending:   cfg.MaxPending,
-		queue:        make(chan *BuildRequest, queueSize),
-		stopCh:       make(chan struct{}),
+		config:               config,
+		pq8288Runner:         cfg.PQ8288Runner,
+		dependency8288Runner: cfg.Dependency8288Runner,
+		txPool:               txPool,
+		workers:              cfg.Workers,
+		timeout:              cfg.Timeout,
+		pending:              make(map[PayloadID]*PendingPayload),
+		maxPending:           cfg.MaxPending,
+		queue:                make(chan *BuildRequest, queueSize),
+		stopCh:               make(chan struct{}),
 	}
 }
 
@@ -498,6 +502,7 @@ func (b *AsyncBuilder) processRequest(req *BuildRequest, workerID int) {
 	b.mu.RUnlock()
 	builder := block.NewBlockBuilder(b.config, nil, pool)
 	builder.SetPQ8288Runner(b.pq8288Runner)
+	builder.SetDependency8288Runner(b.dependency8288Runner)
 	builder.SetState(req.State.Dup())
 
 	blk, result, err := builder.BuildBlockWithResult(req.ParentHeader, &block.BuildBlockAttributes{

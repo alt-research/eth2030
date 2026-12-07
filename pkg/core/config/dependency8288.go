@@ -1,0 +1,48 @@
+package config
+
+import (
+	"errors"
+
+	"github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/types"
+)
+
+// Dependency8288Config is a new experimental genesis profile. Its circuit and
+// structured dependency digest are explicit project bindings for EIP TBDs.
+// Historical private genesis configurations keep their original interpretation.
+type Dependency8288Config struct {
+	Profile       string     `json:"profile"`
+	Time          *uint64    `json:"time"`
+	SDKRevision   string     `json:"sdkRevision"`
+	ProofProtocol uint32     `json:"proofProtocol"`
+	VerifyingKey  types.Hash `json:"verifyingKey"`
+	Requests      string     `json:"requests,omitempty"`
+}
+
+func (c *ChainConfig) IsDependency8288(time uint64) bool {
+	return c != nil && c.Dependency8288 != nil && c.Dependency8288.Profile == dependency8288.Profile && isTimestampForked(c.Dependency8288.Time, time) && c.IsProofClaims(time)
+}
+func (c *ChainConfig) ValidateDependency8288() error {
+	if c == nil || c.Dependency8288 == nil {
+		return nil
+	}
+	p := c.Dependency8288
+	if p.Profile != dependency8288.Profile || p.Time == nil || *p.Time != 0 || p.SDKRevision != dependency8288.LeanVMRevision || p.ProofProtocol != dependency8288.ProofProtocol || p.VerifyingKey != types.HexToHash(dependency8288.VerificationKeyHex) {
+		return errors.New("mode5 requires the pinned genesis profile, SDK protocol and native VK")
+	}
+	if c.PQ8288 != nil || c.BogotaDevnet3 != "" || c.EIP8504Time != nil || c.Proof12714Revision != types.LatestProofClaimsRevision || !c.IsProofClaims(0) {
+		return errors.New("mode5 requires latest PROOF and excludes historical private/8504 profiles")
+	}
+	// No compatibility transition is specified for this independent devnet.
+	for _, at := range []*uint64{c.Proof12714Time, c.EIP8250Time, c.EIP7906Time} {
+		if at == nil || *at != 0 {
+			return errors.New("mode5 requires PROOF/keyed/ASSERT from genesis")
+		}
+	}
+	// Reuse the unchanged private-request address/chain-domain safety checks,
+	// while retaining independent transaction identity and proof protocols.
+	clone := *c
+	clone.Dependency8288 = nil
+	clone.PQ8288 = &PQ8288Config{Profile: types.PQ8288GenesisRevision, Time: p.Time, Requests: p.Requests}
+	return clone.ValidatePQ8288()
+}

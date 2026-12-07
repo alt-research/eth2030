@@ -13,6 +13,7 @@ import (
 
 	"github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/pq8288"
@@ -45,7 +46,8 @@ const (
 // BlockchainOpts configures optional memory-cache sizes for a Blockchain.
 // Zero values fall back to package defaults.
 type BlockchainOpts struct {
-	PQ8288Runner *pq8288.Runner // Immutable source-pinned worker, owned by the node.
+	Dependency8288Runner *dependency8288.Runner
+	PQ8288Runner         *pq8288.Runner // Immutable source-pinned worker, owned by the node.
 	// BlockCacheSize is the maximum number of blocks kept in the memory cache.
 	// Older entries are evicted; rawdb is the persistent fallback.
 	BlockCacheSize int
@@ -222,6 +224,19 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 		selected := proc.WithPQ8288Runner(opts.PQ8288Runner)
 		proc = &selected
 	}
+	if config.IsDependency8288(genesis.Time()) {
+		if opts.Dependency8288Runner == nil || opts.Dependency8288Runner.VerifyingKey() != [32]byte(config.Dependency8288.VerifyingKey) {
+			return nil, fmt.Errorf("%w: mode5 genesis requires its source-pinned worker and VK", dependency8288.ErrUnavailable)
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		err := opts.Dependency8288Runner.Ready(ctx)
+		cancel()
+		if err != nil {
+			return nil, err
+		}
+		selected := proc.WithDependency8288Runner(opts.Dependency8288Runner)
+		proc = &selected
+	}
 
 	// Called BEFORE ts.Commit() in node.go so that ts.mem still holds the
 	// genesis alloc accounts (Commit resets mem to empty).
@@ -297,7 +312,7 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 	}
 	if errors.Is(err, rawdb.ErrNotFound) {
 		// Fresh start: persist genesis and set head pointers.
-		if overlayConfigured || config.IsPQ8288(genesis.Time()) {
+		if overlayConfigured || config.IsPQ8288(genesis.Time()) || config.IsDependency8288(genesis.Time()) {
 			batch := db.NewBatch()
 			if err := writeValidatedBlock(batch, genesis, nil); err != nil {
 				return nil, err

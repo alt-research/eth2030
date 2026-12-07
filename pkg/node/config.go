@@ -15,6 +15,9 @@ import (
 
 // Config holds all configuration for an ETH2030 node.
 type Config struct {
+	Dependency8288Worker       string
+	Dependency8288WorkerSHA256 string
+	Dependency8288WorkerJobs   int
 	// Private PQ8288 uses an explicitly pinned disposable leanVM helper.
 	PQ8288Worker       string
 	PQ8288WorkerSHA256 string

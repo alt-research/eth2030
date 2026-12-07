@@ -148,7 +148,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 	validation := pool.lookup.frameValidations[tx.Hash()]
 	profile := pool.frameProfile()
 	if validation == nil || validation.Profile != profile || !validation.Unchanged(db) {
-		validation, err = execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile)
+		validation, err = execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 		if err != nil {
 			return nil, err
 		}
@@ -413,7 +413,7 @@ func (pool *TxPool) ValidateFrameForBuild(tx *types.Transaction, db state.StateD
 	if err != nil {
 		return err
 	}
-	validation, err := execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile)
+	validation, err := execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 	if err != nil {
 		return err
 	}

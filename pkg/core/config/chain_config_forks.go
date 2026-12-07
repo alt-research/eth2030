@@ -211,6 +211,9 @@ func CheckConfigCompatible(local, remote *ChainConfig, headNum uint64, headTime 
 	if !reflect.DeepEqual(local.PQ8288, remote.PQ8288) && (local.IsPQ8288(headTime) || remote.IsPQ8288(headTime)) {
 		return &ConfigCompatError{ForkName: "PQ8288", LocalVal: fmt.Sprint(local.PQ8288), RemoteVal: fmt.Sprint(remote.PQ8288), HeadBlock: headNum, HeadTime: headTime}
 	}
+	if !reflect.DeepEqual(local.Dependency8288, remote.Dependency8288) && (local.Dependency8288 != nil || remote.Dependency8288 != nil) {
+		return &ConfigCompatError{ForkName: "Dependency8288", LocalVal: fmt.Sprint(local.Dependency8288), RemoteVal: fmt.Sprint(remote.Dependency8288), HeadBlock: headNum, HeadTime: headTime}
+	}
 	if !reflect.DeepEqual(local.PQRegistration, remote.PQRegistration) && (local.IsPQRegistration(headTime) || remote.IsPQRegistration(headTime)) {
 		return &ConfigCompatError{ForkName: "PQRegistration", LocalVal: fmt.Sprint(local.PQRegistration), RemoteVal: fmt.Sprint(remote.PQRegistration), HeadBlock: headNum, HeadTime: headTime}
 	}

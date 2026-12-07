@@ -1,5 +1,10 @@
 # Private latest-PQ / 8288 acceptance
 
+For the complete build, key/genesis creation, EL/CL/VC/Dora startup and retained
+operations procedure, see [our own devnet operations guide](../../../docs/operations/our-pq-devnet.zh-CN.md).
+It starts this project's integrated private network; official Bogota release
+availability is a separate interoperability gate.
+
 ## Full Docker service campaign
 
 The full-service runner uses real native EL peers, separate CL/VC pairs, an

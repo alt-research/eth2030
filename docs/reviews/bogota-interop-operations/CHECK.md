@@ -3,7 +3,7 @@
 Source base: merged EL PR192 (`5719153a`). Preserve the complete private
 `pq8288-87000095-sighash-v1` implementation and retained signing histories.
 
-- [ ] Publish a complete build-to-genesis runbook for EL, CL, VC, Dora and telemetry, with verification commands for every stage.
+- [x] Write a complete build-to-genesis runbook for our own EL, CL, VC, Dora and telemetry, with verification commands for every stage. Shell/Python syntax, relative links, actual retained genesis binding and Dora transaction routing are checked; fresh end-to-end rehearsal remains an acceptance gate below.
 - [ ] Pin the current official Bogota devnet-3 scope, EIPs, client sources, genesis and test-release availability. Distinguish released interoperability from proposed scope.
 - [ ] Reproduce cross-client failures against independently implemented, source-pinned clients before changing protocol code.
 - [ ] Complete Gloas Frames activation and Engine/payload/transaction compatibility required by the selected official composition.

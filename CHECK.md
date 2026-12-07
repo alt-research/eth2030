@@ -891,8 +891,8 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 
 ## Dora PQC display startup follow-up (2026-12-07)
 
-- [ ] Preserve the PR194-qualified source and runtime; work in this separate branch.
-- [ ] Persist the explorer's read-only aggregation status mount/config across compose regeneration.
-- [ ] Cover initial/resumed and historical non-service deployments without secrets in YAML.
-- [ ] Run all private devnet operations tests normally and under Python optimization.
+- [x] Preserve the PR194-qualified source and runtime; work in this separate branch.
+- [x] Persist the explorer's read-only aggregation status mount/config across compose regeneration.
+- [x] Cover initial/resumed and historical non-service deployments without secrets in YAML.
+- [x] Run all private devnet operations tests normally and under Python optimization.
 - [ ] Verify the actual retained-network Dora upgrade and publish English review evidence.

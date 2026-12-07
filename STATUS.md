@@ -1718,3 +1718,10 @@ Both initial and resumed compose specifications preserve the mount; legacy
 campaigns without the service remain unchanged. New regressions prove there is
 no token value or validator key mount in explorer configuration. All50 operations
 tests pass normally and under Python optimization; no expected roots change.
+
+PR194 is merged at96e99776; this operations-only follow-up starts from that
+actual upstream master. The independent runbook builds the detailed Dora source
+and checks real canonical aggregate evidence, proof downloads and separate CL
+versus EL provenance. Both normal and optimized50-test operations suites pass.
+Actual retained-network acceptance and final hosted CI are tracked separately;
+no old qualified report is overwritten and no consensus code changes.

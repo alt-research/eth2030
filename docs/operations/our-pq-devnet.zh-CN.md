@@ -106,7 +106,7 @@ git clone --branch codex/dora-pq8288-observability https://github.com/alt-resear
 git clone --no-checkout https://github.com/jiayaoqijia/lighthouse.git "$CL_REPO"
 git -C "$CL_REPO" checkout --detach d60a798a5754e45a44d680dc5b81576f36bf6a2b
 git clone --branch codex/pq8288-explorer --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
-git -C "$DORA_REPO" checkout --detach c979e712de28892fb932d9be5d4622d5db562c33
+git -C "$DORA_REPO" checkout --detach b3f71097fcc27b3c19caad50aaaa2c47263e55d5
 
 export EL_REVISION=$(git -C "$EL_REPO" rev-parse HEAD)
 export CL_REVISION=$(git -C "$CL_REPO" rev-parse HEAD)

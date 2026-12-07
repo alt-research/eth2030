@@ -1736,3 +1736,11 @@ all50 operations tests pass normally and optimized, and the actual native M1
 race run passes all21 required criteria. Group A acceptance passes.
 SOURCE_REBIND.json records scope, old/new hashes, exact archives and fresh run
 digests. Final hosted reruns remain required before review.
+
+The runbook now pins Dora's bounded Docker build as well as the complete PQ
+inclusion fix. Both running networks pass all144 public transaction-page audits
+with the exact canonical evidence links; source-root/claim/trie/proof downloads
+are independently checked on all3 EL peers. The newer campaign counts57 actual
+canonical aggregates and2 inline blocks, retaining10 losing payloads. The older
+network counts67 canonical aggregates and all144 public transaction pages; its
+preexisting137 relational rows remain intact with the retained/EL fallback.

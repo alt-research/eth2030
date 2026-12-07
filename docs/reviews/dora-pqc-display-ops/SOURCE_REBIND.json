@@ -30,7 +30,7 @@
     "normal": 50,
     "optimized": 50
   },
-  "dora_runtime_source": "c979e712de28892fb932d9be5d4622d5db562c33",
+  "dora_runtime_source": "b3f71097fcc27b3c19caad50aaaa2c47263e55d5",
   "dora_live_audit": {
     "canonical_aggregates": 57,
     "inline_blocks": 2,
@@ -41,7 +41,7 @@
   "updated_artifact_bindings": {
     "docs/operations/our-pq-devnet.zh-CN.md": {
       "before": "c2ac507367e07e7086dbef4bfe8a3ce5026585d4110149a3a495753f2b788076",
-      "after": "1f0b745bed4a21e571deef83a335ed90662937a53db81552ed32515a2d53e49d"
+      "after": "810e07065a35eae506848770fe0b21ccc4c2db6ffa1f98d030abf76d68dd954d"
     },
     "evidence/hegota-a/runtime.json": {
       "before": "1e80ec80c3feebcdaa1702d3c63666d6df37a6ef33ed28f8cb01e9d278564666",

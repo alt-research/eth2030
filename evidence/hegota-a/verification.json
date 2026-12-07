@@ -174,7 +174,7 @@
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
     ".github/workflows/pq-8288-i012.yml": "fafa6e59ba30c3a4709aeb07a0d0e44ddf8447645c933a53b65220834bfb8e3f",
-    "docs/operations/our-pq-devnet.zh-CN.md": "1f0b745bed4a21e571deef83a335ed90662937a53db81552ed32515a2d53e49d",
+    "docs/operations/our-pq-devnet.zh-CN.md": "810e07065a35eae506848770fe0b21ccc4c2db6ffa1f98d030abf76d68dd954d",
     "docs/plans/hegota-a/baseline-and-gaps.md": "a8210864f676ce7f2261f01f2b833a6c678592d9ccf5cdbf6f5ffb61c7a12a96",
     "docs/plans/hegota-a/runtime-and-activation.md": "b50c24043325a07c54ae0015c144a0f58e456766dfe6af836dd7c54e9ba8c15d",
     "docs/plans/hegota-a/semantic-adrs.md": "bf6cf254292afdc4e166f468aa1b870eb4b412e540567e3d0ed3a762d89bcd33",

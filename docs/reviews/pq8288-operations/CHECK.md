@@ -5,18 +5,18 @@ Base: merged EL192 (`5719153a`). Preserve the complete authorized
 The user explicitly scopes this work to our own independent devnet.
 
 - [x] Write our own build-to-genesis EL/CL/VC/Dora/telemetry runbook with per-stage verification; syntax, links, actual genesis binding and Dora transaction routing checked.
-- [ ] Complete a fresh command-by-command rehearsal from source builds and new genesis.
+- [x] Complete a fresh command-by-command rehearsal from source builds and new genesis.
 - [x] Audit and document EL 8288 aggregation separately from CL PQ consensus aggregation; identify the absent standalone proving deployment.
 - [x] Provide an explicitly deployed aggregation service with genuine SDK proving, bounded admission/cancellation, source identity and health checks.
 - [x] Keep exact-claim cryptographic verification local to each EL; external proof generation must never bypass consensus verification.
-- [ ] Exercise service failure/restart, actual transaction inclusion, proof/dependency commitments, peer propagation, finalized receipts and fresh observer recovery.
-- [ ] Profile and fix retained database startup without deleting history, skipping verification or extending acceptance deadlines.
-- [ ] Preserve every existing expected root/vector/test selection and all prior private signing histories, leaf/root reservations and genesis bindings.
+- [x] Exercise service failure/restart, actual transaction inclusion, proof/dependency commitments, peer propagation, finalized receipts and fresh observer recovery.
+- [x] Profile and fix retained database startup without deleting history, skipping verification or extending acceptance deadlines.
+- [x] Preserve every existing expected root/vector/test selection and all prior private signing histories, leaf/root reservations and genesis bindings.
 - [ ] Complete builds, meaningful normal/race/native tests, local devnet acceptance, source-bound evidence and exact-head CI before English PR submission.
 
-- [ ] Use explicitly owned native Docker EL volumes to avoid measured shared-filesystem startup cost; preserve legacy bind campaigns.
-- [ ] Export all stopped EL volumes into verified full snapshots and restore only empty owned volumes, preserving every file/guard and latest signer history.
-- [ ] Compare identical retained backup on both filesystems and qualify whole-node restart/recovery under original deadlines.
+- [x] Use explicitly owned native Docker EL volumes to avoid measured shared-filesystem startup cost; preserve legacy bind campaigns.
+- [x] Export all stopped EL volumes into verified full snapshots and restore only empty owned volumes, preserving every file/guard and latest signer history.
+- [x] Compare identical retained backup on both filesystems and qualify whole-node restart/recovery under original deadlines.
 # Latest signer-history inspection control
 
 - [x] Preserve open SQLite descriptors and complete latest signer directories before investigating the live host inspection failure; both VCs exited normally.
@@ -31,3 +31,8 @@ The user explicitly scopes this work to our own independent devnet.
 
 
 - [x] Reproduce the full stopped-network restart failure before any mutation, then support clean cold recovery without RPC probes; reject missing/unclean/partially live states and resume collector/Dora without initialization. All49 operations controls pass normally and under -O.
+
+- [x] Complete fresh post-cold native proof capture/finality, all144 receipts and227 unchanged headers per peer; preserve all11,375/11,564 pre-cold reservations and128 genesis bindings in expanded11,921/12,145 histories.
+- [x] Retain exact old large-node recovery201 roots/67 native proofs and new cold-restored node227 roots/57 native proofs; both isolated nodes stop normally without signer mounts.
+- [x] Archive prior reports and refresh source-bound full/race/native/operations evidence without altering baseline or vector roots.
+- [ ] Require final-head hosted checks before a ready English PR; GitHub is the authoritative current CI state.

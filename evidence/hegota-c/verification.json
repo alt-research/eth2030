@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "timezone": "Asia/Shanghai",
-  "source_revision": "7417a1efccff734c74198e0cdcb824c778facf4f",
+  "source_revision": "2c87c027c9bcbbcb85685390f881d802e7978706",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -17,7 +17,7 @@
     "docs/reviews/pr-170/CANONICAL_PAYMASTER.md": "62f0e0182a281aeb141777e669af45ac6394165523cdf5aae3f17000c7388163",
     "docs/reviews/pr-170/LATEST_DEPENDENCIES.md": "9aa561646545280514303898dc43511674e79e68948633b59430b3356e87401c",
     "docs/reviews/pr-170/RECHECK.md": "9c9317e52ef6c88294a084e4c0c000e8b9e14b88f4f787d22d78a407974e0fd3",
-    "pkg/cmd/eth2030/main.go": "94fd2bcddac768c63ac58aeb3de5f12287b7c182fcd3ab50a5b31ab36e954932",
+    "pkg/cmd/eth2030/main.go": "e2df117d37435632dc4e6fc1ecf78202e915a7df85163d8df6907d9690b3f6d3",
     "pkg/cmd/eth2030/main_test.go": "9622335f430ad81a0577770a725ba11c611e731448482d914d0b6a01002e874b",
     "pkg/cmd/send-frame/main.go": "f00ac67ccc1d63091db4810a12ae2561b1dafac40996ff9d3b9d57ceecd1b7e1",
     "pkg/cmd/send-frame/main_test.go": "e33150ded2afe17f9be6185c6228b2a0ea733a1740e746160882d8d15ce4351c",
@@ -80,13 +80,13 @@
     "pkg/node/backend/frame_simulation_test.go": "7f344cece45dd0b7d486f29d6c50af568ec79a8ea8cf4fafc97d47f26ae95cf3",
     "pkg/node/backend/rpc_backend.go": "d75f83df293c2f101811d6b77b6510b51b042036adc59c56f2a25912167b2a76",
     "pkg/node/backend/simulation.go": "ca9561acc3e1d0dd478d2211df7b271d51fa9e98d753e848eb29397a6453f21e",
-    "pkg/node/config.go": "6ea81e25ad41c1d6894c83e8972650379cfe66e2602f7f1abafec2f9f201e47e",
+    "pkg/node/config.go": "d1ea502988472b23f32dac47f69cc11f38dca466ba976b7d8c0d5a5210d199d9",
     "pkg/node/frame_8141_integration_test.go": "4d81f66e86cb950da33d09a5ae9239aca2b407d6da4c3cee7fc4606297fa3d58",
     "pkg/node/frame_blob_rpc_test.go": "2374595f9c0d631fbe340dc3076886c8c04ceca0afd3540ecfb9118af351c847",
     "pkg/node/frame_c_integration_test.go": "81b6b837feaa783dd3c2066ab257325988d225e0c3eaa579fb26bd0011808295",
     "pkg/node/genesis_loader.go": "e4d0f1e5bc92f73957d931809aa1ab1a3e7c01f7209d8ef0d25edca0ec5c1ee2",
     "pkg/node/genesis_loader_test.go": "940da6454489acad794f08c87328189b72336849e8054264d910be1d3dd688fb",
-    "pkg/node/node.go": "162ce449fd513b67c9e6f6f503100c86fcb91f07ae4f2bfdd321c4a67c4f808a",
+    "pkg/node/node.go": "309176a66747c5fea529c2da4bca69700a4767a4dd334b3f9ab0537e9af2dca6",
     "pkg/node/persisted_chain_config.go": "e651c08578d1da77b2d1d5c948318fb18659723920d72c367d5ab048bbdae53c",
     "pkg/p2p/ethproto/frame_8141_codec_test.go": "fbcb436346991cba1061d50b4713173273ef74c7486b8b7886aa46fec7db3d3e",
     "pkg/p2p/ethproto/receipt_tx_codec.go": "6ccb215c4ec8f38b9cad6b230c3c41912d37f81e9cd57f28dc71a8ef41a543be",
@@ -136,7 +136,7 @@
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "4a3dd2b526237068910d778a2f4a4c8c21f8c497dc576c55c66ecc298c019500",
+  "source_fingerprint_sha256": "997f3a68dcb33b1225f0fa453b552fb188ae9357c6f2410b58058e8bd6394236",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,15 +246,15 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
+    "log_sha256": "2a977d339c0ae5da9861895ea5346ca6b40af09a37f8598e4282190c21f78ba6",
     "named": {
-      "pass": 24983,
+      "pass": 25017,
       "skip": 124
     },
     "packages": {
-      "skip": 21,
-      "pass": 231
+      "pass": 232,
+      "skip": 21
     },
-    "completed_packages": 252
+    "completed_packages": 253
   }
 }

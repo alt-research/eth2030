@@ -1694,8 +1694,8 @@ draft SDK 0.21/single-layer and latest mode-4 wire compatibility remain open.
 
 EL PR192 and Dora PR3 are merged. Development continues from EL mainline
 `5719153a`, preserving the accepted latest PROOF/keyed-nonce/ASSERT/recent-root
-composition and private 8288/PQ runtime. CL PR34 remains open and its complete
-keyed-reader/peer-recovery implementation must be retained in subsequent work.
+composition and private 8288/PQ runtime. CL PR34 is now normally merged into eth2030 as8b0baeb2 after all38 applicable
+checks passed; its complete keyed-reader/peer-recovery implementation is retained.
 The user clarified that this is our independent PQC/8288 devnet. The priorities
 are a reproducible build-to-genesis operations guide, explicit real 8288
 aggregation-service deployment and end-to-end validation, then a measured

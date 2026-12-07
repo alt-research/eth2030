@@ -1,0 +1,249 @@
+{
+  "date": "2026-12-07",
+  "scope": "Our independent fresh-genesis PQC/8288 network only",
+  "profile": "pq8288-87000095-sighash-v1",
+  "sdk_revision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+  "runtime_Go_source": "98ec972c65c54f8245afbd92ad01f800279d61cc",
+  "later_Go_source_changes": [],
+  "EL_and_prover": {
+    "id": "sha256:a968f9839af3c0d7cd774ac8921049bd9fba2f89b0d0873d90ea10fe54dbd541",
+    "architecture": "arm64",
+    "source": "98ec972c65c54f8245afbd92ad01f800279d61cc",
+    "worker_sha256": "c4c53db2c5ab10acfc3e67fc38125c04b3e95b60ba1e9471a2c24cfaf0f7032a",
+    "sdk_readiness": {
+      "Version": 2,
+      "LeanVMRevision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b",
+      "Status": "ready"
+    }
+  },
+  "CL": {
+    "id": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+    "architecture": "arm64",
+    "source": "d60a798a5754e45a44d680dc5b81576f36bf6a2b",
+    "version": "Lighthouse v8.4.0-rc.0-d60a798\nBLS library: blst-portable\nBLS hardware acceleration: true\nSHA256 hardware acceleration: false\nAllocator: jemalloc (4K)\nProfile: release\nSpecs: mainnet (true), minimal (true), gnosis (false)",
+    "sdk_revision": "17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b"
+  },
+  "Dora": {
+    "runtime_source": "2caf950ee7c6f725298f79fe574eb5603337d5e5",
+    "review_source": "cc14a11f",
+    "image": "sha256:efe7176151586fc3cdc40a9d9cfbc14f22b0aa29daa224294a6962c1b6c98dac"
+  },
+  "workload": {
+    "receipts_per_peer": 144,
+    "peers": 3,
+    "wallet_nonces": [
+      48,
+      48,
+      48
+    ],
+    "block_representations": {
+      "on-chain-aggregate": 57,
+      "complete-inline-witnesses": 2
+    },
+    "retained_CL_envelopes_per_peer": 59,
+    "request_bytes_and_hashes_verified": true,
+    "validators": 128,
+    "all_active_unslashed": true,
+    "eligible_validator_exit": false
+  },
+  "genuine_service_generation": [
+    {
+      "transport": "announce-pull",
+      "proof_sha256": "1f0122d3385ce95c69fae313ea2ddac7ca9a9b77678a37b7aabd32e8fdf47851",
+      "claim_count": 3,
+      "image": "sha256:a968f9839af3c0d7cd774ac8921049bd9fba2f89b0d0873d90ea10fe54dbd541",
+      "started_at": "2026-12-07T04:59:03.811127328Z",
+      "capture_sha256": "574a400d66412113537821010f54f1e01d790a2bfad555a77ff1b269ab194423"
+    },
+    {
+      "transport": "gossipsub",
+      "proof_sha256": "b7d159ae48290dbb4439773bc5685147cdf6523a76af3d436c022f8384ec4e3f",
+      "claim_count": 3,
+      "image": "sha256:a968f9839af3c0d7cd774ac8921049bd9fba2f89b0d0873d90ea10fe54dbd541",
+      "started_at": "2026-12-07T04:17:48.901171532Z",
+      "capture_sha256": "758f2880c801c2ac54004e70677c055cf462fcc6951e3bd64f615f87e2d36a6c"
+    },
+    {
+      "transport": "gossipsub",
+      "proof_sha256": "3ab177cdffe2afe569cde9ba3d6d7b826c75744dd97ede33052780d9c59abb2f",
+      "claim_count": 3,
+      "image": "sha256:a968f9839af3c0d7cd774ac8921049bd9fba2f89b0d0873d90ea10fe54dbd541",
+      "started_at": "2026-12-07T04:35:04.245076558Z",
+      "capture_sha256": "1c53392c2345bd04faf8028ab5f00bbc306d23e1cdb8127fd9596431140655f2"
+    },
+    {
+      "transport": "waggle",
+      "proof_sha256": "f4eff53f78aa49d3d60b79be1c405146b370c44dd55c6dc25eb8e447fc21542d",
+      "claim_count": 3,
+      "image": "sha256:a968f9839af3c0d7cd774ac8921049bd9fba2f89b0d0873d90ea10fe54dbd541",
+      "started_at": "2026-12-07T04:50:21.812907704Z",
+      "capture_sha256": "bcfd56afb06577e41a163b46dde10e459c57f6fc07945407fb07c9d1bbc3467d"
+    }
+  ],
+  "full_cold_snapshot": {
+    "clean_stopped_services": 11,
+    "exports": {
+      "el-1": {
+        "sha256": "cc52f49329f4645e0cbaf1d4fa7b1ade94f05a67351476d83ed090977fbae6fe",
+        "entries": 18066,
+        "file_bytes": 22029787,
+        "guard": "data-v2"
+      },
+      "el-2": {
+        "sha256": "9d4284d38af5fd52a61b9768d815c55c7c7300faef30289dc806483a30d6a807",
+        "entries": 18330,
+        "file_bytes": 22644602,
+        "guard": "data-v2"
+      },
+      "el-3": {
+        "sha256": "3c4ecafe68559fda183b9f7d44e20239a0b72b279de8583eb864b5550666c649",
+        "entries": 16200,
+        "file_bytes": 19336420,
+        "guard": "data-v2"
+      }
+    },
+    "receipt_sha256": "a75bfafc792fb1b2f957eafe164a47fe52bf4b6b0aa037cf1b1b89ae8c7166a8",
+    "all_files_modes_links_and_latest_history_verified": true,
+    "seconds": 13.769865333801135
+  },
+  "empty_volume_restore": {
+    "restored_execution_volumes": [
+      "el-1",
+      "el-2",
+      "el-3"
+    ],
+    "signer_material_written": false,
+    "elapsed_seconds": 5.414950666949153,
+    "actual_repeat_restore_refused_nonempty_targets": true
+  },
+  "whole_cold_resume": {
+    "elapsed_seconds": 15.247624000068754,
+    "deadline_seconds": 300,
+    "whole_cold_resume": true,
+    "history_before_resume": [
+      {
+        "vc": 1,
+        "previous_reservations": 11375,
+        "current_reservations": 11375,
+        "unchanged_genesis_bindings": 64,
+        "all_prior_reservations_preserved": true
+      },
+      {
+        "vc": 2,
+        "previous_reservations": 11564,
+        "current_reservations": 11564,
+        "unchanged_genesis_bindings": 64,
+        "all_prior_reservations_preserved": true
+      }
+    ],
+    "noninitializing_resume": true,
+    "same_original_volumes": true
+  },
+  "new_recovered_node": {
+    "readiness_seconds": 3.1766790829133242,
+    "deadline_seconds": 300,
+    "receipts": 144,
+    "header_and_wire_roots": 227,
+    "genuine_proofs": 57,
+    "clean_shutdown": true,
+    "signer_keys_mounted": false
+  },
+  "old_large_retained_node": {
+    "readiness_seconds": 18.47315804194659,
+    "deadline_seconds": 300,
+    "receipts": 144,
+    "header_and_wire_roots": 201,
+    "genuine_proofs": 67,
+    "clean_shutdown": true,
+    "signer_keys_mounted": false
+  },
+  "post_cold": {
+    "receipts_per_peer": 144,
+    "headers_per_peer": 227,
+    "peers": 3,
+    "wallet_nonces_preserved": true,
+    "application_state_preserved": true,
+    "fresh_post_cold_native_capture_passed": true,
+    "all_pre_cold_reservations_preserved": [
+      {
+        "vc": 1,
+        "previous_reservations": 11375,
+        "current_reservations": 11921,
+        "unchanged_genesis_bindings": 64,
+        "all_prior_reservations_preserved": true
+      },
+      {
+        "vc": 2,
+        "previous_reservations": 11564,
+        "current_reservations": 12145,
+        "unchanged_genesis_bindings": 64,
+        "all_prior_reservations_preserved": true
+      }
+    ]
+  },
+  "post_cold_finalized": [
+    {
+      "epoch": "91",
+      "root": "0x339f2c3d2841410f41409ed0f83df8b55af39cfc86871c1e4586318f3c93d714"
+    },
+    {
+      "epoch": "91",
+      "root": "0x339f2c3d2841410f41409ed0f83df8b55af39cfc86871c1e4586318f3c93d714"
+    },
+    {
+      "epoch": "91",
+      "root": "0x339f2c3d2841410f41409ed0f83df8b55af39cfc86871c1e4586318f3c93d714"
+    }
+  ],
+  "explorer": {
+    "transaction_page": 200,
+    "sqlite_full_integrity": "ok",
+    "frozen_transactions": 144,
+    "all_indexed": true,
+    "telemetry_bytes": 103059464
+  },
+  "tests": {
+    "main_full_named_pass": 25017,
+    "main_race_named_pass": 25017,
+    "existing_optional_named_skips_per_main_run": 124,
+    "new_skips": 0,
+    "native_sdk_named_pass": 233,
+    "native_sdk_skip": 0,
+    "required_sdk_admission_events": 241,
+    "operations_normal_and_optimized": 49,
+    "hegota_controls_normal_and_optimized": 178
+  },
+  "evidence_log_sha256": {
+    "eth2030-pq-service-full-tests-final.jsonl": "2a977d339c0ae5da9861895ea5346ca6b40af09a37f8598e4282190c21f78ba6",
+    "eth2030-pq-service-main-race-final.jsonl": "083efe3dff4f2c30feba5eda2b65fe705da996b0cff99a0883c8ce5b0e4c1ab7",
+    "eth2030-pq-service-sdk-all-final.jsonl": "e82e079963d467d5140a2dd676fb217babc5836fa3ff60c44e3b4478c7174c72",
+    "eth2030-pq-service-sdk-qualification-final.json": "0350a213ee72db91921dd1ec1cd80a6922457f187c78fa5b47c4ee219b03c40b",
+    "eth2030-pq-service-cold-resume-python.log": "90108c90e34963149b8c19ed8b543835fe0f971d5656bbb94e6caa36236fec28",
+    "eth2030-pq-service-cold-resume-python-opt.log": "7623a0b387fb55fb28f730de1a74bc9ee1ee1abd14bf49b70cbbcbf54b7cb5cb",
+    "eth2030-pq-service-hegota-python.log": "b0cbd4dd520949f0cb867772af7829f06ae7da939e07fd794df5b9111d8fc0d3",
+    "eth2030-pq-service-hegota-python-opt.log": "ff2bba7bc686fd27ed795a2490368e2f40d70afff6b6835e4d9437a7ca874901",
+    "eth2030-pq-service-source-gates.log": "4177eb45cb4fada8733936321459b10c485d81367fc385ab87a4dcd2cd329665",
+    "eth2030-pq-service-repo-full-accept.log": "dd2d0035db9a2a909edeab4626271f1532da51ae40fa0d70b739f3455724d37d",
+    "eth2030-pq-service-cold-snapshot-result.json": "7395e16b2c7b0e0cf41f7a84322d0724f36130e07a62f3941a7b13f3c970265f",
+    "eth2030-pq-service-empty-volume-restore.json": "c3e305103e22d5711598f5b959cf4c680ca4703f4dce7ebecc7b1becdd81cc75",
+    "eth2030-pq-service-recovered-node-accepted.json": "e982bc1ecd6b2de803dc59227db2d947ff59e3ef557fbacc93614ba1026cd1a0",
+    "eth2030-pq-service-post-cold-accepted.json": "5781cbe656b6c711359d7ef53507befb5dca113c8dadcd0f52c7fd2b8ed75daf",
+    "eth2030-pq-retained-node-accepted.json": "583cc58f465a05eb84545a59a93ea27c465dac2c3fd8ec9a7dbb8df73e16b142",
+    "eth2030-pq-service-signer-stopped-history.json": "eda50124d27439a126b89a6770ccd1f55df9814ff36f176f485d59273604289d"
+  },
+  "remaining": [
+    "Live recursive mempool-wrapper admission/resolution/propagation/retention and builder consumption",
+    "Separately versioned dependency-mode5/gas profile; preserve the authorized private dialect",
+    "Generalized LEANSTARK remains reserved/unqualified"
+  ],
+  "ci": "Applicable hosted checks must pass on the final published commit; see GitHub run/PR status. Local process evidence never substitutes for hosted checks.",
+  "CL_merge": {
+    "pr": "https://github.com/jiayaoqijia/lighthouse/pull/34",
+    "method": "merge",
+    "sha": "8b0baeb2973b24eed11e7ee5fcbe2a6ee19d302b",
+    "applicable_CI_success": 38,
+    "original_label_conditional_job": 1,
+    "implementation_head": "d60a798a5754e45a44d680dc5b81576f36bf6a2b"
+  },
+  "Dora_PR": "https://github.com/jiayaoqijia/dora/pull/4"
+}

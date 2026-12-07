@@ -98,8 +98,9 @@ Linux 直接使用自己的 Docker daemon。macOS 的 campaign 必须放在 VM �
 ## 3. 获取并固定我们自己的源码
 
 以下目录必须是新建的源码目录，不覆盖已有工作区。CL 明确取我们的 fork，不取 stock
-Lighthouse 来代替 PQ 实现。CL PR34 尚未合并时使用其完整提交；合并后也可使用包含它的
-`eth2030` 分支提交。每次运维都应保存实际的三个完整 commit。
+Lighthouse 来代替 PQ 实现。CL PR34 已普通合并到 `eth2030`，下面固定其完整实现提交
+以便复现；也可选择已包含该提交的分支版本。Dora 的 genesis epoch0 修复见 PR4，
+在合并前按下列完整提交构建。每次运维都应保存实际的三个完整 commit。
 
 ```bash
 git clone --branch codex/pq8288-operations-services https://github.com/fyInALT/eth2030.git "$EL_REPO"

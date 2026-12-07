@@ -1,19 +1,19 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-07",
   "timezone": "Asia/Shanghai",
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
+    "log_sha256": "2a977d339c0ae5da9861895ea5346ca6b40af09a37f8598e4282190c21f78ba6",
     "named": {
-      "pass": 24983,
+      "pass": 25017,
       "skip": 124
     },
     "packages": {
-      "skip": 21,
-      "pass": 231
+      "pass": 232,
+      "skip": 21
     },
-    "completed_packages": 252
+    "completed_packages": 253
   },
   "source_fingerprint_sha256": "b8ff3c8ce840cfc7aaeadcf6a1c4d7115830a7c0146f8cba2943d8f2b5e67cff",
   "artifacts": {
@@ -172,5 +172,5 @@
     "github.com/eth2030/eth2030/core/vm::TestFrameInstructionsRejectNonFrameContext": "pass"
   },
   "scope": "Base 8141 native execution; independent 8250 nonce oracle; ordinary 8272 contract. The oracle retains historical D01-open provenance; current public composition is qualified in Group C.",
-  "source_revision": "7417a1efccff734c74198e0cdcb824c778facf4f"
+  "source_revision": "2c87c027c9bcbbcb85685390f881d802e7978706"
 }

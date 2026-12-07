@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-06",
+  "timezone": "Asia/Shanghai",
+  "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
+  "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
+  "source_files": {
+    ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
+    "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
+    "pkg/bal/tracker.go": "4852187e93e1dbd5e3b91bb59818e0ebd6a3e00cc48e509d8ac504fb0afabadd",
+    "pkg/core/config/adoption_8298.go": "8292b54e637f6d9c271827e83e9a2fa5de1e5ad7ef61cd3a1b55879447e012fa",
+    "pkg/core/config/adoption_8298_test.go": "cb80b0cb2d0d1eb87d36d287e931c31e5f14b0f66496cbdf843837b909a14568",
+    "pkg/core/config/chain_config.go": "35b22cb41668576c5323b5ebd1f4d9b157af43f96214a11fa8c89f0282305c7e",
+    "pkg/core/config/chain_config_ext.go": "627371224dbd6bbbd22c6830473bd3ba23a4d9fe458022bb5a9a1430f41e3fa7",
+    "pkg/core/config/chain_config_forks.go": "eabc31be68d3b13ec3648b37071209e69560fc224b5793406709330af9d728f1",
+    "pkg/core/execution/adoption_8298_latest_test.go": "9801e382668e665a3a49a558cc819c10c953f3a007db4e95db27336e97285427",
+    "pkg/core/execution/assertion_adoption_7906_test.go": "6144f246e6f4b965156c10198507319633ff2f046f1df3ba89015cc94fde6b70",
+    "pkg/core/execution/processor.go": "0eba0e19086fa85f4bed09a6a6cd510b58be4e808ccfb6bf24fd7a3bc16e6c74",
+    "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
+    "pkg/core/execution/requests.go": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
+    "pkg/core/execution/system_calls.go": "2a74d06ebb4a4b934db54341a46e73fcc7b80eb64594310a7b166b833a97a702",
+    "pkg/core/vm/adoption_8298_latest_test.go": "f83fc790206888beac52cce8a108f7035a4e1f97fb94c9edab33a22d7b7c6b0e",
+    "pkg/core/vm/interpreter.go": "63ef44b846fee36f13695ca2676a39f97982c8d7f0f0b5b421cfd5a14e38cacc",
+    "pkg/core/vm/setcodefrom_8298.go": "7adc50e392ef7ada097edfc61fb8d476106b9cd8c5776b4597ec79512d48e435",
+    "pkg/node/frame_8141_integration_test.go": "4d81f66e86cb950da33d09a5ae9239aca2b407d6da4c3cee7fc4606297fa3d58",
+    "pkg/node/genesis_loader.go": "e4d0f1e5bc92f73957d931809aa1ab1a3e7c01f7209d8ef0d25edca0ec5c1ee2",
+    "pkg/research/pq8288/integration/node_e2e_test.go": "79e866f9f27cfc024d4503976bc7407e8749496d141e3f326a8bc598620ec748",
+    "pkg/research/pq8288/integration/node_fixture_test.go": "b12f641b2fcf1f3f9cff6a638c665e37f32b42fc79a475beca3b5ee0bdacaec7",
+    "pkg/research/pq8288/integration/proof_claims_test.go": "df2546427afd459ba611d44e6ad269c2d1b127045fc5140ba774a5a9281ac729",
+    "pkg/sync/statesync/adoption_rebase_test.go": "ef2d40dbff1247682f365da81209e5e5042e5a91e43159fa8e00e84a56bd3d68",
+    "pkg/sync/statesync/pivot_rebase.go": "169565c9b5b69820f24e6e3d0ba65ff195586d90ad40a746c310b9a7452e7f27",
+    "pkg/sync/statesync/snapshot_writer.go": "4a9a12f2daa4889dd4f48e4f7b7fb223f63308f418fa0f366c89c4d24ea44755",
+    "pkg/sync/statesync/state_sync.go": "1a2db74bbf72d23a8b9e63ca26f2826f78839972b95e75506fc68bc64074621b",
+    "pkg/txpool/adoption_8298_latest_test.go": "de2d7cedf6317531ccf6624238c58940cebfd673444cb9c91e189e61e93e0cca",
+    "pkg/txpool/frame_8141.go": "b5df3e67293ab76ede6d6fcd6d6d1b4227120b0aded73ada8e8fa56edfb7a723",
+    "pkg/txpool/migration_8298.go": "647c76dd8462d7537b9ffcbdef5c9f3c8880fefec441b541b65b6cd2f0f2c17e",
+    "pkg/txpool/migration_8298_test.go": "a715a7a5c4b45a9c24e516d6fbf7569b9e110bdb80c27f357a04b3e4584416ed",
+    "refs/EIPs/EIPS/eip-7928.md": "cec42cbb8ee1f492f3b81bc70ed9f45949e8f87ba193a38d242889ba9467ef72",
+    "refs/EIPs/EIPS/eip-8037.md": "37abe522c5dee68a47a27db6f7b88a71da5b66c8a72ebc601c467940b577b715",
+    "refs/EIPs/EIPS/eip-8038.md": "ad09e7c9a7c78855b00e793109056e6d30022bf4bbf0e237e757226de0e544e2",
+    "refs/EIPs/EIPS/eip-8151.md": "1e3e93955e86fb29b729385f1a8925663a5f016fd5e9f7d7a78ce481b3a65c80",
+    "refs/EIPs/EIPS/eip-8189.md": "c1ca14410d5a4227a34b72a982e27b519615a92266e443ea24b842fe7b1b5a75",
+    "specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md": "20797da6110a85c745e222167d3e9e12287a3668c79576ae1da091187c7c43ae",
+    "specs/hegota/experiments/proof-adoption-latest/manifest.json": "8f883886e5c0770e4b4b6f8df2b1e4c19e4ea7b2e9d8b31b93453900587c39ea",
+    "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
+    "tools/hegota/check_adoption_8298.py": "7d00695b62003beada141d85236f6e7f47b8925579b2195a289564fed5e79eea",
+    "tools/hegota/check_pq_8288.py": "9ee8bcb67f52b6af41f721334c49768657cb9bdf50e59b2e86499cd99633239c",
+    "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
+  },
+  "main_source_fingerprint": "77398fc8646e0138719a6d4379fba5bad5fd30e8fb40f7e02f1420af024031db",
+  "runs": [
+    {
+      "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
+      "named": {
+        "pass": 24983,
+        "skip": 124
+      },
+      "packages": {
+        "skip": 21,
+        "pass": 231
+      },
+      "completed_packages": 252,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionClaimsMigrationP256RecoveryAndAuthority": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsPreserveTransactionGasState": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope": "pass",
+        "github.com/eth2030/eth2030/core/vm::TestLatestAdoptionBALUsesLastActualWrite": "pass",
+        "github.com/eth2030/eth2030/node::TestLatestAdoptionRPCP2PEngineBALAndRestart": "pass",
+        "github.com/eth2030/eth2030/sync/statesync::TestLatestAdoptionSnapRebaseRequiresRetainedBytecode": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolMutableHelpersAndImmutableProxies": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolRetirementAndReorg": "pass"
+      }
+    },
+    {
+      "log_sha256": "99d20d0edf6cb0bdffb34927992cc5e6031e188edd69f4b4a1b8ee3c5b49cc10",
+      "named": {
+        "pass": 24983,
+        "skip": 124
+      },
+      "packages": {
+        "skip": 21,
+        "pass": 231
+      },
+      "completed_packages": 252,
+      "required_passes": {
+        "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionClaimsMigrationP256RecoveryAndAuthority": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsPreserveTransactionGasState": "pass",
+        "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionProtocolCallsShareCreationAndDeletionScope": "pass",
+        "github.com/eth2030/eth2030/core/vm::TestLatestAdoptionBALUsesLastActualWrite": "pass",
+        "github.com/eth2030/eth2030/node::TestLatestAdoptionRPCP2PEngineBALAndRestart": "pass",
+        "github.com/eth2030/eth2030/sync/statesync::TestLatestAdoptionSnapRebaseRequiresRetainedBytecode": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolMutableHelpersAndImmutableProxies": "pass",
+        "github.com/eth2030/eth2030/txpool::TestLatestAdoptionPoolRetirementAndReorg": "pass"
+      }
+    },
+    {
+      "log_sha256": "fb8ba39c17364b6f9a73c6b863972206838c80c0f470f82813dc2f1528a4b521",
+      "named": {
+        "pass": 230
+      },
+      "packages": {
+        "pass": 8
+      },
+      "completed_packages": 8,
+      "required_passes": {
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/adopted-wallet-authorizes-after-restart": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/invalid-proof-import": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/mutated-signature": "pass",
+        "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/valid-foreign-key": "pass"
+      }
+    }
+  ],
+  "public_activation": false,
+  "independent_client_devnet": false
+}

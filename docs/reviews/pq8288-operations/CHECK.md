@@ -24,3 +24,8 @@ The user explicitly scopes this work to our own independent devnet.
 - [x] Resume identical signer containers without initialization, replacement histories or genesis changes.
 - [x] Require clean stopped signers before CLI history inspection, and reject process identity changes during inspection; 43 Python controls pass.
 
+- [x] Add comprehensive frozen-workload acceptance for exact three-peer receipts, CL envelope proofs/requests and independent request/header/wire commitments.
+- [x] Keep strict chain aggregate capture unchanged; separately verify permitted complete-inline fallback using exact frozen wire and isolated genuine SDK proving/verification. Preserve the first strict all-aggregate failure as evidence of that representation boundary.
+- [x] Reorder the own-network runbook into one executable path: limit36 before start, one monitor at a time, service outage/recovery, three transports, complete workload, cold explorer/history inspections and full native-volume backup.
+- [x] Pass 47 operations controls in normal and optimized Python, including unchanged identity vectors; parse all30 Bash blocks and embedded Python.
+

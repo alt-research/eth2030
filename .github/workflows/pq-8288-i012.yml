@@ -39,6 +39,7 @@ jobs:
         run: |
           python3 -m pip install -r pkg/devnet/pq8288-genesis/requirements.txt
           python3 -m unittest discover -s pkg/devnet/pq8288-genesis -p 'test_*.py'
+          python3 -O -m unittest discover -s pkg/devnet/pq8288-genesis -p 'test_*.py'
           python3 tools/hegota/check_pq_8288.py
           python3 -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'
           python3 -O -m unittest discover -s tools/hegota -p 'test_pq_8288*.py'

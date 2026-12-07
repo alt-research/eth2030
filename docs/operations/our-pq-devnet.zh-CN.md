@@ -9,7 +9,7 @@ Lighthouse CL/VC、我们的 PQ genesis、真实 8288 聚合 worker、Dora 和�
 恢复工具必须始终选择同一 profile。
 
 以下命令按顺序在 **Bash** 中执行。所有 `/absolute/...` 均须替换为本机绝对路径。
-生成新链和恢复已有链是两条不同流程；已有链直接从第 11 节开始，不能重复生成密钥。
+生成新链和恢复已有链是两条不同流程；已有链直接从第 15 节开始，不能重复生成密钥。
 
 ## 1. 拓扑、目录和端口
 
@@ -105,7 +105,8 @@ Lighthouse 来代替 PQ 实现。CL PR34 尚未合并时使用其完整提交；
 git clone --branch codex/pq8288-operations-services https://github.com/fyInALT/eth2030.git "$EL_REPO"
 git clone --no-checkout https://github.com/jiayaoqijia/lighthouse.git "$CL_REPO"
 git -C "$CL_REPO" checkout --detach d60a798a5754e45a44d680dc5b81576f36bf6a2b
-git clone --branch eth2030 --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
+git clone --branch codex/pq-genesis-epoch-stats --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
+git -C "$DORA_REPO" checkout --detach 2caf950ee7c6f725298f79fe574eb5603337d5e5
 
 export EL_REVISION=$(git -C "$EL_REPO" rev-parse HEAD)
 export CL_REVISION=$(git -C "$CL_REPO" rev-parse HEAD)
@@ -275,6 +276,7 @@ print('EL/CL genesis binding and fixed 144-transaction inventory OK')
 PY
 
 export PQ_PROJECT=$(jq -r .project "$PQ_CAMPAIGN/campaign.json")
+DC=(docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observer)
 docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observer config --quiet
 ```
 
@@ -286,8 +288,24 @@ macOS/Colima 的 EL 数据使用 `docker-volume`，留在 VM 原生文件系统�
 时保留原 bind 模式。同一份约 15.5 万文件的完整保留库，原代码在共享目录打开需
 175.5 秒、原生卷为 1.53 秒。导入成本单独计时，不能计作启动通过。
 卷不是可丢弃缓存：完整快照必须包含所有已使用 EL 的 tar，恢复只允许空的自有卷。
-首次 `start`/monitor 之前，先执行第 17 节的 `admit_workload 36`；首批验收后完成该节
-故障和三种模式演练，最后回到第 10、11 节核对全部 144 笔及完整索引。
+首次启动前，限制首批交易为 36 笔，为后续服务恢复和模式切换保留新负载。
+该函数仅修改负载准入上限，不改变 genesis、交易字节或签名历史：
+
+```bash
+admit_workload() {
+  "$PY" - "$EL_REPO" "$PQ_CAMPAIGN" "$1" <<'PY'
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(sys.argv[1])/'pkg/devnet/pq8288-genesis'))
+import full_network as n
+root=Path(sys.argv[2]); value=n.metadata(root); limit=int(sys.argv[3])
+assert 0<=limit<=value['transactions']
+value['workload_limit']=limit; n.write_json(root/'campaign.json',value)
+print('workload admission limit',limit)
+PY
+}
+admit_workload 36
+```
 
 ## 9. 第一次启动并逐层检查
 
@@ -346,7 +364,7 @@ docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" logs --tail 80 el
 ```
 
 等待多个 epoch 后检查真正的最终确定，不能只根据进程 running 或首页 HTTP 200 判断成功。
-这里每 slot 6 秒、每 epoch 8 slot；若持续不最终确定，按第 15 节诊断。
+这里每 slot 6 秒、每 epoch 8 slot；若持续不最终确定，按第 14 节诊断。
 
 ## 10. 发送真实负载、加入 observer、验证 PQ/8288
 
@@ -383,55 +401,95 @@ export TX_ID=$(jq -r '.[0].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
 `--require-service-proving` 还核对本次服务实例的实际 image、启动时间和**该区块证明 SHA256**
 对应的生成收据；单独增加服务计数不能替代这个绑定检查。
 
-全部交易的历史恢复验收使用下列命令。当前服务实例的生成验收只对该实例启动后新入块的交易使用 `--require-service-proving`；每个钱包最终 nonce 应为 48：
+## 11. 验证聚合服务故障恢复和三种传输
+
+首批严格验收成功后，结束本次启动的 monitor，避免多进程重复发送同一固定负载。
+原始采样文件全部保留；后续每个模式只运行一个 foreground monitor。
 
 ```bash
-while IFS= read -r tx; do
-  "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$tx"
-done < <(jq -r '.[].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
-
-"$PY" - "$EL_REPO" "$PQ_CAMPAIGN" <<'PY'
-import json,sys
-from pathlib import Path
-sys.path.insert(0,str(Path(sys.argv[1])/'pkg/devnet/pq8288-genesis'))
-import full_network as n
-r=Path(sys.argv[2]); n.metadata(r)
-txs=json.loads((r/'bootstrap/transactions.json').read_text())
-for i in (1,2,3):
-    for sender in {x['sender'] for x in txs}:
-        assert int(n.rpc(i,'eth_getTransactionCount',[sender,'latest']),16)==48
-    assert all(n.rpc(i,'eth_getTransactionReceipt',[x['id']])['status']=='0x1' for x in txs)
-    validators=n.rest(i,'/eth/v1/beacon/states/finalized/validators')['data']
-    assert len(validators)==128 and all(x['status'].startswith('active') and not x['validator']['slashed'] for x in validators)
-print('144 successful receipts per peer, three nonce-48 wallets, 128 active unslashed validators')
-PY
+kill -TERM "$MONITOR_PID"
+wait "$MONITOR_PID" || test "$?" = 143
 ```
 
-## 11. 验证 Dora 的实际索引和遥测
+保持 limit=36，正常停止聚合服务，验证已有聚合证明的历史导入和本地验证仍可工作：
+
+```bash
+docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" stop pq-aggregator
+AGG_CONTAINER=$(docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" ps -aq pq-aggregator)
+docker inspect "$AGG_CONTAINER" | jq -e '.[0].State|.Status=="exited" and .ExitCode==0 and .OOMKilled==false'
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" status --root "$PQ_CAMPAIGN" | jq .
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$TX_ID"
+docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" start pq-aggregator
+docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" exec -T pq-aggregator \
+  pq8288-aggregator health --worker-sha256 "$WORKER_SHA256" --token-file /aggregator.token
+admit_workload 72
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_monitor.py" --root "$PQ_CAMPAIGN" --duration 600 --interval 6
+NEXT_TX=$(jq -r '.[36].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$NEXT_TX" --require-service-proving
+```
+
+恢复后必须看到新的非空 aggregate、匹配该实例生成日志的 proof SHA256、正确依赖集和
+真实最终确定；旧实例的证明不能充当本次生成证据。故障期间已有完整 witness 的交易
+允许按现有私有规则保留 inline 证明出块，这是现有功能，不能删除；这种区块不能当作
+非空 8288 aggregate 的成功样本。上述演练固定负载上限，避免把这种合法降级误算为聚合。
+
+继续使用保留库流程切换另外两种传输。每次先保存完整签名历史，再恢复聚合服务和节点；EL 就绪上限仍为 300 秒。
+
+```bash
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" restart --root "$PQ_CAMPAIGN" --transport waggle
+admit_workload 108
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_monitor.py" --root "$PQ_CAMPAIGN" --duration 600 --interval 6
+NEXT_TX=$(jq -r '.[72].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$NEXT_TX" --require-service-proving
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" restart --root "$PQ_CAMPAIGN" --transport announce-pull
+admit_workload 144
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_monitor.py" --root "$PQ_CAMPAIGN" --duration 600 --interval 6
+NEXT_TX=$(jq -r '.[108].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$NEXT_TX" --require-service-proving
+```
+
+严格检查要求新的最终确定已经到达；如尚未到达，先核对状态并等待实际链进展。不要增大就绪上限、绕过验证或换一笔旧实例交易凑数。
+
+## 12. 全负载与 CL/EL 历史完整验收
+
+全部交易的历史恢复验收使用下列命令。它逐笔比较三节点的全部收据，并对每个不同的证明区块执行真实 SDK 正例、损坏证明和改变 claim 负例，独立重建交易根、header 和依赖承诺，验证历史应用状态；同时比较三个 CL 保存的 canonical beacon root、完整 envelope proof、原始 preregistration/exit request 字节及 requests hash。每个钱包最终 nonce 应为 48，最终状态为 128 名 active、unslashed 验证者。
+
+原有私有规则允许服务忙碌或候选块超时时保留完整 inline witness。全量验收单独核对这类区块：aggregate/dependency 承诺必须为空、三 EL 的完整交易必须逐字等于冻结原文、私有 ID 与交易根必须正确；并用隔离的真实 SDK 对原始 witness 生成和验证离线证明及负例。该离线证明不写回链，也不计作链上 aggregate。严格 `--require-service-proving` 验收仍只接受真实非空链上 aggregate，不能拿 inline 区块替代。
+
+这一步验证历史，不要求历史证明由当前重启后的服务实例生成；新实例生成证据已在前一节单独核对。128 人网络中的 unknown-key exit 请求只证明字节保留，不构成 eligible validator 成功退出。
+
+```bash
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_acceptance.py" --root "$PQ_CAMPAIGN"
+```
+
+## 13. 验证 Dora 的实际索引和遥测
 
 ```bash
 curl -fsS "$DORA_HTTP/tx/$TX_ID" -o /dev/null -w 'transaction page HTTP %{http_code}\n'
+"${DC[@]}" stop dora
+docker inspect "$("${DC[@]}" ps -aq dora)" | jq -e '.[0].State|.Status=="exited" and .ExitCode==0 and .OOMKilled==false'
 "$PY" - "$PQ_CAMPAIGN" <<'PY'
 import json,sqlite3,sys
 from pathlib import Path
 r=Path(sys.argv[1]); expected={bytes.fromhex(x['id'][2:]) for x in json.loads((r/'bootstrap/transactions.json').read_text())}
-with sqlite3.connect(f'file:{r}/dora/explorer.sqlite?mode=ro',uri=True) as db:
+with sqlite3.connect((r/'dora/explorer.sqlite').resolve().as_uri()+'?mode=ro',uri=True) as db:
     assert db.execute('PRAGMA quick_check').fetchall()==[('ok',)]
     indexed={x[0] for x in db.execute('SELECT DISTINCT tx_hash FROM el_transactions')}
     assert expected<=indexed
 print('Dora SQLite healthy; every frozen workload transaction is indexed')
 PY
+"${DC[@]}" start dora
 test -s "$PQ_CAMPAIGN/telemetry/events.jsonl"
 head -c 1 "$PQ_CAMPAIGN/telemetry/events.jsonl" >/dev/null
 docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" logs --tail 40 collector dora
 ```
 
-必须同时验证 transaction page、数据库中的真实 transaction hash 和持续索引进展。
+必须同时验证 transaction page、数据库中的真实 transaction hash 和持续索引进展。宿主机仅在 Dora 正常停写后读取 SQLite；检查失败时保留数据库并排查，不自动覆盖或恢复旧库。
 CL 已启用 `--archive`；Dora 开启 execution indexer，并保留 SQLite 和 Pebble 两部分。
 只备份 SQLite 或关闭 archive 会丢失完整历史重扫能力。遥测原始文件可能很大，按本机
 保留策略归档，不把整份私有 campaign 上传到 CI。
 
-## 12. 日常健康检查和故障定位
+## 14. 日常健康检查和故障定位
 
 ```bash
 "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" status --root "$PQ_CAMPAIGN" | jq .
@@ -465,7 +523,7 @@ docker inspect "${PQ_PROJECT}-el-1-1" --format '{{json .State}}'
 docker inspect "${PQ_PROJECT}-cl-1-1" --format '{{json .State}}'
 ```
 
-## 13. 保留库重启、切换传输和升级
+## 15. 保留库重启、切换传输和升级
 
 **不得再次执行第 7～9 节的生成/首次启动。** 正常恢复必须保留整个 campaign，特别是
 最新 `slashing_protection.sqlite`、所有 PQ key/history 文件、genesis 绑定和叶索引保留记录。
@@ -530,9 +588,11 @@ docker image inspect "$CL_UPGRADE_IMAGE" \
 版本。EL 升级也必须同时保留原 SDK worker/hash、配置和数据库，并经过 source-bound
 的保留库验收。重新生成 genesis 不属于升级。
 
-## 14. 完整停机快照和恢复边界
+## 16. 完整停机快照和恢复边界
 
-签名历史必须在 signer 正常停止后备份。需要全链快照时停止整个自有项目，不能只复制
+如本次启动的 monitor 仍在运行，先用本 shell 保存的 MONITOR_PID 发送 SIGTERM 并等待退出，禁止按进程名停止其他 campaign。
+
+签名历史必须在 signer 正常停止后备份。需要全链快照时先结束本节末尾说明的 monitor，再停止整个自有项目，不能只复制
 正在写入的 SQLite 主文件。下面只操作当前 campaign 的服务，不清理其他网络：
 
 ```bash
@@ -567,7 +627,7 @@ FileDB 的 `wal -> data-v2` 防旧读者链接必须原样保留，不能跟随�
 最新历史中每个 `(validator_id, leaf_index, signing_root)` 和 genesis 绑定。
 磁盘损坏而无法证明最后历史完整时，不得初始化成“未使用的密钥”。
 
-正常停机后的同目录恢复可再次执行第 13 节的 `restart`，它会校验历史、保存新的完整
+正常停机后的同目录恢复可再次执行第 15 节的 `restart`，它会校验历史、保存新的完整
 signer 备份、使用非初始化参数恢复服务。灾难恢复时先隔离原目录，保留所有可能更新
 的历史；不要对现有目录直接 `rsync --delete`，也不要把一份旧 SQLite 覆盖上去。
 
@@ -610,7 +670,7 @@ rollback journal 与 WAL 都涉及此边界。独立的冷备份核对不会要�
 验证者始终使用最新完整历史，不能让两个 VC 实例同时使用相同密钥。
 EL 验证恢复可先单独运行不带 VC 的观察实例，验证旧收据、proof 和状态，再恢复全网。
 
-## 15. 开发与验收入口
+## 17. 开发与验收入口
 
 源码修改后在构建环境运行，不用调整旧测试根值或排除失败项：
 
@@ -637,7 +697,7 @@ CL 修改必须按 CL 仓库的 Makefile/preset/feature 矩阵执行 `cargo chec
 - Dora 实际 transaction inventory、历史查询和正常停机/恢复。
 - 全部适用 CI 对应最终提交通过；PR 内容使用英文。
 
-## 16. 8288 聚合服务的职责与验收边界
+## 18. 8288 聚合服务的职责与验收边界
 
 EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**是两个不同的实际
 执行路径。前者由 EL 提取交易 claim/公开签名，调用 `pq8288-worker` 生成真实聚合证明，
@@ -655,7 +715,7 @@ EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**
 已有旧网络的本地生成模式继续保留，不能靠删掉新网络的必需服务记录来静默切换模式。
 
 第 4 节的 `ready` 请求验证真实 SDK 可以加载，但不能单独证明聚合链路正常。
-必须同时完成第 10 节的真实交易、非空 proof、精确 claims、损坏 proof/改变 claim
+必须同时完成第 10～12 节的真实交易、非空 proof、精确 claims、损坏 proof/改变 claim
 负例以及 canonical/finalized 区块验证。只看 CL 的共识 proof 不算 8288 验收。
 
 服务不可用时，新的远端生成任务返回 unavailable；不静默改用本地生成，也不把原始
@@ -669,52 +729,3 @@ EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**
 
 当前缺口与验收边界见 [独立 PQC/8288 审计](../reviews/pq8288-operations/GAPS.md)。区块聚合出块、CL 共识聚合和 mempool wrapper 递归广播分别验收；启动成功不能替代完整协议覆盖。
 
-## 17. 分阶段验证聚合服务故障和三种传输
-
-在第一次 `start` 和 monitor **之前**设置负载上限，给后续服务实例保留未发送的
-签名交易；不要一次耗尽全部 144 笔，也不要重建钱包密钥来绕过已经使用的 nonce。
-以下函数只改变本 campaign 的 admission limit，不改变 genesis、交易或签名历史：
-
-```bash
-admit_workload() {
-  "$PY" - "$EL_REPO" "$PQ_CAMPAIGN" "$1" <<'PY'
-import sys
-from pathlib import Path
-sys.path.insert(0,str(Path(sys.argv[1])/'pkg/devnet/pq8288-genesis'))
-import full_network as n
-root=Path(sys.argv[2]); value=n.metadata(root); limit=int(sys.argv[3])
-assert 0<=limit<=value['transactions']
-value['workload_limit']=limit; n.write_json(root/'campaign.json',value)
-print('workload admission limit',limit)
-PY
-}
-admit_workload 36
-```
-
-完成 start、observer 和首批 monitor 后，先用第 10 节严格生成检查核对第一笔交易。
-保持 limit=36，正常停止聚合服务，验证已有聚合证明的历史导入和本地验证仍可工作：
-
-```bash
-docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" stop pq-aggregator
-AGG_CONTAINER=$(docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" ps -aq pq-aggregator)
-docker inspect "$AGG_CONTAINER" | jq -e '.[0].State|.Status=="exited" and .ExitCode==0 and .OOMKilled==false'
-"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" status --root "$PQ_CAMPAIGN" | jq .
-"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$TX_ID"
-docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" start pq-aggregator
-docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" exec -T pq-aggregator \
-  pq8288-aggregator health --worker-sha256 "$WORKER_SHA256" --token-file /aggregator.token
-admit_workload 72
-"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_monitor.py" --root "$PQ_CAMPAIGN" --duration 600 --interval 6
-NEXT_TX=$(jq -r '.[36].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
-"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$NEXT_TX" --require-service-proving
-```
-
-恢复后必须看到新的非空 aggregate、匹配该实例生成日志的 proof SHA256、正确依赖集和
-真实最终确定；旧实例的证明不能充当本次生成证据。故障期间已有完整 witness 的交易
-允许按现有私有规则保留 inline 证明出块，这是现有功能，不能删除；这种区块不能当作
-非空 8288 aggregate 的成功样本。上述演练固定负载上限，避免把这种合法降级误算为聚合。
-
-继续按第 13 节的正常 restart 流程切换 `waggle`，设置 limit=108，运行 monitor，
-对 `.[72].id` 做严格生成验收；再切换 `announce-pull`，设置 limit=144，对 `.[108].id`
-做同样检查。每次模式切换前保留完整历史，仍使用原有 300 秒 EL 就绪上限。
-最后执行第 10、11 节的全部历史收据、nonce、128 人状态、Dora 与遥测检查。

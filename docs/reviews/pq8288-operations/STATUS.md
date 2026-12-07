@@ -54,3 +54,16 @@ unrelated guest environment; it also prevents a conflicting DOCKER_CONTEXT from
 overriding the chosen endpoint. The container module-proxy probe passes. Three
 new environment/provenance controls bring the current Python total to 26 in both
 modes. Rebuilding uses the same source archive and a separate retry log.
+
+Cold-backup review identifies a concrete layout issue in the first runbook:
+default copytree follows FileDB's wal-to-data-v2 guard symlink. The replacement
+snapshot tool preserves exact link text and permissions, requires every owned
+service to have actually exited cleanly before and after copying, checks all
+current files and both signer/explorer SQLite stores, and retains incomplete
+outputs on failure. Read-only history checks permit append-only reservations
+and reject rollback, signing-root replacement or genesis rebinding. URI-special
+path characters are encoded before opening SQLite read-only. Thirty-two Python
+controls pass normally and with optimization; all 25 current runbook Bash blocks
+parse. Actual EL/service image source a8856f60 passes offline binary version and
+native SDK readiness. CL and explorer source builds and full process acceptance
+remain in progress.

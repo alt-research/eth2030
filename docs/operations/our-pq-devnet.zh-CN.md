@@ -544,27 +544,17 @@ docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observe
   stop cl-1 cl-2 cl-3 dora el-1 el-2 el-3 pq-aggregator collector
 docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observer ps -a
 export PQ_SNAPSHOT="$DEVNET_WORK/campaigns/pq-001-stopped-snapshot-$(date -u +%Y%m%dT%H%M%SZ)"
-"$PY" - "$PQ_CAMPAIGN" "$PQ_SNAPSHOT" <<'PY'
-import hashlib,json,shutil,sqlite3,sys
-from pathlib import Path
-r=Path(sys.argv[1]); out=Path(sys.argv[2]); assert not out.exists()
-for i in (1,2):
-    with sqlite3.connect(f'file:{r}/keys/vc-{i}/slashing_protection.sqlite?mode=ro',uri=True) as db:
-        assert db.execute('PRAGMA quick_check').fetchall()==[('ok',)]
-        assert db.execute('SELECT COUNT(*) FROM signed_leaves').fetchone()[0]>0
-with sqlite3.connect(f'file:{r}/dora/explorer.sqlite?mode=ro',uri=True) as db:
-    assert db.execute('PRAGMA quick_check').fetchall()==[('ok',)]
-shutil.copytree(r,out,ignore=shutil.ignore_patterns('backups'))
-hashes={str(p.relative_to(out)):hashlib.sha256(p.read_bytes()).hexdigest() for p in out.rglob('*') if p.is_file()}
-assert hashes
-for name,digest in hashes.items(): assert hashlib.sha256((out/name).read_bytes()).hexdigest()==digest
-(out/'snapshot-file-hashes.json').write_text(json.dumps(hashes,indent=2)+'\n')
-print('complete stopped snapshot verified:',len(hashes),'files')
-PY
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/cold_snapshot.py" snapshot \
+  --root "$PQ_CAMPAIGN" --out "$PQ_SNAPSHOT"
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/cold_snapshot.py" verify --out "$PQ_SNAPSHOT"
 ```
 
 这里保留完整 keys、EL/CL 数据、Dora SQLite/Pebble、genesis、JWT、manifest 和日志；
-只排除已经单独保存的嵌套历史 `backups`，不删除原件。快照含秘密，必须私有加密保存。
+只排除根目录已经单独保存的历史 `backups`，不删除原件。工具同时检查复制前后的所有
+服务身份和正常停止状态、每个文件的 hash/权限、目录与符号链接、完整签名历史和绑定。
+FileDB 的 `wal -> data-v2` 防旧读者链接必须原样保留，不能跟随链接复制成普通目录。
+验证收据保存在 `$PQ_SNAPSHOT.receipt.json`，只在全部检查后标记 complete；失败产物
+会保留为 incomplete，不能用于恢复。快照含秘密，必须私有加密保存。
 
 恢复必须使用**最新完整历史**，并回到 `campaign.json` 记录的原绝对路径及同一 profile。
 一旦快照之后又发生签名，旧快照中的 signer history 就不能直接恢复；要保留并核对
@@ -578,6 +568,15 @@ signer 备份、使用非初始化参数恢复服务。灾难恢复时先隔离�
 恢复后至少重复：共同 fresh finality、全部钱包收据/nonce、真实 SDK proof 正负例、
 Dora transaction inventory，以及旧 signed-leaf/root 集合是当前集合的子集检查。
 只看到数据库 quick_check=ok 不能证明没有签名历史回滚。
+
+```bash
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/cold_snapshot.py" history-check \
+  --baseline-keys "$PQ_SNAPSHOT/keys" --current-keys "$PQ_CAMPAIGN/keys"
+```
+
+这条命令只读核对两套 VC 的旧 leaf/index/root 保留集合和完全一致的 genesis 绑定，
+允许新记录增加，拒绝回滚、替换某个已保留 signing root 或换绑到另一条链；不会恢复、
+覆盖或初始化任何密钥。它验证签名历史，不代替完整快照文件核验。
 
 ## 15. 开发与验收入口
 

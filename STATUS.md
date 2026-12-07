@@ -1772,3 +1772,10 @@ Python. Hosted Python3.9 and3.14 checks pass after pinning supported runner
 images; the earlier failure was interpreter setup, not a skipped test. The
 PQ IL design now specifies offset5/domain/root/history binding with mandatory
 collision/SDK-range checks before activation. PR197 is the design review.
+
+M0 complete: design PR197 is ready for review. Both hosted design checks pass
+on ef2b7a55; normal/optimized9-control tests and the local main-client build
+pass. Repository protection requires another review before ordinary merge.
+This design-only change does not implement or qualify M1-M8; all protocol,
+native and real-devnet gates remain explicit in the design rather than being
+misreported as completed runtime support.

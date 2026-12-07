@@ -909,4 +909,4 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [x] Validate source coverage, cross-references and all9 tamper controls in normal/optimized Python; build the unchanged main client locally.
 - [x] Submit English draft PR197 with the complete reviewable design.
 - [x] Pass hosted design checks on Python3.9/3.14 after fixing interpreter/runner compatibility; retain all normal/optimized controls.
-- [ ] Mark final exact-head PR197 ready after its checks complete.
+- [x] Mark PR197 ready after exact-head Python3.9/3.14 checks pass; mandatory external review remains a merge gate.

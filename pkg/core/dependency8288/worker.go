@@ -28,6 +28,7 @@ const (
 	LeanVMRevision     = "9d84a9bf3f07f812c6ad7b7126787defa8db61f4"
 	ProtocolVersion    = 3 // Local IPC; the pinned SDK's proof protocol is5.
 	ProofProtocol      = 5
+	XMSSSignatureBytes = 1556
 	MaxProofBytes      = 1 << 20
 	MaxClaims          = 87381
 	MaxRequestBytes    = 64 << 20
@@ -59,6 +60,12 @@ type request struct {
 	Keep         *[]Claim    `json:",omitempty"` // nil means union; an empty keep is invalid.
 	DepsHash     *[32]byte   `json:",omitempty"`
 	VerifyingKey *[32]byte   `json:",omitempty"`
+	XMSS         *xmssInput  `json:"Xmss,omitempty"`
+}
+type xmssInput struct {
+	Key, Message [32]byte
+	Signature    []byte
+	ExpectedLeaf *uint32 `json:",omitempty"`
 }
 type response struct {
 	Version        int
@@ -258,14 +265,14 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 			return out, ErrUnavailable
 		}
 	case "valid":
-		if req.Action != "verify" && req.Action != "verify_header" && req.Action != "verify_direct" {
+		if req.Action != "verify" && req.Action != "verify_header" && req.Action != "verify_direct" && req.Action != "verify_xmss" {
 			return out, ErrUnavailable
 		}
 		if len(out.Proof)+len(out.Claims) != 0 {
 			return out, ErrUnavailable
 		}
 	case "invalid":
-		if req.Action == "verify" || req.Action == "verify_header" || req.Action == "verify_direct" {
+		if req.Action == "verify" || req.Action == "verify_header" || req.Action == "verify_direct" || req.Action == "verify_xmss" {
 			return out, ErrRejected
 		}
 		return out, ErrUnavailable
@@ -303,6 +310,26 @@ func (r *Runner) VerifyDirect(ctx context.Context, claim Claim, signature []byte
 		return ErrRejected
 	}
 	_, err := r.call(ctx, request{Version: ProtocolVersion, Action: "verify_direct", Signatures: []Signature{{Claim: claim, Signature: bytes.Clone(signature)}}})
+	return err
+}
+
+// VerifyXMSS verifies the actual carried leaf, as PQ97ce1a2d requires. It never
+// substitutes a slot-derived leaf or silently accepts historical2404-byte data.
+func (r *Runner) VerifyXMSS(ctx context.Context, key, message [32]byte, signature []byte) error {
+	return r.verifyXMSS(ctx, key, message, signature, nil)
+}
+func (r *Runner) VerifyXMSSAt(ctx context.Context, key, message [32]byte, signature []byte, expected uint64) error {
+	if expected > uint64(^uint32(0)) {
+		return ErrRejected
+	}
+	leaf := uint32(expected)
+	return r.verifyXMSS(ctx, key, message, signature, &leaf)
+}
+func (r *Runner) verifyXMSS(ctx context.Context, key, message [32]byte, signature []byte, expected *uint32) error {
+	if len(signature) != XMSSSignatureBytes {
+		return ErrRejected
+	}
+	_, err := r.call(ctx, request{Version: ProtocolVersion, Action: "verify_xmss", XMSS: &xmssInput{Key: key, Message: message, Signature: bytes.Clone(signature), ExpectedLeaf: expected}})
 	return err
 }
 func (r *Runner) Prove(ctx context.Context, children []Artifact, signatures []Signature, keep []Claim) (Artifact, error) {

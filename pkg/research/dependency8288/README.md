@@ -16,6 +16,22 @@ all Rust tests, real direct/recursive/merge/prune/mixed native controls, the Go
 native wrapper campaign, and Go race tests. Missing native inputs fail; this
 campaign never skips and never substitutes the fault backends used by unit tests.
 
+## Versioned XMSS verification
+
+The public-only IPC3 `verify_xmss` action uses SDK0.22's1556-byte signature,
+including its actual little-endian32-bit leaf index. Optional `ExpectedLeaf`
+binds an explicitly chosen signing request; ordinary consensus verification
+accepts the carried leaf and never reconstructs it from a slot. No signing,
+key-generation or leaf-counter action is exposed on this worker.
+
+`testdata/xmss-kat-97ce1a2d.json` is the unchanged published consensus-specs
+[known-answer vector](https://github.com/ethereum/consensus-specs/blob/97ce1a2d340024498c9f22fa02a6830f9211c41e/tests/core/pyspec/eth_consensus_specs/utils/xmss_kat.json).
+Its seed is public test material and is not used to sign another message.
+Rust and mandatory native Go qualification verify the genuine vector, actual
+leaf binding, changed message/key/path/leaf, range overflow and refusal of the
+historical2404-byte shape. This primitive is not a claim that the new CL schema,
+durable counter, PQ IL or latest registration contracts are already activated.
+
 ## Explicit experimental statement binding
 
 EIP8288 at7188434f still leaves `DEPS_HASH` and `AGGREGATED_VK` TBD. This project

@@ -18,6 +18,7 @@ struct Request {
     keep: Option<Vec<Claim>>,
     deps_hash: Option<[u8; 32]>,
     verifying_key: Option<[u8; 32]>,
+    xmss: Option<XmssInput>,
 }
 
 #[derive(Serialize)]
@@ -64,7 +65,19 @@ fn execute(r: Request) -> Result<Response, &'static str> {
     };
     let no_prove_inputs = r.children.is_empty() && r.signatures.is_empty() && r.keep.is_none();
     let no_header = r.deps_hash.is_none() && r.verifying_key.is_none();
+    if r.xmss.is_some() && r.action != "verify_xmss" {
+        return Err("unexpected XMSS input");
+    }
     let valid = match r.action.as_str() {
+        "verify_xmss"
+            if r.proof.is_empty()
+                && r.claims.is_empty()
+                && no_prove_inputs
+                && no_header
+                && r.xmss.is_some() =>
+        {
+            verify_xmss(r.xmss.as_ref().unwrap())
+        }
         "ready" if r.proof.is_empty() && r.claims.is_empty() && no_prove_inputs && no_header => {
             out.status = "ready";
             return Ok(out);
@@ -140,6 +153,11 @@ fn qualify(directory: &str) -> Result<(), Box<dyn std::error::Error>> {
     std::fs::create_dir_all(directory)?;
     let save =
         |name: &str, value: &dyn erased::Save| value.save(&format!("{directory}/{name}.json"));
+    let xmss = qualification_xmss()?;
+    if !verify_xmss(&xmss) {
+        return Err("official SDK0.22 XMSS KAT rejected".into());
+    }
+    save("xmss", &xmss)?;
     // Write each verified stage immediately, retaining evidence on later failure.
     let a = prove(&[], &signatures[..1], None)?;
     save("direct", &a)?;

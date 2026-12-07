@@ -10,6 +10,72 @@ pub const PROFILE: &str = "eip8288-7188434f-leanvm022-v1";
 pub const IPC_VERSION: u32 = 3;
 pub const MAX_PROOF: usize = 1 << 20;
 pub const MAX_CLAIMS: usize = 87381;
+pub const XMSS_SIGNATURE_BYTES: usize = 1556;
+
+/// Public verification input only: signing keys/counters never cross worker IPC.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "PascalCase")]
+pub struct XmssInput {
+    pub key: [u8; 32],
+    pub message: [u8; 32],
+    #[serde(with = "wire_bytes")]
+    pub signature: Vec<u8>,
+    // Signer/request qualification may bind a chosen leaf; consensus accepts
+    // the actual carried leaf and does not derive it from a slot or purpose.
+    pub expected_leaf: Option<u32>,
+}
+
+pub fn verify_xmss(input: &XmssInput) -> bool {
+    use lean_vm::lean_xmss::{LeanXmssPublicKey, LeanXmssSignature};
+    const _: () = assert!(lean_vm::lean_xmss::SIG_SIZE == XMSS_SIGNATURE_BYTES);
+    let Ok(bytes) = input.signature.as_slice().try_into() else {
+        return false;
+    };
+    let signature = LeanXmssSignature::from_bytes(bytes);
+    if input
+        .expected_leaf
+        .is_some_and(|leaf| leaf != signature.leaf_index())
+    {
+        return false;
+    }
+    lean_vm::lean_xmss::verify(
+        &LeanXmssPublicKey::from_bytes(&input.key),
+        &input.message,
+        &signature,
+    )
+}
+
+/// Published consensus-specs97ce1a2d known-answer input, not a local signer.
+/// The published seed is deliberately not used to generate another signature.
+pub fn qualification_xmss() -> Result<XmssInput, &'static str> {
+    #[derive(Deserialize)]
+    struct Kat {
+        leaf_index: u32,
+        message: String,
+        pubkey: String,
+        signature: String,
+    }
+    let kat: Kat = serde_json::from_str(include_str!("../testdata/xmss-kat-97ce1a2d.json"))
+        .map_err(|_| "KAT JSON")?;
+    fn hex(raw: &str) -> Result<Vec<u8>, &'static str> {
+        if !raw.is_ascii() || raw.len() % 2 != 0 {
+            return Err("KAT hex");
+        }
+        raw.as_bytes()
+            .chunks_exact(2)
+            .map(|x| {
+                let s = std::str::from_utf8(x).map_err(|_| "KAT hex")?;
+                u8::from_str_radix(s, 16).map_err(|_| "KAT hex")
+            })
+            .collect()
+    }
+    Ok(XmssInput {
+        key: hex(&kat.pubkey)?.try_into().map_err(|_| "KAT key")?,
+        message: hex(&kat.message)?.try_into().map_err(|_| "KAT message")?,
+        signature: hex(&kat.signature)?,
+        expected_leaf: Some(kat.leaf_index),
+    })
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "PascalCase")]
@@ -216,6 +282,35 @@ pub mod wire_bytes {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn official_xmss_022_known_answer_and_actual_leaf_binding() {
+        let original = qualification_xmss().unwrap();
+        assert_eq!(original.signature.len(), XMSS_SIGNATURE_BYTES);
+        assert!(verify_xmss(&original));
+        let mut wrong = original.clone();
+        wrong.expected_leaf = None;
+        assert!(verify_xmss(&wrong));
+        wrong.expected_leaf = Some(0);
+        assert!(!verify_xmss(&wrong));
+        wrong = original.clone();
+        wrong.message[0] ^= 1;
+        assert!(!verify_xmss(&wrong));
+        wrong = original.clone();
+        wrong.key[0] ^= 1;
+        assert!(!verify_xmss(&wrong));
+        wrong = original.clone();
+        wrong.signature[0] ^= 1;
+        assert!(!verify_xmss(&wrong));
+        wrong = original.clone();
+        wrong.signature[1555] ^= 1;
+        assert!(!verify_xmss(&wrong));
+        wrong = original.clone();
+        wrong.signature.resize(2404, 0);
+        assert!(!verify_xmss(&wrong));
+        wrong = original;
+        wrong.signature.pop();
+        assert!(!verify_xmss(&wrong));
+    }
     #[test]
     fn digest_order_and_boundaries() {
         let a = Claim {

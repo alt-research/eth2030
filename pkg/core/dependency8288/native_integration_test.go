@@ -5,6 +5,7 @@ package dependency8288
 import (
 	"context"
 	"crypto/sha256"
+	encodingbinary "encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -59,6 +60,34 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 	ctx := context.Background()
 	if err = r.Ready(ctx); err != nil {
 		t.Fatal(err)
+	}
+	var xmss xmssInput
+	read("xmss", &xmss)
+	if len(xmss.Signature) != XMSSSignatureBytes || xmss.ExpectedLeaf == nil {
+		t.Fatal("missing published latest XMSS/actual-leaf vector")
+	}
+	actual := encodingbinary.LittleEndian.Uint32(xmss.Signature[:4])
+	if actual != *xmss.ExpectedLeaf {
+		t.Fatal("SDK/fixture leaf encoding differs")
+	}
+	if err = r.VerifyXMSS(ctx, xmss.Key, xmss.Message, xmss.Signature); err != nil {
+		t.Fatal("official SDK0.22 KAT failed", err)
+	}
+	if err = r.VerifyXMSSAt(ctx, xmss.Key, xmss.Message, xmss.Signature, uint64(actual)); err != nil {
+		t.Fatal("actual signature leaf not bound", err)
+	}
+	for _, wrong := range []uint64{0, uint64(actual) ^ 1, 1 << 32} {
+		if err = r.VerifyXMSSAt(ctx, xmss.Key, xmss.Message, xmss.Signature, wrong); !errors.Is(err, ErrRejected) {
+			t.Fatal("wrong/overflow leaf accepted", wrong, err)
+		}
+	}
+	wrongMessage := xmss.Message
+	wrongMessage[0] ^= 1
+	if err = r.VerifyXMSS(ctx, xmss.Key, wrongMessage, xmss.Signature); !errors.Is(err, ErrRejected) {
+		t.Fatal("wrong XMSS message accepted", err)
+	}
+	if err = r.VerifyXMSS(ctx, xmss.Key, xmss.Message, make([]byte, 2404)); !errors.Is(err, ErrRejected) {
+		t.Fatal("legacy XMSS shape reinterpreted", err)
 	}
 	var signatures []Signature
 	read("signatures", &signatures)

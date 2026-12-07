@@ -1914,3 +1914,16 @@ Upstream review on2026-12-08 confirms8288 still7188434f but PQ is now97ce1a2d:
 SDK0.22,1556-byte XMSS, key-global durable leaf counter and smaller PTC. The
 updated addendum explicitly withdraws the previous IL offset5 proposal; those
 new schemas/signers require isolated implementation, not edits to old roots.
+
+2026-12-08 SDK0.22 XMSS primitive: the separate IPC3 worker now verifies the
+actual1556-byte signature leaf. A chosen-leaf check is available for binding a
+signing request; ordinary verification accepts the carried leaf, including the
+published leaf2781052441, and never assumes leaf0 or a slot-derived partition.
+The unchanged official consensus-specs97ce1a2d known-answer vector passes Rust
+and real Go subprocess verification. Wrong leaf/message/key/path, uint32
+overflow and historical2404-byte shape are rejected. The full existing native
+wrapper/direct/recursive/prune campaign passes with the rebuilt worker and Go
+race shape checks pass. Public inputs only: no signing keys or counter actions
+were added to the worker API. This does not activate new CL schemas, latest
+registration contracts or PQ IL; their integration and final devnet/CI remain
+required. Source/binary/log hashes are recorded in xmss022-qualification.json.

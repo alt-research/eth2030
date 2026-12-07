@@ -1725,3 +1725,14 @@ and checks real canonical aggregate evidence, proof downloads and separate CL
 versus EL provenance. Both normal and optimized50-test operations suites pass.
 Actual retained-network acceptance and final hosted CI are tracked separately;
 no old qualified report is overwritten and no consensus code changes.
+
+The strict hosted source-binding failure is corrected without relaxing gates:
+all five affected active reports are copied byte-for-byte under
+`evidence/hegota-a/history/pre-dora-pqc-display-96e99776`, and only the three
+changed Python digests, dependent fingerprints and report/runbook artifact hashes
+are rebound. No Go source, baseline oracle, expected root, previous log or
+qualification scope changes. All178 Hegota tests pass normally and optimized,
+all50 operations tests pass normally and optimized, and the actual native M1
+race run passes all21 required criteria. Group A acceptance passes.
+SOURCE_REBIND.json records scope, old/new hashes, exact archives and fresh run
+digests. Final hosted reruns remain required before review.

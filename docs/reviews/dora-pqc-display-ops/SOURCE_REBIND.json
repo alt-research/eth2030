@@ -1,0 +1,78 @@
+{
+  "base": "96e99776d4600a4a685a1ab34479c6021d4fa859",
+  "go_source_unchanged": true,
+  "scope": "Operations-only optional Dora readiness mount/config and generated runbook; original protocol roots, logs and qualification claims are unchanged. Exact previous reports are archived. Current hosted suites re-execute qualification checks against this source.",
+  "changed_sources": {
+    "before": {
+      "pkg/devnet/pq8288-genesis/aggregation_service.py": "f598b4f81d2383e1568023562332f37065646266de3430fee05d7d4f315ded14",
+      "pkg/devnet/pq8288-genesis/full_network.py": "8e6fa7c1540ecba8cbab2c7a737d782cd1280a1cc1fa0032983bee88d9d1c14e",
+      "pkg/devnet/pq8288-genesis/test_prover_service.py": "9813d63a53589d54536f34d8ad8ac6d9f1f49c22aa4916d6f33b7cefb609d839"
+    },
+    "after": {
+      "pkg/devnet/pq8288-genesis/aggregation_service.py": "248c2726a26d692e534f8219d99e4b00b21418349e3635d8a1484f2aba17341b",
+      "pkg/devnet/pq8288-genesis/full_network.py": "a42b1ec9ca8d6c316adf27831d82a226eee35a6864954f79d5181d7cc4decd37",
+      "pkg/devnet/pq8288-genesis/test_prover_service.py": "fcd5098d025a9e1e0bde07cc7a712a8e8178fc7a6abad6080a6c37b6c121d503"
+    }
+  },
+  "old_main_fingerprint": "61fb77069667ec9305c5c7fb8d6a0bb66235a3839e631f6b08d05bd439a8959e",
+  "new_main_fingerprint": "84c60a9579b345e561ab633e2d172e0e887a1a51fbc3d62c1987c0828e51dbb7",
+  "old_native_m1_fingerprint": "c2ea0ef979d2a6248f7e0dc81a5be10b62f16c7bccc5c0ea54e743d93c520a89",
+  "new_native_m1_fingerprint": "96847d6b66b51d8acc863a6ef11319b9221693e11a8e8fd4f07d69db000fd67f",
+  "archive": "evidence/hegota-a/history/pre-dora-pqc-display-96e99776",
+  "preserved_reports": {
+    "evidence/hegota-a/runtime.json": "1e80ec80c3feebcdaa1702d3c63666d6df37a6ef33ed28f8cb01e9d278564666",
+    "evidence/hegota-a/verification.json": "742623a7e4db9b3ba4fc9018945b7802db4a9e370846ce40098e6c3577172605",
+    "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "0fdd245b78347460b7220c1e61702739a1b3a36f328a41f18028835d4dbd4960",
+    "docs/reviews/pr-180/QUALIFICATION.json": "0d6161bff492a30fcd7eaf9b8ae7634bc4f0c31c5811f698c578115b4f0e9490",
+    "docs/reviews/pr-182/QUALIFICATION.json": "7075a6f5003c660bdd1e05fb6bf5b1eca8ab9b0fd8bb8d930758c1f965bae04c"
+  },
+  "actual_operations_tests": {
+    "normal": 50,
+    "optimized": 50
+  },
+  "dora_runtime_source": "c979e712de28892fb932d9be5d4622d5db562c33",
+  "dora_live_audit": {
+    "canonical_aggregates": 57,
+    "inline_blocks": 2,
+    "distinct_transactions": 144,
+    "losing_payloads_retained": 10,
+    "el_peers": 3
+  },
+  "updated_artifact_bindings": {
+    "docs/operations/our-pq-devnet.zh-CN.md": {
+      "before": "c2ac507367e07e7086dbef4bfe8a3ce5026585d4110149a3a495753f2b788076",
+      "after": "1f0b745bed4a21e571deef83a335ed90662937a53db81552ed32515a2d53e49d"
+    },
+    "evidence/hegota-a/runtime.json": {
+      "before": "1e80ec80c3feebcdaa1702d3c63666d6df37a6ef33ed28f8cb01e9d278564666",
+      "after": "a33c86eb592f90383532c1eb377550f81d35fa256563a4c90cca7984e318446e"
+    }
+  },
+  "qualification_reexecution": {
+    "hegota_normal": {
+      "sha256": "e14be0b3cad121ca7a7a94b3b6b737204c93a8e4ec2114785bdbf446fbc79cb1",
+      "bytes": 279
+    },
+    "hegota_optimized": {
+      "sha256": "96b8daa253e6b2bb007b30800dc9202deeaa3112aa6d304412c4f7d5af10458f",
+      "bytes": 279
+    },
+    "native_m1_race_events": {
+      "sha256": "f785e8d5a43ee2f5c2112f5c954adfefc3b9b4bf6ace9ec67c363e1398a06cee",
+      "bytes": 291985
+    },
+    "operations_normal": {
+      "sha256": "4b83445c9e4c5fb274689f51e98fce1e347244af805a950fc3277920bb77d7d8",
+      "bytes": 333
+    },
+    "operations_optimized": {
+      "sha256": "ffd51f811e402d40e781457d6376587a803bdb9f36592d4c7e5c375032b7e066",
+      "bytes": 333
+    }
+  },
+  "actual_hegota_tests": {
+    "normal": 178,
+    "optimized": 178
+  },
+  "native_m1_required_tests": 21
+}

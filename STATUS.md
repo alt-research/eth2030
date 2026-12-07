@@ -1744,3 +1744,9 @@ are independently checked on all3 EL peers. The newer campaign counts57 actual
 canonical aggregates and2 inline blocks, retaining10 losing payloads. The older
 network counts67 canonical aggregates and all144 public transaction pages; its
 preexisting137 relational rows remain intact with the retained/EL fallback.
+
+2026-12-07: Started complete EIP-8288 requirements/design on upstream master
+dab7dafa in an isolated worktree. Authoritative draft7188434f uses mode5 and
+charges dependency-proof intrinsic gas under the calldata floor; local readonly
+refs lag these rules. Existing private genesis and all implementations remain
+unchanged. Track draft TBDs and reserved leanSTARK rejection explicitly.

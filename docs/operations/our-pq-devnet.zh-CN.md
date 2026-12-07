@@ -576,9 +576,17 @@ Dora transaction inventory，以及旧 signed-leaf/root 集合是当前集合的
 只看到数据库 quick_check=ok 不能证明没有签名历史回滚。
 
 ```bash
+"${DC[@]}" stop vc-1 vc-2
 "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/cold_snapshot.py" history-check \
-  --baseline-keys "$PQ_SNAPSHOT/keys" --current-keys "$PQ_CAMPAIGN/keys"
+  --root "$PQ_CAMPAIGN" --baseline-keys "$PQ_SNAPSHOT/keys"
+# 检查成功后才恢复；失败时保留全部当前数据库和 journal/WAL，先排查，禁止回滚。
+"${DC[@]}" start vc-1 vc-2
 ```
+
+先确认 DC 指向本 campaign 的非首次初始化 Compose 配置。此检查要求两套 VC
+均已正常退出（exit 0、无 OOM），并在检查前后核对相同容器身份。不要在宿主机
+直接打开虚拟机内正在写入的 SQLite：两套内核的文件锁不能作为同一 SQLite 锁使用，
+rollback journal 与 WAL 都涉及此边界。独立的冷备份核对不会要求停止其他网络。
 
 这条命令只读核对两套 VC 的旧 leaf/index/root 保留集合和完全一致的 genesis 绑定，
 允许新记录增加，拒绝回滚、替换某个已保留 signing root 或换绑到另一条链；不会恢复、

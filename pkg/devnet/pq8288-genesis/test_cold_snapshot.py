@@ -93,6 +93,22 @@ class SnapshotControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cold.inventory(source)
 
+    def test_history_inspection_refuses_live_signers_before_opening_sqlite(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self.source(Path(temporary)/'source')
+            with patch.object(cold, 'stopped_processes', side_effect=ValueError('running signer')), \
+                    patch.object(cold, 'signing_history') as opened:
+                with self.assertRaisesRegex(ValueError, 'running signer'):
+                    cold.stopped_history_check(root, root/'keys')
+                opened.assert_not_called()
+            with self.assertRaisesRegex(ValueError, 'selected campaign'):
+                cold.stopped_history_check(root, root/'keys', root)
+            with patch.object(cold, 'stopped_processes', side_effect=[{'vc-1': 'old'}, {'vc-1': 'new'}]):
+                with self.assertRaisesRegex(ValueError, 'identity changed'):
+                    cold.stopped_history_check(root, root/'keys')
+            with patch.object(cold, 'stopped_processes', return_value={'vc-1': 'clean', 'vc-2': 'clean'}):
+                self.assertEqual(len(cold.stopped_history_check(root, root/'keys')), 2)
+
     def test_readonly_history_paths_preserve_uri_special_characters(self):
         with tempfile.TemporaryDirectory() as temporary:
             base = Path(temporary)

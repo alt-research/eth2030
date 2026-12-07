@@ -17,3 +17,10 @@ The user explicitly scopes this work to our own independent devnet.
 - [ ] Use explicitly owned native Docker EL volumes to avoid measured shared-filesystem startup cost; preserve legacy bind campaigns.
 - [ ] Export all stopped EL volumes into verified full snapshots and restore only empty owned volumes, preserving every file/guard and latest signer history.
 - [ ] Compare identical retained backup on both filesystems and qualify whole-node restart/recovery under original deadlines.
+# Latest signer-history inspection control
+
+- [x] Preserve open SQLite descriptors and complete latest signer directories before investigating the live host inspection failure; both VCs exited normally.
+- [x] Verify full SQLite integrity in the writer VM: 9,046/9,137 leaf reservations and 64 genesis bindings per VC; complete forensic copies equal current histories and both prior restart baselines are subsets.
+- [x] Resume identical signer containers without initialization, replacement histories or genesis changes.
+- [x] Require clean stopped signers before CLI history inspection, and reject process identity changes during inspection; 43 Python controls pass.
+

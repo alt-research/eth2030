@@ -135,3 +135,9 @@ initial service instance. Capture also compares the final application call in
 each proof-bearing block with its fixed historical slot value; receipt success
 alone no longer substitutes for the workload's actual state effect. Genesis
 activation, observer catch-up and finalized proving acceptance are in progress.
+# Latest measured retained-node and signer results
+
+The complete old observer native-volume recovery reached JSON-RPC in 18.473 seconds under the unchanged 300-second budget. All 144 exact receipts, three nonce-48 wallets, 201 unchanged headers/wire trie roots and 67 genuine SDK proofs (including corrupt-proof and changed-claim controls) passed. The isolated node stopped with exit 0; no signer keys were mounted. The earlier internal-network published-port failure remains retained as a failed attempt.
+
+Live host-side SQLite inspection is not valid while a VM signer is writing. After preserving open descriptors and complete latest files, both signers were stopped normally. Same-VM full integrity checks passed, latest histories exactly matched the forensic clones, and all reservations from both previous restart backups were preserved (9,046/9,137 current reservations; 128 genesis bindings). Signers resumed with unchanged containers and no initialization flags. The history-check CLI now requires a selected campaign with clean stopped signers before opening SQLite, and checks their identity again afterwards; integrity and subset requirements are unchanged.
+

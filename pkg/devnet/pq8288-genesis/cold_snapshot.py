@@ -15,13 +15,15 @@ import full_network as network
 import execution_storage as storage
 
 
-def stopped_processes(root):
+def stopped_processes(root, signers_only=False):
     value = network.metadata(root)
     required = {'el-1', 'el-2', 'cl-1', 'cl-2', 'vc-1', 'vc-2', 'dora', 'collector'}
     if value.get('observer'):
         required.update(['el-3', 'cl-3'])
     if network.proving.record(value) is not None:
         required.add('pq-aggregator')
+    if signers_only:
+        required = {'vc-1', 'vc-2'}
     ids = network.docker('ps', '-a', '--filter', 'label=com.docker.compose.project='+value['project'], '--format', '{{.ID}}').split()
     if not ids:
         raise ValueError('owned service identities are missing; cannot certify a stopped snapshot')
@@ -29,6 +31,8 @@ def stopped_processes(root):
     for info in json.loads(network.docker('inspect', *ids)):
         labels = info['Config']['Labels']
         role = labels.get('com.docker.compose.service')
+        if signers_only and role not in required:
+            continue
         if labels.get('com.docker.compose.project') != value['project'] or role not in required or role in processes:
             raise ValueError('ambiguous or unexpected owned service identity')
         state = info['State']
@@ -44,10 +48,12 @@ def stopped_processes(root):
 
 
 def signing_history(path):
+    # Only inspect a cold database. Host and VM kernels do not share SQLite's
+    # advisory locks, including rollback-journal locks (not just WAL locks).
     with closing(sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True)) as db:
+        db.execute('BEGIN')
         if db.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
             raise ValueError('signing history failed SQLite integrity')
-        db.execute('BEGIN')
         leaves = set(db.execute('SELECT validator_id,leaf_index,signing_root FROM signed_leaves'))
         bindings = db.execute('SELECT validator_id,genesis_validators_root FROM xmss_signing_history ORDER BY validator_id').fetchall()
     if not leaves or not bindings:
@@ -73,6 +79,17 @@ def history_check(baseline_keys, current_keys):
         observations.append({'vc': index, 'previous_reservations': len(before), 'current_reservations': len(after),
                              'unchanged_genesis_bindings': len(bindings_before), 'all_prior_reservations_preserved': True})
     return observations
+
+
+def stopped_history_check(root, baseline_keys, current_keys=None):
+    root = root.resolve(strict=True)
+    if current_keys is not None and current_keys.resolve(strict=True) != root/'keys':
+        raise ValueError('current keys must belong to the selected campaign')
+    before = stopped_processes(root, signers_only=True)
+    result = history_check(baseline_keys, root/'keys')
+    if stopped_processes(root, signers_only=True) != before:
+        raise ValueError('signer identity changed during history inspection')
+    return result
 
 
 def inventory(root):
@@ -162,8 +179,8 @@ if __name__ == '__main__':
         result = snapshot(args.root, args.out)
     elif args.action == 'verify' and args.out:
         result = verify(args.out)
-    elif args.action == 'history-check' and args.baseline_keys and args.current_keys:
-        result = history_check(args.baseline_keys, args.current_keys)
+    elif args.action == 'history-check' and args.root and args.baseline_keys:
+        result = stopped_history_check(args.root, args.baseline_keys, args.current_keys)
     else:
-        parser.error('supply root/out for snapshot, out for verify, or both key directories for history-check')
+        parser.error('supply root/out for snapshot, out for verify, or root/baseline-keys for stopped history-check')
     print(json.dumps(result), flush=True)

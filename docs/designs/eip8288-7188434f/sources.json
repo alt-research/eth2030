@@ -10,5 +10,11 @@
   "scope": "Complete requirements and implementation design; not runtime conformance or fresh devnet qualification.",
   "related_7805_commit": "fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac",
   "related_7805_sha256": "a4eea64d8497bdf67fe9952a271c3aed67b5e9e0e3d314fe6941a531341c9b62",
-  "related_7805_url": "https://github.com/ethereum/EIPs/blob/fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac/EIPS/eip-7805.md"
+  "related_7805_url": "https://github.com/ethereum/EIPs/blob/fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac/EIPS/eip-7805.md",
+  "reviewed_cl_source": "0d4730eb4610d5b9ebc83ad20e7e81701d9d8e0d",
+  "reviewed_cl_files": {
+    "consensus/types/src/execution/signed_inclusion_list.rs": "c8dcd392c6c67209fbbfead14a2954088451cd78276a40ce47237814095c9d43",
+    "consensus/state_processing/src/pq.rs": "18e9bf81636a8afc3820c692c3583a42fec7f52dff62528d485325bbbe8fa012",
+    "validator_client/lighthouse_validator_store/src/lib.rs": "ffacf968cc25a2ecee251822ab6c87d87ef1d2065b294e0c16efa56099305e41"
+  }
 }

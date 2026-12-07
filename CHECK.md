@@ -906,6 +906,7 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [x] Design wrapper admission, ownership, scheduler, peer references, reorg and FOCIL/builder integration.
 - [x] Resolve or explicitly track every TBD, inconsistent example and deployment constraint.
 - [x] Define positive/negative native, integration, recovery, performance and presentation gates.
-- [x] Validate source coverage, cross-references and all8 tamper controls in normal/optimized Python; build the unchanged main client locally.
+- [x] Validate source coverage, cross-references and all9 tamper controls in normal/optimized Python; build the unchanged main client locally.
 - [x] Submit English draft PR197 with the complete reviewable design.
-- [ ] Pass final hosted design checks and mark PR197 ready for review.
+- [x] Pass hosted design checks on Python3.9/3.14 after fixing interpreter/runner compatibility; retain all normal/optimized controls.
+- [ ] Mark final exact-head PR197 ready after its checks complete.

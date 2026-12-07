@@ -1766,3 +1766,9 @@ Cross-spec review finds that current7805 excludes Frame transactions and both
 EL/CL IL signatures remain BLS. The design now explicitly covers a versioned
 mode5/7805 composition, XMSS IL domain/leaf reservations, and proof-aware
 IL/envelope size limits rather than claiming the existing bridge is sufficient.
+
+Latest cross-spec revision passes9 tamper controls in both normal/optimized
+Python. Hosted Python3.9 and3.14 checks pass after pinning supported runner
+images; the earlier failure was interpreter setup, not a skipped test. The
+PQ IL design now specifies offset5/domain/root/history binding with mandatory
+collision/SDK-range checks before activation. PR197 is the design review.

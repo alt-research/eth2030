@@ -1,3 +1,28 @@
+## 2026-12-08: Bound and prioritize retained mode5 round materials
+
+Round construction preserves the complete active ID set while selecting only
+sources that add a required claim. Previous aggregate material is first, with
+exact-keep pruning. Verified peer inputs are ordered by marginal newly covered
+active transaction count, recomputed after each selection; local user objects
+follow declared transaction priority fee order. Shared claims no longer send
+redundant signatures or children into the prover. At most sixteen useful
+sources are needed for the configured legal active claim set.
+
+Peer ingress marks an immutable sealed copy only after native verification.
+RLP, transaction IDs and proof scope remain unchanged. Subsets keep the complete
+origin. Revalidation retains local provenance; cold journal replay re-verifies
+original bytes and starts without peer priority. This metadata cannot create
+verification authority. New controls cover dynamic overlap, own/peer/user order,
+fee order, independent output ownership, source mutation and pool revalidation.
+The real SDK campaign still requires the whole active set and expired-claim
+pruning, including recovery from a pruned own aggregate with a peer aggregate.
+
+All affected dependency/txpool/node race suites, vet and CLI builds pass. This
+is a component checkpoint, not a one-second completion claim or final network
+qualification. Queued versus includable-state boundaries, churn/reorg, full
+performance and the remaining CL/PQ IL/builder/Dora gates stay open. No new
+persistent devnet or feature PR has been started.
+
 ## 2026-12-08: Real mode5 stored-key wallet component and current CL signer
 
 The separate `framewallet.DependencyRuntime8288()` scans raw mode5 declaration

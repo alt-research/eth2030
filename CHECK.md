@@ -976,3 +976,9 @@ identified project choices, not claimed official mainnet parameters.
 - [x] Add an independent immutable mode5 runtime scanning raw declarations for scheme0x10, zero message and a complete trusted stored key; preserve the original HASCLAIM runtime byte-for-byte.
 - [x] Test primary/recovery/rotation, unrelated declarations, key-prefix substitution, explicit message, PROOF-only and unauthenticated self-call rejection with unchanged state on failure.
 - [ ] Add genuine SDK signature/wrapper/build/replay controls for the signed transaction before full devnet acceptance.
+
+### Mode5 round input selection
+
+- [x] Retain immutable local/peer provenance outside consensus wire bytes; peer ingress marks it only after real verification, while restart re-verifies complete originals.
+- [x] Prioritize previous material/pruning, peer contributions by newly covered active transaction count, then user inputs by priority fee; avoid redundant claim material.
+- [x] Preserve the exact entire active set, own unchanged proof reuse, mandatory per-output native checks, cancellation and source mutation negatives; do not claim a one-second SLA without measurement.

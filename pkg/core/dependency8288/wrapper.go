@@ -250,12 +250,37 @@ type NativeBackend interface {
 // not a payer/state admission verdict or permission to mutate a transaction pool.
 type VerifiedWrapper struct {
 	valid    bool
+	peer     bool // Local scheduling provenance only; never crypto authority or wire data.
 	origin   *VerifiedWrapper
 	wires    [][]byte
 	ids      []types.Hash
 	deps     []types.FrameDependency8288
 	artifact *Artifact
 	direct   []Signature
+}
+
+// AsPeerInput preserves sealed material and marks local ingress provenance on
+// an immutable copy. A subset still points at its complete original statement.
+// Provenance is deliberately not part of consensus serialization or the journal:
+// after cold re-verification, restored materials receive ordinary user priority.
+func (v *VerifiedWrapper) AsPeerInput() (*VerifiedWrapper, error) {
+	if v == nil || !v.valid {
+		return nil, errors.New("peer input lacks native authority")
+	}
+	original := *v.Origin()
+	original.peer = true
+	if v.origin == nil {
+		return &original, nil
+	}
+	view := *v
+	view.origin = &original
+	return &view, nil
+}
+
+// IsPeerInput reports local scheduling provenance, never proof validity.
+func (v *VerifiedWrapper) IsPeerInput() bool {
+	origin := v.Origin()
+	return origin != nil && origin.peer
 }
 
 func (v *VerifiedWrapper) IDs() []types.Hash {

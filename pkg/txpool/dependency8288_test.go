@@ -1,6 +1,7 @@
 package txpool
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"errors"
@@ -121,6 +122,30 @@ func TestDependency8288PoolAtomicFailureAndRetainedCoverage(t *testing.T) {
 	pool.Reset(db)
 	if pool.Count() != 1 {
 		t.Fatal("verified coverage lost on head revalidation")
+	}
+}
+
+func TestDependency8288PeerIngressKeepsSealedSourceAcrossActiveViews(t *testing.T) {
+	pool, db := mode5Pool(t)
+	tx := mode5PoolTx(t, pool, db, 1, 1, false)
+	raw := mode5PoolWrapper(t, tx)
+	valid := mode5Fault{verify: func() error { return nil }}
+	verified, err := pool.AdmitPeerDependencyWrapper(t.Context(), raw, valid)
+	if err != nil || !verified.IsPeerInput() {
+		t.Fatal("verified peer ingress lost local source", err)
+	}
+	active, _, err := pool.Dependency8288Active()
+	if err != nil || len(active) != 1 || !active[0].IsPeerInput() {
+		t.Fatal("active subset lost peer priority", err)
+	}
+	complete, err := active[0].CompleteWire()
+	if err != nil || !bytes.Equal(complete, raw) {
+		t.Fatal("scheduling source changed complete wrapper bytes", err)
+	}
+	pool.Reset(db)
+	active, _, err = pool.Dependency8288Active()
+	if err != nil || len(active) != 1 || !active[0].IsPeerInput() {
+		t.Fatal("head revalidation changed source or native material", err)
 	}
 }
 

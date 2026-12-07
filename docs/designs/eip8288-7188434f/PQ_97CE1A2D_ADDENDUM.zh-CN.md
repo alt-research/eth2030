@@ -68,3 +68,13 @@ EL新增独立mode5存储公钥钱包runtime，保留旧HASCLAIM原字节。真�
 对实际交易签名哈希签署，direct wrapper与aggregate block proof均验证，
 认证轮换和区块证明回放state root一致；另有公钥双半部替换、显式message、
 无声明及未授权轮换负例。生产密钥工具、完整网络与最终CI仍是开放门槛。
+
+## 轮次输入顺序检查点
+
+已在真实dep5 peer入口标记不可由RLP/RPC指定的本地provenance，原交易与
+wrapper字节不变。轮次先保留上轮可用claim（exact keep裁剪过期项），再
+按新增active交易贡献动态选择peer来源，最后按用户priority fee选择材料。
+每个来源须增加至少一个所需claim，重复claim不再重复传签名/child；完整
+active交易ID集合没有裁掉。来源标记不作持久化密码学权威，冷恢复重新验签
+后按普通来源调度。完整queued/includable、reorg/expiry与1000ms性能门槛
+仍开放；单纯每秒tick和这些组件排序测试不能关闭最终M5。

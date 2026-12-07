@@ -59,7 +59,10 @@
     "D10": [
       "pkg/core/dependency8288/round.go",
       "pkg/node/dependency8288_peer.go",
-      "pkg/txpool/dependency8288_round.go"
+      "pkg/txpool/dependency8288_round.go",
+      "pkg/core/dependency8288/round_inputs.go",
+      "pkg/core/dependency8288/round_inputs_test.go",
+      "pkg/txpool/dependency8288_test.go"
     ],
     "D11": [
       "pkg/core/dependency8288/inclusion.go",
@@ -84,8 +87,9 @@
     "optional_disabled": 2,
     "partial_deadline_gate_open": 3,
     "partial_priority_integration_pending": 1,
-    "pending": 7,
+    "partial": 2,
     "partial_native_material_only": 4,
+    "pending": 5,
     "partial_full_activation_gate_open": 2,
     "explicit_private_binding": 1,
     "pending_measurements": 1
@@ -708,8 +712,8 @@
       "requirement": "peer aggregate按新增有效交易数量降序选择",
       "classification": "mempool",
       "design_group": "D10",
-      "status": "pending",
-      "note": "A bounded waiting/input scheduler must rank peer aggregates by newly added eligible transactions and user inputs by priority fee; current immediate atomic admission/capacity refusal is not this algorithm.",
+      "status": "partial",
+      "note": "Bounded immutable-source selection now orders own/prune first, peers by dynamic marginal active transaction contribution, then users by declared priority fee; duplicate claims are omitted. Full queued/includable, churn/reorg and 1000ms proving/network acceptance remain open.",
       "final_acceptance": false
     },
     {
@@ -717,8 +721,8 @@
       "requirement": "用户交易按priority fee降序，允许与peer aggregate交替",
       "classification": "mempool",
       "design_group": "D10",
-      "status": "pending",
-      "note": "A bounded waiting/input scheduler must rank peer aggregates by newly added eligible transactions and user inputs by priority fee; current immediate atomic admission/capacity refusal is not this algorithm.",
+      "status": "partial",
+      "note": "Bounded immutable-source selection now orders own/prune first, peers by dynamic marginal active transaction contribution, then users by declared priority fee; duplicate claims are omitted. Full queued/includable, churn/reorg and 1000ms proving/network acceptance remain open.",
       "final_acceptance": false
     },
     {

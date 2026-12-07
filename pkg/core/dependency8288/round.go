@@ -19,20 +19,6 @@ func BuildRound(ctx context.Context, native NativeBackend, active []*VerifiedWra
 	if len(active) > MaxWrapperTransactions {
 		return nil, errors.New("active transaction budget")
 	}
-	var children []Artifact
-	var direct []Signature
-	seenOrigins := make(map[*VerifiedWrapper]bool)
-	addOrigin := func(v *VerifiedWrapper) {
-		origin := v.Origin()
-		if origin == nil || seenOrigins[origin] {
-			return
-		}
-		seenOrigins[origin] = true
-		c, d := origin.ProvingInputs()
-		children = append(children, c...)
-		direct = append(direct, d...)
-	}
-	addOrigin(previous)
 	wires := make(map[types.Hash][]byte)
 	for _, view := range active {
 		if err := ctx.Err(); err != nil {
@@ -41,7 +27,6 @@ func BuildRound(ctx context.Context, native NativeBackend, active []*VerifiedWra
 		if view == nil || !view.valid {
 			return nil, errors.New("active view lacks native authority")
 		}
-		addOrigin(view)
 		for _, id := range view.IDs() {
 			if _, ok := wires[id]; ok {
 				return nil, errors.New("duplicate active transaction")
@@ -80,6 +65,10 @@ func BuildRound(ctx context.Context, native NativeBackend, active []*VerifiedWra
 		return nil, errors.New("active dependency budget")
 	}
 	wrapper.Dependencies = deps
+	children, direct, err := planRoundInputs(ctx, active, previous, transactions, ext)
+	if err != nil {
+		return nil, err
+	}
 	wrapper.Proof, err = AggregateSelected(ctx, native, transactions, ext, children, direct)
 	if err != nil {
 		return nil, err

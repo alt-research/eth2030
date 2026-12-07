@@ -48,6 +48,16 @@ func (pool *TxPool) AddDependencyWrapper(ctx context.Context, raw []byte, native
 // AdmitDependencyWrapper returns the sealed object only after atomic state
 // admission. Peer code uses it to bind recovery replies to complete wire bytes.
 func (pool *TxPool) AdmitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) (*dependency8288.VerifiedWrapper, error) {
+	return pool.admitDependencyWrapper(ctx, raw, native, false)
+}
+
+// AdmitPeerDependencyWrapper binds local scheduling provenance to authenticated
+// peer ingress. Users cannot set this flag in wrapper RLP or an RPC parameter.
+func (pool *TxPool) AdmitPeerDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) (*dependency8288.VerifiedWrapper, error) {
+	return pool.admitDependencyWrapper(ctx, raw, native, true)
+}
+
+func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend, peer bool) (*dependency8288.VerifiedWrapper, error) {
 	pool.mu.Lock()
 	if pool.mode5Admission == nil {
 		pool.mode5Admission = make(chan struct{}, 2)
@@ -66,6 +76,12 @@ func (pool *TxPool) AdmitDependencyWrapper(ctx context.Context, raw []byte, nati
 	verified, err := dependency8288.VerifyWrapper(ctx, raw, ext, mode5Resolver{pool}, native)
 	if err != nil {
 		return nil, err
+	}
+	if peer {
+		verified, err = verified.AsPeerInput()
+		if err != nil {
+			return nil, err
+		}
 	}
 	if _, err = pool.installMode5Verified(ctx, verified, generation, true); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrDependencyAdmission, err)

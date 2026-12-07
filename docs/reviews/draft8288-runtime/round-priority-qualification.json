@@ -1,0 +1,34 @@
+{
+  "recorded_utc": "2026-12-07T20:20:27.377739+00:00",
+  "scope": "Component checkpoint; no full devnet or one-second proving SLA claim",
+  "eip8288": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "old_implementation_preserved": true,
+  "expected_roots_changed": false,
+  "new_test_ignores": false,
+  "final_acceptance": false,
+  "new_persistent_devnet_started": false,
+  "sources": {
+    "pkg/core/dependency8288/round_inputs.go": "3be6a0b774084c24ae6238f0ec80024b5290730d249ac4998267c72a11b83fc8",
+    "pkg/core/dependency8288/round_inputs_test.go": "b6beed3dd885173f47c6c3b2696377699d8412438cff0d4b2e76b9a1969a231d",
+    "pkg/core/dependency8288/round.go": "f4110d460ed502ba2b6c305e9a486e2ca4c07310468888e2772fd18ba7c4c31d",
+    "pkg/core/dependency8288/wrapper.go": "6b7e55758ebdbc916505560a19835968048dcb0c62301e236892eebbc97e5cad",
+    "pkg/core/dependency8288/native_integration_test.go": "acb8fac8238cbdd198c0c8837312cd709acfced355f1ed693a6f15ed759af2c0",
+    "pkg/txpool/dependency8288.go": "be4251a5b4d13da03fa0c2757f24611e5f4b59076ae13657e0cd66b292060884",
+    "pkg/txpool/dependency8288_test.go": "3fb112cb376dd8fc1975b5bd21e9836565047dfba9104ffc2bb73b8d58cac2a9",
+    "pkg/node/dependency8288_peer.go": "6edf6eda6f77463c1e4cd14a166eb6b2b40d33e4fd7843fb9c78327c73fd7fc6"
+  },
+  "logs": {
+    "/tmp/eth2030-mode5-priority-native-final.log": "1ed74553e3dd18108e0220f8361e2ad1b4805b0497e2bd25ebccc62a2aac14da",
+    "/tmp/eth2030-mode5-priority-final-race.log": "b37270cf4083ccd828cc1ea289b31e90738f4ae5664a957c897531fe193bd48c",
+    "/tmp/eth2030-mode5-priority-final-pool-race.log": "fa29675a9f28ed56e20da245032b5b74674a555590ce6a01d43b6b3b3db199df"
+  },
+  "native": "Genuine direct/recursive/merge/prune/mixed/deep, full-active/pruning/peer recovery, wide17 IL and independent service controls passed; native node devnet deferred per user instruction",
+  "race": "Full dependency/txpool/node suites passed; final added pool provenance/accessor controls passed in dependency/txpool suites",
+  "tools": "Affected vet and CLI builds passed",
+  "remaining": [
+    "Complete latest CL schema/PTC/producers and authenticated PQ IL/builder",
+    "Latest registration contracts and full wallet key/submission tooling",
+    "Queued/includable and reorg/expiry/performance campaign",
+    "Final full-source checks, complete independent devnet, Dora and exact-head CI before PR"
+  ]
+}

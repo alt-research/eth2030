@@ -287,6 +287,14 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 	if SameActive(pruned, []*VerifiedWrapper{direct}) {
 		t.Fatal("pruned round retained a discarded transaction")
 	}
+	peer, err := round.AsPeerInput()
+	if err != nil || !peer.IsPeerInput() {
+		t.Fatal("genuine aggregate lost peer provenance", err)
+	}
+	recovered, err := BuildRound(ctx, r, []*VerifiedWrapper{peer}, extensions(), pruned)
+	if err != nil || !SameActive(recovered, []*VerifiedWrapper{direct}) {
+		t.Fatal("own/pruned plus genuine peer material lost the complete active set", err)
+	}
 	w.DirectProofs[0][0] ^= 1
 	raw, _ = EncodeWrapper(w)
 	if _, err = VerifyWrapper(ctx, raw, extensions(), nil, r); !errors.Is(err, ErrRejected) {

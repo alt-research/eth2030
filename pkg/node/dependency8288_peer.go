@@ -296,7 +296,7 @@ func (m *mode5Network) runPeer(id string, transport p2p.Transport) error {
 				err = m.node.txPool.AdmitVerifiedDependency8288(admitCtx, accepted)
 			} else {
 				var verified *dependency8288.VerifiedWrapper
-				verified, err = m.node.txPool.AdmitDependencyWrapper(admitCtx, full, m.node.dependency8288Runner)
+				verified, err = m.node.txPool.AdmitPeerDependencyWrapper(admitCtx, full, m.node.dependency8288Runner)
 				if err == nil {
 					accepted, acceptedID = verified, packet.ID
 				}

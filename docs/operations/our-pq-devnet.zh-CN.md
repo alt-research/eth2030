@@ -1,13 +1,12 @@
 # 启动和运维我们自己的完整 PQ/8288 devnet
 
-本文启动的是 **ETH2030 自己的网络**：ETH2030 原生 EL、我们维护的
-Lighthouse CL/VC、我们的 PQ genesis、Dora 和遥测收集器。无需加入官方网络，
-也不依赖官方 Bogotá devnet-3 镜像发布。官方规范和独立客户端用于后续兼容性验收。
+本文启动的是 **ETH2030 自己的独立 PQC/8288 网络**：ETH2030 原生 EL、我们维护的
+Lighthouse CL/VC、我们的 PQ genesis、真实 8288 聚合 worker、Dora 和遥测收集器。
 
 主配置为 `pq8288-87000095-sighash-v1`，从 genesis 激活本项目已集成的 PQ/8288
 规则。它保留真实 SDK 聚合、完整/剥离交易共同的 signature-hash ID、XMSS 签名历史
-和 genesis 绑定。这是经过明确授权的私有组合，不要把 `bogotaDevnet3` 加进同一个
-genesis：Bogotá 未聚合 PROOF 交易有另一套交易 ID 和配置选择。
+和 genesis 绑定。这是经过明确授权并有独立身份的组合；EL、CL、genesis、聚合器和
+恢复工具必须始终选择同一 profile。
 
 以下命令按顺序在 **Bash** 中执行。所有 `/absolute/...` 均须替换为本机绝对路径。
 生成新链和恢复已有链是两条不同流程；已有链直接从第 11 节开始，不能重复生成密钥。
@@ -24,6 +23,7 @@ EL/CL observer。共 128 个验证者。Dora 同时连接两组生产节点，�
 | EL metrics | 节点指标 | 49004 / 49014 / 49024 |
 | CL1 / CL2 / CL3 | 我们的 Lighthouse fork | Beacon HTTP 49152 / 49252 / 49352 |
 | VC1 / VC2 | 独立的验证者进程和签名历史 | 无公开端口 |
+| 8288 聚合 worker | `pq8288-worker`；当前由 EL 按任务拉起并监督 | stdin/stdout；无 HTTP 端口 |
 | Dora | 我们的 Dora fork，含当前 PQ schema | 49080 |
 | Collector | OTLP HTTP；容器内另有 gRPC | 49418 |
 
@@ -135,6 +135,9 @@ docker build \
 
 docker run --rm "$EL_IMAGE" --version
 docker run --rm --entrypoint sha256sum "$EL_IMAGE" /usr/local/bin/pq8288-worker
+printf '%s\n' '{"Version":2,"Action":"ready"}' | \
+  docker run --rm -i --network none --entrypoint pq8288-worker "$EL_IMAGE" --serve-one | \
+  jq -e '.Version==2 and .Status=="ready" and .LeanVMRevision=="17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b"'
 docker image inspect "$EL_IMAGE" \
   --format 'id={{.Id}} source={{index .Config.Labels "org.opencontainers.image.revision"}} profile={{index .Config.Labels "org.eth2030.pq.profile"}}'
 test "$(docker image inspect "$EL_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$EL_REVISION"
@@ -468,7 +471,7 @@ PY
 目前记录的性能缺口：host-mounted 保留库启动曾测得生产 EL 约 368 秒、observer 约
 727 秒，超过 helper 原有 300 秒门槛。超时不等于数据库损坏；应保存失败报告和日志，
 检查进程是否仍在恢复，不能重跑 first start、删库、加初始化参数，或把更长 timeout
-写成已通过原验收。该问题的修复和重新测量见运维/互操作开发计划。
+写成已通过原验收。该问题的修复和重新测量见本网络的聚合服务与运维开发计划。
 
 CL 升级使用已完成源码、构建和测试验证的镜像：
 
@@ -567,16 +570,27 @@ CL 修改必须按 CL 仓库的 Makefile/preset/feature 矩阵执行 `cargo chec
 - Dora 实际 transaction inventory、历史查询和正常停机/恢复。
 - 全部适用 CI 对应最终提交通过；PR 内容使用英文。
 
-## 16. Bogotá 兼容性工作单独管理
+## 16. 8288 聚合服务的职责与验收边界
 
-运行以上**我们自己的网络**不需要官方 Bogotá 发布。独立的 Bogotá 兼容测试网使用
-另一套新目录、新 genesis 和交易身份，不能改写本网络的 profile 或复用已经签名的
-验证者来拼装它。官方 `FRAMES_ENABLED`/Gloas、独立 EL 的双向交易传播和载荷导入、
-共同 validator finality、restart/observer 互操作，完成后应记录各客户端准确 source。
+EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**是两个不同的实际
+执行路径。前者由 EL 提取交易 claim/公开签名，调用 `pq8288-worker` 生成真实聚合证明，
+再由 EL 用固定 SDK 验证精确 claim 集合，最后把证明和依赖承诺放进区块并传播。
+后者由 Lighthouse 内嵌的原生 SDK 处理共识签名，不能代替前者的验收。
 
-参考：[Bogotá devnet-3 规范](https://notes.ethereum.org/@ethpandaops/bogota-devnet-3)、
-[本轮工作清单](../reviews/bogota-interop-operations/CHECK.md)、
+当前 EL worker 的实际服务模型是：`--pq8288.worker` 指定程序，
+`--pq8288.worker-sha256` 固定构建收据，`--pq8288.worker-jobs 2` 限制并发。
+每个任务通过 stdin/stdout 交换有界公开材料，完成后退出以释放原生内存；取消会终止
+并回收实际子进程。它不是一个已经部署的常驻独立 HTTP 聚合容器。
+
+第 4 节的 `ready` 请求验证真实 SDK 可以加载，但不能单独证明聚合链路正常。
+必须同时完成第 10 节的真实交易、非空 proof、精确 claims、损坏 proof/改变 claim
+负例以及 canonical/finalized 区块验证。只看 CL 的共识 proof 不算 8288 验收。
+
+本轮继续检查并补齐独立聚合服务的部署、健康状态、有界请求、取消/退出、服务不可用
+时的安全行为与重启恢复。外部聚合结果不能代替各 EL 自身的真实 SDK 验证；聚合服务
+只处理公开材料，不能持有验证者密钥或初始化签名历史。具体启动命令和验收证据随实现
+完成后补入本文，不能把未实现的独立服务写成已经可用。
+
+参考：[本轮工作清单](../reviews/pq8288-operations/CHECK.md)、
 [现有私有网络完整验收](../reviews/pq-full-devnet/RESULTS.md)、
 [最新组合及历史保留验收](../reviews/bogota-devnet3-composition/STATUS.md)。
-官方测试 release、镜像或 genesis 未发布时应明确记录，不把候选分支或单 EL harness
-标成已通过官方发布版跨客户端验收。

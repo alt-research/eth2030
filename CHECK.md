@@ -865,11 +865,11 @@ See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
 
 Detailed source identities, evidence and limits: docs/reviews/pq-full-devnet/.
 
-## 2026-12-07: Bogota interoperability and operations
+## 2026-12-07: Independent PQC/8288 services and operations
 
 - [ ] Complete the build/genesis/EL/CL/VC/Dora operations runbook with per-stage verification.
-- [ ] Qualify pinned official Bogota cross-client interoperability with real validator finality.
+- [ ] Qualify our own 8288 aggregation service end to end, separately from CL PQ consensus aggregation.
 - [ ] Diagnose and reduce retained database startup without changing test deadlines or expected roots.
 - [ ] Preserve private 8288/PQ behavior and complete signing histories; pass local acceptance and exact-head CI before formal PR review.
 
-Detailed checklist: docs/reviews/bogota-interop-operations/CHECK.md.
+Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.

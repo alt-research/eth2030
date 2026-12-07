@@ -2,8 +2,8 @@
 
 For the complete build, key/genesis creation, EL/CL/VC/Dora startup and retained
 operations procedure, see [our own devnet operations guide](../../../docs/operations/our-pq-devnet.zh-CN.md).
-It starts this project's integrated private network; official Bogota release
-availability is a separate interoperability gate.
+It starts this project's independent PQC/8288 network, including the real
+transaction-proof aggregation worker and the separate CL consensus prover.
 
 ## Full Docker service campaign
 

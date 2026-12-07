@@ -1948,3 +1948,17 @@ complete keys/signing histories and evidence, then finish every8288 gap before
 starting the new full-network acceptance. No new persistent devnet has been
 started. The active49080 stack and the three paused stacks are being audited
 by exact Compose project/mount identities before runtime removal.
+
+2026-12-08 old runtime cleanup completed: all four old Compose stacks and three
+standalone recovery containers are removed (45 containers/four networks).
+Active signers stopped before the other services, including observer profiles.
+A new independent APFS-cloned primary snapshot verifies3388 entries and all
+three native EL exports; both primary histories preserve every previous leaf.
+All eight old signing databases pass integrity checks, retaining1091841 leaf
+reservations. Forty-five compressed runtime logs, original host data, keys,
+histories and prior backups remain preserved. All four primary runtime images
+also exist in the build VM, so the dedicated8GiB service VM and its verified-
+exported runtime data are retired. Only the build VM remains running; no new
+persistent devnet was started. Disk availability is now about14GiB. Evidence:
+docs/reviews/draft8288-runtime/old-devnet-cleanup.json. Finish all implementation
+and audit gaps before the next complete independent devnet acceptance.

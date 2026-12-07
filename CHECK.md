@@ -1,9 +1,9 @@
 ## 2026-12-08: Clean old devnets before final8288 acceptance
 
-- [ ] Inventory all old owned runtime stacks and their exact storage mounts.
-- [ ] Stop active signers first, then cleanly stop remaining old services.
-- [ ] Verify current complete snapshots and every used signing history before removing runtime resources.
-- [ ] Remove only identified old devnet containers/networks; retain source, keys/history, backups and evidence.
+- [x] Inventory all old owned runtime stacks and their exact storage mounts.
+- [x] Stop active signers first, then cleanly stop remaining old services.
+- [x] Verify current complete snapshots and every used signing history before removing runtime resources.
+- [x] Remove only identified old devnet containers/networks; retain source, keys/history, backups and evidence.
 - [ ] Finish the complete8288/CL/EL/service/PQ-IL/builder audit and implementation.
 - [ ] Start the new complete independent devnet acceptance only after those gaps are closed.
 

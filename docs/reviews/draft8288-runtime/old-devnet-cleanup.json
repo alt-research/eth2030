@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-08",
+  "status": "old_runtimes_removed",
+  "removed_compose_projects": [
+    "eth2030-pq-6ebd3c107c",
+    "eth2030-pq-d54913592d",
+    "eth2030-pq-f9dcb15305",
+    "eth2030-pq-37c48b2a11"
+  ],
+  "removed_containers": 45,
+  "removed_project_networks": 4,
+  "retired_vm": "eth2030-pq-service",
+  "retired_vm_runtime_data_removed_after_verified_exports": true,
+  "retained_build_vm": "eth2030-pq",
+  "preserved_signing_databases": 8,
+  "preserved_leaf_reservations": 1091841,
+  "preserved_runtime_logs": 45,
+  "current_primary_cold_snapshot": ".eth2030-pq-service-stopped-cleanup-20261208-a.receipt",
+  "current_primary_snapshot_entries": 3388,
+  "current_primary_native_execution_exports": 3,
+  "current_primary_backup_receipt_sha256": "909f5abc5de788b13a469d9851efb64a7945f260ef19f0f749cbc7755a9d928e",
+  "all_primary_runtime_images_retained_in_build_vm": true,
+  "host_data_keys_histories_and_prior_backups_preserved": true,
+  "new_persistent_devnet_started": false,
+  "next_gate": "Finish every8288 implementation/audit gap before starting complete new-genesis devnet acceptance"
+}

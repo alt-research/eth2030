@@ -635,3 +635,5 @@ EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**
 参考：[本轮工作清单](../reviews/pq8288-operations/CHECK.md)、
 [现有私有网络完整验收](../reviews/pq-full-devnet/RESULTS.md)、
 [最新组合及历史保留验收](../reviews/bogota-devnet3-composition/STATUS.md)。
+
+当前缺口与验收边界见 [独立 PQC/8288 审计](../reviews/pq8288-operations/GAPS.md)。区块聚合出块、CL 共识聚合和 mempool wrapper 递归广播分别验收；启动成功不能替代完整协议覆盖。

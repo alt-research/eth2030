@@ -67,3 +67,11 @@ controls pass normally and with optimization; all 25 current runbook Bash blocks
 parse. Actual EL/service image source a8856f60 passes offline binary version and
 native SDK readiness. CL and explorer source builds and full process acceptance
 remain in progress.
+
+The published 8288 source is rechecked at 7188434f. Our private profile keeps its
+authorized signature-hash identity and pinned SDK. The audit distinguishes live
+block aggregation from absent node mempool-wrapper admission/broadcast/pruning;
+no component or service test is counted as completing that production pipeline.
+The genuine service recovery test and both native adversarial subcases are now
+mandatory in the source-bound SDK evidence controller. Existing required tests
+and immutable expected roots remain unchanged.

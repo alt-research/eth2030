@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-07",
+  "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "2c87c027c9bcbbcb85685390f881d802e7978706",
+  "implementation_commit": "b37f958d4f1d746ea7bea57210d41324ac22835b",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -79,6 +79,5 @@
   ],
   "public_activation": false,
   "independent_cl_finality": false,
-  "ecosystem_qualified": false,
-  "tested_source": "2c87c027c9bcbbcb85685390f881d802e7978706"
+  "ecosystem_qualified": false
 }

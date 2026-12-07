@@ -93,3 +93,18 @@ failed full-suite log remains preserved and final full runs will be repeated.
 The retained observer backup is copied with its guard intact, leaving the live
 network untouched. Its isolated baseline FileDB open measures175.526 seconds;
 CPU profiling and WAL-read attribution are in progress.
+
+CPU profiling attributes87% of sampled work to WAL recovery, chiefly serial
+materialized-value open/read/close and small positional journal reads, rather
+than eager value loading. Bounded16-way recovery checks keep index publication
+single-threaded, join every worker before errors, and process values above64KiB
+serially. Existing materialized comparisons are limited to expected bytes plus
+one, avoiding allocation growth from corrupt oversized files. The first isolated
+candidate measures75.063 seconds versus175.526 baseline on the same preserved
+155k-file observer backup; this is a storage-only measurement, not whole-node
+readiness. A64KiB metadata reader skips historical value gaps. Its first race
+run catches accidental shared cache use during parallel value reads; that
+experiment is stopped and its copy quarantined. Independent positional value
+reads fix the race, and the complete rawdb race suite passes35.801 seconds.
+A fresh APFS-cloned original backup is used for the corrected measurement.
+No original WAL, guard, root, skip or readiness deadline is changed.

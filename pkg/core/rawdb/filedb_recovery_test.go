@@ -3,6 +3,7 @@ package rawdb
 import (
 	"bytes"
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -232,5 +233,111 @@ func TestFileDBRecoveryFailureRetainsJournalForAtomicRetry(t *testing.T) {
 		if got, err := db.Get([]byte(key)); err != nil || string(got) != "committed" {
 			t.Fatalf("retry lost %s: %q %v", key, got, err)
 		}
+	}
+}
+
+func TestFileDBRecoveryMixedCommittedKeysLargeValuesAndFailureJoin(t *testing.T) {
+	for _, broken := range []bool{false, true} {
+		t.Run(fmt.Sprint(broken), func(t *testing.T) {
+			dir := t.TempDir()
+			db, err := NewFileDB(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			keys := make([]string, 257)
+			originals := make(map[string]os.FileInfo)
+			for i := range keys {
+				key := fmt.Sprintf("retained/%04d", i)
+				keys[i] = key
+				if err := db.Put([]byte(key), []byte("materialized")); err != nil {
+					t.Fatal(err)
+				}
+				if i%3 == 0 {
+					originals[key], err = os.Stat(db.keyPath([]byte(key)))
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if err := db.Close(); err != nil {
+				t.Fatal(err)
+			}
+			var wal []byte
+			for _, key := range keys {
+				wal = append(wal, recoveryRecord(walPut, key, "obsolete")...)
+			}
+			wal = append(wal, walCommit)
+			large := string(bytes.Repeat([]byte{0xa5}, 128<<10))
+			for i, key := range keys {
+				value := "materialized"
+				if i%3 == 1 {
+					value = "repaired"
+				}
+				if i == 256 {
+					value = large
+				}
+				op := walPut
+				if i%3 == 2 {
+					op = walDelete
+				}
+				wal = append(wal, recoveryRecord(op, key, value)...)
+			}
+			wal = append(wal, walCommit)
+			wal = append(wal, recoveryRecord(walPut, keys[0], "uncommitted")...)
+			if err := os.WriteFile(FileDBValuePath(dir, []byte(keys[1])), bytes.Repeat([]byte{0xff}, 2<<20), 0600); err != nil {
+				t.Fatal(err)
+			}
+			journal := FileDBJournalPath(dir)
+			if err := os.WriteFile(journal, wal, 0600); err != nil {
+				t.Fatal(err)
+			}
+			blocked := FileDBValuePath(dir, []byte(keys[1])) + ".tmp"
+			if broken {
+				if err := os.Mkdir(blocked, 0700); err != nil {
+					t.Fatal(err)
+				}
+				if db, err := NewFileDB(dir); err == nil {
+					db.Close()
+					t.Fatal("accepted failed recovery")
+				}
+				retained, err := os.ReadFile(journal)
+				if err != nil || !bytes.Equal(retained, wal) {
+					t.Fatal("failed recovery discarded committed intents", err)
+				}
+				if err := os.Remove(blocked); err != nil {
+					t.Fatal(err)
+				}
+			}
+			db, err = NewFileDB(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer db.Close()
+			for i, key := range keys {
+				got, err := db.Get([]byte(key))
+				if i%3 == 2 {
+					if !errors.Is(err, ErrNotFound) {
+						t.Fatal("deleted key resurrected", i, err)
+					}
+					continue
+				}
+				want := "materialized"
+				if i%3 == 1 {
+					want = "repaired"
+				}
+				if i == 256 {
+					want = large
+				}
+				if err != nil || string(got) != want {
+					t.Fatal("final committed value differs", i, err)
+				}
+				if before := originals[key]; before != nil {
+					after, err := os.Stat(FileDBValuePath(dir, []byte(key)))
+					if err != nil || !os.SameFile(before, after) {
+						t.Fatal("unchanged committed file replaced", i, err)
+					}
+				}
+			}
+		})
 	}
 }

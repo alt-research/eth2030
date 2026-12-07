@@ -13,6 +13,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"sort"
@@ -351,7 +352,8 @@ func (db *FileDB) replayWAL() error {
 	committed := make(map[string]intent)
 	pending := make(map[string]intent)
 	var pos int64
-	read := func(offset int64, dst []byte) error { _, err := f.ReadAt(dst, offset); return err }
+	reader := &fileDBWALReader{source: f}
+	read := reader.read
 parse:
 	for pos < size {
 		var tag [1]byte
@@ -405,33 +407,81 @@ parse:
 		keys = append(keys, key)
 	}
 	sort.Strings(keys)
-	for _, key := range keys {
+	// Recovery checks every final committed value. Bound parallel filesystem
+	// reads on shared/remote mounts, where serial open/read/close dominated real
+	// retained startup. Index publication stays single-threaded after all workers
+	// join. Large values run serially so their allocation budget is unchanged.
+	type recovered struct {
+		changed bool
+		err     error
+	}
+	results := make([]recovered, len(keys))
+	recoverKey := func(i int) recovered {
+		key := keys[i]
 		record := committed[key]
+		if record.op == walDelete {
+			return recovered{true, db.removeDataFiles([]byte(key))}
+		}
 		path := db.keyPath([]byte(key))
 		if name, ok := db.index[key]; ok {
 			path = db.indexedPath([]byte(key), name)
 		}
-		if record.op == walDelete {
-			if err := db.removeDataFiles([]byte(key)); err != nil {
-				return err
-			}
-			delete(db.index, key)
-			continue
-		}
-
 		value := make([]byte, int(record.size))
 		if len(value) > 0 {
-			if err := read(record.offset, value); err != nil {
-				return err
+			// The metadata page belongs only to the serial parser. Concurrent
+			// final-value reads use the file's independent positional I/O.
+			if _, err := f.ReadAt(value, record.offset); err != nil {
+				return recovered{err: err}
 			}
 		}
-		if existing, err := os.ReadFile(path); err == nil && bytes.Equal(existing, value) {
-			continue
+		// A corrupted oversized value must not expand sixteen parallel read
+		// allocations. One extra byte distinguishes a matching file from a
+		// longer one while preserving the exact-byte recovery check.
+		if file, err := os.Open(path); err == nil {
+			existing, readErr := io.ReadAll(io.LimitReader(file, int64(record.size)+1))
+			closeErr := file.Close()
+			if readErr == nil && closeErr == nil && bytes.Equal(existing, value) {
+				return recovered{}
+			}
 		}
-		if err := db.writeDataFile([]byte(key), value); err != nil {
-			return err
+		return recovered{true, db.writeDataFile([]byte(key), value)}
+	}
+	const workers = 16
+	const parallelValueLimit = 64 << 10
+	work := make(chan int)
+	var wait sync.WaitGroup
+	for range workers {
+		wait.Add(1)
+		go func() {
+			defer wait.Done()
+			for i := range work {
+				results[i] = recoverKey(i)
+			}
+		}()
+	}
+	for i, key := range keys {
+		if committed[key].size <= parallelValueLimit {
+			work <- i
 		}
-		db.index[key] = ""
+	}
+	close(work)
+	wait.Wait()
+	for i, key := range keys {
+		if committed[key].size > parallelValueLimit {
+			results[i] = recoverKey(i)
+		}
+	}
+	// Never discard the WAL or return a DB while recovery workers can still write.
+	for i, key := range keys {
+		result := results[i]
+		if result.err != nil {
+			return result.err
+		}
+		if committed[key].op == walDelete {
+			delete(db.index, key)
+		} else if result.changed {
+			db.index[key] = ""
+		}
 	}
 
 	return nil

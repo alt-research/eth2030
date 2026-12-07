@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react';
 import { THEME_KEY } from '@/lib/theme';
 
-/** Follows the system setting until the reader picks a theme; the choice is remembered. The PQAI
- *  tracker keeps its own theme switch, so both write <html> and the tracker root, and this one
- *  watches <html> to keep its label right when the other is used. */
+/** Follows the system setting until the reader picks a theme; the choice is remembered. It
+ *  watches <html> so its label stays right if the theme changes another way. */
 export function ThemeButton() {
   const [next, setNext] = useState<'light' | 'dark' | null>(null);
 
@@ -34,9 +33,6 @@ export function ThemeButton() {
       aria-label={`Switch to the ${next} theme`}
       onClick={() => {
         document.documentElement.dataset.theme = next;
-        document.querySelectorAll<HTMLElement>('[data-pq-root]').forEach((root) => {
-          root.dataset.theme = next;
-        });
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch {

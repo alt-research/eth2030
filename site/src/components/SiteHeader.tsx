@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ThemeButton } from './ThemeButton';
 
 export interface SearchItem {
-  kind: 'Page' | 'EIP' | 'Chain';
+  kind: 'Page' | 'EIP';
   title: string;
   sub: string;
   href: string;
@@ -18,7 +18,6 @@ export const MENU = [
   { href: '/roadmap/', label: 'Roadmap' },
   { href: '/eips/', label: 'EIPs' },
   { href: '/pq-roadmap/', label: 'PQ notes' },
-  { href: '/pqai/', label: 'PQAI tracker' },
 ] as const;
 
 /** Page name for the crumb next to the logo, from the path and the names of EIPs and chains. */

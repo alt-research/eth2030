@@ -29,3 +29,5 @@ The user explicitly scopes this work to our own independent devnet.
 - [x] Reorder the own-network runbook into one executable path: limit36 before start, one monitor at a time, service outage/recovery, three transports, complete workload, cold explorer/history inspections and full native-volume backup.
 - [x] Pass 47 operations controls in normal and optimized Python, including unchanged identity vectors; parse all30 Bash blocks and embedded Python.
 
+
+- [x] Reproduce the full stopped-network restart failure before any mutation, then support clean cold recovery without RPC probes; reject missing/unclean/partially live states and resume collector/Dora without initialization. All49 operations controls pass normally and under -O.

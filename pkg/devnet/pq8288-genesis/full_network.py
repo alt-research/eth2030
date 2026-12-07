@@ -380,6 +380,21 @@ def observer(root):
     print(json.dumps({'observer_started': True, 'el_caught_up_to': baseline['hash']}), flush=True)
 
 
+def restart_baseline(root):
+    value = metadata(root)
+    ids = docker('ps', '-a', '--filter', 'label=com.docker.compose.project='+value['project'],
+                 '--format', '{{.ID}}').split()
+    if not ids:
+        raise ValueError('owned services are missing; refusing to initialize a recovery')
+    processes = json.loads(docker('inspect', *ids))
+    if all(not info['State']['Running'] for info in processes):
+        # A cold recovery has no RPC server. Require every actual owned service
+        # to have exited cleanly, rather than swallowing a live RPC failure.
+        import cold_snapshot
+        return {'cold_resume': True, 'processes': cold_snapshot.stopped_processes(root)}
+    return status(root)
+
+
 def restart(root, transport, cl_image=None):
     value = metadata(root)
     if value['phase'] not in ['running', 'running-initial'] or transport not in MODES:
@@ -390,7 +405,8 @@ def restart(root, transport, cl_image=None):
         if not (root/f'keys/vc-{index}/slashing_protection.sqlite').is_file():
             raise ValueError('missing complete signing history; refusing initialization')
     storage.inspect(value, docker)
-    before = status(root)
+    before = restart_baseline(root)
+    cold_resume = before.get('cold_resume') is True
     upgrade = image(cl_image) if cl_image else None
     write_json(root/'captures'/f'before-{transport}-{int(time.time())}.json', before, True)
     compose(root, 'stop', 'vc-1', 'vc-2')
@@ -399,7 +415,8 @@ def restart(root, transport, cl_image=None):
         state = json.loads(docker('inspect', container))[0]['State']
         if state['Running'] or state['ExitCode'] != 0 or state['OOMKilled']:
             raise ValueError('signer did not stop cleanly; preserve history and investigate')
-        with sqlite3.connect(f'file:{root}/keys/vc-{index}/slashing_protection.sqlite?mode=ro', uri=True) as history:
+        path = root/f'keys/vc-{index}/slashing_protection.sqlite'
+        with sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True) as history:
             if history.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
                 raise ValueError('complete signer database failed integrity checking')
     backup = root/'backups'/f'before-{transport}-{int(time.time())}'
@@ -424,6 +441,8 @@ def restart(root, transport, cl_image=None):
     value['transport'], value['phase'], value['restarted_at'] = transport, 'running', int(time.time())
     write_json(root/'campaign.json', value)
     start_prover(root)
+    if cold_resume:
+        compose(root, 'up', '-d', '--no-deps', 'collector')
     compose(root, 'up', '-d', '--no-deps', *[f'el-{i}' for i in range(1, count+1)])
     for index in range(1, count+1):
         wait_for('EL retained-history restart', lambda: rpc(index, 'eth_chainId', []) == '0x539', timeout=300)
@@ -436,7 +455,9 @@ def restart(root, transport, cl_image=None):
     for index in range(2, count+1):
         wait_for('CL retained-history restart', lambda: rest(index, '/eth/v1/node/identity')['data'])
     compose(root, 'up', '-d', '--no-deps', 'vc-1', 'vc-2')
-    print(json.dumps({'restarted': transport, 'backups': str(backup)}), flush=True)
+    if cold_resume:
+        compose(root, 'up', '-d', '--no-deps', 'dora')
+    print(json.dumps({'restarted': transport, 'backups': str(backup), 'cold_resume': cold_resume}), flush=True)
 
 
 if __name__ == '__main__':

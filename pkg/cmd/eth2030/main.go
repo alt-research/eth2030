@@ -165,6 +165,8 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.StringVar(&cfg.PQ8288Worker, "pq8288.worker", cfg.PQ8288Worker, "pinned leanVM helper executable for the explicit private PQ8288 genesis")
 	fs.StringVar(&cfg.PQ8288WorkerSHA256, "pq8288.worker-sha256", cfg.PQ8288WorkerSHA256, "SHA-256 from the helper's actual build receipt")
 	fs.IntVar(&cfg.PQ8288WorkerJobs, "pq8288.worker-jobs", cfg.PQ8288WorkerJobs, "maximum concurrent private PQ8288 worker jobs (default 2)")
+	fs.StringVar(&cfg.PQ8288ProverURL, "pq8288.prover-url", cfg.PQ8288ProverURL, "independent PQ8288 proof generation service; verification remains local")
+	fs.StringVar(&cfg.PQ8288ProverToken, "pq8288.prover-token", cfg.PQ8288ProverToken, "path to the aggregation service authentication token")
 	fs.DurationVar(&cfg.EngineTimeout, "engine.timeout", cfg.EngineTimeout, "bounded local Engine request/build timeout (maximum 2m; does not change slot timing)")
 	fs.StringVar(&cfg.NativeConsensusFile, "native-consensus", cfg.NativeConsensusFile, "research 3SF/PQ observer configuration file (CL retains forkchoice authority)")
 	fs.StringVar(&cfg.GCMode, "gcmode", cfg.GCMode, "GC mode: archive (no pruning) or full")

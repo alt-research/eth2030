@@ -22,3 +22,14 @@ service failure/recovery and finalized transactions, then profile retained
 startup. The live private network, complete latest signer histories and all
 previous failed acceptance reports remain untouched. No root, test exclusion
 or acceptance deadline is changed.
+
+The standalone authenticated proof-generation command and bounded HTTP transport
+are implemented. Only proving can use it: readiness and all consensus/XMSS
+verification remain local, and every generated result must pass exact-claim
+matching plus local native verification. The source-pinned local-worker mode is
+preserved. The CLI gap first fails with an unknown service flag, then passes.
+Transport/authentication/bounds/cancellation controls pass under race, and the
+actual SDK integration proves, recursively prunes, rejects corrupted/subset
+proofs, observes real service counters and recovers the same endpoint without
+restarting the independent verifier. Deployment, fresh-genesis acceptance,
+retained-startup diagnosis and final full-source qualification remain open.

@@ -6,7 +6,7 @@ The user explicitly scopes this work to our own independent devnet.
 
 - [x] Write our own build-to-genesis EL/CL/VC/Dora/telemetry runbook with per-stage verification; syntax, links, actual genesis binding and Dora transaction routing checked.
 - [ ] Complete a fresh command-by-command rehearsal from source builds and new genesis.
-- [ ] Audit and document EL 8288 aggregation separately from CL PQ consensus aggregation.
+- [x] Audit and document EL 8288 aggregation separately from CL PQ consensus aggregation; identify the absent standalone proving deployment.
 - [ ] Provide an explicitly deployed aggregation service with genuine SDK proving, bounded admission/cancellation, source identity and health checks.
 - [ ] Keep exact-claim cryptographic verification local to each EL; external proof generation must never bypass consensus verification.
 - [ ] Exercise service failure/restart, actual transaction inclusion, proof/dependency commitments, peer propagation, finalized receipts and fresh observer recovery.

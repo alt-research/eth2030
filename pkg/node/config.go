@@ -19,6 +19,8 @@ type Config struct {
 	PQ8288Worker       string
 	PQ8288WorkerSHA256 string
 	PQ8288WorkerJobs   int
+	PQ8288ProverURL    string
+	PQ8288ProverToken  string
 	// DataDir is the root directory for all data storage.
 	DataDir string
 
@@ -358,6 +360,9 @@ func DefaultConfig() Config {
 
 // Validate checks configuration values for correctness.
 func (c *Config) Validate() error {
+	if (c.PQ8288ProverURL == "") != (c.PQ8288ProverToken == "") {
+		return errors.New("PQ8288 proof service requires both URL and token file")
+	}
 	if c.EngineTimeout < 0 || c.EngineTimeout > 2*time.Minute {
 		return errors.New("config: engine timeout must be between zero (default) and two minutes")
 	}

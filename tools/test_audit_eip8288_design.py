@@ -34,6 +34,12 @@ class DesignCoverageTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "checksum"):
             audit(self.folder, self.repo)
 
+    def test_companion_source_tampering_rejected(self):
+        path = self.folder / "eip-7805.related.snapshot.md"
+        path.write_text(path.read_text() + "\nchanged exclusion rule\n")
+        with self.assertRaisesRegex(ValueError, "companion source"):
+            audit(self.folder, self.repo)
+
     def test_missing_clause_span_rejected(self):
         self.edit_json("source-coverage.json", lambda spans: spans.pop(4))
         with self.assertRaisesRegex(ValueError, "gap"):

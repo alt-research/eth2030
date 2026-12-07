@@ -1756,8 +1756,13 @@ and all11 draft test scenarios:120 runtime obligations and31 context records.
 Sixteen design sections define activation/identity, mode5, exact native
 statements, gas/floor, Engine/CL retention, atomic ownership, wrappers, actual
 peer protocol, scheduling/reorg, FOCIL, builder and source-bound acceptance.
-Twelve ADRs record explicit project choices and unresolved upstream assignments.
+Fourteen ADRs record explicit project choices and unresolved upstream assignments.
 All8 tamper controls pass under normal and optimized Python; main EL binary
 build passes. This is M0 only: M1-M8 implementation/native/process qualification
 is explicitly pending, and no runtime conformance is claimed. Existing private
 genesis, source refs, runtime services and expected roots remain unchanged.
+
+Cross-spec review finds that current7805 excludes Frame transactions and both
+EL/CL IL signatures remain BLS. The design now explicitly covers a versioned
+mode5/7805 composition, XMSS IL domain/leaf reservations, and proof-aware
+IL/envelope size limits rather than claiming the existing bridge is sufficient.

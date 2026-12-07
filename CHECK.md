@@ -907,4 +907,5 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [x] Resolve or explicitly track every TBD, inconsistent example and deployment constraint.
 - [x] Define positive/negative native, integration, recovery, performance and presentation gates.
 - [x] Validate source coverage, cross-references and all8 tamper controls in normal/optimized Python; build the unchanged main client locally.
-- [ ] Pass hosted design checks and submit the English design PR.
+- [x] Submit English draft PR197 with the complete reviewable design.
+- [ ] Pass final hosted design checks and mark PR197 ready for review.

@@ -30,6 +30,10 @@ def audit(folder, repo):
     raw = (folder / "eip-8288.snapshot.md").read_bytes()
     if hashlib.sha256(raw).hexdigest() != source["snapshot_sha256"]:
         raise ValueError("Pinned source checksum differs")
+    for eip in ("7805", "8141"):
+        companion = (folder / f"eip-{eip}.related.snapshot.md").read_bytes()
+        if hashlib.sha256(companion).hexdigest() != source[f"related_{eip}_sha256"]:
+            raise ValueError("Pinned companion source checksum differs: " + eip)
     lines = raw.decode("utf-8").splitlines()
     if len(lines) != source["snapshot_lines"]:
         raise ValueError("Pinned source line count differs")

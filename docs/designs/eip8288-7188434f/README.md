@@ -5,6 +5,7 @@ Read [DESIGN.zh-CN.md](DESIGN.zh-CN.md) and the
 review, not a declaration of implemented public-profile conformance.
 
 - `eip-8288.snapshot.md`: unchanged CC0 draft at the exact pinned upstream commit.
+- `eip-7805.related.snapshot.md`, `eip-8141.related.snapshot.md`: pinned CC0 companion sources, including the Frame-exclusion and transaction-identity rules.
 - `sources.json`: source SHA-256, draft commit and implementation review baseline.
 - `requirements.json`: 120 runtime requirements and31 context/example records.
 - `source-coverage.json`: every source line and heading mapped to requirements.

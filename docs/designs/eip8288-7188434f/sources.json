@@ -7,5 +7,8 @@
   "related_8141_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
   "related_8141_sha256": "36a6a8af100ae864118620a74d744ccfda6972782a061c6f0f9426286f8d0bc3",
   "date": "2026-12-07",
-  "scope": "Complete requirements and implementation design; not runtime conformance or fresh devnet qualification."
+  "scope": "Complete requirements and implementation design; not runtime conformance or fresh devnet qualification.",
+  "related_7805_commit": "fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac",
+  "related_7805_sha256": "a4eea64d8497bdf67fe9952a271c3aed67b5e9e0e3d314fe6941a531341c9b62",
+  "related_7805_url": "https://github.com/ethereum/EIPs/blob/fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac/EIPS/eip-7805.md"
 }

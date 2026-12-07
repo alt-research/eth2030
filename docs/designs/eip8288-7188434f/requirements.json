@@ -1,0 +1,2116 @@
+[
+  {
+    "id": "FR01",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "只在新 profile 激活 dependency mode 5；其它未分配 mode 仍非法",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "未激活/6/255 拒绝，mode3 PROOF、mode4 ASSERT 各按自身规则执行",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR02",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "每帧 data 为 96*k 字节，1<=k<=256",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "长度0/95/97、257项拒绝；1/256边界通过",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR03",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "scheme word 高31字节必须为零，低字节仅接受0x10",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "每个 padding 字节逐一污染拒绝；0x11和未知scheme拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR04",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "公钥为 PK.seed16||PK.root16 原32字节；不再次哈希或颠倒",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "key与逆序key负例、native公钥向量交叉验证",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR05",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "target 必须 absent，而非零地址，resolved_target=sender",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "nil通过，address(0)拒绝，FRAMEPARAM返回sender",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR06",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "value=0、flags=0、limits.state=0",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "每个字段单独篡改拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR07",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "禁止 dependency 帧作为 atomic batch 成员或终止帧",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "当前/前驱batch flag以及失败跳过路径均拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR08",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "limits.execution 精确等于声明数*3000",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "少1/多1拒绝；重复声明也计费",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "FR09",
+    "source_section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "source_lines": [
+      56,
+      83
+    ],
+    "classification": "consensus",
+    "requirement": "dependency 帧不执行 EVM，但保留 status1、全额execution limit、state0、空日志的收据",
+    "design": "D03",
+    "owner": "EL types / VM",
+    "acceptance": "与执行帧交错时索引不移动，receipt root及FRAMEPARAM一致",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DP01",
+    "source_section": "Transaction Dependencies",
+    "source_lines": [
+      84,
+      121
+    ],
+    "classification": "consensus",
+    "requirement": "交易依赖遍历每个dependency帧，逐一解析scheme/message/key",
+    "design": "D04",
+    "owner": "EL types / crypto",
+    "acceptance": "多帧、多交易、混合普通交易的独立解析向量",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DP02",
+    "source_section": "Transaction Dependencies",
+    "source_lines": [
+      84,
+      121
+    ],
+    "classification": "consensus",
+    "requirement": "encoded message=0替换为该交易compute_sig_hash，原data保持不变",
+    "design": "D04",
+    "owner": "EL types / crypto",
+    "acceptance": "零/显式消息、两交易同key不同sig_hash、不可变wire对照",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DP03",
+    "source_section": "Transaction Dependencies",
+    "source_lines": [
+      84,
+      121
+    ],
+    "classification": "consensus",
+    "requirement": "先按scheme,data_hash,key的字节字典序排序再去重",
+    "design": "D04",
+    "owner": "EL types / crypto",
+    "acceptance": "置换、重复、相同key不同message及不同key同message向量",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DP04",
+    "source_section": "Transaction Dependencies",
+    "source_lines": [
+      84,
+      121
+    ],
+    "classification": "consensus",
+    "requirement": "block dependencies 是所有被包含交易依赖的去重并集",
+    "design": "D04",
+    "owner": "EL types / crypto",
+    "acceptance": "shared claim、tx乱序、空块、被排除tx的负例",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DP05",
+    "source_section": "Transaction Dependencies",
+    "source_lines": [
+      84,
+      121
+    ],
+    "classification": "consensus",
+    "requirement": "签名hash覆盖完整帧data中的零占位，不能填回自身hash",
+    "design": "D04",
+    "owner": "EL types / crypto",
+    "acceptance": "oracle重算签名preimage；回写占位导致签名失败",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "VI01",
+    "source_section": "Transaction Execution Visibility",
+    "source_lines": [
+      122,
+      137
+    ],
+    "classification": "consensus",
+    "requirement": "FRAMEPARAM(0x02,i)返回mode5，0x04返回原始data长度",
+    "design": "D05",
+    "owner": "EL VM / execution",
+    "acceptance": "多帧索引、边界、不可见PROOF与可见dependency帧区分",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "VI02",
+    "source_section": "Transaction Execution Visibility",
+    "source_lines": [
+      122,
+      137
+    ],
+    "classification": "consensus",
+    "requirement": "FRAMEDATACOPY复制原始96字节三元组，零message仍为零",
+    "design": "D05",
+    "owner": "EL VM / execution",
+    "acceptance": "截断copy、越界、zero sentinel与真实消息分别核验",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "VI03",
+    "source_section": "Transaction Execution Visibility",
+    "source_lines": [
+      122,
+      137
+    ],
+    "classification": "consensus",
+    "requirement": "默认/VERIFY/SENDER可按正常8141可见性检查依赖",
+    "design": "D05",
+    "owner": "EL VM / execution",
+    "acceptance": "account从storage取可信key，禁止只检查任意攻击者key",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "VI04",
+    "source_section": "Transaction Execution Visibility",
+    "source_lines": [
+      122,
+      137
+    ],
+    "classification": "consensus",
+    "requirement": "不能把PROOF禁读限制误套到dependency帧，也不能擅自改变HASCLAIM规则",
+    "design": "D05",
+    "owner": "EL VM / execution",
+    "acceptance": "PROOF仍禁读；mode5仅声明不自动成为mode3 HASCLAIM",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH01",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "在激活fork现有完整header之后依序附加proof hash和deps hash",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "使用fork原字段数N而非固定23；新长度N+2，旧root不变",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH02",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "proof hash为原始proof bytes的Keccak256",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "byte flip、更换proof但未改header、先限长再hash",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH03",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "空依赖必须空proof，proof hash为Keccak(empty)",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "空块与无dependency交易块；nonempty proof拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH04",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "get_deps_hash使用电路实际statement digest，同一函数绑定header与验证器",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "native导出digest/VK向量与Go独立实现逐字节一致",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH05",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "proof字节不进入header或RLP block body",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "block RLP与side-record/Engine payload分开对照",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH06",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "只持有header+proof可以验statement，只持有header+tx可以验digest",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "对两条独立路径分别篡改输入",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH07",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "原始交易trie仍存typed wire，不存交易ID或wrapper",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "full/stripped仅旧私有profile；新profile向量不可改写",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BH08",
+    "source_section": "Block Structure Modification",
+    "source_lines": [
+      142,
+      168
+    ],
+    "classification": "consensus",
+    "requirement": "proof可独立fetch/retain/prune，不能因body存在就视为proof可用",
+    "design": "D06",
+    "owner": "EL types / rawdb / Engine",
+    "acceptance": "body先到/proof后到、缺失、损坏、恢复测试",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR01",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "直接proof逐项验证依赖对应的原生SPHINCS签名",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "真签名、改key/message/signature三类拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR02",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "递归child必须先验证固定VK及准确child statement",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "假child、错claim清单、superset冒充subset拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR03",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "合并直接依赖和所有child依赖，并允许相同声明去重",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "direct+child、多child、重复child、跨层共享claim",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR04",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "按单依赖digest应用discards，最后计算规范最终依赖digest",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "删除不存在项、删除共享tx仍需claim、保留/丢弃集合边界",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR05",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "最终public inputs绑定准确deps_hash和固定AGGREGATED_VK",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "正确proof用于错digest或不同VK拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR06",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "不能信任proof旁边的claims，必须从真实tx重算",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "修改manifest但不改交易、缺失/多余claim拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR07",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "无限深递归是proof系统安全要求，不等于允许无限transport嵌套",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "多层原生merge向量；本地deadline/child资源上限不变成区块INVALID",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR08",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "SDK固定电路、协议、field/trace约束及proof序列化",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "SDK替换、错误protocol/VK、trace超过2^24边界拒绝或不予激活",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR09",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "LEANSTARK直接依赖当前必须拒绝；递归聚合STARK仍可使用",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "reserved scheme负例与SPHINCS-only递归正例同时保留",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CR10",
+    "source_section": "Recursive STARK Proof Structure",
+    "source_lines": [
+      169,
+      224
+    ],
+    "classification": "crypto",
+    "requirement": "新profile不能沿用私有Keccak(claim list)冒充电路digest",
+    "design": "D07",
+    "owner": "SDK / EL worker",
+    "acceptance": "私有既有根值不变；跨profile digest互验失败",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BV01",
+    "source_section": "Block Validity Rules",
+    "source_lines": [
+      225,
+      234
+    ],
+    "classification": "consensus",
+    "requirement": "header deps hash等于所有交易的实际依赖digest",
+    "design": "D06",
+    "owner": "EL importer",
+    "acceptance": "缺失、额外、错序、错message的承诺拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BV02",
+    "source_section": "Block Validity Rules",
+    "source_lines": [
+      225,
+      234
+    ],
+    "classification": "consensus",
+    "requirement": "proof长度不超过1048576，在hash/SDK之前检查",
+    "design": "D06",
+    "owner": "EL importer",
+    "acceptance": "1048576/1048577边界与预分配资源测试",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BV03",
+    "source_section": "Block Validity Rules",
+    "source_lines": [
+      225,
+      234
+    ],
+    "classification": "consensus",
+    "requirement": "proof hash等于实际payload proof的Keccak",
+    "design": "D06",
+    "owner": "EL importer",
+    "acceptance": "truncation、trailing bytes、proof替换拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BV04",
+    "source_section": "Block Validity Rules",
+    "source_lines": [
+      225,
+      234
+    ],
+    "classification": "consensus",
+    "requirement": "空依赖只接受显式空proof；有依赖必须成功原生验proof",
+    "design": "D06",
+    "owner": "EL importer",
+    "acceptance": "null与空分开，缺失材料unavailable；空proof不能授权",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BV05",
+    "source_section": "Block Validity Rules",
+    "source_lines": [
+      225,
+      234
+    ],
+    "classification": "consensus",
+    "requirement": "交易仍须满足全部8141及其它交易类型规则",
+    "design": "D06",
+    "owner": "EL importer",
+    "acceptance": "nonce、payer、fees、rollback、receipts/root失败即拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN01",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "ExecutionPayload携带dependencyProof，版本由激活fork选定",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "所有生产get/newPayload与builder变体往返，不私造官方版本号",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN02",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "newPayload对过长、格式错误、空依赖非空proof及确定验签失败返回INVALID",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "各原因独立fixture，并验证latestValidHash处理",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN03",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "本地verifier不可用/超时/崩溃不能返回INVALID",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "进程kill、队列满、checksum错、网络prover断开返回SYNCING或error",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN04",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "getPayload将准确选中交易聚合为一个proof并填入payload",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "wrapper-only输入、FOCIL+wrapper并集和候选变化",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN05",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "blockHash必须覆盖重建的完整header及两项承诺",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "proof有效但header hash错仍INVALID",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN06",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "验证proof可与execution并行但提交必须等待两者成功",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "cancellation、任一失败、共享state无提前写入",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN07",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "CL用ByteList[1048576]保存proof并承诺SSZ根",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "空/最大长度、多EL/CL codec及actual REST SSZ一致",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN08",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "历史getPayloadBodiesByHash/Range都返回proof",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "顺序、unknown block、limit、available-empty与pruned-null",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN09",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "完整proof至少保留weak-subjectivity窗口",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "边界epoch、深reorg、WS参数缺失时禁prune",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "EN10",
+    "source_section": "Engine API",
+    "source_lines": [
+      235,
+      276
+    ],
+    "classification": "consensus",
+    "requirement": "可选CL裁剪仅用原SSZ hash_tree_root替换且保留Merkle承诺",
+    "design": "D08",
+    "owner": "EL Engine / CL types",
+    "acceptance": "独立H_TR重建；不得用proof Keccak代替SSZ根",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR01",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "wrapper是RLP三项[transactions,mode,content]，不是有效链上transaction",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "非canonical RLP、arity错误、wrapper作为eth_sendRawTransaction拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR02",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "transactions项是完整Frame typed wire或已广播交易的32字节ID",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "非Frame、重复ID、错误大小、truncated typed tx拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR03",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "mode仅0或1，content两项[deps,proofs-or-proof]",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "mode未知、类型错、额外字段拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR04",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "mode0每个规范dep有且只有一个直接proof且原生验签",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "缺proof、多proof、交换proof与dep、无效signature拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR05",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "mode1恰好一个STARK且statement为deps的精确digest",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "list代替bytes、空proof、superset/subset/错VK拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR06",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "两种mode的deps都必须等于真实交易依赖的排序去重并集",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "peer声明合法但与tx不一致仍拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR07",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "每wrapper最多16个去重SPHINCS及1个STARK依赖",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "16/17边界，reserved STARK仍拒绝而非因此被允许",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR08",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "mode1每秒一个wrapper覆盖本地全部active交易",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "bounded-active窗口、空池无依赖、证明赶不上tick的行为按D10验收",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR09",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "mode0允许SPHINCS-only节点选择直接转发优化",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "默认mode1；显式mode0策略不得混入reserved STARK",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR10",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "已广播项可用hash减少流量但不改变交易身份",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "多peer不同known集、unknown ref、disconnect/reconnect、reorg",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR11",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "wrapper/FOCIL/block统一使用同一原生aggregate proof格式",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "三条路径交叉原生verify，禁止复用通用tick模拟proof",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "WR12",
+    "source_section": "Mempool Wrapper Object",
+    "source_lines": [
+      277,
+      318
+    ],
+    "classification": "mempool",
+    "requirement": "不能把wrapper proof本身当交易验证/nonce/payer/费用通过",
+    "design": "D09",
+    "owner": "EL codec / txpool",
+    "acceptance": "crypto通过但EVM prefix不合法时不准入",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP01",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "接收wrapper后先完成crypto及正常pool验证再原子发布",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "任一tx失败、验证超时、head改变时无半准入",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP02",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "included、same-sender nonce消费或其它expiry规则触发依赖裁剪",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "当前head包含、nonce替换、时间到期、state invalidation",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP03",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "每1000ms生成本轮准确mode1聚合并只发当前active快照",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "单job、tick合并、超时不发stale/superset proof",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP04",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "先复用上一轮自己的已验证aggregate",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "previous round复用，资源紧张不丢现有覆盖",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP05",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "优先移除失效依赖，再合并peer aggregate",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "pending discard优先级高于新增tx",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP06",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "peer aggregate按新增有效交易数量降序选择",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "重复/已有交易不能刷new-count；确定性tie-break",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP07",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "用户交易按priority fee降序，允许与peer aggregate交替",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "固定head准确effective fee与nonce/payer约束",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP08",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "复用proof时去掉排除交易，但保留其它交易共享的claim",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "引用计数2到1不prune，1到0再prune",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "MP09",
+    "source_section": "Recursive Mempool Aggregation",
+    "source_lines": [
+      319,
+      337
+    ],
+    "classification": "mempool",
+    "requirement": "reorg后重新验证交易/证明覆盖，不能回放签名或重用XMSS叶",
+    "design": "D10",
+    "owner": "EL txpool / scheduler",
+    "acceptance": "journal恢复完整wire及已验proof，head generation CAS",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LM01",
+    "source_section": "Mempool-Level Limits",
+    "source_lines": [
+      338,
+      347
+    ],
+    "classification": "mempool",
+    "requirement": "每transaction最多16个去重SPHINCS、1个STARK依赖",
+    "design": "D09",
+    "owner": "EL admission / resource policy",
+    "acceptance": ">16声明但<=16唯一依赖可准入；reserved scheme仍拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LM02",
+    "source_section": "Mempool-Level Limits",
+    "source_lines": [
+      338,
+      347
+    ],
+    "classification": "mempool",
+    "requirement": "每wrapper同样执行去重后的scheme数量上限",
+    "design": "D09",
+    "owner": "EL admission / resource policy",
+    "acceptance": "transaction各合法但并集17拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LM03",
+    "source_section": "Mempool-Level Limits",
+    "source_lines": [
+      338,
+      347
+    ],
+    "classification": "mempool",
+    "requirement": "上述是mempool策略，不能误加为block共识上限",
+    "design": "D09",
+    "owner": "EL admission / resource policy",
+    "acceptance": "block含>16合法依赖仍验收",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LM04",
+    "source_section": "Mempool-Level Limits",
+    "source_lines": [
+      338,
+      347
+    ],
+    "classification": "mempool",
+    "requirement": "每帧256和每交易MAX_FRAMES64与gas限制独立存在",
+    "design": "D09",
+    "owner": "EL admission / resource policy",
+    "acceptance": "全重复数据也受帧/编码/gas限制",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LM05",
+    "source_section": "Mempool-Level Limits",
+    "source_lines": [
+      338,
+      347
+    ],
+    "classification": "mempool",
+    "requirement": "byte/CPU/并发/peer与proof引用预算单独限制DoS",
+    "design": "D09",
+    "owner": "EL admission / resource policy",
+    "acceptance": "解码前限长、16child本地budget、压力和取消回收",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LM06",
+    "source_section": "Mempool-Level Limits",
+    "source_lines": [
+      338,
+      347
+    ],
+    "classification": "mempool",
+    "requirement": "限制active集合而非广播遗漏active交易",
+    "design": "D09",
+    "owner": "EL admission / resource policy",
+    "acceptance": "17个独立claim同时到来明确resource refusal，不能悄悄只发前16",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "IL01",
+    "source_section": "Extended FOCIL Data Structure",
+    "source_lines": [
+      352,
+      366
+    ],
+    "classification": "consensus",
+    "requirement": "FOCIL携带transactions,deps_hash,dependency_proof",
+    "design": "D11",
+    "owner": "CL IL types / EL bridge",
+    "acceptance": "codec与真实签名root/fork digest黄金向量",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "IL02",
+    "source_section": "Extended FOCIL Data Structure",
+    "source_lines": [
+      352,
+      366
+    ],
+    "classification": "consensus",
+    "requirement": "FOCIL deps由其真实交易并集推导，proof精确覆盖",
+    "design": "D11",
+    "owner": "CL IL types / EL bridge",
+    "acceptance": "提供错误deps_hash、少/多claim和proof替换拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "IL03",
+    "source_section": "Extended FOCIL Data Structure",
+    "source_lines": [
+      352,
+      366
+    ],
+    "classification": "consensus",
+    "requirement": "FOCIL不是普通wrapper；保留Heze slot/validator/dependent root认证边界",
+    "design": "D11",
+    "owner": "CL IL types / EL bridge",
+    "acceptance": "无签名、错committee/slot、迟到/equivocation处理不退化",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "IL04",
+    "source_section": "Extended FOCIL Data Structure",
+    "source_lines": [
+      352,
+      366
+    ],
+    "classification": "consensus",
+    "requirement": "CL与EL绑定同一套扩展字段和传输契约",
+    "design": "D11",
+    "owner": "CL IL types / EL bridge",
+    "acceptance": "两客户端独立serialize/verify，EL不伪造CL shuffling",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "AT01",
+    "source_section": "Attesters Validity Verification",
+    "source_lines": [
+      367,
+      370
+    ],
+    "classification": "consensus",
+    "requirement": "attester确定mandatory集合前验证交易正常有效性及FOCIL proof",
+    "design": "D11",
+    "owner": "CL forkchoice / EL validation bridge",
+    "acceptance": "proof有效但交易nonce/payer非法，不能强制包含",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "AT02",
+    "source_section": "Attesters Validity Verification",
+    "source_lines": [
+      367,
+      370
+    ],
+    "classification": "consensus",
+    "requirement": "local crypto unavailable不能当对方proof invalid或已验证",
+    "design": "D11",
+    "owner": "CL forkchoice / EL validation bridge",
+    "acceptance": "三态结果贯穿CL/EL边界",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "AT03",
+    "source_section": "Attesters Validity Verification",
+    "source_lines": [
+      367,
+      370
+    ],
+    "classification": "consensus",
+    "requirement": "有效dependency不能因局部没有raw签名就丢出mandatory集合",
+    "design": "D11",
+    "owner": "CL forkchoice / EL validation bridge",
+    "acceptance": "aggregate-only IL可验证、builder必须消费coverage",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU01",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "接收并统一验证FOCIL与两种mode的mempool wrapper",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "FOCIL-only、wrapper-only、混合及普通transaction输入",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU02",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "选择交易满足有效FOCIL强制包含、nonce、余额、gas等规则",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "deadline、冲突、capacity、invalid IL各有规范原因",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU03",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "收集所选交易实际deps及覆盖它们的所有direct/child proofs",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "不能只从完整签名调用Prove(nil,signatures,nil)",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU04",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "对proof并集做exact keep/prune，删除未包含交易的专属deps",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "subset、shared claim、replacement、reorg向量",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU05",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "生成单个最终recursive proof并本地再次验精确statement",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "远程prover返回错claims/假proof不进入payload",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU06",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "填ExecutionPayload proof及两项header承诺",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "build-getPayload-newPayload-commit全链一致",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU07",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "复用mempool/FOCIL相同聚合任务与proof格式",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "同一artifact可被其它EL独立verify",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BU08",
+    "source_section": "Builder Workflow with FOCIL",
+    "source_lines": [
+      371,
+      388
+    ],
+    "classification": "consensus",
+    "requirement": "builder不能用本地16wrapper/256raw/16children预算判block INVALID",
+    "design": "D12",
+    "owner": "EL builder / CL proposer",
+    "acceptance": "多层合并超过单job数量仍可接受valid block",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LE01",
+    "source_section": "Lean Ethereum Integration",
+    "source_lines": [
+      401,
+      416
+    ],
+    "classification": "crypto",
+    "requirement": "使用原生Lean SPHINCS及递归STARK，不用hash伪造verify",
+    "design": "D07",
+    "owner": "SDK / crypto adapter",
+    "acceptance": "native enable正例与disabled返回unavailable，不能fallback为success",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LE02",
+    "source_section": "Lean Ethereum Integration",
+    "source_lines": [
+      401,
+      416
+    ],
+    "classification": "crypto",
+    "requirement": "circuit处理平坦deps/witnesses/children/discards，不信任交易语义",
+    "design": "D07",
+    "owner": "SDK / crypto adapter",
+    "acceptance": "同样crypto可用于mempool、FOCIL、block，交易验证独立",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LE03",
+    "source_section": "Lean Ethereum Integration",
+    "source_lines": [
+      401,
+      416
+    ],
+    "classification": "crypto",
+    "requirement": "固定协议level VK由电路构造导出并绑定genesis",
+    "design": "D07",
+    "owner": "SDK / crypto adapter",
+    "acceptance": "构建receipt+导出VK双向自检，不接受request/peer传入的VK",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "LE04",
+    "source_section": "Lean Ethereum Integration",
+    "source_lines": [
+      401,
+      416
+    ],
+    "classification": "crypto",
+    "requirement": "将SDK/ABI/guest/VK/digest一致性作为激活门槛",
+    "design": "D07",
+    "owner": "SDK / crypto adapter",
+    "acceptance": "不同worker/SDK二进制启动失败，保留原profile",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA01",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "每dependency frame执行limit按每条声明计3000，不按唯一deps计",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "相同dep重复n次receipt execution=n*3000",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA02",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "每transaction附加proof intrinsic=30000*全部声明数",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "多帧/重复/显式message，边界溢出checked arithmetic",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA03",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "同一附加费用同时加入calldata floor",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "calldata floor绑定仍支付全额proof intrinsic",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA04",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "proof intrinsic计入transaction gas和block gas，由payer支付",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "余额、escrow、refund、tip/burn与收据cumulative对照",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA05",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "除上述外不按block proof大小再次收gas",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "同statement不同合法proof长度不改变transaction费用",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA06",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "execution revert不撤销声明/依赖也不退还相应费用",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "DEFAULT/SENDER revert、atomic失败，依赖仍验证",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA07",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "重复dependency允许但逐条计费，mempool去重限额分离",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "同时校验gas增长和唯一claim计数不增长",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA08",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "依赖帧不可因为skip改变收据索引或省略其gas",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "所有帧位置与FRAMEPARAM 05/0A/0B一致",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "GA09",
+    "source_section": "Gas Accounting",
+    "source_lines": [
+      417,
+      441
+    ],
+    "classification": "consensus",
+    "requirement": "state gas/floor/refund规则保持latest8141双维结算",
+    "design": "D05",
+    "owner": "EL fees / execution / RPC",
+    "acceptance": "floor-bound加state、不把proof费用混入state维度",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BC01",
+    "source_section": "Backwards Compatibility",
+    "source_lines": [
+      500,
+      510
+    ],
+    "classification": "activation",
+    "requirement": "新mode/header/payload字段必须显式fork激活",
+    "design": "D02",
+    "owner": "EL/CL configuration / sync",
+    "acceptance": "public presets默认关闭，未激活拒绝mode5及额外字段",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BC02",
+    "source_section": "Backwards Compatibility",
+    "source_lines": [
+      500,
+      510
+    ],
+    "classification": "activation",
+    "requirement": "普通交易行为不变，原私有mode3链解释不变",
+    "design": "D02",
+    "owner": "EL/CL configuration / sync",
+    "acceptance": "原vectors、trie/receipt/header roots、DB reopen和旧SDK证据不改",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BC03",
+    "source_section": "Backwards Compatibility",
+    "source_lines": [
+      500,
+      510
+    ],
+    "classification": "activation",
+    "requirement": "不实现的节点拒绝新block/transaction，不能降级丢字段",
+    "design": "D02",
+    "owner": "EL/CL configuration / sync",
+    "acceptance": "capability协商、旧peer、Engine unknown-field严格性",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "BC04",
+    "source_section": "Backwards Compatibility",
+    "source_lines": [
+      500,
+      510
+    ],
+    "classification": "activation",
+    "requirement": "激活需要EL+CL配置一致的network upgrade或独立genesis",
+    "design": "D02",
+    "owner": "EL/CL configuration / sync",
+    "acceptance": "本项目选择新profile独立genesis，禁止原库更改profile",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "TR01",
+    "source_section": "Trust Assumptions",
+    "source_lines": [
+      572,
+      579
+    ],
+    "classification": "security",
+    "requirement": "依赖原生电路正确性，验证器soundness不能用unit stub证明",
+    "design": "D13",
+    "owner": "Crypto / audit",
+    "acceptance": "pinned native正反控与独立实现、审计来源",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "TR02",
+    "source_section": "Trust Assumptions",
+    "source_lines": [
+      572,
+      579
+    ],
+    "classification": "security",
+    "requirement": "header digest必须是电路实际hash；BLAKE2s当前、BLAKE3仅候选",
+    "design": "D13",
+    "owner": "Crypto / audit",
+    "acceptance": "两算法向量互不混淆，未评估不升级",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "TR03",
+    "source_section": "Trust Assumptions",
+    "source_lines": [
+      572,
+      579
+    ],
+    "classification": "security",
+    "requirement": "递归任意深度soundness与用户VK风险需要额外crypto审查",
+    "design": "D13",
+    "owner": "Crypto / audit",
+    "acceptance": "错VK、递归坏child、资源压力；不宣称有限测试等于形式化证明",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "TR04",
+    "source_section": "Trust Assumptions",
+    "source_lines": [
+      572,
+      579
+    ],
+    "classification": "security",
+    "requirement": "signature key顺序及claim重放domain严格绑定",
+    "design": "D13",
+    "owner": "Crypto / audit",
+    "acceptance": "chain/profile/signature hash不同的负例",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DS01",
+    "source_section": "Denial of Service",
+    "source_lines": [
+      580,
+      594
+    ],
+    "classification": "security",
+    "requirement": "同时执行tx、wrapper、frame、gas所有界限",
+    "design": "D13",
+    "owner": "EL/CL resource ownership",
+    "acceptance": "每项上限及组合攻击单独测试",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DS02",
+    "source_section": "Denial of Service",
+    "source_lines": [
+      580,
+      594
+    ],
+    "classification": "security",
+    "requirement": "在分配/解析前限制wire和proof大小，hash前限制proof",
+    "design": "D13",
+    "owner": "EL/CL resource ownership",
+    "acceptance": "巨大RLP计数/递归深度/压缩bomb早拒绝",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DS03",
+    "source_section": "Denial of Service",
+    "source_lines": [
+      580,
+      594
+    ],
+    "classification": "security",
+    "requirement": "peer限速和CPU/内存预算不得改变共识validity",
+    "design": "D13",
+    "owner": "EL/CL resource ownership",
+    "acceptance": "peer滥用降分；本地耗尽仍unavailable而非INVALID",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DS04",
+    "source_section": "Denial of Service",
+    "source_lines": [
+      580,
+      594
+    ],
+    "classification": "security",
+    "requirement": "避免开放无限证明队列，取消必须终止native进程并回收",
+    "design": "D13",
+    "owner": "EL/CL resource ownership",
+    "acceptance": "queue saturation、deadline、cancel、shutdown无goroutine/handle泄露",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DS05",
+    "source_section": "Denial of Service",
+    "source_lines": [
+      580,
+      594
+    ],
+    "classification": "security",
+    "requirement": "评估PQ比ECDSA更高的实际DoS成本",
+    "design": "D13",
+    "owner": "EL/CL resource ownership",
+    "acceptance": "有资源上限的真实签名/proof负载、tail latency和peak RSS",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "DS06",
+    "source_section": "Denial of Service",
+    "source_lines": [
+      580,
+      594
+    ],
+    "classification": "security",
+    "requirement": "保留ERC7562/8141验证prefix策略，而非仅验crypto",
+    "design": "D13",
+    "owner": "EL/CL resource ownership",
+    "acceptance": "第三方storage、opcode与paymaster预留失效触发重验证",
+    "implementation_status": "not_qualified_for_public_profile"
+  },
+  {
+    "id": "CTX01",
+    "source_section": "Abstract",
+    "source_lines": [
+      14,
+      17
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX02",
+    "source_section": "Motivation",
+    "source_lines": [
+      18,
+      30
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX03",
+    "source_section": "Specification",
+    "source_lines": [
+      31,
+      32
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX04",
+    "source_section": "Constants",
+    "source_lines": [
+      33,
+      51
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX05",
+    "source_section": "New Frame Mode",
+    "source_lines": [
+      52,
+      55
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX06",
+    "source_section": "Block Validity: Recursive STARK",
+    "source_lines": [
+      138,
+      141
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX07",
+    "source_section": "FOCIL Compatibility",
+    "source_lines": [
+      348,
+      351
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX08",
+    "source_section": "Censorship Resistance",
+    "source_lines": [
+      389,
+      396
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX09",
+    "source_section": "Consensus Layer Integration",
+    "source_lines": [
+      397,
+      400
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX10",
+    "source_section": "Rationale",
+    "source_lines": [
+      442,
+      443
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX11",
+    "source_section": "Why a new frame mode instead of an EVM opcode?",
+    "source_lines": [
+      444,
+      449
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX12",
+    "source_section": "Why recursive STARKs?",
+    "source_lines": [
+      450,
+      465
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX13",
+    "source_section": "Why Lean Ethereum?",
+    "source_lines": [
+      466,
+      478
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX14",
+    "source_section": "Gas costs",
+    "source_lines": [
+      479,
+      489
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX15",
+    "source_section": "Why dependency frames may not sit in an atomic batch",
+    "source_lines": [
+      490,
+      495
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX16",
+    "source_section": "Why the dependency frame still gets a receipt",
+    "source_lines": [
+      496,
+      499
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX17",
+    "source_section": "Test Cases",
+    "source_lines": [
+      511,
+      512
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX18",
+    "source_section": "Test Case 1: Simple leanSPHINCS Verification",
+    "source_lines": [
+      513,
+      516
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX19",
+    "source_section": "Test Case 2: Multiple leanSTARK Dependencies",
+    "source_lines": [
+      517,
+      520
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX20",
+    "source_section": "Test Case 3: Block with Mixed Transactions",
+    "source_lines": [
+      521,
+      528
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX21",
+    "source_section": "Test Case 4: Invalid Recursive STARK",
+    "source_lines": [
+      529,
+      532
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX22",
+    "source_section": "Test Case 5: Mode 0 Mempool Wrapper",
+    "source_lines": [
+      533,
+      536
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX23",
+    "source_section": "Test Case 6: Mode 1 Mempool Wrapper",
+    "source_lines": [
+      537,
+      540
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX24",
+    "source_section": "Test Case 7: Recursive Mempool Aggregation",
+    "source_lines": [
+      541,
+      544
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX25",
+    "source_section": "Test Case 8: Wrapper with Recursive STARK (Mode 1)",
+    "source_lines": [
+      545,
+      548
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX26",
+    "source_section": "Test Case 9: FOCIL with Recursive STARK",
+    "source_lines": [
+      549,
+      552
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX27",
+    "source_section": "Test Case 10: Discard Set",
+    "source_lines": [
+      553,
+      556
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX28",
+    "source_section": "Test Case 11: FOCIL Compatibility",
+    "source_lines": [
+      557,
+      565
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D14",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX29",
+    "source_section": "Reference Implementation",
+    "source_lines": [
+      566,
+      569
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX30",
+    "source_section": "Security Considerations",
+    "source_lines": [
+      570,
+      571
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  },
+  {
+    "id": "CTX31",
+    "source_section": "Copyright",
+    "source_lines": [
+      595,
+      597
+    ],
+    "classification": "context",
+    "requirement": "保留并审阅该段的动机、说明、示例或法律/待定状态；不把非规范说明扩展成已激活功能。",
+    "design": "D01",
+    "owner": "specification review",
+    "acceptance": "源快照逐段覆盖；测试示例的规范冲突按D14显式处理。",
+    "implementation_status": "not_a_runtime_completion_claim"
+  }
+]

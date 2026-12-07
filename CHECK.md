@@ -896,3 +896,17 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 - [x] Cover initial/resumed and historical non-service deployments without secrets in YAML.
 - [x] Run all private devnet operations tests normally and under Python optimization.
 - [ ] Verify the actual retained-network Dora upgrade and publish English review evidence.
+
+## 2026-12-07: Complete EIP-8288 requirements and design
+
+- [x] Pin and read the complete latest draft; record differences from local refs.
+- [x] Map every specification paragraph, constant and all eleven draft scenarios.
+- [x] Specify public mode-5 activation separately from the retained private genesis.
+- [x] Design exact crypto bindings, transaction identity, gas/floor and Engine/CL retention.
+- [x] Design wrapper admission, ownership, scheduler, peer references, reorg and FOCIL/builder integration.
+- [x] Resolve or explicitly track every TBD, inconsistent example and deployment constraint.
+- [x] Define positive/negative native, integration, recovery, performance and presentation gates.
+- [x] Validate source coverage, cross-references and all9 tamper controls in normal/optimized Python; build the unchanged main client locally.
+- [x] Submit English draft PR197 with the complete reviewable design.
+- [x] Pass hosted design checks on Python3.9/3.14 after fixing interpreter/runner compatibility; retain all normal/optimized controls.
+- [x] Mark PR197 ready after exact-head Python3.9/3.14 checks pass; mandatory external review remains a merge gate.

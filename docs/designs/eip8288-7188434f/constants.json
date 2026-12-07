@@ -1,0 +1,72 @@
+[
+  {
+    "name": "DEP_VERIFY_FRAME_MODE",
+    "value": "`5`",
+    "line": 37
+  },
+  {
+    "name": "MAX_DEPENDENCIES_PER_FRAME",
+    "value": "`256`",
+    "line": 38
+  },
+  {
+    "name": "LEANSPHINCS_SCHEME",
+    "value": "`0x10`",
+    "line": 39
+  },
+  {
+    "name": "LEANSTARK_SCHEME",
+    "value": "`0x11`",
+    "line": 40
+  },
+  {
+    "name": "LEANSPHINCS_VERIFICATION_GAS",
+    "value": "`3000`",
+    "line": 41
+  },
+  {
+    "name": "LEANSTARK_VERIFICATION_GAS",
+    "value": "`30000`",
+    "line": 42
+  },
+  {
+    "name": "AGGREGATED_VK",
+    "value": "`TBD`",
+    "line": 43
+  },
+  {
+    "name": "DEPS_HASH",
+    "value": "`TBD`",
+    "line": 44
+  },
+  {
+    "name": "AGGREGATION_INTERVAL",
+    "value": "`1000` (milliseconds)",
+    "line": 45
+  },
+  {
+    "name": "MAX_SIGS_PER_TX",
+    "value": "`16`",
+    "line": 46
+  },
+  {
+    "name": "MAX_STARKS_PER_TX",
+    "value": "`1`",
+    "line": 47
+  },
+  {
+    "name": "MAX_LEANSIG_DEPS_PER_WRAPPER",
+    "value": "`16`",
+    "line": 48
+  },
+  {
+    "name": "MAX_LEANSTARK_DEPS_PER_WRAPPER",
+    "value": "`1`",
+    "line": 49
+  },
+  {
+    "name": "MAX_DEPENDENCY_PROOF_BYTES",
+    "value": "`1048576` (1 MiB)",
+    "line": 50
+  }
+]

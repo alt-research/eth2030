@@ -1744,3 +1744,38 @@ are independently checked on all3 EL peers. The newer campaign counts57 actual
 canonical aggregates and2 inline blocks, retaining10 losing payloads. The older
 network counts67 canonical aggregates and all144 public transaction pages; its
 preexisting137 relational rows remain intact with the retained/EL fallback.
+
+2026-12-07: Started complete EIP-8288 requirements/design on upstream master
+dab7dafa in an isolated worktree. Authoritative draft7188434f uses mode5 and
+charges dependency-proof intrinsic gas under the calldata floor; local readonly
+refs lag these rules. Existing private genesis and all implementations remain
+unchanged. Track draft TBDs and reserved leanSTARK rejection explicitly.
+
+Complete EIP-8288 design now accounts for597 lines,49 sections,14 constants
+and all11 draft test scenarios:120 runtime obligations and31 context records.
+Sixteen design sections define activation/identity, mode5, exact native
+statements, gas/floor, Engine/CL retention, atomic ownership, wrappers, actual
+peer protocol, scheduling/reorg, FOCIL, builder and source-bound acceptance.
+Fourteen ADRs record explicit project choices and unresolved upstream assignments.
+All8 tamper controls pass under normal and optimized Python; main EL binary
+build passes. This is M0 only: M1-M8 implementation/native/process qualification
+is explicitly pending, and no runtime conformance is claimed. Existing private
+genesis, source refs, runtime services and expected roots remain unchanged.
+
+Cross-spec review finds that current7805 excludes Frame transactions and both
+EL/CL IL signatures remain BLS. The design now explicitly covers a versioned
+mode5/7805 composition, XMSS IL domain/leaf reservations, and proof-aware
+IL/envelope size limits rather than claiming the existing bridge is sufficient.
+
+Latest cross-spec revision passes9 tamper controls in both normal/optimized
+Python. Hosted Python3.9 and3.14 checks pass after pinning supported runner
+images; the earlier failure was interpreter setup, not a skipped test. The
+PQ IL design now specifies offset5/domain/root/history binding with mandatory
+collision/SDK-range checks before activation. PR197 is the design review.
+
+M0 complete: design PR197 is ready for review. Both hosted design checks pass
+on ef2b7a55; normal/optimized9-control tests and the local main-client build
+pass. Repository protection requires another review before ordinary merge.
+This design-only change does not implement or qualify M1-M8; all protocol,
+native and real-devnet gates remain explicit in the design rather than being
+misreported as completed runtime support.

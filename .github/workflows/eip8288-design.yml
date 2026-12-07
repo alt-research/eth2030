@@ -1,0 +1,44 @@
+name: EIP-8288 requirements and design
+
+on:
+  pull_request:
+    paths:
+      - 'docs/designs/eip8288-7188434f/**'
+      - 'tools/audit_eip8288_design.py'
+      - 'tools/test_audit_eip8288_design.py'
+      - '.github/workflows/eip8288-design.yml'
+  push:
+    branches: [master]
+    paths:
+      - 'docs/designs/eip8288-7188434f/**'
+      - 'tools/audit_eip8288_design.py'
+      - 'tools/test_audit_eip8288_design.py'
+      - '.github/workflows/eip8288-design.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Draft coverage, not runtime qualification (Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.9'
+            os: ubuntu-24.04
+          - python: '3.14'
+            os: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Verify complete pinned draft coverage and tamper controls
+        run: |
+          python3 tools/audit_eip8288_design.py
+          python3 -m unittest discover -s tools -p test_audit_eip8288_design.py
+          python3 -O -m unittest discover -s tools -p test_audit_eip8288_design.py

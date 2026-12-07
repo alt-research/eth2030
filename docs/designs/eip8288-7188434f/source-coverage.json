@@ -1,0 +1,504 @@
+[
+  {
+    "start": 1,
+    "end": 13,
+    "section": "metadata",
+    "requirements": [
+      "CTX01"
+    ]
+  },
+  {
+    "start": 14,
+    "end": 17,
+    "section": "Abstract",
+    "requirements": [
+      "CTX01"
+    ]
+  },
+  {
+    "start": 18,
+    "end": 30,
+    "section": "Motivation",
+    "requirements": [
+      "CTX02"
+    ]
+  },
+  {
+    "start": 31,
+    "end": 32,
+    "section": "Specification",
+    "requirements": [
+      "CTX03"
+    ]
+  },
+  {
+    "start": 33,
+    "end": 51,
+    "section": "Constants",
+    "requirements": [
+      "CTX04"
+    ]
+  },
+  {
+    "start": 52,
+    "end": 55,
+    "section": "New Frame Mode",
+    "requirements": [
+      "CTX05"
+    ]
+  },
+  {
+    "start": 56,
+    "end": 83,
+    "section": "Dependency Verification Frame (`DEP_VERIFY_FRAME_MODE`)",
+    "requirements": [
+      "FR01",
+      "FR02",
+      "FR03",
+      "FR04",
+      "FR05",
+      "FR06",
+      "FR07",
+      "FR08",
+      "FR09"
+    ]
+  },
+  {
+    "start": 84,
+    "end": 121,
+    "section": "Transaction Dependencies",
+    "requirements": [
+      "DP01",
+      "DP02",
+      "DP03",
+      "DP04",
+      "DP05"
+    ]
+  },
+  {
+    "start": 122,
+    "end": 137,
+    "section": "Transaction Execution Visibility",
+    "requirements": [
+      "VI01",
+      "VI02",
+      "VI03",
+      "VI04"
+    ]
+  },
+  {
+    "start": 138,
+    "end": 141,
+    "section": "Block Validity: Recursive STARK",
+    "requirements": [
+      "CTX06"
+    ]
+  },
+  {
+    "start": 142,
+    "end": 168,
+    "section": "Block Structure Modification",
+    "requirements": [
+      "BH01",
+      "BH02",
+      "BH03",
+      "BH04",
+      "BH05",
+      "BH06",
+      "BH07",
+      "BH08"
+    ]
+  },
+  {
+    "start": 169,
+    "end": 224,
+    "section": "Recursive STARK Proof Structure",
+    "requirements": [
+      "CR01",
+      "CR02",
+      "CR03",
+      "CR04",
+      "CR05",
+      "CR06",
+      "CR07",
+      "CR08",
+      "CR09",
+      "CR10"
+    ]
+  },
+  {
+    "start": 225,
+    "end": 234,
+    "section": "Block Validity Rules",
+    "requirements": [
+      "BV01",
+      "BV02",
+      "BV03",
+      "BV04",
+      "BV05"
+    ]
+  },
+  {
+    "start": 235,
+    "end": 276,
+    "section": "Engine API",
+    "requirements": [
+      "EN01",
+      "EN02",
+      "EN03",
+      "EN04",
+      "EN05",
+      "EN06",
+      "EN07",
+      "EN08",
+      "EN09",
+      "EN10"
+    ]
+  },
+  {
+    "start": 277,
+    "end": 318,
+    "section": "Mempool Wrapper Object",
+    "requirements": [
+      "WR01",
+      "WR02",
+      "WR03",
+      "WR04",
+      "WR05",
+      "WR06",
+      "WR07",
+      "WR08",
+      "WR09",
+      "WR10",
+      "WR11",
+      "WR12"
+    ]
+  },
+  {
+    "start": 319,
+    "end": 337,
+    "section": "Recursive Mempool Aggregation",
+    "requirements": [
+      "MP01",
+      "MP02",
+      "MP03",
+      "MP04",
+      "MP05",
+      "MP06",
+      "MP07",
+      "MP08",
+      "MP09"
+    ]
+  },
+  {
+    "start": 338,
+    "end": 347,
+    "section": "Mempool-Level Limits",
+    "requirements": [
+      "LM01",
+      "LM02",
+      "LM03",
+      "LM04",
+      "LM05",
+      "LM06"
+    ]
+  },
+  {
+    "start": 348,
+    "end": 351,
+    "section": "FOCIL Compatibility",
+    "requirements": [
+      "CTX07"
+    ]
+  },
+  {
+    "start": 352,
+    "end": 366,
+    "section": "Extended FOCIL Data Structure",
+    "requirements": [
+      "IL01",
+      "IL02",
+      "IL03",
+      "IL04"
+    ]
+  },
+  {
+    "start": 367,
+    "end": 370,
+    "section": "Attesters Validity Verification",
+    "requirements": [
+      "AT01",
+      "AT02",
+      "AT03"
+    ]
+  },
+  {
+    "start": 371,
+    "end": 388,
+    "section": "Builder Workflow with FOCIL",
+    "requirements": [
+      "BU01",
+      "BU02",
+      "BU03",
+      "BU04",
+      "BU05",
+      "BU06",
+      "BU07",
+      "BU08"
+    ]
+  },
+  {
+    "start": 389,
+    "end": 396,
+    "section": "Censorship Resistance",
+    "requirements": [
+      "CTX08"
+    ]
+  },
+  {
+    "start": 397,
+    "end": 400,
+    "section": "Consensus Layer Integration",
+    "requirements": [
+      "CTX09"
+    ]
+  },
+  {
+    "start": 401,
+    "end": 416,
+    "section": "Lean Ethereum Integration",
+    "requirements": [
+      "LE01",
+      "LE02",
+      "LE03",
+      "LE04"
+    ]
+  },
+  {
+    "start": 417,
+    "end": 441,
+    "section": "Gas Accounting",
+    "requirements": [
+      "GA01",
+      "GA02",
+      "GA03",
+      "GA04",
+      "GA05",
+      "GA06",
+      "GA07",
+      "GA08",
+      "GA09"
+    ]
+  },
+  {
+    "start": 442,
+    "end": 443,
+    "section": "Rationale",
+    "requirements": [
+      "CTX10"
+    ]
+  },
+  {
+    "start": 444,
+    "end": 449,
+    "section": "Why a new frame mode instead of an EVM opcode?",
+    "requirements": [
+      "CTX11"
+    ]
+  },
+  {
+    "start": 450,
+    "end": 465,
+    "section": "Why recursive STARKs?",
+    "requirements": [
+      "CTX12"
+    ]
+  },
+  {
+    "start": 466,
+    "end": 478,
+    "section": "Why Lean Ethereum?",
+    "requirements": [
+      "CTX13"
+    ]
+  },
+  {
+    "start": 479,
+    "end": 489,
+    "section": "Gas costs",
+    "requirements": [
+      "CTX14"
+    ]
+  },
+  {
+    "start": 490,
+    "end": 495,
+    "section": "Why dependency frames may not sit in an atomic batch",
+    "requirements": [
+      "CTX15"
+    ]
+  },
+  {
+    "start": 496,
+    "end": 499,
+    "section": "Why the dependency frame still gets a receipt",
+    "requirements": [
+      "CTX16"
+    ]
+  },
+  {
+    "start": 500,
+    "end": 510,
+    "section": "Backwards Compatibility",
+    "requirements": [
+      "BC01",
+      "BC02",
+      "BC03",
+      "BC04"
+    ]
+  },
+  {
+    "start": 511,
+    "end": 512,
+    "section": "Test Cases",
+    "requirements": [
+      "CTX17"
+    ]
+  },
+  {
+    "start": 513,
+    "end": 516,
+    "section": "Test Case 1: Simple leanSPHINCS Verification",
+    "requirements": [
+      "CTX18"
+    ]
+  },
+  {
+    "start": 517,
+    "end": 520,
+    "section": "Test Case 2: Multiple leanSTARK Dependencies",
+    "requirements": [
+      "CTX19"
+    ]
+  },
+  {
+    "start": 521,
+    "end": 528,
+    "section": "Test Case 3: Block with Mixed Transactions",
+    "requirements": [
+      "CTX20"
+    ]
+  },
+  {
+    "start": 529,
+    "end": 532,
+    "section": "Test Case 4: Invalid Recursive STARK",
+    "requirements": [
+      "CTX21"
+    ]
+  },
+  {
+    "start": 533,
+    "end": 536,
+    "section": "Test Case 5: Mode 0 Mempool Wrapper",
+    "requirements": [
+      "CTX22"
+    ]
+  },
+  {
+    "start": 537,
+    "end": 540,
+    "section": "Test Case 6: Mode 1 Mempool Wrapper",
+    "requirements": [
+      "CTX23"
+    ]
+  },
+  {
+    "start": 541,
+    "end": 544,
+    "section": "Test Case 7: Recursive Mempool Aggregation",
+    "requirements": [
+      "CTX24"
+    ]
+  },
+  {
+    "start": 545,
+    "end": 548,
+    "section": "Test Case 8: Wrapper with Recursive STARK (Mode 1)",
+    "requirements": [
+      "CTX25"
+    ]
+  },
+  {
+    "start": 549,
+    "end": 552,
+    "section": "Test Case 9: FOCIL with Recursive STARK",
+    "requirements": [
+      "CTX26"
+    ]
+  },
+  {
+    "start": 553,
+    "end": 556,
+    "section": "Test Case 10: Discard Set",
+    "requirements": [
+      "CTX27"
+    ]
+  },
+  {
+    "start": 557,
+    "end": 565,
+    "section": "Test Case 11: FOCIL Compatibility",
+    "requirements": [
+      "CTX28"
+    ]
+  },
+  {
+    "start": 566,
+    "end": 569,
+    "section": "Reference Implementation",
+    "requirements": [
+      "CTX29"
+    ]
+  },
+  {
+    "start": 570,
+    "end": 571,
+    "section": "Security Considerations",
+    "requirements": [
+      "CTX30"
+    ]
+  },
+  {
+    "start": 572,
+    "end": 579,
+    "section": "Trust Assumptions",
+    "requirements": [
+      "TR01",
+      "TR02",
+      "TR03",
+      "TR04"
+    ]
+  },
+  {
+    "start": 580,
+    "end": 594,
+    "section": "Denial of Service",
+    "requirements": [
+      "DS01",
+      "DS02",
+      "DS03",
+      "DS04",
+      "DS05",
+      "DS06"
+    ]
+  },
+  {
+    "start": 595,
+    "end": 597,
+    "section": "Copyright",
+    "requirements": [
+      "CTX31"
+    ]
+  }
+]

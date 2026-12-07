@@ -1942,3 +1942,9 @@ all original tests remain selected. The old private service is unchanged.
 Source/log hashes are recorded in service022-qualification.json. Latest CL
 schemas, PQ IL/builder, real wallet and complete fresh-devnet/hosted-CI gates
 remain open, so no PR or full-devnet completion is claimed.
+
+2026-12-08 user ordering update: clean up previous devnets now, preserving
+complete keys/signing histories and evidence, then finish every8288 gap before
+starting the new full-network acceptance. No new persistent devnet has been
+started. The active49080 stack and the three paused stacks are being audited
+by exact Compose project/mount identities before runtime removal.

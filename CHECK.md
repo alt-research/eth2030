@@ -1,3 +1,12 @@
+## 2026-12-08: Clean old devnets before final8288 acceptance
+
+- [ ] Inventory all old owned runtime stacks and their exact storage mounts.
+- [ ] Stop active signers first, then cleanly stop remaining old services.
+- [ ] Verify current complete snapshots and every used signing history before removing runtime resources.
+- [ ] Remove only identified old devnet containers/networks; retain source, keys/history, backups and evidence.
+- [ ] Finish the complete8288/CL/EL/service/PQ-IL/builder audit and implementation.
+- [ ] Start the new complete independent devnet acceptance only after those gaps are closed.
+
 ## 2026-12-07: Our independent PQC/8288 services and operations
 
 - [x] Compile own EL/CL/Dora, create128-key bound genesis and deploy a mandatory genuine8288 proving service.

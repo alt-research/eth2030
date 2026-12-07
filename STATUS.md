@@ -1810,3 +1810,10 @@ distinct from EL canonical truth. Actual CL late-broadcast/aggregate-availabilit
 and EL canceled-build observations remain open performance work. This is not
 full public8288: M1-M8, public mode5/wrappers/scheduler/IL/builder remain pending.
 Final exact-head hosted results are tracked on the delivery PRs.
+
+Final CI found an outdated runbook binding and preexisting merged-site checker
+hash drift. Current site build/export,178 normal/optimized admission controls
+and all60 mandatory E consumers in11 complete native packages pass. Source
+records were regenerated from the actual3680-pass JSON log, retaining the six
+existing opt-in external campaigns and immutable prior qualification. No
+checker, test skip or expected consensus root changed; final hosted CI reruns.

@@ -1,7 +1,7 @@
 {
   "date": "2026-12-07",
   "timezone": "Asia/Shanghai",
-  "source_revision": "2c87c027c9bcbbcb85685390f881d802e7978706",
+  "source_revision": "a6151d92e4ed961b193495ac8d31a837339d4d03",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -137,7 +137,7 @@
     "refs/EIPs/EIPS/eip-8141.md": "1c0fe44b0829f587a20c2e7575b55498f579a17b92d683bb73be94395ea16639",
     "refs/EIPs/EIPS/eip-8250.md": "70f7f2d6153e27a109c755a601dbf2e1193063cfb3105a2a5fd0601ecf5a9dc9",
     "refs/EIPs/EIPS/eip-8272.md": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae",
-    "site/scripts/check-export.mjs": "d76fe1be24c3351eea193aa805d8d3e524467358d503145390e52842727503d0",
+    "site/scripts/check-export.mjs": "290c2cdb3fc66d4748dd738d6eee42865e1fb902dc83afcef20892fe81cfe1ce",
     "site/src/app/roadmap/page.tsx": "4caa5279c92899741752de344825a52ce6c55e03b7e9d3f0013b1aa52198aa6b",
     "site/src/components/DevelopmentProgress.tsx": "d8cf933fefd0d71f7b8651d1d47dfe9958e64c4edf5ccc191e4a7b8902527724",
     "site/src/components/HegotaProgress.tsx": "4b257b13a0c32c416b709579cc87dd666073d9ad9750049da1315121ab70d26d",
@@ -178,7 +178,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "93cd8c7a2b20f49fe6085286289716c68ae4d158903a03757563a653de36dd28",
+  "source_fingerprint_sha256": "f80f1595d1343756619c94f0493465e724a14aeb2b1be6d0786c61f23b9cb610",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -242,15 +242,22 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "2a977d339c0ae5da9861895ea5346ca6b40af09a37f8598e4282190c21f78ba6",
+    "log_sha256": "9601dfc6f23c6ca6a4a62b0cb3da8c481c920f4e03347439cea4c680163e69d5",
     "named": {
-      "pass": 25017,
-      "skip": 124
+      "pass": 3680,
+      "skip": 6
     },
     "packages": {
-      "pass": 232,
-      "skip": 21
+      "pass": 11
     },
-    "completed_packages": 253
+    "completed_packages": 11
+  },
+  "qualification_scope": "Complete fresh execution of all11 mandatory native consumer packages; all60 required E consumers passed. Historical full-module/external results retain their own immutable sources.",
+  "previous_qualification": {
+    "record_commit": "1bb1315c36c4275282e65b741f07792846476065",
+    "record_path": "evidence/hegota-e/verification.json",
+    "record_sha256": "b772cd9ae55d06ae6ba4d697f756c67a8b6d635c64393a3ad66e2ed592056213",
+    "source_revision": "2c87c027c9bcbbcb85685390f881d802e7978706",
+    "source_fingerprint_sha256": "93cd8c7a2b20f49fe6085286289716c68ae4d158903a03757563a653de36dd28"
   }
 }

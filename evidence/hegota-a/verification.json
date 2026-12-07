@@ -174,7 +174,7 @@
     ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
     ".github/workflows/hegota-m0-m1.yml": "b9ef7636e6d23a23ca756395fea2751a9315f0e33a583a972d9fc6cfae307bd9",
     ".github/workflows/pq-8288-i012.yml": "fafa6e59ba30c3a4709aeb07a0d0e44ddf8447645c933a53b65220834bfb8e3f",
-    "docs/operations/our-pq-devnet.zh-CN.md": "810e07065a35eae506848770fe0b21ccc4c2db6ffa1f98d030abf76d68dd954d",
+    "docs/operations/our-pq-devnet.zh-CN.md": "f8503dcddbc560d6108c7986dd44ee2e2b51fd92222177b40423810a66261435",
     "docs/plans/hegota-a/baseline-and-gaps.md": "a8210864f676ce7f2261f01f2b833a6c678592d9ccf5cdbf6f5ffb61c7a12a96",
     "docs/plans/hegota-a/runtime-and-activation.md": "b50c24043325a07c54ae0015c144a0f58e456766dfe6af836dd7c54e9ba8c15d",
     "docs/plans/hegota-a/semantic-adrs.md": "bf6cf254292afdc4e166f468aa1b870eb4b412e540567e3d0ed3a762d89bcd33",
@@ -221,7 +221,7 @@
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "29a9fecfcaf3eff99483d6e9568d4a79f375a51f91442d8d2717241d1ea2e299",
-    "evidence/hegota-e/verification.json": "b772cd9ae55d06ae6ba4d697f756c67a8b6d635c64393a3ad66e2ed592056213",
+    "evidence/hegota-e/verification.json": "0ab7279e4253e22f74870fae71e4ec27050c07cee7cbb892176b7615a18d0256",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -808,7 +808,7 @@
     "pkg/zkvm/guest.go": "6547800575ced680f1a3321d871d19684511d8f8fb51c922f9bf5d8c50a47171",
     "pkg/zkvm/stf.go": "a449b53f4783aa7c26e011a47bcb8293a45ec5c7b4a614b958fae4827701c9a0",
     "pkg/zkvm/stf_executor.go": "634f4013c77148441d6805c23d328af43000fffffb7b12f7830d1fee28fcba48",
-    "site/scripts/check-export.mjs": "d76fe1be24c3351eea193aa805d8d3e524467358d503145390e52842727503d0",
+    "site/scripts/check-export.mjs": "290c2cdb3fc66d4748dd738d6eee42865e1fb902dc83afcef20892fe81cfe1ce",
     "site/src/app/roadmap/page.tsx": "4caa5279c92899741752de344825a52ce6c55e03b7e9d3f0013b1aa52198aa6b",
     "site/src/components/DevelopmentProgress.tsx": "d8cf933fefd0d71f7b8651d1d47dfe9958e64c4edf5ccc191e4a7b8902527724",
     "site/src/components/HegotaProgress.tsx": "4b257b13a0c32c416b709579cc87dd666073d9ad9750049da1315121ab70d26d",
@@ -932,11 +932,43 @@
     "scope": "Fresh complete current-source module execution; historical external campaigns retain original source identities."
   },
   "group_e_qualification": {
-    "source_revision": "2c87c027c9bcbbcb85685390f881d802e7978706",
+    "source_revision": "a6151d92e4ed961b193495ac8d31a837339d4d03",
     "record": "evidence/hegota-e/verification.json",
     "native_consumers": 60,
     "public_complete": false,
-    "scope": "Fresh complete current-source module execution; historical external campaigns retain original source identities."
+    "scope": "Complete fresh execution of all11 mandatory native consumer packages; all60 required E consumers passed. Historical full-module/external results retain their own immutable sources."
   },
-  "qualification_scope": "Current uncached complete default/race main-module suites, original A-E/M1/PROOF/adoption/wallet consumers, unchanged historical baseline roots and actual native SDK qualification. The independent PQ8288 service/native-volume process campaign is separately scoped; prior campaigns keep their exact historical evidence."
+  "qualification_scope": "Current uncached complete default/race main-module suites, original A-E/M1/PROOF/adoption/wallet consumers, unchanged historical baseline roots and actual native SDK qualification. The independent PQ8288 service/native-volume process campaign is separately scoped; prior campaigns keep their exact historical evidence.",
+  "artifact_refresh_history": [
+    {
+      "date": "2026-12-07",
+      "source_base_commit": "1bb1315c36c4275282e65b741f07792846476065",
+      "reason": "Bind updated private-devnet runbook and reconcile already-merged export-checker source drift without rewriting previous suite results or normative roots.",
+      "preexisting_export_checker_revision": "52732ee308b712a8c4200d95bbf01d6a1328b576",
+      "changes": [
+        {
+          "path": "docs/operations/our-pq-devnet.zh-CN.md",
+          "previous_sha256": "810e07065a35eae506848770fe0b21ccc4c2db6ffa1f98d030abf76d68dd954d",
+          "current_sha256": "f8503dcddbc560d6108c7986dd44ee2e2b51fd92222177b40423810a66261435"
+        },
+        {
+          "path": "site/scripts/check-export.mjs",
+          "previous_sha256": "d76fe1be24c3351eea193aa805d8d3e524467358d503145390e52842727503d0",
+          "current_sha256": "290c2cdb3fc66d4748dd738d6eee42865e1fb902dc83afcef20892fe81cfe1ce"
+        }
+      ],
+      "actual_fresh_qualification": "docs/reviews/pq-post197-local/REPORT.zh-CN.md",
+      "site_build_exit_code": 0,
+      "site_export_exit_code": 0,
+      "site_export_log_sha256": "4947d0a33a78652ee51bd43d5d588a1e096dc889d390849df77cefa506ba9d8a",
+      "previous_runtime_suites_preserved": true,
+      "expected_consensus_roots_changed": false,
+      "native_E_qualification": {
+        "record": "evidence/hegota-e/verification.json",
+        "run_log_sha256": "9601dfc6f23c6ca6a4a62b0cb3da8c481c920f4e03347439cea4c680163e69d5",
+        "mandatory_consumers": 60,
+        "required_packages": 11
+      }
+    }
+  ]
 }

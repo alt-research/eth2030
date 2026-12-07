@@ -103,3 +103,5 @@ Dora发现并修复提前查询pending交易后缓存30分钟的真实缺陷：�
 枚举117个注册GET面，实际请求821次；无transport、JSON或template错误。参数缺失/故意坏参数的400以及未启用的attester/提交/外部tracing功能404完整列在dora-surfaces.json，不能声称821次均200或所有可选Dora功能已启用。此前使用退役slot363的首轮扫描也保留在/tmp；最终driver使用实际finalized slot。
 
 Dora完整Go race/vet、7项主题和5项审计工具控制通过，EL构建和六包race、56项正常/优化工具控制通过。新网后续6次健康采样再次确认持续EL出块和最终性。浏览器检查PQC、交易、slot、验证者列表/详情，最后保留在新网PQC页面。最终提交的GitHub检查与PR链接以交付记录为准。
+
+最终CI首轮发现验收登记保存旧runbook哈希，另有主线52732ee3更新export checker后遗留旧哈希。网站完整构建和导出检查通过，178项登记控制正常/优化均通过；重新执行11个必需原生包（3680个通过、60个mandatory consumer全部通过），使用原checker从真实JSON日志生成E记录，随后更新A绑定。六项原有外部snapshot/Track4/Kurtosis/显式故障诊断因未提供专门输入维持原opt-in状态，未新增或修改skip，也不计作该外部campaign验收。历史源、旧哈希和qualification保留，不改检查器或预期共识根。详见ci-artifact-refresh.json；最终head会重跑所有适用CI。

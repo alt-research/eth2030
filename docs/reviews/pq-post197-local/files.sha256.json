@@ -1,9 +1,10 @@
 {
-  "REPORT.zh-CN.md": "a848808db8c09426ab22402f46627d009a2fee3982fa9212f9a625686f972a40",
+  "REPORT.zh-CN.md": "ea07820c5996bd4636865dee53a10a4175a6fc630ad3cb3cd7d1e88b8b63eb88",
   "browser-pages.json": "f856f9a80a3c06376a03a013d2d2b01a85577f375e3ce818fd6bf38531f8545a",
   "build-test-log-bindings.json": "e98eac19497311bd3f29b24e53eb27d742e731a0e5b6f70854c044bb43bd6604",
   "capability-probe.go.txt": "ce770c656c79e27964a07428dd3cce95801966a604061d9bd4cb7c7b2d64ec96",
   "capability-probe.json": "80ccc012893c9ad36f4a637bea93f99cbbe03dbfc5a718bfe407a255ddeab1c9",
+  "ci-artifact-refresh.json": "bce6c84bd9a6c5d4bcfe226dce7e6dae92ad99e7952d3c319617616e753418bb",
   "consensus-verifier.py.txt": "6c51b6e0963b421e1fa53f5f464caa97b5921a0c730281bb0eebfbd94d48ca66",
   "cross-page-driver.py.txt": "f308f0806da94ec209407901dfda5e0faa3591f20a9a028cbad3cbeaba62a3ab",
   "dora-cache-after.json": "cc44394eb371ac3e0971c76d18f4774819d643222fc2ffbbfc01fd01b6e4a836",

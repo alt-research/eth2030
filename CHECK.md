@@ -1,3 +1,12 @@
+## 2026-12-07: Our independent PQC/8288 services and operations
+
+- [x] Compile own EL/CL/Dora, create128-key bound genesis and deploy a mandatory genuine8288 proving service.
+- [x] Pass all144 three-peer receipts,57 chain aggregates,2 full-inline blocks, retained CL envelopes/private requests, observer sync and Dora indexing.
+- [x] Exercise service-only outage/recovery and all three CL transports without losing histories.
+- [x] Fix retained startup and cold resume; preserve and restore all three complete native volumes under original readiness limits.
+- [x] Re-run source-bound normal/race/native controls; no added skips or changed expected roots.
+- [ ] Qualify exact final hosted CI and publish English PRs; detailed evidence and remaining recursive mempool-wrapper work are in docs/reviews/pq8288-operations/.
+
 ## 2026-12-06: Bogota devnet-3 composition and retained PQ recovery
 
 - [x] Pin and read merged PROOF 8141, keyed 8250, ASSERT 7906 and recent-root 8272; retain open-proposal boundaries.
@@ -864,3 +873,18 @@ See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
 - [ ] Complete EL189 final exact-head hosted checks and required independent review before its normal mainline merge.
 
 Detailed source identities, evidence and limits: docs/reviews/pq-full-devnet/.
+
+## 2026-12-07: Independent PQC/8288 services and operations
+
+- [ ] Complete the build/genesis/EL/CL/VC/Dora operations runbook with per-stage verification.
+- [ ] Qualify our own 8288 aggregation service end to end, separately from CL PQ consensus aggregation.
+- [ ] Diagnose and reduce retained database startup without changing test deadlines or expected roots.
+- [ ] Preserve private 8288/PQ behavior and complete signing histories; pass local acceptance and exact-head CI before formal PR review.
+
+Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
+
+## Independent PQ8288 native execution storage
+
+- [ ] Explicit owned persistent EL volumes, preserving bind-mode campaigns.
+- [ ] Full cold volume archive verification and empty-volume recovery.
+- [ ] Fresh and retained actual full-node acceptance under original deadlines.

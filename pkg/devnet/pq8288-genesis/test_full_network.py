@@ -181,5 +181,64 @@ class LifecycleControls(unittest.TestCase):
                 network.metadata(root)
 
 
+
+class ColdRestartControls(unittest.TestCase):
+    def processes(self, project):
+        roles = ['el-1','el-2','cl-1','cl-2','vc-1','vc-2','dora','collector']
+        return [{'Id': role, 'Image': 'pinned-image', 'Config': {'Labels': {'com.docker.compose.project': project, 'com.docker.compose.service': role}},
+                 'State': {'Running': False, 'Status': 'exited', 'ExitCode': 0, 'OOMKilled': False,
+                           'StartedAt': '2026-12-07T00:00:00Z', 'FinishedAt': '2026-12-07T01:00:00Z'}} for role in roles]
+
+    def docker(self, processes):
+        def call(*args):
+            if args[0]=='ps':return ' '.join(row['Id'] for row in processes)
+            return json.dumps([row for row in processes if row['Id'] in args[1:]])
+        return call
+
+    def test_full_clean_cold_restart_preserves_actual_histories_and_resumes_explorer_and_collector(self):
+        import cold_snapshot
+        from test_cold_snapshot import SnapshotControls
+        with tempfile.TemporaryDirectory() as directory:
+            root=SnapshotControls().source(Path(directory)/'cold ?# campaign')
+            value=LifecycleControls().manifest(root,'running');value['observer']=False
+            network.write_json(root/'campaign.json',value)
+            (root/'captures').mkdir()
+            before=[cold_snapshot.signing_history(root/f'keys/vc-{i}/slashing_protection.sqlite') for i in (1,2)]
+            processes=self.processes(value['project']);commands=[]
+            def compose(root,*args,**kwargs):
+                self.assertFalse(kwargs.get('initial',False));commands.append(args)
+                return args[-1] if args[0]=='ps' else ''
+            with patch.object(network,'docker',side_effect=self.docker(processes)), \
+                    patch.object(network,'compose',side_effect=compose), \
+                    patch.object(network,'status',side_effect=AssertionError('cold RPC must not be queried')), \
+                    patch.object(network,'wait_for',return_value={'enr':'retained-enr'}) as waited, \
+                    patch.object(network,'peer_els'),patch.object(network,'start_prover'),patch.object(network.storage,'inspect'):
+                network.restart(root,'announce-pull')
+            for role in ('collector','dora'):
+                self.assertIn(('up','-d','--no-deps',role),commands)
+            self.assertEqual(sum(call.kwargs.get('timeout')==300 for call in waited.call_args_list),2)
+            backups=list((root/'backups').glob('before-announce-pull-*'))
+            self.assertEqual(len(backups),1)
+            for i in (1,2):
+                self.assertEqual(cold_snapshot.signing_history(root/f'keys/vc-{i}/slashing_protection.sqlite'),before[i-1])
+                self.assertEqual(cold_snapshot.signing_history(backups[0]/f'vc-{i}/slashing_protection.sqlite'),before[i-1])
+            self.assertEqual(network.metadata(root)['phase'],'running')
+
+    def test_unclean_cold_missing_services_and_partial_live_failures_are_not_reclassified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);value=LifecycleControls().manifest(root,'running')
+            for fault in ('unclean','missing','partial'):
+                processes=self.processes(value['project'])
+                if fault=='unclean':processes[0]['State']['ExitCode']=137
+                if fault=='missing':processes.pop()
+                if fault=='partial':processes[0]['State']['Running']=True
+                with self.subTest(fault=fault),patch.object(network,'docker',side_effect=self.docker(processes)), \
+                        patch.object(network,'status',side_effect=OSError('live RPC unavailable')) as status:
+                    with self.assertRaises((ValueError,OSError)):network.restart_baseline(root)
+                    self.assertEqual(status.call_count,1 if fault=='partial' else 0)
+            with patch.object(network,'docker',return_value=''),self.assertRaisesRegex(ValueError,'owned services are missing'):
+                network.restart_baseline(root)
+
+
 if __name__ == '__main__':
     unittest.main()

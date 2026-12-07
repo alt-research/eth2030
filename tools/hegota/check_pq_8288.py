@@ -91,6 +91,9 @@ REQUIRED_BY_PACKAGE[MODULE+'pqlab/integration'].update({
     'TestRealXMSSOwnershipWorkerAcceptsNonzeroLeafAndRejectsCorruption',
     'TestRealPQ8288DisposableWorkerProveVerifyPruneAndReject',
     'TestRealPQ8288TransactionDerivedBlockProofAuthorization',
+    'TestRealPQ8288IndependentProverLocalVerificationAndRecovery',
+    'TestRealPQ8288IndependentProverLocalVerificationAndRecovery/corrupted_proof',
+    'TestRealPQ8288IndependentProverLocalVerificationAndRecovery/subset_proof_claiming_full_statement',
 })
 REQUIRED = {p+'::'+t for p, names in REQUIRED_BY_PACKAGE.items() for t in names}
 

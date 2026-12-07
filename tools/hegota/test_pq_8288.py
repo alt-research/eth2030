@@ -159,7 +159,7 @@ class SourceAndOracleControls(unittest.TestCase):
             'pqlab/cmd/pq-genesis-keys': 'TestFreshSDKKeysEncryptedIdentityAndRealVRFArtifact',
             'pqlab/cmd/pq-devnet-genesis': 'TestFreshPublicBootstrapMatchesActualNodeGenesisAndExecutesPQRequests',
             'pqlab/cmd/bogota3-workload': 'TestBogota3ActualSDKAllSchemesAndStatefulComposition/six-field-envelope',
-            'pqlab/integration': 'TestPrivatePQ8288GenesisRequestsEngineHTTPAggregationAndRestart',
+            'pqlab/integration': 'TestRealPQ8288IndependentProverLocalVerificationAndRecovery',
         }
         rows = []
         for package, names in check.REQUIRED_BY_PACKAGE.items():

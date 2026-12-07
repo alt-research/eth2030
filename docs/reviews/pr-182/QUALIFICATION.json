@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-04",
   "timezone": "Asia/Shanghai",
   "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
@@ -43,22 +43,22 @@
     "specs/hegota/experiments/proof-adoption-latest/manifest.json": "8f883886e5c0770e4b4b6f8df2b1e4c19e4ea7b2e9d8b31b93453900587c39ea",
     "specs/hegota/experiments/proof-hasclaim-native/eip-8141.md": "ff5ea68a9573e3c09ae4e2ae4f5757b48483f4358440815a894f45bfc9bf732f",
     "tools/hegota/check_adoption_8298.py": "7d00695b62003beada141d85236f6e7f47b8925579b2195a289564fed5e79eea",
-    "tools/hegota/check_pq_8288.py": "9ee8bcb67f52b6af41f721334c49768657cb9bdf50e59b2e86499cd99633239c",
+    "tools/hegota/check_pq_8288.py": "32ddd7eec76dae16eb060c37812c4fb6d7ef4680aeb758031f7089b7a82a2ec0",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "77398fc8646e0138719a6d4379fba5bad5fd30e8fb40f7e02f1420af024031db",
+  "main_source_fingerprint": "61fb77069667ec9305c5c7fb8d6a0bb66235a3839e631f6b08d05bd439a8959e",
   "runs": [
     {
-      "log_sha256": "e7d0cd786bad9bfc9212eb90a61071125d296e09f2ada64c8e81d061eeabb61e",
+      "log_sha256": "2a977d339c0ae5da9861895ea5346ca6b40af09a37f8598e4282190c21f78ba6",
       "named": {
-        "pass": 24983,
+        "pass": 25017,
         "skip": 124
       },
       "packages": {
-        "skip": 21,
-        "pass": 231
+        "pass": 232,
+        "skip": 21
       },
-      "completed_packages": 252,
+      "completed_packages": 253,
       "required_passes": {
         "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
         "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
@@ -73,16 +73,16 @@
       }
     },
     {
-      "log_sha256": "99d20d0edf6cb0bdffb34927992cc5e6031e188edd69f4b4a1b8ee3c5b49cc10",
+      "log_sha256": "083efe3dff4f2c30feba5eda2b65fe705da996b0cff99a0883c8ce5b0e4c1ab7",
       "named": {
-        "pass": 24983,
+        "pass": 25017,
         "skip": 124
       },
       "packages": {
-        "skip": 21,
-        "pass": 231
+        "pass": 232,
+        "skip": 21
       },
-      "completed_packages": 252,
+      "completed_packages": 253,
       "required_passes": {
         "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
         "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
@@ -97,9 +97,9 @@
       }
     },
     {
-      "log_sha256": "fb8ba39c17364b6f9a73c6b863972206838c80c0f470f82813dc2f1528a4b521",
+      "log_sha256": "e82e079963d467d5140a2dd676fb217babc5836fa3ff60c44e3b4478c7174c72",
       "named": {
-        "pass": 230
+        "pass": 233
       },
       "packages": {
         "pass": 8

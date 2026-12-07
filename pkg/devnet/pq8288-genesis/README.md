@@ -1,5 +1,10 @@
 # Private latest-PQ / 8288 acceptance
 
+For the complete build, key/genesis creation, EL/CL/VC/Dora startup and retained
+operations procedure, see [our own devnet operations guide](../../../docs/operations/our-pq-devnet.zh-CN.md).
+It starts this project's independent PQC/8288 network, including the real
+transaction-proof aggregation worker and the separate CL consensus prover.
+
 ## Full Docker service campaign
 
 The full-service runner uses real native EL peers, separate CL/VC pairs, an
@@ -10,6 +15,19 @@ user's default Docker context. Build glibc images with Dockerfile.el (pkg contex
 and Dockerfile.cl (a fresh `git archive` of the pinned Lighthouse checkout as context). Both
 SOURCE_REVISION arguments must identify the actual source used. lcli uses its
 portable feature; the beacon client additionally uses spec-minimal.
+New campaigns also require the source-built `pq8288-aggregator` command in the EL
+image. Preparation freezes its SDK/protocol/worker receipt and creates a separate
+authentication token. Compose starts the independent proving service before ELs;
+only public proving inputs reach it, and every EL keeps its own mandatory local
+SDK verification. Legacy retained local-worker campaigns are still readable.
+
+The service has loopback HTTP port 49488 plus the campaign's offset. Inspect it
+with `docker compose -p PROJECT -f CAMPAIGN/compose.json exec -T pq-aggregator
+pq8288-aggregator health --worker-sha256 SHA256 --token-file /aggregator.token`.
+The result includes actual per-process proof-request/completion/failure counters.
+An empty counter after a service restart is not evidence of proving; use a fresh
+workload inclusion for generation acceptance. Historical receipt/proof recovery
+does not require the old aggregation process to have persisted its RAM or counters.
 The CL build argument must be its full 40-character source commit. The build
 fetches that exact commit to supply real in-band version metadata and checks
 the archived tracked source bytes, excluding the separately supplied deployment

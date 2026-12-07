@@ -1,5 +1,24 @@
 # Pinned PQ / EIP-8288 component laboratory
 
+## Current independent devnet integration
+
+The main client now integrates the authorized private
+`pq8288-87000095-sighash-v1` profile through `pkg/core/pq8288`, including
+transaction-derived exact claims, native aggregate generation/verification,
+stripped transactions, retained proof bodies and CL/EL/VC process acceptance.
+The source-built `pq8288-aggregator` provides independent public-input proving;
+each EL retains its own mandatory local verification and source-pinned worker.
+The separate CL consensus prover is not the EL transaction aggregation service.
+See [our own full operations guide](../../../docs/operations/our-pq-devnet.zh-CN.md)
+and [current service/operations qualification](../../../docs/reviews/pq8288-operations/STATUS.md).
+
+The following I0–I2 notes describe the earlier component baseline and its frozen
+evidence boundaries. Statements about missing node activation, disposable
+workers or service deployment there are historical, not the current integration
+status. The SDK/source locks and historical test evidence remain preserved.
+
+## Historical I0–I2 scope
+
 This independent Go module implements I0–I2 component experiments. Its dependencies are separate from the client module. No node configuration imports it, and no EIP-8141/8288 combination is activated.
 
 The source lock is [here](../../../specs/hegota/experiments/pq-8288-i0-i2/source-lock.json). The review [status](../../../docs/reviews/pr-179/STATUS.md) distinguishes tested components from blocked integration.

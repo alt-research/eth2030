@@ -140,20 +140,29 @@ func ValidateRequest(request Request) error {
 // Runner owns an immutable executable copy pinned by its caller's build receipt.
 // It admits at most maxJobs concurrent processes, with no waiting job queue.
 type Runner struct {
-	binary    string
-	directory string
-	slots     chan struct{}
-	ctx       context.Context
-	cancel    context.CancelFunc
-	mu        sync.Mutex
-	closed    bool
-	jobs      sync.WaitGroup
+	binary       string
+	workerSHA256 string
+	prover       *RemoteProver
+	directory    string
+	slots        chan struct{}
+	ctx          context.Context
+	cancel       context.CancelFunc
+	mu           sync.Mutex
+	closed       bool
+	jobs         sync.WaitGroup
 }
 
 func NewRunner(binary, expectedSHA256 string, maxJobs int) (*Runner, error) {
+	return NewRunnerWithProver(binary, expectedSHA256, maxJobs, nil)
+}
+
+func NewRunnerWithProver(binary, expectedSHA256 string, maxJobs int, prover *RemoteProver) (*Runner, error) {
 	expected, err := hex.DecodeString(expectedSHA256)
 	if err != nil || len(expected) != sha256.Size || maxJobs < 1 || maxJobs > 16 {
 		return nil, errors.New("invalid pinned worker configuration")
+	}
+	if prover != nil && prover.worker != hex.EncodeToString(expected) {
+		return nil, errors.New("aggregation service and local worker receipts differ")
 	}
 	source, err := os.Open(binary)
 	if err != nil {
@@ -193,7 +202,8 @@ func NewRunner(binary, expectedSHA256 string, maxJobs int) (*Runner, error) {
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	success = true
-	return &Runner{binary: path, directory: directory, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}, nil
+	return &Runner{binary: path, workerSHA256: hex.EncodeToString(expected), prover: prover,
+		directory: directory, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}, nil
 }
 func (r *Runner) Close() {
 	r.mu.Lock()
@@ -201,6 +211,9 @@ func (r *Runner) Close() {
 	r.cancel()
 	r.mu.Unlock()
 	r.jobs.Wait()
+	if r.prover != nil {
+		r.prover.Close()
+	}
 	os.RemoveAll(r.directory)
 }
 
@@ -251,15 +264,24 @@ func (r *Runner) call(ctx context.Context, request Request) (Response, error) {
 	if err != nil || len(raw) > MaxRequestBytes {
 		return response, fmt.Errorf("%w: worker input budget", ErrUnavailable)
 	}
-	output := &boundedOutput{limit: MaxResponseBytes}
-	command := exec.CommandContext(job, r.binary, "--serve-one")
-	command.Stdin = bytes.NewReader(raw)
-	command.Stdout = output
-	command.Stderr = &discardedOutput{remaining: 4096}
-	if err := command.Run(); err != nil {
-		return response, fmt.Errorf("%w: worker process: %v", ErrUnavailable, err)
+	var encoded []byte
+	if request.Action == "prove" && r.prover != nil {
+		encoded, err = r.prover.prove(job, raw)
+		if err != nil {
+			return response, err
+		}
+	} else {
+		output := &boundedOutput{limit: MaxResponseBytes}
+		command := exec.CommandContext(job, r.binary, "--serve-one")
+		command.Stdin = bytes.NewReader(raw)
+		command.Stdout = output
+		command.Stderr = &discardedOutput{remaining: 4096}
+		if err := command.Run(); err != nil {
+			return response, fmt.Errorf("%w: worker process: %v", ErrUnavailable, err)
+		}
+		encoded = output.Bytes()
 	}
-	if err := strictJSON(output.Bytes(), &response); err != nil {
+	if err := strictJSON(encoded, &response); err != nil {
 		return response, fmt.Errorf("%w: worker response: %v", ErrUnavailable, err)
 	}
 	if response.Version != ProtocolVersion || response.LeanVMRevision != LeanVMRevision || len(response.Proof) > MaxProofBytes || len(response.Claims) > MaxClaims {
@@ -290,6 +312,9 @@ func (r *Runner) call(ctx context.Context, request Request) (Response, error) {
 	}
 	return response, nil
 }
+
+// Ready checks local consensus verification. Proof generation availability is
+// monitored separately and cannot prevent a verifier-only retained restart.
 func (r *Runner) Ready(ctx context.Context) error {
 	_, err := r.call(ctx, Request{Version: ProtocolVersion, Action: "ready"})
 	return err
@@ -381,6 +406,9 @@ func (r *Runner) Prove(ctx context.Context, children []Artifact, signatures []Si
 		}
 	}
 	if err := r.Verify(ctx, response.Proof, expected); err != nil {
+		if r.prover != nil {
+			return Artifact{}, fmt.Errorf("%w: aggregation service proof failed local verification", ErrUnavailable)
+		}
 		return Artifact{}, err
 	}
 	return Artifact{Proof: response.Proof, Claims: response.Claims}, nil

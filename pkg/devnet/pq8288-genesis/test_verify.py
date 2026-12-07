@@ -45,6 +45,22 @@ class CodecControls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify.check_header(changed)
 
+    def test_real_retained_wire_root_binds_stripped_bytes_order_and_inventory(self):
+        case = json.loads((FIXTURES / 'retained-wire-vector.json').read_text())
+        verify.check_transactions_root(case['transactions_root'], case['transactions'])
+        # Shared private transaction IDs are not the trie values. These faults
+        # must never be accepted by merely re-hashing a self-consistent header.
+        variants = [case['transaction_ids'], list(reversed(case['transactions'])),
+                    case['transactions'][:-1], case['transactions'] + case['transactions'][:1]]
+        altered = list(case['transactions'])
+        altered[0] = altered[0][:-2] + ('00' if altered[0][-2:] != '00' else '01')
+        variants.append(altered)
+        for wires in variants:
+            with self.subTest(wires=wires):
+                with self.assertRaises(ValueError):
+                    verify.check_transactions_root(case['transactions_root'], wires)
+        verify.check_transactions_root('0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421', [])
+
     def test_restart_preserves_signing_paths_and_forbids_reinitialization(self):
         original = ['/binary', 'vc', '--validators-dir', '/private/keys/vc-1', '--pq-aggregate-transport', 'gossipsub']
         changed = restart.resume_arguments(original, 'waggle')

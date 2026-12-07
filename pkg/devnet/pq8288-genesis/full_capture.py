@@ -2,6 +2,7 @@
 """Verify retained aggregate proofs and finalized receipts on real Docker peers."""
 import argparse
 import base64
+import calendar
 import hashlib
 import json
 import os
@@ -11,6 +12,36 @@ import time
 
 import full_network as network
 import verify
+
+
+def service_proof_receipt(root, campaign, proof_sha256, claim_count, block_timestamp):
+    selected = network.proving.record(campaign)
+    if selected is None:
+        raise ValueError('independent aggregation service is not selected')
+    container = network.compose(root, 'ps', '-q', 'pq-aggregator').strip()
+    if not container:
+        raise ValueError('independent aggregation service container is missing')
+    info = json.loads(network.docker('inspect', container))[0]
+    state = info['State']
+    if not state['Running'] or state['OOMKilled'] or info['Image'] != selected['image']['id']:
+        raise ValueError('actual aggregation service image or runtime state differs')
+    started = calendar.timegm(time.strptime(state['StartedAt'][:19], '%Y-%m-%dT%H:%M:%S'))
+    if block_timestamp <= started:
+        raise ValueError('historical block does not qualify current-service generation')
+    matching = []
+    for line in network.docker('logs', '--tail', '5000', container).splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if (isinstance(event, dict) and event.get('msg') == 'PQ8288 proof generated'
+                and event.get('proof_sha256') == proof_sha256 and event.get('claim_count') == claim_count
+                and event.get('worker_sha256') == selected['worker_sha256']):
+            matching.append(event)
+    if not matching:
+        raise ValueError('canonical proof has no matching current-service generation receipt')
+    return {'container': container, 'image': info['Image'], 'started_at': state['StartedAt'],
+            'proof_sha256': proof_sha256, 'claim_count': claim_count, 'generation_receipt': matching[-1]}
 
 
 def check_sdk(image, proof, claims, expected='valid'):
@@ -26,8 +57,41 @@ def check_sdk(image, proof, claims, expected='valid'):
         raise ValueError('genuine SDK verification/control result differs')
 
 
-def capture(root, transaction_id):
+def check_application_state(node, block, transactions):
+    # The fixed workload publishes the expected slot after each transaction.
+    # If a block contains successive calls to one app, compare its final call,
+    # at that historical block rather than the later head.
+    expected = {}
+    for tx_id in block['transactions']:
+        transaction = transactions[tx_id]
+        expected[transaction['app']] = transaction['expected_storage_value']
+    observed = {}
+    for app, wanted in expected.items():
+        actual = network.rpc(node, 'eth_getStorageAt', [app, '0x0', block['number']])
+        if int(actual, 16) != int(wanted, 16):
+            raise ValueError('historical application storage differs from frozen workload')
+        observed[app] = actual
+    return observed
+
+
+def capture_service_status(root, campaign, require_service_proving):
+    # Historical verification uses the independent local EL verifier. Only
+    # transport availability is optional; deployment/SDK identity is not.
+    network.proving.record(campaign)
+    try:
+        service = network.proving.status(root, campaign)
+    except OSError:
+        if require_service_proving:
+            raise ValueError('independent aggregation service is unavailable')
+        return {'status': 'unavailable'}
+    if require_service_proving and (service is None or service['proofRequests'] == 0 or service['completedProofs'] == 0):
+        raise ValueError('the configured independent service has not completed real proof generation since startup')
+    return service
+
+
+def capture(root, transaction_id, require_service_proving=False):
     campaign = network.metadata(root)
+    service = capture_service_status(root, campaign, require_service_proving)
     spec = network.rest(1, '/eth/v1/config/spec')['data']
     if spec.get('CONSENSUS_PROFILE') != campaign['profile']:
         raise ValueError('live consensus profile differs from the frozen campaign')
@@ -66,6 +130,7 @@ def capture(root, transaction_id):
         if len(bodies) != 1 or bodies[0] is None:
             raise ValueError('retained Engine proof body missing')
         body = bodies[0]
+        verify.check_transactions_root(block['transactionsRoot'], body['transactions'])
         proof = verify.data(body['dependencyProof'])
         if not proof or len(proof) > 1 << 20 or '0x'+verify.digest(proof).hex() != block['dependencyProofHash']:
             raise ValueError('aggregate proof commitment differs')
@@ -78,6 +143,7 @@ def capture(root, transaction_id):
                 raise ValueError('block includes a transaction outside the frozen workload')
             tx_claims, _ = verify.check_transaction(original['raw'], stripped, tx_id)
             claims.update(tx_claims)
+        application_storage = check_application_state(index, block, transactions)
         claims = sorted(claims)
         if '0x'+verify.digest(b''.join(message+key for message, key in claims)).hex() != block['blockDepsHash']:
             raise ValueError('independent aggregate dependency commitment differs')
@@ -97,11 +163,18 @@ def capture(root, transaction_id):
         observations.append({'node': index, 'block': block, 'receipt': receipt, 'finalized_el': finalized['hash'],
                              'finalized_cl': checkpoint['data']['finalized'], 'proof_bytes': len(proof),
                              'proof_sha256': proof_sha, 'claim_count': len(claims), 'sdk_status': 'valid',
-                             'corrupted_proof_status': 'invalid', 'changed_claim_status': 'invalid'})
+                             'corrupted_proof_status': 'invalid', 'changed_claim_status': 'invalid',
+                             'application_storage': application_storage})
     if len({item['block']['hash'] for item in observations}) != 1 or len({item['proof_sha256'] for item in observations}) != 1:
         raise ValueError('peers disagree on the canonical proof-bearing block')
     result = {'profile': campaign['profile'], 'transport': campaign['transport'], 'time': int(time.time()),
               'transaction': transaction_id, 'minimum_fresh_finalized_epoch': minimum_epoch, 'observations': observations}
+    if service is not None:
+        result['independent_aggregation_service'] = service
+    if require_service_proving:
+        result['independent_service_generation'] = service_proof_receipt(
+            root, campaign, observations[0]['proof_sha256'], observations[0]['claim_count'],
+            int(observations[0]['block']['timestamp'], 16))
     destination = root/'captures'/f'proof-{campaign["transport"]}-{time.time_ns()}.json'
     network.write_json(destination, result, True)
     print(json.dumps({'capture': str(destination), 'peers': len(observations),
@@ -112,6 +185,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', required=True, type=lambda p: Path(p).resolve(strict=True))
     parser.add_argument('--transaction', required=True)
+    parser.add_argument('--require-service-proving', action='store_true',
+                        help='require successful generation in the current independent service instance')
     args = parser.parse_args()
     os.umask(0o077)
-    capture(args.root, args.transaction)
+    capture(args.root, args.transaction, args.require_service_proving)

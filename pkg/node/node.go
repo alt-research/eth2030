@@ -388,12 +388,23 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		if jobs == 0 {
 			jobs = 2
 		}
-		runner, err := pq8288.NewRunner(config.PQ8288Worker, config.PQ8288WorkerSHA256, jobs)
+		var prover *pq8288.RemoteProver
+		if config.PQ8288ProverURL != "" || config.PQ8288ProverToken != "" {
+			token, err := pq8288.ReadProverTokenFile(config.PQ8288ProverToken)
+			if err != nil {
+				return nil, fmt.Errorf("PQ8288 aggregation service token: %w", err)
+			}
+			prover, err = pq8288.NewRemoteProver(config.PQ8288ProverURL, token, config.PQ8288WorkerSHA256)
+			if err != nil {
+				return nil, err
+			}
+		}
+		runner, err := pq8288.NewRunnerWithProver(config.PQ8288Worker, config.PQ8288WorkerSHA256, jobs, prover)
 		if err != nil {
 			return nil, fmt.Errorf("PQ8288 worker initialization: %w", err)
 		}
 		n.pq8288Runner = runner
-	} else if config.PQ8288Worker != "" || config.PQ8288WorkerSHA256 != "" || config.PQ8288WorkerJobs != 0 {
+	} else if config.PQ8288Worker != "" || config.PQ8288WorkerSHA256 != "" || config.PQ8288WorkerJobs != 0 || config.PQ8288ProverURL != "" || config.PQ8288ProverToken != "" {
 		return nil, errors.New("PQ8288 worker flags require the explicit private genesis profile")
 	}
 

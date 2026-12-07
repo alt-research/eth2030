@@ -1689,3 +1689,19 @@ See [full results](docs/reviews/pq-full-devnet/RESULTS.md),
 [remaining development plan](docs/reviews/pq-full-devnet/PLAN.md). This accepts
 the explicit private two-layer SDK 0.19.2 profile; official multi-client scale,
 draft SDK 0.21/single-layer and latest mode-4 wire compatibility remain open.
+
+## 2026-12-07: Independent PQC/8288 operations and aggregation
+
+EL PR192 and Dora PR3 are merged. Development continues from EL mainline
+`5719153a`, preserving the accepted latest PROOF/keyed-nonce/ASSERT/recent-root
+composition and private 8288/PQ runtime. CL PR34 is now normally merged into eth2030 as8b0baeb2 after all38 applicable
+checks passed; its complete keyed-reader/peer-recovery implementation is retained.
+The user clarified that this is our independent PQC/8288 devnet. The priorities
+are a reproducible build-to-genesis operations guide, explicit real 8288
+aggregation-service deployment and end-to-end validation, then a measured
+retained-startup fix. No prior failed acceptance record, expected root,
+test selection or signer history may be replaced to claim success.
+
+See docs/reviews/pq8288-operations/CHECK.md for the working checklist.
+
+The independent native process campaign now passes the complete144-transaction/three-peer workload,57 real on-chain aggregates and two full-inline fallback blocks, retained CL envelopes/private requests, Dora indexing and full three-volume cold backup/empty-target recovery. The cold rehearsal reproduced and fixed the stopped-network RPC-before-resume defect; no initialization, signer rollback, skipped test or expected-root replacement is used. Exact results and remaining mempool-wrapper work are tracked in docs/reviews/pq8288-operations/.

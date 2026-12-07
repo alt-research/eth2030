@@ -40,6 +40,29 @@ func TestMain(m *testing.M) {
 				response.LeanVMRevision = "wrong"
 			}
 		}
+		if request.Action == "prove" {
+			response.Status = "proved"
+			covered := append([]Claim(nil), request.Keep...)
+			if request.Keep == nil {
+				for _, signature := range request.Signatures {
+					covered = append(covered, signature.Claim)
+				}
+				for _, child := range request.Children {
+					covered = append(covered, child.Claims...)
+				}
+			}
+			response.Claims, err = canonicalClaims(covered)
+			if err != nil {
+				os.Exit(2)
+			}
+			response.Proof = []byte{0}
+			if len(request.Signatures) > 0 {
+				response.Proof[0] = request.Signatures[0].Signature[0]
+			}
+			if response.Proof[0] == 3 {
+				time.Sleep(time.Hour)
+			}
+		}
 		json.NewEncoder(os.Stdout).Encode(response)
 		os.Exit(0)
 	}

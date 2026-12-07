@@ -940,7 +940,15 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
   transactions need joint
   scheduler qualification before this stage is complete.
 - [ ] M5: actual peer capability/known state,1000ms scheduler, full active coverage, expiry/replacement/reorg/restart.
+  Actual dep5/1 genesis/SDK/VK negotiation, all-active rounds, successful-send
+  known state, bounded hash-reference recovery and aggregate-only pruning pass
+  local genuine SDK/RLPx tests. Fixed duplicate-wrapper verification starving a
+  single worker. Deadline performance, full reorg/history and final devnet
+  acceptance remain pending; missed rounds are not counted as successful.
 - [ ] M6: PQ-authenticated IL container/domain/leaf reservations, exact dependency proof and attester/mandatory semantics.
+  Latest PQ97ce1a2d changes SDK/XMSS1556, counter allocation and PTC size;
+  docs/designs/eip8288-7188434f/PQ_97CE1A2D_ADDENDUM.zh-CN.md supersedes
+  the old proposed IL fixed-leaf offset. Old2404 schemas/roots stay intact.
 - [ ] M7: builder consumption of direct/recursive/IL retained coverage, exact selected keep and cancellation.
 - [ ] M8: complete independent local devnet, SDK positive/negative controls, observer/restart/history and explorer evidence.
 - [ ] Run unchanged original fixtures and appropriate full/race/native/build/vet checks; do not introduce skips or change expected roots.

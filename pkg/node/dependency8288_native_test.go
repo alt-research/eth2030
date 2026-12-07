@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -61,6 +62,56 @@ func TestNativeMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
 	if n.blockchain.State().GetState(types.NonceManager8250, types.NonceSlot8250(sender, big.NewInt(42))) != (types.Hash{}) {
 		t.Fatal("public-prefix simulation consumed the live keyed nonce")
 	}
+	t.Run("actual-RLPx-scheduled-wrapper-and-reference-recovery", func(t *testing.T) {
+		if err := n.Start(); err != nil {
+			t.Fatal(err)
+		}
+		otherCfg := cfg
+		otherCfg.DataDir = t.TempDir()
+		otherCfg.GenesisPath = filepath.Join(otherCfg.DataDir, "genesis.json")
+		if err := os.WriteFile(otherCfg.GenesisPath, genesis, 0600); err != nil {
+			t.Fatal(err)
+		}
+		observer := newTestNode(t, &otherCfg)
+		if err := observer.Start(); err != nil {
+			t.Fatal(err)
+		}
+		connectSyncNodes(t, n, observer)
+		wait := func(condition func() bool, failure string) {
+			t.Helper()
+			until := time.Now().Add(30 * time.Second)
+			for time.Now().Before(until) {
+				if condition() {
+					return
+				}
+				time.Sleep(20 * time.Millisecond)
+			}
+			t.Fatal(failure)
+		}
+		wait(func() bool { return observer.txPool.Get(tx.Hash()) != nil }, "scheduled native wrapper did not cross actual RLPx")
+		var outbound *mode5Peer
+		wait(func() bool {
+			n.mode5Network.mu.Lock()
+			defer n.mode5Network.mu.Unlock()
+			for _, p := range n.mode5Network.peers {
+				outbound = p
+				return true
+			}
+			return false
+		}, "independent capability did not negotiate")
+		wait(func() bool { outbound.mu.Lock(); defer outbound.mu.Unlock(); return outbound.known[tx.Hash()] }, "successful wrapper send did not mark known")
+		observer.txPool.Remove(tx.Hash())
+		wait(func() bool {
+			outbound.mu.Lock()
+			defer outbound.mu.Unlock()
+			return len(outbound.served) > 0
+		}, "missing hash reference did not request a correlated full wrapper")
+		wait(func() bool { return observer.txPool.Get(tx.Hash()) != nil }, "full wrapper recovery lost aggregate-only transaction")
+		children, rawSignatures, err := observer.txPool.Dependency8288Inputs([]types.Hash{tx.Hash()})
+		if err != nil || len(children) != 1 || len(rawSignatures) != 0 {
+			t.Fatal("peer recovery fabricated raw signatures", err)
+		}
+	})
 	if err = n.Stop(); err != nil {
 		t.Fatal(err)
 	}

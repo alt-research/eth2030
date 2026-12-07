@@ -168,9 +168,9 @@ peer状态包含协商profile、已成功发出的txID集合（有界LRU）、�
 <a id="d11"></a>
 ## D11：FOCIL、CL认证与attester验证
 
-FOCIL逻辑内容为 `[transactions,deps_hash,dependency_proof]`。补充来源固定为 EIP-7805 `fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac`（2026-12-02），其规范第2步明确跳过所有Frame交易。这与8288的Frame+FOCIL场景不能直接原样组合，必须有显式实验扩展，不能声称只开启两个fork开关就完成互操作。实际Heze结构还需要slot、validator index、dependent root、正确committee签名/domain与时效；不能拿这个三项描述取代已认证Heze容器。修改container会改变签名root和fork digest，EL/CL必须一起固定codec与golden SSZ。当前EL `pkg/focil/heze/types.go` 是96-byte签名，Lighthouse `consensus/types/src/execution/signed_inclusion_list.rs` 也是BLS `Signature`，尚未成为PQ IL签名路径。M6新PQ容器使用明确的XMSS签名类型（当前SDK为2404bytes）、独立IL signing domain/叶分区策略与durable reservation；不得用BLS验证捷径或复用proposer/attestation叶。旧BLS容器保留在旧profile。
+FOCIL逻辑内容为 `[transactions,deps_hash,dependency_proof]`。补充来源固定为 EIP-7805 `fa75b0dd6ddc156bc9dddccd1ff21d2cbb703fac`（2026-12-02），其规范第2步明确跳过所有Frame交易。这与8288的Frame+FOCIL场景不能直接原样组合，必须有显式实验扩展，不能声称只开启两个fork开关就完成互操作。实际Heze结构还需要slot、validator index、dependent root、正确committee签名/domain与时效；不能拿这个三项描述取代已认证Heze容器。修改container会改变签名root和fork digest，EL/CL必须一起固定codec与golden SSZ。当前EL `pkg/focil/heze/types.go` 是96-byte签名，Lighthouse `consensus/types/src/execution/signed_inclusion_list.rs` 也是BLS `Signature`，尚未成为PQ IL签名路径。M6新PQ容器使用明确版本的XMSS签名类型、完整IL signing domain与durable reservation；不得用BLS验证捷径或复用其它职责的叶。2026-12-08重新核对的PQ `97ce1a2d` 已改用SDK0.22的1556-byte签名和持久化叶计数器。2404-byte类型仅保留在旧profile，不能在原位更改其SSZ含义。详见 [最新PQ修订补充](PQ_97CE1A2D_ADDENDUM.zh-CN.md)。
 
-PQ IL签名的本项目拟定绑定为：沿用`DOMAIN_INCLUSION_LIST_COMMITTEE=0x10000000`，通过新fork version和genesis validators root形成完整domain；签署包含transactions、deps_hash和proof字段的新IL signing root。对已审阅CL source `0d4730eb` 的8-leaves-per-slot分区，拟占用尚未命名的offset5：`leaf = 2^15 + 2^29 + 2^30 + 8*slot + 5`，现有offset0..4职责不变。实现时必须全局碰撞检查、checked arithmetic和SDK LeafIndex范围检查；未经新profile显式绑定不启用。验证器同时核对签名实际携带的leaf等于这个期望值，不只验证任意叶的签名。durable reservation以genesis/key/leaf绑定signing root，完全相同的请求复用既有签名，任何不同root（即使同slot另一个dependent root）都拒绝重新签名；fork变化时宁可缺本slot IL，也不能重用叶。gossip允许转发两份有效IL用于发现恶意equivocation，并不授权诚实VC为自己签两份冲突IL。
+PQ IL签名的本项目拟定绑定为：沿用`DOMAIN_INCLUSION_LIST_COMMITTEE=0x10000000`，通过新fork version和genesis validators root形成完整domain；签署包含transactions、deps_hash和proof字段的新IL signing root。旧设计参考`0d4730eb`拟使用offset5的slot分区；该提议已被上游`97ce1a2d`的counter规则取代，不得作为新profile的共识期望叶。新签名器从全局按key持久化计数器分配叶，在签名前事务提交key/genesis/profile/purpose/signing root/leaf；同一请求重试可返回已有签名，不能分配或签署冲突请求到已用叶。验证器使用签名实际携带的leaf，并核对SDK32-bit范围，不假定slot推导的叶；本项目请求绑定必须与SDK的实际签署叶一致。全部职责（含登记/PoP、builder、IL）共享该key的完整历史，导出/恢复包含计数器和所有预留；缺失或回退历史拒绝启动。旧profile已有叶分区和历史继续按原规则保留。gossip允许转发有效IL用于发现恶意equivocation，不授权诚实VC签署冲突IL。
 
 EIP-7805已经定义基本IL gossip topic与InclusionListsByIndices以及Engine V1/V6/V5表面；8288尚未给出带proof的新容器对应的codec/版本和proof跨CL/EL传输桥接。推荐本项目新fork中将proof字段纳入同一个被签名的IL container，通过Lighthouse真正的beacon网络传播；EL只通过受认证CL adapter获取已确认上下文。不能把node内`TopicManager`或旧RLP committee-root helpers宣传成真实beacon gossipsub。
 
@@ -266,7 +266,7 @@ Dora需展示profile/revision、mode5声明、direct/recursive/FOCIL/block来源
 | ADR11 zero key | 不添加草案不存在的codec限制 | 原生verify决定有效性，测试零key错误类别 |
 | ADR12 empty pool | 不造nonempty proof；本项目空声明快照不广播mode1假STARK | 空池行为是明确本地例外，需上游确认空轮“exactly one”的含义 |
 | ADR13 7805排除Frame | 新实验profile仅解除无blob的mode5 Frame排除；保留其它交易规则与独立state检查 | 真实FOCIL positive及旧规则negative并列；未绑定不得激活 |
-| ADR14 PQ IL签名/大小 | XMSS IL domain/叶分区和proof-aware容量规则，保留旧BLS容器 | native IL签名、无叶复用、SSZ上界、满容量和拒绝向量 |
+| ADR14 PQ IL签名/大小 | 版本化XMSS IL domain/持久化计数器和proof-aware容量规则，保留旧BLS容器 | native IL签名、无叶复用、SSZ上界、满容量和拒绝向量 |
 
 未定项不等于遗漏：每项已给出保守行为、实现边界和验收条件；无法从草案推出的官方固定VK、future fork版本、generic STARK定义不会被本项目擅自宣布定稿。尤其empty池不可能产生有效非空claim proof、以及大active池/单wrapper16的冲突，必须保留可检索的上游澄清事项。
 

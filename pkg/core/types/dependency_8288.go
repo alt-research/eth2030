@@ -34,6 +34,16 @@ func (tx *FrameTx8141) HasDependencyFrames8288() bool {
 	return false
 }
 
+// HasDependencyFrames8288 identifies wrapper-only transport without requiring
+// fork configuration. Raw propagation must not detach the retained proof.
+func (tx *Transaction) HasDependencyFrames8288() bool {
+	if tx == nil {
+		return false
+	}
+	frame, ok := tx.Inner().(*FrameTx8141)
+	return ok && frame.HasDependencyFrames8288()
+}
+
 // WithoutDependencyFrames8288 retains the original index mapping for prefix,
 // deployment and expiry rules; no transaction bytes or results are mutated.
 func (tx *FrameTx8141) WithoutDependencyFrames8288() (*FrameTx8141, []int) {

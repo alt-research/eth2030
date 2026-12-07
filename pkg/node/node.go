@@ -109,6 +109,7 @@ var ErrNodeStopped = errors.New("node is stopped; create a new instance to retry
 type Node struct {
 	pq8288Runner         *pq8288.Runner
 	dependency8288Runner *dependency8288.Runner
+	mode5Network         *mode5Network
 	canonicalProver      *canonicalproof.Service
 	config               *Config
 	closed               bool
@@ -716,6 +717,10 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	if n.nativeConsensus != nil {
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.nativeProtocol())
 	}
+	if n.dependency8288Runner != nil {
+		n.mode5Network = &mode5Network{node: n, peers: make(map[string]*mode5Peer)}
+		p2pCfg.Protocols = append(p2pCfg.Protocols, n.mode5Protocol())
+	}
 	// Resolve external IP from --nat=extip:<ip> so NodeInfo enode is reachable.
 	if strings.HasPrefix(config.NAT, "extip:") {
 		if ip := net.ParseIP(strings.TrimPrefix(config.NAT, "extip:")); ip != nil {
@@ -1114,6 +1119,10 @@ func (n *Node) Start() (startErr error) {
 	}
 	// Start each worker once, after required socket reservations succeed.
 	n.executionSync.Start()
+	if n.mode5Network != nil {
+		n.background.Add(1)
+		go func() { defer n.background.Done(); n.mode5Network.run(n.lifecycleCtx) }()
+	}
 	if n.nativeConsensus != nil {
 		n.nativeConsensus.Start()
 	}
@@ -1265,6 +1274,9 @@ func (n *Node) stopLocked() error {
 		n.p2pServer.Stop()
 	}
 	n.background.Wait()
+	if n.txPool != nil {
+		record("mode5 wrapper journal", n.txPool.FlushDependency8288())
+	}
 	if n.engBackend != nil {
 		n.engBackend.Close()
 	}

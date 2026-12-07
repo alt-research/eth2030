@@ -115,8 +115,24 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 		}
 	}
 	raw, _ := EncodeWrapper(w)
-	if _, err = VerifyWrapper(ctx, raw, extensions(), nil, r); err != nil {
+	direct, err := VerifyWrapper(ctx, raw, extensions(), nil, r)
+	if err != nil {
 		t.Fatal(err)
+	}
+	round, err := BuildRound(ctx, r, []*VerifiedWrapper{direct}, extensions(), nil)
+	if err != nil || !SameActive(round, []*VerifiedWrapper{direct}) {
+		t.Fatal("genuine direct-to-recursive all-active round failed", err)
+	}
+	survivor, err := round.Select(round.IDs()[:1])
+	if err != nil {
+		t.Fatal(err)
+	}
+	pruned, err := BuildRound(ctx, r, []*VerifiedWrapper{survivor}, extensions(), round)
+	if err != nil || len(pruned.IDs()) != 1 || len(pruned.Dependencies()) != 1 {
+		t.Fatal("genuine aggregate-only expired dependency pruning failed", err)
+	}
+	if SameActive(pruned, []*VerifiedWrapper{direct}) {
+		t.Fatal("pruned round retained a discarded transaction")
 	}
 	w.DirectProofs[0][0] ^= 1
 	raw, _ = EncodeWrapper(w)

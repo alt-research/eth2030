@@ -210,3 +210,53 @@ func TestDependency8288PersistenceFailureAndPartialRecovery(t *testing.T) {
 		t.Fatal("original direct coverage was lost before exact pruning", err)
 	}
 }
+
+func TestDependency8288RoundPublicationGuardsAndDurability(t *testing.T) {
+	pool, db := mode5Pool(t)
+	a := mode5PoolTx(t, pool, db, 1, 1, false)
+	b := mode5PoolTx(t, pool, db, 2, 2, false)
+	valid := mode5Fault{verify: func() error { return nil }}
+	v, err := pool.AdmitDependencyWrapper(t.Context(), mode5PoolWrapper(t, a, b), valid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	active, _, err := pool.Dependency8288Active()
+	if err != nil || !dependency8288.SameActive(v, active) {
+		t.Fatal("all-active capture omitted a transaction", err)
+	}
+	published := 0
+	publish := func() error { published++; return nil }
+	pool.SetDependency8288Persistence(func([]dependency8288.StoredWrapper) error { return errors.New("disk unavailable") })
+	// A distinct sealed object forces a durability write.
+	v2, err := dependency8288.VerifyWrapper(t.Context(), mode5PoolWrapper(t, a, b), pool.frameConfig.FrameExtensions(100), nil, valid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = pool.PublishDependency8288Round(t.Context(), v2, publish); err == nil || published != 0 {
+		t.Fatal("failed durability published a round")
+	}
+	pool.SetDependency8288Persistence(nil)
+	pool.Reset(db) // harmless head generation: same exact IDs remain eligible
+	if err = pool.PublishDependency8288Round(t.Context(), v2, publish); err != nil || published != 1 {
+		t.Fatal("harmless head change invalidated a proof", err)
+	}
+	pool.Remove(a.Hash())
+	if err = pool.PublishDependency8288Round(t.Context(), v2, publish); !errors.Is(err, ErrDependencyHeadChanged) || published != 1 {
+		t.Fatal("stale superset was published", err)
+	}
+	if pool.Dependency8288RoundCurrent(v2) {
+		t.Fatal("removed transaction retained active round")
+	}
+	pool.Remove(b.Hash())
+	writes := 0
+	pool.SetDependency8288Persistence(func(records []dependency8288.StoredWrapper) error {
+		writes++
+		if len(records) != 0 {
+			t.Fatal("shutdown flush resurrected removed transactions")
+		}
+		return nil
+	})
+	if err := pool.FlushDependency8288(); err != nil || writes != 1 {
+		t.Fatal("removals were not durably flushed", err)
+	}
+}

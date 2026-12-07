@@ -1894,3 +1894,23 @@ complete resolved objects are size-checked before crypto. Targeted journal race
 tests pass, and SDK0.22 direct signatures interoperate with the existing pure-Go
 mode3 verifier. This is a recovery checkpoint, not scheduler/PQ-IL/devnet or
 hosted-CI completion; those acceptance gates remain open.
+
+2026-12-08 peer/scheduler checkpoint: independently negotiated dep5/1 binds
+actual genesis/network/profile/SDK/proof protocol/VK. One bounded native job
+builds exact all-active rounds; publication guards current eligibility, reuses
+ready aggregates and records missed one-second rounds. Raw ETH transaction and
+hash announcement paths cannot detach mode5 proof material. Per-peer knowledge
+changes only after successful writes;32 references, two recovery rounds, one
+pending retry, deadlines, rate and peer/memory budgets bound transport state.
+Genuine SDK direct-to-recursive and aggregate-only discard pruning pass. Actual
+two-Node RLPx propagation and full recovery after reference eviction pass.
+The first native run exposed duplicate-wrapper re-verification starving the
+single worker; exact sealed-object reuse fixes it, with state re-admission
+still mandatory after eviction. Full affected five-package race, targeted peer
+wire tests and shutdown/removal journal controls pass. Full deadline/reorg,
+PQ IL/builder, new devnet and final hosted CI gates remain open.
+
+Upstream review on2026-12-08 confirms8288 still7188434f but PQ is now97ce1a2d:
+SDK0.22,1556-byte XMSS, key-global durable leaf counter and smaller PTC. The
+updated addendum explicitly withdraws the previous IL offset5 proposal; those
+new schemas/signers require isolated implementation, not edits to old roots.

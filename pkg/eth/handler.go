@@ -669,7 +669,7 @@ func (h *Handler) handleGetPooledTransactions(ep *EthPeer, msg p2p.Msg) error {
 		}
 		seen[hash] = true
 		if tx := h.txPool.Get(hash); tx != nil {
-			if tx.HasDependencies8504() {
+			if tx.HasDependencies8504() || tx.HasDependencyFrames8288() {
 				continue
 			}
 			raw, err := types.EncodePooledTransaction(tx)

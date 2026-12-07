@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"sort"
 
 	"github.com/eth2030/eth2030/core/dependency8288"
@@ -13,6 +14,7 @@ import (
 
 var ErrDependencyHeadChanged = errors.New("mode5 wrapper head generation changed; retry")
 var ErrDependencyCapacity = errors.New("mode5 active dependency capacity exceeded; retry later")
+var ErrDependencyAdmission = errors.New("mode5 wrapper not eligible on current pool state")
 
 const MaxMode5RetainedBytes = 64 << 20
 
@@ -36,6 +38,16 @@ func (r mode5Resolver) Resolve(ctx context.Context, id types.Hash) ([]byte, erro
 // lock, then validates state and all reservations on a private staging pool.
 // Nothing is installed unless every transaction succeeds on the same head.
 func (pool *TxPool) AddDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) ([]types.Hash, error) {
+	verified, err := pool.AdmitDependencyWrapper(ctx, raw, native)
+	if err != nil {
+		return nil, err
+	}
+	return verified.IDs(), nil
+}
+
+// AdmitDependencyWrapper returns the sealed object only after atomic state
+// admission. Peer code uses it to bind recovery replies to complete wire bytes.
+func (pool *TxPool) AdmitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) (*dependency8288.VerifiedWrapper, error) {
 	pool.mu.Lock()
 	if pool.mode5Admission == nil {
 		pool.mode5Admission = make(chan struct{}, 2)
@@ -55,7 +67,10 @@ func (pool *TxPool) AddDependencyWrapper(ctx context.Context, raw []byte, native
 	if err != nil {
 		return nil, err
 	}
-	return pool.installMode5Verified(ctx, verified, generation, true)
+	if _, err = pool.installMode5Verified(ctx, verified, generation, true); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrDependencyAdmission, err)
+	}
+	return verified, nil
 }
 
 func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
@@ -89,6 +104,19 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		}
 	}
 	if len(staged.lookup.mode5Wrappers) > dependency8288.MaxWrapperTransactions {
+		return nil, ErrDependencyCapacity
+	}
+	var activeWireBytes uint64
+	for id, owned := range staged.lookup.mode5Wrappers {
+		wire, ok := owned.Wire(id)
+		if !ok {
+			return nil, errors.New("missing owned active mode5 transaction")
+		}
+		activeWireBytes += uint64(len(wire))
+	}
+	// Reserve one MiB for the final proof plus ample bounded RLP/dependency
+	// overhead. Every active set must fit one independently complete wrapper.
+	if activeWireBytes > 14<<20 {
 		return nil, ErrDependencyCapacity
 	}
 	// Active capacity is measured from retained transactions, not from old
@@ -237,10 +265,11 @@ func (pool *TxPool) Dependency8288Inputs(ids []types.Hash) ([]dependency8288.Art
 		if owned == nil || !owned.Coverage().AuthorizesFrame(frame) {
 			return nil, nil, dependency8288.ErrUnavailable
 		}
-		if _, ok := seen[owned]; ok {
+		origin := owned.Origin()
+		if _, ok := seen[origin]; ok {
 			continue
 		}
-		seen[owned] = struct{}{}
+		seen[origin] = struct{}{}
 		c, d := owned.ProvingInputs()
 		children = append(children, c...)
 		direct = append(direct, d...)

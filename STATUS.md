@@ -1689,3 +1689,16 @@ See [full results](docs/reviews/pq-full-devnet/RESULTS.md),
 [remaining development plan](docs/reviews/pq-full-devnet/PLAN.md). This accepts
 the explicit private two-layer SDK 0.19.2 profile; official multi-client scale,
 draft SDK 0.21/single-layer and latest mode-4 wire compatibility remain open.
+
+## 2026-12-07: Bogota operations and cross-client follow-up
+
+EL PR192 and Dora PR3 are merged. Development continues from EL mainline
+`5719153a`, preserving the accepted latest PROOF/keyed-nonce/ASSERT/recent-root
+composition and private 8288/PQ runtime. CL PR34 remains open and its complete
+keyed-reader/peer-recovery implementation must be retained in subsequent work.
+The next priorities are a reproducible build-to-genesis operations guide,
+validator-driven official-composition cross-client interoperability, then a
+measured retained-startup fix. No prior failed acceptance record, expected root,
+test selection or signer history may be replaced to claim success.
+
+See docs/reviews/bogota-interop-operations/CHECK.md for the working checklist.

@@ -864,3 +864,12 @@ See docs/reviews/post-merge-pq/STATUS.md for exact source identities and limits.
 - [ ] Complete EL189 final exact-head hosted checks and required independent review before its normal mainline merge.
 
 Detailed source identities, evidence and limits: docs/reviews/pq-full-devnet/.
+
+## 2026-12-07: Bogota interoperability and operations
+
+- [ ] Complete the build/genesis/EL/CL/VC/Dora operations runbook with per-stage verification.
+- [ ] Qualify pinned official Bogota cross-client interoperability with real validator finality.
+- [ ] Diagnose and reduce retained database startup without changing test deadlines or expected roots.
+- [ ] Preserve private 8288/PQ behavior and complete signing histories; pass local acceptance and exact-head CI before formal PR review.
+
+Detailed checklist: docs/reviews/bogota-interop-operations/CHECK.md.

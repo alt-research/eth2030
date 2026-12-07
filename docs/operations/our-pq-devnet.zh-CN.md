@@ -378,12 +378,13 @@ docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" logs --tail 80 el
 export MONITOR_PID=$!
 kill -0 "$MONITOR_PID"
 
+curl -fsS "$CL_HTTP/eth/v1/beacon/states/head/finality_checkpoints" | jq -e '.data.finalized.epoch|tonumber>0'
 "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" observer --root "$PQ_CAMPAIGN"
 "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" status --root "$PQ_CAMPAIGN" | jq .
 curl -fsS "$CL_HTTP/eth/v1/node/peer_count" | jq -e '.data.connected=="2"'
 ```
 
-observer 从自己的空库同步，不复制生产节点数据库。monitor 把每次采样写入新的
+加入 observer 前应已有真正最终确定；若 epoch 仍为 0，先等待链进展，再执行加入步骤。observer 从自己的空库同步，不复制生产节点数据库。monitor 把每次采样写入新的
 `captures/monitor-*.jsonl`。monitor 捕获错误后会继续采样，因此**它退出 0 不代表验收通过**：
 
 ```bash
@@ -725,7 +726,7 @@ EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**
 
 参考：[本轮工作清单](../reviews/pq8288-operations/CHECK.md)、
 [现有私有网络完整验收](../reviews/pq-full-devnet/RESULTS.md)、
-[最新组合及历史保留验收](../reviews/bogota-devnet3-composition/STATUS.md)。
+[本轮独立网络运行结果](../reviews/pq8288-operations/RESULTS.md)。
 
 当前缺口与验收边界见 [独立 PQC/8288 审计](../reviews/pq8288-operations/GAPS.md)。区块聚合出块、CL 共识聚合和 mempool wrapper 递归广播分别验收；启动成功不能替代完整协议覆盖。
 

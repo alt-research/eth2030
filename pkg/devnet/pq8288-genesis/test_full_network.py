@@ -181,8 +181,6 @@ class LifecycleControls(unittest.TestCase):
                 network.metadata(root)
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 class ColdRestartControls(unittest.TestCase):
     def processes(self, project):
@@ -240,3 +238,7 @@ class ColdRestartControls(unittest.TestCase):
                     self.assertEqual(status.call_count,1 if fault=='partial' else 0)
             with patch.object(network,'docker',return_value=''),self.assertRaisesRegex(ValueError,'owned services are missing'):
                 network.restart_baseline(root)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -571,6 +571,9 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 	n.txPool.Reset(bc.State(), bc.CurrentBlock().Header())
 	n.txPool.RecordBlock(bc.CurrentBlock().Header(), bc.CurrentBlock().Transactions())
+	if err := n.initDependency8288Journal(); err != nil {
+		return nil, err
+	}
 
 	// Initialize tx journal for pending tx persistence across restarts.
 	// Journal replay must happen after n.txPool is initialized.

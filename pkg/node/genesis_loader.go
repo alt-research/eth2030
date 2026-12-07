@@ -65,6 +65,7 @@ type chainConfigJSON struct {
 	EIP8298DeferredTime    *uint64                              `json:"eip8298DeferredTime"`
 	EIP8298Revision        string                               `json:"eip8298Revision"`
 	PQ8288                 *coreconfig.PQ8288Config             `json:"pq8288"`
+	Dependency8288         *coreconfig.Dependency8288Config     `json:"dependency8288"`
 	BogotaDevnet3          string                               `json:"bogotaDevnet3"`
 	Proof12714Revision     string                               `json:"proof12714Revision"`
 	Proof12714Time         *uint64                              `json:"proof12714Time"`
@@ -301,6 +302,7 @@ func loadGenesisFile(cfg *Config) (*coreconfig.Genesis, error) {
 	chainCfg.EIP8298Revision = gj.Config.EIP8298Revision
 	chainCfg.PQRegistration = gj.Config.PQRegistration
 	chainCfg.PQ8288 = gj.Config.PQ8288
+	chainCfg.Dependency8288 = gj.Config.Dependency8288
 	chainCfg.BogotaDevnet3 = gj.Config.BogotaDevnet3
 	chainCfg.Proof12714Revision = gj.Config.Proof12714Revision
 	chainCfg.Proof12714Time, chainCfg.Proof12714Verifiers = gj.Config.Proof12714Time, gj.Config.Proof12714Verifiers

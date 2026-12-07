@@ -1880,3 +1880,17 @@ accepted only the old private profile. The independent mode5 fork now enables
 that same explicitly selected request verifier while retaining inactive and
 address-collision refusals. Normal/race config and VM suites cover the new gate;
 real registration/PoP and paired CL consumption remain part of M8 qualification.
+
+2026-12-08 wrapper recovery checkpoint: the independent genesis JSON loader
+now retains the new profile (the previous intermediate loader omitted it).
+Actual native SDK proofs pass HTTP wrapper admission, keyed-nonce simulation
+without live-state mutation and aggregate-only Node cold restart. The journal
+binds actual genesis/profile/SDK/protocol/VK, preserves complete original proof
+scopes when only a subset survives, and re-verifies originals natively before
+restoring individual eligible transactions. Corrupt checksums fail startup;
+durability failure leaves atomic pool reservations unchanged. Admission has two
+bounded native slots and256 active transactions, alongside the16-claim policy;
+complete resolved objects are size-checked before crypto. Targeted journal race
+tests pass, and SDK0.22 direct signatures interoperate with the existing pure-Go
+mode3 verifier. This is a recovery checkpoint, not scheduler/PQ-IL/devnet or
+hosted-CI completion; those acceptance gates remain open.

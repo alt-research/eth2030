@@ -250,6 +250,7 @@ type NativeBackend interface {
 // not a payer/state admission verdict or permission to mutate a transaction pool.
 type VerifiedWrapper struct {
 	valid    bool
+	origin   *VerifiedWrapper
 	wires    [][]byte
 	ids      []types.Hash
 	deps     []types.FrameDependency8288
@@ -316,6 +317,9 @@ func (v *VerifiedWrapper) RetainedBytes() uint64 {
 	if v == nil || !v.valid {
 		return 0
 	}
+	if v.origin != nil {
+		return v.origin.RetainedBytes()
+	}
 	n := uint64(len(v.deps)*96 + len(v.ids)*32)
 	for _, wire := range v.wires {
 		n += uint64(len(wire))
@@ -357,6 +361,7 @@ func VerifyWrapper(ctx context.Context, raw []byte, ext types.FrameExtensions, r
 	owned := &VerifiedWrapper{wires: make([][]byte, len(w.Transactions)), ids: make([]types.Hash, len(w.Transactions)), deps: w.Dependencies}
 	seen := make(map[types.Hash]struct{})
 	var union []types.FrameDependency8288
+	var resolvedBytes int
 	for i, wire := range w.Transactions {
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
@@ -375,6 +380,10 @@ func VerifyWrapper(ctx context.Context, raw []byte, ext types.FrameExtensions, r
 			if len(wire) == 32 || len(wire) > MaxTransactionWireBytes {
 				return nil, errors.New("resolver returned an invalid transaction wire")
 			}
+		}
+		resolvedBytes += len(wire)
+		if resolvedBytes > MaxWrapperBytes {
+			return nil, errors.New("resolved wrapper byte budget")
 		}
 		tx, err := decodeOwnedTransaction(wire)
 		if err != nil {
@@ -412,6 +421,13 @@ func VerifyWrapper(ctx context.Context, raw []byte, ext types.FrameExtensions, r
 			return nil, errors.New("wrapper dependency union differs")
 		}
 	}
+	// References may expand the input substantially. Bound the complete object
+	// (including proof and RLP overhead) before expensive native verification;
+	// every admitted wrapper must be independently recoverable and forwardable.
+	w.Transactions = owned.wires
+	if _, err = EncodeWrapper(w); err != nil {
+		return nil, err
+	}
 	claims, err := Claims(union)
 	if err != nil {
 		return nil, err
@@ -438,4 +454,65 @@ func VerifyWrapper(ctx context.Context, raw []byte, ext types.FrameExtensions, r
 	}
 	owned.valid = true
 	return owned, nil
+}
+
+// CompleteWire retains the original complete authenticated object even when a
+// recovery view selects only some surviving transactions. A superset proof is
+// never relabelled as a new exact-subset network wrapper.
+func (v *VerifiedWrapper) CompleteWire() ([]byte, error) {
+	if v == nil || !v.valid {
+		return nil, errors.New("missing verified wrapper")
+	}
+	if v.origin != nil {
+		return v.origin.CompleteWire()
+	}
+	w := Wrapper{Transactions: v.wires, Dependencies: v.deps}
+	if v.artifact != nil {
+		w.Mode = 1
+		w.Proof = v.artifact.Proof
+	} else {
+		for _, s := range v.direct {
+			w.DirectProofs = append(w.DirectProofs, s.Signature)
+		}
+	}
+	return EncodeWrapper(w)
+}
+func (v *VerifiedWrapper) Origin() *VerifiedWrapper {
+	if v == nil || !v.valid {
+		return nil
+	}
+	if v.origin != nil {
+		return v.origin
+	}
+	return v
+}
+
+func (v *VerifiedWrapper) Select(ids []types.Hash) (*VerifiedWrapper, error) {
+	if v == nil || !v.valid || len(ids) == 0 || len(ids) > MaxWrapperTransactions {
+		return nil, errors.New("invalid verified subset")
+	}
+	out := &VerifiedWrapper{valid: true, origin: v.Origin(), artifact: v.artifact, direct: v.direct}
+	seen := make(map[types.Hash]struct{})
+	for _, id := range ids {
+		if _, ok := seen[id]; ok {
+			return nil, errors.New("duplicate verified subset ID")
+		}
+		seen[id] = struct{}{}
+		wire, ok := v.Wire(id)
+		if !ok {
+			return nil, errors.New("uncovered verified subset ID")
+		}
+		tx, err := decodeOwnedTransaction(wire)
+		if err != nil {
+			return nil, err
+		}
+		deps, err := tx.Inner().(*types.FrameTx8141).DependenciesDraft8288()
+		if err != nil {
+			return nil, err
+		}
+		out.wires = append(out.wires, wire)
+		out.ids = append(out.ids, id)
+		out.deps = types.SortDependencies8504(append(out.deps, deps...))
+	}
+	return out, nil
 }

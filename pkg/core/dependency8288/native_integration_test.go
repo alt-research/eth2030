@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
 )
 
@@ -63,6 +64,12 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 	read("signatures", &signatures)
 	if len(signatures) != 2 {
 		t.Fatal("missing real signatures")
+	}
+	for _, s := range signatures {
+		input := append(append(append([]byte{}, s.Claim.Key[:]...), s.Claim.Message[:]...), s.Signature...)
+		if _, _, err := proof12714.VerifyBuiltin(proof12714.LeanSPHINCS, input, 13200); err != nil {
+			t.Fatal("latest SDK signature no longer interoperates with original mode3 verifier", err)
+		}
 	}
 	for _, name := range []string{"direct", "second", "merged", "pruned", "mixed", "deep"} {
 		t.Run(name, func(t *testing.T) {

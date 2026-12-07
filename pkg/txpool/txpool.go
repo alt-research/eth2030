@@ -303,6 +303,8 @@ func (l *txSortedList) Ready(baseNonce uint64) []*types.Transaction {
 
 // TxPool implements a transaction pool for pending and queued transactions.
 type TxPool struct {
+	mode5Admission chan struct{}
+	mode5Persist   func([]dependency8288.StoredWrapper) error
 	staging        bool // Private admission candidates cannot publish pool metrics.
 	headGeneration uint64
 	config         Config

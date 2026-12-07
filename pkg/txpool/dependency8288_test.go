@@ -164,3 +164,49 @@ func TestDependency8288PoolAllActiveCapacityAndConflict(t *testing.T) {
 		t.Fatal("conflicting atomic wrapper installed partial state", err)
 	}
 }
+
+func TestDependency8288PersistenceFailureAndPartialRecovery(t *testing.T) {
+	pool, db := mode5Pool(t)
+	a := mode5PoolTx(t, pool, db, 1, 1, false)
+	b := mode5PoolTx(t, pool, db, 2, 2, false)
+	raw := mode5PoolWrapper(t, a, b)
+	valid := mode5Fault{verify: func() error { return nil }}
+	writes := 0
+	failure := errors.New("controlled durable write failure")
+	pool.SetDependency8288Persistence(func(records []dependency8288.StoredWrapper) error {
+		writes++
+		if len(records) != 1 || len(records[0].ActiveIDs) != 2 {
+			t.Fatal("wrong proposed durable set")
+		}
+		return failure
+	})
+	if _, err := pool.AddDependencyWrapper(t.Context(), raw, valid); !errors.Is(err, failure) || pool.Count() != 0 || len(pool.lookup.mode5Wrappers) != 0 || len(pool.lookup.framePayers) != 0 || writes != 1 {
+		t.Fatal("failed durable commit leaked pool state", err)
+	}
+	pool.SetDependency8288Persistence(nil)
+	if _, err := pool.AddDependencyWrapper(t.Context(), raw, valid); err != nil {
+		t.Fatal(err)
+	}
+	pool.Remove(a.Hash())
+	snapshot, err := pool.Dependency8288Snapshot()
+	if err != nil || len(snapshot) != 1 || len(snapshot[0].ActiveIDs) != 1 || snapshot[0].ActiveIDs[0] != b.Hash() {
+		t.Fatal("snapshot lost surviving transaction", err)
+	}
+	w, err := dependency8288.DecodeWrapper(snapshot[0].Wrapper)
+	if err != nil || len(w.Transactions) != 2 || len(w.Dependencies) != 2 {
+		t.Fatal("snapshot relabelled the original proof scope", err)
+	}
+	restored, otherDB := mode5Pool(t)
+	_ = mode5PoolTx(t, restored, otherDB, 2, 2, false)
+	verified, err := dependency8288.VerifyWrapper(t.Context(), snapshot[0].Wrapper, restored.frameConfig.FrameExtensions(100), nil, valid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = restored.RestoreDependency8288(t.Context(), verified, b.Hash()); err != nil || restored.Count() != 1 || restored.Get(a.Hash()) != nil {
+		t.Fatal("cold subset recovery differs", err)
+	}
+	children, direct, err := restored.Dependency8288Inputs([]types.Hash{b.Hash()})
+	if err != nil || len(children) != 0 || len(direct) != 2 {
+		t.Fatal("original direct coverage was lost before exact pruning", err)
+	}
+}

@@ -45,3 +45,12 @@ generation log; historical verification remains separately available after a
 stateless service restart. All 24 current runbook Bash blocks and embedded Python
 parse and all local links resolve. A separate local Docker VM is ready for the
 new-genesis rehearsal while the existing private network remains running.
+
+The first fresh-VM EL build fails in dependency download: build containers use
+unreachable fallback DNS while VM requests succeed through its reachable proxy.
+The failed log is preserved. A small build helper now forwards only predefined
+proxy names from the explicitly selected VM, never literal credential values or
+unrelated guest environment; it also prevents a conflicting DOCKER_CONTEXT from
+overriding the chosen endpoint. The container module-proxy probe passes. Three
+new environment/provenance controls bring the current Python total to 26 in both
+modes. Rebuilding uses the same source archive and a separate retry log.

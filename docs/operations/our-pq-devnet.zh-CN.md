@@ -63,6 +63,7 @@ export DEVNET_WORK=/absolute/our-devnet
 export EL_REPO="$DEVNET_WORK/src/eth2030"
 export CL_REPO="$DEVNET_WORK/src/lighthouse"
 export DORA_REPO="$DEVNET_WORK/src/dora"
+export BUILD_COLIMA_PROFILE=
 mkdir -p "$DEVNET_WORK/src" "$DEVNET_WORK/build" "$DEVNET_WORK/campaigns"
 
 git --version
@@ -77,8 +78,10 @@ docker system df
 macOS 可使用一个**新建、专用**的 Colima profile；已有网络不要用下列命令重新配置：
 
 ```bash
-colima start --profile our-pq-devnet --activate=false --cpus 4 --memory 10 --disk 80
-export DOCKER_HOST="unix://$HOME/.colima/our-pq-devnet/docker.sock"
+export BUILD_COLIMA_PROFILE=our-pq-devnet
+colima start --profile "$BUILD_COLIMA_PROFILE" --activate=false --cpus 4 --memory 10 --disk 80
+unset DOCKER_CONTEXT
+export DOCKER_HOST="unix://$HOME/.colima/$BUILD_COLIMA_PROFILE/docker.sock"
 docker info --format 'name={{.Name}} arch={{.Architecture}} cpus={{.NCPU}} memory={{.MemTotal}}'
 ```
 
@@ -86,6 +89,11 @@ Linux 直接使用自己的 Docker daemon。macOS 的 campaign 必须放在 VM �
 例如用户目录下；不要假定主机 `/tmp` 已共享。4 CPU / 10 GiB 曾完成本机验收，
 但**不能在同一小 VM 同时做 CL release 链接和运行整套网络**：此前已复现 OOM。
 构建应在启动前完成，或使用独立构建 VM。不要以清理现有链数据来腾空间。
+
+构建使用下文的 `build_component.py`。Linux 默认保留当前构建环境；指定 Colima profile
+时，只读取该 VM 的代理环境，使用 Docker 预定义代理参数传递给构建，不把代理值写入
+命令行或镜像标签。这样可避免“VM 内下载正常，但容器退回不可达的公共 DNS”导致编译
+失败；同时不改变用户的全局 Docker context。不能把依赖下载失败算成 SDK 测试成功。
 
 ## 3. 获取并固定我们自己的源码
 
@@ -128,10 +136,10 @@ EL_CONTEXT=$(mktemp -d "$DEVNET_WORK/build/el-source.XXXXXX")
 EL_ARCHIVE=$(mktemp "$DEVNET_WORK/build/el-source.XXXXXX.tar")
 git -C "$EL_REPO" archive --format=tar --output "$EL_ARCHIVE" "$EL_REVISION:pkg"
 tar -xf "$EL_ARCHIVE" -C "$EL_CONTEXT"
-docker build \
-  -f "$EL_REPO/pkg/devnet/pq8288-genesis/Dockerfile.el" \
-  --build-arg SOURCE_REVISION="$EL_REVISION" \
-  -t "$EL_IMAGE" "$EL_CONTEXT" \
+python3 "$EL_REPO/pkg/devnet/pq8288-genesis/build_component.py" \
+  --dockerfile "$EL_REPO/pkg/devnet/pq8288-genesis/Dockerfile.el" \
+  --source-revision "$EL_REVISION" --image "$EL_IMAGE" --context "$EL_CONTEXT" \
+  --colima-profile "${BUILD_COLIMA_PROFILE:-}" \
   2>&1 | tee "$DEVNET_WORK/build/el-build.log"
 
 docker run --rm "$EL_IMAGE" --version
@@ -162,9 +170,10 @@ CL_ARCHIVE=$(mktemp "$DEVNET_WORK/build/cl-source.XXXXXX.tar")
 git -C "$CL_REPO" archive --format=tar --output "$CL_ARCHIVE" "$CL_REVISION"
 tar -xf "$CL_ARCHIVE" -C "$CL_CONTEXT"
 cp "$EL_REPO/pkg/devnet/pq8288-genesis/Dockerfile.cl" "$CL_CONTEXT/Dockerfile"
-docker build --build-arg SOURCE_REVISION="$CL_REVISION" \
-  --build-arg SOURCE_REPOSITORY=https://github.com/jiayaoqijia/lighthouse.git \
-  -t "$CL_IMAGE" "$CL_CONTEXT" \
+python3 "$EL_REPO/pkg/devnet/pq8288-genesis/build_component.py" \
+  --dockerfile "$CL_CONTEXT/Dockerfile" --source-revision "$CL_REVISION" \
+  --source-repository https://github.com/jiayaoqijia/lighthouse.git \
+  --image "$CL_IMAGE" --context "$CL_CONTEXT" --colima-profile "${BUILD_COLIMA_PROFILE:-}" \
   2>&1 | tee "$DEVNET_WORK/build/cl-build.log"
 
 docker run --rm "$CL_IMAGE" --version
@@ -184,8 +193,9 @@ docker image inspect "$CL_IMAGE" --format 'id={{.Id}} arch={{.Architecture}}'
 export DORA_IMAGE=dora:our-pq
 git -C "$DORA_REPO" submodule update --init --recursive
 git -C "$DORA_REPO" submodule status --recursive
-docker build --build-arg SOURCE_REVISION="$DORA_REVISION" \
-  -t "$DORA_IMAGE" "$DORA_REPO" \
+python3 "$EL_REPO/pkg/devnet/pq8288-genesis/build_component.py" \
+  --dockerfile "$DORA_REPO/Dockerfile" --source-revision "$DORA_REVISION" \
+  --image "$DORA_IMAGE" --context "$DORA_REPO" --colima-profile "${BUILD_COLIMA_PROFILE:-}" \
   2>&1 | tee "$DEVNET_WORK/build/dora-build.log"
 test "$(docker image inspect "$DORA_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$DORA_REVISION"
 docker image inspect "$DORA_IMAGE" \

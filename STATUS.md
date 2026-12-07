@@ -1784,3 +1784,10 @@ Post-merge review starts from master1bb1315c. PR197 is design-only; no runtime
 pkg code changed in that merge. Current full public8288 support is therefore
 still not implemented. User chose to pause the retained network and start a
 fresh private-genesis campaign, preserving its databases and signing history.
+
+Fresh-chain sampling reproduced an import/reorg nonce race between the
+pre-submit read and RPC admission. The monitor now defers only that exact
+rejection after observing a changed nonce; unchanged-state or crypto/policy
+errors still fail, and a deferral never becomes a receipt or successful
+submission. All56 tooling controls pass in normal/optimized Python. Original
+failed samples remain preserved; full144-receipt acceptance is still required.

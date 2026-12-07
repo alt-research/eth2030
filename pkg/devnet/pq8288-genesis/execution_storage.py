@@ -9,6 +9,10 @@ import tarfile
 import time
 
 
+RESTORE_SCRIPT = ('contents=$(find "$1" -mindepth 1 -maxdepth 1 -print -quit) || exit 1; '
+                  'test -z "$contents" || exit 1; tar -xf "$2" -C "$1"')
+
+
 def definitions(value):
     mode = value.get('execution_storage', 'bind')
     if mode == 'bind':
@@ -159,8 +163,8 @@ def restore(root, snapshot, network):
                'type=volume,source='+name+',target=/data,volume-nocopy', '--mount',
                'type=bind,source='+str(snapshot.resolve())+',target=/snapshot,readonly',
                '--entrypoint', 'sh', value['el']['id'], '-c',
-               'test -z "$(find /data -mindepth 1 -maxdepth 1 -print -quit)" && tar -xf "$1" -C /data',
-               'restore', '/snapshot/'+exports[role]['archive']], capture_output=True, timeout=600)
+               RESTORE_SCRIPT, 'restore', '/data', '/snapshot/'+exports[role]['archive']],
+               capture_output=True, timeout=600)
         if run.returncode:
             raise ValueError('restore target is nonempty or extraction failed; partial data retained: '+role)
     return {'restored_execution_volumes': list(exports), 'signer_material_written': False}

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import tarfile
 import tempfile
+import subprocess
 import unittest
 from unittest.mock import patch
 import execution_storage as storage
@@ -107,6 +108,23 @@ class ExecutionStorageControls(unittest.TestCase):
                 with patch.object(storage,'inspect',return_value={}),patch.object(storage.subprocess,'run') as run:
                     with self.subTest(fault=fault),self.assertRaises(ValueError):storage.export(root,output,value,processes,docker)
                     run.assert_not_called()
+
+    def test_actual_restore_shell_preserves_guards_and_never_overwrites_nonempty_targets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);archive=root/'complete.tar';self.archive(archive)
+            storage.archive_info(archive)
+            empty=root/'empty target';empty.mkdir()
+            args=['sh','-c',storage.RESTORE_SCRIPT,'restore',str(empty),str(archive)]
+            self.assertEqual(subprocess.run(args,capture_output=True).returncode,0)
+            self.assertTrue((empty/'chaindata/wal').is_symlink())
+            expected=(empty/'chaindata/data-v2/ab/1234').read_bytes()
+            self.assertNotEqual(subprocess.run(args,capture_output=True).returncode,0)
+            self.assertEqual((empty/'chaindata/data-v2/ab/1234').read_bytes(),expected)
+            # An unreadable/missing target is not mistaken for an empty one.
+            missing=root/'missing'
+            bad=['sh','-c',storage.RESTORE_SCRIPT,'restore',str(missing),str(archive)]
+            self.assertNotEqual(subprocess.run(bad,capture_output=True).returncode,0)
+            self.assertFalse(missing.exists())
 
     def test_complete_cold_snapshot_includes_volume_archives_and_rejects_corruption(self):
         with tempfile.TemporaryDirectory() as directory:

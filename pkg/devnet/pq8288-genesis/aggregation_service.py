@@ -85,3 +85,13 @@ def status(root, value):
         if type(result.get(key)) is not int or result[key] < 0:
             raise ValueError('invalid live aggregation service counters')
     return result
+
+
+def dora_configuration(value):
+    """Public endpoint/identity and server-only credential path, never a token."""
+    selected = record(value)
+    if selected is None:
+        return ''
+    return ('pqc:\n  aggregatorURL: http://pq-aggregator:8388\n'
+            '  tokenFile: /aggregator.token\n'
+            f'  workerSHA256: "{selected["worker_sha256"]}"\n')

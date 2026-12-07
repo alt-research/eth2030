@@ -22,6 +22,28 @@ class IndependentProverTests(unittest.TestCase):
                             'protocol': 2, 'sdk': '17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b'}}
         return value
 
+    def test_dora_readiness_configuration_survives_compose_regeneration(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root)
+            secret = '8f'*32
+            (root/'aggregator.token').write_text(secret)
+            for initial in [True, False]:
+                service = network.specification(root, value, initial)['services']['dora']
+                self.assertIn(f'{root}/aggregator.token:/aggregator.token:ro', service['volumes'])
+                self.assertNotIn(secret, json.dumps(service))
+                self.assertTrue(all('/keys/' not in mount for mount in service['volumes']))
+            config = network.proving.dora_configuration(value)
+            self.assertIn('aggregatorURL: http://pq-aggregator:8388', config)
+            self.assertIn('tokenFile: /aggregator.token', config)
+            self.assertIn('workerSHA256: "'+'c'*64+'"', config)
+            self.assertNotIn(secret, config)
+            value.pop('prover')
+            value['aggregation_service_required'] = False
+            self.assertEqual(network.proving.dora_configuration(value), '')
+            service = network.specification(root, value)['services']['dora']
+            self.assertNotIn(f'{root}/aggregator.token:/aggregator.token:ro', service['volumes'])
+
     def test_service_is_separate_private_and_has_no_signer_material(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

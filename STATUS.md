@@ -1711,3 +1711,10 @@ branch. Its optional authenticated readiness view needs a durable read-only
 credential mount and generated endpoint/worker identity configuration. This
 small operations change must survive compose regeneration without changing EL,
 CL, validator keys, signatures, genesis or any protected expected root.
+
+The generated independent devnet now supplies Dora with the aggregation service's
+public endpoint/verified worker identity and a server-only read-only token mount.
+Both initial and resumed compose specifications preserve the mount; legacy
+campaigns without the service remain unchanged. New regressions prove there is
+no token value or validator key mount in explorer configuration. All50 operations
+tests pass normally and under Python optimization; no expected roots change.

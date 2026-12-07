@@ -16,6 +16,7 @@ import time
 import urllib.request
 
 import rlp
+from trie import HexaryTrie
 from Crypto.Hash import keccak
 
 
@@ -69,6 +70,19 @@ def check_header(block):
         fields.append(int(block[name], 16) if name in quantities else data(block[name]))
     if '0x' + digest(rlp.encode(fields)).hex() != block['hash']:
         raise ValueError('independent 25-field header hash mismatch')
+
+
+def check_transactions_root(expected_root, transactions):
+    # EIP-2718 trie values are the complete typed wire bytes carried by the
+    # payload, including stripped encodings; signature-hash IDs are not values.
+    trie = HexaryTrie({})
+    for index, transaction in enumerate(transactions):
+        wire = data(transaction)
+        if not wire:
+            raise ValueError('empty transaction wire value')
+        trie[rlp.encode(index)] = wire
+    if data(expected_root) != trie.root_hash:
+        raise ValueError('independent transaction wire trie root mismatch')
 
 
 def check_transaction(original, stripped, expected_id):

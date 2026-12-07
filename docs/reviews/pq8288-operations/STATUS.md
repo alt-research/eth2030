@@ -75,3 +75,10 @@ no component or service test is counted as completing that production pipeline.
 The genuine service recovery test and both native adversarial subcases are now
 mandatory in the source-bound SDK evidence controller. Existing required tests
 and immutable expected roots remain unchanged.
+
+A further acceptance gap is fixed: checking a header hash alone did not rebuild
+its transaction trie from the actual stripped payload bytes. Capture now uses
+an independent Python MPT oracle. The unchanged existing private canonical
+block5 root is a new regression input; transaction IDs, reordered, missing,
+duplicated and modified wire bytes all fail. The regression first reproduces
+the missing check. Existing expected roots remain untouched.

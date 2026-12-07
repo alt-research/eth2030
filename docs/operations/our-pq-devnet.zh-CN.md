@@ -214,8 +214,7 @@ docker image inspect otel/opentelemetry-collector-contrib:0.117.0 --format '{{.I
 ```bash
 python3 -m venv "$DEVNET_WORK/python"
 export PY="$DEVNET_WORK/python/bin/python"
-"$PY" -m pip install -r "$EL_REPO/pkg/devnet/pq8288-genesis/requirements.txt" \
-  -r "$EL_REPO/pkg/devnet/bogota3/requirements.txt"
+"$PY" -m pip install -r "$EL_REPO/pkg/devnet/pq8288-genesis/requirements.txt"
 "$PY" -c 'import Crypto,rlp; from trie import HexaryTrie; print("tool dependencies OK")'
 
 export PQ_CAMPAIGN="$DEVNET_WORK/campaigns/pq-001"
@@ -589,7 +588,6 @@ env -u GOROOT go -C "$EL_REPO/pkg" test -race -count=1 ./...
 env -u GOROOT go -C "$EL_REPO/pkg/research/pq8288" test -tags leanvm -race -count=1 ./...
 "$PY" -m unittest discover -s "$EL_REPO/pkg/devnet/pq8288-genesis" -p 'test_*.py'
 "$PY" -O -m unittest discover -s "$EL_REPO/pkg/devnet/pq8288-genesis" -p 'test_*.py'
-"$PY" -m unittest discover -s "$EL_REPO/pkg/devnet/bogota3" -p 'test_*.py'
 ```
 
 CL 修改必须按 CL 仓库的 Makefile/preset/feature 矩阵执行 `cargo check`、相关单元、

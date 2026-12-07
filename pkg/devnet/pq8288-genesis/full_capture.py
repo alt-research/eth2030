@@ -100,6 +100,7 @@ def capture(root, transaction_id, require_service_proving=False):
         if len(bodies) != 1 or bodies[0] is None:
             raise ValueError('retained Engine proof body missing')
         body = bodies[0]
+        verify.check_transactions_root(block['transactionsRoot'], body['transactions'])
         proof = verify.data(body['dependencyProof'])
         if not proof or len(proof) > 1 << 20 or '0x'+verify.digest(proof).hex() != block['dependencyProofHash']:
             raise ValueError('aggregate proof commitment differs')

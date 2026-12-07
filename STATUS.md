@@ -1835,3 +1835,18 @@ core/types and core/vm normal/race suites pass. Public-prefix index/work tests
 include interleaved declarations and recent roots. This is not full-node
 activation: execution receipts, native header binding, wrappers and M3-M8 are
 still pending, and the new profile remains disabled.
+
+2026-12-08 M2/wrapper foundation: added an independently pinned SDK0.22.0
+protocol5/IPC3 worker without modifying the old protocol1 backend or upstream
+SDK. Genuine native direct/second/merge/prune/mixed/three-level proofs pass,
+including16 wrong-statement/VK/proof/claim controls. Go calls the actual worker
+and admits both complete direct and recursive wrappers; all six native stages
+pass on Linux arm64. The experimental digest/VK choice is explicit, not an
+official assignment. Header-only verification retains the mandatory deferred
+bytecode evaluation. Canonical bounded wrapper RLP, exact transaction-derived
+union, bounded hash references and sealed owned byte coverage are implemented.
+All six affected Go packages pass race tests. Source-bound public native hashes
+are in docs/reviews/draft8288-runtime/native-qualification.json. Hosted amd64
+and arm64 qualification is now mandatory in the existing PQ workflow, but has
+not yet run for this branch. Full RPC/P2P/journal/scheduler/IL/builder and local
+devnet acceptance remain pending; no complete-node or final-CI claim is made.

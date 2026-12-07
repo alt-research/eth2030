@@ -68,6 +68,11 @@ jobs:
           git rev-parse HEAD > "$RUNNER_TEMP/pq-source.txt"
       - name: Execute real subprocess PQ lifecycle and fail-closed controls
         run: python3 tools/hegota/run_pq_8288_e2e.py --binary "$RUNNER_TEMP/pq-8288-lab" --disabled-binary "$RUNNER_TEMP/pq-8288-disabled" --out "$RUNNER_TEMP/pq-e2e" > "$RUNNER_TEMP/pq-e2e.json"
+      - name: Verify independent mode5 SDK protocol5 and complete wrappers
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt
+          rustup default 1.99.1
+          env -u GOROOT bash pkg/research/dependency8288/qualify.sh "$RUNNER_TEMP/mode5-native" > "$RUNNER_TEMP/mode5-native.log" 2>&1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -79,4 +84,6 @@ jobs:
             ${{ runner.temp }}/pq-bundle/
             ${{ runner.temp }}/pq-e2e.json
             ${{ runner.temp }}/pq-e2e/
+            ${{ runner.temp }}/mode5-native.log
+            ${{ runner.temp }}/mode5-native/
           if-no-files-found: error

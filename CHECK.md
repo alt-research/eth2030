@@ -928,6 +928,8 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
   Foundation implemented and normal/race types/VM suites pass; real processor
   receipts and full-node activation remain gated on M2/M3.
 - [ ] M2: real SDK exported statement digest/VK binding, exact recursive merge/prune and negative controls.
+  Native protocol5 and header-only/full-claim pairing pass six genuine stages
+  plus16 negative controls on arm64; hosted cross-platform gate remains pending.
 - [ ] M3: block/Engine/CL/history validation, unavailable/invalid separation, genesis/recovery isolation.
 - [ ] M4: full wrapper codec, native direct/recursive admission, hash references, atomic ownership and durable coverage.
 - [ ] M5: actual peer capability/known state,1000ms scheduler, full active coverage, expiry/replacement/reorg/restart.

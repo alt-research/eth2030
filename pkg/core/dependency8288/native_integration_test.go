@@ -1,0 +1,122 @@
+//go:build dependency8288_native
+
+package dependency8288
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/eth2030/eth2030/core/types"
+)
+
+// This suite never skips. The native qualification job supplies the pinned
+// executable and real proof fixtures; absent inputs are a failed qualification.
+func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
+	directory, binary := os.Getenv("DEPENDENCY8288_FIXTURES"), os.Getenv("DEPENDENCY8288_WORKER")
+	if directory == "" || binary == "" {
+		t.Fatal("native qualification inputs are mandatory")
+	}
+	read := func(name string, out any) {
+		t.Helper()
+		raw, err := os.ReadFile(filepath.Join(directory, name+".json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = json.Unmarshal(raw, out); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var receipt struct {
+		VerifyingKey  [32]byte `json:"verifying_key"`
+		Status        string   `json:"status"`
+		Revision      string   `json:"revision"`
+		ProofProtocol int      `json:"proof_protocol"`
+	}
+	read("qualification", &receipt)
+	if receipt.Status != "passed" || receipt.Revision != LeanVMRevision || receipt.ProofProtocol != ProofProtocol {
+		t.Fatal("native receipt identity differs")
+	}
+	if hex.EncodeToString(receipt.VerifyingKey[:]) != VerificationKeyHex {
+		t.Fatal("platform-dependent or changed native VK")
+	}
+	executable, err := os.ReadFile(binary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sum := sha256.Sum256(executable)
+	r, err := NewRunner(binary, hex.EncodeToString(sum[:]), receipt.VerifyingKey, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	ctx := context.Background()
+	if err = r.Ready(ctx); err != nil {
+		t.Fatal(err)
+	}
+	var signatures []Signature
+	read("signatures", &signatures)
+	if len(signatures) != 2 {
+		t.Fatal("missing real signatures")
+	}
+	for _, name := range []string{"direct", "second", "merged", "pruned", "mixed", "deep"} {
+		t.Run(name, func(t *testing.T) {
+			var artifact Artifact
+			read(name, &artifact)
+			if err := r.Verify(ctx, artifact.Proof, artifact.Claims); err != nil {
+				t.Fatal(err)
+			}
+			w := Wrapper{Mode: 1, Proof: artifact.Proof}
+			for i, c := range artifact.Claims {
+				wire, _, deps := transaction(t, c, uint64(i), 1)
+				w.Transactions = append(w.Transactions, wire)
+				w.Dependencies = append(w.Dependencies, deps...)
+			}
+			w.Dependencies = types.SortDependencies8504(w.Dependencies)
+			raw, err := EncodeWrapper(w)
+			if err != nil {
+				t.Fatal(err)
+			}
+			v, err := VerifyWrapper(ctx, raw, extensions(), nil, r)
+			if err != nil || len(v.IDs()) != len(w.Transactions) {
+				t.Fatal(err)
+			}
+			digest, _ := DependenciesHash(w.Dependencies)
+			digest[0] ^= 1
+			if err = r.VerifyHeader(ctx, artifact.Proof, digest); !errors.Is(err, ErrRejected) {
+				t.Fatal("wrong header not rejected", err)
+			}
+		})
+	}
+	w := Wrapper{}
+	for i, s := range signatures {
+		wire, _, deps := transaction(t, s.Claim, uint64(i), 17)
+		w.Transactions = append(w.Transactions, wire)
+		w.Dependencies = append(w.Dependencies, deps...)
+	}
+	w.Dependencies = types.SortDependencies8504(w.Dependencies)
+	for _, d := range w.Dependencies {
+		for _, s := range signatures {
+			if s.Claim.Message == [32]byte(d.DataHash) {
+				w.DirectProofs = append(w.DirectProofs, s.Signature)
+			}
+		}
+	}
+	raw, _ := EncodeWrapper(w)
+	if _, err = VerifyWrapper(ctx, raw, extensions(), nil, r); err != nil {
+		t.Fatal(err)
+	}
+	w.DirectProofs[0][0] ^= 1
+	raw, _ = EncodeWrapper(w)
+	if _, err = VerifyWrapper(ctx, raw, extensions(), nil, r); !errors.Is(err, ErrRejected) {
+		t.Fatal("corrupt direct signature not rejected", err)
+	}
+	if err = r.VerifyDirect(ctx, Claim{}, make([]byte, 7740)); !errors.Is(err, ErrRejected) {
+		t.Fatal("zero key native rejection missing", err)
+	}
+}

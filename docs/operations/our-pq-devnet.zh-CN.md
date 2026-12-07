@@ -23,7 +23,8 @@ EL/CL observer。共 128 个验证者。Dora 同时连接两组生产节点，�
 | EL metrics | 节点指标 | 49004 / 49014 / 49024 |
 | CL1 / CL2 / CL3 | 我们的 Lighthouse fork | Beacon HTTP 49152 / 49252 / 49352 |
 | VC1 / VC2 | 独立的验证者进程和签名历史 | 无公开端口 |
-| 8288 聚合 worker | `pq8288-worker`；当前由 EL 按任务拉起并监督 | stdin/stdout；无 HTTP 端口 |
+| 8288 聚合服务 | `pq-aggregator` / `pq8288-aggregator`，独立进程 | 49488；认证 HTTP |
+| 本地验证 worker | 每个 EL 独立监督的 `pq8288-worker` | stdin/stdout；无 HTTP 端口 |
 | Dora | 我们的 Dora fork，含当前 PQ schema | 49080 |
 | Collector | OTLP HTTP；容器内另有 gRPC | 49418 |
 
@@ -76,7 +77,7 @@ docker system df
 macOS 可使用一个**新建、专用**的 Colima profile；已有网络不要用下列命令重新配置：
 
 ```bash
-colima start --profile our-pq-devnet --cpu 4 --memory 10 --disk 80
+colima start --profile our-pq-devnet --activate=false --cpus 4 --memory 10 --disk 80
 export DOCKER_HOST="unix://$HOME/.colima/our-pq-devnet/docker.sock"
 docker info --format 'name={{.Name}} arch={{.Architecture}} cpus={{.NCPU}} memory={{.MemTotal}}'
 ```
@@ -93,7 +94,7 @@ Lighthouse 来代替 PQ 实现。CL PR34 尚未合并时使用其完整提交；
 `eth2030` 分支提交。每次运维都应保存实际的三个完整 commit。
 
 ```bash
-git clone https://github.com/alt-research/eth2030.git "$EL_REPO"
+git clone --branch codex/pq8288-operations-services https://github.com/fyInALT/eth2030.git "$EL_REPO"
 git clone --no-checkout https://github.com/jiayaoqijia/lighthouse.git "$CL_REPO"
 git -C "$CL_REPO" checkout --detach d60a798a5754e45a44d680dc5b81576f36bf6a2b
 git clone --branch eth2030 --recurse-submodules https://github.com/jiayaoqijia/dora.git "$DORA_REPO"
@@ -134,6 +135,7 @@ docker build \
   2>&1 | tee "$DEVNET_WORK/build/el-build.log"
 
 docker run --rm "$EL_IMAGE" --version
+docker run --rm --entrypoint pq8288-aggregator "$EL_IMAGE" --version
 docker run --rm --entrypoint sha256sum "$EL_IMAGE" /usr/local/bin/pq8288-worker
 printf '%s\n' '{"Version":2,"Action":"ready"}' | \
   docker run --rm -i --network none --entrypoint pq8288-worker "$EL_IMAGE" --serve-one | \
@@ -143,7 +145,7 @@ docker image inspect "$EL_IMAGE" \
 test "$(docker image inspect "$EL_IMAGE" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$EL_REVISION"
 ```
 
-镜像同时包含 `eth2030`、`pq8288-worker`、`pq-genesis-keys`、`pq-devnet-genesis`。
+镜像同时包含 `eth2030`、`pq8288-aggregator`、`pq8288-worker`、`pq-genesis-keys`、`pq-devnet-genesis`。
 不要仅更换 EL 二进制后声称 SDK 也升级；本组合保持已验收的 SDK 0.19.2 /
 `17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b`。实际 worker 的 SHA256 会在准备阶段冻结。
 
@@ -245,7 +247,8 @@ pq-genesis` 创建 SSZ。它同时生成 JWT、三个 EL/CL 数据目录、Dora 
   --without-exit-validator --execution-timeout-multiplier 3 \
   --genesis-delay 600 --port-offset "$PORT_OFFSET"
 
-jq -e '.profile=="pq8288-87000095-sighash-v1" and .phase=="prepared" and .transactions==144' "$PQ_CAMPAIGN/campaign.json"
+jq -e '.profile=="pq8288-87000095-sighash-v1" and .phase=="prepared" and .transactions==144 and .aggregation_service_required==true and .prover.protocol==2' "$PQ_CAMPAIGN/campaign.json"
+test -s "$PQ_CAMPAIGN/aggregator.token"
 test -s "$PQ_CAMPAIGN/network/genesis.ssz"
 "$PY" - "$PQ_CAMPAIGN" <<'PY'
 import hashlib,json,sys
@@ -278,9 +281,22 @@ docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observe
 "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_network.py" status --root "$PQ_CAMPAIGN" | jq .
 ```
 
-`start` 依次启动 collector、EL1/2、CL1，取 CL1 的真实 ENR，连接两个 EL，再启动 CL2、
+`start` 先启动独立聚合服务并验证真实 SDK/worker 身份，再启动 collector、EL1/2、CL1，取 CL1 的真实 ENR，连接两个 EL，再启动 CL2、
 两个 VC 和 Dora。第一次、且仅第一次启动未签名的验证者时使用初始化参数。
 `compose-initial.json` 只用于这一过程；后续恢复使用 `compose.json`。
+
+聚合服务必须单独检查，不能以 EL 或 CL 进程正常代替它：
+
+```bash
+export WORKER_SHA256=$(jq -r .worker_sha256 "$PQ_CAMPAIGN/campaign.json")
+docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" exec -T pq-aggregator \
+  pq8288-aggregator health --worker-sha256 "$WORKER_SHA256" --token-file /aggregator.token | jq .
+test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$((49488+PORT_OFFSET))/readyz")" = 401
+```
+
+健康响应应是固定 SDK/worker、`status=ready`、`capacity=2`。尚无交易时完成计数为零是
+正常状态；真正的聚合验收还要验证后续 `completedProofs` 增长和对应区块证明的生成日志。
+认证 token 自动生成并私有挂载，不能把 token 内容粘到终端日志或 PR。
 
 定义检查命令，端口跟随本次 campaign：
 
@@ -342,18 +358,20 @@ jq -c '{time,receipts:(.receipts|length),submitted:(.submitted|length)}' \
   "$PQ_CAMPAIGN"/captures/monitor-*.jsonl | tail -10
 
 export TX_ID=$(jq -r '.[0].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
-"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$TX_ID"
+"$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$TX_ID" --require-service-proving
 ```
 
 最后一条命令要求收据 canonical 且 finalized、三节点块 hash 一致、真实非空聚合证明
 与依赖承诺一致，并通过真正 SDK 的正例、损坏证明和改变 claim 的负例。未到最终确定
 时命令应失败，等待真实链进展后重试，不能改预期值。
+`--require-service-proving` 还核对本次服务实例的实际 image、启动时间和**该区块证明 SHA256**
+对应的生成收据；单独增加服务计数不能替代这个绑定检查。
 
 完整验收可对全部固定交易重复此命令；每个钱包最终 nonce 应为 48：
 
 ```bash
 while IFS= read -r tx; do
-  "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$tx"
+  "$PY" "$EL_REPO/pkg/devnet/pq8288-genesis/full_capture.py" --root "$PQ_CAMPAIGN" --transaction "$tx" --require-service-proving
 done < <(jq -r '.[].id' "$PQ_CAMPAIGN/bootstrap/transactions.json")
 
 "$PY" - "$EL_REPO" "$PQ_CAMPAIGN" <<'PY'
@@ -406,6 +424,9 @@ curl -fsS "$CL_HTTP/eth/v1/beacon/states/head/finality_checkpoints" | jq .data
 curl -fsS "$CL_HTTP/eth/v1/node/syncing" | jq .data
 docker stats --no-stream --format '{{.Name}} {{.MemUsage}} {{.CPUPerc}}'
 docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observer ps -a
+docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" exec -T pq-aggregator \
+  pq8288-aggregator health --worker-sha256 "$WORKER_SHA256" --token-file /aggregator.token
+docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" logs --tail 30 pq-aggregator
 ```
 
 成功条件是三个节点具有共同最终确定检查点、CL/EL online 且非 optimistic、两个 peer、
@@ -446,9 +467,15 @@ docker inspect "${PQ_PROJECT}-cl-1-1" --format '{{json .State}}'
 ```
 
 helper 会先停两套 VC，要求正常退出和 SQLite integrity，通过后备份其完整目录及所有
-文件 hash，再停止 CL/EL，最后从正常 `compose.json` 恢复。恢复后的参数不能出现
+文件 hash，再停止 CL/EL 和聚合服务，检查聚合服务正常退出，随后先恢复聚合服务，再从正常
+`compose.json` 恢复节点。恢复后的参数不能出现
 `--init-slashing-protection`、`--initialize-unused-pq-keys` 或 unbound-leaf 豁免。
 传输可选 `gossipsub`、`waggle`、`announce-pull`；CL 和 VC 必须一致。
+
+恢复历史收据/证明使用不带 `--require-service-proving` 的命令：聚合器是无签名密钥的
+无状态生成服务，重启后的计数从零开始；历史证明保存在 EL/CL，并由每个 EL 本地验证。
+如需验证重启后的新生成链路，须预留尚未发送的负载、包含新交易，再使用严格生成检查。
+不能把旧区块计为新服务实例生成的区块。
 
 ```bash
 "$PY" - "$EL_REPO" "$PQ_CAMPAIGN" <<'PY'
@@ -504,7 +531,7 @@ done
 
 ```bash
 docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observer \
-  stop cl-1 cl-2 cl-3 dora el-1 el-2 el-3 collector
+  stop cl-1 cl-2 cl-3 dora el-1 el-2 el-3 pq-aggregator collector
 docker compose -p "$PQ_PROJECT" -f "$PQ_CAMPAIGN/compose.json" --profile observer ps -a
 export PQ_SNAPSHOT="$DEVNET_WORK/campaigns/pq-001-stopped-snapshot-$(date -u +%Y%m%dT%H%M%SZ)"
 "$PY" - "$PQ_CAMPAIGN" "$PQ_SNAPSHOT" <<'PY'
@@ -577,19 +604,24 @@ EL 的 **EIP-8288 交易依赖证明聚合**和 CL 的 **PQ 共识签名聚合**
 再由 EL 用固定 SDK 验证精确 claim 集合，最后把证明和依赖承诺放进区块并传播。
 后者由 Lighthouse 内嵌的原生 SDK 处理共识签名，不能代替前者的验收。
 
-当前 EL worker 的实际服务模型是：`--pq8288.worker` 指定程序，
+新建网络部署独立 `pq-aggregator`。各 EL 用 `--pq8288.prover-url` 和
+`--pq8288.prover-token` 请求生成证明；服务只挂载自己的认证 token，不挂载验证者
+密钥、密码、签名历史或链数据库。默认最多两个请求，无无限等待队列。
+
+每个 EL 仍用 `--pq8288.worker` 指定本地验证程序，
 `--pq8288.worker-sha256` 固定构建收据，`--pq8288.worker-jobs 2` 限制并发。
 每个任务通过 stdin/stdout 交换有界公开材料，完成后退出以释放原生内存；取消会终止
-并回收实际子进程。它不是一个已经部署的常驻独立 HTTP 聚合容器。
+并回收实际子进程。关闭聚合服务不能把验证伪装成成功，也不能让 EL 跳过本地验证。
+已有旧网络的本地生成模式继续保留，不能靠删掉新网络的必需服务记录来静默切换模式。
 
 第 4 节的 `ready` 请求验证真实 SDK 可以加载，但不能单独证明聚合链路正常。
 必须同时完成第 10 节的真实交易、非空 proof、精确 claims、损坏 proof/改变 claim
 负例以及 canonical/finalized 区块验证。只看 CL 的共识 proof 不算 8288 验收。
 
-本轮继续检查并补齐独立聚合服务的部署、健康状态、有界请求、取消/退出、服务不可用
-时的安全行为与重启恢复。外部聚合结果不能代替各 EL 自身的真实 SDK 验证；聚合服务
-只处理公开材料，不能持有验证者密钥或初始化签名历史。具体启动命令和验收证据随实现
-完成后补入本文，不能把未实现的独立服务写成已经可用。
+服务不可用时，新的远端生成任务返回 unavailable；不静默改用本地生成，也不把原始
+交易判成共识无效。已有证明仍由本地 SDK 验证，EL 可以独立恢复验证能力。
+服务启动不持有验证者密钥、不初始化签名历史，已有证明无需依赖旧服务的内存恢复。
+本轮的真实容器、新 genesis、故障/重启和保留库性能验收以工作清单中的实际证据为准。
 
 参考：[本轮工作清单](../reviews/pq8288-operations/CHECK.md)、
 [现有私有网络完整验收](../reviews/pq-full-devnet/RESULTS.md)、

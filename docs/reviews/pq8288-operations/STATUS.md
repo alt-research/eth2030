@@ -33,3 +33,15 @@ actual SDK integration proves, recursively prunes, rejects corrupted/subset
 proofs, observes real service counters and recovers the same endpoint without
 restarting the independent verifier. Deployment, fresh-genesis acceptance,
 retained-startup diagnosis and final full-source qualification remain open.
+
+Compose now declares the separate authenticated aggregation container, starts it
+before ELs and restarts it cleanly with the network. Fresh manifests require the
+service explicitly; retained local-worker manifests keep their original mode.
+No signer material or chain database is mounted into the service. Twenty-three
+Python lifecycle/identity/token/receipt controls pass normally and under
+optimization. Strict generation acceptance binds the actual canonical proof's
+SHA256 to the current service container's source image, start time and public
+generation log; historical verification remains separately available after a
+stateless service restart. All 24 current runbook Bash blocks and embedded Python
+parse and all local links resolve. A separate local Docker VM is ready for the
+new-genesis rehearsal while the existing private network remains running.

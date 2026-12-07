@@ -9,6 +9,7 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"log/slog"
 	"net"
 	"net/http"
 	"os"
@@ -86,6 +87,7 @@ func run(ctx context.Context, args []string, output, diagnostic io.Writer) error
 		return err
 	}
 	defer listener.Close()
+	slog.SetDefault(slog.New(slog.NewJSONHandler(output, nil)))
 	serving, stopServing := context.WithCancel(ctx)
 	defer stopServing()
 	server := &http.Server{

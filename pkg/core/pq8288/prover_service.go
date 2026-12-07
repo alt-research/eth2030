@@ -2,8 +2,11 @@ package pq8288
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/subtle"
+	"encoding/hex"
 	"errors"
+	"log/slog"
 	"net/http"
 	"sync/atomic"
 	"time"
@@ -80,6 +83,9 @@ func NewProverService(runner *Runner, token string, maxRequests int) (http.Handl
 				return
 			}
 			completed.Add(1)
+			proofHash := sha256.Sum256(artifact.Proof)
+			slog.Info("PQ8288 proof generated", "proof_sha256", hex.EncodeToString(proofHash[:]),
+				"claim_count", len(artifact.Claims), "worker_sha256", runner.workerSHA256)
 			result = Response{Version: ProtocolVersion, LeanVMRevision: LeanVMRevision, Status: "proved", Proof: artifact.Proof, Claims: artifact.Claims}
 		}
 		raw, err := encodeProverResponse(result)

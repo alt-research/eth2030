@@ -6,7 +6,8 @@ COPY . .
 ARG SOURCE_REVISION
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \
-    CGO_ENABLED=0 go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/eth2030 ./cmd/eth2030
+    CGO_ENABLED=0 go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/eth2030 ./cmd/eth2030 \
+    && CGO_ENABLED=0 go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/pq8288-aggregator ./cmd/pq8288-aggregator
 WORKDIR /src/research/pq8288
 RUN --mount=type=cache,target=/go/pkg/mod \
     --mount=type=cache,target=/root/.cache/go-build \

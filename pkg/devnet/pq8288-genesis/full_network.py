@@ -13,6 +13,7 @@ import time
 import urllib.error
 
 import verify
+import aggregation_service as proving
 
 
 PROFILE = 'pq8288-87000095-sighash-v1'
@@ -160,6 +161,9 @@ def specification(root, value, initial=False):
     ip = lambda number: str(network.network_address + number)
     volume = lambda relative, target, readonly=False: f'{root / relative}:{target}' + (':ro' if readonly else '')
     services = {}
+    prover = proving.service(root, value)
+    if prover is not None:
+        services['pq-aggregator'] = prover
     for index in [1, 2, 3]:
         observer = {'profiles': ['observer']} if index == 3 else {}
         common = {'restart': 'no', 'stop_signal': 'SIGINT', 'stop_grace_period': '60s',
@@ -178,6 +182,10 @@ def specification(root, value, initial=False):
                         '--port', '30303', '--pq8288.worker', '/usr/local/bin/pq8288-worker',
                         '--pq8288.worker-sha256', value['worker_sha256'], '--pq8288.worker-jobs', '2',
                         '--engine.timeout', '60s', '--metrics', '--metrics.addr', '0.0.0.0', '--metrics.port', '9001']}
+        if prover is not None:
+            services[f'el-{index}']['command'] += ['--pq8288.prover-url', 'http://pq-aggregator:8388',
+                                                 '--pq8288.prover-token', '/aggregator.token']
+            services[f'el-{index}']['volumes'].append(volume('aggregator.token', '/aggregator.token', True))
         cl_args = ['--testnet-dir', '/network', 'bn', '--datadir', '/data', '--http', '--http-address', '0.0.0.0',
                    '--http-port', '5052', '--listen-address', '0.0.0.0', '--enr-address', ip(20 + index),
                    '--port', '9000', '--disable-upnp', '--enable-private-discovery', '--target-peers', '2', '--supernode', '--allow-insecure-genesis-sync',
@@ -255,8 +263,14 @@ def prepare(root, el_image, cl_image, transactions, wallets=1, genesis_delay=600
              'port_offset': port_offset, 'eligible_exit_workload': eligible_exit, 'observer': False}
     worker = docker('run', '--rm', '--entrypoint', 'sha256sum', value['el']['id'], '/usr/local/bin/pq8288-worker').split()[0]
     value['worker_sha256'] = worker
+    version = docker('run', '--rm', '--network', 'none', '--entrypoint', 'pq8288-aggregator', value['el']['id'], '--version')
+    if f'source={value["el"]["source"]} sdk={proving.SDK} protocol={proving.PROTOCOL}' not in version:
+        raise ValueError('source-built independent aggregation service is missing or has a different SDK')
+    value['aggregation_service_required'] = True
+    value['prover'] = {'image': value['el'], 'worker_sha256': worker, 'jobs': 2, 'protocol': proving.PROTOCOL, 'sdk': proving.SDK}
     value['hardware_ref'] = f'deployment:{value["project"]}:hardware.json'
     write_json(root / 'campaign.json', value, True)
+    proving.create_token(root)
     for directory in ['network', 'el-1', 'el-2', 'el-3', 'cl-1', 'cl-2', 'cl-3', 'dora', 'telemetry', 'captures', 'backups']:
         (root / directory).mkdir(mode=0o700)
     daemon = json.loads(docker('info', '--format', '{{json .}}'))
@@ -296,8 +310,11 @@ def start(root):
         raise ValueError('first start is allowed once, before any signing history exists')
     if compose(root, 'ps', '-a', '-q', 'vc-1', 'vc-2').strip():
         raise ValueError('a signer container already exists; never repeat first-use initialization')
+    if proving.record(value) is not None:
+        proving.token(root)
     value['phase'] = 'first-start-claimed'
     write_json(root/'campaign.json', value)
+    start_prover(root)
     compose(root, 'up', '-d', '--no-deps', 'collector', 'el-1', 'el-2', 'cl-1')
     for index in [1, 2]:
         wait_for(f'EL{index} startup', lambda: rpc(index, 'eth_chainId', []) == '0x539')
@@ -324,7 +341,21 @@ def status(root):
         data['nodes'].append({'index': index, 'el_head': rpc(index, 'eth_blockNumber', []),
                               'el_peers': rpc(index, 'net_peerCount', []), 'syncing': rest(index, '/eth/v1/node/syncing')['data'],
                               'finality': rest(index, '/eth/v1/beacon/states/head/finality_checkpoints')['data']})
+    if proving.record(value) is not None:
+        try:
+            data['prover'] = proving.status(root, value)
+        except (OSError, ValueError, urllib.error.URLError) as error:
+            data['prover'] = {'status': 'unavailable', 'error': str(error)}
     return data
+
+
+def start_prover(root):
+    value = metadata(root)
+    if proving.record(value) is None:
+        return
+    proving.token(root)
+    compose(root, 'up', '-d', '--no-deps', 'pq-aggregator')
+    wait_for('independent native aggregation service readiness', lambda: proving.status(root, value))
 
 
 def observer(root):
@@ -347,6 +378,8 @@ def restart(root, transport, cl_image=None):
     value = metadata(root)
     if value['phase'] not in ['running', 'running-initial'] or transport not in MODES:
         raise ValueError('not a resumable active campaign')
+    if proving.record(value) is not None:
+        proving.token(root)
     for index in [1, 2]:
         if not (root/f'keys/vc-{index}/slashing_protection.sqlite').is_file():
             raise ValueError('missing complete signing history; refusing initialization')
@@ -372,11 +405,18 @@ def restart(root, transport, cl_image=None):
     count = 3 if value['observer'] else 2
     compose(root, 'stop', *[f'cl-{i}' for i in range(1, count+1)])
     compose(root, 'stop', *[f'el-{i}' for i in range(1, count+1)])
+    if proving.record(value) is not None:
+        compose(root, 'stop', 'pq-aggregator')
+        container = compose(root, 'ps', '-a', '-q', 'pq-aggregator').strip()
+        service_state = json.loads(docker('inspect', container))[0]['State']
+        if service_state['Running'] or service_state['ExitCode'] != 0 or service_state['OOMKilled']:
+            raise ValueError('aggregation service did not stop cleanly; preserve the failed maintenance record')
     if upgrade:
         value.setdefault('cl_upgrade_history', []).append({'previous': value['cl'], 'next': upgrade, 'time': int(time.time())})
         value['cl'] = upgrade
     value['transport'], value['phase'], value['restarted_at'] = transport, 'running', int(time.time())
     write_json(root/'campaign.json', value)
+    start_prover(root)
     compose(root, 'up', '-d', '--no-deps', *[f'el-{i}' for i in range(1, count+1)])
     for index in range(1, count+1):
         wait_for('EL retained-history restart', lambda: rpc(index, 'eth_chainId', []) == '0x539', timeout=300)

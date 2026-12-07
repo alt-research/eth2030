@@ -913,10 +913,10 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
 
 ## 2026-12-07: Post-merge full support check and fresh local devnet
 
-- [ ] Verify PR197 merge and compare actual runtime code against the full draft matrix.
-- [ ] Preserve and cleanly pause the old retained campaign under the user's chosen resource plan.
-- [ ] Build/pin actual EL, CL and Dora sources without changing old network identity or roots.
-- [ ] Generate new protected keys and bound EL/CL genesis in a new owned directory.
-- [ ] Start all services including independent8288 prover, plus a fresh observer.
+- [x] Verify PR197 merge and compare actual runtime code against the full draft matrix.
+- [x] Preserve and cleanly pause the old retained campaign under the user's chosen resource plan.
+- [x] Build/pin actual EL, CL and Dora sources without changing old network identity or roots.
+- [x] Generate new protected keys and bound EL/CL genesis in a new owned directory.
+- [x] Start all services including independent8288 prover, plus a fresh observer.
 - [ ] Verify native proof generation, negative controls, receipts/state, finality and explorer data.
 - [ ] Record exact capabilities, remaining implementation gaps, ports, evidence and resume instructions.

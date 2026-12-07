@@ -27,7 +27,7 @@ PR197 只合并设计与检查工具，`pkg/` 运行代码无变化；完整公�
 
 ## 启动与验收
 
-已启动独立聚合服务、EL1/2、CL1/2、两个VC、Dora及collector。genesis前HTTP/peer就绪不等于已出块。最终确认、空库observer、真实服务生成proof、SDK攻击控制、144笔收据/状态和Dora检查将在完成后附上实际记录。
+已启动独立聚合服务、三个EL/CL、两个VC、Dora及collector，已取得实际出块与最终确认。空库observer、真实服务生成proof与SDK攻击控制已通过；144笔收据/状态、重启历史及Dora最终检查的结果以下文及对应JSON为准。
 
 | 本机入口 | 地址/端口 |
 | --- | --- |
@@ -39,3 +39,53 @@ PR197 只合并设计与检查工具，`pkg/` 运行代码无变化；完整公�
 ## 旧网恢复边界
 
 恢复旧网前先正常停止本次新网VC及各服务，再使用旧目录原 `compose.json` 启动，保留原库、genesis及完整keys。不要再运行prepare、首次start或unused-key初始化。旧host-bind库冷启动可能很慢，不能套用新native-volume成绩；collector另查文件写入健康，其旧退出错误不改写成通过。
+
+## 已完成的阶段验收
+
+- 3EL/3CL、2VC、独立8288聚合服务、Dora、collector全部运行。空库EL3/CL3在主链已最终确认后加入，追上相同canonical链和最终检查点。
+- gossipsub与生产重启后的announce-pull均取得真实聚合服务生成日志：proof SHA与链上canonical证明相符，而非只观察ready计数。两次均在三个EL执行真实SDK正向、篡改证明、改变claim控制。
+- 生产重启命令总耗时21.3299秒；保留genesis、数据库、完整签名历史，并移除首次启动的初始化参数。这是整条重启命令耗时，不是隔离的EL加载基准，也不代表旧bind存储启动问题已解决。
+- 新网12次、原主网6次独立健康采样均确认实际EL新鲜区块、非optimistic/非offline CL以及持续前进的最终性。
+- 重启前后各一个实际区块的提议者签名独立计算SSZ header root、domain、signing root及XMSS叶索引后，使用固定真实SDK验证；两次正向和两项负向控制通过。所有共识签名继续由实际CL验证；这里不声称重新独立验证了全部attestation证明。
+- 主线六个受影响Go包的race测试通过；56项devnet工具测试在正常及`-O`模式均通过。新镜像的完整EL/SDK构建成功，见日志SHA绑定。
+
+启动时复现发送脚本的nonce竞态：读取nonce后，链可能导入新区块或reorg，随后RPC按新的nonce拒绝。修复仅在该特定拒绝且复读nonce确实改变时延后重试，记录`admission_deferred`；不计成功提交或收据。nonce未变、加密/策略错误和错误交易ID仍然失败。原失败采样保留，六项新增控制覆盖该修复。
+
+## 运行观察与未关闭范围
+
+这不是“零错误”的性能验收。共享主机/4核VM、6秒slot运行下，CL日志出现晚广播（约2.7–3.6秒）及VC请求不到PQ aggregate的CRIT；EL有构建取消/worker取消记录。证明服务也记录过失败请求。最终确认可前进并不消除这些时序问题，仍需单独剖析调度、聚合截止时间和资源竞争。
+
+本次为128个genesis验证者，未部署合资格退出用的第129个验证者。固定工作负载包含私有预登记和未知公钥退出请求字节；不能把它解释成完成了最新公开登记/PoP或合资格验证者退出的全部规范验收。此前独立campaign的合资格退出证据继续保留。
+
+公开8288的剩余开发继续按M1–M8推进：先接通mode5与精确gas/receipt/dependency规则，再完成原生摘要/VK绑定、完整Engine/CL保留、mode0/1 wrapper所有权与递归证明、实际peer-known/1000ms调度、FOCIL/attester以及builder覆盖消费。最新7805排除Frame，组合规则必须单独版本化；维护CL/EL的IL签名目前仍为BLS。`AGGREGATED_VK`、`DEPS_HASH`仍为草案TBD，不能杜撰为上游赋值；保留的0x11方案按最新规范继续拒绝。详细120项判断见本目录JSON。
+
+## 本机查看、验证和生产重启
+
+下面是已启动的本机独立网络；不要执行prepare、start或重新生成密钥来恢复它。
+
+```bash
+export DEVNET_ROOT=/Users/fy/Projects/.eth2030-pq-post197-20261207-a
+export DEVNET_TOOLS=/Users/fy/Projects/eth2030-pq-local-acceptance/pkg/devnet/pq8288-genesis
+export DEVNET_PY=/tmp/pq-replay-venv/bin/python
+export DOCKER_CONFIG=/tmp/eth2030-pq-full-docker-config
+export DOCKER_HOST=unix:///Users/fy/.colima/eth2030-pq/docker.sock
+unset DOCKER_CONTEXT
+"$DEVNET_PY" "$DEVNET_TOOLS/full_network.py" status --root "$DEVNET_ROOT"
+curl -fsS -H 'Content-Type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"eth_getBlockByNumber","params":["finalized",false]}' http://127.0.0.1:51001
+curl -fsS http://127.0.0.1:51152/eth/v1/beacon/states/head/finality_checkpoints
+curl -fsS http://127.0.0.1:51352/eth/v1/node/syncing
+"$DEVNET_PY" "$DEVNET_TOOLS/full_acceptance.py" --root "$DEVNET_ROOT"
+```
+
+浏览器入口为 http://127.0.0.1:51080/pqc 。EL为51001/51011/51021；CL为51152/51252/51352；独立聚合服务51488需要内部认证（无认证readyz返回401正常），不要向浏览器暴露token或JWT。
+
+计划维护时先停止自己拥有的监控/发送任务并确认退出，再运行：
+
+```bash
+"$DEVNET_PY" "$DEVNET_TOOLS/full_network.py" restart --root "$DEVNET_ROOT" --transport announce-pull
+"$DEVNET_PY" "$DEVNET_TOOLS/full_network.py" status --root "$DEVNET_ROOT"
+```
+
+重启流程先正常停止签名者并完整备份两份目录，再恢复已有EL/CL/VC；不能添加`--initialize-unused-pq-keys`或`--init-slashing-protection`。完整的新机器编译、创建新genesis、启动及每步验证见 [独立网络运维文档](../../operations/our-pq-devnet.zh-CN.md)。
+
+旧保留网目录`/Users/fy/Projects/.eth2030-pq-full-20261206-b`保持暂停；新网使用同一个`eth2030-pq` daemon，不能同时恢复占满RAM。旧网最新397个签名目录文件与暂停时清单逐项相同，所有数据库/容器仍保留。旧collector退出1/ENOSPC是独立故障，严格cold-resume会拒绝它；不能假造exit0或跳过检查。恢复旧网前需先正常停止并备份新网，处理旧collector故障，再按原网络身份和完整历史恢复。现有49080主网始终保留运行。

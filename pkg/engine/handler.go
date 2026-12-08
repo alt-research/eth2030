@@ -168,6 +168,11 @@ func (api *EngineAPI) dispatch(method string, params []json.RawMessage) (any, *j
 
 	case "engine_newPayloadPqIlV1":
 		return api.handleNewPayloadPqIlV1(params)
+	case "engine_newPayloadPqIlV2":
+		if len(params) != 6 {
+			return nil, &jsonrpcError{Code: InvalidParamsCode, Message: "private engine_newPayloadPqIlV2 requires six parameters"}
+		}
+		return api.handleNewPayloadPqIlV1(params)
 	case "engine_newPayloadV7":
 		return api.handleNewPayloadV7(params)
 	case "engine_exchangeCapabilities":

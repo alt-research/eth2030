@@ -16,6 +16,10 @@ import (
 // payload byte capacity. Every older version needs its retained view rechecked.
 const BogotaSatisfactionVersion uint8 = 4
 
+// NativeILVersion is independent of historical7805 verdicts. Version1 binds
+// complete original proof packages and the native mode5 VERIFY-prefix predicate.
+const NativeILVersion uint8 = 1
+
 var bogotaPayloadPrefix = []byte("engine/bogota/")
 
 // Completed finalized verdicts use a separate namespace so later finalization
@@ -30,10 +34,12 @@ type BogotaPayload struct {
 	InclusionList [][]byte
 	// Native proofs are separate from execution block RLP. Preserve nil versus
 	// available-empty across pending-payload persistence and restarts.
-	DependencyProof     []byte
-	Satisfied           bool
-	SatisfactionVersion uint8
-	compacted           bool
+	DependencyInclusionMaterials [][]byte `json:",omitempty"`
+	NativeILVersion              uint8    `json:",omitempty"`
+	DependencyProof              []byte
+	Satisfied                    bool
+	SatisfactionVersion          uint8
+	compacted                    bool
 }
 
 // HasInclusionListView distinguishes a retained (possibly empty) CL view from
@@ -105,7 +111,8 @@ func (bc *Blockchain) PruneBogotaPayloads(finalized uint64) error {
 				Number              uint64
 				Satisfied           bool
 				SatisfactionVersion uint8
-			}{record.Number, record.Satisfied, record.SatisfactionVersion})
+				NativeILVersion     uint8 `json:",omitempty"`
+			}{record.Number, record.Satisfied, record.SatisfactionVersion, record.NativeILVersion})
 			if err != nil {
 				return err
 			}

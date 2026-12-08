@@ -9,6 +9,7 @@ import (
 
 	"github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/chain"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
@@ -43,6 +44,7 @@ func (b *EngineBackend) forkchoiceUpdated(
 	inclusionListTxs [][]byte,
 	slotNumber *uint64,
 	targetGasLimit uint64,
+	materialGroups ...[][]byte,
 ) (payload.ForkchoiceUpdatedResult, error) {
 	// Accepted attributes own their exact view before background work starts.
 	if attrs != nil {
@@ -57,6 +59,23 @@ func (b *EngineBackend) forkchoiceUpdated(
 			}
 		}
 		attrs = &owned
+	}
+	var rawMaterials [][]byte
+	if len(materialGroups) > 0 {
+		rawMaterials = materialGroups[0]
+	}
+	var materialBoundsErr error
+	if len(rawMaterials) > dependency8288.MaxInclusionMaterials {
+		materialBoundsErr = engine.ErrInvalidPayloadAttributes
+	}
+	for _, raw := range rawMaterials {
+		if len(raw) > dependency8288.MaxInclusionMaterialBytes {
+			materialBoundsErr = engine.ErrInvalidPayloadAttributes
+			break
+		}
+	}
+	if materialBoundsErr == nil {
+		rawMaterials = heze.CloneTransactions(rawMaterials)
 	}
 	inclusionListTxs = heze.CloneTransactions(inclusionListTxs)
 	if slotNumber != nil {
@@ -131,6 +150,9 @@ func (b *EngineBackend) forkchoiceUpdated(
 	if attrs == nil {
 		return payload.ForkchoiceUpdatedResult{PayloadStatus: payloadStatus}, nil
 	}
+	if materialBoundsErr != nil {
+		return payload.ForkchoiceUpdatedResult{}, materialBoundsErr
+	}
 	if attrs.Timestamp <= headBlock.Time() {
 		return payload.ForkchoiceUpdatedResult{}, engine.ErrInvalidPayloadAttributes
 	}
@@ -182,6 +204,19 @@ func (b *EngineBackend) forkchoiceUpdated(
 		BeaconRoot:       &beaconRoot,
 		GasLimit:         gasLimit,
 		InclusionListTxs: inclusionListTxs,
+	}
+
+	if bc.Config().IsNativePQInclusionLists(attrs.Timestamp) {
+		var err error
+		buildAttrs.DependencyInclusions, err = b.verifyNativeInclusionMaterials(attrs.Timestamp, inclusionListTxs, rawMaterials)
+		if err != nil {
+			if errors.Is(err, dependency8288.ErrUnavailable) {
+				return payload.ForkchoiceUpdatedResult{}, err
+			}
+			return payload.ForkchoiceUpdatedResult{}, fmt.Errorf("%w: %v", engine.ErrInvalidPayloadAttributes, err)
+		}
+	} else if len(rawMaterials) > 0 {
+		return payload.ForkchoiceUpdatedResult{}, engine.ErrInvalidPayloadAttributes
 	}
 
 	buildAttrs.SlotNumber = slotNumber
@@ -335,7 +370,7 @@ func (b *EngineBackend) forkchoiceUpdated(
 		// omission. Keep the execution-valid block, but do not publish it as
 		// the result of an unsatisfied build; failed IDs remain retryable.
 		if b.IsHogota(builtBlock.Time()) && len(inclusionListTxs) != 0 {
-			satisfied, err := b.checkPayloadInclusionList(builtBlock.Hash(), inclusionListTxs)
+			satisfied, err := b.checkPayloadInclusionListWithSources(builtBlock.Hash(), inclusionListTxs, buildAttrs.DependencyInclusions)
 			if err != nil {
 				pp.err = fmt.Errorf("check built inclusion list: %w", err)
 				return
@@ -382,5 +417,5 @@ func (b *EngineBackend) ForkchoiceUpdatedV4(
 	if attrs == nil {
 		return b.ForkchoiceUpdated(fcState, nil)
 	}
-	return b.forkchoiceUpdated(fcState, v3Attrs, attrs.InclusionListTransactions, &attrs.SlotNumber, attrs.TargetGasLimit)
+	return b.forkchoiceUpdated(fcState, v3Attrs, attrs.InclusionListTransactions, &attrs.SlotNumber, attrs.TargetGasLimit, attrs.DependencyInclusionMaterials)
 }

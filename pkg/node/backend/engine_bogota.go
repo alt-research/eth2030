@@ -1,18 +1,26 @@
 package backend
 
 import (
+	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"log/slog"
+	"time"
 
 	blockpkg "github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/chain"
 	"github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/execution"
+	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/gaspool"
+	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/types"
+	"github.com/eth2030/eth2030/core/vm"
 	"github.com/eth2030/eth2030/engine"
 	"github.com/eth2030/eth2030/engine/payload"
 	"github.com/eth2030/eth2030/focil"
+	"github.com/eth2030/eth2030/focil/heze"
 )
 
 func (b *EngineBackend) IsHogota(timestamp uint64) bool {
@@ -26,6 +34,20 @@ func (b *EngineBackend) IsHogota(timestamp uint64) bool {
 func (b *EngineBackend) ProcessBlockV6(
 	p *payload.ExecutionPayloadV5, root types.Hash, requests, list [][]byte,
 ) (payload.PayloadStatusV1, bool, error) {
+	return b.processBlockWithInclusionMaterials(p, root, requests, list, nil)
+}
+
+// ProcessBlockPqIl retains complete original native IL material alongside the
+// driving CL's view. Material failures are local/API failures, never INVALID of
+// an otherwise valid execution payload.
+func (b *EngineBackend) ProcessBlockPqIl(p *payload.ExecutionPayloadV5, root types.Hash, requests, list, materials [][]byte) (payload.PayloadStatusV1, bool, error) {
+	if p == nil || !b.node.Blockchain().Config().IsNativePQInclusionLists(p.Timestamp) {
+		return payload.PayloadStatusV1{}, false, engine.ErrUnsupportedFork
+	}
+	return b.processBlockWithInclusionMaterials(p, root, requests, list, materials)
+}
+
+func (b *EngineBackend) processBlockWithInclusionMaterials(p *payload.ExecutionPayloadV5, root types.Hash, requests, list, materials [][]byte) (payload.PayloadStatusV1, bool, error) {
 	if err := b.beginWork(); err != nil {
 		return payload.PayloadStatusV1{}, false, err
 	}
@@ -34,10 +56,25 @@ func (b *EngineBackend) ProcessBlockV6(
 	defer b.bogotaMu.Unlock()
 
 	bc := b.node.Blockchain()
+
+	list = heze.CloneTransactions(list)
+	var sources []*dependency8288.VerifiedInclusion
+	if bc.Config().IsNativePQInclusionLists(p.Timestamp) {
+		var err error
+		sources, err = b.verifyNativeInclusionMaterials(p.Timestamp, list, materials)
+		if err != nil {
+			return payload.PayloadStatusV1{}, false, err
+		}
+		materials = heze.CloneTransactions(materials)
+	} else if len(materials) != 0 {
+		return payload.PayloadStatusV1{}, false, engine.ErrUnsupportedFork
+	}
 	record := &chain.BogotaPayload{Number: p.BlockNumber, InclusionList: list, SatisfactionVersion: chain.BogotaSatisfactionVersion}
 	if bc.Config().IsNativePQInclusionLists(p.Timestamp) {
-		record.DependencyProof = append([]byte{}, p.DependencyProof...)
+		record.DependencyProof = bytes.Clone(p.DependencyProof)
+		record.DependencyInclusionMaterials, record.NativeILVersion = materials, chain.NativeILVersion
 	}
+
 	status, err := b.processBlockV5(p, root, requests, func(block *types.Block) (bool, error) {
 		parent := bc.GetBlock(block.ParentHash())
 		if parent == nil || parent.NumberU64()+1 != block.NumberU64() {
@@ -62,7 +99,7 @@ func (b *EngineBackend) ProcessBlockV6(
 	if err != nil || status.Status != engine.StatusValid {
 		return status, false, err
 	}
-	record.Satisfied, err = b.checkPayloadInclusionList(p.BlockHash, list)
+	record.Satisfied, err = b.checkPayloadInclusionListWithSources(p.BlockHash, list, sources)
 	if err != nil {
 		return payload.PayloadStatusV1{}, false, err
 	}
@@ -108,6 +145,9 @@ func (b *EngineBackend) ForkchoiceUpdatedBogota(
 	if record.SatisfactionVersion > chain.BogotaSatisfactionVersion {
 		return payload.ForkchoiceUpdatedResult{}, false, fmt.Errorf("unsupported Bogotá satisfaction cache version %d", record.SatisfactionVersion)
 	}
+	if bc.Config().Dependency8288 != nil && bc.Config().Dependency8288.InclusionLists != "" && record.NativeILVersion > chain.NativeILVersion {
+		return payload.ForkchoiceUpdatedResult{}, false, fmt.Errorf("unsupported native IL cache version %d", record.NativeILVersion)
+	}
 	if len(record.Block) > 0 {
 		status, err := b.completeBogotaPayload(state.HeadBlockHash, record)
 		if err != nil || status.Status != engine.StatusValid {
@@ -118,7 +158,8 @@ func (b *EngineBackend) ForkchoiceUpdatedBogota(
 		}
 	}
 
-	if record.SatisfactionVersion != chain.BogotaSatisfactionVersion {
+	nativeVersionMismatch := head != nil && bc.Config().IsNativePQInclusionLists(head.Time()) && record.NativeILVersion != chain.NativeILVersion
+	if record.SatisfactionVersion != chain.BogotaSatisfactionVersion || nativeVersionMismatch {
 		// Legacy verdicts used final-block state. A live view can be corrected;
 		// a legacy compact verdict needs the CL to resubmit the exact list.
 		if !record.HasInclusionListView() {
@@ -127,11 +168,14 @@ func (b *EngineBackend) ForkchoiceUpdatedBogota(
 		if head == nil || !bc.HasValidatedBlock(state.HeadBlockHash) {
 			return b.requestForkchoiceSync(state), false, nil
 		}
-		satisfied, err := b.checkPayloadInclusionList(state.HeadBlockHash, record.InclusionList)
+		satisfied, err := b.checkRetainedInclusionList(state.HeadBlockHash, record)
 		if err != nil {
 			return payload.ForkchoiceUpdatedResult{}, false, err
 		}
 		record.Satisfied, record.SatisfactionVersion = satisfied, chain.BogotaSatisfactionVersion
+		if bc.Config().IsNativePQInclusionLists(head.Time()) {
+			record.NativeILVersion = chain.NativeILVersion
+		}
 		if err := bc.WriteBogotaPayload(state.HeadBlockHash, record); err != nil {
 			return payload.ForkchoiceUpdatedResult{}, false, err
 		}
@@ -162,6 +206,13 @@ func (b *EngineBackend) completeBogotaPayload(hash types.Hash, record *chain.Bog
 			return payload.PayloadStatusV1{}, err
 		}
 	}
+	var sources []*dependency8288.VerifiedInclusion
+	if cfg.IsNativePQInclusionLists(block.Time()) {
+		sources, err = b.verifyNativeInclusionMaterials(block.Time(), record.InclusionList, record.DependencyInclusionMaterials)
+		if err != nil {
+			return payload.PayloadStatusV1{}, err
+		}
+	}
 	if block.Hash() != hash || block.NumberU64() != record.Number {
 		return payload.PayloadStatusV1{}, fmt.Errorf("retained Bogotá payload does not match %s", hash)
 	}
@@ -174,7 +225,7 @@ func (b *EngineBackend) completeBogotaPayload(hash types.Hash, record *chain.Bog
 			switch {
 			case errors.Is(err, chain.ErrStateNotFound), errors.Is(err, blockpkg.ErrUnknownParent):
 				return payload.PayloadStatusV1{Status: engine.StatusSyncing}, nil
-			case errors.Is(err, chain.ErrStorageFailure):
+			case errors.Is(err, chain.ErrStorageFailure), errors.Is(err, dependency8288.ErrUnavailable), errors.Is(err, pq8288.ErrUnavailable), errors.Is(err, context.Canceled), errors.Is(err, context.DeadlineExceeded):
 				return payload.PayloadStatusV1{}, err
 			default:
 				parent, message := block.ParentHash(), err.Error()
@@ -186,13 +237,16 @@ func (b *EngineBackend) completeBogotaPayload(hash types.Hash, record *chain.Bog
 		staged.BlockHash, staged.ParentHash, staged.BlockNumber = hash, block.ParentHash(), block.NumberU64()
 		b.registerBlockInFCState(&staged)
 	}
-	satisfied, err := b.checkPayloadInclusionList(hash, record.InclusionList)
+	satisfied, err := b.checkPayloadInclusionListWithSources(hash, record.InclusionList, sources)
 	if err != nil {
 		return payload.PayloadStatusV1{}, err
 	}
 	record.Block = nil
 	record.Satisfied = satisfied
 	record.SatisfactionVersion = chain.BogotaSatisfactionVersion
+	if cfg.IsNativePQInclusionLists(block.Time()) {
+		record.NativeILVersion = chain.NativeILVersion
+	}
 	if err := bc.WriteBogotaPayload(hash, record); err != nil {
 		return payload.PayloadStatusV1{}, err
 	}
@@ -233,6 +287,10 @@ func (b *EngineBackend) PayloadInclusionListSatisfied(hash types.Hash) bool {
 }
 
 func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte) (bool, error) {
+	return b.checkPayloadInclusionListWithSources(hash, list, nil)
+}
+
+func (b *EngineBackend) checkPayloadInclusionListWithSources(hash types.Hash, list [][]byte, sources []*dependency8288.VerifiedInclusion) (bool, error) {
 	if len(list) == 0 {
 		return true, nil
 	}
@@ -240,6 +298,12 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 	block := bc.GetBlock(hash)
 	if block == nil || !bc.HasValidatedBlock(hash) {
 		return false, fmt.Errorf("inclusion list check requires validated payload %s", hash)
+	}
+	native := bc.Config().IsNativePQInclusionLists(block.Time())
+	if native {
+		if err := dependency8288.CheckInclusionCoverage(list, sources); err != nil {
+			return false, err
+		}
 	}
 	included := make(map[string]bool, len(block.Transactions()))
 	for _, tx := range block.Transactions() {
@@ -260,17 +324,14 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 		}
 		seen[string(raw)] = true
 		tx, err := types.DecodeBlockTransaction(raw)
-		// Until native dependency materials and the private mode5 omission
-		// predicate are connected, refuse a native dependency view locally.
-		// Silently using the base7805 Frame exemption would falsely report FULL.
-		if err == nil && bc.Config().IsNativePQInclusionLists(block.Time()) {
+		nativeFrame := false
+		if err == nil && native {
 			bc.Config().BindProofTransaction(tx, block.Time())
-			if frame, ok := tx.Inner().(*types.FrameTx8141); ok && frame.HasDependencyFrames8288() && len(tx.BlobHashes()) == 0 {
-				return false, fmt.Errorf("%w: native IL dependency predicate/material bridge pending", dependency8288.ErrUnavailable)
-			}
+			frame, ok := tx.Inner().(*types.FrameTx8141)
+			nativeFrame = ok && frame.HasDependencyFrames8288() && len(tx.BlobHashes()) == 0
 		}
-		// EIP-7805 step 2 excludes Frames and all blob carriers.
-		if err != nil || types.IsFOCILExcluded(tx) {
+		// Preserve base7805 exclusions outside the explicit native policy.
+		if err != nil || types.IsFOCILExcluded(tx) && !nativeFrame {
 			continue
 		}
 		// EIP-7805 step 3 uses the current chain's transaction rules. A
@@ -283,6 +344,38 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 			if err != nil {
 				return false, err
 			}
+		}
+		if nativeFrame {
+			frame := tx.Inner().(*types.FrameTx8141)
+			if end.needsReplay(frame.Sender, true) {
+				if err := end.replay(); err != nil {
+					return false, err
+				}
+			}
+			if capacity == nil {
+				capacity, err = end.frameGasPool()
+				if err != nil {
+					return false, err
+				}
+			}
+			enforceable, err := b.nativeFrameInclusionEligible(end, tx, capacity, dependency8288.InclusionCoverage(sources, frame))
+			if err != nil {
+				return false, err
+			}
+			if !enforceable {
+				continue
+			}
+			if !sizeKnown {
+				payloadSize, err = end.payloadSize()
+				if err != nil {
+					return false, err
+				}
+				sizeKnown = true
+			}
+			if !types.FitsInclusionPayload(payloadSize, uint64(len(raw))) {
+				continue
+			}
+			return false, nil
 		}
 		maximum := new(gaspool.GasPool).AddGas(block.GasLimit())
 		ordinary, err := focil.EvaluateProfile1WithCapacity(raw, bc.Config(), block.Header(), end.state, maximum)
@@ -332,4 +425,76 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 		return false, nil
 	}
 	return true, nil
+}
+
+// Keep verifier calls bounded by the backend lifetime and the same deadline as
+// payload work. No unavailable verifier may turn into an invalid IL candidate.
+func (b *EngineBackend) nativeILContext() (context.Context, context.CancelFunc) {
+	parent := b.buildContext
+	if parent == nil {
+		parent = context.Background()
+	}
+	timeout := b.buildTimeout
+	if timeout <= 0 {
+		timeout = 8 * time.Second
+	}
+	return context.WithTimeout(parent, timeout)
+}
+
+func (b *EngineBackend) verifyNativeInclusionMaterials(timestamp uint64, list, raw [][]byte) ([]*dependency8288.VerifiedInclusion, error) {
+	ctx, cancel := b.nativeILContext()
+	defer cancel()
+	bc := b.node.Blockchain()
+	sources, err := dependency8288.VerifyInclusionMaterials(ctx, bc.Dependency8288Runner(), raw, bc.Config().FrameExtensions(timestamp))
+	if err == nil {
+		err = dependency8288.CheckInclusionCoverage(list, sources)
+	}
+	return sources, err
+}
+
+func (b *EngineBackend) checkRetainedInclusionList(hash types.Hash, record *chain.BogotaPayload) (bool, error) {
+	block := b.node.Blockchain().GetBlock(hash)
+	if block == nil {
+		return false, fmt.Errorf("missing retained IL block %s", hash)
+	}
+	var sources []*dependency8288.VerifiedInclusion
+	if b.node.Blockchain().Config().IsNativePQInclusionLists(block.Time()) {
+		var err error
+		sources, err = b.verifyNativeInclusionMaterials(block.Time(), record.InclusionList, record.DependencyInclusionMaterials)
+		if err != nil {
+			return false, err
+		}
+	}
+	return b.checkPayloadInclusionListWithSources(hash, record.InclusionList, sources)
+}
+
+func (b *EngineBackend) nativeFrameInclusionEligible(end *inclusionEndState, tx *types.Transaction, capacity *gaspool.GasPool, coverage *dependency8288.Verified) (bool, error) {
+	frame := tx.Inner().(*types.FrameTx8141)
+	if coverage == nil {
+		return false, dependency8288.ErrUnavailable
+	}
+	cfg, header := end.bc.Config(), end.block.Header()
+	err := execution.ValidateFramePreconditions8141(cfg, end.state, header, frame, capacity)
+	if readErr := end.readError(end.state); readErr != nil {
+		return false, readErr
+	}
+	if err != nil {
+		return false, nil
+	}
+	ctx, cancel := b.nativeILContext()
+	defer cancel()
+	_, err = execution.ValidateFrame8141DependenciesWithContext(cfg, end.state, header, tx, nil, framepay.NoPaymaster, execution.FrameValidationContext{
+		GetHash: end.getHash, InclusionPrefix: true,
+		VMConfig: vm.Config{Context: ctx, Dependency8288Runner: end.bc.Dependency8288Runner(), PQ8288Runner: end.bc.PQ8288Runner()},
+	}, coverage)
+	if readErr := end.readError(end.state); readErr != nil {
+		return false, readErr
+	}
+	if ctx.Err() != nil {
+		return false, fmt.Errorf("%w: %v", dependency8288.ErrUnavailable, ctx.Err())
+	}
+	if errors.Is(err, dependency8288.ErrUnavailable) || errors.Is(err, pq8288.ErrUnavailable) {
+		return false, err
+	}
+	return err == nil, nil
 }

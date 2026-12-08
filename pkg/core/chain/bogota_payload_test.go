@@ -76,3 +76,44 @@ func TestBogotaPayloadStorageRetainsFinalizedAndPendingViews(t *testing.T) {
 	}
 
 }
+
+// Storage-only control: cryptographic material validity is qualified separately
+// with the real native verifier. Here the bytes must survive a file DB restart.
+func TestNativeILPayloadStoragePreservesMaterialsProofPresenceAndVersion(t *testing.T) {
+	dir := t.TempDir()
+	db, err := rawdb.NewFileDB(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bc := &Blockchain{db: db}
+	hash := types.Hash{31: 88}
+	record := &BogotaPayload{Number: 10, Block: []byte{1}, InclusionList: [][]byte{{2}}, DependencyProof: []byte{}, DependencyInclusionMaterials: [][]byte{{3, 4}}, NativeILVersion: NativeILVersion, SatisfactionVersion: BogotaSatisfactionVersion}
+	if err := bc.WriteBogotaPayload(hash, record); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+	db, err = rawdb.NewFileDB(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	bc = &Blockchain{db: db}
+	got, err := bc.ReadBogotaPayload(hash)
+	if err != nil || got == nil || got.DependencyProof == nil || got.NativeILVersion != NativeILVersion || len(got.DependencyInclusionMaterials) != 1 || !bytes.Equal(got.DependencyInclusionMaterials[0], []byte{3, 4}) {
+		t.Fatal(got, err)
+	}
+	got.Block = nil
+	got.Satisfied = false
+	if err = bc.WriteBogotaPayload(hash, got); err != nil {
+		t.Fatal(err)
+	}
+	if err = bc.PruneBogotaPayloads(11); err != nil {
+		t.Fatal(err)
+	}
+	got, err = bc.ReadBogotaPayload(hash)
+	if err != nil || got == nil || got.HasInclusionListView() || got.NativeILVersion != NativeILVersion || got.Satisfied || len(got.DependencyInclusionMaterials) != 0 {
+		t.Fatal(got, err)
+	}
+}

@@ -2,7 +2,9 @@ package engine
 
 import (
 	"bytes"
+	"encoding/hex"
 	"encoding/json"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"testing"
 
 	"github.com/eth2030/eth2030/core/types"
@@ -144,3 +146,84 @@ type dependencyOnlyILFixture struct{ *pq8288APIFixture }
 
 func (*dependencyOnlyILFixture) IsPQ8288(uint64) bool         { return false }
 func (*dependencyOnlyILFixture) IsDependency8288(uint64) bool { return true }
+
+// A transport double proves wire dispatch only, not proof validity.
+type nativeMaterialILFixture struct {
+	*nativeILBackendFixture
+	materials [][]byte
+}
+
+func (b *nativeMaterialILFixture) ProcessBlockPqIl(p *ExecutionPayloadV5, root types.Hash, requests, list, materials [][]byte) (PayloadStatusV1, bool, error) {
+	b.materials = materials
+	return b.ProcessBlockV6(p, root, requests, list)
+}
+func TestNativeILMaterialSixthArgumentIsBoundedStrictDataAndRequiresBackend(t *testing.T) {
+	_, base, p := apiFixture8288()
+	b := &nativeMaterialILFixture{nativeILBackendFixture: &nativeILBackendFixture{pq8288APIFixture: base, enabled: true, state: StatusValid, verdict: false}}
+	api := NewEngineAPI(b)
+	params := make([]json.RawMessage, 6)
+	for i, v := range []any{p, []types.Hash{}, types.Hash{}, []string{}, []string{}, []string{"0xdeadbeef"}} {
+		params[i], _ = json.Marshal(v)
+	}
+	got, rpcErr := api.dispatch("engine_newPayloadPqIlV1", params)
+	if rpcErr != nil || got.(bogotaPayloadStatus).InclusionListSatisfied == nil || *got.(bogotaPayloadStatus).InclusionListSatisfied || len(b.materials) != 1 || !bytes.Equal(b.materials[0], []byte{0xde, 0xad, 0xbe, 0xef}) {
+		t.Fatal(got, rpcErr)
+	}
+	api.backend = b.nativeILBackendFixture
+	if _, err := api.dispatch("engine_newPayloadPqIlV1", params); err == nil || err.Code != UnsupportedForkCode {
+		t.Fatal("missing retaining material backend", err)
+	}
+	api.backend = b
+	for _, bad := range []string{`null`, `"0x"`, `["AA=="]`, `["0x0"]`, `[[1]]`} {
+		params[5] = json.RawMessage(bad)
+		if _, err := api.dispatch("engine_newPayloadPqIlV1", params); err == nil || err.Code != InvalidParamsCode {
+			t.Fatal(bad, err)
+		}
+	}
+	params[5], _ = json.Marshal(make([]string, 17))
+	if _, err := api.dispatch("engine_newPayloadPqIlV1", params); err == nil || err.Code != InvalidParamsCode {
+		t.Fatal("count", err)
+	}
+	params[5], _ = json.Marshal([]string{"0x" + hex.EncodeToString(make([]byte, dependency8288.MaxInclusionMaterialBytes+1))})
+	if _, err := api.dispatch("engine_newPayloadPqIlV1", params); err == nil || err.Code != InvalidParamsCode {
+		t.Fatal("bytes", err)
+	}
+	if b.processed != 1 {
+		t.Fatal("bad material wire reached execution", b.processed)
+	}
+}
+
+func TestNativeILMaterialV2NegotiatesActualBackendAndRequiresCompleteParameters(t *testing.T) {
+	_, base, p := apiFixture8288()
+	old := &nativeILBackendFixture{pq8288APIFixture: base, enabled: true, state: StatusValid, verdict: true}
+	has := func(api *EngineAPI) bool {
+		for _, method := range api.ExchangeCapabilities(nil) {
+			if method == "engine_newPayloadPqIlV2" {
+				return true
+			}
+		}
+		return false
+	}
+	if has(NewEngineAPI(old)) {
+		t.Fatal("old backend advertised material-aware version")
+	}
+	b := &nativeMaterialILFixture{nativeILBackendFixture: old}
+	api := NewEngineAPI(b)
+	if !has(api) {
+		t.Fatal("material-aware version missing")
+	}
+	params := make([]json.RawMessage, 6)
+	for i, v := range []any{p, []types.Hash{}, types.Hash{}, []string{}, []string{}, []string{}} {
+		params[i], _ = json.Marshal(v)
+	}
+	if _, err := api.dispatch("engine_newPayloadPqIlV2", params[:5]); err == nil || err.Code != InvalidParamsCode {
+		t.Fatal("V2 accepted missing materials", err)
+	}
+	if _, err := api.dispatch("engine_newPayloadPqIlV2", params); err != nil {
+		t.Fatal(err)
+	}
+	old.enabled = false
+	if has(api) {
+		t.Fatal("old genesis advertised material-aware version")
+	}
+}

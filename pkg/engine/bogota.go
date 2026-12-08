@@ -116,6 +116,15 @@ func validateBogotaAttributes(raw json.RawMessage) error {
 	if _, snake := fields["prev_randao"]; snake {
 		name = "inclusion_list_transactions"
 	}
+	materialName := "dependencyInclusionMaterials"
+	if name == "inclusion_list_transactions" {
+		materialName = "dependency_inclusion_materials"
+	}
+	if materials, present := fields[materialName]; present {
+		if _, err := parseNativeInclusionMaterialWire(materials); err != nil {
+			return err
+		}
+	}
 	value, ok := fields[name]
 	if !ok || isNullWire(value) {
 		return fmt.Errorf("missing %s", name)

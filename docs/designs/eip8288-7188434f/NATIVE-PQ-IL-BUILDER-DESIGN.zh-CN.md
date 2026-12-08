@@ -110,3 +110,38 @@ Core 的 `InclusionMaterial` 以规范草案的三元包进行有界 canonical R
 下一步必须把同一自包含材料接入已签名 CL IL 的生产、传播/回填、独立 EL 验证、
 build/import/retained 恢复和 mode5 omission predicate；不能只传声明或依赖本地 pool
 恰好已有材料，就宣告8288 FOCIL完成。native bid/block 的冻结 SSZ 根保持不变。
+
+## Material-aware private Engine integration plan
+
+The fifth private newPayload argument remains the authenticated CL IL union.
+An optional sixth DATA array carries complete canonical RLP IL material tuples.
+Existing five-argument calls without dependencies retain their meaning; every
+dependency transaction needs exact verified complete IL authority. Bare claims
+or an arbitrary block superset proof cannot supply that authority. FCU attributes
+carry the same private `dependencyInclusionMaterials`; legacy profiles reject
+these materials. Each build/import owns immutable scopes, and pending records
+retain and reverify the original packages after restart.
+
+The mode5 omission predicate is selected only by the explicit native IL profile.
+It uses transaction-end state, authenticated BLOCKHASH ancestry, actual remaining
+execution/state gas and payload byte capacity. Only Frame preconditions and its
+VERIFY prefix run, on an isolated state copy. EXEC runtime failure is never an
+omission excuse. Native verifier/state/ancestry outages remain local errors.
+Execution validity and IL satisfaction stay distinct. Signed CL package intake,
+peer/cold retrieval and external-builder selection remain separate required gates.
+No native bid/block field or frozen expected root changes.
+
+The separately advertised `engine_newPayloadPqIlV2` requires all six parameters,
+so a material-aware CL cannot mistake an older V1-only EL for this bridge. V1
+remains available for existing five-argument callers. Both FCU JSON naming
+conventions carry material packages as bounded DATA arrays. No fallback grants
+IL coverage from a block proof or the local transaction pool.
+
+Native IL prefix execution uses actual consensus environment, including real
+BLOCKHASH ancestry, and keeps public-mempool trace restrictions on their old
+path. A shape/work budget needing more than the implemented prefix evaluator
+can establish is local unavailable, never a false exemption/FULL verdict. This
+unsupported-shape gate remains required before claiming all-draft IL coverage.
+A pending payload whose native verifier becomes unavailable also returns a
+local error rather than INVALID. File-store compaction preserves the native
+predicate version independently of the historical7805 cache version.

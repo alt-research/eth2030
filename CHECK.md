@@ -1,3 +1,12 @@
+## 2026-12-08: Native material-aware Engine and omission predicate
+
+- [x] Document optional private material arguments/attributes without changing frozen consensus SSZ or old Engine behavior.
+- [x] Verify complete materials with the pinned SDK and authorize every dependency transaction's exact immutable wire.
+- [x] Retain per-build scopes through FCU/build IDs, pending imports and restart; absent material stays local unavailable.
+- [x] Add a native-only Frame pre-execution/VERIFY-prefix predicate using transaction-end state, authenticated ancestry and both gas pools; never execute EXEC to excuse omissions.
+- [x] Preserve VALID/IL-unsatisfied separation and original7805 Frame/blob exclusion outside this private profile.
+- [x] Run genuine SDK builder/import/replay and mutation/outage/capacity/recovery controls, update evidence and commit.
+
 ## 2026-12-08: Self-contained native dependency IL materials
 
 - [x] Add bounded canonical `[transactions, deps_hash, dependency_proof]` transport and immutable export, separate from native consensus SSZ and wrapper16 policy.

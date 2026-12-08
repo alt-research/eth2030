@@ -507,6 +507,9 @@ func (api *EngineAPI) ExchangeCapabilities(requested []string) []string {
 		if api.isNativePQInclusionLists(timestamp) {
 			if _, retaining := api.backend.(bogotaExecutionBackend); retaining {
 				supported = append(supported, "engine_newPayloadPqIlV1")
+				if _, materialAware := api.backend.(nativePQMaterialExecutionBackend); materialAware {
+					supported = append(supported, "engine_newPayloadPqIlV2")
+				}
 			}
 		}
 	}

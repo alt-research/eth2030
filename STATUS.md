@@ -1,3 +1,30 @@
+## 2026-12-08: Complete-material native Engine IL checkpoint
+
+The native Engine now verifies complete original IL proof packages and binds
+exact transaction wires through payload import, FCU build IDs, immutable async
+builds and retained payload completion. V2 is negotiated separately from the
+older five-argument private method. Native satisfaction-cache version1 is
+independent of historical7805 version4 and survives finalized compaction.
+
+A real SDK campaign builds a nonempty aggregate solely from IL material with
+an empty pool, verifies its proof and imports it. VERIFY uses transaction-end
+state and authenticated block ancestry; EXEC failure cannot excuse omission.
+Both gas dimensions, missing material even for an included transaction, nonce,
+VERIFY failure, state/ancestry errors, cancellation, pending native verifier
+outage, fresh backend recovery and old compact-cache resubmission are tested.
+Public-pool rules and every historical7805 Frame/blob exclusion remain intact.
+
+All 860 affected top-level race tests in six packages and all33 native backend
+tests pass without skips. Vet and a real local node build pass. Evidence is in
+native-il-material-engine-component.json. Initial integration failures remain
+recorded; no frozen expected root or test exclusion changed.
+
+This is not whole-network acceptance. General Frame shapes beyond the current
+prefix evaluator fail locally rather than falsely satisfying ILs. Native CL
+self-contained package signing/intake, cold retrieval, producer API, external
+builder selection and process, paired request lifecycle, Dora, final shipping
+regressions, complete own devnet and exact-head hosted CI remain open.
+
 ## 2026-12-08: Authenticated native CL IL component is committed
 
 Local CLf6ffc5592 connects SDK0.22 IL signing/store/gossip/ReqResp/REST/SSE,

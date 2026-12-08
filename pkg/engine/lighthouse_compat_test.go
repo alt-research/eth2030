@@ -1,7 +1,9 @@
 package engine
 
 import (
+	"bytes"
 	"encoding/json"
+	"strings"
 	"testing"
 )
 
@@ -92,6 +94,39 @@ func TestValidateCustodyColumns(t *testing.T) {
 		err := validateCustodyColumns(json.RawMessage(c.raw))
 		if (err != nil) != c.fails {
 			t.Errorf("validateCustodyColumns(%s): err=%v, wantFail=%v", c.raw, err, c.fails)
+		}
+	}
+}
+
+func TestNativeILMaterialAttributesPreserveHexAcrossBothClientShapes(t *testing.T) {
+	for _, snake := range []bool{false, true} {
+		var fields map[string]any
+		if snake {
+			if err := json.Unmarshal([]byte(lighthouseAttrsJSON), &fields); err != nil {
+				t.Fatal(err)
+			}
+			fields["dependency_inclusion_materials"] = []string{"0x010203", "0xc0"}
+		} else {
+			fields = map[string]any{"timestamp": "0x12c", "prevRandao": "0x" + strings.Repeat("00", 32), "suggestedFeeRecipient": "0x" + strings.Repeat("00", 20), "withdrawals": []any{}, "parentBeaconBlockRoot": "0x" + strings.Repeat("00", 32), "slotNumber": "0x1", "targetGasLimit": "0x1c9c380", "inclusionListTransactions": []string{}, "dependencyInclusionMaterials": []string{"0x010203", "0xc0"}}
+		}
+		raw, _ := json.Marshal(fields)
+		if err := validateBogotaAttributes(raw); err != nil {
+			t.Fatal(err)
+		}
+		attrs, err := parsePayloadAttributes(raw)
+		if err != nil || len(attrs.DependencyInclusionMaterials) != 2 || !bytes.Equal(attrs.DependencyInclusionMaterials[0], []byte{1, 2, 3}) {
+			t.Fatal(attrs, err)
+		}
+		name := "dependencyInclusionMaterials"
+		if snake {
+			name = "dependency_inclusion_materials"
+		}
+		for _, bad := range []any{nil, "AA==", []string{"AA=="}, []string{"0x0"}, []any{1}, make([]string, 17)} {
+			fields[name] = bad
+			raw, _ = json.Marshal(fields)
+			if validateBogotaAttributes(raw) == nil {
+				t.Fatal("invalid material attributes", string(raw))
+			}
 		}
 	}
 }

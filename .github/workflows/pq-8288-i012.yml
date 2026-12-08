@@ -77,6 +77,9 @@ jobs:
           grep -Fq -- '--- PASS: TestInclusionMaterialCanonicalBoundsAndAvailableEmpty ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestInclusionMaterialExportDoesNotBorrowVerifiedProofOrTransactions ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativeILPendingPayloadRetainsSeparateProofAndUnsatisfiedView ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestInclusionMaterialsCompleteExactWireAuthorityAndOwnedBounds ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestInclusionMaterialsPreflightWholeCollectionBeforeNativeWork ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativePQRequestOutageRestoresFrameStateAndBothGasBudgets ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq 'test public_pq_request_tests::fixed_public_pq_request_fixtures_use_three_distinct_carried_leaves ... ok' "$RUNNER_TEMP/mode5-native.log"
       - uses: actions/upload-artifact@v4

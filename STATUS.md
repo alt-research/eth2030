@@ -2371,3 +2371,24 @@ external opt-ins remain separately unexecuted and are not passes. Affected vet
 and local node link pass. No expected root changed. The old global-capacity
 policy assertion was updated with explicit independent wrapper and retained-count
 controls because the policy now admits legal standby. See native-frontier.json.
+
+## Native private genesis and offline wallet component qualification
+
+Added a separate offline SDK022 stateless signing helper and Go operator CLI for
+fresh protected wallet seeds, explicit complete-IL/native-request genesis and
+latest mode5 or PROOF/HASCLAIM transactions. Fresh real keys pass actual native
+verification, pool admission and transfer for both scalar/keyed replay modes.
+Public-only EL genesis input reaches real03c95916 native lcli SSZ generation; its
+synthetic CL keys qualify format handoff, not active signing/finality. An initial
+VERIFY work-budget defect was fixed in the generator with unchanged public
+limits. ASSERT uses the latest mode4 assignment.
+
+The qualified component campaign passes Rust9, strict all-target Clippy, native
+Go regressions and operator/wallet race, with six original external node opt-ins
+listed separately.68 complete Python controls pass normally and under -O with
+the exact pinned dependencies. Source/log counts are in native-provisioning.json.
+No old root/fixture or prover parameters changed. The new native EL Docker recipe
+requires an actual clean source revision. The independent launcher/runbook owns
+all roles and histories, mandatory aggregation service and real builder
+preregistration/deposit/finality gates. Runtime source-bound image build, actual
+full provisioning, native Dora, complete new devnet and final CI remain open.

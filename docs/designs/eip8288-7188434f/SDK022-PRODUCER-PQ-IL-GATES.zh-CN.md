@@ -121,7 +121,7 @@ fsynced公开计划 journal、SQL checkpoint、独立 fence 及真实签名精�
 | --- | --- | --- |
 | 1 | 独立 `lcli pq022-builder` | 全部受影响回归、真实签名历史恢复、同 payload ID 重试、IL判定、KZG、reorg任务身份和PTC发布时间均通过；实际 preregistration→deposit→最终化激活→选中block→builder envelope 完成配对验收 |
 | 2 | 发布构建与资源 | shipping镜像真正包含新的 lighthouse/lcli、两份SDK pin和准确源码标识；锁定target缓存且编译当前源文件；启动实际链接产物。完成组合payload/material/IL/BAL/request和响应读取边界 |
-| 3 | EL轮次与性能 | 有界保留队列和可纳入 active 集合分离，不能把 queued 当作全部active；nonce前驱、重组、过期和持久恢复仍正确；真实持续worker测量1000ms轮次，不把跳过轮次计为达标 |
+| 3 | EL轮次与可用性 | 有界保留队列和可纳入 active 集合分离，不能把 queued 当作全部active；nonce前驱、重组、过期和持久恢复仍正确；真实SDK生成/复用/合并/裁剪与拒绝控制通过；1000ms性能目标按用户要求暂缓 |
 | 4 | Dora最新profile | 单独增加1556-byte/PTC32/8与完整native schema解码，按明确profile选择；保留2404/BLS和历史SSZ/root。所有索引及展示页均核对链上数据，不能只改导航开关 |
 | 5 | 我们自己的启动运维 | 从编译、全新密钥/历史/fence、独立genesis开始，覆盖EL、CL、VC、外部builder、强制独立dependency8288聚合服务和Dora；每步验证实际版本/身份/健康/交易与证明 |
 | 最后 | 完整devnet与CI | 前述实现门槛关闭后才启动全新网络，执行真实签名、聚合、IL/登记、跨节点、重组、冷恢复、保留库性能与逐页Dora验收；最终提交全部适用CI通过后提交英文PR |
@@ -139,3 +139,13 @@ Dora当前维护工作树及上游PQ客户端仍使用2404-byte XMSS和旧PTC窗
 ## 用户优先级调整：先完成可用功能并启动独立网络
 
 用户明确暂缓 prover 优化；当前真实 SDK framed/远程服务、递归合并裁剪和节点 RPC/P2P/重启测试已通过。记录单证明约3.12s、合并裁剪约24s；不把1000ms性能目标作为本次启动门槛，也不声称已达标。继续完成有界多轮调度、新profile启动配置和native Dora，随后执行我们自己的完整devnet验收。仍保留全部密码学验证、原测试、根值、旧实现及签名历史保护。
+
+## 可用功能与独立启动组件进展
+
+EL已提交 f6a39762 的真实 framed SDK/远程服务/节点恢复与5f9a936e 的有界多轮调度；
+605项普通/race及952项真实SDK组件检查通过，6项原有外部 opt-in 单列未验收。
+新增离线 stateless 钱包 helper、真实随机 key 的 mode5/PROOF scalar/keyed 交易工具、
+公有材料 genesis 生成与实际 native lcli 交接已通过组件测试。新的运维手册和启动编排
+将强制使用独立 aggregation service、分离VC/builder签名材料及真正的登记最终化门槛。
+旧脚本、旧SDK、旧proof profile与根值仍保留。实际新镜像、native Dora、完整新网络、
+生命周期与精确提交的CI门槛继续执行，不能从这些组件结果推断整网已完成。

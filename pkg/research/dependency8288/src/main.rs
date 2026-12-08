@@ -250,7 +250,7 @@ fn qualify(directory: &str) -> Result<(), Box<dyn std::error::Error>> {
     save("second", &b)?;
     let merged = prove(&[a.clone(), b], &[], None)?;
     save("merged", &merged)?;
-    let pruned = prove(&[merged.clone()], &[], Some(&a.claims))?;
+    let pruned = prove(std::slice::from_ref(&merged), &[], Some(&a.claims))?;
     save("pruned", &pruned)?;
     let mixed = prove(&[a], &signatures[1..], None)?;
     save("mixed", &mixed)?;

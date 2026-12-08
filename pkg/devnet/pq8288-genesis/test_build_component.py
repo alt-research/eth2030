@@ -9,6 +9,27 @@ import build_component as build
 
 
 class BuildControls(unittest.TestCase):
+    def test_source_release_and_native_dora_profile_are_explicit(self):
+        args = build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture',
+                             pq_profile='eip8288-7188434f-pq780d3d1f-il-v1', release_source=True)
+        self.assertIn('release='+'a'*40, args)
+        self.assertIn('PQ_PROFILE=eip8288-7188434f-pq780d3d1f-il-v1', args)
+        with self.assertRaises(ValueError):
+            build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture', pq_profile='unknown')
+
+    def test_explicit_minimal_shipping_features_and_bounded_jobs(self):
+        args = build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture',
+                             rust_features='spec-minimal,portable', lcli_features='portable', cargo_jobs=2)
+        self.assertIn('FEATURES=spec-minimal,portable', args)
+        self.assertIn('LCLI_FEATURES=portable', args)
+        self.assertIn('CARGO_BUILD_JOBS=2', args)
+        for value in ['', 'portable;echo bad', '$(secret)', 'a b', 'a,,b']:
+            with self.assertRaises(ValueError):
+                build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture', rust_features=value)
+        for jobs in [0,17,True,'2']:
+            with self.assertRaises(ValueError):
+                build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture', cargo_jobs=jobs)
+
     def test_proxy_credentials_are_not_literal_build_arguments(self):
         secret = 'http://fixture-user:fixture-password@192.0.2.10:8080'
         args = build.command(Path('/source'), Path('/recipe'), 'a'*40, 'client:fixture',

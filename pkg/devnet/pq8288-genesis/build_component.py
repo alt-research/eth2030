@@ -2,6 +2,7 @@
 """Build an archived component, forwarding only predefined proxy build arguments."""
 import argparse
 import os
+import re
 from pathlib import Path
 import subprocess
 
@@ -28,13 +29,29 @@ def build_environment(profile=None):
     return environment
 
 
-def command(context, dockerfile, revision, image, repository=None, environment=None):
+def command(context, dockerfile, revision, image, repository=None, environment=None,
+            rust_features=None, lcli_features=None, cargo_jobs=None, pq_profile=None, release_source=False):
     if len(revision) != 40 or any(c not in '0123456789abcdef' for c in revision):
         raise ValueError('build requires the full source commit')
     args = ['docker', 'build', '--progress', 'plain', '-f', str(dockerfile),
             '--build-arg', 'SOURCE_REVISION='+revision]
     if repository:
         args += ['--build-arg', 'SOURCE_REPOSITORY='+repository]
+    for name, value in [('FEATURES', rust_features), ('LCLI_FEATURES', lcli_features)]:
+        if value is not None:
+            if not re.fullmatch(r'[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)?(?:,[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)?)*', value):
+                raise ValueError('invalid explicit Cargo feature list')
+            args += ['--build-arg', name+'='+value]
+    if cargo_jobs is not None:
+        if type(cargo_jobs) is not int or not 1 <= cargo_jobs <= 16:
+            raise ValueError('Cargo build jobs must be1..16')
+        args += ['--build-arg', 'CARGO_BUILD_JOBS='+str(cargo_jobs)]
+    if pq_profile is not None:
+        if pq_profile not in ['pq8288-87000095-sighash-v1', 'eip8288-7188434f-pq780d3d1f-il-v1']:
+            raise ValueError('unknown private deployment profile')
+        args += ['--build-arg', 'PQ_PROFILE='+pq_profile]
+    if release_source:
+        args += ['--build-arg', 'release='+revision]
     for name in PROXIES:
         if (environment or {}).get(name):
             # Docker's predefined proxy arguments are supplied from the child
@@ -51,10 +68,16 @@ def main():
     parser.add_argument('--image', required=True)
     parser.add_argument('--source-repository')
     parser.add_argument('--colima-profile')
+    parser.add_argument('--rust-features')
+    parser.add_argument('--lcli-features')
+    parser.add_argument('--cargo-jobs', type=int)
+    parser.add_argument('--pq-profile')
+    parser.add_argument('--release-source', action='store_true')
     args = parser.parse_args()
     environment = build_environment(args.colima_profile)
     invocation = command(args.context, args.dockerfile, args.source_revision,
-                         args.image, args.source_repository, environment)
+                         args.image, args.source_repository, environment,
+                         args.rust_features, args.lcli_features, args.cargo_jobs, args.pq_profile, args.release_source)
     raise SystemExit(subprocess.run(invocation, env=environment).returncode)
 
 

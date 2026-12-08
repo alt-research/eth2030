@@ -141,3 +141,25 @@ Our new-genesis runner must select `framed-v1` at both ends and record the actua
 worker receipt and startup transport log. Component transport doubles do not
 establish native proving speed; cold/warm/changed-round measurements remain
 mandatory before reporting the1000ms aggregation target as achieved.
+
+## Offline operator helper and independent native genesis
+
+`dependency8288-offline-signer` is a separate executable with only `public-key`
+and `sign` commands. Its bounded binary stdin is respectively32-byte private
+seed or seed+32-byte public message; the proof worker IPC is unchanged and never
+accepts secrets or signing actions. `default-run` retains the original worker.
+The operator-facing `dependency8288-devnet` Go CLI creates fresh protected
+stateless wallet seeds, public-only EL/CL genesis inputs and signed mode5
+wrappers or latest PROOF transactions. It uses the existing immutable reference
+wallets, exact native helper SHA256, latest reserved nonce-key layout and public
+prefix bounds. ASSERT uses mode4 alongside latest mode3 PROOF.
+
+The own-network runbook is `docs/operations/our-native-pq8288-devnet.zh-CN.md`.
+The native EL build is `pkg/devnet/pq8288-genesis/Dockerfile.native-el`; the old
+profile build and retained data remain separate. `qualify.sh` builds/tests both
+Rust binaries and requires fresh-key mode5/PROOF scalar/keyed signing, actual pool
+admission and transfer execution. The additional `dependency8288_cl` backend
+requires actual native `lcli` and its own config; paired qualification runs both
+backend tags with no missing-input skip. Neither receipt alone accepts a full
+network, actual builder activation, native Dora or final hosted CI. Prover
+optimization and the1000ms performance target are deferred by user instruction.

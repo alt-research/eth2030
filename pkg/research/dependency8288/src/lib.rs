@@ -58,11 +58,13 @@ pub fn qualification_xmss() -> Result<XmssInput, &'static str> {
     let kat: Kat = serde_json::from_str(include_str!("../testdata/xmss-kat-97ce1a2d.json"))
         .map_err(|_| "KAT JSON")?;
     fn hex(raw: &str) -> Result<Vec<u8>, &'static str> {
-        if !raw.is_ascii() || raw.len() % 2 != 0 {
+        if !raw.is_ascii() || !raw.len().is_multiple_of(2) {
             return Err("KAT hex");
         }
         raw.as_bytes()
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|x| {
                 let s = std::str::from_utf8(x).map_err(|_| "KAT hex")?;
                 u8::from_str_radix(s, 16).map_err(|_| "KAT hex")
@@ -148,7 +150,12 @@ pub fn verify_header(proof: &[u8], deps_hash: [u8; 32], vk: [u8; 32]) -> bool {
             u64::from_le_bytes(b[8..16].try_into().unwrap()),
         )
     };
-    let point: Vec<_> = deferred[..vars * 16].chunks_exact(16).map(scalar).collect();
+    let point: Vec<_> = deferred[..vars * 16]
+        .as_chunks::<16>()
+        .0
+        .iter()
+        .map(|bytes| scalar(bytes))
+        .collect();
     let value = scalar(&deferred[vars * 16..]);
     let expected = if point.iter().all(|x| *x == E::ZERO) {
         E::new(program.stacked_bytecode()[0], 0)

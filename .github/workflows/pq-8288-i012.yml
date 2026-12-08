@@ -91,6 +91,10 @@ jobs:
           grep -Fq -- '--- PASS: TestInclusionMaterialsPreflightWholeCollectionBeforeNativeWork ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativePQRequestOutageRestoresFrameStateAndBothGasBudgets ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq 'test public_pq_request_tests::fixed_public_pq_request_fixtures_use_three_distinct_carried_leaves ... ok' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/dependency-scalar ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/dependency-keyed ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/proof-scalar ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/proof-keyed ' "$RUNNER_TEMP/mode5-native.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

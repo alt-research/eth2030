@@ -1,5 +1,10 @@
 # 启动和运维我们自己的完整 PQ/8288 devnet
 
+最新版 mode5 / SDK022 / 完整 IL 的新网络使用
+[新的独立运维手册](our-native-pq8288-devnet.zh-CN.md)。本文保留87000095网络
+的原始启动与恢复步骤，不改写旧 genesis、密钥历史或协议身份。
+
+
 本文启动的是 **ETH2030 自己的独立 PQC/8288 网络**：ETH2030 原生 EL、我们维护的
 Lighthouse CL/VC、我们的 PQ genesis、真实 8288 聚合 worker、Dora 和遥测收集器。
 

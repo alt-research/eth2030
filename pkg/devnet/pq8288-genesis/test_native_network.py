@@ -1,0 +1,192 @@
+import copy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import native_network as native
+
+
+class NativeNetworkTests(unittest.TestCase):
+    def value(self):
+        return {'project': 'owned-native-test', 'profile': native.PROFILE, 'sdk': native.SDK,
+                'aggregation_service_required': True, 'port_offset': 0, 'subnet': '172.30.188.0/24',
+                'worker_sha256': '12'*32, 'el': {'id': 'sha256:'+'11'*32, 'source': '1'*40},
+                'verifying_key': '0x'+'bc'*32,
+                'cl': {'id': 'sha256:'+'22'*32, 'source': '2'*40},
+                'dora': {'id': 'sha256:'+'33'*32, 'source': '3'*40},
+                'wallets': [{'address': '0x'+'55'*20}]}
+
+    def test_native_services_are_complete_and_secret_mounts_are_separated(self):
+        value = self.value()
+        config = native.specification(Path('/owned/native'), value)
+        services = config['services']
+        self.assertEqual(set(services), {'8288-aggregator', 'el-1', 'el-2', 'cl-1', 'cl-2', 'vc-1', 'vc-2', 'builder', 'dora'})
+        self.assertIn('--worker-transport', services['8288-aggregator']['command'])
+        self.assertIn('framed-v1', services['8288-aggregator']['command'])
+        self.assertEqual(services['8288-aggregator']['volumes'], ['/owned/native/aggregator.token:/aggregator.token:ro'])
+        for index in [1, 2]:
+            el = services[f'el-{index}']
+            self.assertIn('http://8288-aggregator:8390', el['command'])
+            self.assertIn('--dependency8288.worker-transport', el['command'])
+            self.assertIn('67108864', el['command'])
+            self.assertFalse(any('--pq8288.' in arg for arg in el['command']))
+            signer = services[f'vc-{index}']
+            self.assertIn('--pq022-material-dir', signer['command'])
+            self.assertIn('--pq022-private-vrf-prefix', signer['command'])
+            self.assertNotIn('--initialize-unused-pq-keys', signer['command'])
+            self.assertNotIn('--init-slashing-protection', signer['command'])
+            self.assertFalse(any('/builder' in mount or f'/vc-{3-index}' in mount for mount in signer['volumes']))
+            self.assertFalse(any('master.seed' in mount for mount in signer['volumes']))
+        self.assertEqual(services['builder']['entrypoint'], ['/usr/local/bin/lcli'])
+        self.assertIn('pq022-builder', services['builder']['command'])
+        self.assertFalse(any('/vc-' in mount for mount in services['builder']['volumes']))
+        self.assertIn('/owned/native/builder-journal:/journal', services['builder']['volumes'])
+        self.assertFalse(any('keys/' in mount or 'material/' in mount for mount in services['dora']['volumes']))
+
+    def test_refuse_legacy_missing_aggregator_and_invalid_bounds(self):
+        for key, wrong in [('profile', 'pq8288-87000095-sighash-v1'), ('sdk', 'old'),
+                           ('aggregation_service_required', False), ('worker_sha256', 'bad'),
+                           ('subnet', '8.8.8.0/24'), ('subnet', '172.30.0.0/16'),
+                           ('port_offset', 1), ('port_offset', True), ('port_offset', 6000)]:
+            with self.subTest(key=key, wrong=wrong):
+                value = self.value()
+                value[key] = wrong
+                with self.assertRaises(ValueError):
+                    native.specification(Path('/owned/native'), value)
+
+    def test_builder_deposit_exact_native_prefix_and_eip8282_layout(self):
+        key = '0x'+'73'*32
+        credentials = '0xb0'+'00'*11+'55'*20
+        amount = 4_000_000_000
+        encoded = native.builder_deposit(key, credentials, amount)
+        self.assertEqual(len(encoded), 184)
+        self.assertEqual(encoded[:16], bytes(16))
+        self.assertEqual(encoded[16:48], bytes.fromhex('73'*32))
+        self.assertEqual(encoded[48:80], bytes.fromhex(credentials[2:]))
+        self.assertEqual(encoded[80:88], amount.to_bytes(8, 'big'))
+        self.assertEqual(encoded[88:], bytes(96))
+        for change in [(key, '0x01'+'00'*31, amount), ('0x'+'73'*48, credentials, amount),
+                       ('0x'+'00'*32, credentials, amount),
+                       (key, credentials, 999999999), (key, credentials, 2**64), (key, credentials, True)]:
+            with self.assertRaises(ValueError):
+                native.builder_deposit(*change)
+
+    def test_dora_configuration_has_no_token_value(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            native.write_dora(root, self.value())
+            text = (root/'dora.yaml').read_text()
+            self.assertIn('http://8288-aggregator:8390', text)
+            self.assertIn('tokenFile: /aggregator.token', text)
+            self.assertIn('12'*32, text)
+            self.assertNotIn('Bearer', text)
+
+    def test_metadata_checks_genesis_hashes_and_same_daemon(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            (root/'genesis').write_text('original')
+            value = {**self.value(), 'root': str(root), 'project': native.project(root),
+                     'docker_id': 'owned-daemon', 'chain_id': native.CHAIN_ID,
+                     'public_file_hashes': {'genesis': native.sha(root/'genesis')}}
+            native.write_json(root/'native-campaign.json', value, True)
+            with patch.object(native, 'docker', return_value=json.dumps({'ID': 'owned-daemon'})):
+                self.assertEqual(native.metadata(root), value)
+            with patch.object(native, 'docker', return_value=json.dumps({'ID': 'other-daemon'})):
+                with self.assertRaises(ValueError):
+                    native.metadata(root)
+            (root/'genesis').write_text('changed')
+            with self.assertRaises(ValueError):
+                native.metadata(root)
+
+    def test_existing_campaign_cannot_be_initialized_again(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.object(native, 'docker') as docker:
+                with self.assertRaises(FileExistsError):
+                    native.create(Path(temp).resolve(), 'el', 'cl', 'dora')
+                docker.assert_not_called()
+
+    def test_incorrect_service_identity_is_not_reported_ready(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'aggregator.token').write_text('never-display-this-token')
+            correct = {'version': 3, 'proofProtocol': 5, 'profile': native.EL_PROFILE, 'verifyingKey': [188]*32,
+                       'leanVMRevision': native.SDK, 'workerSHA256': '12'*32, 'status': 'ready'}
+            with patch.object(native.verify, 'request', return_value=correct):
+                self.assertEqual(native.aggregator_status(root, self.value()), correct)
+            for key in correct:
+                wrong = copy.deepcopy(correct)
+                wrong[key] = 'wrong'
+                with patch.object(native.verify, 'request', return_value=wrong):
+                    with self.assertRaises(ValueError):
+                        native.aggregator_status(root, self.value())
+
+    def test_receipt_requires_both_execution_peers_and_canonical_inclusion(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'captures').mkdir()
+            signed = {'id': '0x'+'ab'*32, 'wrapper': 'opaque-public-wrapper'}
+            receipt = {'transactionHash': signed['id'], 'status': '0x1', 'blockHash': '0x'+'cd'*32, 'blockNumber': '0x1'}
+            canonical = {'hash': receipt['blockHash'], 'transactions': [signed['id']]}
+
+            def reply(value, index, method, args):
+                if method == 'eth_getTransactionReceipt':
+                    return receipt
+                if method == 'eth_getBlockByNumber':
+                    return canonical
+                raise AssertionError(method)
+            with patch.object(native, 'rpc', side_effect=reply):
+                self.assertEqual(native.submit_and_confirm(root, self.value(), signed), receipt)
+            canonical['hash'] = '0x'+'ef'*32
+            with patch.object(native, 'rpc', side_effect=reply), self.assertRaises(ValueError):
+                native.submit_and_confirm(root, self.value(), signed)
+
+    def test_builder_bootstrap_checks_preregistration_before_deposit_and_uses_real_index(self):
+        # Controlled RPC/state outcomes test sequencing only; genuine XMSS and
+        # fresh SPHINCS execution are qualified by the native Go/CL backends.
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root/'material/builder').mkdir(parents=True)
+            (root/'bootstrap').mkdir()
+            (root/'captures').mkdir()
+            key = '0x'+'73'*32
+            native.write_json(root/'material/builder/public.json', {'public_key': key}, True)
+            value = {**self.value(), 'phase': 'running', 'genesis_validators_root': '0x'+'44'*32}
+            credentials = '0xb0'+'00'*11+'55'*20
+            events = []
+
+            def tool(*args, **kwargs):
+                self.assertEqual(args[args.index('--kind')+1], 'builder-preregistration')
+                events.append('fenced-native-request')
+                native.write_json(root/'bootstrap/builder-preregistration.json',
+                                  {'public_key': key, 'genesis_validators_root': value['genesis_validators_root'],
+                                   'sdk_revision': native.SDK, 'request_tag': 8, 'to': '0x'+'81'*20, 'calldata': '0x1234'}, True)
+
+            def transaction(root, value, name, nonce, call):
+                events.append(name)
+                self.assertEqual(nonce, 1 if name == 'builder-preregistration' else 2)
+                if name == 'builder-deposit':
+                    self.assertTrue(value.get('builder_preregistration_observed'))
+                    self.assertEqual(len(bytes.fromhex(call['data'][2:])), 184)
+                return {'id': name}
+            states = [{'slot': '3', 'builder_preregistrations': [{'pubkey': key, 'withdrawal_credentials': credentials}], 'builders': []},
+                      {'slot': '3', 'builder_preregistrations': [{'pubkey': key, 'withdrawal_credentials': credentials}], 'builders': []},
+                      {'slot': '5', 'builder_preregistrations': [],
+                       'builders': [{'pubkey': 'different'}, {'pubkey': key, 'execution_address': '0x'+'55'*20,
+                                                            'balance': '4000000000', 'deposit_epoch': '0'}]}]
+            with patch.object(native, 'metadata', return_value=value), patch.object(native, 'tool', side_effect=tool), \
+                 patch.object(native, 'owned_transaction', side_effect=transaction), \
+                 patch.object(native, 'submit_and_confirm', side_effect=lambda root, value, signed: events.append('confirmed-'+signed['id'])), \
+                 patch.object(native, 'state_reader', return_value=lambda: states.pop(0)), \
+                 patch.object(native, 'compose') as compose:
+                result = native.bootstrap_builder(root)
+                self.assertEqual(result['builder_index'], 1)
+                self.assertEqual(value['builder_index'], 1)
+                compose.assert_called_once_with(root, 'up', '-d', '--no-deps', 'builder')
+            self.assertEqual(events, ['fenced-native-request', 'builder-preregistration', 'confirmed-builder-preregistration',
+                                      'builder-deposit', 'confirmed-builder-deposit'])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -3,6 +3,7 @@ name = "eth2030-dependency8288-worker"
 version = "0.1.0"
 edition = "2024"
 publish = false
+default-run = "eth2030-dependency8288-worker"
 
 [workspace]
 

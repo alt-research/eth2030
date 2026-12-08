@@ -1,10 +1,10 @@
 ## Native independent devnet provisioning
 
-- [ ] Add a separate offline SDK022 SPHINCS helper; proving/verification IPC must never accept secrets.
-- [ ] Provision fresh operator entropy and authenticated mode5 wallet transactions using the existing wallet runtime, never public fixture keys.
-- [ ] Generate explicit latest8141/keyed/ASSERT/recent-root/native-request/complete-IL genesis from public native CL material; verify actual EL header/root.
+- [x] Add a separate offline SDK022 SPHINCS helper; proving/verification IPC never accepts secrets.
+- [x] Qualify fresh operator entropy and authenticated mode5/PROOF wallet transactions with real scalar/keyed admission and execution.
+- [x] Generate explicit latest8141/keyed/ASSERT/recent-root/native-request/complete-IL genesis and qualify actual native lcli handoff; real CL signer/finality remains whole-network acceptance.
 - [ ] Add latest-profile launch and validation commands, preserving the old retained-network runner and all histories/fences.
-- [ ] Qualify new tools with real SDK inputs before starting the whole network.
+- [x] Qualify new tools with real SDK inputs; source-bound shipping, actual full provisioning, native Dora and whole network remain open.
 
 ## User priority: functional EIP-8288 launch before prover optimization
 

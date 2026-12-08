@@ -1,0 +1,327 @@
+# 我们自己的 native PQC / EIP-8288 devnet：编译、genesis、启动与运维
+
+本手册只运行本项目的独立网络。完整验收结果以本次 campaign 的真实链上证据为准；
+组件通过记录不能替代整网最终化、外部 builder 出块和 Dora 数据核对。
+当前开发计划仍跟踪整网及最终 CI 门槛；native Dora 接入仍在补齐，本节为目标组合的
+启动验证步骤，尚未宣布新网络验收通过。
+
+## 1. 网络身份和服务
+
+| 项目 | 本网络设置 |
+| --- | --- |
+| CL profile | `eip8288-7188434f-pq780d3d1f-il-v1` |
+| EL dependency profile | `eip8288-7188434f-leanvm022-v1` |
+| CL fork version / chain ID | `0x82880004` / `8288` |
+| 共识 / EL 签名 | SDK022 XMSS，1556 bytes / leanSPHINCS，7740 bytes |
+| SDK / proof / worker IPC | `9d84a9bf3f07f812c6ad7b7126787defa8db61f4` / `5` / `3` |
+| 请求 / IL profile | `pq780d3d1f-xmss022-v1` / `eth2030-pq-il-v1` |
+| Genesis | 最新 PROOF、reserved nonce_keys、keyed nonce、ASSERT 与 mode5 一起启用 |
+| 网络规模 | 两套 EL/CL、两个 VC，共16个 genesis validators；独立 external builder |
+| 私有运行参数 | minimal preset、60s slot、每 slot 一个 committee、PTC8 |
+| 必需服务 | `8288-aggregator`；所有 EL 保留本地独立验证 worker |
+| 展示 | 本项目 Dora；启动验收要求完整 native schema 与 PQC/8288 页面 |
+
+EIP-8288 的 `AGGREGATED_VK` 和 `DEPS_HASH` 尚有上游 TBD，本网络绑定上述 SDK 的
+实际 guest VK 和依赖摘要。不能换 SDK、guest、genesis 或 profile 后继续使用同一数据目录。
+此前87000095私有聚合、旧 SDK2404-byte 和 BLS 实现继续保留在各自 profile 下。
+旧网络恢复步骤仍见 [原运维手册](our-pq-devnet.zh-CN.md)。
+
+本次优先验收功能可用性。60s slot 是明确的私有 devnet 参数；不把当前 prover 当作已
+达到1000ms目标。调度保持每个 wrapper16个不同依赖的限制，独立保留队列最多256个
+交易 ID/64MiB 原材料；当前可纳入轮次不会因后续交易到达而反复失效。
+
+## 2. 准备环境与编译源
+
+需要 Docker/Compose、Git、Python3.12、Go1.26.11。Rust1.99.1 与 Node 工具链由构建镜像提供。
+以下默认使用本机已准备的工作树和 `eth2030-pq` 构建 VM；确认提交包含本次修改。
+
+```bash
+export PQ_EL=/Users/fy/Projects/eth2030-eip8288-runtime
+export PQ_CL=/Users/fy/Projects/lighthouse-eip8288-mode5
+export PQ_DORA=/Users/fy/Projects/dora-pq-pending-cache
+export DOCKER_HOST=unix:///Users/fy/.colima/eth2030-pq/docker.sock
+export DOCKER_CONFIG=/tmp/eth2030-pq-full-docker-config
+unset DOCKER_CONTEXT
+docker info --format '{{.ID}} {{.NCPU}} {{.MemTotal}}'
+docker compose version
+python3.12 --version
+git -C "$PQ_EL" status --short
+git -C "$PQ_CL" status --short
+git -C "$PQ_DORA" status --short
+git -C "$PQ_DORA" submodule status
+```
+
+验证：工作树改动已提交；三个 repo 和 Dora 两个 client 子模块均有准确提交。
+保留旧网络的停止导出、签名历史、独立 fences 和备份。新路径必须尚不存在。
+
+```bash
+export PQ_BUILD=$(mktemp -d /Users/fy/Projects/.native8288-build.XXXXXX)
+export PQ_EL_REV=$(git -C "$PQ_EL" rev-parse HEAD)
+export PQ_CL_REV=$(git -C "$PQ_CL" rev-parse HEAD)
+export PQ_DORA_REV=$(git -C "$PQ_DORA" rev-parse HEAD)
+mkdir "$PQ_BUILD/el" "$PQ_BUILD/cl" "$PQ_BUILD/dora"
+git -C "$PQ_EL" archive HEAD | tar -x -C "$PQ_BUILD/el"
+git -C "$PQ_CL" archive HEAD | tar -x -C "$PQ_BUILD/cl"
+git -C "$PQ_DORA" archive HEAD | tar -x -C "$PQ_BUILD/dora"
+for client in go-eth2-client pq-go-eth2-client; do
+  mkdir -p "$PQ_BUILD/dora/$client"
+  git -C "$PQ_DORA/$client" archive HEAD | tar -x -C "$PQ_BUILD/dora/$client"
+done
+python3.12 -m venv "$PQ_BUILD/venv"
+"$PQ_BUILD/venv/bin/pip" install -r "$PQ_EL/pkg/devnet/pq8288-genesis/requirements.txt"
+```
+
+验证：归档不是宿主 `.git` 指针；Dora 子模块有实际源码。
+
+```bash
+test ! -e "$PQ_BUILD/el/.git"
+test ! -e "$PQ_BUILD/cl/.git"
+test -r "$PQ_BUILD/dora/pq-go-eth2-client/go.mod"
+"$PQ_BUILD/venv/bin/python" -m unittest discover \
+  -s "$PQ_EL/pkg/devnet/pq8288-genesis" -p 'test_*.py'
+```
+
+## 3. 构建完整镜像并验证实际可执行文件
+
+```bash
+export PQ_EL_IMAGE=eth2030:native-${PQ_EL_REV:0:12}
+export PQ_CL_IMAGE=eth2030cl:native-${PQ_CL_REV:0:12}
+export PQ_DORA_IMAGE=eth2030dora:native-${PQ_DORA_REV:0:12}
+export PQ_BUILD_TOOL=$PQ_EL/pkg/devnet/pq8288-genesis/build_component.py
+"$PQ_BUILD/venv/bin/python" "$PQ_BUILD_TOOL" \
+  --context "$PQ_BUILD/el/pkg" \
+  --dockerfile "$PQ_BUILD/el/pkg/devnet/pq8288-genesis/Dockerfile.native-el" \
+  --source-revision "$PQ_EL_REV" --image "$PQ_EL_IMAGE" --colima-profile eth2030-pq
+"$PQ_BUILD/venv/bin/python" "$PQ_BUILD_TOOL" \
+  --context "$PQ_BUILD/cl" --dockerfile "$PQ_BUILD/cl/Dockerfile" \
+  --source-revision "$PQ_CL_REV" --image "$PQ_CL_IMAGE" --colima-profile eth2030-pq \
+  --rust-features spec-minimal,portable --lcli-features portable --cargo-jobs 2
+"$PQ_BUILD/venv/bin/python" "$PQ_BUILD_TOOL" \
+  --context "$PQ_BUILD/dora" --dockerfile "$PQ_BUILD/dora/Dockerfile" \
+  --source-revision "$PQ_DORA_REV" --image "$PQ_DORA_IMAGE" --colima-profile eth2030-pq \
+  --pq-profile eip8288-7188434f-pq780d3d1f-il-v1 --release-source
+```
+
+构建 helper 仅转发选定 VM 的预定义 proxy 环境，不把 proxy 凭证写入命令参数。
+CL 的 target cache 由构建锁保护，并在同一 RUN 内刷新本地 Rust 源文件，避免旧产物混入。
+
+```bash
+docker image inspect "$PQ_EL_IMAGE" --format '{{json .Config.Labels}}'
+docker image inspect "$PQ_CL_IMAGE" --format '{{json .Config.Labels}}'
+docker image inspect "$PQ_DORA_IMAGE" --format '{{json .Config.Labels}}'
+docker run --rm --network none "$PQ_EL_IMAGE" --version
+docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-aggregator "$PQ_EL_IMAGE" --version
+docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-devnet "$PQ_EL_IMAGE" --version
+docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-offline-signer "$PQ_EL_IMAGE" --help
+docker run --rm --network none "$PQ_CL_IMAGE" --version
+docker run --rm --network none --entrypoint /usr/local/bin/lcli "$PQ_CL_IMAGE" --version
+docker run --rm --network none --entrypoint /usr/local/bin/lcli "$PQ_CL_IMAGE" pq022-builder --help
+docker run --rm --network none --entrypoint cat "$PQ_CL_IMAGE" /usr/local/share/lighthouse/leanvm-revision-v022
+```
+
+验证：版本和 label 对应上面的完整 source revision；SDK pin 必须一致。
+CLI helper 与服务 worker 是两个不同程序。seed 只通过离线 helper 的私有 stdin 管道传入，
+服务 IPC 不接受 seed、私钥、签名计数器或签名动作。
+
+## 4. 创建全新密钥、genesis 和未用签名历史
+
+```bash
+export PQ_ROOT=/Users/fy/Projects/.eth2030-native-8288-genesis-a
+export PQ_OPS=$PQ_EL/pkg/devnet/pq8288-genesis/native_network.py
+test ! -e "$PQ_ROOT"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" create --root "$PQ_ROOT" \
+  --el-image "$PQ_EL_IMAGE" --cl-image "$PQ_CL_IMAGE" --dora-image "$PQ_DORA_IMAGE" \
+  --genesis-delay 900 --port-offset 0
+```
+
+此步骤只运行短期离线工具，不启动持久节点。具体依次执行：
+
+1. 生成独立随机主种子、加密 CL keystore 的随机密码、JWT 和聚合服务 token。
+2. 生成两个独立 stateless EL 钱包，分别使用 mode5 dependency wallet 和 PROOF/HASCLAIM wallet。
+3. 生成16个 validator-role XMSS key 和固定 VRF root；builder 使用独立角色路径，不派生 VRF。
+4. 用公开材料生成 native EL allocation、实际 EL genesis header/hash 与 CL 输入。
+5. 用实际 `lcli pq-genesis` 创建 `genesis.ssz`，然后按其真实 validators root 初始化未使用历史。
+6. 将每个 VC 和 builder 的 SQLite 与各自独立 fence 分开保存。
+
+EL stateless `wallet.seed` 是0600保护的32-byte seed 文件。CL keystore 是加密文件。
+不能把原始主种子、钱包 seed、密码、token、keystore 或完整 campaign 目录提交到 PR。
+
+```bash
+python3 - "$PQ_ROOT" <<'PY'
+import hashlib,json,pathlib,sys
+r=pathlib.Path(sys.argv[1]);m=json.loads((r/'native-campaign.json').read_text())
+if m['phase']!='prepared' or m['profile']!='eip8288-7188434f-pq780d3d1f-il-v1':
+    raise SystemExit('native preparation incomplete')
+for name,digest in m['public_file_hashes'].items():
+    if hashlib.sha256((r/name).read_bytes()).hexdigest()!=digest:
+        raise SystemExit('public artifact changed: '+name)
+print({k:m[k] for k in ['profile','sdk','chain_id','genesis_validators_root']})
+PY
+wc -c "$PQ_ROOT/validators.vrf"
+sqlite3 -readonly "$PQ_ROOT/vc-1/slashing_protection.sqlite" 'PRAGMA quick_check;'
+sqlite3 -readonly "$PQ_ROOT/vc-2/slashing_protection.sqlite" 'PRAGMA quick_check;'
+sqlite3 -readonly "$PQ_ROOT/builder-history/history.sqlite" \
+  'SELECT profile,first_leaf,last_leaf,next_leaf FROM xmss_leaf_counters_v022;'
+find "$PQ_ROOT/fences" -name counter.json -print
+```
+
+验证：VRF 文件为16×1028=16448 bytes；三个数据库完整，所有未用 key 的 next_leaf
+均等于 first_leaf。生成范围为0..65535，不能耗尽后归零。私有 VRF 前缀覆盖前2²⁰个
+绝对 slot；其到期不能通过 post-PQ 旧登记请求改根延长。
+
+`create` 拒绝已有目录。中断目录保留现场；没有完整初始化记录时不会启动签名器。
+从已有密钥恢复必须使用其完整当前历史和 fence，不能再次作 unused 初始化。
+
+## 5. 启动 EL、CL、VC、聚合器和 Dora
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" start --root "$PQ_ROOT"
+export PQ_COMPOSE=$PQ_ROOT/native-compose.json
+docker compose -f "$PQ_COMPOSE" ps
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" status --root "$PQ_ROOT" \
+  > "$PQ_ROOT/captures/initial-status.json"
+```
+
+启动顺序为聚合服务 ready → 两个 EL → CL1/CL2 与 peer → 已有历史的 VC → Dora。
+VC 在线启动和重启都不传 `--initialize-unused-pq-keys` 或 `--init-slashing-protection`。
+当前 profile 使用 `framed-v1`；旧 serve-one 路径仍独立保留。
+
+```bash
+curl -fsS http://127.0.0.1:50001 -H 'Content-Type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}'
+curl -fsS http://127.0.0.1:50152/eth/v1/beacon/genesis
+curl -fsS http://127.0.0.1:50152/eth/v1/config/spec
+curl -fsS http://127.0.0.1:50252/eth/v1/beacon/headers/head
+curl -fsS http://127.0.0.1:50080/pqc -o "$PQ_ROOT/captures/dora-pqc.html"
+docker compose -f "$PQ_COMPOSE" logs --tail 40 8288-aggregator el-1 cl-1 vc-1
+```
+
+验证：chain ID 为 `0x2060`；两套 CL 使用相同 validators root 与 profile。
+聚合服务状态为 IPC3/proof5、指定 SDK、相同 worker SHA/VK，计数器是服务观测值，
+不能据此声称已有链上聚合。创世时间到达后，CL/EL head 应持续推进，最终化需多个 epoch。
+
+## 6. 真正登记并启动 external builder
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" builder --root "$PQ_ROOT" \
+  > "$PQ_ROOT/captures/builder-bootstrap.json"
+docker compose -f "$PQ_COMPOSE" ps builder
+docker compose -f "$PQ_COMPOSE" logs --tail 80 builder
+sqlite3 -readonly "$PQ_ROOT/builder-history/history.sqlite" \
+  'SELECT hex(substr(purpose,32,1)),count(*),min(leaf_index),max(leaf_index) FROM xmss_counter_reservations_v022 GROUP BY purpose;'
+```
+
+该流程先用现有完整 builder history/fence 签名 native preregistration（请求8），
+再由真实 mode5 钱包提交并等待两个 EL 的相同 canonical receipt，以及 CL 实际 key/credential
+binding。随后发送 EIP8282 的184-byte deposit，native pubkey 为16个零字节加32-byte XMSS key。
+本次 PQ780d3d1f 组合使用 B0 credential；不要按普通 validator credential 编码。
+deposit 计入4 ETH，另付初始请求费1 wei。PQ 的96-byte旧 deposit signature 字段不承担 PoP；
+实际1556-byte ownership proof 在前一步 preregistration 中验证。
+
+builder index 从真实 CL registry 取得。进程随后等待 deposit epoch 真正最终化、足够抵押、
+当前 proposer preferences 和完整 IL，不会修改 finalized checkpoint 或使用预置活动 builder。
+bid、coverage、envelope 与 preregistration 共用该 key 的一个全局 counter/fence。
+
+验证：日志出现 `Published durable native builder bid and coverage` 和
+`Published builder-owned selected native envelope`；还必须在 CL 实际选中的 signed bid、
+对应 non-optimistic block/envelope 与 EL payload 中核对 builder index、完整 bid root、
+execution hash、parent、request root、IL 材料和 proof，不能只凭日志判为成功。
+
+## 7. 提交自己的 mode5 / PROOF 交易
+
+下面从当前 nonce 构建一个7 wei转账；`wallet-0` 对应 mode5，`wallet-1` 对应 PROOF/HASCLAIM。
+签名工具也支持 `nonce_keys`、受公共规则限制的 expiry/recent-root conditions 和尾部 mode4 ASSERT。
+
+```bash
+python3 - "$PQ_ROOT" <<'PY'
+import json,pathlib,sys,urllib.request
+r=pathlib.Path(sys.argv[1]);m=json.loads((r/'native-campaign.json').read_text());sender=m['wallets'][0]['address']
+query=json.dumps({'jsonrpc':'2.0','id':1,'method':'eth_getTransactionCount','params':[sender,'latest']}).encode()
+reply=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:50001',data=query,headers={'Content-Type':'application/json'})))
+spec={'kind':'dependency','sender':sender,'nonce_seq':int(reply['result'],16),'nonce_keys':[],
+      'calls':[{'mode':2,'target':m['wallets'][1]['address'],'value':'7','data':'0x','execution_gas':30000,'state_gas':200000}]}
+with (r/'captures/transfer-input.json').open('x') as f:json.dump(spec,f)
+PY
+export PQ_OFFLINE_SHA=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["offline_signer_sha256"])' "$PQ_ROOT/native-campaign.json")
+docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-devnet \
+  -v "$PQ_ROOT:/campaign" "$PQ_EL_IMAGE" sign \
+  --signer /usr/local/bin/dependency8288-offline-signer --signer-sha256 "$PQ_OFFLINE_SHA" \
+  --wallet /campaign/keys/wallet-0 --genesis /campaign/bootstrap/el-genesis.json \
+  --input /campaign/captures/transfer-input.json --out /campaign/captures/transfer-signed.json
+python3 - "$PQ_ROOT" <<'PY'
+import json,pathlib,sys,urllib.request
+r=pathlib.Path(sys.argv[1]);s=json.loads((r/'captures/transfer-signed.json').read_text())
+query=json.dumps({'jsonrpc':'2.0','id':1,'method':'eth_sendDependencyWrapper8288','params':[s['wrapper']]}).encode()
+reply=json.load(urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:50001',data=query,headers={'Content-Type':'application/json'})))
+if reply.get('result')!=[s['id']]:raise SystemExit(reply)
+print({'transaction':s['id'],'signature_hash':s['signature_hash']})
+PY
+```
+
+验证：两个 EL 返回同一个成功 receipt；sender nonce 或所选 nonce manager 槽按规则推进。
+随后检查真实 block 的 `dependencyProofHash`、`blockDepsHash`、非空 proof 字节，以及 CL
+envelope 对应的执行块。mode1 wrapper 要携带真实递归 STARK；mode0 的7740-byte用户签名
+不是聚合证明。服务 completedProofs 增加也不能替代这些链上核验。
+
+PROOF 钱包改用 `kind=proof`、对应 sender 和 `wallet-1`，提交输出中的 `transaction`
+到 `eth_sendRawTransaction`。不要把 mode5 declaration 当作 HASCLAIM 已验证 claim。
+
+## 8. 展示和最终验收
+
+```bash
+curl -fsS http://127.0.0.1:50080/ -o "$PQ_ROOT/captures/dora-index.html"
+curl -fsS http://127.0.0.1:50080/pqc -o "$PQ_ROOT/captures/dora-pqc-after-transfer.html"
+curl -fsS http://127.0.0.1:50152/eth/v1/beacon/states/head/finality_checkpoints
+curl -fsS http://127.0.0.1:50252/eth/v1/beacon/states/head/finality_checkpoints
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" status --root "$PQ_ROOT" \
+  > "$PQ_ROOT/captures/final-status.json"
+```
+
+逐页核对首页、slots/epochs、slot详情、PQC/8288总览和块详情、交易、validator、builder
+与相关下载：block/transaction/proof hash、真实字节数、依赖数量、scheme、完整 pubkey、
+当前 payload 与父 request 的归属、最终化、IL 满足状态和 native PTC8。
+没有 individual signature 的聚合投票不能展示推测叶索引，self-build 空签名也不能显示为 leaf0。
+完整链路还需接受损坏签名/证明、缺失材料、错误 profile/leaf/nonce、服务停机、reorg、
+cold fetch、登记/退出、SQL/fence恢复和保留库重启的正反例。
+
+## 9. 停机、完整备份与恢复
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" stop --root "$PQ_ROOT"
+docker compose -f "$PQ_COMPOSE" ps -a
+sqlite3 -readonly "$PQ_ROOT/vc-1/slashing_protection.sqlite" 'PRAGMA quick_check;'
+sqlite3 -readonly "$PQ_ROOT/vc-2/slashing_protection.sqlite" 'PRAGMA quick_check;'
+sqlite3 -readonly "$PQ_ROOT/builder-history/history.sqlite" 'PRAGMA quick_check;'
+```
+
+先停止 VC/builder 并检查正常退出，再停止 Dora、CL、EL 和聚合服务。备份必须包含完整
+EL/CL/Dora数据库、加密 keystore/SDK material、全部 SQLite/WAL历史、builder journal、
+genesis/config 和使用中的独立 fence。独立当前 fence 需另外保留；不能用旧快照覆盖它。
+
+```bash
+umask 077
+export PQ_BACKUP=/Users/fy/Projects/.eth2030-native-8288-stopped-backup-a
+test ! -e "$PQ_BACKUP"
+mkdir "$PQ_BACKUP"
+tar -C "$PQ_ROOT" --exclude=./backups -cpf "$PQ_BACKUP/complete-stopped.tar" .
+shasum -a 256 "$PQ_BACKUP/complete-stopped.tar" > "$PQ_BACKUP/SHA256SUMS"
+shasum -a 256 -c "$PQ_BACKUP/SHA256SUMS"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" start --root "$PQ_ROOT"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" status --root "$PQ_ROOT" \
+  > "$PQ_ROOT/captures/resumed-status.json"
+```
+
+上述 `start` 对 stopped campaign 只打开原历史，不初始化。空目录恢复时先完整校验备份，
+在全部 signer 停止的前提下恢复完整数据库、其引用的 journal 与同一独立当前 fence；
+不要单独恢复 counter JSON 或 BLS interchange。root、genesis、SDK、角色/key/range、
+builder index/fork、manifest 或 fence 不符都必须先修复完整恢复输入再启动。
+
+## 10. 来源和开发验收边界
+
+协议依据为仓库固定的 [EIP-8288](../designs/eip8288-7188434f/eip-8288.snapshot.md)、
+[最新版8141组合](../designs/eip8141-d44d2fd4/README.md)、
+[PQ780d3d1f](https://github.com/ethereum/consensus-specs/tree/780d3d1f6f2d70e54adf277ae124a53b95011bc2/specs/_features/pq)
+和 [EIP8282的0cac848b版本](https://github.com/ethereum/EIPs/blob/0cac848b7c5e1df0bc9753d510f8eae6867dfea5/EIPS/eip-8282.md)。
+source pin 的规则差异、私有 IL/coverage、VK/digest 与完整剩余项见
+[当前接入计划](../designs/eip8288-7188434f/SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md)。
+本机完整验收和最终提交全部适用 CI 均通过后才发布 review-ready PR。

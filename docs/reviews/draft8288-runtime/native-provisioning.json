@@ -1,0 +1,119 @@
+{
+  "scope": "Fresh stateless native wallet/genesis and cross-repository lcli handoff, unchanged native regressions, offline helper and source-build/own-network tooling. Full independent network, real finalized registration/selected external envelopes, native Dora and final hosted CI remain open.",
+  "base_commit": "5f9a936e",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "source_sha256": {
+    "pkg/cmd/dependency8288-devnet/native_test.go": "232138bc1d898d4b80b7d9d4b209f1d199ea891e46d7cc6b49bb145e48a024c0",
+    "pkg/cmd/dependency8288-devnet/genesis_cl_test.go": "516eb7b62b29159d742fd70a111f31fac7a0d97d5b10a7876291dc0a64cd430f",
+    "pkg/cmd/dependency8288-devnet/genesis.go": "db2330a89daf8441879a0f8e3c30dcad593b75ede2a6f68718a63f698082410f",
+    "pkg/cmd/dependency8288-devnet/signer.go": "07a59df8925ea93fc199ebb7193056c6124619d715853db40b5f9d1f4c4c7428",
+    "pkg/cmd/dependency8288-devnet/main.go": "c661a869221e4fc58e9c6940f3c83f4dcb3d00c0b26a5bf52c3b8923bb002f09",
+    "pkg/cmd/dependency8288-devnet/main_test.go": "e702d5565a4af455b8b94829ee47c46a67bdfc1694c5ff9987e3f1835324f42f",
+    "pkg/research/dependency8288/Cargo.toml": "fff4c73709206787cfbc369a0ba5f383eba4193a60c6dcc197f6bda6c5f0a474",
+    "pkg/research/dependency8288/Cargo.lock": "a74c68a9c4831ca81a6c33938113cf6994fd72a893367bb63eed30dbee965fb2",
+    "pkg/research/dependency8288/src/bin/dependency8288-offline-signer.rs": "8aa1d0ddaf2b9ba092a1516d9276f56de7f59d7a02bccec1f27791e63ce56e3f",
+    "pkg/research/dependency8288/qualify.sh": "85f69127a3b75c3a9f2bbe7cea6374cf5df35ce1346bce8ce913e2c7bb60bbaa",
+    ".github/workflows/pq-8288-i012.yml": "aa78c7894e69fa7d26d7cecffb057a894e90aed8bd749c442501299f8597f021",
+    "pkg/devnet/pq8288-genesis/native-minimal-config.yaml": "82379467b116c385103d1a07bab343992ddd83e71fc5f060f11675e92a3e2f6a",
+    "pkg/devnet/pq8288-genesis/Dockerfile.native-el": "f685aa330e8e8b2a3913d3f5129fef84c882ab6d006ed8f68f2a1c923edef2d5",
+    "pkg/research/dependency8288/src/lib.rs": "c9cf3660885bd080e85f9b84075be775bf7499c89aab16e279b191d0d20a72fa",
+    "pkg/research/dependency8288/src/main.rs": "68bbcc09d5720e71b2323259b83adccb8be56f659d44fbeaf7740c959a6f355f",
+    "pkg/devnet/pq8288-genesis/native_network.py": "0e3cf7b02a312de8e17003814f6592c43e8e38508a8876462aea8b5c0931201e",
+    "pkg/devnet/pq8288-genesis/test_native_network.py": "2bc4cf2d905c568697a5e1f8e24494d9dc7c1d793728a6fadc29034077c2eafa",
+    "pkg/devnet/pq8288-genesis/build_component.py": "d66e4ca1cf3d99f0d9f3cf7a07c0152d8abd3cd9bf08d228f100d7d2ffffa4b6",
+    "pkg/devnet/pq8288-genesis/test_build_component.py": "d6a5f98268547e1c912bddf17638a22d2f1f778997c394f51c411ff13579c346"
+  },
+  "component_image": "eth2030:mode5-native-provision-qualified",
+  "component_manifest": "sha256:0989ef0c684560842d95a3db9bf8348719d5319491266dfc15e906b7b175144c",
+  "component_not_shipping": "Go tool source version is unknown. This image validates components; native own-network admission requires clean source-bound shipping images.",
+  "actual_lcli_source": "03c95916ab45184c3669e07ba7fa0ed08841fe09",
+  "results": {
+    "native_go": {
+      "passed_top_level": 1105,
+      "failed": 0,
+      "unexecuted_original_opt_ins": [
+        "TestLoadGenesisFile_Kurtosis",
+        "TestLoadGenesisFile_Kurtosis_AllocDetails",
+        "TestNodeWithGenesisFile_Kurtosis",
+        "TestNativeCommitStallDiagnostic",
+        "TestNativeMatureImportReplay",
+        "TestTrack4LiveDevnet"
+      ]
+    },
+    "race_operator_and_wallet": {
+      "passed_top_level": 7,
+      "failed": 0,
+      "unexecuted_original_opt_ins": []
+    }
+  },
+  "rust_executed_cases": 9,
+  "rust_fmt": "passed",
+  "rust_clippy_release_all_targets_deny_warnings": "passed",
+  "go_vet_and_cli_link": "passed",
+  "python_version": "3.12.14",
+  "python_dependency_versions": {
+    "rlp": "5.0.0",
+    "trie": "4.0.0",
+    "pycryptodome": "3.24.1"
+  },
+  "python_operations_all_cases_normal_and_optimized": 68,
+  "python_tests_scope": "Controlled image/RPC/lifecycle sequencing and old/new deployment controls, not actual signer activation, network or crypto qualification.",
+  "controls": [
+    "Fresh OS-random32-byte operator seed, separate offline SDK executable and immutable SHA-pinned child copy; proving IPC never accepts secrets.",
+    "Both genuine mode5 and PROOF/HASCLAIM wallets, scalar and keyed nonce, original prefix limits, actual pool admission and7-wei transfer with real signatures; changed message rejected.",
+    "Native public genesis allocation/root and actual source-built lcli SSZ generation; synthetic CL public keys test format handoff, not signing/finality.",
+    "Latest reserved nonce-key layout, ASSERT mode4, legacy/current activation and address collisions. Original roots and fixture bytes unchanged.",
+    "Standalone old worker default and all legacy profiles retained. Strict lint only changes equivalent host-side chunk iteration and a fixture borrow, with no SDK/guest/features or prover tuning.",
+    "Independent required service, private role mounts, B0/184-byte native builder deposit layout, actual preregistration-before-deposit sequencing, canonical two-peer receipt and observed CL index, fail-closed metadata/daemon/genesis checks.",
+    "Existing20-minute hosted job now executes the new offline helper and four real-wallet native controls; CL paired genesis has a separate explicit backend and is actually run here, never skipped."
+  ],
+  "failures_retained": [
+    "First actual wallet campaign rejected all four over-budget generated VERIFY frames. Fixed generator to50k and added ordinary public-prefix preflight, leaving protocol limits unchanged.",
+    "Second invocation failed Docker endpoint preflight before build. Corrected invocation retains actual source revision and selected daemon.",
+    "Strict Rust lint found equivalent pre-existing host chunk/clone idioms. Fixed without new allows, fixture/root edits or prover optimization.",
+    "Initial shell PATH selected inherited Cargo lcli for a smoke line; actual paired test always used explicit /usr/local/bin/lcli. Final smoke and operator commands use the exact shipping executable."
+  ],
+  "logs": [
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/sdk-first.log.gz",
+      "sha256": "49d782ae58afb41f31d5eec4c52df56132ad2bad1e289c42298c71e084ebb1b2"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/environment-second.log.gz",
+      "sha256": "e7b003665759f42f0e0f587971f4420063bfe6e5dc6a2334404a1bc1aebab035"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/sdk-third.log.gz",
+      "sha256": "49863eeb2ba78353b982c5e6a8eaf9a0147e9e574cacfc321aa71ac0f6a75ab0"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/strict-first.log.gz",
+      "sha256": "3a176945597b3fa405c78bef67469448582b0e8a6f1bf9412595b7b07002ff38"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/strict-second.log.gz",
+      "sha256": "0a07d4c07069af4aa998e737bb8958050c3ff6bfafa933bce759c103ce60d6db"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/qualified.log.gz",
+      "sha256": "324507afd26eaabbeb240a977496dd0f08f4d553fb627865cbe9fde858a73d3b"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/host-unit.log.gz",
+      "sha256": "33ae766f3103d7b69790b60152fde5875d964a65e38531693a28d0b7d7b8dcd9"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/host-race.log.gz",
+      "sha256": "b89d7e47e730419da16aab278c8b3713124de8c170237c080c7f59e91c165e9e"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/operations.log.gz",
+      "sha256": "57b74d55ebc15e0c2fc19ad4e9af0ea519d5767c76aa4303069a00d9213f0ffe"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/operations-optimized-python.log.gz",
+      "sha256": "e2d7add9b1afc245c4d4516f7b947630229175e378414aa08047665ebc912203"
+    }
+  ]
+}

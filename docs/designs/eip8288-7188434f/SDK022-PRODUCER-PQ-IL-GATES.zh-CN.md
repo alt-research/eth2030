@@ -84,3 +84,21 @@ Native IL 与外部 builder 的详细边界、覆盖容器、签名限额及验�
 `780d3d1f` 的 PQ `apply_parent_execution_payload` 在处理已激活 PQ 状态时移除了旧 validator/builder PQ-registration handlers；保留的列表5/6仍参与承诺和长度检查。CL 当前 native 分支已遵守这一点。新 validator/builder 应验证真正的 SDK0.22 preregistration→deposit 与 exit 请求，而不是通过旧登记接口更新已激活 PQ 的身份。
 
 Heze 升级前的登记覆盖语义与已激活 PQ 不同，旧 pinned profile 的根值/规则应继续保留。私有 VRF prefix 的到期处理不能依赖不存在的 post-PQ 改根流程。后续验收应分别覆盖完整 VRF 树的窗口/恢复、固定注册 root 校验，以及旧请求在 native 状态不产生登记效果。
+
+
+## 2026-12-08：完整 IL 包与最新版8141 更新
+
+CL `99c190c9e` 已接通 profile4 (`eip8288-7188434f-pq780d3d1f-il-v1`,
+`0x82880004`) 的完整候选生产、VC 截止时间/原始材料校验与签名发布、
+私有完整包 gossip 和实际 HTTP JSON/SSZ。原有52份原生根值不变；
+1,308项独立组件测试和 shipping check通过，证据见 CL
+`SDK022-NATIVE-IL-NETWORK-20261208.json`。该组使用真实SDK签名和受控EL
+结果，不能当作真实EL依赖证明互操作或完整peer链路验收。下一步优先完成
+完整包冷获取和外部builder覆盖选择/进程，再关闭性能和配对生命周期门槛。
+
+8141于12月7日更新到d44d2fd4，新增预留空nonce_keys字段。EL已单独实现
+显式genesis门控，保留旧6字段配置和既有8250/私有组合；5个新版官方向量
+原样独立固定。后续我们自己的新genesis应同时明确设置这个新门控和已选
+的keyed规则，不能把预留字段误当作8250执行规则。见
+`../eip8141-d44d2fd4/README.md`及`docs/reviews/draft8288-runtime/reserved8141.json`。
+完整devnet与CI仍须在全部实现门槛关闭后执行。

@@ -2232,3 +2232,18 @@ failures/skips, and the client builds locally. Original wrappers retain their
 retrieval or the private omission predicate yet; those and external builder/
 whole private network/final CI remain open. Evidence:
 docs/reviews/draft8288-runtime/native-il-material-component.json.
+
+
+## 2026-12-08: Latest8141 reserved empty nonce_keys
+
+Pinned Dec7 EIP8141 d44d2fd4 and all5 original new vectors separately. An
+independent genesis schedule selects its reserved-empty seven-field base layout
+without enabling8250 behavior. Historical6-field, existing keyed/private profiles,
+old vector bytes and expected roots remain unchanged. Real PROOF/HASCLAIM and
+account nonce execution, denied8250-only introspection, rollback/payment/replay,
+public admission, RPC/P2P/Engine/reorg/disk restart and persisted-rule refusal
+pass. All8 affected package normal/race runs pass3868 top-level tests each;
+existing missing-reference/opt-in skips are listed explicitly in reserved8141.json
+and are not counted as passes. Vet and the shipping host CLI build pass. Final
+fresh native generator selection, complete regression inputs, whole-network and
+exact-head CI remain required.

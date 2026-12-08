@@ -1,3 +1,10 @@
+## 2026-12-08: Latest EIP8141 reserved nonce-key layout
+
+- [x] Pin latest d44d2fd4 source and all5 original upstream vectors separately; retain every historical vector/root.
+- [x] Add explicit reserved-empty nonce-key activation independent of EIP8250, including strict old/new layout and nonempty-key boundaries.
+- [x] Connect genesis parsing, persisted configuration compatibility and fork scheduling; preserve existing active keyed and private aggregation profiles.
+- [x] Exercise upstream hashes, VM/introspection/nonces, admission/build/import/restart and affected regressions; update plan and evidence before full devnet.
+
 ## 2026-12-08: Full native IL Engine HTTP capacity
 
 - [x] Exercise16 maximum canonical material tuples, a block-sized payload and full final proof through actual HTTP with explicit64-MiB capacity; preserve the old5-MiB default.

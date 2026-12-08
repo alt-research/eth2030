@@ -68,8 +68,8 @@ func TestForkScheduleLength(t *testing.T) {
 	schedule := cfg.ForkSchedule()
 
 	// Registry includes the optional Group D extensions and PQ registration.
-	if len(schedule) != 32 {
-		t.Fatalf("expected 32 registered forks, got %d", len(schedule))
+	if len(schedule) != 33 {
+		t.Fatalf("expected 33 registered forks, got %d", len(schedule))
 	}
 
 	// First fork should be Homestead.

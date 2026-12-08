@@ -39,6 +39,9 @@ type ChainConfig struct {
 	AmsterdamTime   *uint64
 	GlamsterdanTime *uint64
 	HogotaTime      *uint64
+	// EIP8141ReservedNonceKeysTime selects d44d2fd4's seven-field base layout.
+	// It reserves an empty list without enabling EIP-8250 keyed nonce behavior.
+	EIP8141ReservedNonceKeysTime *uint64 `json:",omitempty"`
 	// EIP8250Time opts into the keyed Frame envelope at/after EIP-8141.
 	EIP8250Time *uint64 `json:",omitempty"`
 	// EIP8151Time opts into account-code-restricted ecRecover.
@@ -717,6 +720,9 @@ var TestConfigBPO2 = &ChainConfig{
 func (c *ChainConfig) IsEIP8250(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.EIP8250Time, time)
 }
+func (c *ChainConfig) IsEIP8141ReservedNonceKeys(time uint64) bool {
+	return c != nil && c.IsProofClaims(time) && c.Proof12714Revision == types.LatestProofClaimsRevision && isTimestampForked(c.EIP8141ReservedNonceKeysTime, time)
+}
 func (c *ChainConfig) IsEIP8151(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsGlamsterdan(time) && isTimestampForked(c.EIP8151Time, time)
 }
@@ -735,5 +741,5 @@ func (c *ChainConfig) FrameExtensions(time uint64) types.FrameExtensions {
 	if c.IsProofClaims(time) {
 		revision = c.Proof12714Revision
 	}
-	return types.FrameExtensions{KeyedNonces: c.IsEIP8250(time), PQ8288: c.IsPQ8288(time), Dependency8288: c.IsDependency8288(time), Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), ProofClaimsRevision: revision, Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
+	return types.FrameExtensions{KeyedNonces: c.IsEIP8250(time), ReservedNonceKeys8141: c.IsEIP8141ReservedNonceKeys(time), PQ8288: c.IsPQ8288(time), Dependency8288: c.IsDependency8288(time), Proof12714: c.IsProof12714(time), ProofClaims: c.IsProofClaims(time), ProofClaimsRevision: revision, Proof8504: c.IsEIP8504(time), Assert7906: c.IsEIP7906(time)}
 }

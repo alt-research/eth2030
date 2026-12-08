@@ -205,8 +205,12 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 		if extensions.Dependency8288 && (!latest || extensions.PQ8288 || extensions.Proof8504) {
 			return errors.New("EIP-8288 dependency profile requires latest PROOF and excludes private/8504 rules")
 		}
-		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != extensions.KeyedNonces || len(tx.Signatures) != 0 {
+		nonceKeysLayout := extensions.KeyedNonces || extensions.ReservedNonceKeys8141
+		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != nonceKeysLayout || len(tx.Signatures) != 0 {
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
+		}
+		if extensions.ReservedNonceKeys8141 && !extensions.KeyedNonces && len(tx.nonceKeys8250) != 0 {
+			return errors.New("EIP-8141 reserves nonce_keys as an empty list before EIP-8250")
 		}
 		p := tx.ProofProfile12714()
 		p.assert7906 = extensions.Assert7906

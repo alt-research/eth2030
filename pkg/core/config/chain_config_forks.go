@@ -75,6 +75,7 @@ func (c *ChainConfig) ForkSchedule() []ForkID {
 		{Name: "PQRegistration", Timestamp: registrationTime},
 		{Name: "Glamsterdan", Timestamp: c.GlamsterdanTime},
 		{Name: "Hogota", Timestamp: c.HogotaTime},
+		{Name: "EIP8141ReservedNonceKeys", Timestamp: c.EIP8141ReservedNonceKeysTime},
 		{Name: "EIP8250", Timestamp: c.EIP8250Time},
 		{Name: "EIP8151", Timestamp: c.EIP8151Time},
 		{Name: "EIP8298", Timestamp: c.EIP8298Time},

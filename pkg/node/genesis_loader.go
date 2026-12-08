@@ -52,38 +52,39 @@ type chainConfigJSON struct {
 
 	TerminalTotalDifficulty *bigIntJSON `json:"terminalTotalDifficulty"`
 
-	ShanghaiTime           *uint64                              `json:"shanghaiTime"`
-	CancunTime             *uint64                              `json:"cancunTime"`
-	PragueTime             *uint64                              `json:"pragueTime"`
-	AmsterdamTime          *uint64                              `json:"amsterdamTime"`
-	GlamsterdanTime        *uint64                              `json:"glamsterdanTime"`
-	EIP8250Time            *uint64                              `json:"eip8250Time"`
-	EIP8151Time            *uint64                              `json:"eip8151Time"`
-	EIP8298Time            *uint64                              `json:"eip8298Time"`
-	EIP7906Time            *uint64                              `json:"eip7906Time"`
-	EIP8504Time            *uint64                              `json:"eip8504Time"`
-	EIP8298DeferredTime    *uint64                              `json:"eip8298DeferredTime"`
-	EIP8298Revision        string                               `json:"eip8298Revision"`
-	PQ8288                 *coreconfig.PQ8288Config             `json:"pq8288"`
-	Dependency8288         *coreconfig.Dependency8288Config     `json:"dependency8288"`
-	BogotaDevnet3          string                               `json:"bogotaDevnet3"`
-	Proof12714Revision     string                               `json:"proof12714Revision"`
-	Proof12714Time         *uint64                              `json:"proof12714Time"`
-	Proof12714Verifiers    *coreconfig.Proof12714VerifierConfig `json:"proof12714Verifiers"`
-	HogotaTime             *uint64                              `json:"hogotaTime"`
-	BogotaTime             *uint64                              `json:"bogotaTime"`
-	SSZBlockTime           *uint64                              `json:"sszBlockTime"`
-	IPlusTime              *uint64                              `json:"iPlusTime"`
-	OsakaTime              *uint64                              `json:"osakaTime"`
-	BPO1Time               *uint64                              `json:"bpo1Time"`
-	BPO2Time               *uint64                              `json:"bpo2Time"`
-	BlobScheduleConfig     *coreconfig.BlobScheduleConfig       `json:"blobSchedule"`
-	PQRegistration         *coreconfig.PQRegistrationConfig     `json:"pqRegistration"`
-	PQDraft                *pqDraftJSON                         `json:"pqDraft"`
-	BinaryOverlayTime      *uint64                              `json:"binaryOverlayTime"`
-	BinaryConversionTime   *uint64                              `json:"binaryConversionTime"`
-	BinaryConversionStride int                                  `json:"binaryConversionStride"`
-	EIP7864FinalHashTime   *uint64                              `json:"eip7864FinalHashTime"`
+	ShanghaiTime                 *uint64                              `json:"shanghaiTime"`
+	CancunTime                   *uint64                              `json:"cancunTime"`
+	PragueTime                   *uint64                              `json:"pragueTime"`
+	AmsterdamTime                *uint64                              `json:"amsterdamTime"`
+	GlamsterdanTime              *uint64                              `json:"glamsterdanTime"`
+	EIP8141ReservedNonceKeysTime *uint64                              `json:"eip8141ReservedNonceKeysTime"`
+	EIP8250Time                  *uint64                              `json:"eip8250Time"`
+	EIP8151Time                  *uint64                              `json:"eip8151Time"`
+	EIP8298Time                  *uint64                              `json:"eip8298Time"`
+	EIP7906Time                  *uint64                              `json:"eip7906Time"`
+	EIP8504Time                  *uint64                              `json:"eip8504Time"`
+	EIP8298DeferredTime          *uint64                              `json:"eip8298DeferredTime"`
+	EIP8298Revision              string                               `json:"eip8298Revision"`
+	PQ8288                       *coreconfig.PQ8288Config             `json:"pq8288"`
+	Dependency8288               *coreconfig.Dependency8288Config     `json:"dependency8288"`
+	BogotaDevnet3                string                               `json:"bogotaDevnet3"`
+	Proof12714Revision           string                               `json:"proof12714Revision"`
+	Proof12714Time               *uint64                              `json:"proof12714Time"`
+	Proof12714Verifiers          *coreconfig.Proof12714VerifierConfig `json:"proof12714Verifiers"`
+	HogotaTime                   *uint64                              `json:"hogotaTime"`
+	BogotaTime                   *uint64                              `json:"bogotaTime"`
+	SSZBlockTime                 *uint64                              `json:"sszBlockTime"`
+	IPlusTime                    *uint64                              `json:"iPlusTime"`
+	OsakaTime                    *uint64                              `json:"osakaTime"`
+	BPO1Time                     *uint64                              `json:"bpo1Time"`
+	BPO2Time                     *uint64                              `json:"bpo2Time"`
+	BlobScheduleConfig           *coreconfig.BlobScheduleConfig       `json:"blobSchedule"`
+	PQRegistration               *coreconfig.PQRegistrationConfig     `json:"pqRegistration"`
+	PQDraft                      *pqDraftJSON                         `json:"pqDraft"`
+	BinaryOverlayTime            *uint64                              `json:"binaryOverlayTime"`
+	BinaryConversionTime         *uint64                              `json:"binaryConversionTime"`
+	BinaryConversionStride       int                                  `json:"binaryConversionStride"`
+	EIP7864FinalHashTime         *uint64                              `json:"eip7864FinalHashTime"`
 }
 
 type pqDraftJSON struct {
@@ -297,6 +298,7 @@ func loadGenesisFile(cfg *Config) (*coreconfig.Genesis, error) {
 		return nil, err
 	}
 	chainCfg.EIP8250Time, chainCfg.EIP8151Time = gj.Config.EIP8250Time, gj.Config.EIP8151Time
+	chainCfg.EIP8141ReservedNonceKeysTime = gj.Config.EIP8141ReservedNonceKeysTime
 	chainCfg.EIP8298Time, chainCfg.EIP7906Time, chainCfg.EIP8504Time = gj.Config.EIP8298Time, gj.Config.EIP7906Time, gj.Config.EIP8504Time
 	chainCfg.EIP8298DeferredTime = gj.Config.EIP8298DeferredTime
 	chainCfg.EIP8298Revision = gj.Config.EIP8298Revision

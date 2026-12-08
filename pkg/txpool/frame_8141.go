@@ -75,8 +75,9 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 	if pool.frameConfig == nil || !pool.frameConfig.IsMerge() || !pool.frameConfig.IsHogota(pool.frameTime) {
 		return nil, errors.New("EIP-8141 requires Bogotá")
 	}
-	if (frame.NonceProfile8250() != nil) != pool.frameConfig.IsEIP8250(pool.frameTime) {
-		return nil, errors.New("Frame nonce schema does not match EIP-8250 activation")
+	nonceKeysLayout := pool.frameConfig.IsEIP8250(pool.frameTime) || pool.frameConfig.IsEIP8141ReservedNonceKeys(pool.frameTime)
+	if (frame.NonceProfile8250() != nil) != nonceKeysLayout {
+		return nil, errors.New("Frame nonce layout does not match reserved/keyed activation")
 	}
 	prefixEnd, err := frame.ValidationPrefix8141WithExtensions(pool.frameTime, pool.frameConfig.FrameExtensions(pool.frameTime))
 	if err != nil {

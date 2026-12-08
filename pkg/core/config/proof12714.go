@@ -28,7 +28,8 @@ func (c *ChainConfig) IsProofClaims(time uint64) bool {
 	return c.IsProof12714(time) && types.IsProofClaimsRevision(c.Proof12714Revision)
 }
 
-// BindProofTransaction resolves six-field identity from chain authority, never wire heuristics.
+// BindProofTransaction resolves PROOF identity from chain authority, never wire heuristics.
+// This covers both the historical six-field and reserved/keyed seven-field layouts.
 // Binding is monotonic and must precede admission, hash matching or state/receipt indexing.
 func (c *ChainConfig) BindProofTransaction(tx *types.Transaction, time uint64) {
 	if c.IsProofClaims(time) {
@@ -71,7 +72,7 @@ func (c *ChainConfig) validateProof12714() error {
 		return errors.New("PROOF profile requires Hegota, prerequisite gas schedule and explicit verifier addresses")
 	}
 	latestComposition := c.Proof12714Revision == types.LatestProofClaimsRevision && c.PQ8288 == nil
-	if c.EIP8504Time != nil || (c.EIP8250Time != nil || c.EIP7906Time != nil) && !latestComposition || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
+	if c.EIP8504Time != nil || (c.EIP8141ReservedNonceKeysTime != nil || c.EIP8250Time != nil || c.EIP7906Time != nil) && !latestComposition || c.EIP8151Time != nil && c.Proof12714Revision == "" || c.SSZBlockTime != nil || c.IPlusTime != nil || c.PQDraft != nil || c.ExperimentalLegacyFrames {
 		return errors.New("PROOF profile has an unspecified companion/pure-precompile composition")
 	}
 	if types.IsProofClaimsRevision(c.Proof12714Revision) && *c.Proof12714Verifiers != *ProofClaimsVerifiers() {

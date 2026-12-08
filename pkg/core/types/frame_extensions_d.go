@@ -9,14 +9,15 @@ import (
 // FrameExtensions selects explicit fork rules without changing transaction
 // bytes or mutating shared transactions during head/candidate revalidation.
 type FrameExtensions struct {
-	KeyedNonces         bool // EIP-8250 replacement envelope under chain authority.
-	PQ8288              bool // Private genesis-selected complete/stripped signature-hash identity.
-	Dependency8288      bool // Explicit latest-draft mode5; distinct from private PQ8288/8504.
-	ProofClaimsRevision string
-	ProofClaims         bool
-	Proof12714          bool
-	Proof8504           bool
-	Assert7906          bool
+	KeyedNonces           bool // EIP-8250 replacement envelope under chain authority.
+	ReservedNonceKeys8141 bool `json:",omitempty"` // d44d2fd4 reserved-empty layout, independently of keyed nonce behavior.
+	PQ8288                bool // Private genesis-selected complete/stripped signature-hash identity.
+	Dependency8288        bool // Explicit latest-draft mode5; distinct from private PQ8288/8504.
+	ProofClaimsRevision   string
+	ProofClaims           bool
+	Proof12714            bool
+	Proof8504             bool
+	Assert7906            bool
 }
 
 const (

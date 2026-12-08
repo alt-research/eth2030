@@ -242,6 +242,37 @@ func TestNativeCompleteWrappersAndHeaderBindings(t *testing.T) {
 		if err != nil || len(inputs) != 1 || len(inputs[0].Claims) != 17 {
 			t.Fatal("IL lost native full statement", err)
 		}
+		produced, err := BuildInclusionProof(ctx, r, wires, extensions(), []Artifact{wide}, nil)
+		if err != nil {
+			t.Fatal("real IL producer lost17-claim complete statement", err)
+		}
+		material, err := produced.Material()
+		if err != nil {
+			t.Fatal(err)
+		}
+		encoded, err := EncodeInclusionMaterial(material)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := DecodeInclusionMaterial(encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := VerifyInclusionProof(ctx, r, decoded.Transactions, decoded.DependenciesHash, decoded.Proof, extensions()); err != nil {
+			t.Fatal("transported complete IL did not verify", err)
+		}
+		material.Proof[0] ^= 1
+		if _, err := VerifyInclusionProof(ctx, r, material.Transactions, material.DependenciesHash, material.Proof, extensions()); !errors.Is(err, ErrRejected) {
+			t.Fatal("corrupt transported proof", err)
+		}
+		decoded.DependenciesHash[0] ^= 1
+		if _, err := VerifyInclusionProof(ctx, r, decoded.Transactions, decoded.DependenciesHash, decoded.Proof, extensions()); !errors.Is(err, ErrRejected) {
+			t.Fatal("relabeled transported digest", err)
+		}
+		if _, err := BuildInclusionProof(ctx, nil, wires, extensions(), []Artifact{wide}, nil); !errors.Is(err, ErrUnavailable) {
+			t.Fatal("producer outage granted IL authority", err)
+		}
+
 		if _, err = EncodeWrapper(Wrapper{Mode: 1, Transactions: wires, Dependencies: deps, Proof: wide.Proof}); err == nil {
 			t.Fatal("IL allowance changed wrapper policy")
 		}

@@ -2144,3 +2144,16 @@ private Frame omission predicate are still open; unavailable material fails
 locally rather than falsely satisfying the list. CL paired production, external
 builder and whole private devnet remain later gates. No new network/PR claimed.
 Evidence: docs/reviews/draft8288-runtime/native-il-engine-component.json.
+
+2026-12-08 self-contained native dependency IL component: bounded canonical
+RLP `[transactions, deps_hash, dependency_proof]` now preserves full order,
+available-empty and immutable export independently of mempool wrapper policy.
+Native production reuses the builder's recursive merge/prune and re-verifies
+the exact complete IL statement. Real17-claim export/transport/reverification,
+proof/digest tampering, absence/outage, cancellation and wrong-profile checks
+pass;20 ordinary race tests and21 genuine-native top-level tests run with no
+failures/skips, and the client builds locally. Original wrappers retain their
+16-dependency policy. This does not connect signed CL IL packages, peer/cold
+retrieval or the private omission predicate yet; those and external builder/
+whole private network/final CI remain open. Evidence:
+docs/reviews/draft8288-runtime/native-il-material-component.json.

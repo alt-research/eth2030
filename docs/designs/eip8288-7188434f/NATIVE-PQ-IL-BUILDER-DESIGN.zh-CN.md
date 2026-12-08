@@ -97,3 +97,16 @@ Native producer 当前只支持 self-built combined response，外部 builder �
 - 整个签名器的 concurrent duty、u32末尾、失败烧叶、完整历史恢复及独立 fence 回滚检测。
 - 所有冻结根值/编码不变；完整构建和原有测试通过；再运行包含 EL、CL、VC、external builder、独立8288 aggregation service 和 Dora 的本机完整网络。
 - 最终精确提交的适用 CI 全绿后，才提交 review-ready PR。
+
+## 自包含 IL 材料组件（2026-12-08）
+
+Core 的 `InclusionMaterial` 以规范草案的三元包进行有界 canonical RLP 传输：
+`[transactions, deps_hash, dependency_proof]`。它保留完整交易顺序和原证明，
+交易总字节8192、proof1MiB，并独立于 mempool wrapper 的16依赖限制。
+空 IL 的显式空 proof 可验证；缺失 proof 不能通过，零值对象不能导出认证材料。
+`BuildInclusionProof` 使用真实 builder 递归合并/裁剪路径，并对最终完整声明复验。
+真实 SDK 的17依赖包完成生成/导出/编码/解码/复验及篡改、不可用和取消控制。
+这一层只提供交易 crypto authority，不提供 committee 身份或 mandatory-set verdict。
+下一步必须把同一自包含材料接入已签名 CL IL 的生产、传播/回填、独立 EL 验证、
+build/import/retained 恢复和 mode5 omission predicate；不能只传声明或依赖本地 pool
+恰好已有材料，就宣告8288 FOCIL完成。native bid/block 的冻结 SSZ 根保持不变。

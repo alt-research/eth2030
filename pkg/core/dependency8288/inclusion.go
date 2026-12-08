@@ -27,7 +27,7 @@ func VerifyInclusionProof(ctx context.Context, native NativeBackend, transaction
 	if err := ctx.Err(); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
-	if !ext.Dependency8288 || len(transactions) == 0 || len(transactions) > MaxInclusionTransactionBytes || len(proof) > MaxProofBytes {
+	if !ext.Dependency8288 || transactions == nil || len(transactions) > MaxInclusionTransactionBytes || len(proof) > MaxProofBytes {
 		return nil, ErrRejected
 	}
 	if proof == nil {

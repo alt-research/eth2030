@@ -1,3 +1,11 @@
+## 2026-12-08: Self-contained native dependency IL materials
+
+- [x] Add bounded canonical `[transactions, deps_hash, dependency_proof]` transport and immutable export, separate from native consensus SSZ and wrapper16 policy.
+- [x] Produce/reverify the exact complete IL statement through the native recursive backend, including empty and17-claim lists.
+- [ ] Carry authenticated IL plus exact materials across production, peer/cold retrieval, Engine build/import and retained restart.
+- [ ] Enforce the private mode5 omission predicate with transaction-end state and both gas pools; never excuse missing crypto materials.
+- [ ] Exercise genuine SDK positives, mutation/omission/outage/cancellation negatives, then update evidence and commit before whole-network acceptance.
+
 ## 2026-12-08: Native IL Engine bridge
 
 - [x] Select a persisted native IL subprofile without reinterpreting existing four-parameter genesis configurations.

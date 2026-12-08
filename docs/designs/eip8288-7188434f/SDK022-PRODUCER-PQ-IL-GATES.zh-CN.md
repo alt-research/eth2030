@@ -135,3 +135,7 @@ Dora当前维护工作树及上游PQ客户端仍使用2404-byte XMSS和旧PTC窗
 `get_max_payload_gas_limit` 核对：store中无FULL祖先时使用bid gas，这是规范
 行为，不引入仅凭无关hash cache改变该判断的优化。builder保留库gas查询和
 实际EMPTY-head重启性能仍独立验收。
+
+## 用户优先级调整：先完成可用功能并启动独立网络
+
+用户明确暂缓 prover 优化；当前真实 SDK framed/远程服务、递归合并裁剪和节点 RPC/P2P/重启测试已通过。记录单证明约3.12s、合并裁剪约24s；不把1000ms性能目标作为本次启动门槛，也不声称已达标。继续完成有界多轮调度、新profile启动配置和native Dora，随后执行我们自己的完整devnet验收。仍保留全部密码学验证、原测试、根值、旧实现及签名历史保护。

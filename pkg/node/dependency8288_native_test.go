@@ -27,6 +27,14 @@ func (p nativeNodeMode5Pool) Pending() []*types.Transaction {
 }
 
 func TestNativeMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
+	nativeMode5NodeRPCAndDurableRecovery(t, "serve-one")
+}
+
+func TestNativeFramedMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
+	nativeMode5NodeRPCAndDurableRecovery(t, "framed-v1")
+}
+
+func nativeMode5NodeRPCAndDurableRecovery(t *testing.T, transport string) {
 	directory, binary := os.Getenv("DEPENDENCY8288_FIXTURES"), os.Getenv("DEPENDENCY8288_WORKER")
 	if directory == "" || binary == "" {
 		t.Fatal("native qualification inputs are mandatory")
@@ -50,9 +58,14 @@ func TestNativeMode5NodeRPCAndDurableAggregateOnlyRecovery(t *testing.T) {
 	cfg.EngineAuthToken = "mode5-node-native-test"
 	cfg.GenesisPath = filepath.Join(cfg.DataDir, "genesis.json")
 	cfg.Dependency8288Worker, cfg.Dependency8288WorkerSHA256 = binary, hex.EncodeToString(sum[:])
+	cfg.Dependency8288WorkerTransport = transport
 	// Use a separately owned service worker. Node verification and replay keep
 	// their own immutable worker even when proving is configured remotely.
-	serviceWorker, err := dependency8288.NewRunner(binary, hex.EncodeToString(sum[:]), [32]byte(chainConfig.Dependency8288.VerifyingKey), 1)
+	constructor := dependency8288.NewRunner
+	if transport == "framed-v1" {
+		constructor = dependency8288.NewPersistentRunner
+	}
+	serviceWorker, err := constructor(binary, hex.EncodeToString(sum[:]), [32]byte(chainConfig.Dependency8288.VerifyingKey), 1)
 	if err != nil {
 		t.Fatal(err)
 	}

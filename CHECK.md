@@ -1,3 +1,11 @@
+## User priority: functional EIP-8288 launch before prover optimization
+
+- [x] Qualify genuine SDK022 framed verification/proving, remote service and real node RPC/P2P/restart without changing original assertions.
+- [x] Record current timings; defer prover optimization and the 1000ms performance target at the user's request.
+- [ ] Complete bounded queued/includable round scheduling and latest-profile own-network preparation.
+- [ ] Complete native explorer decoding and run our own EL/CL/VC/builder/mandatory aggregator/Dora acceptance; preserve old histories.
+- [ ] Require final applicable tests and CI before English PR publication.
+
 ## 2026-12-08: Restore actual read-only freezer coverage
 
 - [x] Reopen populated retained freezer tables in the three original read-only tests instead of treating missing files as a platform skip.

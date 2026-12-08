@@ -2342,3 +2342,15 @@ fixture/live opt-ins were not counted as passes and remain later qualification.
 See native-worker-sessions-component.json. Actual framed SDK binary/proof/PoP
 acceptance and cold/warm timings remain open; no1000ms SLA or full-network success
 is claimed. CL exact-source shipping verification continues independently.
+
+## Genuine reusable SDK worker acceptance and launch priority
+
+Real SDK022 release compilation passes seven Rust cases and the complete selected
+EL/native campaign. Both the original serve-one and new framed node cases pass
+actual RPC, RLPx reference recovery and aggregate-only restart controls. Existing
+external opt-ins remain separately unexecuted. No roots or assertions changed.
+See native-worker-sessions-genuine.json for exact counts, source and logs.
+The user explicitly deferred prover optimization: current measured direct proofs
+are about3.12s and merge/prune about24s. These are recorded limitations, not a
+1000ms claim or blocker to functional devnet preparation. Functional scheduling,
+latest-profile launch, native explorer and whole-network acceptance continue.

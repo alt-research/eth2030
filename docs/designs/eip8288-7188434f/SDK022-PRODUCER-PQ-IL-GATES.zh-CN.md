@@ -76,3 +76,5 @@ EIP-7805 当前明确排除 frame/blob IL，而 EIP-8288 要求 frame dependency
 使用新的 EL/CL genesis 和新密钥，保留旧网络停止导出、SQLite 历史和独立 fences。网络必须包含实际 EL、CL、VC、外部 builder、独立8288 aggregation service、Dora，以及验收所需的日志/指标。运行文档仅描述我们自己的网络，不能依赖官方 devnet 的 genesis、公开测试种子或运行中的节点。
 
 验收至少覆盖 mode5/wrapper/真实聚合证明、PQC block/attestation/aggregate/PTC/preferences、IL/builder/Engine、registration/PoP、无证明/损坏证明/跨 family 拒绝、重启恢复、reorg、cold fetch、历史回填以及 Dora 的逐页数据一致性。旧测试及根值保持原样；最终精确提交的全部适用 CI 通过后才提交 review-ready PR。
+
+Native IL 与外部 builder 的详细边界、覆盖容器、签名限额及验收项见 [独立设计](NATIVE-PQ-IL-BUILDER-DESIGN.zh-CN.md)。

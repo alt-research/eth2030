@@ -115,5 +115,18 @@
       "file": "docs/reviews/draft8288-runtime/native-provisioning/operations-optimized-python.log.gz",
       "sha256": "e2d7add9b1afc245c4d4516f7b947630229175e378414aa08047665ebc912203"
     }
-  ]
+  ],
+  "config_style_followup": {
+    "file": "pkg/devnet/pq8288-genesis/native-minimal-config.yaml",
+    "qualified_original_sha256": "82379467b116c385103d1a07bab343992ddd83e71fc5f060f11675e92a3e2f6a",
+    "current_sha256": "f1397a7aa793e101f169a467d020a53cafa416467330a322bed4a668b25c5c22",
+    "change": "Remove two trailing spaces after YAML mapping colons; actual paired genesis check is rerun separately.",
+    "qualified_source_commit": "fef093e10cab32708df412a84f460e31cf56fe1d",
+    "validation": "Actual current native lcli EL-to-CL genesis handoff and all7 operator Go cases pass with trimmed config.",
+    "log": {
+      "file": "docs/reviews/draft8288-runtime/native-provisioning/config-style.log.gz",
+      "sha256": "10d35153b50f05615e2a3aa1dbfd8cc94939080811af582f9b8a199198ce2342"
+    },
+    "component_manifest": "sha256:d1b87e0625821bb83df59d64616cd19cbf760afc73d0a71e1323bf4fa5334288"
+  }
 }

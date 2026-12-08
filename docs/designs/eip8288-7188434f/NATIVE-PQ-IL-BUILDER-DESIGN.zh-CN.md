@@ -67,7 +67,8 @@ Native producer 当前只支持 self-built combined response，外部 builder �
 5. Builder 观察被选 bid 的真实 block root，再发布对应 native envelope；核对 block hash、request root、slot、parent、blob/proof 和 signer 身份。
 6. Coverage/IL 的有界请求、缓存与持久历史绑定 genesis/profile/SDK 身份；冷启动缺失 coverage 可回填或选择 self-build，不能据此宣告执行无效。
 7. SDK0.22 的 EL registration/preregistration/exit 必须贯通真实系统合约、VM bridge 和 native runner。旧2404-byte请求保留，安装 precompile 的测试不能代替真实1556-byte调用。
-8. VRF half refresh 必须保留 XMSS half 和签名历史，处理 reorg/恢复，不能沿用只允许首次设置的根缓存。
+8. 区分升级前 Heze 登记与已激活 PQ：`780d3d1f` 的 PQ `apply_parent_execution_payload` 不再执行旧 validator/builder PQ-registration handlers，旧列表仍参与承诺和长度检查。新入网走原生 preregistration/deposit，不能通过废弃请求改变已激活的 XMSS/VRF 身份。已有旧 profile 的冻结处理保持原样。
+9. VRF 公共材料需覆盖实际签名窗口并绑定注册 root。私有2²⁰-slot前缀到期不能靠 PQ 后已移除的登记处理自动延长；应在到期前停止该有限前缀网络或使用完整树的有效窗口材料。签名历史/fence始终保留。完整树后续窗口加载/恢复也应单独验收。
 
 ## 必须完成的验证
 

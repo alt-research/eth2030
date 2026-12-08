@@ -1,3 +1,14 @@
+## 2026-12-08: Latest PQ registration boundary audit
+
+Pinned PQ780d3d1f removes legacy validator/builder PQ-registration processing
+after activation while retaining those lists in the request commitment and
+bounds. The CL native branch already matches this rule. Remaining native EL
+work targets actual SDK0.22 preregistration/deposit/exit, with real positive and
+negative contract/VM/runner tests. Pre-PQ Heze registration and private bounded
+VRF material must not be confused with a post-PQ identity-refresh mechanism.
+Full VRF window material/readiness and recovery remain an explicit producer
+qualification item; old pinned profiles and roots remain unchanged.
+
 ## 2026-12-08: CL SDK0.22 producer component qualification
 
 CL local commit1e1389574 connects real native VC startup/material/fenced global
@@ -2072,3 +2083,15 @@ but the shipping VC/cache/builder call sites remain open. The new detailed
 producer/PQ IL plan preserves native frozen SSZ roots and identifies the private
 Frame/IL composition. All120 final acceptance flags remain false; no new full
 persistent devnet or review-ready PR is claimed.
+
+2026-12-08 leanPCS feasibility review: pinned leanPCS main38432076 and open
+proof-frame PR15 bd670a91. Existing PROOF/HASCLAIM, pure execution, mode5,
+wrappers, service and cold verification provide reusable infrastructure; the
+native backend currently aggregates only leanSPHINCS, not PCS statements.
+Latest draft GF(2^128)/two-OOD/ZK-WHIR differs from the GF(2^192)/one-OOD
+prototype; the latter's actual PCS is not zero knowledge. The new assessment
+records source hashes, remaining FV/model boundaries, isolated profile/VK
+requirements and P0-P5 implementation/acceptance gates without promising a
+mainnet date. Existing PQ/private profiles and all final acceptance flags stay
+unchanged. No PCS implementation, new persistent devnet or formal PR is claimed.
+See docs/designs/eip8288-7188434f/LEANPCS-FEASIBILITY.zh-CN.md.

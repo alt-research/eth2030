@@ -78,3 +78,9 @@ EIP-7805 当前明确排除 frame/blob IL，而 EIP-8288 要求 frame dependency
 验收至少覆盖 mode5/wrapper/真实聚合证明、PQC block/attestation/aggregate/PTC/preferences、IL/builder/Engine、registration/PoP、无证明/损坏证明/跨 family 拒绝、重启恢复、reorg、cold fetch、历史回填以及 Dora 的逐页数据一致性。旧测试及根值保持原样；最终精确提交的全部适用 CI 通过后才提交 review-ready PR。
 
 Native IL 与外部 builder 的详细边界、覆盖容器、签名限额及验收项见 [独立设计](NATIVE-PQ-IL-BUILDER-DESIGN.zh-CN.md)。
+
+## 登记与 VRF 边界的最新规范核验
+
+`780d3d1f` 的 PQ `apply_parent_execution_payload` 在处理已激活 PQ 状态时移除了旧 validator/builder PQ-registration handlers；保留的列表5/6仍参与承诺和长度检查。CL 当前 native 分支已遵守这一点。新 validator/builder 应验证真正的 SDK0.22 preregistration→deposit 与 exit 请求，而不是通过旧登记接口更新已激活 PQ 的身份。
+
+Heze 升级前的登记覆盖语义与已激活 PQ 不同，旧 pinned profile 的根值/规则应继续保留。私有 VRF prefix 的到期处理不能依赖不存在的 post-PQ 改根流程。后续验收应分别覆盖完整 VRF 树的窗口/恢复、固定注册 root 校验，以及旧请求在 native 状态不产生登记效果。

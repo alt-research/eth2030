@@ -742,7 +742,13 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 	case res := <-resultCh:
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(res.data)
-	case <-time.After(requestTimeout):
+	case <-workContext.Done():
+		if !errors.Is(workContext.Err(), context.DeadlineExceeded) {
+			engineLog.Debug("engine_request_cancelled",
+				"event", "engine_request_cancelled",
+			)
+			return
+		}
 		// P0: Return timeout error response.
 		// Per Engine API spec, CL should retry on timeout.
 		metrics.EngineRequestTimeoutTotal.Inc()
@@ -754,11 +760,6 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusServiceUnavailable)
 		resp := []byte(`{"jsonrpc":"2.0","error":{"code":-32603,"message":"request timeout"},"id":null}`)
 		w.Write(resp)
-	case <-r.Context().Done():
-		// Client disconnected.
-		engineLog.Debug("engine_request_cancelled",
-			"event", "engine_request_cancelled",
-		)
 	}
 }
 

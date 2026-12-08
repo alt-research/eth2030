@@ -182,7 +182,8 @@ def specification(root, value, initial=False):
                         '--authrpc.addr', '0.0.0.0', '--authrpc.port', '8551', '--authrpc.vhosts', '*', '--authrpc.jwtsecret', '/jwt.hex',
                         '--port', '30303', '--pq8288.worker', '/usr/local/bin/pq8288-worker',
                         '--pq8288.worker-sha256', value['worker_sha256'], '--pq8288.worker-jobs', '2',
-                        '--engine.timeout', '60s', '--metrics', '--metrics.addr', '0.0.0.0', '--metrics.port', '9001']}
+                        '--engine.timeout', '60s', '--engine.max_request_size', '67108864',
+                        '--metrics', '--metrics.addr', '0.0.0.0', '--metrics.port', '9001']}
         if prover is not None:
             services[f'el-{index}']['command'] += ['--pq8288.prover-url', 'http://pq-aggregator:8388',
                                                  '--pq8288.prover-token', '/aggregator.token']

@@ -1,3 +1,26 @@
+## 2026-12-08: Full-material Engine HTTP capacity and timeout correctness
+
+A real HTTP transport case now carries52,948,120 bytes:16 maximum canonical
+original IL material tuples, near8-MiB transaction data and a1-MiB final proof.
+Explicit64-MiB capacity admits the complete request and exact-limit streamed
+JSON; known-length and chunked over-limit requests never reach execution.
+All material/proof/request bytes survive. The transport double deliberately
+uses opaque proofs and is not native cryptographic acceptance. General5-MiB
+node defaults remain unchanged; all own-network producer/observer EL commands
+now explicitly configure67108864 bytes, with deployment controls and runbook
+verification. Simultaneous theoretical BAL/request maxima remain a later gate.
+
+The original timeout regression exposed a real independent-timer race: handler
+cleanup could cancel backend work before its deadline fired. The handler now
+waits on one work context, preserving deadline versus caller-disconnect cause.
+Original deadline assertions pass50 repetitions. All218 Engine tests pass
+normally and under race, no skips;14 deployment controls, vet and shipping node
+build pass. Native-il-body-capacity.json retains source hashes, initial errors
+and all final evidence. Production8-second timeout is unchanged; the capacity-
+only test uses an explicit60-second local budget for race-instrumented JSON.
+Complete native producer/network/builder integration, actual performance and
+own full devnet/hosted CI remain required before PR.
+
 ## 2026-12-08: Native IL material service production
 
 The explicit native profile now exposes separately negotiated producer/verifier

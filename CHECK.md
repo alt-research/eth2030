@@ -1,3 +1,8 @@
+## 2026-12-08: Full native IL Engine HTTP capacity
+
+- [x] Exercise16 maximum canonical material tuples, a block-sized payload and full final proof through actual HTTP with explicit64-MiB capacity; preserve the old5-MiB default.
+- [x] Check exact-limit and limit-plus-one requests with both declared and streamed bodies, preserve every material byte, record evidence and update the own-network launch configuration.
+
 ## 2026-12-08: Native IL producer and verifier API
 
 - [x] Add explicit bounded private producer/verifier methods with actual caller cancellation and no legacy fallback.

@@ -1,5 +1,6 @@
 # 2026-12-08：最新 PQ 与 8288 完整节点接入补充
 
+> Superseded for current implementation by [PQ_780D3D1F_ADDENDUM.zh-CN.md](PQ_780D3D1F_ADDENDUM.zh-CN.md). Preserved below as historical evidence.
 本补充更新 M6/M8 实现计划，不是完成验收记录。EIP-8288 最新修改仍为
 `7188434ff8a816c192663fb8b150ae344ad52fa3`，其 `AGGREGATED_VK` 和
 `DEPS_HASH` 仍未分配。独立网络继续显式使用项目已固定的 SDK0.22/VK/digest；

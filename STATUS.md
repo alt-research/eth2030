@@ -2029,3 +2029,17 @@ pass. Prior native runs are component evidence, not final devnet acceptance.
 Latest signed PQ IL, attester/Engine bridge, CL1556 schema and wallet remain
 open. The complete120-row gap audit is in docs/reviews/draft8288-runtime/;
 all final-acceptance flags remain false until the whole new profile qualifies.
+
+2026-12-08 latest PQ780d3d1f plan update: current PQ advances beyond97ce;
+PTC is now32/mainnet and8/minimal. The isolated CL worktree has component
+qualification for native1556-byte schemas, full state/block layouts, append-only
+storage/proof restoration, actual-fork thresholds and real SDK0.22/protocol5.
+All52 independent full reference encodings, original roots and component
+controls pass; this does not establish a complete producer or live node.
+The new plan explicitly requires a separately persisted, monotone recovery
+fence before SDK signing in addition to the committed counter adapter.
+Complete CL binary/runtime, signature pools/gossip/RPC, PQ IL/builder/Engine,
+EL SDK0.22 registration/PoP, performance, wallet tooling, Dora and whole-network
+qualification remain open. All120 runtime final-acceptance flags remain false;
+no new persistent network or review-ready PR was started. See
+PQ_780D3D1F_ADDENDUM.zh-CN.md and the updated gap audit.

@@ -2,14 +2,14 @@
   "date": "2026-12-08",
   "scope": "Every120 runtime requirement from the pinned EIP8288 design; no row declares final acceptance.31 context entries remain source-review context.",
   "eip8288_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
-  "latest_pq_commit": "97ce1a2d340024498c9f22fa02a6830f9211c41e",
+  "latest_pq_commit": "780d3d1f6f2d70e54adf277ae124a53b95011bc2",
   "old_private_implementation_preserved": true,
   "old_runtime_cleanup": "old-devnet-cleanup.json",
   "new_persistent_devnet_started": false,
   "ordering": "Close all implementation/audit gaps before starting full new-genesis devnet acceptance; final hosted CI before PR.",
   "additional_crosscutting_gaps": [
-    "Latest1556-byte CL schemas, SDK0.22 producer/aggregation verifier and PTC_SIZE_PQ selection; preserve all old roots/types.",
-    "Latest registration/PoP contracts and complete producer wiring remain open. CL96356206a supplies real SDK0.22 signing with committed key-global counter/slashability/recovery adapters; latest fork/PTC/schema selection is still pending.",
+    "Native1556-byte CL schemas, PTC32/8, fresh-genesis selection and real protocol5 backend have component qualification including52 independent full schema vectors. Complete binary/producer/signature-pool/gossip/RPC/aggregate transport and full transitions remain open; all old roots/types stay intact.",
+    "Latest registration/PoP contracts and complete producer wiring remain open. SDK0.22 counter/slashability/recovery adapters commit before signing; production must also durably advance an independent per-key recovery fence after reservation and before invoking the SDK, with crash/rollback/concurrency controls.",
     "Mode5 stored-full-key/raw-zero-message reference runtime now passes genuine transaction-hash SPHINCS/direct-wrapper/aggregate-block-proof and same-root replay components. Production key tooling, RPC submission and full-network acceptance remain open.",
     "Dora full mode5/PQC/prover/IL/canonical-orphaned/history data views and independent operations documentation.",
     "Final full-source normal/race/native/CL/build evidence, full-network acceptance, source-bound checker regeneration and exact-head hosted CI."
@@ -1175,5 +1175,6 @@
       "note": "Implemented component evidence exists in the source group; complete latest-profile/network/hosted-CI acceptance remains pending.",
       "final_acceptance": false
     }
-  ]
+  ],
+  "latest_pq_plan": "../../designs/eip8288-7188434f/PQ_780D3D1F_ADDENDUM.zh-CN.md"
 }

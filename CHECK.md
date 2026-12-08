@@ -955,9 +955,11 @@ Detailed checklist: docs/reviews/pq8288-operations/CHECK.md.
   single worker. Deadline performance, full reorg/history and final devnet
   acceptance remain pending; missed rounds are not counted as successful.
 - [ ] M6: PQ-authenticated IL container/domain/leaf reservations, exact dependency proof and attester/mandatory semantics.
-  Latest PQ97ce1a2d changes SDK/XMSS1556, counter allocation and PTC size;
-  docs/designs/eip8288-7188434f/PQ_97CE1A2D_ADDENDUM.zh-CN.md supersedes
-  the old proposed IL fixed-leaf offset. Old2404 schemas/roots stay intact.
+  Latest PQ780d3d1f selects XMSS1556, key-global counters and PTC32/8.
+  Native schema/PTC and real protocol5 components match52 independent full
+  reference vectors; producer/fence/transport and authenticated PQ IL remain
+  open. PQ_780D3D1F_ADDENDUM.zh-CN.md supersedes the97ce plan. Old2404
+  schemas/roots stay intact.
 - [ ] M7: builder consumption of direct/recursive/IL retained coverage, exact selected keep and cancellation.
   Native17-dependency IL,18-transaction direct/IL merge and16-transaction prune
   replay pass. Per-build immutable materials and async ownership/deadline/
@@ -975,10 +977,19 @@ identified project choices, not claimed official mainnet parameters.
 
 - [x] Add an independent immutable mode5 runtime scanning raw declarations for scheme0x10, zero message and a complete trusted stored key; preserve the original HASCLAIM runtime byte-for-byte.
 - [x] Test primary/recovery/rotation, unrelated declarations, key-prefix substitution, explicit message, PROOF-only and unauthenticated self-call rejection with unchanged state on failure.
-- [ ] Add genuine SDK signature/wrapper/build/replay controls for the signed transaction before full devnet acceptance.
+- [x] Pass genuine SDK transaction-hash signature/direct-wrapper/aggregate-proof and identical-root replay components (f362eca6); production key tooling and full devnet acceptance remain open.
 
 ### Mode5 round input selection
 
 - [x] Retain immutable local/peer provenance outside consensus wire bytes; peer ingress marks it only after real verification, while restart re-verifies complete originals.
 - [x] Prioritize previous material/pruning, peer contributions by newly covered active transaction count, then user inputs by priority fee; avoid redundant claim material.
 - [x] Preserve the exact entire active set, own unchanged proof reuse, mandatory per-output native checks, cancellation and source mutation negatives; do not claim a one-second SLA without measurement.
+
+### PQ780d3d1f complete-node closure gates
+
+- [x] Recheck current upstream780d3d1f; supersede PTC128/8 with32/8 without changing historical evidence or expected roots.
+- [x] Record CL independent52-vector schema/PTC/protocol5 component checkpoint; keep all120 runtime final-acceptance flags false.
+- [ ] Complete full CL binary, SDK0.22 producer/cache/key/genesis tooling, persistent recovery fences, signature pools and every latest API/gossip/RPC path.
+- [ ] Complete authenticated PQ IL/builder/Engine/attester and SDK0.22 registration/PoP contract/VM integration.
+- [ ] Complete scheduling/reorg/performance, production wallet tooling, Dora and private-network operations documentation.
+- [ ] Only after implementation/component closure run the whole fresh independent EL/CL/VC/8288-aggregator/Dora network; require final CI before English PRs.

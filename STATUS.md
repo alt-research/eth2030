@@ -1,3 +1,18 @@
+## 2026-12-08: CL SDK0.22 producer component qualification
+
+CL local commit1e1389574 connects real native VC startup/material/fenced global
+counters, explicit offline keygen/unused init and typed validator duties.
+69+2 slashing,23 store,10 lcli,7 genesis and108 service tests pass with no
+ignored tests; both shipping binaries link/start and52 independent native
+fixtures remain unchanged. Source/binary evidence and private signer operating
+steps are retained in the CL repository. This EL commit changes tracking only.
+
+Native PQ IL and external builder, the actual1556-byte EL request/PoP contract
+path, VRF refresh/history and final lifecycle/observability acceptance remain
+open. No new persistent devnet or review-ready PR has been started. Complete
+these gates before the full private network with its8288 aggregation service,
+then exact-head CI. See SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md.
+
 ## 2026-12-08: Bound and prioritize retained mode5 round materials
 
 Round construction preserves the complete active ID set while selecting only

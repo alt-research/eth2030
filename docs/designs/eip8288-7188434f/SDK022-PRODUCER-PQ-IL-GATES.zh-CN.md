@@ -14,7 +14,15 @@ CL 已接通 native block/envelope HTTP response、slashing/PTC/preferences goss
 
 这一步还修复了三个 native 共识处理缺口：单条 attestation 不再错误要求第二份证明，但保留 indexed 结构/边界检查并执行整块 STARK 验证；纳入延迟使用 2 slots；runtime attestation 上限使用 16。全部既有根值和 52 份冻结 native 编码保持不变。
 
-当前通过的组件回归包括 beacon-chain 450 项普通测试、两项分别单独执行的既有隔离测试、network 151 项、state-processing 101 项、slashing-protection 62+2 项、按仓库 CI 的 Mainnet 预设运行的 operation-pool 44 项。完整 Lighthouse cargo check 通过；实际 release 二进制仍在构建，结果另行记录。这些结果不代表完整 devnet、跨节点协议或最终 CI 已完成。
+前一 wire/consensus checkpoint 通过的组件回归包括 beacon-chain 450 项普通测试、两项分别单独执行的既有隔离测试、network 151 项、state-processing 101 项、slashing-protection 62+2 项、按仓库 CI 的 Mainnet 预设运行的 operation-pool 44 项。完整 Lighthouse cargo check 通过；实际 release 二进制已完成 clean build，后续 native VC checkpoint 见下节。这些结果不代表完整 devnet、跨节点协议或最终 CI 已完成。
+
+## 2026-12-08：CL producer 组件 checkpoint
+
+CL 本地提交 `1e1389574` 已完成认证 key/range cache、独立 fence 的共享签名会话、全部 configured native keys 的 startup gate、显式离线 keygen/unused init，以及 block、single/aggregate attestation、PTC、preferences 和 self-build envelope 的 native typed duty 与发布路径。旧类型、历史缓存和既有私有聚合实现保留。
+
+最新组件验收：slashing69+2、validator-store23、lcli10、genesis7、validator-services108 项全部通过，无忽略；Lighthouse/lcli 均完成实际 release 链接并启动；两套独立 oracle 的52份 native 编码/根值不变。组件证据为 CL 的 `docs/reviews/pq-consolidation/SDK022-NATIVE-PRODUCER-20261208.json`；独立签名器运维步骤为 `docs/designs/SDK022-PRIVATE-SIGNER-OPERATIONS.zh-CN.md`。私有 pruned XMSS 与2²⁰ slot VRF 前缀均显式选择，不放宽 full-tree 导入。
+
+这不是整网验收结论。PQ IL、external builder、真实 native EL 登记/PoP/exit、VRF 刷新历史与最终 lifecycle/CI 仍未完成；未启动新持久 devnet。现有 EL bridge 安装测试不能代表1556-byte输入已贯通系统合约与真实验证 runner，必须新增端到端正反例。
 
 ## 1. 先完成真实 producer 的启动与恢复
 
@@ -25,7 +33,7 @@ CL 已接通 native block/envelope HTTP response、slashing/PTC/preferences goss
 5. fresh-key 初始化只由明确的初始化工具执行。已使用、恢复不完整、key/range/genesis 不符或 fence 缺失/回退必须拒绝签名。空库恢复需要完整停止导出的数据库及独立 fence。
 6. 所有 configured native keys 必须准备成功后才启动 duty 服务；不能仅记录加载失败后继续运行没有 signer 的 VC。
 
-现有独立 file fence 和底层 fenced adapter 已通过：并发单调推进、跨会话独占、key/genesis/range 错配、完整数据库回滚、缺失/损坏 fence、写入失败不进入 SDK、签名失败不回收预留叶及 u32 末尾 sentinel。下一步是把这些保证接入实际 VC/builder 调用链。
+现有独立 file fence 和底层 fenced adapter 已通过：并发单调推进、跨会话独占、key/genesis/range 错配、完整数据库回滚、缺失/损坏 fence、写入失败不进入 SDK、签名失败不回收预留叶及 u32 末尾 sentinel。VC 接入已完成上述组件 checkpoint；external builder 和 IL 仍需接入同一会话。
 
 ## 2. 全部 duty 必须产生对应的 native 类型
 
@@ -51,6 +59,7 @@ PQ780d3d1f 的 native bid 没有旧 Heze `inclusion_list_bits`。不得把旧字
 - current-slot gossip、每个 slot/dependent-root/member 至多两份有效 IL、真实 equivocation 检测、9s freeze 后的 untimely 标记及按规范期限保留供 Req/Resp 回填。
 - 8 KiB 限制按 EIP-2718 transaction bytes 计算。proof/material 的额外传输必须独立、有界、明确绑定原交易依赖，不能用未认证的材料替换已验证 claims。
 - self-builder 和 external builder 都接入同一已验证 IL 视图、mandatory 集合、证明可用性、payload cancellation/generation 检查及最终覆盖验证。
+- private authenticated coverage 绑定完整 native bid root、slot、builder/proposer 身份、IL dependent root 和明确的 IL 集合；其用途是 gossip/proposer 的 builder 选择策略。它不能替代真实 IL 验证或 EL enforcement，也不成为额外的 native block-validity 条件。FULL 的判断仍以实际 IL、EL 结果和本地 payload availability 为准，不改变 native bid/block SSZ、graffiti 或冻结根值。
 - Engine 的 IL 参数和 `inclusionListSatisfied` 返回值贯通；VALID payload 也可能 IL-unsatisfied，CL 应按规范选择 EMPTY 分支，不能将其误报为无效 execution payload 或直接延伸 FULL。
 - 重启、reorg、late IL、重复/冲突 IL、缺失证明、错误 proof family、错误 bid coverage、恶意 builder、fetch 超时和历史回填均需负向测试。
 

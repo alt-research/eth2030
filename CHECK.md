@@ -1,3 +1,11 @@
+## 2026-12-08: Native producer checkpoint and remaining private network gates
+
+- [x] Record CL1e1389574 real native signer/VC/offline tooling qualification and unchanged52 fixture checks.
+- [ ] Complete native authenticated IL transport/store/producer and external builder coverage policy without changing native roots.
+- [ ] Exercise real1556-byte registration/preregistration/exit through the complete EL contract/VM/runner path; bridge installation alone is insufficient.
+- [ ] Complete VRF refresh/history and final lifecycle/scheduler/observability controls.
+- [ ] Start the full fresh own devnet only after implementation gaps close; require exact-head CI before a review-ready PR.
+
 ## 2026-12-08: Clean old devnets before final8288 acceptance
 
 - [x] Inventory all old owned runtime stacks and their exact storage mounts.

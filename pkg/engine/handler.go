@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -46,6 +47,11 @@ var (
 
 // HandleRequest processes a raw JSON-RPC request and returns the raw JSON response.
 func (api *EngineAPI) HandleRequest(data []byte) []byte {
+	return api.HandleRequestContext(context.Background(), data)
+}
+
+// HandleRequestContext preserves caller cancellation for native material work.
+func (api *EngineAPI) HandleRequestContext(ctx context.Context, data []byte) []byte {
 	start := time.Now()
 
 	var req jsonrpcRequest
@@ -84,7 +90,7 @@ func (api *EngineAPI) HandleRequest(data []byte) []byte {
 		"method", req.Method,
 	)
 
-	result, rpcErr := api.dispatch(req.Method, req.Params)
+	result, rpcErr := api.dispatchContext(ctx, req.Method, req.Params)
 	latency := time.Since(start)
 
 	if rpcErr != nil {
@@ -132,7 +138,13 @@ func (api *EngineAPI) HandleRequest(data []byte) []byte {
 
 // dispatch routes the JSON-RPC method to the appropriate handler.
 func (api *EngineAPI) dispatch(method string, params []json.RawMessage) (any, *jsonrpcError) {
+	return api.dispatchContext(context.Background(), method, params)
+}
+
+func (api *EngineAPI) dispatchContext(ctx context.Context, method string, params []json.RawMessage) (any, *jsonrpcError) {
 	switch method {
+	case "engine_getInclusionListPqV1", "engine_verifyInclusionListPqV1":
+		return api.handleNativeILMaterialService(ctx, method, params)
 	case "engine_newPayloadV3":
 		return api.handleNewPayloadV3(params)
 	case "engine_newPayloadV4":

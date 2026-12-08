@@ -4,13 +4,16 @@ package backend
 
 import (
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"math/big"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -69,6 +72,9 @@ func TestNativeILMaterialNodePrefixPersistenceAndBuild(t *testing.T) {
 	alloc := config.NativePQGenesisRequestContractAlloc()
 	alloc[wallet] = config.GenesisAccount{Nonce: 1, Balance: new(big.Int).Lsh(big.NewInt(1), 100), Code: approve}
 	alloc[bad] = config.GenesisAccount{Nonce: 1, Code: []byte{0x5f, 0x5f, 0xfd}}
+	publicWallet := types.Address{18: 0x82, 19: 0x73}
+	alloc[publicWallet] = config.GenesisAccount{Nonce: 1, Balance: new(big.Int).Lsh(big.NewInt(1), 100), Code: []byte{0x60, 3, 0x5f, 0x5f, 0xaa}}
+
 	db := state.NewMemoryStateDB()
 	eips.ApplyBuilderRequestGenesis(db)
 	genesis := (&config.Genesis{Config: &cfg, Alloc: alloc, GasLimit: 30_000_000, BaseFee: big.NewInt(1)}).SetupGenesisBlock(db)
@@ -297,6 +303,88 @@ func TestNativeILMaterialNodePrefixPersistenceAndBuild(t *testing.T) {
 	if !errors.Is(outageErr, dependency8288.ErrUnavailable) || outageStatus.Status == engine.StatusInvalid || outageChain.HasValidatedBlock(built.block.Hash()) {
 		t.Fatal("pending native verifier outage became INVALID or VALID", outageStatus, outageErr)
 	}
+	t.Run("actual-native-il-material-producer", func(t *testing.T) {
+		publicTx := types.NewFrameTransactionProof8250(&types.FrameTx8250Delta{ChainID: cfg.ChainID, Sender: publicWallet, NonceSeq: 1, Frames: []types.Frame8141{{Mode: 5, Data: dep.Bytes(), Limits: types.FrameGasLimits{Execution: 3000}}, {Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 10000}}}, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1_000_000_000), MaxPriorityFeePerGas: big.NewInt(1)}})
+		cfg.BindProofTransaction(publicTx, 24)
+		publicWire, err := publicTx.EncodeRLP()
+		if err != nil {
+			t.Fatal(err)
+		}
+		wrapper, err := dependency8288.EncodeWrapper(dependency8288.Wrapper{Transactions: [][]byte{publicWire}, Mode: 1, Dependencies: []types.FrameDependency8288{dep}, Proof: artifact.Proof})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = n.txPool.AddDependencyWrapper(t.Context(), wrapper, runner); err != nil {
+			t.Fatal("real native pool admission", err)
+		}
+		if len(b.GetInclusionList().Transactions) != 0 {
+			t.Fatal("legacy producer admitted mode5")
+		}
+		raw, err := b.GetInclusionListPq(t.Context(), empty.Hash(), 24)
+		if err != nil {
+			t.Fatal("actual native producer", err)
+		}
+		produced, err := dependency8288.DecodeInclusionMaterial(raw)
+		if err != nil || len(produced.Transactions) != 1 || !bytes.Equal(produced.Transactions[0], publicWire) || len(produced.Proof) == 0 {
+			t.Fatal("self-contained original output", err)
+		}
+		if valid, err := b.VerifyInclusionListPq(t.Context(), raw, 24); err != nil || !valid {
+			t.Fatal("real material service verify", valid, err)
+		}
+		produced.DependenciesHash[0] ^= 1
+		corrupt, err := dependency8288.EncodeInclusionMaterial(produced)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if valid, err := b.VerifyInclusionListPq(t.Context(), corrupt, 24); err != nil || valid {
+			t.Fatal("wrong statement not completed false", valid, err)
+		}
+		if _, err = b.GetInclusionListPq(t.Context(), genesis.Hash(), 24); !errors.Is(err, dependency8288.ErrUnavailable) {
+			t.Fatal("producer wrong head", err)
+		}
+		entropy := b.ilEntropy
+		b.ilEntropy = bytes.NewReader(nil)
+		if _, err = b.GetInclusionListPq(t.Context(), empty.Hash(), 24); !errors.Is(err, dependency8288.ErrUnavailable) {
+			t.Fatal("entropy outage became empty success", err)
+		}
+		b.ilEntropy = entropy
+		canceled, cancel := context.WithCancel(t.Context())
+		cancel()
+		if _, err = b.GetInclusionListPq(canceled, empty.Hash(), 24); !errors.Is(err, dependency8288.ErrUnavailable) {
+			t.Fatal("canceled producer", err)
+		}
+		// Actual private HTTP Engine endpoint verifies the exported package.
+		api := engine.NewEngineAPI(b)
+		server := httptest.NewServer(api.Handler())
+		defer server.Close()
+		request := map[string]any{"jsonrpc": "2.0", "id": 17, "method": "engine_verifyInclusionListPqV1", "params": []string{"0x" + hex.EncodeToString(raw), "0x18"}}
+		requestWire, err := json.Marshal(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reply, err := server.Client().Post(server.URL, "application/json", strings.NewReader(string(requestWire)))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer reply.Body.Close()
+		var response struct {
+			Result bool
+			Error  json.RawMessage
+		}
+		if err = json.NewDecoder(reply.Body).Decode(&response); err != nil || !response.Result || len(response.Error) != 0 {
+			t.Fatal("actual native Engine HTTP material verifier", response, err)
+		}
+		// A separate closed native verifier is a service error, never false.
+		on := newTestBackendNode(t)
+		on.blockchain = outageChain
+		on.txPool = txpool.New(txpool.DefaultConfig(), outageChain.State())
+		ob := NewEngineBackend(on)
+		valid, verifyErr := ob.VerifyInclusionListPq(t.Context(), raw, 24)
+		ob.Close()
+		if valid || !errors.Is(verifyErr, dependency8288.ErrUnavailable) {
+			t.Fatal("native service outage became completed rejection", valid, verifyErr)
+		}
+	})
 	// Current compact verdicts retain their native version, while pre-predicate
 	// compact entries require resubmission, never silently inheriting FULL.
 	if err = bc.PruneBogotaPayloads(2); err != nil {

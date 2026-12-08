@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-08",
+  "parent": "81e8d1919a643e8d1feaad83cee82025284794fd",
+  "scope": "Native IL producer/verifier API and actual pool/HTTP SDK component. Not complete CL package/cold retrieval/builder or own-devnet acceptance.",
+  "checks": {
+    "affected_race_packages": 4,
+    "affected_top_level_tests": 667,
+    "genuine_native_backend_tests": 33,
+    "failed": 0,
+    "skipped": 0,
+    "actual_mode1_native_pool_admission": true,
+    "actual_native_material_export_http_verify": true,
+    "http_disconnect_and_timeout_cancel_work": true,
+    "native_keyed_nonce_queue_policy": true,
+    "legacy_exclusion_preserved": true,
+    "local_vet": true,
+    "linux_arm64_shipping_build": true
+  },
+  "binary_sha256": "377820e041f44769b63a0590a4593827825930df32b16e6d1553987f9a22dfbe",
+  "sources": {
+    ".github/workflows/pq-8288-i012.yml": "330f784fc6fb02875d5bc5bf91d60f8565a3c6262df6ff8254516e083b820beb",
+    "pkg/core/eips/inclusion_selection.go": "e1c94e83aba065e6e717077572e2d2f35d2d47778768eac064950656da348e2c",
+    "pkg/core/eips/inclusion_selection_test.go": "ede2957eec680594a75d4c82c800ee68d7fad3b48ed2b739fd5e3e8dc1fb34d0",
+    "pkg/engine/handler.go": "bfaf2cc7bbd058049edba8cfb11f1e37170ad127eb839f90997d9c2a62dc2b90",
+    "pkg/engine/pq_inclusion_service.go": "1fe1447bb8c026c3b0b4736de92c18915421b4e700b3231d3b3a0fc300033530",
+    "pkg/engine/pq_inclusion_service_test.go": "a3c77d987a91a278496c2f7b62166fc044a8ae41e77d3f1e25ab524d051d804c",
+    "pkg/engine/server.go": "d4d446de9574ec76cc1d8e05dd97285934bfdd71e6986b8233ef8ddfc7ba9ea0",
+    "pkg/node/backend/native_il_material_engine_test.go": "f56abf3f44f9ce59b12341ebac1adedd1d5c6af06f72cce9b201ec3abeeab6ad",
+    "pkg/node/backend/native_il_service.go": "8d644cd95cd857d3163dc39663221f62c882a22458a589b00f39d9c547c7cb4f"
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-final-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-final-race.jsonl.gz": {
+      "sha256": "498de6272264e4067e04e1edd564dd357cfa122c53bbfc18507bba3e58f3cab7",
+      "uncompressed_sha256": "d01401c37502bd986a985b49db103489971d0c2bf8df8dafa2b5dc857cc680c5"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-final-race.stderr.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-final-vet.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-first.log.gz": {
+      "sha256": "57888cca781fb83eab77ca27e27ab42c753677af217e08cd9da03e68eef9d734",
+      "uncompressed_sha256": "b213b39d710b77ebb3c4c41910eb1e308e3eeaf776de793d00e28e5511dc2f32"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-fourth.log.gz": {
+      "sha256": "57383ffda7eea286abf4ee1a5c12acaf7a7a9c58c11c29facc649552280c488e",
+      "uncompressed_sha256": "289f49c8c8c61572aec1362838a7e7f9d1d6b2ccde50f541b4cf5fbad3c574d3"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-native-build-exact.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-native-build-second.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-native-build.log.gz": {
+      "sha256": "22383de829b8ce3db484a21794f83e4da68996d345fcaab91f42212e457d656e",
+      "uncompressed_sha256": "45dc7b9956abc2ec6a67348d701b10acf19b3fce2ac9823ef75f3a639808f3df"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-native-exact.log.gz": {
+      "sha256": "d0ece681fb43e50dcad03c570035c4dc4a5a9a90cc9df77ce1a64b82bff28a94",
+      "uncompressed_sha256": "5328b9e8fb234efd65f664aacff34f1a0ea66725aac49d911a47292a01e3a4aa"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-native-final.log.gz": {
+      "sha256": "4b97b8bd2444344c8e2ab36860beac029470aae6c836a0ec20b6d4725bc15ef3",
+      "uncompressed_sha256": "c976c21b9a1b194a99b5df6d2a1986f44e2e482b4be4e2af4c069406780d5b23"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-native-second.log.gz": {
+      "sha256": "3ff12305e52d1aa57d20d08276a7511e7cf96ec84ca4b51ddad9363ec5d72ac5",
+      "uncompressed_sha256": "f2798448ca3027d76cee8b32b77ece44f7c3bcfc3f9b823820035c951512814f"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-second.log.gz": {
+      "sha256": "d446fdf24afea97fe928cf751a5669a2b26b37dbcbf4100847ee8ce1ddf1bc64",
+      "uncompressed_sha256": "99a91bebfdc36ca30038b541e76345c9d4949685d97dfee1b40eee9578357a1a"
+    },
+    "docs/reviews/draft8288-runtime/native-il-service-20261208/eth2030-native-il-service-third.log.gz": {
+      "sha256": "5f70cda30161da5e2ab8c30d7edeb49ec97db503fd00454aeda8dd2e35e7a772",
+      "uncompressed_sha256": "b17a0b515cde96b840f906584cfba50445912f82da3077be5cfcd26d49b23bf4"
+    }
+  },
+  "initial_failures_retained": [
+    "New HTTP tests initially passed EngineAPI directly rather than its actual Handler; the harness was corrected without changing behavioral assertions."
+  ],
+  "remaining": [
+    "Native CL self-contained material production, authentication/intake and peer/cold retrieval.",
+    "General Frame prefix shapes/work limits beyond current evaluator.",
+    "Global pool/round16 dependency bottleneck and one-second aggregation/native verification performance (single producer component approximately4.9 seconds).",
+    "External builder coverage/process, paired requests/genesis/lifecycle, Dora, final regressions and fresh complete own devnet/exact-head hosted CI."
+  ]
+}

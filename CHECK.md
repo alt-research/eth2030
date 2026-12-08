@@ -1,3 +1,13 @@
+## 2026-12-08: Native IL producer and verifier API
+
+- [x] Add explicit bounded private producer/verifier methods with actual caller cancellation and no legacy fallback.
+- [x] Select native mode5 only with sealed pool authority; retain diversity, canonical bytes and nonce predecessor ordering.
+- [x] Produce/reverify complete original IL proof packages, preserving wrapper16 limits separately from IL scope.
+- [x] Verify strict wire/profile/capability, resource, ownership and outage controls through the real SDK and HTTP.
+- [x] Run all affected regressions/build, update evidence and commit; CL signed transport/cold retrieval and whole network remain open.
+- [ ] Remove the cross-wrapper global16-dependency pool/round bottleneck using bounded multi-round scheduling; preserve every individual wrapper limit.
+- [ ] Measure and optimize native verifier/prover startup and repeated-material verification against one-second aggregation and real committee deadlines.
+
 ## 2026-12-08: Native material-aware Engine and omission predicate
 
 - [x] Document optional private material arguments/attributes without changing frozen consensus SSZ or old Engine behavior.

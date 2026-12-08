@@ -1,3 +1,28 @@
+## 2026-12-08: Native IL material service production
+
+The explicit native profile now exposes separately negotiated producer/verifier
+Engine methods. A complete mode1 wrapper enters the actual public pool through
+SDK verification; the producer selects it using exact retained authority and
+exports the original complete IL tuple. The actual Engine HTTP endpoint
+reverifies that output. Completed malformed/false statements return false;
+local SDK, entropy, head-change and caller availability errors remain errors.
+
+Native selection keeps independent key sets and nonce predecessors together,
+while the default7805 policy still excludes Frames. HTTP disconnect and Engine
+request deadlines cancel new native service work without a shared context field.
+All667 top-level race tests across four affected packages and all33 genuine
+native backend tests pass without skips. Vet and the Linux/arm64 node build pass.
+The native-il-service-component.json receipt retains all attempts and source
+hashes. No existing expected roots or test exclusions changed.
+
+This is not complete native devnet qualification. The actual single-wrapper
+producer subcase took about4.9 seconds, so a one-second aggregation SLA has not
+been demonstrated. Global pool/round16-dependency capacity must become bounded
+multi-wrapper scheduling while individual wrapper limits stay intact. Native
+CL signed package intake/cold retrieval, external builder coverage/process,
+remaining prefix shapes, paired request lifecycle, Dora and full own-network /
+exact-head hosted CI gates remain open.
+
 ## 2026-12-08: Complete-material native Engine IL checkpoint
 
 The native Engine now verifies complete original IL proof packages and binds

@@ -509,6 +509,9 @@ func (api *EngineAPI) ExchangeCapabilities(requested []string) []string {
 				supported = append(supported, "engine_newPayloadPqIlV1")
 				if _, materialAware := api.backend.(nativePQMaterialExecutionBackend); materialAware {
 					supported = append(supported, "engine_newPayloadPqIlV2")
+					if _, service := api.backend.(nativeILMaterialServiceBackend); service {
+						supported = append(supported, "engine_getInclusionListPqV1", "engine_verifyInclusionListPqV1")
+					}
 				}
 			}
 		}
@@ -714,12 +717,14 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 	// P0: Handle request with timeout protection.
 	if requestTimeout <= 0 {
 		// No timeout - direct handling (not recommended for production).
-		resp := api.HandleRequest(body)
+		resp := api.HandleRequestContext(r.Context(), body)
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(resp)
 		return
 	}
 
+	workContext, cancelWork := context.WithTimeout(r.Context(), requestTimeout)
+	defer cancelWork()
 	// Use channel-based timeout for async handling.
 	type result struct {
 		data []byte
@@ -729,7 +734,7 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 
 	go func() {
 		defer close(resultCh)
-		resp := api.HandleRequest(body)
+		resp := api.HandleRequestContext(workContext, body)
 		resultCh <- result{data: resp}
 	}()
 

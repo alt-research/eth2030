@@ -145,3 +145,31 @@ unsupported-shape gate remains required before claiming all-draft IL coverage.
 A pending payload whose native verifier becomes unavailable also returns a
 local error rather than INVALID. File-store compaction preserves the native
 predicate version independently of the historical7805 cache version.
+
+### Native material production and verification service
+
+Two separately negotiated private Engine methods serve the CL material pipeline.
+`engine_getInclusionListPqV1(parentHash: DATA32, timestamp: QUANTITY)` selects an
+owned admitted-pool snapshot under the explicit native profile and returns one
+canonical RLP material tuple as DATA. Only exact native pool coverage admits
+mode5; missing or evicted sources and entropy/prover failures are errors, not an
+empty-success fallback. Ordinary requests retain their original method/policy.
+
+`engine_verifyInclusionListPqV1(material: DATA, timestamp: QUANTITY)` verifies the
+complete original statement and returns a crypto-only Boolean. It does not
+assert committee membership, timing, branch eligibility or mandatory coverage.
+A completed cryptographic/encoding rejection is false; local SDK availability
+or cancellation is an RPC error. Both methods use HTTP request cancellation,
+backend shutdown and bounded work deadlines. Signed CL intake must validate its
+own source/committee/authentication before treating the material as an IL.
+
+The producer component reuses an exact retained recursive proof without falling
+back to raw witnesses. The native backend campaign also exercises real public
+pool admission and exports/verifies the material through HTTP. This is not a
+one-second SLA result: startup and repeated native verification remain measured
+performance gates. The existing pool currently bounds its entire active union
+to16 dependencies so one round fits one wrapper. That local global bottleneck
+must become bounded multi-wrapper scheduling before claiming full multi-list
+production; per-wrapper16 policy remains unchanged. The core complete IL
+verifier already accepts17-claim original statements and uses its wider bounded
+claim budget rather than the wrapper relay policy.

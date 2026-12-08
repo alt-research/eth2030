@@ -78,6 +78,7 @@ jobs:
           grep -Fq -- '--- PASS: TestInclusionMaterialExportDoesNotBorrowVerifiedProofOrTransactions ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativeILPendingPayloadRetainsSeparateProofAndUnsatisfiedView ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/actual-native-il-material-producer ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestInclusionMaterialsCompleteExactWireAuthorityAndOwnedBounds ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestInclusionMaterialsPreflightWholeCollectionBeforeNativeWork ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativePQRequestOutageRestoresFrameStateAndBothGasBudgets ' "$RUNNER_TEMP/mode5-native.log"

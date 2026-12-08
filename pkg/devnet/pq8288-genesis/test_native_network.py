@@ -41,7 +41,9 @@ class NativeNetworkTests(unittest.TestCase):
             self.assertIn('--dependency8288.worker-transport', el['command'])
             self.assertIn('67108864', el['command'])
             self.assertFalse(any('--pq8288.' in arg for arg in el['command']))
+            self.assertEqual(services[f'cl-{index}']['entrypoint'], ['/usr/local/bin/lighthouse'])
             signer = services[f'vc-{index}']
+            self.assertEqual(signer['entrypoint'], ['/usr/local/bin/lighthouse'])
             self.assertIn('--pq022-material-dir', signer['command'])
             self.assertIn('--pq022-private-vrf-prefix', signer['command'])
             self.assertNotIn('--initialize-unused-pq-keys', signer['command'])
@@ -199,3 +201,21 @@ class NativeNetworkTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+    def test_interrupted_owned_start_resumes_without_signer_initialization(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = self.value()
+            value.update({'phase': 'starting', 'genesis_validators_root': '0x'+'34'*32})
+            def rpc(value, index, method, params):
+                return {'eth_chainId': hex(native.CHAIN_ID), 'admin_nodeInfo': {'enode': 'owned-enode'}, 'admin_addPeer': True}[method]
+            def rest(value, index, path):
+                return {'data': {'enr': 'owned-enr', 'genesis_validators_root': value['genesis_validators_root']}}
+            with patch.object(native, 'metadata', return_value=value), patch.object(native, 'compose') as compose, \
+                 patch.object(native, 'aggregator_status', return_value={'status': 'ready'}), \
+                 patch.object(native, 'rpc', side_effect=rpc), patch.object(native, 'rest', side_effect=rest), \
+                 patch.object(native, 'status', return_value={'resumed': True}), \
+                 patch.object(native, 'wait_for', side_effect=lambda description, action: action()):
+                self.assertEqual(native.start(root), {'resumed': True})
+                self.assertEqual(value['phase'], 'running')
+                self.assertFalse(any('init' in str(call) for call in compose.call_args_list))

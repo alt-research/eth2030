@@ -2416,3 +2416,15 @@ and has fixed public role-binding checks. All69 operations tests pass normally
 and with Python -O. Incomplete unused materials are retained before a fresh
 creation attempt; no existing key/history/fence is overwritten. Real complete
 provisioning and network acceptance remain open.
+
+## Actual native genesis prepared; explicit CL process entrypoints
+
+The fresh retry completed all16 validator keys, independent builder material,
+actual EL-to-CL genesis and all3 initialized signer databases/fences. Its public
+VRF file is16448 bytes. The first service start exposed another real deployment
+issue: the CL production image inherits a shell CMD and no entrypoint, so a
+Compose argument list alone cannot start it. BN and VC now explicitly invoke
+/usr/local/bin/lighthouse. An owned interrupted start can resume idempotently
+without initialization flags, database removal or fence rollback. All70
+operations controls pass normally and with Python -O. Block/finality/builder
+acceptance remains open; the new genesis and signer histories are retained.

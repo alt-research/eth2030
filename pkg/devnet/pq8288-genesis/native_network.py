@@ -129,13 +129,13 @@ def specification(root, value):
         if index != 1 and value.get('boot_enr'):
             cl_args += ['--boot-nodes', value['boot_enr']]
         services[f'cl-{index}'] = {
-            **common, 'image': value['cl']['id'], 'command': cl_args,
+            **common, 'image': value['cl']['id'], 'entrypoint': ['/usr/local/bin/lighthouse'], 'command': cl_args,
             'environment': {'RAYON_NUM_THREADS': '2'},
             'networks': {'default': {'ipv4_address': ip(20+index)}},
             'volumes': [mount(f'cl-{index}', '/data'), mount('network', '/network', True), mount('jwt.hex', '/jwt.hex', True)],
             'ports': [f'127.0.0.1:{50152+offset+(index-1)*100}:5052']}
         services[f'vc-{index}'] = {
-            **common, 'image': value['cl']['id'], 'environment': {'RAYON_NUM_THREADS': '2'},
+            **common, 'image': value['cl']['id'], 'entrypoint': ['/usr/local/bin/lighthouse'], 'environment': {'RAYON_NUM_THREADS': '2'},
             'volumes': [mount(f'vc-{index}', '/validators'), mount(f'material/vc-{index}', '/material'),
                         mount(f'fences/vc-{index}', '/fences'), mount('keys/password.txt', '/password.txt', True),
                         mount('validators.vrf', '/validators.vrf', True), mount('network', '/network', True)],
@@ -480,8 +480,8 @@ def bootstrap_builder(root):
 
 def start(root):
     value = metadata(root)
-    if value['phase'] not in ['prepared', 'stopped']:
-        raise ValueError('only a complete prepared or cleanly stopped native campaign can start')
+    if value['phase'] not in ['prepared', 'stopped', 'starting']:
+        raise ValueError('only a complete prepared/stopped campaign or interrupted owned start can resume')
     value['phase'] = 'starting'
     write_json(root/'native-campaign.json', value)
     compose(root, 'up', '-d', '--no-deps', '8288-aggregator')

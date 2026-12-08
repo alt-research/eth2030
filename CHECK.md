@@ -1,7 +1,8 @@
 ## Actual native provisioning follow-up
 
 - [x] Fix the first real provisioning wallet-address call and test the actual Keccak primitive/role binding.
-- [ ] Preserve incomplete unused materials and rerun complete genesis/key/history creation.
+- [x] Preserve incomplete unused materials and rerun complete genesis/key/history creation.
+- [x] Bind BN/VC executable entrypoints explicitly and retain data/history/fences on interrupted startup retry.
 - [ ] Start all required native services and accept real block/finality/PQ/builder behavior before final CI/PR.
 
 ## Native independent devnet provisioning

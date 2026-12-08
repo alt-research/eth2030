@@ -1,0 +1,86 @@
+{
+  "checked_date": "2026-12-08",
+  "purpose": "Source review and feasibility only; no PCS implementation or acceptance claimed.",
+  "upstream_main": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+  "open_proof_frame_pr": {
+    "url": "https://github.com/leanEthereum/leanPCS/pull/15",
+    "head": "bd670a9116cd592416e7727ed004498fb8fa53e8",
+    "observed_state": "OPEN"
+  },
+  "sources": [
+    {
+      "path": "README.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/README.md",
+      "sha256": "74feefe556578213f4176835edadab7887486f54e01c4925894199e54cfc763a",
+      "bytes": 200
+    },
+    {
+      "path": "docs/PCS_CLAIM.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/docs/PCS_CLAIM.md",
+      "sha256": "85f99d655374294cb9ed586fba63970ffad7cfb9f44f5202d7e77de5f0d27181",
+      "bytes": 6587
+    },
+    {
+      "path": "docs/README.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/docs/README.md",
+      "sha256": "4b1ff00d2817c9f0ca8d8721f8d1a01743d65fb3e70ddce81ab0d0096388a787",
+      "bytes": 1809
+    },
+    {
+      "path": "eip-draft-mulfield.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/eip-draft-mulfield.md",
+      "sha256": "72910ba18c0b7e8f6419e9c434da259bbedbd2b04cb17fac16082064ced1befc",
+      "bytes": 9277
+    },
+    {
+      "path": "eip-draft_leanPCS.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/eip-draft_leanPCS.md",
+      "sha256": "021c9fe99c6777247dc8cd4c8f78f9178e67f363358a398da5ec76a0f8e90e3b",
+      "bytes": 19751
+    },
+    {
+      "path": "formal/README.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/formal/README.md",
+      "sha256": "26bc94a540a90fd123e39904643cbb46ad943235fd934524eaab9f91dcc062ad",
+      "bytes": 30929
+    },
+    {
+      "path": "formal/WhirBridge-README.md",
+      "revision": "38432076ad4b8154f427f4e0eb851e8f799d8dc3",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/38432076ad4b8154f427f4e0eb851e8f799d8dc3/formal/WhirBridge-README.md",
+      "sha256": "3994c47e20a70fa298fe4dd5c96feacd2a76670c6c5fa06e440bce227386e916",
+      "bytes": 12990
+    },
+    {
+      "path": "README.md",
+      "revision": "bd670a9116cd592416e7727ed004498fb8fa53e8",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/bd670a9116cd592416e7727ed004498fb8fa53e8/README.md",
+      "sha256": "74feefe556578213f4176835edadab7887486f54e01c4925894199e54cfc763a",
+      "bytes": 200
+    },
+    {
+      "path": "eip-draft-mulfield.md",
+      "revision": "bd670a9116cd592416e7727ed004498fb8fa53e8",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/bd670a9116cd592416e7727ed004498fb8fa53e8/eip-draft-mulfield.md",
+      "sha256": "5c17e648ba17afe9b6b4efd1ab28f8a28b610a6b1377376436323a8a37b7f4f5",
+      "bytes": 9252
+    },
+    {
+      "path": "eip-draft_leanPCS.md",
+      "revision": "bd670a9116cd592416e7727ed004498fb8fa53e8",
+      "url": "https://github.com/leanEthereum/leanPCS/blob/bd670a9116cd592416e7727ed004498fb8fa53e8/eip-draft_leanPCS.md",
+      "sha256": "489507fea74671625a2b66c273305adac54980f4996502159b407f9ee048d14d",
+      "bytes": 24789
+    }
+  ],
+  "local_el_checkpoint": "dbfefa99",
+  "existing_profile_unchanged": true,
+  "new_persistent_devnet_started": false,
+  "final_acceptance": false
+}

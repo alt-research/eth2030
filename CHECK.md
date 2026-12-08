@@ -1012,3 +1012,10 @@ identified project choices, not claimed official mainnet parameters.
 
 Detailed gate ownership and negative controls are in
 `docs/designs/eip8288-7188434f/SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md`.
+
+## 2026-12-08: leanPCS feasibility against the proof-frame proposal
+
+- [x] Pin the leanPCS main prototype and open proof-frame PR15; read both draft specifications and the formal coverage boundaries.
+- [x] Compare actual EL protocol-verifier, pure-context, dependency and native aggregation code; distinguish reusable transport from an implemented PCS verifier.
+- [x] Document staged implementation and acceptance gates without replacing the existing PQ/private profiles or claiming final formal verification/mainnet scheduling.
+- [ ] Implement and independently qualify a separately selected leanPCS profile after the native producer/IL/builder gates; current PCS backend remains absent.

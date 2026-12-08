@@ -337,7 +337,7 @@ func adjustedExpLen(expLen, baseLen uint64, data []byte) uint64 {
 	if firstExp.Sign() > 0 {
 		adj = uint64(firstExp.BitLen() - 1)
 	}
-	term, carry := bits.Mul64(expLen-32, 8)
+	carry, term := bits.Mul64(expLen-32, 8)
 	if carry != 0 {
 		return math.MaxUint64
 	}

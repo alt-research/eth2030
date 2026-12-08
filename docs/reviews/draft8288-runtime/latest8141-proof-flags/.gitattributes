@@ -1,0 +1,4 @@
+# Preserve exact captured qualification bytes.
+*.log -text
+*.jsonl -text
+*.err -text

@@ -1,3 +1,31 @@
+## 2026-12-08: Latest8141 zero PROOF flags and original VM fixture recovery
+
+The explicit d44d2fd4 reserved-nonce revision now requires PROOF flags0, including
+its keyed-nonce composition. Earlier claims/keyed profiles retain COMMIT flags
+and unchanged witness/signing/hash semantics; validation never rewrites bytes.
+All5 original latest vectors and prior fixed commitments remain unchanged.
+The source's general arbitrary-body prose conflicts with its recognized-prefix
+text and explicit structural rule8 prohibiting later VERIFY. Keep that precise
+public restriction; general consensus/private IL processing remains separate.
+
+The8 affected packages pass3593 normal and3593 race top-level cases. The47
+original VM fixture tests missing from this checkout were not counted as passes:
+all49 fixture files were recovered from the exact read-only geth gitlink into an
+isolated directory, then all47 original test names and1823 subcases passed in
+both normal and race using freshly compiled test binaries. No reference/vector
+bytes or expected gas/roots changed. An obsolete ECRECOVER ValidKey exclusion
+was removed: EIP2 requires high-S support and the runtime already implemented it.
+Original ModExp vectors exposed10 real failures from reversed Mul64 high/low
+assignment for long exponents. Correct arithmetic retains overflow/allocation
+protections; word-boundary/zero-head/overflow tests and original oracles pass.
+
+Total3640 unique top-level cases executed, no unexecuted original skipped tests,
+no new skips. Vet and a local node build pass. Exact source/fixture hashes, the
+original failures and final logs are in latest8141-proof-flags.json. This is not
+whole-devnet acceptance. Native latest wallet/aggregator flags0 generation,
+remaining scheduler/performance, real builder/request/VRF lifecycle, Dora,
+shipping releases and hosted CI remain open.
+
 ## 2026-12-08: Full-material Engine HTTP capacity and timeout correctness
 
 A real HTTP transport case now carries52,948,120 bytes:16 maximum canonical

@@ -1,0 +1,252 @@
+{
+  "revision": "0cba803fbafb12e9daaea53b76de847842ab3055",
+  "reference_unchanged": true,
+  "files": {
+    "testcases_lt.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_lt.json",
+      "sha256": "f206ba9d56b7ba2a045fddc0a9d514561f7e721a63311341dd5c6d8c631165aa",
+      "bytes": 17983
+    },
+    "testcases_shr.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_shr.json",
+      "sha256": "a8284eedc45c8d6f7f0d91314f20f0a48969dfffa26f6ceddab259378dbe63bb",
+      "bytes": 17983
+    },
+    "testcases_smod.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_smod.json",
+      "sha256": "b05e52b6794b98c2b1e524a832c8d686324ee130529eac93f3832f610cffc984",
+      "bytes": 17983
+    },
+    "testcases_mul.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_mul.json",
+      "sha256": "898101a4070cb950e6193c6971e88a60736bb2e2b4ae825b5321f7036c796466",
+      "bytes": 17983
+    },
+    "testcases_shl.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_shl.json",
+      "sha256": "9588a3b80d64bf4179ee26a6aa742973f3f98ae6bc0d0ce003c3a8a359368212",
+      "bytes": 17983
+    },
+    "testcases_div.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_div.json",
+      "sha256": "c7e36cb724db509f6847d3a7346afa86b9b5f661173db93ba84998b1e997e94b",
+      "bytes": 17983
+    },
+    "testcases_slt.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_slt.json",
+      "sha256": "57f4553a203fdf6bc7708d087ac1a536bbc57965eeff3b89c16d5e012b41f3b0",
+      "bytes": 17983
+    },
+    "testcases_exp.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_exp.json",
+      "sha256": "535143a6d2627b4251f5a59c7afd4dd6853aa987c9a6bfd6df1877e05e8bdcf7",
+      "bytes": 17983
+    },
+    "testcases_add.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_add.json",
+      "sha256": "fe8ca7c112b0cc87b57ace033ddf90e21f48e29a913fd3d3991a99957cc9e47d",
+      "bytes": 17983
+    },
+    "testcases_eq.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_eq.json",
+      "sha256": "f9ead4f7765b8d89e71d415c38b0ad9a9b77af635ddde8a507c5b8b392bb899b",
+      "bytes": 17983
+    },
+    "testcases_xor.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_xor.json",
+      "sha256": "50e47bf7ea8a60a93731db56631a772d982bfa7cee65ed2002314b5f1dd500aa",
+      "bytes": 17983
+    },
+    "testcases_or.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_or.json",
+      "sha256": "9c7d77adf6a56488af636a76dec1a3bcc0f9ee1c02b45c2d4288b6e1e6a3809b",
+      "bytes": 17983
+    },
+    "testcases_sub.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_sub.json",
+      "sha256": "755ed6bc84f0c163ac198213eecb3638333821ec8fe0e69479c6008e8de73d98",
+      "bytes": 17983
+    },
+    "testcases_sdiv.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_sdiv.json",
+      "sha256": "ff601b7501a5a0c1762d8ce83926e905b11983fd01b9111495d98f9d0b17f577",
+      "bytes": 17983
+    },
+    "testcases_signext.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_signext.json",
+      "sha256": "6f59ed697ec1c22b08e636f670861ef94150c5120748b0344df2c805dc45fe28",
+      "bytes": 17983
+    },
+    "testcases_and.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_and.json",
+      "sha256": "0c75b2631036d5f1919a5b125d92e955dbb450a06404ab10ff92d0f1b34f7786",
+      "bytes": 17983
+    },
+    "testcases_byte.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_byte.json",
+      "sha256": "6f8465168cb29451cb9a0c6658ea1c239a3c258f550fd52ced0427c8cbba960a",
+      "bytes": 17983
+    },
+    "testcases_sgt.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_sgt.json",
+      "sha256": "c5e16457c3f4affaab2e8172c4802b3ac261b83bbf3181b575d262f700129bd5",
+      "bytes": 17983
+    },
+    "testcases_sar.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_sar.json",
+      "sha256": "303a751478741bdcc491849cce5fd0df2f1af6f2a3f25f5b4e175f504c738478",
+      "bytes": 17983
+    },
+    "testcases_gt.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_gt.json",
+      "sha256": "6be47d9346799dc805ef4534e1c3d7cc9cfb22067428b7e868ce999a72813b8e",
+      "bytes": 17983
+    },
+    "precompiles/bn256Add.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/bn256Add.json",
+      "sha256": "a5e6e81aceb187e41006a14583a7feebcb03060f9b9f083613271477b9091fae",
+      "bytes": 7957
+    },
+    "precompiles/modexp_eip7883.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/modexp_eip7883.json",
+      "sha256": "b66970a383617ebbd036460547e555967b1ce953e3d2a2f5969d5fdff1719983",
+      "bytes": 73320
+    },
+    "precompiles/blsMapG1.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsMapG1.json",
+      "sha256": "0306496993880223cb3d56a718de6746dc3cfee77dae572b9ba30bbbc64d2b24",
+      "bytes": 53137
+    },
+    "testcases_mod.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/testcases_mod.json",
+      "sha256": "e106ee81090f5cabf9a6afbd00118dd620a8c4ed540423d9b621fbadff30bf27",
+      "bytes": 17983
+    },
+    "precompiles/fail-blsG1Add.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsG1Add.json",
+      "sha256": "240555c02a269e381af81fc58cca0e4a36ef186938d8e994a56da0fd2f9a2ad1",
+      "bytes": 3252
+    },
+    "precompiles/bn256Pairing.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/bn256Pairing.json",
+      "sha256": "1011b31345f6470ebc409b674f0f4a9318ac23e9a0fab5052aee3b77901310f1",
+      "bytes": 19043
+    },
+    "precompiles/fail-blsG2MultiExp.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsG2MultiExp.json",
+      "sha256": "31a6f97c0993dd46da273cc8de4cbf39293cb4a49caae949f37ca97964930dbc",
+      "bytes": 4893
+    },
+    "precompiles/fail-blsG2Mul.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsG2Mul.json",
+      "sha256": "a75ba7cb25b8d13271e0b75e882d8fafe5995d7ca45e79dd14ae035a04d6ae60",
+      "bytes": 4285
+    },
+    "precompiles/blsG1Mul.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsG1Mul.json",
+      "sha256": "617b956de9b3bbbdda8c46d7702c2d82e2c93bc44c4986031875fc826a8e30d2",
+      "bytes": 7752
+    },
+    "precompiles/fail-blsMapG1.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsMapG1.json",
+      "sha256": "2dd3304500423bdf5aa1fa1d3886307f32b88b3cc913727d7ebc8adf0c0e8323",
+      "bytes": 1067
+    },
+    "precompiles/fail-blake2f.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blake2f.json",
+      "sha256": "a0c8bd027888d6e3a098c1c4b98483ae26e5480e93011337add3ad2370abcb70",
+      "bytes": 1759
+    },
+    "precompiles/blsG2Add.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsG2Add.json",
+      "sha256": "dda1457ba7e3d48dc48fc37f827c69d1a76e3b40652ddfb085db8e3914baf5a0",
+      "bytes": 185407
+    },
+    "precompiles/modexp.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/modexp.json",
+      "sha256": "4f7e9a14b39ffdaafcd2ad4b3cca38f45fccfc192bd29eff1e48f6db2eb93902",
+      "bytes": 41476
+    },
+    "precompiles/blsPairing.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsPairing.json",
+      "sha256": "163ca9fe1345bd310afe399350b008e2e649e2e0539caca5fb4e7281e1896f85",
+      "bytes": 330199
+    },
+    "precompiles/fail-blsG1Mul.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsG1Mul.json",
+      "sha256": "54328387084e0419884e06172053e876ac20efedb65a19ea736d778fde516c70",
+      "bytes": 2749
+    },
+    "precompiles/blsG1MultiExp.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsG1MultiExp.json",
+      "sha256": "b2603f681b9695e6ceb3cc7562c3c922b6db709882c26e84050774c0db7ce33a",
+      "bytes": 3596854
+    },
+    "precompiles/ecRecover.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/ecRecover.json",
+      "sha256": "58c02c28fbe2739e13d77444fa6cd44b1109b3eed6a92926681bcbf032576e7d",
+      "bytes": 2024
+    },
+    "precompiles/fail-blsG2Add.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsG2Add.json",
+      "sha256": "a153b084e499c1c4a5ae86c9d09869d6398212e1816ce2d33011c4f6b3e374bd",
+      "bytes": 5812
+    },
+    "precompiles/blsG2Mul.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsG2Mul.json",
+      "sha256": "a7d52d2f6f9031dbce0a5af27b95ac81a500d3f35713b175b6e468c2a518099d",
+      "bytes": 13384
+    },
+    "precompiles/blsG1Add.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsG1Add.json",
+      "sha256": "5422535e26e76c5ce11b463db4efb8031ced35e18062348a6a63bd392c555cac",
+      "bytes": 99391
+    },
+    "precompiles/bn256ScalarMul.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/bn256ScalarMul.json",
+      "sha256": "aed562c718b07d13363748b1311614b5c709b9517a230eb86e347c78bfbdae19",
+      "bytes": 8202
+    },
+    "precompiles/fail-blsMapG2.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsMapG2.json",
+      "sha256": "101e4e994c1c265a8f49b1ea220f7ee9e9b208a63473fcd86a55a0d5e4a2bd37",
+      "bytes": 1584
+    },
+    "precompiles/fail-blsPairing.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsPairing.json",
+      "sha256": "438333fb984ac7adef12bfad2d797f32d7c2480f8eaacf21bed16ae22453bf79",
+      "bytes": 13379
+    },
+    "precompiles/p256Verify.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/p256Verify.json",
+      "sha256": "72be71957c3e4292d874b3e2a6a2fc2142524433b01cb9a9552b9bb2528c214d",
+      "bytes": 443336
+    },
+    "precompiles/blake2F.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blake2F.json",
+      "sha256": "1a53af443a6312e1d5ffb4f6185de8a80ba090aca00f154b6cabea74ee1c1f69",
+      "bytes": 3325
+    },
+    "precompiles/blsMapG2.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsMapG2.json",
+      "sha256": "8e3aa0a738693ef2b2eac2f12dfad9252642c30129bf8bfeab79dd59e7186700",
+      "bytes": 93661
+    },
+    "precompiles/fail-blsG1MultiExp.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/fail-blsG1MultiExp.json",
+      "sha256": "68d9429031d410a16493dc13e0be795dd0ff603609dfc943f016c4b85438ce36",
+      "bytes": 3104
+    },
+    "precompiles/modexp_eip2565.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/modexp_eip2565.json",
+      "sha256": "efc968652f64694616969a4d136f5c5d050fc754cb2d8aeb8b98601be136ea96",
+      "bytes": 74282
+    },
+    "precompiles/blsG2MultiExp.json": {
+      "url": "https://raw.githubusercontent.com/ethereum/go-ethereum/0cba803fbafb12e9daaea53b76de847842ab3055/core/vm/testdata/precompiles/blsG2MultiExp.json",
+      "sha256": "f9b3fabe719b89883be935d7482805ac1fe734419e5ec77707dc262b0fdad926",
+      "bytes": 2477758
+    }
+  },
+  "failures": {}
+}

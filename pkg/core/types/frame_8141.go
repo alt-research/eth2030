@@ -241,8 +241,14 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 			if tx.proofModeAuthority != nil && tx.proofModeAuthority.Load() != 0 && tx.proofModeAuthority.Load() != uint32(p.proofMode) {
 				return errors.New("PROOF transaction is bound to another revision")
 			}
+			proofFlags := uint8(ProofCommitFlag12714)
+			if extensions.ReservedNonceKeys8141 {
+				// EIP8141@d44d2fd4 requires PROOF flags == 0. Earlier
+				// claims/keyed profiles retain their original COMMIT rule.
+				proofFlags = 0
+			}
 			for _, f := range p.Frames {
-				if f.Mode == p.ProofMode() && f.Flags & ^uint8(ProofCommitFlag12714) != 0 {
+				if f.Mode == p.ProofMode() && f.Flags & ^proofFlags != 0 {
 					return errors.New("latest PROOF forbids READ/reserved flags")
 				}
 			}

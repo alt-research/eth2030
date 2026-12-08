@@ -1,3 +1,11 @@
+## 2026-12-08: Latest8141 PROOF flag gate and public-body source audit
+
+- [x] Enforce flags==0 under the explicit d44d2fd4 reserved-nonce revision, including its keyed composition; retain historical COMMIT and READ rules under their original profiles.
+- [x] Exercise old/new wire/profile boundaries and unchanged upstream hashes; run affected regressions, race, vet and local node build before committing.
+- [x] Replay every missing original VM fixture from the exact read-only geth pin in an isolated fixture directory; remove the obsolete high-S ECRECOVER exclusion per EIP2 without changing any vector or runtime rule.
+- [x] Correct the long-exponent Mul64 high/low result ordering exposed by10 original EIP2565 fixtures; retain exact fixture outputs/gas and existing overflow protections.
+- [x] Record the source's public-body wording conflict: lines934/general wording says arbitrary body, but recognized-prefix text and explicit structural rule8 forbid later VERIFY. Preserve the explicit public restriction while retaining general consensus/private IL execution.
+
 ## 2026-12-08: General consensus IL validation prefix
 
 - [x] Follow latest8141 dynamic prefix through first surviving payer approval, preserving arbitrary consensus-valid pre-payment shapes and failures.
@@ -5,7 +13,7 @@
 - [x] Recompute retained native verdicts under a new predicate version; do not reuse compact old-version FULL authority.
 - [x] Add genuine PROOF/native-material controls for pre-payment effects/reverts, late VERIFY, cancellation and both gas pools; run affected normal/race/native checks and retain evidence.
 
-- [ ] Audit latest8141 public post-payment validation policy and PROOF flag/hash details separately without reinterpreting historical profiles.
+- [x] Audit latest8141 public post-payment policy/PROOF flags and hash details: preserve explicit public rule8, enforce latest zero flags separately and retain every historical profile.
 
 ## 2026-12-08: Latest EIP8141 reserved nonce-key layout
 

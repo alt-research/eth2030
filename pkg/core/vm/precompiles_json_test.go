@@ -131,12 +131,8 @@ func TestJsonEcRecover(t *testing.T) {
 	p := getPrecompile(1)
 	for _, tc := range fixtures {
 		t.Run(tc.Name, func(t *testing.T) {
-			if tc.Name == "ValidKey" {
-				// Our ecrecover uses homestead=true for ValidateSignatureValues,
-				// but the precompile should use homestead=false (tighter s values
-				// only apply to transaction signatures, not the precompile).
-				t.Skip("ecrecover uses homestead=true; fixture has s > secp256k1N/2")
-			}
+			// EIP2 keeps high-S signatures valid in ECRECOVER. The runtime
+			// already uses homestead=false; retain the original ValidKey oracle.
 			runPrecompileOutputTest(t, p, tc)
 			runPrecompileGasTest(t, p, tc)
 		})

@@ -91,3 +91,28 @@ func TestMemoryExpansionHugeGasNoOOM(t *testing.T) {
 		t.Fatal("huge memory expansion succeeded with uncapped gas")
 	}
 }
+
+// EIP198 defines the long exponent's iteration count as its extra bytes
+// times8 plus the first word's highest-bit index. EIP2565 retains this count.
+func TestAdjustedExpLenLongExponentBoundaries(t *testing.T) {
+	head := make([]byte, 32)
+	head[0] = 0x80
+	for _, tc := range []struct {
+		name   string
+		length uint64
+		head   []byte
+		want   uint64
+	}{
+		{"short_word", 32, head, 255},
+		{"one_extra_byte", 33, head, 263},
+		{"zero_head_one_extra_byte", 33, nil, 8},
+		{"zero_head_full_extra_word", 64, nil, 256},
+		{"length_overflow", math.MaxUint64, nil, math.MaxUint64},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := adjustedExpLen(tc.length, 0, tc.head); got != tc.want {
+				t.Fatalf("adjusted exponent = %d, want %d", got, tc.want)
+			}
+		})
+	}
+}

@@ -173,6 +173,16 @@ def tool(root, value, role, executable, *args, timeout=180):
                   '-v', f'{root}:/campaign', value[role]['id'], *args, timeout=timeout)
 
 
+
+def wallet_address(kind, public_key):
+    if kind not in ['dependency', 'proof']:
+        raise ValueError('unsupported native wallet role')
+    raw = verify.data(public_key)
+    if len(raw) != 32 or not any(raw):
+        raise ValueError('native wallet requires a nonzero32-byte public key')
+    return '0x'+verify.digest(('eth2030-native-'+kind).encode()+raw)[-20:].hex()
+
+
 def create(root, el_image, cl_image, dora_image, delay=900, port_offset=0):
     if root.is_symlink() or root.resolve() != root or delay < 300:
         raise ValueError('new canonical root and sufficient genesis initialization time required')
@@ -209,7 +219,7 @@ def create(root, el_image, cl_image, dora_image, delay=900, port_offset=0):
              '--signer-sha256', value['offline_signer_sha256'], '--out', '/campaign/'+directory)
         public = json.loads((root/directory/'public.json').read_text())
         # Stable public address derived from a fresh random key, not a test seed.
-        address = '0x'+verify.keccak(('eth2030-native-'+kind).encode()+bytes.fromhex(public['public_key'][2:]))[-20:].hex()
+        address = wallet_address(kind, public['public_key'])
         wallets.append({'address': address, 'public_key': public['public_key'], 'recovery_key': '0x'+'00'*32, 'kind': kind})
     value['wallets'] = wallets
     definitions = {1: [], 2: []}

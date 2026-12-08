@@ -1,3 +1,9 @@
+## Actual native provisioning follow-up
+
+- [x] Fix the first real provisioning wallet-address call and test the actual Keccak primitive/role binding.
+- [ ] Preserve incomplete unused materials and rerun complete genesis/key/history creation.
+- [ ] Start all required native services and accept real block/finality/PQ/builder behavior before final CI/PR.
+
 ## Native independent devnet provisioning
 
 - [x] Add a separate offline SDK022 SPHINCS helper; proving/verification IPC never accepts secrets.

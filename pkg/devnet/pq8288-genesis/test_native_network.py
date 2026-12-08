@@ -18,6 +18,15 @@ class NativeNetworkTests(unittest.TestCase):
                 'dora': {'id': 'sha256:'+'33'*32, 'source': '3'*40},
                 'wallets': [{'address': '0x'+'55'*20}]}
 
+    def test_actual_wallet_address_primitive_and_role_binding(self):
+        key = '0x'+'11'*32
+        self.assertEqual(native.wallet_address('dependency', key), '0x8b4c2b9060fcd4208edffb1137bbd42d5832bee1')
+        self.assertEqual(native.wallet_address('proof', key), '0x8909d13de449bd09ab705e781a22a8bc26380de2')
+        for kind, public in [('unknown', key), ('dependency', '0x'+'00'*32),
+                             ('proof', '0x'+'11'*31), ('proof', '0x'+'11'*33), ('proof', 'invalid')]:
+            with self.assertRaises(ValueError):
+                native.wallet_address(kind, public)
+
     def test_native_services_are_complete_and_secret_mounts_are_separated(self):
         value = self.value()
         config = native.specification(Path('/owned/native'), value)

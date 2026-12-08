@@ -2405,3 +2405,14 @@ source/binary hashes and original build/runtime logs are in native-el-shipping.j
 This is shipping/component evidence, not full persistent-network acceptance.
 Prover optimization and the1000ms target remain deferred at the user's request.
 Native Dora and real full genesis/signers/builder/finality acceptance remain open.
+
+## First real native provisioning defect
+
+The first actual create run stopped immediately after generating wallet0:
+the script called verify.keccak (the imported module) instead of verify.digest.
+No genesis, CL signer history, chain or long-lived service was started. The
+address helper now calls the real digest primitive, validates key/role inputs,
+and has fixed public role-binding checks. All69 operations tests pass normally
+and with Python -O. Incomplete unused materials are retained before a fresh
+creation attempt; no existing key/history/fence is overwritten. Real complete
+provisioning and network acceptance remain open.

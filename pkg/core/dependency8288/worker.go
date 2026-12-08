@@ -145,6 +145,8 @@ type Runner struct {
 	cancel            context.CancelFunc
 	mu                sync.Mutex
 	closed            bool
+	closeOnce         sync.Once
+	workers           chan *workerSession
 	jobs              sync.WaitGroup
 }
 
@@ -154,6 +156,18 @@ func NewRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int) (*Runner
 	return NewRunnerWithProver(binary, expectedSHA256, vk, maxJobs, nil)
 }
 func NewRunnerWithProver(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *RemoteProver) (*Runner, error) {
+	return newRunner(binary, expectedSHA256, vk, maxJobs, prover, false)
+}
+
+// NewPersistentRunner retains a bounded pool of immutable hash-pinned workers.
+// Framing is explicit; unsupported or broken workers never trigger a fallback.
+func NewPersistentRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int) (*Runner, error) {
+	return NewPersistentRunnerWithProver(binary, expectedSHA256, vk, maxJobs, nil)
+}
+func NewPersistentRunnerWithProver(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *RemoteProver) (*Runner, error) {
+	return newRunner(binary, expectedSHA256, vk, maxJobs, prover, true)
+}
+func newRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *RemoteProver, persistent bool) (*Runner, error) {
 	expected, err := hex.DecodeString(expectedSHA256)
 	if err != nil || len(expected) != 32 || vk == ([32]byte{}) || maxJobs < 1 || maxJobs > 16 {
 		return nil, errors.New("invalid native worker configuration")
@@ -199,20 +213,43 @@ func NewRunnerWithProver(binary, expectedSHA256 string, vk [32]byte, maxJobs int
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	ok = true
-	return &Runner{binary: path, directory: dir, workerSHA256: hex.EncodeToString(expected), prover: prover, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}, nil
+	runner := &Runner{binary: path, directory: dir, workerSHA256: hex.EncodeToString(expected), prover: prover, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}
+	if persistent {
+		runner.workers = make(chan *workerSession, maxJobs)
+		for range maxJobs {
+			runner.workers <- nil
+		}
+	}
+	return runner, nil
 }
 func (r *Runner) Close() {
-	r.mu.Lock()
-	r.closed = true
-	r.cancel()
-	r.mu.Unlock()
-	r.jobs.Wait()
-	if r.prover != nil {
-		r.prover.Close()
-	}
-	os.RemoveAll(r.directory)
+	r.closeOnce.Do(func() {
+		r.mu.Lock()
+		r.closed = true
+		r.cancel()
+		r.mu.Unlock()
+		r.jobs.Wait()
+		if r.workers != nil {
+			for range cap(r.workers) {
+				if worker := <-r.workers; worker != nil {
+					worker.close()
+				}
+			}
+		}
+		if r.prover != nil {
+			r.prover.Close()
+		}
+		os.RemoveAll(r.directory)
+	})
 }
 func (r *Runner) VerifyingKey() [32]byte { return r.vk }
+
+func (r *Runner) WorkerTransport() string {
+	if r.workers != nil {
+		return "framed-v1"
+	}
+	return "serve-one"
+}
 
 type boundedOutput struct {
 	bytes.Buffer
@@ -256,6 +293,8 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 		if err != nil {
 			return out, err
 		}
+	} else if r.workers != nil {
+		return r.callPersistent(job, req, raw)
 	} else {
 		command := exec.CommandContext(job, r.binary, "--serve-one")
 		command.Stdin = bytes.NewReader(raw)
@@ -267,6 +306,11 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 		}
 		result = output.Bytes()
 	}
+	return r.decodeResponse(req, result)
+}
+
+func (r *Runner) decodeResponse(req request, result []byte) (response, error) {
+	var out response
 	d := json.NewDecoder(bytes.NewReader(result))
 	d.DisallowUnknownFields()
 	if err := d.Decode(&out); err != nil {
@@ -292,6 +336,9 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 			return out, ErrUnavailable
 		}
 	case "invalid":
+		if len(out.Proof)+len(out.Claims) != 0 {
+			return out, ErrUnavailable
+		}
 		if req.Action == "verify" || req.Action == "verify_header" || req.Action == "verify_direct" || req.Action == "verify_xmss" {
 			return out, ErrRejected
 		}
@@ -306,11 +353,21 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 	return out, nil
 }
 func (r *Runner) Ready(ctx context.Context) error {
-	_, err := r.call(ctx, request{Version: ProtocolVersion, Action: "ready"})
-	if err == nil && r.prover != nil {
+	count := 1
+	if r.workers != nil {
+		count = cap(r.workers)
+	}
+	// Startup warms every local session before advertising readiness. FIFO
+	// checkout/return visits each slot while no public work is being served.
+	for range count {
+		if _, err := r.call(ctx, request{Version: ProtocolVersion, Action: "ready"}); err != nil {
+			return err
+		}
+	}
+	if r.prover != nil {
 		return r.prover.Ready(ctx)
 	}
-	return err
+	return nil
 }
 func (r *Runner) VerifyHeader(ctx context.Context, proof []byte, digest types.Hash) error {
 	if len(proof) == 0 || len(proof) > MaxProofBytes {

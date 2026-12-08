@@ -471,3 +471,28 @@ func TestPQPackageDiscoveryFlagsSelectActualProtocols(t *testing.T) {
 		t.Fatal("invalid discovery option accepted")
 	}
 }
+
+func TestParseFlagsDependency8288WorkerTransportStaysExplicit(t *testing.T) {
+	for _, transport := range []string{"serve-one", "framed-v1", "unsupported"} {
+		cfg, exit, code := parseFlags([]string{"--dependency8288.worker-transport", transport})
+		if exit || code != 0 || cfg.Dependency8288WorkerTransport != transport {
+			t.Fatal("worker transport flag was lost", transport, exit, code)
+		}
+		err := cfg.Validate()
+		if (transport == "unsupported") != (err != nil) {
+			t.Fatal("transport validation silently changed the selected protocol", transport, err)
+		}
+	}
+}
+
+func TestHelpExitsSuccessfullyWithoutInitializingNodeStorage(t *testing.T) {
+	for _, help := range []string{"-h", "--help"} {
+		directory := filepath.Join(t.TempDir(), "must-not-be-initialized")
+		if code := run([]string{"--datadir", directory, help}); code != 0 {
+			t.Fatal("documented help cannot be used as an operations verification step", help, code)
+		}
+		if _, err := os.Stat(directory); !os.IsNotExist(err) {
+			t.Fatal("help initialized storage", err)
+		}
+	}
+}

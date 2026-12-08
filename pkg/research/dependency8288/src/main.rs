@@ -1,3 +1,5 @@
+mod framing;
+
 use eth2030_dependency8288_worker::*;
 use serde::{Deserialize, Serialize};
 use std::io::{Read, Write};
@@ -130,6 +132,21 @@ fn serve() -> Result<(), Box<dyn std::error::Error>> {
     let request: Request = serde_json::from_slice(&raw)?;
     let response = execute(request)?;
     serde_json::to_writer(std::io::stdout().lock(), &response)?;
+    Ok(())
+}
+
+fn serve_framed() -> Result<(), Box<dyn std::error::Error>> {
+    // Cache the pinned program and thread pool once for this process. Request
+    // semantics, VK, proof protocol and local verification remain unchanged.
+    lean_vm::setup(2);
+    let mut input = std::io::stdin().lock();
+    let mut output = std::io::stdout().lock();
+    while let Some(raw) = framing::read_frame(&mut input, 64 << 20)? {
+        let request: Request = serde_json::from_slice(&raw)?;
+        let response = execute(request)?;
+        let bytes = serde_json::to_vec(&response)?;
+        framing::write_frame(&mut output, &bytes, 32 << 20)?;
+    }
     Ok(())
 }
 
@@ -328,6 +345,7 @@ fn main() {
     let args: Vec<_> = std::env::args().collect();
     let result = match args.as_slice() {
         [_, flag] if flag == "--serve-one" => serve(),
+        [_, flag] if flag == "--serve-framed-v1" => serve_framed(),
         [_, flag, directory] if flag == "--qualify" => qualify(directory),
         [_, flag, path] if flag == "--public-sphincs-fixture" => public_sphincs_fixture(path),
         [_, flag] if flag == "--public-pq-request-fixtures" => {
@@ -335,7 +353,7 @@ fn main() {
                 serde_json::to_writer(std::io::stdout().lock(), &fixtures).map_err(Into::into)
             })
         }
-        _ => Err("usage: dependency8288-worker --serve-one | --qualify DIRECTORY | --public-sphincs-fixture MESSAGE_JSON | --public-pq-request-fixtures".into()),
+        _ => Err("usage: dependency8288-worker --serve-one | --serve-framed-v1 | --qualify DIRECTORY | --public-sphincs-fixture MESSAGE_JSON | --public-pq-request-fixtures".into()),
     };
     if let Err(error) = result {
         eprintln!("dependency8288-worker: {error}");

@@ -1118,3 +1118,10 @@ Detailed gate ownership and negative controls are in
 - [ ] Add Dora's separate1556-byte/PTC32/8 codec and explicit profile dispatch while preserving old codecs and roots.
 - [ ] Replace the launch path for the new independent genesis with EL/CL/VC/native builder/dependency8288 aggregation/Dora and per-step verification.
 - [ ] Run the complete fresh private network only after implementation gates close; final exact-head CI before review-ready PRs.
+
+## Reusable native8288 worker sessions
+
+- [x] Add explicit bounded framed transport with standalone Rust boundary controls, preserving serve-one and SDK/proof/profile identity; genuine executable qualification remains below.
+- [x] Connect explicit bounded reusable sessions to production node/service selection without changing retained defaults or adding fallback.
+- [x] Kill and drain canceled/broken sessions before reuse; actual process transport doubles and442 executed normal/race cases pass.
+- [ ] Qualify genuine SDK direct/recursive/prune/merge and negative controls plus cold/warm timings; retain1000ms scheduling as a measured gate.

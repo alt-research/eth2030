@@ -32,6 +32,7 @@ func run(ctx context.Context, args []string, output, diagnostic io.Writer) error
 	flags.SetOutput(diagnostic)
 	listen := flags.String("listen", "127.0.0.1:8390", "private proof service listen address")
 	worker := flags.String("worker", "", "native worker executable")
+	transport := flags.String("worker-transport", "serve-one", "serve-one (retained default) or framed-v1 (bounded warm worker sessions)")
 	digest := flags.String("worker-sha256", "", "worker's actual SHA256 build receipt")
 	tokenFile := flags.String("token-file", "", "private file containing 32 hex-encoded authentication bytes")
 	jobs := flags.Int("jobs", 2, "maximum concurrent admitted public jobs (1..16)")
@@ -49,6 +50,9 @@ func run(ctx context.Context, args []string, output, diagnostic io.Writer) error
 	if *version {
 		_, err := fmt.Fprintf(output, "dependency8288-aggregator source=%s sdk=%s protocol=%d proof_protocol=%d profile=%s\n", commit, dependency8288.LeanVMRevision, dependency8288.ProtocolVersion, dependency8288.ProofProtocol, dependency8288.Profile)
 		return err
+	}
+	if *transport != "serve-one" && *transport != "framed-v1" {
+		return errors.New("worker transport must be serve-one or framed-v1")
 	}
 	token, err := dependency8288.ReadProverTokenFile(*tokenFile)
 	if err != nil {
@@ -68,7 +72,11 @@ func run(ctx context.Context, args []string, output, diagnostic io.Writer) error
 		}
 		return json.NewEncoder(output).Encode(status)
 	}
-	runner, err := dependency8288.NewRunner(*worker, *digest, [32]byte(types.HexToHash(dependency8288.VerificationKeyHex)), *jobs)
+	constructor := dependency8288.NewRunner
+	if *transport == "framed-v1" {
+		constructor = dependency8288.NewPersistentRunner
+	}
+	runner, err := constructor(*worker, *digest, [32]byte(types.HexToHash(dependency8288.VerificationKeyHex)), *jobs)
 	if err != nil {
 		return err
 	}
@@ -89,6 +97,7 @@ func run(ctx context.Context, args []string, output, diagnostic io.Writer) error
 	}
 	defer listener.Close()
 	slog.SetDefault(slog.New(slog.NewJSONHandler(output, nil)))
+	slog.Info("native aggregation worker configured", "transport", runner.WorkerTransport(), "jobs", *jobs)
 	serving, stopServing := context.WithCancel(ctx)
 	defer stopServing()
 	server := &http.Server{

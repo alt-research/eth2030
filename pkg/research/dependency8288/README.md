@@ -5,7 +5,7 @@ SDK0.19.2/proof protocol1/IPC2. This independently pinned backend uses SDK0.22.0
 at `9d84a9bf3f07f812c6ad7b7126787defa8db61f4`, proof protocol5 and IPC3. Neither
 proof format is substituted for the other during retained-chain recovery.
 
-`cargo build --release --locked` builds the standalone disposable worker. Its
+`cargo build --release --locked` builds the standalone worker. Its
 serving API accepts public proof material only. `--qualify DIRECTORY` creates
 explicitly public deterministic signatures and genuine proofs for qualification;
 its fixture seed must never be used for a funded wallet.
@@ -114,3 +114,30 @@ public `--qualify` SPHINCS seed. It accepts no secret/key parameter and is not
 an IPC or HTTP action. Mandatory native wallet component tests use it to sign
 the exact transaction signature hash. Never use this public key for funds.
 The serving API continues to accept only public proving/verification material.
+
+## Explicit reusable worker sessions
+
+The same pinned binary retains `--serve-one` and also supports
+`--serve-framed-v1`. Framed IPC has a four-byte big-endian length followed by
+one exact JSON request/response. Requests are bounded at64 MiB and responses at
+32 MiB before allocation; zero, oversized or truncated frames terminate the
+stream. IPC3, SDK/proof identity, native VK and cryptographic checks are unchanged.
+No signing or private-key operation is added to serving.
+
+`NewPersistentRunner[WithProver]` keeps at most the configured job count of
+private hash-verified child processes. Startup readiness warms each session;
+ordinary jobs reuse its SDK program/thread pool. Cancellation, timeout, broken
+framing/JSON or a wrong receipt closes the pipes, kills the child and waits for
+exit before its slot can be reused. Shutdown drains active and idle sessions.
+A well-shaped native negative verification result retains its INVALID/REJECTED
+classification and may reuse the process; local transport failures remain
+unavailable. Proof generation still undergoes independent local verification.
+
+The EL flag `--dependency8288.worker-transport framed-v1` and aggregation-service
+flag `--worker-transport framed-v1` select this mode explicitly. Empty/`serve-one`
+EL configuration and the service's `serve-one` default preserve retained worker
+compatibility. Unsupported modes fail, with no automatic protocol fallback.
+Our new-genesis runner must select `framed-v1` at both ends and record the actual
+worker receipt and startup transport log. Component transport doubles do not
+establish native proving speed; cold/warm/changed-round measurements remain
+mandatory before reporting the1000ms aggregation target as achieved.

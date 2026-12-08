@@ -8,6 +8,8 @@
 package main
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -131,6 +133,9 @@ func parseFlags(args []string) (node.Config, bool, int) {
 	showVersion := fs.Bool("version", false, "print version and exit")
 
 	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return cfg, true, 0
+		}
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return cfg, true, 2
 	}
@@ -164,6 +169,7 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.StringVar(&cfg.SyncMode, "syncmode", cfg.SyncMode, "sync mode (full, snap)")
 	fs.StringVar(&cfg.Dependency8288Worker, "dependency8288.worker", cfg.Dependency8288Worker, "pinned SDK protocol5 worker for the independent mode5 genesis")
 	fs.StringVar(&cfg.Dependency8288WorkerSHA256, "dependency8288.worker-sha256", cfg.Dependency8288WorkerSHA256, "SHA-256 from the protocol5 worker build receipt")
+	fs.StringVar(&cfg.Dependency8288WorkerTransport, "dependency8288.worker-transport", cfg.Dependency8288WorkerTransport, "serve-one (retained default) or framed-v1 (bounded warm worker sessions)")
 	fs.IntVar(&cfg.Dependency8288WorkerJobs, "dependency8288.worker-jobs", cfg.Dependency8288WorkerJobs, "maximum concurrent mode5 worker jobs (default1)")
 	fs.StringVar(&cfg.Dependency8288ProverURL, "dependency8288.prover-url", cfg.Dependency8288ProverURL, "independent SDK0.22 mode5 proving service; verification remains local")
 	fs.StringVar(&cfg.Dependency8288ProverToken, "dependency8288.prover-token", cfg.Dependency8288ProverToken, "path to the mode5 service authentication token")

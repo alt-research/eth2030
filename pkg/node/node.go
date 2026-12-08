@@ -402,7 +402,11 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 				return nil, err
 			}
 		}
-		runner, err := dependency8288.NewRunnerWithProver(config.Dependency8288Worker, config.Dependency8288WorkerSHA256, [32]byte(chainConfig.Dependency8288.VerifyingKey), jobs, prover)
+		constructor := dependency8288.NewRunnerWithProver
+		if config.Dependency8288WorkerTransport == "framed-v1" {
+			constructor = dependency8288.NewPersistentRunnerWithProver
+		}
+		runner, err := constructor(config.Dependency8288Worker, config.Dependency8288WorkerSHA256, [32]byte(chainConfig.Dependency8288.VerifyingKey), jobs, prover)
 		if err != nil {
 			if prover != nil {
 				prover.Close()
@@ -410,7 +414,8 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 			return nil, err
 		}
 		n.dependency8288Runner = runner
-	} else if config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 || config.Dependency8288ProverURL != "" || config.Dependency8288ProverToken != "" {
+		slog.Info("mode5 native worker configured", "transport", runner.WorkerTransport(), "jobs", jobs)
+	} else if config.Dependency8288WorkerTransport != "" || config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 || config.Dependency8288ProverURL != "" || config.Dependency8288ProverToken != "" {
 		return nil, errors.New("mode5 worker flags require the independent dependency8288 genesis profile")
 	}
 	if chainConfig.IsPQ8288(genesis.Time()) || chainConfig.IsDependency8288(genesis.Time()) && chainConfig.IsPQRequests(genesis.Time()) && !chainConfig.IsNativePQRequests(genesis.Time()) {

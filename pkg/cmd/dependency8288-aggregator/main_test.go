@@ -69,3 +69,11 @@ func TestHealthCommandAuthenticatesAndChecksActualWorkerIdentity(t *testing.T) {
 		t.Fatal("health command exposed authentication material")
 	}
 }
+
+func TestWorkerTransportCannotSilentlySelectAnUnsupportedProtocol(t *testing.T) {
+	var output, diagnostic bytes.Buffer
+	err := run(context.Background(), []string{"--worker-transport", "unsupported"}, &output, &diagnostic)
+	if err == nil || !strings.Contains(err.Error(), "worker transport") {
+		t.Fatal("unsupported worker transport was not rejected before token/native work", err)
+	}
+}

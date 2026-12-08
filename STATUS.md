@@ -2324,3 +2324,21 @@ standalone-builder qualification and exact deployment build gates, remaining
 round scheduling/resource/performance work, and confirmed Dora2404/native-profile
 and legacy launch-runner gaps. Existing private implementations and roots remain.
 No new persistent devnet or review-ready PR starts before these gates close.
+
+## Reusable native worker transport component checkpoint
+
+Added explicit framed-v1 worker sessions while retaining serve-one, old constructor
+behavior and retained node/service defaults. Each bounded slot owns a private
+hash-pinned child. Readiness warms the sessions; cancellation, timeout, broken
+framing/JSON/receipt and shutdown kill and Wait before reuse. Genuine negative
+verification replies keep their rejection meaning; malformed negative replies
+remain unavailable. Public IPC retains SDK0.22/proof5/IPC3 identity and adds no
+signing or secret input. Node/service flags explicitly select the new transport.
+
+442 distinct host cases pass normally and with race, plus four standalone Rust
+framing controls; vet and both host CLI links pass. An existing node help exit
+error was fixed and tested without initializing storage. Six original external
+fixture/live opt-ins were not counted as passes and remain later qualification.
+See native-worker-sessions-component.json. Actual framed SDK binary/proof/PoP
+acceptance and cold/warm timings remain open; no1000ms SLA or full-network success
+is claimed. CL exact-source shipping verification continues independently.

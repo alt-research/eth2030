@@ -198,10 +198,6 @@ class NativeNetworkTests(unittest.TestCase):
             self.assertEqual(events, ['fenced-native-request', 'builder-preregistration', 'confirmed-builder-preregistration',
                                       'builder-deposit', 'confirmed-builder-deposit'])
 
-
-if __name__ == '__main__':
-    unittest.main()
-
     def test_interrupted_owned_start_resumes_without_signer_initialization(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -219,3 +215,7 @@ if __name__ == '__main__':
                 self.assertEqual(native.start(root), {'resumed': True})
                 self.assertEqual(value['phase'], 'running')
                 self.assertFalse(any('init' in str(call) for call in compose.call_args_list))
+
+
+if __name__ == '__main__':
+    unittest.main()

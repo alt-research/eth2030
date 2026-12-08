@@ -2425,6 +2425,24 @@ VRF file is16448 bytes. The first service start exposed another real deployment
 issue: the CL production image inherits a shell CMD and no entrypoint, so a
 Compose argument list alone cannot start it. BN and VC now explicitly invoke
 /usr/local/bin/lighthouse. An owned interrupted start can resume idempotently
-without initialization flags, database removal or fence rollback. All70
-operations controls pass normally and with Python -O. Block/finality/builder
+without initialization flags, database removal or fence rollback. The initial rerun passed69 controls; the interrupted-start test placement
+was subsequently corrected so that discovery executes it. Block/finality/builder
 acceptance remains open; the new genesis and signer histories are retained.
+
+## Real native network and independent live audit driver
+
+The fresh genesis and both EL/CL pairs plus both8-key VCs, mandatory independent
+aggregator and native Dora are running. Both CLs agree on genesis and have an
+actual connected peer; the execution engines are nonoptimistic/online. This is
+startup evidence only: the first native IL-duties requests exposed a remaining
+CL BLS-only key lookup, so complete IL/builder acceptance is not claimed yet.
+
+Added native_audit.py for actual nonempty mode5 blocks: unchanged opaque MPT
+wire, latest identifying hashes, private SDK022 key/message statement and25-field
+header are checked independently, then the exact shipped real SDK validates the
+proof and rejects corrupted bytes/changed claims. Actual native beacon-header
+signatures, carried leaves and changed-message rejection are also checked with
+the real SDK. The manual header merkleizer agrees with unchanged independent
+PQ780d3d1f fixtures. All74 operations tests pass normally and under Python -O,
+including the now correctly discovered interrupted-start test. Live audit output
+remains a separate required gate; dummy encoding fixtures are not live evidence.

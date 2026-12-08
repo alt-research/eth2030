@@ -266,6 +266,22 @@ envelope 对应的执行块。mode1 wrapper 要携带真实递归 STARK；mode0 
 PROOF 钱包改用 `kind=proof`、对应 sender 和 `wallet-1`，提交输出中的 `transaction`
 到 `eth_sendRawTransaction`。不要把 mode5 declaration 当作 HASCLAIM 已验证 claim。
 
+实际收据出现后，使用独立只读验收器核验该执行块。先从你刚提交交易的
+`eth_getTransactionReceipt` 取 `blockHash`，填入 `PQ_BLOCK_HASH`：
+
+```bash
+export PQ_BLOCK_HASH=0x实际收据中的完整执行块哈希
+"$PQ_BUILD/venv/bin/python" "$PQ_EL/pkg/devnet/pq8288-genesis/native_audit.py" \
+  --root "$PQ_ROOT" --block-hash "$PQ_BLOCK_HASH" \
+  --output "$PQ_ROOT/captures/native-mode5-audit.json"
+```
+
+验证：两个 EL 确认同一 canonical 执行块；独立 header/MPT/交易 ID/依赖摘要一致；
+实际 SDK 接受真实聚合证明，拒绝破坏后的 proof 和 statement；两套 CL 保留同一原生
+beacon block，真实 XMSS 签名通过，改变消息后失败。报告中的叶索引必须来自1556-byte
+签名，不能从 slot 推算。该脚本不提交交易、不修改签名历史；性能目标已按要求暂缓。
+输出文件采用独占创建，重复验收请使用新的文件名保留旧证据。
+
 ## 8. 展示和最终验收
 
 ```bash

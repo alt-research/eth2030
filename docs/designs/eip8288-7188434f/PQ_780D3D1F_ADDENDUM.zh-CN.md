@@ -4,6 +4,10 @@
 旧BLS/PQ2404类型及其预期根值保留。这里只规划我们自己的独立8288/PQC网络；
 完整实现和组件检查闭环以前，不启动新的持久devnet，不提交review-ready PR。
 
+后续 producer/PQ IL 的分项门槛和新一轮组件结果见
+[SDK0.22 producer 与 PQ IL/builder 剩余接入门槛](SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md)。
+该补充不会把组件通过标为完整 devnet 通过。
+
 ## 最新来源和边界
 
 - EIP8288仍固定为`7188434ff8a816c192663fb8b150ae344ad52fa3`。

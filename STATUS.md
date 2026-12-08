@@ -2043,3 +2043,17 @@ EL SDK0.22 registration/PoP, performance, wallet tooling, Dora and whole-network
 qualification remain open. All120 runtime final-acceptance flags remain false;
 no new persistent network or review-ready PR was started. See
 PQ_780D3D1F_ADDENDUM.zh-CN.md and the updated gap audit.
+
+
+2026-12-08 SDK0.22 native producer component update: CL batch gossip, real
+protocol5 witness collection and nonempty proof-backed native block/envelope
+construction now pass full-signature state reprocessing. The native2-slot delay,
+indexed structural checks and16-attestation runtime limit are enforced. Network151,
+beacon-chain450 plus both explicitly executed isolated tests, state-processing101,
+slashing-protection62+2 and the CI-preset operation-pool44 tests pass. Full
+Lighthouse cargo check passes; actual release linking is still running.
+The recovery-fence primitive passes commit-before-SDK and rollback controls,
+but the shipping VC/cache/builder call sites remain open. The new detailed
+producer/PQ IL plan preserves native frozen SSZ roots and identifies the private
+Frame/IL composition. All120 final acceptance flags remain false; no new full
+persistent devnet or review-ready PR is claimed.

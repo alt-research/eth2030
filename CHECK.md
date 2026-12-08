@@ -993,3 +993,14 @@ identified project choices, not claimed official mainnet parameters.
 - [ ] Complete authenticated PQ IL/builder/Engine/attester and SDK0.22 registration/PoP contract/VM integration.
 - [ ] Complete scheduling/reorg/performance, production wallet tooling, Dora and private-network operations documentation.
 - [ ] Only after implementation/component closure run the whole fresh independent EL/CL/VC/8288-aggregator/Dora network; require final CI before English PRs.
+
+### SDK0.22 producer and PQ IL follow-through
+
+- [x] Recheck EIP7805 fa75b0dd and distinguish its current frame exclusion from the explicitly private8288 composition.
+- [x] Record native CL wire/proof-backed construction and recovery-fence component results without changing the120 final-acceptance rows.
+- [ ] Connect authenticated SDK0.22 key material, independent fenced sessions and every real VC/builder duty; reject missing/cross-profile history at startup.
+- [ ] Complete the root-preserving PQ IL/builder auxiliary protocol, mandatory proof/material availability and Engine/FULL-vs-EMPTY checks.
+- [ ] Complete native SDK0.22 registration/PoP and fresh independent whole-network acceptance before final CI and PR.
+
+Detailed gate ownership and negative controls are in
+`docs/designs/eip8288-7188434f/SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md`.

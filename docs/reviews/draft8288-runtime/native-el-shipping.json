@@ -1,0 +1,56 @@
+{
+  "source_revision": "347eb1b6206b254d703d3bd6ad2102c5bbfeaca8",
+  "scope": "exact committed shipping image and isolated component smoke; no persistent devnet or final CI claim",
+  "archive_sha256": "e99b9bfa4aba875e772df880adbbad172a701a3bb5d80c4224ca95ce201d2215",
+  "image": "eth2030:native-347eb1b6206b",
+  "image_id": "sha256:db187d2c116a7db7014708c17fa34a0ff10b325a6b0bc1714381c7ccd634f6b7",
+  "architecture": "arm64",
+  "labels": {
+    "org.eth2030.pq.profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+    "org.eth2030.pq.sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+    "org.opencontainers.image.revision": "347eb1b6206b254d703d3bd6ad2102c5bbfeaca8",
+    "org.opencontainers.image.version": "24.04"
+  },
+  "binary_sha256": {
+    "eth2030": "8a5da849faea29347841b73bc78ac2466fd30b38b764f009bf096d2d913e28de",
+    "dependency8288-devnet": "2bdd08def0799808050620bb17edf9e156d67cd31cd12b060ac50e53015d461d",
+    "dependency8288-aggregator": "0c2074d67c2438e6f16e3466570b10a936809ba894a7ab3892dfc93cfbb3f1e9",
+    "eth2030-dependency8288-worker": "e9c21477872916115df9cb5e250317632aebb613e558d0d19b9d772fa00ce975",
+    "dependency8288-offline-signer": "32f5f01df087b1f0290fe9c25467b59830d8628a741dff9fdddad5778266a85b"
+  },
+  "source_sha256": {
+    "pkg/devnet/pq8288-genesis/Dockerfile.native-el": "f685aa330e8e8b2a3913d3f5129fef84c882ab6d006ed8f68f2a1c923edef2d5",
+    "pkg/cmd/dependency8288-devnet/main.go": "c661a869221e4fc58e9c6940f3c83f4dcb3d00c0b26a5bf52c3b8923bb002f09",
+    "pkg/cmd/dependency8288-devnet/genesis.go": "db2330a89daf8441879a0f8e3c30dcad593b75ede2a6f68718a63f698082410f",
+    "pkg/cmd/dependency8288-devnet/signer.go": "07a59df8925ea93fc199ebb7193056c6124619d715853db40b5f9d1f4c4c7428",
+    "pkg/research/dependency8288/src/bin/dependency8288-offline-signer.rs": "8aa1d0ddaf2b9ba092a1516d9276f56de7f59d7a02bccec1f27791e63ce56e3f",
+    "pkg/core/dependency8288/worker.go": "727dcc10f88e2d2c614d41f3e9c8d9c31395748d5d2c3471d757dc9b83bdbe64"
+  },
+  "checks": [
+    "node/operator/aggregator source version matches exact40-character revision",
+    "offline signing helper available without prover or networking actions",
+    "all five shipped executable SHA256s recorded",
+    "Rust dynamic links resolve in the actual Ubuntu24 runtime",
+    "isolated mandatory aggregator uses framed-v1 worker; authenticated readiness reports IPC3/proof5/SDK022/profile/VK/worker identity",
+    "normal SIGINT shutdown after readiness; no persistent campaign started"
+  ],
+  "logs": {
+    "build": {
+      "path": "docs/reviews/draft8288-runtime/native-el-shipping/build.log.gz",
+      "sha256": "d8813828eb7820ea1812fd7d20b5dedca0982b36255dd4e3ac32d5b521f629b5",
+      "gzip_sha256": "bce350b3ba2287b81aa056d215c601503f17ac3cf0a914925ef197a9854b325f"
+    },
+    "runtime": {
+      "path": "docs/reviews/draft8288-runtime/native-el-shipping/runtime.log.gz",
+      "sha256": "483eed8288d46a857b0c9b6e8d0223a8b2ced292d66fe7f6287670444ef5a44a",
+      "gzip_sha256": "28e13b18ff3488a58593f3c46d92e4c338a0393165fe275262f0645c55e6cf19"
+    }
+  },
+  "deferred_by_user": "prover performance optimization and1000ms target",
+  "open": [
+    "native Dora shipping",
+    "actual signer/genesis provisioning",
+    "complete independent multi-node devnet acceptance",
+    "final hosted CI and English PRs"
+  ]
+}

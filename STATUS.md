@@ -2392,3 +2392,16 @@ requires an actual clean source revision. The independent launcher/runbook owns
 all roles and histories, mandatory aggregation service and real builder
 preregistration/deposit/finality gates. Runtime source-bound image build, actual
 full provisioning, native Dora, complete new devnet and final CI remain open.
+
+## Native EL shipping image source and runtime verified
+
+Built the actual production image from clean committed347eb1b6 source, including
+all five node/operator/aggregator/worker/offline-signer executables. Embedded
+versions and OCI/source receipts agree on the exact full revision; Rust links
+resolve in the final Ubuntu runtime. A short isolated no-network container
+started the mandatory aggregator with the shipped framed-v1 worker, validated
+IPC3/proof5/SDK022/VK/worker readiness, and stopped normally. Image identity,
+source/binary hashes and original build/runtime logs are in native-el-shipping.json.
+This is shipping/component evidence, not full persistent-network acceptance.
+Prover optimization and the1000ms target remain deferred at the user's request.
+Native Dora and real full genesis/signers/builder/finality acceptance remain open.

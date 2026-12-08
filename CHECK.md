@@ -3,14 +3,14 @@
 - [x] Add a separate offline SDK022 SPHINCS helper; proving/verification IPC never accepts secrets.
 - [x] Qualify fresh operator entropy and authenticated mode5/PROOF wallet transactions with real scalar/keyed admission and execution.
 - [x] Generate explicit latest8141/keyed/ASSERT/recent-root/native-request/complete-IL genesis and qualify actual native lcli handoff; real CL signer/finality remains whole-network acceptance.
-- [ ] Add latest-profile launch and validation commands, preserving the old retained-network runner and all histories/fences.
+- [x] Add latest-profile launch and validation commands, preserving the old retained-network runner and all histories/fences.
 - [x] Qualify new tools with real SDK inputs; source-bound shipping, actual full provisioning, native Dora and whole network remain open.
 
 ## User priority: functional EIP-8288 launch before prover optimization
 
 - [x] Qualify genuine SDK022 framed verification/proving, remote service and real node RPC/P2P/restart without changing original assertions.
 - [x] Record current timings; defer prover optimization and the 1000ms performance target at the user's request.
-- [ ] Complete bounded queued/includable round scheduling and latest-profile own-network preparation.
+- [x] Complete bounded queued/includable round scheduling and latest-profile own-network preparation; full runtime acceptance remains below.
 - [ ] Complete native explorer decoding and run our own EL/CL/VC/builder/mandatory aggregator/Dora acceptance; preserve old histories.
 - [ ] Require final applicable tests and CI before English PR publication.
 

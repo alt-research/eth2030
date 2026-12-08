@@ -547,9 +547,50 @@ def stop(root):
     return {'stopped': value['project'], 'retained': 'all keys, complete histories, independent fences, builder journal and node/explorer databases'}
 
 
+def upgrade_cl(root, cl_image):
+    """Replace only the stopped campaign's CL binaries, never its signing identity."""
+    value = metadata(root)
+    if value['phase'] != 'stopped':
+        raise ValueError('CL upgrade requires a cleanly stopped native campaign')
+    identifiers = compose(root, 'ps', '-a', '-q').split()
+    if not identifiers:
+        raise ValueError('stopped owned services are required before CL replacement')
+    states = json.loads(docker('inspect', *identifiers))
+    if any(item['State']['Running'] or item['State']['ExitCode'] != 0
+           or item['State']['OOMKilled'] for item in states):
+        raise ValueError('all owned services must have exited cleanly before CL replacement')
+    histories = ['vc-1/slashing_protection.sqlite', 'vc-2/slashing_protection.sqlite',
+                 'builder-history/history.sqlite']
+    for name in histories:
+        path = root/name
+        if path.is_symlink() or not path.is_file():
+            raise ValueError('complete original signer histories required: '+name)
+        with sqlite3.connect(path.resolve().as_uri()+'?mode=ro', uri=True) as database:
+            if database.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+                raise ValueError('signer history integrity failed: '+name)
+    replacement = image(cl_image, 'cl')
+    for filename, expected in [('source-revision', replacement['source']), ('leanvm-revision-v022', SDK)]:
+        actual = docker('run', '--rm', '--network', 'none', '--entrypoint', 'cat', replacement['id'],
+                        '/usr/local/share/lighthouse/'+filename).strip()
+        if actual != expected:
+            raise ValueError('CL replacement binary source/SDK differs: '+filename)
+    if replacement == value['cl']:
+        return {'changed': False, 'cl': replacement}
+    # Do not run keygen, genesis, signer initialization, or any signing command.
+    # The next start opens the existing histories and checks their fences normally.
+    value.setdefault('cl_upgrades', []).append({'at': int(time.time()), 'previous': value['cl'],
+                                               'replacement': replacement,
+                                               'signer_history_sha256': {name: sha(root/name) for name in histories}})
+    value['cl'] = replacement
+    specification(root, value)
+    write_json(root/'native-campaign.json', value)
+    write_json(root/'native-compose.json', specification(root, value))
+    return {'changed': True, 'cl': replacement, 'preserved': 'genesis, keys, histories, fences and all service data'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['create', 'start', 'builder', 'status', 'stop'])
+    parser.add_argument('action', choices=['create', 'start', 'builder', 'status', 'stop', 'upgrade-cl'])
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--el-image')
     parser.add_argument('--cl-image')
@@ -562,6 +603,10 @@ def main():
         if not all([args.el_image, args.cl_image, args.dora_image]):
             parser.error('create requires all three source-bound native image names')
         result = create(root, args.el_image, args.cl_image, args.dora_image, args.genesis_delay, args.port_offset)
+    elif args.action == 'upgrade-cl':
+        if not args.cl_image:
+            parser.error('upgrade-cl requires --cl-image')
+        result = upgrade_cl(root, args.cl_image)
     else:
         result = {'start': start, 'builder': bootstrap_builder, 'status': status, 'stop': stop}[args.action](root)
     print(json.dumps(result, indent=2))

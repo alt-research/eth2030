@@ -2446,3 +2446,20 @@ the real SDK. The manual header merkleizer agrees with unchanged independent
 PQ780d3d1f fixtures. All74 operations tests pass normally and under Python -O,
 including the now correctly discovered interrupted-start test. Live audit output
 remains a separate required gate; dummy encoding fixtures are not live evidence.
+
+## 2026-12-09: Retain native genesis across actual CL repair
+
+The real independent network is not yet accepted: both CL nodes stay at genesis.
+IL duties require a missing BLS registry, while v4 production reports a misleading
+version error. All running services stopped normally and all three signer history
+quick_checks pass; the genuine builder preregistration signature and pending
+mode5 transaction remain available for retry without signing a new leaf.
+
+Add `native_network.py upgrade-cl`: require a stopped campaign, clean owned
+containers, complete original signer DBs, source-bound local image and matching
+actual source/SDK files. Record previous/replacement images and history hashes;
+replace only CL image references. No key, genesis, signing or initialization
+command runs. The runbook now uses the actual lighthouse executable entrypoint
+and documents repair/resume. All76 Python tests pass normally and with `-O`,
+including unchanged native root and d44 transaction-ID vectors. Prover optimization
+is deferred as requested; whole-network and final CI gates remain open.

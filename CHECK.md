@@ -1,3 +1,11 @@
+## Native retained CL repair and functional launch
+
+- [x] Stop the actual stalled native network cleanly and check all three signing databases; retain used fences and the signed builder request.
+- [x] Add stopped-only source/SDK-bound CL replacement without key/genesis/history initialization; qualify positive and unsafe-input cases.
+- [x] Correct the runbook's actual CL executable entrypoint and document stopped repair/resume.
+- [ ] Repair the actual native IL-duties and block-production failures, then accept our complete network and all applicable final CI.
+- Prover optimization and the one-second performance target are explicitly deferred by the user; functional cryptographic correctness remains mandatory.
+
 ## Actual native provisioning follow-up
 
 - [x] Fix the first real provisioning wallet-address call and test the actual Keccak primitive/role binding.

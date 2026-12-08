@@ -149,3 +149,14 @@ EL已提交 f6a39762 的真实 framed SDK/远程服务/节点恢复与5f9a936e �
 将强制使用独立 aggregation service、分离VC/builder签名材料及真正的登记最终化门槛。
 旧脚本、旧SDK、旧proof profile与根值仍保留。实际新镜像、native Dora、完整新网络、
 生命周期与精确提交的CI门槛继续执行，不能从这些组件结果推断整网已完成。
+
+## 2026-12-09：真实启动发现的问题与当前优先级
+
+按用户要求暂缓 prover 优化和1000ms性能目标，保持真实密码验证与原有限制。
+新 genesis 的双 EL/CL、16个原生验证者、聚合服务和 Dora 已实际启动，但 CL head 仍为0：
+IL duties 错误读取 BLS registry；出块请求报告 v4 版本错误，需要回归测试定位真实生产错误。
+整网已正常停止，三个签名库完整，保留全部已用历史/fence与 builder preregistration 签名。
+先修复并通过真实 VRF 的 genesis HTTP 测试及原有控制组，再用 stopped-only `upgrade-cl`
+替换准确源码镜像，继续同一 genesis。不得重新创建密钥、修改 genesis 或重置历史。
+之后按实际出块、最终化、native IL、builder、聚合 proof/XMSS独立验签、交易正反例及
+Dora逐页数据验收，最后要求最终提交全部适用CI通过；目前不能宣称整网已经跑通。

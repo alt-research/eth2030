@@ -2,8 +2,8 @@
 
 本手册只运行本项目的独立网络。完整验收结果以本次 campaign 的真实链上证据为准；
 组件通过记录不能替代整网最终化、外部 builder 出块和 Dora 数据核对。
-当前开发计划仍跟踪整网及最终 CI 门槛；native Dora 接入仍在补齐，本节为目标组合的
-启动验证步骤，尚未宣布新网络验收通过。
+当前开发计划仍跟踪整网及最终 CI 门槛；native Dora 组件已通过本机检查，整网实际
+出块、最终化、builder 和逐页数据仍需验收，尚未宣布新网络验收通过。
 
 ## 1. 网络身份和服务
 
@@ -113,7 +113,7 @@ docker run --rm --network none "$PQ_EL_IMAGE" --version
 docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-aggregator "$PQ_EL_IMAGE" --version
 docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-devnet "$PQ_EL_IMAGE" --version
 docker run --rm --network none --entrypoint /usr/local/bin/dependency8288-offline-signer "$PQ_EL_IMAGE" --help
-docker run --rm --network none "$PQ_CL_IMAGE" --version
+docker run --rm --network none --entrypoint /usr/local/bin/lighthouse "$PQ_CL_IMAGE" --version
 docker run --rm --network none --entrypoint /usr/local/bin/lcli "$PQ_CL_IMAGE" --version
 docker run --rm --network none --entrypoint /usr/local/bin/lcli "$PQ_CL_IMAGE" pq022-builder --help
 docker run --rm --network none --entrypoint cat "$PQ_CL_IMAGE" /usr/local/share/lighthouse/leanvm-revision-v022
@@ -331,6 +331,19 @@ shasum -a 256 -c "$PQ_BACKUP/SHA256SUMS"
 在全部 signer 停止的前提下恢复完整数据库、其引用的 journal 与同一独立当前 fence；
 不要单独恢复 counter JSON 或 BLS interchange。root、genesis、SDK、角色/key/range、
 builder index/fork、manifest 或 fence 不符都必须先修复完整恢复输入再启动。
+
+如果需要修复 CL 后继续同一条链，先执行上面的 `stop`，编译并验证新镜像，再运行：
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" upgrade-cl --root "$PQ_ROOT" --cl-image "$PQ_CL_IMAGE"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" start --root "$PQ_ROOT"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" builder --root "$PQ_ROOT"
+```
+
+验证：升级命令只允许 stopped campaign，所有现有服务正常退出、三个原签名库完整，
+新镜像的实际 source/SDK 文件与 label/pin 一致。它记录旧/新镜像与历史摘要，仅替换 CL
+镜像引用；genesis、密钥、历史、fence、builder 已签名输入和节点数据全部保留。
+`builder` 重试复用已有签名文件，不重新签署 preregistration、不重置叶索引。
 
 ## 10. 来源和开发验收边界
 

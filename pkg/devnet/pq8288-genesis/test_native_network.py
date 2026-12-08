@@ -217,5 +217,74 @@ class NativeNetworkTests(unittest.TestCase):
                 self.assertFalse(any('init' in str(call) for call in compose.call_args_list))
 
 
+class NativeUpgradeTests(unittest.TestCase):
+    # Keep the upgrade cases separate from existing network creation fixtures.
+    def prepare(self, root):
+        import sqlite3
+        for name in ['vc-1/slashing_protection.sqlite', 'vc-2/slashing_protection.sqlite',
+                     'builder-history/history.sqlite']:
+            path = root/name
+            path.parent.mkdir(parents=True)
+            with sqlite3.connect(path) as db:
+                db.execute('CREATE TABLE retained_signing_history(leaf INTEGER)')
+                db.execute('INSERT INTO retained_signing_history VALUES (19)')
+        (root/'current.fence').write_bytes(b'used-leaf-19-do-not-reset')
+        (root/'genesis.ssz').write_bytes(b'original-genesis')
+        return {**NativeNetworkTests().value(), 'phase': 'stopped'}
+
+    def test_stopped_upgrade_preserves_every_signer_byte_and_genesis(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            value = self.prepare(root)
+            original = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            replacement = {'id': 'sha256:'+'ab'*32, 'source': 'a'*40}
+            def docker(*args, **kwargs):
+                if args[0] == 'inspect':
+                    return json.dumps([{'State': {'Running': False, 'ExitCode': 0, 'OOMKilled': False}}])
+                if args[-1].endswith('/source-revision'):
+                    return replacement['source']+'\n'
+                if args[-1].endswith('/leanvm-revision-v022'):
+                    return native.SDK+'\n'
+                raise AssertionError(args)
+            with patch.object(native, 'metadata', return_value=value), patch.object(native, 'compose', return_value='owned-id'), \
+                 patch.object(native, 'image', return_value=replacement), patch.object(native, 'docker', side_effect=docker) as calls:
+                result = native.upgrade_cl(root, 'local-new-cl')
+            self.assertTrue(result['changed'])
+            self.assertEqual(value['cl'], replacement)
+            self.assertEqual(value['cl_upgrades'][0]['previous']['source'], '2'*40)
+            for path, data in original.items():
+                self.assertEqual((root/path).read_bytes(), data)
+            self.assertFalse(any('init' in str(call) or 'keygen' in str(call) for call in calls.call_args_list))
+            self.assertEqual(json.loads((root/'native-compose.json').read_text())['services']['vc-1']['image'], replacement['id'])
+
+    def test_upgrade_rejects_live_dirty_unknown_or_incompatible_inputs(self):
+        for phase, running, exit_code, oom, sdk, missing in [
+                ('running', False, 0, False, native.SDK, False),
+                ('stopped', True, 0, False, native.SDK, False),
+                ('stopped', False, 137, False, native.SDK, False),
+                ('stopped', False, 0, True, native.SDK, False),
+                ('stopped', False, 0, False, 'wrong-sdk', False),
+                ('stopped', False, 0, False, native.SDK, True)]:
+            with self.subTest(phase=phase, running=running, exit=exit_code, oom=oom, sdk=sdk, missing=missing), tempfile.TemporaryDirectory() as temp:
+                root = Path(temp)
+                value = self.prepare(root)
+                value['phase'] = phase
+                if missing:
+                    (root/'builder-history/history.sqlite').unlink()
+                original = copy.deepcopy(value)
+                def docker(*args, **kwargs):
+                    if args[0] == 'inspect':
+                        return json.dumps([{'State': {'Running': running, 'ExitCode': exit_code, 'OOMKilled': oom}}])
+                    return 'a'*40 if args[-1].endswith('/source-revision') else sdk
+                with patch.object(native, 'metadata', return_value=value), patch.object(native, 'compose', return_value='owned-id'), \
+                     patch.object(native, 'image', return_value={'id': 'new', 'source': 'a'*40}), patch.object(native, 'docker', side_effect=docker):
+                    with self.assertRaises(ValueError):
+                        native.upgrade_cl(root, 'new')
+                self.assertEqual(value, original)
+                self.assertFalse((root/'native-campaign.json').exists())
+                if missing:
+                    self.assertFalse((root/'builder-history/history.sqlite').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

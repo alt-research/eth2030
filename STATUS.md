@@ -2313,3 +2313,14 @@ a component artifact. No old expected root was edited. See
 docs/reviews/draft8288-runtime/native-il-consensus-prefix.json. Latest8141 public
 prefix/body policy, complete own-network/CL/builder/performance and final CI gates
 remain open.
+
+## Native builder completion plan refresh
+
+Rechecked latest PQ head030fb90a against780d3d1f: only three transition test
+pre-state setups changed, with no production schema/PTC/builder rule changes.
+EIP8288/8141 remain7188434f/d44d2fd4; the latest released SDK remains9d84a9bf.
+The updated producer/IL gate document records completed CL component checkpoints,
+standalone-builder qualification and exact deployment build gates, remaining
+round scheduling/resource/performance work, and confirmed Dora2404/native-profile
+and legacy launch-runner gaps. Existing private implementations and roots remain.
+No new persistent devnet or review-ready PR starts before these gates close.

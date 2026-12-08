@@ -102,3 +102,36 @@ CL `99c190c9e` 已接通 profile4 (`eip8288-7188434f-pq780d3d1f-il-v1`,
 的keyed规则，不能把预留字段误当作8250执行规则。见
 `../eip8141-d44d2fd4/README.md`及`docs/reviews/draft8288-runtime/reserved8141.json`。
 完整devnet与CI仍须在全部实现门槛关闭后执行。
+
+## 当前关闭顺序：完整原生 builder 与新版展示
+
+最新上游复核：PQ head `030fb90ac45e58b9158315d4189f0a0bdd247298` 相对
+`780d3d1f` 只修改三项迁移测试的 pre-state 准备顺序；生产 schema、PTC、
+producer、p2p 和 builder 规范未变。8288仍为7188434f，8141仍为d44d2fd4。
+SDK最新正式 release仍为 `bindings-v0.22.0` /9d84a9bf，保留独立旧SDK与
+历史命名空间；不把未发布 main 的构建混入既有协议身份。52份冻结向量不替换。
+
+原生 VC producer、固定 root 的绝对 slot VRF 窗口、IL完整包/冷获取、
+coverage ingress/选择和 Engine材料桥均已有分项组件证据。外部 builder 的
+fsynced公开计划 journal、SQL checkpoint、独立 fence 及真实签名精确重试已
+提交；真正的 parent gas 持久索引和 EMPTY 分支有界恢复已通过543项组件检查。
+这些结果不代表真实 EL 注册最终化或完整网络生命周期已验收。
+
+| 顺序 | 当前工作 | 关闭条件 |
+| --- | --- | --- |
+| 1 | 独立 `lcli pq022-builder` | 全部受影响回归、真实签名历史恢复、同 payload ID 重试、IL判定、KZG、reorg任务身份和PTC发布时间均通过；实际 preregistration→deposit→最终化激活→选中block→builder envelope 完成配对验收 |
+| 2 | 发布构建与资源 | shipping镜像真正包含新的 lighthouse/lcli、两份SDK pin和准确源码标识；锁定target缓存且编译当前源文件；启动实际链接产物。完成组合payload/material/IL/BAL/request和响应读取边界 |
+| 3 | EL轮次与性能 | 有界保留队列和可纳入 active 集合分离，不能把 queued 当作全部active；nonce前驱、重组、过期和持久恢复仍正确；真实持续worker测量1000ms轮次，不把跳过轮次计为达标 |
+| 4 | Dora最新profile | 单独增加1556-byte/PTC32/8与完整native schema解码，按明确profile选择；保留2404/BLS和历史SSZ/root。所有索引及展示页均核对链上数据，不能只改导航开关 |
+| 5 | 我们自己的启动运维 | 从编译、全新密钥/历史/fence、独立genesis开始，覆盖EL、CL、VC、外部builder、强制独立dependency8288聚合服务和Dora；每步验证实际版本/身份/健康/交易与证明 |
+| 最后 | 完整devnet与CI | 前述实现门槛关闭后才启动全新网络，执行真实签名、聚合、IL/登记、跨节点、重组、冷恢复、保留库性能与逐页Dora验收；最终提交全部适用CI通过后提交英文PR |
+
+Dora当前维护工作树及上游PQ客户端仍使用2404-byte XMSS和旧PTC窗口，
+其页面还只识别87000095私有profile。这是已确认的新版接入缺口，不能用
+旧版Dora通过记录或首页可访问来代替新版验收。现有 full_network.py 也仍为
+旧genesis身份；必须保留旧恢复入口，新增明确profile4的完整启动入口。
+
+原生 envelope gossip 的 parent gas 回退再次按 Gloas
+`get_max_payload_gas_limit` 核对：store中无FULL祖先时使用bid gas，这是规范
+行为，不引入仅凭无关hash cache改变该判断的优化。builder保留库gas查询和
+实际EMPTY-head重启性能仍独立验收。

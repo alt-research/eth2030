@@ -1108,3 +1108,13 @@ Detailed gate ownership and negative controls are in
 - [x] Compare actual EL protocol-verifier, pure-context, dependency and native aggregation code; distinguish reusable transport from an implemented PCS verifier.
 - [x] Document staged implementation and acceptance gates without replacing the existing PQ/private profiles or claiming final formal verification/mainnet scheduling.
 - [ ] Implement and independently qualify a separately selected leanPCS profile after the native producer/IL/builder gates; current PCS backend remains absent.
+
+## Native SDK022 builder and private-network completion gates
+
+- [x] Recheck EIP8288/8141, latest PQ head and latest SDK release without changing existing frozen roots.
+- [x] Reconcile CL native producer, IL cold retrieval, coverage selection, journal and parent execution gas component checkpoints.
+- [ ] Qualify the complete standalone native builder and exact linked deployment artifacts.
+- [ ] Close queued/includable round scheduling, persistent worker performance and combined transport/resource bounds.
+- [ ] Add Dora's separate1556-byte/PTC32/8 codec and explicit profile dispatch while preserving old codecs and roots.
+- [ ] Replace the launch path for the new independent genesis with EL/CL/VC/native builder/dependency8288 aggregation/Dora and per-step verification.
+- [ ] Run the complete fresh private network only after implementation gates close; final exact-head CI before review-ready PRs.

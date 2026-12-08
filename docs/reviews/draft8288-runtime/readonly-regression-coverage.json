@@ -1,0 +1,67 @@
+{
+  "scope": "Restore three original read-only freezer tests without skips; retain all production behavior and expected errors. Replay the original case-sensitive alias test on Linux.",
+  "source_sha256": {
+    "pkg/core/rawdb/ancient_store_test.go": "c76037334c7eddad6366211363a96b128e33fcc2ab9ce8aba621627eca16a0d0",
+    "pkg/core/rawdb/ancient_store.go": "c9ca2a8b70f6e1a22a0bc4cfa87f9c0e32efd8fd33317032f7117baee109de70",
+    "pkg/core/rawdb/freezer.go": "4734565481a4d69b308aa6a479f581cebc4ac8a545a53a86a9f9bcbcd45381ca"
+  },
+  "results": {
+    "normal": {
+      "top_level_pass": 299,
+      "fail": 0,
+      "platform_case_deferred_to_linux": [
+        "TestFileDBLegacyAliasesDoNotResurrectAfterDelete"
+      ]
+    },
+    "race": {
+      "top_level_pass": 299,
+      "fail": 0,
+      "platform_case_deferred_to_linux": [
+        "TestFileDBLegacyAliasesDoNotResurrectAfterDelete"
+      ]
+    }
+  },
+  "linux": {
+    "top_level_pass": 4,
+    "fail": 0,
+    "skip": 0,
+    "tests": [
+      "TestNewAncientStore_ReadOnlyFlag",
+      "TestAncientStore_PruneTail_ReadOnly",
+      "TestAncientStore_Compact_ReadOnly",
+      "TestFileDBLegacyAliasesDoNotResurrectAfterDelete"
+    ],
+    "network": "none",
+    "architecture": "linux/arm64"
+  },
+  "unique_top_level_tests_executed": 300,
+  "unexecuted_tests": [],
+  "no_expected_roots_changed": true,
+  "full_devnet_and_hosted_ci": "Not performed by this component qualification.",
+  "artifacts": {
+    "normal.jsonl": {
+      "sha256": "19395621126aa33731a1dc68a6ab21ee6173585d81ee9935c20252b89c79a4aa",
+      "bytes": 297235
+    },
+    "normal.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "race.jsonl": {
+      "sha256": "716dbcacfb4d4e3a4788ad200a32775b082a172a97056ecc4482a5f2dc166a6d",
+      "bytes": 297153
+    },
+    "race.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "linux.log": {
+      "sha256": "625fd29406add1a7e88be3cd235fcf6529d45c6fdf115d844811e65b25ffa018",
+      "bytes": 421
+    },
+    "linux-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

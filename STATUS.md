@@ -1,3 +1,18 @@
+## 2026-12-08: Real read-only retained-storage regression coverage
+
+Three original freezer read-only tests previously opened empty directories and
+converted missing-table errors into platform skips. They now create/write/close
+the real freezer and reopen it read-only. Original write/prune/compact rejection
+assertions remain unchanged; retained header reads are also verified.
+
+The full rawdb package passes299 top-level cases normally and under race
+detection on macOS. Its one original case-sensitive alias fixture is executed
+on Linux together with the three changed tests:4 passes,0 skips/failures. All300
+unique original cases therefore execute. No production code or expected root
+changes. See readonly-regression-coverage.json for source hashes and exact logs.
+Whole native builder lifecycle, own full devnet and hosted CI remain separate
+open acceptance work.
+
 ## 2026-12-08: Latest8141 zero PROOF flags and original VM fixture recovery
 
 The explicit d44d2fd4 reserved-nonce revision now requires PROOF flags0, including

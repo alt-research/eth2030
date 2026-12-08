@@ -1,0 +1,9 @@
+=== RUN   TestNewAncientStore_ReadOnlyFlag
+--- PASS: TestNewAncientStore_ReadOnlyFlag (0.00s)
+=== RUN   TestAncientStore_PruneTail_ReadOnly
+--- PASS: TestAncientStore_PruneTail_ReadOnly (0.00s)
+=== RUN   TestAncientStore_Compact_ReadOnly
+--- PASS: TestAncientStore_Compact_ReadOnly (0.00s)
+=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete
+--- PASS: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.00s)
+PASS

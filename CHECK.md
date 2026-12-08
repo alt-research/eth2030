@@ -1,3 +1,10 @@
+## 2026-12-08: Restore actual read-only freezer coverage
+
+- [x] Reopen populated retained freezer tables in the three original read-only tests instead of treating missing files as a platform skip.
+- [x] Preserve all write/prune/compact expected errors and verify the retained header can still be read.
+- [x] Run the full rawdb package normally and under race detection, and replay the original case-sensitive alias test on Linux.
+- [x] Retain exact evidence for all300 unique original tests; no production behavior, expected root or fixture vector changed.
+
 ## 2026-12-08: Latest8141 PROOF flag gate and public-body source audit
 
 - [x] Enforce flags==0 under the explicit d44d2fd4 reserved-nonce revision, including its keyed composition; retain historical COMMIT and READ rules under their original profiles.

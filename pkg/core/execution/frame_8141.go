@@ -54,6 +54,11 @@ type FrameValidationContext struct {
 	InclusionPrefix bool
 }
 
+// ErrFrameInclusionNeedsBody preserves local-unavailable semantics for callers
+// that can only check a prefix. Native IL eligibility may resolve it by checking
+// the entire transaction on a disposable state, under the same verifier deadline.
+var ErrFrameInclusionNeedsBody = fmt.Errorf("%w: post-payment VERIFY requires body-dependent validity", dependency8288.ErrUnavailable)
+
 // ValidateFrame8141DependenciesWithContext validates only the prefix on an
 // isolated snapshot. It never runs EXEC to decide whether an IL omission is owed.
 func ValidateFrame8141DependenciesWithContext(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile, executionContext FrameValidationContext, coverage ...*dependency8288.Verified) (_ *FramePrefixValidation, err error) {
@@ -100,11 +105,10 @@ func ValidateFrame8141DependenciesWithContext(config *corconfig.ChainConfig, db 
 	if err := frameproof.VerifyTransaction(tx, config.FrameExtensions(header.Time), true); err != nil {
 		return nil, err
 	}
-	if _, err := frame.ValidationPrefix8141WithExtensions(header.Time, config.FrameExtensions(header.Time)); err != nil {
-		if executionContext.InclusionPrefix {
-			return nil, fmt.Errorf("%w: IL prefix shape/work needs full-state validation: %v", dependency8288.ErrUnavailable, err)
+	if !executionContext.InclusionPrefix {
+		if _, err := frame.ValidationPrefix8141WithExtensions(header.Time, config.FrameExtensions(header.Time)); err != nil {
+			return nil, err
 		}
-		return nil, err
 	}
 	copied := &frameReadSet{StateDB: db.Dup(), sender: frame.Sender, reads: make(map[FrameDependency]struct{})}
 	defer func() {
@@ -286,7 +290,7 @@ func executeFrame8141PrefixPolicy(config *corconfig.ChainConfig, getHash vm.GetH
 	ctx.NonceProfile, ctx.LegacyNonce = profile, legacyNonce
 	ctx.PublicValidation = publicPrefix
 	prefixEnd := -1
-	if prefixOnly {
+	if prefixOnly && publicPrefix {
 		if profile != nil {
 			prefixEnd, err = profile.ValidationPrefix8250WithExtensions(header.Time, config.FrameExtensions(header.Time))
 		} else {
@@ -321,7 +325,7 @@ func executeFrame8141PrefixPolicy(config *corconfig.ChainConfig, getHash vm.GetH
 		}
 		if frameErr != nil {
 			result.Status = types.ReceiptStatusFailed
-			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || prefixOnly {
+			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || (prefixOnly && publicPrefix) {
 				return nil, 0, fmt.Errorf("EIP-8141 verify frame %d: %w", i, frameErr)
 			}
 		} else {
@@ -377,8 +381,22 @@ func executeFrame8141PrefixPolicy(config *corconfig.ChainConfig, getHash vm.GetH
 		if ctx.Payer == nil {
 			bodySnapshot = -1
 		}
-		if prefixOnly && i == prefixEnd {
-			if tx.ValidationDeployIndex8141() >= 0 && db.GetCodeSize(tx.Sender) == 0 {
+		// Latest8141 defines the consensus prefix dynamically: the first
+		// completed frame leaving payer set ends it. Earlier DEFAULT/SENDER
+		// effects (including their ordinary revert/atomic semantics) belong to
+		// that prefix. Public-pool grammar remains its separate stricter policy.
+		if prefixOnly && (publicPrefix && i == prefixEnd || !publicPrefix && ctx.Payer != nil) {
+			if !publicPrefix {
+				for _, later := range tx.Frames[i+1:] {
+					if later.Mode == types.ModeVerify {
+						// A body VERIFY can invalidate the entire transaction and
+						// depend on earlier body effects. Prefix validity alone
+						// cannot establish this shape's omission eligibility.
+						return nil, 0, ErrFrameInclusionNeedsBody
+					}
+				}
+			}
+			if publicPrefix && tx.ValidationDeployIndex8141() >= 0 && db.GetCodeSize(tx.Sender) == 0 {
 				return nil, 0, errors.New("Frame deploy did not install sender code")
 			}
 			payer, err := evm.CheckFrameApproval8141()

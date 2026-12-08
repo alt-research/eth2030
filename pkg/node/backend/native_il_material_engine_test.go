@@ -74,6 +74,16 @@ func TestNativeILMaterialNodePrefixPersistenceAndBuild(t *testing.T) {
 	alloc[bad] = config.GenesisAccount{Nonce: 1, Code: []byte{0x5f, 0x5f, 0xfd}}
 	publicWallet := types.Address{18: 0x82, 19: 0x73}
 	alloc[publicWallet] = config.GenesisAccount{Nonce: 1, Balance: new(big.Int).Lsh(big.NewInt(1), 100), Code: []byte{0x60, 3, 0x5f, 0x5f, 0xaa}}
+	bodyWriter, lateVerifier, lateStop := types.Address{18: 0x82, 19: 0x74}, types.Address{18: 0x82, 19: 0x75}, types.Address{18: 0x82, 19: 0x76}
+	// Empty calldata writes slot0; nonempty calldata reads it through STATICCALL.
+	alloc[bodyWriter] = config.GenesisAccount{Nonce: 1, Code: []byte{0x36, 0x60, 10, 0x57, 0x60, 1, 0x5f, 0x55, 0, 0, 0x5b, 0x5f, 0x54, 0x5f, 0x52, 0x60, 32, 0x5f, 0xf3}}
+	readBody := []byte{0x60, 32, 0x5f, 0x60, 1, 0x60, 32, 0x73}
+	readBody = append(readBody, bodyWriter[:]...)
+	readBody = append(readBody, 0x5a, 0xfa, 0x50, 0x5f, 0x51, 0x60, 1, 0x14)
+	readEnd := len(readBody) + 6
+	readBody = append(readBody, 0x60, byte(readEnd), 0x57, 0x5f, 0x5f, 0xfd, 0x5b, 0)
+	alloc[lateVerifier] = config.GenesisAccount{Nonce: 1, Code: readBody}
+	alloc[lateStop] = config.GenesisAccount{Nonce: 1, Code: []byte{0}}
 
 	db := state.NewMemoryStateDB()
 	eips.ApplyBuilderRequestGenesis(db)
@@ -150,6 +160,16 @@ func TestNativeILMaterialNodePrefixPersistenceAndBuild(t *testing.T) {
 	if _, err = b.completeBogotaPayload(empty.Hash(), restored); err != nil || restored.Satisfied || restored.Block != nil || restored.NativeILVersion != chain.NativeILVersion {
 		t.Fatal("pending restored view", err)
 	}
+	// Version1 retained only the restricted prefix predicate. Its original
+	// packages and available-empty block proof must be rechecked, not relabelled.
+	previousPredicate := *restored
+	previousPredicate.NativeILVersion, previousPredicate.Block = 1, blockWire
+	if err = bc.WriteBogotaPayload(empty.Hash(), &previousPredicate); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = b.completeBogotaPayload(empty.Hash(), &previousPredicate); err != nil || previousPredicate.Satisfied || previousPredicate.Block != nil || previousPredicate.NativeILVersion != chain.NativeILVersion {
+		t.Fatal("version1 retained predicate was not revalidated", err)
+	}
 	fc, satisfied, err := b.ForkchoiceUpdatedBogota(payload.ForkchoiceStateV1{HeadBlockHash: empty.Hash()}, nil)
 	if err != nil || fc.PayloadStatus.Status != engine.StatusValid || satisfied {
 		t.Fatal("restored FCU verdict", fc, satisfied, err)
@@ -166,6 +186,73 @@ func TestNativeILMaterialNodePrefixPersistenceAndBuild(t *testing.T) {
 	eligible, err := b.nativeFrameInclusionEligible(end, tx, new(gaspool.GasPool).AddGas(empty.GasLimit()), coverage)
 	if err != nil || !eligible || end.state.GetRoot() != before || end.state.GetNonce(wallet) != 1 {
 		t.Fatal("prefix mutates state or missing ancestry", eligible, err)
+	}
+	for _, shape := range []string{"prepayment-revert", "multiple-prepayment-reverts", "consensus-work-budget", "post-payment-verify", "body-state-verify", "body-revert-valid-verify", "body-revert-invalid-verify"} {
+		t.Run(shape, func(t *testing.T) {
+			profile := *tx.Inner().(*types.FrameTx8141).NonceProfile8250()
+			profile.Frames = append([]types.Frame8141(nil), profile.Frames...)
+			if shape == "post-payment-verify" {
+				profile.Frames = append(profile.Frames, types.Frame8141{Mode: types.ModeVerify, Target: &bad, Limits: types.FrameGasLimits{Execution: 10000}})
+			} else if strings.HasPrefix(shape, "body-") {
+				check := lateVerifier
+				if shape == "body-state-verify" {
+					profile.Frames[2].Target = &bodyWriter
+					profile.Frames[2].Limits = types.FrameGasLimits{Execution: 30000, State: 100000}
+				} else if shape == "body-revert-valid-verify" {
+					check = lateStop
+				}
+				profile.Frames = append(profile.Frames, types.Frame8141{Mode: types.ModeVerify, Target: &check, Limits: types.FrameGasLimits{Execution: 10000}})
+			} else if shape == "consensus-work-budget" {
+				profile.Frames[1].Limits.Execution = 150000
+			} else {
+				pre := types.Frame8141{Mode: types.ModeDefault, Target: &bad, Limits: types.FrameGasLimits{Execution: 10000}}
+				prefix := []types.Frame8141{profile.Frames[0], pre}
+				if shape == "multiple-prepayment-reverts" {
+					prefix = append(prefix, pre)
+				}
+				profile.Frames = append(prefix, profile.Frames[1:]...)
+			}
+			candidate := types.NewFrameTransactionProof8250(&profile)
+			cfg.BindProofTransaction(candidate, 12)
+			candidateWire, err := candidate.EncodeRLP()
+			if err != nil {
+				t.Fatal(err)
+			}
+			candidateMaterial, err := dependency8288.EncodeInclusionMaterial(dependency8288.InclusionMaterial{
+				Transactions: [][]byte{candidateWire}, DependenciesHash: digest, Proof: artifact.Proof,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			candidateSources, err := b.verifyNativeInclusionMaterials(12, [][]byte{candidateWire}, [][]byte{candidateMaterial})
+			if err != nil {
+				t.Fatal("genuine complete original scope", err)
+			}
+			candidateCoverage := dependency8288.InclusionCoverage(candidateSources, candidate.Inner().(*types.FrameTx8141))
+			wantSatisfied := shape == "post-payment-verify" || shape == "body-revert-invalid-verify"
+			if satisfied, err := b.checkPayloadInclusionListWithSources(empty.Hash(), [][]byte{candidateWire}, candidateSources); err != nil || satisfied != wantSatisfied {
+				t.Fatal("complete payload IL verdict lost consensus body validity", satisfied, wantSatisfied, err)
+			}
+			stateRoot := end.state.GetRoot()
+			if shape == "post-payment-verify" {
+				if eligible, err := b.nativeFrameInclusionEligible(end, candidate, new(gaspool.GasPool).AddGas(empty.GasLimit()), candidateCoverage); eligible || err != nil || end.state.GetRoot() != stateRoot {
+					t.Fatal("consensus-invalid body VERIFY remained mandatory or leaked state", eligible, err)
+				}
+				return
+			}
+			if shape == "body-revert-invalid-verify" {
+				if eligible, err := b.nativeFrameInclusionEligible(end, candidate, new(gaspool.GasPool).AddGas(empty.GasLimit()), candidateCoverage); eligible || err != nil || end.state.GetRoot() != stateRoot {
+					t.Fatal("body-dependent invalid VERIFY was not distinguished from a paid body revert", eligible, err)
+				}
+				return
+			}
+			if eligible, err := b.nativeFrameInclusionEligible(end, candidate, new(gaspool.GasPool).AddGas(empty.GasLimit()), candidateCoverage); err != nil || !eligible || end.state.GetRoot() != stateRoot {
+				t.Fatal("consensus prefix unavailable/exempt or mutated canonical end state", eligible, err)
+			}
+			if _, err := execution.ValidateFrame8141DependenciesWithPaymaster(&cfg, end.state, empty.Header(), candidate, nil, framepay.NoPaymaster, candidateCoverage); err == nil {
+				t.Fatal("IL consensus prefix relaxed public-pool policy")
+			}
+		})
 	}
 	// The historical zero-context prefix cannot accidentally pass BLOCKHASH code.
 	if _, err = execution.ValidateFrame8141DependenciesWithPaymaster(&cfg, end.state, empty.Header(), tx, nil, framepay.NoPaymaster, coverage); err == nil {
@@ -406,6 +493,18 @@ func TestNativeILMaterialNodePrefixPersistenceAndBuild(t *testing.T) {
 	fc, satisfied, err = b.ForkchoiceUpdatedBogota(payload.ForkchoiceStateV1{HeadBlockHash: empty.Hash()}, nil)
 	if err != nil || fc.PayloadStatus.Status != engine.StatusSyncing || satisfied {
 		t.Fatal("old compact native predicate reused", fc, satisfied, err)
+	}
+	compact.NativeILVersion = 1
+	raw, err = json.Marshal(compact)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = store.Put(key, raw); err != nil {
+		t.Fatal(err)
+	}
+	fc, satisfied, err = b.ForkchoiceUpdatedBogota(payload.ForkchoiceStateV1{HeadBlockHash: empty.Hash()}, nil)
+	if err != nil || fc.PayloadStatus.Status != engine.StatusSyncing || satisfied {
+		t.Fatal("version1 compact native predicate reused without original packages", fc, satisfied, err)
 	}
 	b.cancelBuilds()
 	if _, err = b.verifyNativeInclusionMaterials(12, [][]byte{wire}, [][]byte{material}); !errors.Is(err, dependency8288.ErrUnavailable) {

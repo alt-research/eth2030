@@ -18,7 +18,9 @@ const BogotaSatisfactionVersion uint8 = 4
 
 // NativeILVersion is independent of historical7805 verdicts. Version1 binds
 // complete original proof packages and the native mode5 VERIFY-prefix predicate.
-const NativeILVersion uint8 = 1
+// Version2 evaluates the complete consensus prefix through the first surviving
+// payer approval, without importing public-pool grammar/work restrictions.
+const NativeILVersion uint8 = 2
 
 var bogotaPayloadPrefix = []byte("engine/bogota/")
 

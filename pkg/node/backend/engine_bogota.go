@@ -487,6 +487,20 @@ func (b *EngineBackend) nativeFrameInclusionEligible(end *inclusionEndState, tx 
 		GetHash: end.getHash, InclusionPrefix: true,
 		VMConfig: vm.Config{Context: ctx, Dependency8288Runner: end.bc.Dependency8288Runner(), PQ8288Runner: end.bc.PQ8288Runner()},
 	}, coverage)
+	if errors.Is(err, execution.ErrFrameInclusionNeedsBody) {
+		// A later VERIFY can invalidate the whole transaction and depend on
+		// intervening body state. Resolve that consensus validity on a separate
+		// sandbox. Ordinary body reverts remain valid paid failures and cannot
+		// excuse omission. No body effects, fees or nonces reach the end state.
+		isolated := end.state.Dup()
+		_, _, err = execution.ReplayFrame8141(cfg, end.getHash, isolated, header, tx, nil, vm.Config{
+			Context: ctx, Dependency8288Verified: coverage,
+			Dependency8288Runner: end.bc.Dependency8288Runner(), PQ8288Runner: end.bc.PQ8288Runner(),
+		})
+		if readErr := end.readError(isolated); readErr != nil {
+			return false, readErr
+		}
+	}
 	if readErr := end.readError(end.state); readErr != nil {
 		return false, readErr
 	}

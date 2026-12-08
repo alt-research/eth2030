@@ -173,3 +173,23 @@ must become bounded multi-wrapper scheduling before claiming full multi-list
 production; per-wrapper16 policy remains unchanged. The core complete IL
 verifier already accepts17-claim original statements and uses its wider bounded
 claim budget rather than the wrapper relay policy.
+
+
+## 2026-12-08：通用共识前缀与 body-dependent VERIFY
+
+原先的公共池前缀 grammar/100k work 限制不能证明所有共识有效的 IL 交易。
+新私有 native predicate 按8141 d44d2fd4 的真实付款批准边界，在独立末状态
+副本中执行完整付款前前缀，允许普通调用失败、状态写入/原子回滚及拆分批准。
+公共池的原有限制和历史 profile 保留。
+
+通常不执行付款后 body。若付款后存在 VERIFY，它可能读取此前 body 的
+写入并使整笔交易无效；prefix-only 接口返回专用 unavailable，Engine 再在
+独立副本中、同一 verifier deadline 内检查完整共识有效性。普通 EXEC/ASSERT
+的 paid failure 不能豁免遗漏；仅导致整笔交易无效的验证失败可豁免。真实
+mode5 原证明、body 写入后 VERIFY、body 回滚后验证成功/失败、最终 payload
+满足度和不泄漏费用/nonce/状态均有组件验收。
+
+持久化 native predicate 升为2：旧0/1保留视图必须带原材料重验，已压缩旧
+结果不能直接授予 FULL。证据见
+`docs/reviews/draft8288-runtime/native-il-consensus-prefix.json`。这仍不代表
+完整 devnet；最新版8141公共池规则、全网/外部builder/性能和CI另行关闭。

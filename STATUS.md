@@ -2247,3 +2247,26 @@ existing missing-reference/opt-in skips are listed explicitly in reserved8141.js
 and are not counted as passes. Vet and the shipping host CLI build pass. Final
 fresh native generator selection, complete regression inputs, whole-network and
 exact-head CI remain required.
+
+
+## 2026-12-08: Native IL complete consensus-prefix eligibility
+
+The native IL predicate now follows latest8141 through the first surviving payer
+approval, including arbitrary pre-payment calls, writes, ordinary reverts, atomic
+rollback, split sender/payment approvals and consensus-sized declared work. Public
+admission grammar/trace budgets and historical profiles remain unchanged. The
+normal fast path never executes the post-payment body. When a later VERIFY can
+invalidate the entire transaction, the Engine performs bounded complete consensus
+validation on a separate end-state sandbox: ordinary paid body reverts stay owed;
+only whole-transaction invalidity exempts the candidate. Local verifier/state/
+ancestry/timeout failures remain unavailable. No simulated fee/nonce/write persists.
+
+Native verdict version2 revalidates retained version0/1 packages and refuses old
+compact FULL authority without original views. All625 affected top-level tests
+pass normally and with race, zero skipped; all33 native backend tests pass with
+genuine SDK material, including actual payload verdicts. Vet and Linux ARM64
+shipping link/startup pass. The version stamp is still unknown, so this binary is
+a component artifact. No old expected root was edited. See
+docs/reviews/draft8288-runtime/native-il-consensus-prefix.json. Latest8141 public
+prefix/body policy, complete own-network/CL/builder/performance and final CI gates
+remain open.

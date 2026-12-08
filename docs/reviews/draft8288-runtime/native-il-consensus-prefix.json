@@ -1,0 +1,150 @@
+{
+  "date": "2026-12-08",
+  "parent": "f86c6a2ec264655b3efae4a2f1ed9666eeae3417",
+  "scope": "General native IL consensus prefix, conditional complete sandbox validity for post-payment VERIFY, and native predicate version2. Public admission grammar and all historical profiles remain unchanged.",
+  "source_sha256": {
+    ".github/workflows/pq-8288-i012.yml": "922cde12b7f84fcc1d49edfabf553b9182b3fefd7ab3820bed4da2303c092f9f",
+    "pkg/core/chain/bogota_payload.go": "0d51f8775b5f4ebf57c150470b7473977986f1bcc690f45c9b84fd44fc21869c",
+    "pkg/core/execution/frame_8141.go": "c94b396b9d9bdbbb5007e1a1d743ffb1c2a620f4d5572a268f05f2f649c058ff",
+    "pkg/core/execution/native_il_prefix_test.go": "d2c05bf55229b9967251c08dff22803cf5344d805369910b9314ef6cc2a4cd44",
+    "pkg/node/backend/engine_bogota.go": "be449aa76e282a204236add0a02e8697834d843cee8ddfb8bc826afc1a618f75",
+    "pkg/node/backend/native_il_material_engine_test.go": "579c071f1bcdfe7518b22601468b8a5ffec820191c4de0d2869659d420494ff6"
+  },
+  "checks": {
+    "complete-normal": {
+      "top_level_passes": 625,
+      "packages": {
+        "github.com/eth2030/eth2030/core/execution": 240,
+        "github.com/eth2030/eth2030/core/chain": 173,
+        "github.com/eth2030/eth2030/node/backend": 31,
+        "github.com/eth2030/eth2030/txpool": 181
+      },
+      "failed": 0,
+      "skipped": 0
+    },
+    "complete-race": {
+      "top_level_passes": 625,
+      "packages": {
+        "github.com/eth2030/eth2030/core/execution": 240,
+        "github.com/eth2030/eth2030/core/chain": 173,
+        "github.com/eth2030/eth2030/node/backend": 31,
+        "github.com/eth2030/eth2030/txpool": 181
+      },
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "native_backend": {
+    "top_level_passes": 33,
+    "failed": 0,
+    "skipped": 0,
+    "genuine_native_proof": true,
+    "actual_complete_payload_il_verdicts": true,
+    "retained_version0_and1_revalidation": true,
+    "compact_version0_and1_cannot_grant_full": true,
+    "test_binary_sha256": "dbdd3c332fe78d47af8d33c88f83ff464857ea7b58cd85484ebf7c92506907b1"
+  },
+  "vet_exit": 0,
+  "linux_arm64_shipping_build": {
+    "sha256": "f58e4d88f74d7a99ada28ee7f629bf74a79c54fcc302f17880a52ba099bc28a2",
+    "version": "eth2030 v0.1.0-dev (commit unknown)",
+    "deployment_qualified": false
+  },
+  "frozen_expected_roots_changed": false,
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-native-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-native.log.gz": {
+      "sha256": "b0c7789601acdfcef69ef3aa5cbcd020dc4590f1b90e4d3663861456da64f807",
+      "uncompressed_sha256": "c49d92d52cd872d11b3411e97d129700d34e9dc372313fca98ca8da0db7a8654"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-shipping-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-shipping-version.log.gz": {
+      "sha256": "c7de2d37d79108860bf9b9c4123734cf6d8aa1049b6de37bb50d264f0f5575e6",
+      "uncompressed_sha256": "114cf7351464e0c6f79c7accec7cb006536b75c3015b7915a387a964199a736a"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-vet.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/first.log.gz": {
+      "sha256": "fd93a44351574712ddf606111e39eca963fe57e5f8840e86e70fcc6c50900ffa",
+      "uncompressed_sha256": "e95266527e8b44189d20799b78276d37abc668adae041b43b3d30bd692ecfcb6"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/native-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/native-final-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/native-final.log.gz": {
+      "sha256": "47cd50c0e61d555cefd378f4970e23e50804f662051554c55bd1d68f7ad54136",
+      "uncompressed_sha256": "eaa4069e8015f6cb6e07faadea29f8f7a8c47fa02b1e0737c2699585a27936c2"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/native-first.log.gz": {
+      "sha256": "e2c523e46d022fb1b3dd36e456b69defe54a4bf3584c954d5cf75b668402a48c",
+      "uncompressed_sha256": "cb50455674c90f54a64cbab9e5c44cb0b1c03ac11cd093a94d5440e420297cd8"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/second.log.gz": {
+      "sha256": "b531fc41b99dfc1eb6dd765876f75b3c86d07e9c2ff8d899b42de7e37cea3af9",
+      "uncompressed_sha256": "79e0bc3901783eba044f57fbcd5557f2b3f30ee3c6c98599d7aaf7594c61f824"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/shipping-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/shipping-version.log.gz": {
+      "sha256": "c7de2d37d79108860bf9b9c4123734cf6d8aa1049b6de37bb50d264f0f5575e6",
+      "uncompressed_sha256": "114cf7351464e0c6f79c7accec7cb006536b75c3015b7915a387a964199a736a"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/third.log.gz": {
+      "sha256": "6a2e2d5c5186caf0b1ab29cd8591cf4c23e3852145b24eec19ff4b94fb5a389d",
+      "uncompressed_sha256": "a016af8c7cc610fdeecb18b20ef0f62c761b05ab4a0c9efd3779d3f8888fbb93"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/verdict-native-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/verdict-native.log.gz": {
+      "sha256": "c47e1045809de4431d5313ca1084c8e005949009df439b84ad1cb744560b73f5",
+      "uncompressed_sha256": "519d7bc38616a6b4f19331e0a7e436917c6f4a70fbd37d7114ad90c36231739e"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/vet.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-normal.jsonl.gz": {
+      "sha256": "17d68d944a50df8a8babdf3e8d0e1953f5fc6ecd3d607a52b9882fcb88e4fd4e",
+      "uncompressed_sha256": "3fdcc2c2590cf4671f648dee666137a5ed712e284108cc7270d013d0d02270e1"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/complete-race.jsonl.gz": {
+      "sha256": "9235f25b539ee55b2823c6b7926b6a2b2038aa9d94ce165cf63cd4e531f20a69",
+      "uncompressed_sha256": "446dc83127bdd1f92db6aed37155cf454321a0dbd09ee3243b623adc1f0c63c5"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/final-execution-race.jsonl.gz": {
+      "sha256": "090a140c65e5710eb2aee24c1627bc3397daa3093e2698a78f41a72407b36068",
+      "uncompressed_sha256": "fbe7893bee7ce286ff440256c0cf9c83966e11a055d8c99832fa9dfaef149c36"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/normal.jsonl.gz": {
+      "sha256": "e571395ed5bebd5525cbdd74230da884e8663a96f9d402f58a291362c636debe",
+      "uncompressed_sha256": "ba964a44d69213e6f0cf22d50cdf52946badc59b0cd37ef7b793b53c799d2efc"
+    },
+    "docs/reviews/draft8288-runtime/native-il-consensus-prefix/race.jsonl.gz": {
+      "sha256": "4751bbe66a4ae73c0a9db487e6d9c55956c2b1aa3bf67315e4d622eee76fe273",
+      "uncompressed_sha256": "c7427b5bfb441cdb40411d3eea6f3dcab697498f75239ebba04b1731ba12f116"
+    }
+  },
+  "qualification_limits": [
+    "Prefix-only callers receive a typed local-unavailable signal when a later VERIFY needs body state; the native Engine eligibility consumer resolves it by full bounded consensus replay on a disposable end-state copy. Ordinary EXEC/ASSERT paid failures remain valid and cannot exempt omission.",
+    "The new genuine SECP prefix tests and33 genuine dependency-backend tests qualify consensus/authority/payload verdict boundaries, not whole-network CL interoperation or proof deadline performance.",
+    "Latest8141 public-prefix body policy and PROOF flag/hash details still require a separate full-source audit beyond the newly reserved layout; old profiles are deliberately unchanged here.",
+    "No persistent/fresh devnet, hosted CI or PR has been qualified."
+  ]
+}

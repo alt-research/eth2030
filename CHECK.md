@@ -1,3 +1,12 @@
+## 2026-12-08: General consensus IL validation prefix
+
+- [x] Follow latest8141 dynamic prefix through first surviving payer approval, preserving arbitrary consensus-valid pre-payment shapes and failures.
+- [x] Keep public-pool grammar/work/trace restrictions unchanged; ordinary execution-body failure cannot excuse omission; resolve body-dependent VERIFY validity on a separate bounded sandbox.
+- [x] Recompute retained native verdicts under a new predicate version; do not reuse compact old-version FULL authority.
+- [x] Add genuine PROOF/native-material controls for pre-payment effects/reverts, late VERIFY, cancellation and both gas pools; run affected normal/race/native checks and retain evidence.
+
+- [ ] Audit latest8141 public post-payment validation policy and PROOF flag/hash details separately without reinterpreting historical profiles.
+
 ## 2026-12-08: Latest EIP8141 reserved nonce-key layout
 
 - [x] Pin latest d44d2fd4 source and all5 original upstream vectors separately; retain every historical vector/root.

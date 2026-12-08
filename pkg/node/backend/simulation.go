@@ -273,7 +273,7 @@ func (b *RPCBackend) executeCallAtHeader(args rpctypes.CallArgs, header *types.H
 	if err != nil {
 		return nil, err
 	}
-	result, err = execution.SimulateMessageWithConfig(b.node.Blockchain().Config(), b.traceHashFn(header), &simulationBalanceState{StateDB: db}, header, msg, new(gaspool.GasPool).AddGas(msg.GasLimit), execution.SimulationConfig{TransactionRules: transactionRules, VMConfig: cfg, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Context: ctx, Precompiles: runtime}})
+	result, err = execution.SimulateMessageWithConfig(b.node.Blockchain().Config(), b.traceHashFn(header), &simulationBalanceState{StateDB: db}, header, msg, new(gaspool.GasPool).AddGas(msg.GasLimit), execution.SimulationConfig{TransactionRules: transactionRules, VMConfig: cfg, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Dependency8288Runner: b.node.Blockchain().Dependency8288Runner(), Context: ctx, Precompiles: runtime}})
 	if ctx.Err() != nil {
 		return nil, ctx.Err()
 	}
@@ -374,7 +374,7 @@ func (b *RPCBackend) EstimateGasAtHeader(args rpctypes.CallArgs, header *types.H
 		}
 		candidate := *msg
 		candidate.GasLimit = limit
-		result, err := execution.SimulateMessageWithConfig(b.node.Blockchain().Config(), b.traceHashFn(header), &simulationBalanceState{StateDB: base.Dup()}, header, &candidate, new(gaspool.GasPool).AddGas(limit), execution.SimulationConfig{TransactionRules: true, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Context: ctx, Precompiles: runtime}})
+		result, err := execution.SimulateMessageWithConfig(b.node.Blockchain().Config(), b.traceHashFn(header), &simulationBalanceState{StateDB: base.Dup()}, header, &candidate, new(gaspool.GasPool).AddGas(limit), execution.SimulationConfig{TransactionRules: true, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Dependency8288Runner: b.node.Blockchain().Dependency8288Runner(), Context: ctx, Precompiles: runtime}})
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}

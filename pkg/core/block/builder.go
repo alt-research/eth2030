@@ -283,7 +283,7 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 	}
 
 	pragueActive := b.config != nil && b.config.IsPrague(header.Time)
-	if err := execution.ApplyPreExecutionSystems(b.config, getHash, statedb, header, preTracker); err != nil {
+	if err := execution.ApplyPreExecutionSystems(b.config, getHash, statedb, header, preTracker, execution.EVMOverrides{Context: ctx, PQ8288Runner: b.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(b.dependency8288Runner)}); err != nil {
 		return nil, nil, err
 	}
 
@@ -618,7 +618,7 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 	}
 	body := &types.Body{Transactions: txs, Withdrawals: withdrawals}
 
-	requests, err := execution.FinalizeBlockExecution(b.config, getHash, statedb, header, withdrawals, receipts, blockBAL)
+	requests, err := execution.FinalizeBlockExecution(b.config, getHash, statedb, header, withdrawals, receipts, blockBAL, execution.EVMOverrides{Context: ctx, PQ8288Runner: b.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(b.dependency8288Runner)})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -718,7 +718,7 @@ func (b *BlockBuilder) BuildBlockLegacy(parent *types.Header, txsByPrice []*type
 		preTrackerLegacy = bal.NewTracker()
 	}
 
-	if err := execution.ApplyPreExecutionSystems(b.config, getHash, statedb, header, preTrackerLegacy); err != nil {
+	if err := execution.ApplyPreExecutionSystems(b.config, getHash, statedb, header, preTrackerLegacy, execution.EVMOverrides{PQ8288Runner: b.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(b.dependency8288Runner)}); err != nil {
 		return nil, nil, err
 	}
 
@@ -901,7 +901,7 @@ func (b *BlockBuilder) BuildBlockLegacy(parent *types.Header, txsByPrice []*type
 	header.TxHash = deriveTxsRoot(txs)
 	header.ReceiptHash = deriveReceiptsRoot(receipts)
 
-	requests, err := execution.FinalizeBlockExecution(b.config, getHash, statedb, header, nil, receipts, blockBAL)
+	requests, err := execution.FinalizeBlockExecution(b.config, getHash, statedb, header, nil, receipts, blockBAL, execution.EVMOverrides{PQ8288Runner: b.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(b.dependency8288Runner)})
 	if err != nil {
 		return nil, nil, err
 	}
@@ -1169,7 +1169,7 @@ func (b *BlockBuilder) applyCandidate(ctx context.Context, getHash vm.GetHashFun
 			return nil, 0, dependency8288.ErrUnavailable
 		}
 	}
-	return execution.ApplyTransactionWithDependency8288(ctx, b.config, getHash, db, h, tx, gp, tracker, b.pq8288Runner, coverage)
+	return execution.ApplyTransactionWithDependency8288(ctx, b.config, getHash, db, h, tx, gp, tracker, b.pq8288Runner, coverage, dependency8288.LocalXMSSRunner(b.dependency8288Runner))
 }
 
 // Execute complete proofs first, then aggregate the final selected set. Private

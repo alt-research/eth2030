@@ -340,7 +340,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 		preTracker = bal.NewTracker()
 	}
 
-	if err := ApplyPreExecutionSystems(p.config, p.getHash, statedb, header, preTracker, EVMOverrides{Context: p.ctx}); err != nil {
+	if err := ApplyPreExecutionSystems(p.config, p.getHash, statedb, header, preTracker, EVMOverrides{Context: p.ctx, PQ8288Runner: p.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(p.dependency8288Runner)}); err != nil {
 		if cancelled := p.contextError(); cancelled != nil {
 			return nil, cancelled
 		}
@@ -433,7 +433,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 			}
 		}
 
-		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate, PQ8288Runner: p.pq8288Runner, Dependency8288Verified: dependencies})
+		receipt, usedGas, err := applyTransactionFull(p.config, p.getHash, statedb, header, tx, gasPool, balTrackerOrNil(tracker), p.slasher, vm.Config{Context: p.ctx, PQ8288Verified: aggregate, PQ8288Runner: p.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(p.dependency8288Runner), Dependency8288Verified: dependencies})
 		if cancelled := p.contextError(); cancelled != nil {
 			return nil, cancelled
 		}
@@ -593,7 +593,7 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 	var requests types.Requests
 	if finalize {
 		var err error
-		requests, err = FinalizeBlockExecution(p.config, p.getHash, statedb, header, block.Withdrawals(), receipts, blockBAL, EVMOverrides{Context: p.ctx})
+		requests, err = FinalizeBlockExecution(p.config, p.getHash, statedb, header, block.Withdrawals(), receipts, blockBAL, EVMOverrides{Context: p.ctx, PQ8288Runner: p.pq8288Runner, Dependency8288Runner: dependency8288.LocalXMSSRunner(p.dependency8288Runner)})
 		if cancelled := p.contextError(); cancelled != nil {
 			return nil, cancelled
 		}
@@ -894,7 +894,7 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 		}
 		if config.IsPQRequests(header.Time) {
 			var err error
-			precompileAddrs, err = evm.ConfigurePQRequestXMSS(precompileAddrs)
+			precompileAddrs, err = evm.ConfigurePQRequestXMSS(precompileAddrs, config.IsNativePQRequests(header.Time))
 			if err != nil {
 				return nil, err
 			}
@@ -942,8 +942,12 @@ func ApplyTransactionWithBALContext(ctx context.Context, config *corconfig.Chain
 	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx, PQ8288Runner: runner})
 }
 
-func ApplyTransactionWithDependency8288(ctx context.Context, config *corconfig.ChainConfig, getHash vm.GetHashFunc, statedb state.StateDB, header *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker, runner *pq8288.Runner, coverage *dependency8288.Verified) (*types.Receipt, uint64, error) {
-	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx, PQ8288Runner: runner, Dependency8288Verified: coverage})
+func ApplyTransactionWithDependency8288(ctx context.Context, config *corconfig.ChainConfig, getHash vm.GetHashFunc, statedb state.StateDB, header *types.Header, tx *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker, runner *pq8288.Runner, coverage *dependency8288.Verified, nativeRunners ...*dependency8288.Runner) (*types.Receipt, uint64, error) {
+	var native *dependency8288.Runner
+	if len(nativeRunners) != 0 {
+		native = nativeRunners[0]
+	}
+	return applyTransactionInternal(config, getHash, statedb, header, tx, gp, tracker, nil, vm.Config{Context: ctx, PQ8288Runner: runner, Dependency8288Runner: native, Dependency8288Verified: coverage})
 }
 
 // applyTransaction is the internal implementation that accepts an optional GetHash function.

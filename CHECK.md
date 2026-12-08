@@ -1,3 +1,12 @@
+## 2026-12-08: SDK0.22 EL request/VM integration
+
+- [x] Add a separately selected native request subprofile; preserve old request runtime/domain bytes and configuration interpretation.
+- [x] Generate and freeze1556-byte admission contracts with the pinned compiler and a distinct private ownership domain.
+- [x] Bind native request verification to the SDK0.22 runner across import, builder and RPC simulation/tracing, preserving local-failure semantics.
+- [x] Exercise actual validator/builder preregistration and exit admission/drain with real positive/negative SDK signatures; no verifier stub qualifies crypto.
+- [ ] Connect production fenced request signing, paired native genesis configuration and the CL preregistration/deposit/exit lifecycle before whole-network acceptance.
+- [x] Re-run ordinary/race/native checks, update evidence and commit; whole devnet/CI remain later gates.
+
 ## 2026-12-08: Native IL component qualification and remaining Engine composition
 
 - [x] Record CLf6ffc5592: source-bound shipping check,346 selected/library tests, real SDK JSON/SSZ HTTP execution, native gossip/ReqResp/store/SSE and unchanged52 oracle vectors.

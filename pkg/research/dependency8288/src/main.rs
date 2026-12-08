@@ -133,6 +133,73 @@ fn serve() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// Deliberately PUBLIC and fixed offline test material. No seed or message
+/// input is accepted; serving IPC never exposes key generation or signing.
+/// Pruned fixture roots are private test setup, not full-tree known answers.
+#[derive(Serialize)]
+#[serde(rename_all = "PascalCase")]
+struct PublicPqRequest {
+    role: u8,
+    chain_id: u64,
+    address: [u8; 20],
+    #[serde(with = "wire_bytes")]
+    record: Vec<u8>,
+    xmss: XmssInput,
+}
+
+fn public_pq_request_fixtures() -> Result<Vec<PublicPqRequest>, &'static str> {
+    let key = lean_vm::lean_xmss::LeanXmssExpandedSecretKey::pruned(&[0xd7; 32], 321..=323)
+        .ok_or("public request fixture key generation failed")?;
+    let public = key.public_key().to_bytes();
+    let domain = keccak256::hash(b"eth2030 private pq780d3d1f request ownership sdk022 v1");
+    [96usize, 64, 32]
+        .into_iter()
+        .enumerate()
+        .map(|(role, size)| {
+            let mut record = vec![0x44; size];
+            record[..32].copy_from_slice(&public);
+            if role != 2 {
+                record[32] = if role == 0 { 2 } else { 3 };
+            }
+            if role == 0 {
+                record[64..].fill(0x55);
+            }
+            let mut address = [0u8; 20];
+            address[18] = 0x81;
+            address[19] = 0xb7 + role as u8;
+            let mut message = Vec::with_capacity(96 + size);
+            message.extend_from_slice(&domain);
+            let mut chain = [0u8; 32];
+            chain[24..].copy_from_slice(&1337u64.to_be_bytes());
+            message.extend_from_slice(&chain);
+            message.extend_from_slice(&[0u8; 12]);
+            message.extend_from_slice(&address);
+            message.extend_from_slice(&record);
+            let message = keccak256::hash(&message);
+            let leaf = 321 + role as u32;
+            let signature = lean_vm::lean_xmss::sign(&key, &message, leaf)
+                .to_bytes()
+                .to_vec();
+            let xmss = XmssInput {
+                key: public,
+                message,
+                signature,
+                expected_leaf: Some(leaf),
+            };
+            if !verify_xmss(&xmss) {
+                return Err("public request fixture signature failed");
+            }
+            Ok(PublicPqRequest {
+                role: role as u8,
+                chain_id: 1337,
+                address,
+                record,
+                xmss,
+            })
+        })
+        .collect()
+}
+
 fn qualify(directory: &str) -> Result<(), Box<dyn std::error::Error>> {
     // Deliberately public deterministic fixture seed. Never accepted via IPC;
     // the worker's serving API does not contain signing or key-generation jobs.
@@ -158,6 +225,7 @@ fn qualify(directory: &str) -> Result<(), Box<dyn std::error::Error>> {
         return Err("official SDK0.22 XMSS KAT rejected".into());
     }
     save("xmss", &xmss)?;
+    save("pq-requests022", &public_pq_request_fixtures()?)?;
     // Write each verified stage immediately, retaining evidence on later failure.
     let a = prove(&[], &signatures[..1], None)?;
     save("direct", &a)?;
@@ -262,10 +330,38 @@ fn main() {
         [_, flag] if flag == "--serve-one" => serve(),
         [_, flag, directory] if flag == "--qualify" => qualify(directory),
         [_, flag, path] if flag == "--public-sphincs-fixture" => public_sphincs_fixture(path),
-        _ => Err("usage: dependency8288-worker --serve-one | --qualify DIRECTORY | --public-sphincs-fixture MESSAGE_JSON".into()),
+        [_, flag] if flag == "--public-pq-request-fixtures" => {
+            public_pq_request_fixtures().map_err(Into::into).and_then(|fixtures| {
+                serde_json::to_writer(std::io::stdout().lock(), &fixtures).map_err(Into::into)
+            })
+        }
+        _ => Err("usage: dependency8288-worker --serve-one | --qualify DIRECTORY | --public-sphincs-fixture MESSAGE_JSON | --public-pq-request-fixtures".into()),
     };
     if let Err(error) = result {
         eprintln!("dependency8288-worker: {error}");
         std::process::exit(1);
+    }
+}
+
+#[cfg(test)]
+mod public_pq_request_tests {
+    use super::*;
+
+    #[test]
+    fn fixed_public_pq_request_fixtures_use_three_distinct_carried_leaves() {
+        let fixtures = public_pq_request_fixtures().unwrap();
+        assert_eq!(fixtures.len(), 3);
+        for (role, fixture) in fixtures.into_iter().enumerate() {
+            assert_eq!(fixture.role, role as u8);
+            assert_eq!(fixture.xmss.expected_leaf, Some(321 + role as u32));
+            assert_eq!(fixture.xmss.signature.len(), XMSS_SIGNATURE_BYTES);
+            assert!(verify_xmss(&fixture.xmss));
+            let mut invalid = fixture.xmss.clone();
+            invalid.message[0] ^= 1;
+            assert!(!verify_xmss(&invalid));
+            invalid = fixture.xmss;
+            invalid.signature[0] ^= 1;
+            assert!(!verify_xmss(&invalid));
+        }
     }
 }

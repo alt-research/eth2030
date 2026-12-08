@@ -43,6 +43,12 @@ func (c *ChainConfig) ValidateDependency8288() error {
 	// while retaining independent transaction identity and proof protocols.
 	clone := *c
 	clone.Dependency8288 = nil
-	clone.PQ8288 = &PQ8288Config{Profile: types.PQ8288GenesisRevision, Time: p.Time, Requests: p.Requests}
+	requests := p.Requests
+	if requests == PQRequestsNativeProfile {
+		// Reuse only the common allocation/domain collision checks. The native
+		// subprofile selects separate bytecode and crypto in its actual genesis.
+		requests = PQRequestsGenesisProfile
+	}
+	clone.PQ8288 = &PQ8288Config{Profile: types.PQ8288GenesisRevision, Time: p.Time, Requests: requests}
 	return clone.ValidatePQ8288()
 }

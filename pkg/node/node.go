@@ -413,7 +413,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	} else if config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 || config.Dependency8288ProverURL != "" || config.Dependency8288ProverToken != "" {
 		return nil, errors.New("mode5 worker flags require the independent dependency8288 genesis profile")
 	}
-	if chainConfig.IsPQ8288(genesis.Time()) || chainConfig.IsDependency8288(genesis.Time()) && chainConfig.IsPQRequests(genesis.Time()) {
+	if chainConfig.IsPQ8288(genesis.Time()) || chainConfig.IsDependency8288(genesis.Time()) && chainConfig.IsPQRequests(genesis.Time()) && !chainConfig.IsNativePQRequests(genesis.Time()) {
 		if config.PQ8288Worker == "" || config.PQ8288WorkerSHA256 == "" {
 			return nil, errors.New("private PQ8288 genesis requires --pq8288.worker and its --pq8288.worker-sha256 build receipt")
 		}

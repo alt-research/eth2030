@@ -2114,3 +2114,18 @@ requirements and P0-P5 implementation/acceptance gates without promising a
 mainnet date. Existing PQ/private profiles and all final acceptance flags stay
 unchanged. No PCS implementation, new persistent devnet or formal PR is claimed.
 See docs/designs/eip8288-7188434f/LEANPCS-FEASIBILITY.zh-CN.md.
+
+2026-12-08 SDK0.22 native EL request component: separately selected
+`pq780d3d1f-xmss022-v1` freezes1556-byte request runtimes and a distinct
+private ownership domain. Real SDK verification reaches user transactions,
+FRAME, import, builder and RPC/tracing with local-failure rollback. All three
+roles pass admission/drain, cross-key/leaf/role/chain/credentials/VRF/width
+negatives and an independent Geth storage-root comparison. Complete native
+execution runs240 top-level tests with zero skips;7 affected ordinary packages,
+6 race packages, native Rust3, original six-stage/16-negative qualifier, local
+build/vet and exact compiler regeneration pass. Prior harness/environment
+failures and final logs are retained. Old request runtime/domain and frozen
+roots are unchanged. Production fenced request signing, paired genesis, CL
+lifecycle, Engine native IL verdict/external builder and complete private
+network/hosted CI remain open. No new persistent devnet or PR is claimed.
+Evidence: docs/reviews/draft8288-runtime/native-requests022-component.json.

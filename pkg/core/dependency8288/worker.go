@@ -420,3 +420,10 @@ func (r *Runner) Prove(ctx context.Context, children []Artifact, signatures []Si
 	}
 	return Artifact{Proof: out.Proof, Claims: out.Claims}, nil
 }
+
+// LocalXMSSRunner exposes the actual locally owned SDK verifier for request
+// contracts. Proof-only backends and test doubles do not establish XMSS authority.
+func LocalXMSSRunner(backend NativeBackend) *Runner {
+	runner, _ := backend.(*Runner)
+	return runner
+}

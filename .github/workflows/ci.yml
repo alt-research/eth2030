@@ -81,6 +81,8 @@ jobs:
           python3 pkg/core/framepay/contracts/generate.py --check
           python3 pkg/core/pqrequests/contracts/generate.py --output "$RUNNER_TEMP/pq-request-runtimes.json"
           cmp pkg/core/pqrequests/contracts/runtimes.json "$RUNNER_TEMP/pq-request-runtimes.json"
+          python3 pkg/core/pqrequests/contracts/generate022.py --output "$RUNNER_TEMP/pq-request022-runtimes.json"
+          cmp pkg/core/pqrequests/contracts/runtimes022.json "$RUNNER_TEMP/pq-request022-runtimes.json"
 
   ci:
     name: Build, Vet, Lint, Test

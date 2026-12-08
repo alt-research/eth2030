@@ -24,7 +24,7 @@ func (api *EngineAPI) isPQ8288(timestamp uint64) bool {
 // NewPayloadPQ8288V7 is the four-parameter d2a7534c provisional interface.
 // The older one-object EIP-7807 V7 surface remains independently dispatched.
 func (api *EngineAPI) NewPayloadPQ8288V7(p ExecutionPayloadV5, hashes []types.Hash, parent types.Hash, requests [][]byte) (PayloadStatusV1, error) {
-	if !api.isPQ8288(p.Timestamp) {
+	if !api.isPQ8288(p.Timestamp) || api.isNativePQInclusionLists(p.Timestamp) {
 		return PayloadStatusV1{}, ErrUnsupportedFork
 	}
 	if p.DependencyProof == nil {

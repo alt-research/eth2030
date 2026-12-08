@@ -455,6 +455,9 @@ func (api *EngineAPI) ForkchoiceUpdatedV4(
 	state ForkchoiceStateV1,
 	payloadAttributes *PayloadAttributesV4,
 ) (ForkchoiceUpdatedResult, error) {
+	if api.isNativePQInclusionLists(api.backend.GetHeadTimestamp()) {
+		return ForkchoiceUpdatedResult{}, ErrUnsupportedFork
+	}
 	if payloadAttributes != nil && (!api.backend.IsAmsterdam(payloadAttributes.Timestamp) || api.isBogota(payloadAttributes.Timestamp)) {
 		result, err := api.backend.ForkchoiceUpdatedV4(state, nil)
 		return forkchoiceAttributeError(result, err, ErrUnsupportedFork)
@@ -494,8 +497,18 @@ func (api *EngineAPI) ExchangeCapabilities(requested []string) []string {
 		"engine_getPayloadBodiesByHashV2",
 		"engine_getPayloadBodiesByRangeV2",
 	}
-	if backend, ok := api.backend.(pq8288Backend); ok && backend.IsPQ8288(api.backend.GetHeadTimestamp()) {
-		supported = append(supported, "engine_getPayloadV8", "engine_getPayloadBodiesByHashV3", "engine_getPayloadBodiesByRangeV3")
+	_, historicalPQ := api.backend.(pq8288Backend)
+	_, nativeMode5 := api.backend.(dependency8288Backend)
+	if historicalPQ || nativeMode5 {
+		timestamp := api.backend.GetHeadTimestamp()
+		if api.isPQ8288(timestamp) {
+			supported = append(supported, "engine_getPayloadV8", "engine_getPayloadBodiesByHashV3", "engine_getPayloadBodiesByRangeV3")
+		}
+		if api.isNativePQInclusionLists(timestamp) {
+			if _, retaining := api.backend.(bogotaExecutionBackend); retaining {
+				supported = append(supported, "engine_newPayloadPqIlV1")
+			}
+		}
 	}
 	if _, ok := api.backend.(bogotaBackend); ok {
 		supported = append(supported, "engine_newPayloadV6", "engine_forkchoiceUpdatedV5")

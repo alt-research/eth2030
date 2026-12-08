@@ -166,6 +166,8 @@ func (api *EngineAPI) dispatch(method string, params []json.RawMessage) (any, *j
 	case "engine_getPayloadV7":
 		return api.handleGetPayloadV7(params)
 
+	case "engine_newPayloadPqIlV1":
+		return api.handleNewPayloadPqIlV1(params)
 	case "engine_newPayloadV7":
 		return api.handleNewPayloadV7(params)
 	case "engine_exchangeCapabilities":

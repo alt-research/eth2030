@@ -9,6 +9,10 @@ import (
 func (b *EngineBackend) IsPQ8288(timestamp uint64) bool {
 	return b.node.Blockchain().Config().IsPQ8288(timestamp)
 }
+func (b *EngineBackend) IsNativePQInclusionLists(timestamp uint64) bool {
+	return b.node.Blockchain().Config().IsNativePQInclusionLists(timestamp)
+}
+
 func (b *EngineBackend) IsDependency8288(timestamp uint64) bool {
 	return b.node.Blockchain().Config().IsDependency8288(timestamp)
 }

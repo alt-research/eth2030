@@ -2129,3 +2129,18 @@ roots are unchanged. Production fenced request signing, paired genesis, CL
 lifecycle, Engine native IL verdict/external builder and complete private
 network/hosted CI remain open. No new persistent devnet or PR is claimed.
 Evidence: docs/reviews/draft8288-runtime/native-requests022-component.json.
+
+2026-12-08 native IL Engine component: explicit persisted `eth2030-pq-il-v1`
+selects private five-parameter `engine_newPayloadPqIlV1`, preserving proof/BAL/
+slot/all request lists and returning a separate VALID-only IL Boolean. Native
+IL uses FCU V5 and cannot bypass its view through four-parameter V7/proof-free
+V6 or legacy FCU V4. Fixed mode5 V8 capability advertisement and pending proof
+retention outside block RLP. Real SDK nonempty and available-empty proof
+restoration, missing/corrupt rejection, transaction-end replay and unsatisfied
+FCU pass. Four affected race suites run558 top-level cases; complete native
+backend32 and local build/vet pass. Old nil-backend capabilities and historical
+profile behavior remain tested. Dependency IL material/cold retrieval and the
+private Frame omission predicate are still open; unavailable material fails
+locally rather than falsely satisfying the list. CL paired production, external
+builder and whole private devnet remain later gates. No new network/PR claimed.
+Evidence: docs/reviews/draft8288-runtime/native-il-engine-component.json.

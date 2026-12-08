@@ -7,6 +7,7 @@ import (
 
 	blockpkg "github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/chain"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/gaspool"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/engine"
@@ -34,6 +35,9 @@ func (b *EngineBackend) ProcessBlockV6(
 
 	bc := b.node.Blockchain()
 	record := &chain.BogotaPayload{Number: p.BlockNumber, InclusionList: list, SatisfactionVersion: chain.BogotaSatisfactionVersion}
+	if bc.Config().IsNativePQInclusionLists(p.Timestamp) {
+		record.DependencyProof = append([]byte{}, p.DependencyProof...)
+	}
 	status, err := b.processBlockV5(p, root, requests, func(block *types.Block) (bool, error) {
 		parent := bc.GetBlock(block.ParentHash())
 		if parent == nil || parent.NumberU64()+1 != block.NumberU64() {
@@ -150,7 +154,14 @@ func (b *EngineBackend) completeBogotaPayload(hash types.Hash, record *chain.Bog
 	if err != nil {
 		return payload.PayloadStatusV1{}, err
 	}
-	b.node.Blockchain().Config().BindProofBlock(block)
+	cfg := b.node.Blockchain().Config()
+	cfg.BindProofBlock(block)
+	if cfg.IsNativePQInclusionLists(block.Time()) {
+		block, err = dependency8288.AttachPayloadProof(block, record.DependencyProof, cfg.FrameExtensions(block.Time()))
+		if err != nil {
+			return payload.PayloadStatusV1{}, err
+		}
+	}
 	if block.Hash() != hash || block.NumberU64() != record.Number {
 		return payload.PayloadStatusV1{}, fmt.Errorf("retained Bogotá payload does not match %s", hash)
 	}
@@ -249,6 +260,15 @@ func (b *EngineBackend) checkPayloadInclusionList(hash types.Hash, list [][]byte
 		}
 		seen[string(raw)] = true
 		tx, err := types.DecodeBlockTransaction(raw)
+		// Until native dependency materials and the private mode5 omission
+		// predicate are connected, refuse a native dependency view locally.
+		// Silently using the base7805 Frame exemption would falsely report FULL.
+		if err == nil && bc.Config().IsNativePQInclusionLists(block.Time()) {
+			bc.Config().BindProofTransaction(tx, block.Time())
+			if frame, ok := tx.Inner().(*types.FrameTx8141); ok && frame.HasDependencyFrames8288() && len(tx.BlobHashes()) == 0 {
+				return false, fmt.Errorf("%w: native IL dependency predicate/material bridge pending", dependency8288.ErrUnavailable)
+			}
+		}
 		// EIP-7805 step 2 excludes Frames and all blob carriers.
 		if err != nil || types.IsFOCILExcluded(tx) {
 			continue

@@ -38,6 +38,18 @@ CL 本地提交 `f6ffc5592` 已通过源码哈希绑定的完整可执行目标�
 
 这还不等于整条纳入链路完成：当前 native `newPayloadV7` 为四参数，不携带本地 IL 视图，也不返回 IL 满足性；旧 Heze 的五参数 `newPayloadV6` 不能直接代替它，否则会丢失原生 proof/request/profile 绑定。后续须以显式私有配置组合原生 payload/proof、完整 request lists、本地认证 IL 交易与执行/满足度两个结果，并贯通 FCU 与可用性。保留无 IL 的旧私有四参数行为，不能默默改变既有 genesis 的解释。
 
+## 原生 Engine 组件接口与恢复边界
+
+EL 的新鲜 genesis 必须显式选择 `dependency8288.inclusionLists = "eth2030-pq-il-v1"`，并同时选择 `requests = "pq780d3d1f-xmss022-v1"`。已保存配置之间不能切换此选择；既有四参数网络继续使用原解释。
+
+私有 `engine_newPayloadPqIlV1` 采用五参数：原生 payload（含实际 dependencyProof、BAL 和 slot）、blob hashes、parent beacon root、完整 execution requests、CL 已认证并去重的 IL transaction bytes。第五参数是非 null DATA 数组，可保留需要由 EL 判断的 malformed candidate；总交易字节上限为16×8192。它不是 execution-request tag 数组，也不把它写入 native bid/block 的 SSZ。
+
+执行状态与满足度分别返回：仅 `VALID` 时 `inclusionListSatisfied` 为 Boolean，其他执行状态为 null。`VALID/false` 保持有效执行，交给 fork choice 选择 EMPTY。原生 IL profile 使用已有 IL-aware FCU V5；不能通过旧 FCU V4、四参数 V7 或无 proof 的 V6 绕过这条路径。仍以 V8 取回原生 payload；能力协商同时覆盖独立 mode5 profile，并只在明确选择、具备保留视图后端的网络广告新方法。
+
+待执行记录单独保存 `DependencyProof`，因为 block RLP 不包含证明；缺失与 available-empty 必须区分。恢复时先恢复原生绑定和 proof，再核对 block identity 并完成真实执行。交易末状态重放复用同一原生 runner。当前组件测试同时运行真实非空 SDK proof 和 available-empty，拒绝缺失/损坏材料，保留执行有效且 IL-unsatisfied 的 FCU 结果。
+
+这仍是桥接组件，尚未完成依赖 IL 的材料生产/回填和私有 mode5 omission predicate。当前遇到尚未接通材料的 omitted mode5 transaction，会返回本地 unavailable，而不是套用7805的 Frame exemption 误报满足。完整 builder 和独立整网验收之前，这个缺口必须关闭。CL 原生 IL 服务/职责调度独立于旧 Heze schema 判断；原生 producer 读取 IL 失败会终止本次构建，不能按空视图继续。
+
 ## Builder coverage 是独立认证的选择信息
 
 新增私有 `PqInclusionListCoverage` 辅助容器，计划包含：

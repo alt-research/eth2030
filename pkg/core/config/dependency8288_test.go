@@ -87,3 +87,36 @@ func TestDependency8288RejectsUnpinnedOrMixedConfiguration(t *testing.T) {
 		})
 	}
 }
+
+func TestNativeInclusionListsRequireExplicitFreshSDK022Profile(t *testing.T) {
+	legacy := mode5Config()
+	native := mode5Config()
+	native.Dependency8288.InclusionLists = NativePQInclusionListsProfile
+	if native.Validate() == nil {
+		t.Fatal("native IL accepted without SDK022 requests")
+	}
+	native.Dependency8288.Requests = PQRequestsNativeProfile
+	if err := native.Validate(); err != nil || !native.IsNativePQInclusionLists(0) || !native.UsesBogotaInclusionLists(0) {
+		t.Fatal("native IL selection", err)
+	}
+	if legacy.IsNativePQInclusionLists(0) || legacy.UsesBogotaInclusionLists(0) {
+		t.Fatal("old private genesis changed meaning")
+	}
+	raw, err := json.Marshal(native)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored ChainConfig
+	if err := json.Unmarshal(raw, &restored); err != nil || restored.Validate() != nil || !restored.IsNativePQInclusionLists(0) {
+		t.Fatal("native IL persistence", err)
+	}
+	for _, pair := range [][2]*ChainConfig{{native, legacy}, {legacy, native}} {
+		if CheckConfigCompatible(pair[0], pair[1], 0, 0) == nil {
+			t.Fatal("native IL reinterpreted persisted genesis")
+		}
+	}
+	native.Dependency8288.InclusionLists = "latest"
+	if native.Validate() == nil {
+		t.Fatal("unpinned IL composition")
+	}
+}

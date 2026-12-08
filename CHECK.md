@@ -1,3 +1,11 @@
+## 2026-12-08: Native IL Engine bridge
+
+- [x] Select a persisted native IL subprofile without reinterpreting existing four-parameter genesis configurations.
+- [x] Preserve proof and all request lists while passing the authenticated CL list view and returning a separate satisfaction verdict.
+- [ ] Carry VALID/unsatisfied through FCU, persistence/restart and local-availability/FULL selection.
+- [ ] Connect proof material and the private mode5 omission predicate; missing material must fail locally, never silently exempt a dependency transaction.
+- [ ] Test native wire/capability/fork boundaries and real paired EL/CL execution before whole-network acceptance.
+
 ## 2026-12-08: SDK0.22 EL request/VM integration
 
 - [x] Add a separately selected native request subprofile; preserve old request runtime/domain bytes and configuration interpretation.

@@ -10,23 +10,33 @@ import (
 // Dependency8288Config is a new experimental genesis profile. Its circuit and
 // structured dependency digest are explicit project bindings for EIP TBDs.
 // Historical private genesis configurations keep their original interpretation.
+const NativePQInclusionListsProfile = "eth2030-pq-il-v1"
+
 type Dependency8288Config struct {
-	Profile       string     `json:"profile"`
-	Time          *uint64    `json:"time"`
-	SDKRevision   string     `json:"sdkRevision"`
-	ProofProtocol uint32     `json:"proofProtocol"`
-	VerifyingKey  types.Hash `json:"verifyingKey"`
-	Requests      string     `json:"requests,omitempty"`
+	Profile        string     `json:"profile"`
+	Time           *uint64    `json:"time"`
+	SDKRevision    string     `json:"sdkRevision"`
+	ProofProtocol  uint32     `json:"proofProtocol"`
+	VerifyingKey   types.Hash `json:"verifyingKey"`
+	Requests       string     `json:"requests,omitempty"`
+	InclusionLists string     `json:"inclusionLists,omitempty"`
 }
 
 func (c *ChainConfig) IsDependency8288(time uint64) bool {
 	return c != nil && c.Dependency8288 != nil && c.Dependency8288.Profile == dependency8288.Profile && isTimestampForked(c.Dependency8288.Time, time) && c.IsProofClaims(time)
 }
+func (c *ChainConfig) IsNativePQInclusionLists(time uint64) bool {
+	return c.IsDependency8288(time) && c.Dependency8288.InclusionLists == NativePQInclusionListsProfile
+}
+
 func (c *ChainConfig) ValidateDependency8288() error {
 	if c == nil || c.Dependency8288 == nil {
 		return nil
 	}
 	p := c.Dependency8288
+	if p.InclusionLists != "" && (p.InclusionLists != NativePQInclusionListsProfile || p.Requests != PQRequestsNativeProfile) {
+		return errors.New("native IL requires the explicit native SDK022 request subprofile")
+	}
 	if p.Profile != dependency8288.Profile || p.Time == nil || *p.Time != 0 || p.SDKRevision != dependency8288.LeanVMRevision || p.ProofProtocol != dependency8288.ProofProtocol || p.VerifyingKey != types.HexToHash(dependency8288.VerificationKeyHex) {
 		return errors.New("mode5 requires the pinned genesis profile, SDK protocol and native VK")
 	}

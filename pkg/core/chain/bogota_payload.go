@@ -25,9 +25,12 @@ var bogotaVerdictPrefix = []byte("engine/bogota-verdict/")
 // BogotaPayload records the driving CL's list view. Block holds an accepted
 // block until execution has completed. An empty Block stores a known verdict.
 type BogotaPayload struct {
-	Number              uint64
-	Block               []byte
-	InclusionList       [][]byte
+	Number        uint64
+	Block         []byte
+	InclusionList [][]byte
+	// Native proofs are separate from execution block RLP. Preserve nil versus
+	// available-empty across pending-payload persistence and restarts.
+	DependencyProof     []byte
 	Satisfied           bool
 	SatisfactionVersion uint8
 	compacted           bool

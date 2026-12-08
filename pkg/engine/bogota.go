@@ -41,6 +41,9 @@ func payloadStatusV2(status PayloadStatusV1, satisfied bool) bogotaPayloadStatus
 func (api *EngineAPI) isBogota(timestamp uint64) bool {
 	// The explicit private PQ8288 composition uses the Amsterdam FCU surface;
 	// its Hogota gas/PROOF prerequisites do not jointly activate FOCIL.
+	if api.isNativePQInclusionLists(timestamp) {
+		return true
+	}
 	if api.isPQ8288(timestamp) {
 		return false
 	}
@@ -71,7 +74,7 @@ func (api *EngineAPI) handleNewPayloadV6(params []json.RawMessage) (any, *jsonrp
 	if err != nil || transactions == nil {
 		return nil, &jsonrpcError{Code: InvalidParamsCode, Message: "inclusionListTransactions must be an array of DATA"}
 	}
-	if !api.isBogota(p.Timestamp) || !api.backend.IsAmsterdam(p.Timestamp) {
+	if api.isPQ8288(p.Timestamp) || !api.isBogota(p.Timestamp) || !api.backend.IsAmsterdam(p.Timestamp) {
 		return nil, engineErrorToRPC(ErrUnsupportedFork)
 	}
 	if backend, ok := api.backend.(bogotaExecutionBackend); ok {

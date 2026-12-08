@@ -19,7 +19,7 @@ func (c *ChainConfig) IsBogotaDevnet3(time uint64) bool {
 // the independently selected Frames-only and private-PQ profiles to use the
 // Amsterdam Engine surface without requiring a driving-CL inclusion-list view.
 func (c *ChainConfig) UsesBogotaInclusionLists(time uint64) bool {
-	return c.IsHogota(time) && !c.IsPQ8288(time) && !c.IsDependency8288(time) && !c.IsBogotaDevnet3(time)
+	return c.IsNativePQInclusionLists(time) || c.IsHogota(time) && !c.IsPQ8288(time) && !c.IsDependency8288(time) && !c.IsBogotaDevnet3(time)
 }
 
 func (c *ChainConfig) validateBogotaDevnet3() error {

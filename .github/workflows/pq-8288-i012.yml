@@ -74,6 +74,7 @@ jobs:
           rustup default 1.99.1
           env -u GOROOT bash pkg/research/dependency8288/qualify.sh "$RUNNER_TEMP/mode5-native" > "$RUNNER_TEMP/mode5-native.log" 2>&1
           grep -Fq -- '--- PASS: TestNativePQ022PreregistrationAndExitThroughFullTransactionAndDrain ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILPendingPayloadRetainsSeparateProofAndUnsatisfiedView ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq -- '--- PASS: TestNativePQRequestOutageRestoresFrameStateAndBothGasBudgets ' "$RUNNER_TEMP/mode5-native.log"
           grep -Fq 'test public_pq_request_tests::fixed_public_pq_request_fixtures_use_three_distinct_carried_leaves ... ok' "$RUNNER_TEMP/mode5-native.log"
       - uses: actions/upload-artifact@v4

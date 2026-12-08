@@ -1,9 +1,18 @@
+## 2026-12-08: Native IL component qualification and remaining Engine composition
+
+- [x] Record CLf6ffc5592: source-bound shipping check,346 selected/library tests, real SDK JSON/SSZ HTTP execution, native gossip/ReqResp/store/SSE and unchanged52 oracle vectors.
+- [x] Keep IL policy separate from frozen Heze/PQ schemas and retain all historical BLS/native implementations.
+- [ ] Close the actual native newPayload+IL verdict/FCU composition; four-parameter native payload submission currently omits IL satisfaction.
+- [ ] Connect real external builder signing/selection/coverage and authenticated proof material; no auxiliary claim may substitute for EL verification or payload availability.
+- [ ] Qualify fixed-root VRF windows, native1556-byte preregistration/exit, lifecycle and Dora before complete own-network acceptance.
+- [ ] Link exact shipping artifacts, run original regressions and own devnet with the standalone8288 aggregation service, then require exact-head hosted CI before PR.
+
 ## 2026-12-08: Native producer checkpoint and remaining private network gates
 
 - [x] Record CL1e1389574 real native signer/VC/offline tooling qualification and unchanged52 fixture checks.
 - [ ] Complete native authenticated IL transport/store/producer and external builder coverage policy without changing native roots.
 - [ ] Exercise real1556-byte registration/preregistration/exit through the complete EL contract/VM/runner path; bridge installation alone is insufficient.
-- [ ] Complete VRF refresh/history and final lifecycle/scheduler/observability controls.
+- [ ] Complete fixed-root VRF window loading/recovery and final lifecycle/scheduler/observability controls.
 - [ ] Start the full fresh own devnet only after implementation gaps close; require exact-head CI before a review-ready PR.
 
 ## 2026-12-08: Clean old devnets before final8288 acceptance

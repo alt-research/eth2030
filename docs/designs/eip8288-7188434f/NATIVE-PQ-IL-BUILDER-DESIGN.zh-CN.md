@@ -32,6 +32,12 @@ Gossip/RPC 按明确 fork context 选择 BLS 或 native SSZ，native 上限42572
 JSON/SSZ API、VC、观察接口和 SSE 都保留真实 native 签名，不能用空 BLS 签名展示原生认证。
 VC 的获取、签名等待和各次发布均受当前 slot 与 IL due 时间约束，过期不能通过时钟回拨恢复。
 
+## 已完成的组件与尚未闭合的 Engine 边界
+
+CL 本地提交 `f6ffc5592` 已通过源码哈希绑定的完整可执行目标检查和346项组件测试，其中真实 HTTP 测试实际执行1项；52个冻结原生向量不变。认证 IL/store/gossip/ReqResp/REST/SSE/VC 已接通，旧 Heze-only 入口限制由独立 native IL 策略处理。证据为 CL 的 `SDK022-NATIVE-IL-20261208.json`。
+
+这还不等于整条纳入链路完成：当前 native `newPayloadV7` 为四参数，不携带本地 IL 视图，也不返回 IL 满足性；旧 Heze 的五参数 `newPayloadV6` 不能直接代替它，否则会丢失原生 proof/request/profile 绑定。后续须以显式私有配置组合原生 payload/proof、完整 request lists、本地认证 IL 交易与执行/满足度两个结果，并贯通 FCU 与可用性。保留无 IL 的旧私有四参数行为，不能默默改变既有 genesis 的解释。
+
 ## Builder coverage 是独立认证的选择信息
 
 新增私有 `PqInclusionListCoverage` 辅助容器，计划包含：

@@ -1,3 +1,22 @@
+## 2026-12-08: Authenticated native CL IL component is committed
+
+Local CLf6ffc5592 connects SDK0.22 IL signing/store/gossip/ReqResp/REST/SSE,
+separates valid-wire limits from content equivocation, and fixes the legacy-only
+Heze entry gates using an explicit private native IL policy. The real HTTP test
+executes successfully; a prior zero-case selection and actual production-gate
+failure are retained as insufficient/failed attempts. CI requires named cases.
+Shipping cargo check and346 component tests pass with no ignores; both independent
+oracle checks preserve52 frozen native vectors. Existing private aggregation and
+all historical schemas/signers remain intact.
+
+The audit also confirms that the native four-parameter newPayload path omits
+IL verdicts. Native payload attributes alone do not close this end-to-end gap.
+An explicit private Engine composition, real external builder/coverage/proof
+material, native EL1556-byte preregistration/exit and fixed-root VRF window
+recovery remain required. The CL component image is not deployment qualified.
+No new persistent network or review-ready PR is claimed. Finish these gates,
+then run the complete own devnet, shipping regression and exact-head CI.
+
 ## 2026-12-08: Latest PQ registration boundary audit
 
 Pinned PQ780d3d1f removes legacy validator/builder PQ-registration processing

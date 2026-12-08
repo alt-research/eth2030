@@ -304,6 +304,7 @@ func (l *txSortedList) Ready(baseNonce uint64) []*types.Transaction {
 // TxPool implements a transaction pool for pending and queued transactions.
 type TxPool struct {
 	mode5Admission chan struct{}
+	mode5Active    []types.Hash // Sticky includable frontier, never queued transaction authority.
 	mode5Persist   func([]dependency8288.StoredWrapper) error
 	staging        bool // Private admission candidates cannot publish pool metrics.
 	headGeneration uint64
@@ -1337,7 +1338,10 @@ type senderGroup struct {
 func (pool *TxPool) PendingFlat() []*types.Transaction {
 	pool.mu.RLock()
 	defer pool.mu.RUnlock()
+	return pool.pendingFlatLocked()
+}
 
+func (pool *TxPool) pendingFlatLocked() []*types.Transaction {
 	groups := make([]senderGroup, 0, len(pool.pending))
 	for _, list := range pool.pending {
 		if list.Len() == 0 {

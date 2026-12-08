@@ -2354,3 +2354,20 @@ The user explicitly deferred prover optimization: current measured direct proofs
 are about3.12s and merge/prune about24s. These are recorded limitations, not a
 1000ms claim or blocker to functional devnet preparation. Functional scheduling,
 latest-profile launch, native explorer and whole-network acceptance continue.
+
+## Native mode5 bounded multi-round scheduling
+
+Separated retained standby from the sticky includable frontier. Each wrapper
+still has at most16 distinct dependencies and its original wire limits; the
+retained pool remains256 IDs/64MiB. Continuous arrivals no longer invalidate
+in-flight proofs. Removal, expiry, fee invalidation and replay/reorg changes
+prune the current frontier before a fresh one starts. Original future-nonce
+public admission and sender policy remain strict. Exact publication and durable
+crypto evidence are unchanged.
+
+605 top-level cases pass normally and with race;952 pass in the genuine SDK
+component image, including both actual RLPx native node transports. Six original
+external opt-ins remain separately unexecuted and are not passes. Affected vet
+and local node link pass. No expected root changed. The old global-capacity
+policy assertion was updated with explicit independent wrapper and retained-count
+controls because the policy now admits legal standby. See native-frontier.json.

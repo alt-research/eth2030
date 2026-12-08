@@ -122,34 +122,10 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	if len(staged.lookup.mode5Wrappers) > dependency8288.MaxWrapperTransactions {
 		return nil, ErrDependencyCapacity
 	}
-	var activeWireBytes uint64
-	for id, owned := range staged.lookup.mode5Wrappers {
-		wire, ok := owned.Wire(id)
-		if !ok {
-			return nil, errors.New("missing owned active mode5 transaction")
-		}
-		activeWireBytes += uint64(len(wire))
-	}
-	// Reserve one MiB for the final proof plus ample bounded RLP/dependency
-	// overhead. Every active set must fit one independently complete wrapper.
-	if activeWireBytes > 14<<20 {
-		return nil, ErrDependencyCapacity
-	}
-	// Active capacity is measured from retained transactions, not from old
-	// aggregate supersets whose extra claims still need native pruning.
-	var union []types.FrameDependency8288
-	for _, tx := range staged.lookup.all {
-		if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
-			deps, err := f.DependenciesDraft8288()
-			if err != nil {
-				return nil, err
-			}
-			union = types.SortDependencies8504(append(union, deps...))
-			if len(union) > dependency8288.MaxWrapperDependencies {
-				return nil, ErrDependencyCapacity
-			}
-		}
-	}
+	// Retained objects are a bounded standby queue, not one wrapper. Every
+	// incoming wrapper still has its own16-dependency/16-MiB limits; the round
+	// selector separately caps the includable frontier. Queued objects must not
+	// consume that frontier or invalidate an in-flight proof on every arrival.
 	seen := make(map[*dependency8288.VerifiedWrapper]struct{})
 	var retained uint64
 	for _, wrapper := range staged.lookup.mode5Wrappers {

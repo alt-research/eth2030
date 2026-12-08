@@ -1,3 +1,11 @@
+## Native independent devnet provisioning
+
+- [ ] Add a separate offline SDK022 SPHINCS helper; proving/verification IPC must never accept secrets.
+- [ ] Provision fresh operator entropy and authenticated mode5 wallet transactions using the existing wallet runtime, never public fixture keys.
+- [ ] Generate explicit latest8141/keyed/ASSERT/recent-root/native-request/complete-IL genesis from public native CL material; verify actual EL header/root.
+- [ ] Add latest-profile launch and validation commands, preserving the old retained-network runner and all histories/fences.
+- [ ] Qualify new tools with real SDK inputs before starting the whole network.
+
 ## User priority: functional EIP-8288 launch before prover optimization
 
 - [x] Qualify genuine SDK022 framed verification/proving, remote service and real node RPC/P2P/restart without changing original assertions.
@@ -49,7 +57,7 @@
 - [x] Produce/reverify complete original IL proof packages, preserving wrapper16 limits separately from IL scope.
 - [x] Verify strict wire/profile/capability, resource, ownership and outage controls through the real SDK and HTTP.
 - [x] Run all affected regressions/build, update evidence and commit; CL signed transport/cold retrieval and whole network remain open.
-- [ ] Remove the cross-wrapper global16-dependency pool/round bottleneck using bounded multi-round scheduling; preserve every individual wrapper limit.
+- [x] Separate bounded retained standby from the includable frontier; preserve every wrapper limit and qualify actual SDK/node recovery (native-frontier.json).
 - [ ] Measure and optimize native verifier/prover startup and repeated-material verification against one-second aggregation and real committee deadlines.
 
 ## 2026-12-08: Native material-aware Engine and omission predicate

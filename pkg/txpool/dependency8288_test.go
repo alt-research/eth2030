@@ -169,7 +169,7 @@ func TestDependency8288PoolRejectsRawAndChangedHead(t *testing.T) {
 	}
 }
 
-func TestDependency8288PoolAllActiveCapacityAndConflict(t *testing.T) {
+func TestDependency8288PoolStandbyCapacityAndConflict(t *testing.T) {
 	pool, db := mode5Pool(t)
 	valid := mode5Fault{verify: func() error { return nil }}
 	for i := byte(1); i <= 16; i++ {
@@ -179,13 +179,13 @@ func TestDependency8288PoolAllActiveCapacityAndConflict(t *testing.T) {
 		}
 	}
 	tx := mode5PoolTx(t, pool, db, 17, 17, false)
-	if _, err := pool.AddDependencyWrapper(t.Context(), mode5PoolWrapper(t, tx), valid); !errors.Is(err, ErrDependencyCapacity) || pool.Count() != 16 {
-		t.Fatal("active17 did not apply bounded backpressure", err, pool.Count())
+	if _, err := pool.AddDependencyWrapper(t.Context(), mode5PoolWrapper(t, tx), valid); err != nil || pool.Count() != 17 {
+		t.Fatal("independent legal wrapper17 was rejected by a global wrapper limit", err, pool.Count())
 	}
 	conflict := mode5PoolTx(t, pool, db, 18, 1, false)
 	second := mode5PoolTx(t, pool, db, 18, 2, false)
 	second.Inner().(*types.FrameTx8141).Fees.MaxPriorityFeePerGas = big.NewInt(2)
-	if _, err := pool.AddDependencyWrapper(t.Context(), mode5PoolWrapper(t, conflict, second), valid); err == nil || pool.Count() != 16 {
+	if _, err := pool.AddDependencyWrapper(t.Context(), mode5PoolWrapper(t, conflict, second), valid); err == nil || pool.Count() != 17 {
 		t.Fatal("conflicting atomic wrapper installed partial state", err)
 	}
 }

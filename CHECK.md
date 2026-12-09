@@ -1,5 +1,11 @@
 ## Native retained CL repair and functional launch
 
+### Cloud source release and test-script index (December 9, 2026)
+
+- [ ] Publish the exact Dora client dependency and all three service source tags without rewriting protected branches.
+- [ ] Include native launch, build, workload, crypto/PTC, recovery and explorer test scripts in a versioned English cloud handoff with a complete scoped inventory.
+- [ ] Verify remote peeled tags, clean cloud checkouts and recursive Dora gitlinks; retain explicit RC and pending runtime/CI boundaries.
+
 ### Expanded RPC and Dora audit (December 9, 2026)
 
 - [ ] Capture the current owned network and enumerate actual EL/Engine/CL methods and Dora routes from source.

@@ -1,5 +1,8 @@
 # Private latest-PQ / 8288 acceptance
 
+For the published cloud source tags, repository URLs and complete scoped test
+script index, see [the cloud source handoff](../../../docs/operations/cloud-native-pq8288/README.md).
+
 For the complete build, fresh keys/genesis, EL/CL/VC, mandatory aggregation
 service, external builder, Dora, and retained recovery procedure, see the
 [English native PQC/8288 operator guide](../../../docs/operations/our-native-pq8288-devnet.en.md).

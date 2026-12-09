@@ -1,3 +1,22 @@
+## 2026-12-09: Cloud source handoff and versioned test inventory
+
+Added an [English cloud handoff](docs/operations/cloud-native-pq8288/README.md),
+machine-readable component/profile manifest and60-file scoped script/hash index.
+The source candidate uses the common tag `pq8288-devnet-20261209-rc1` across
+alt-research/eth2030, jiayaoqijia/lighthouse, jiayaoqijia/dora and the exact native
+Dora codec dependency fyInALT/go-eth2-client. Protected default branches are not
+rewritten; the EL branch includes current upstream master17686e10 without a
+source-tree change. The native scripts were absent from remote EL master and the
+Dora native gitlink was unpublished; publishing the candidate fixes source
+availability rather than asserting final acceptance.
+
+All101 operator tests pass normally and under -O. RPC/Engine-backend/Dora race
+runs pass1125/1091/390 test events respectively, including subtests, with zero
+failures/skips. The cloud document distinguishes fresh genesis, exact recursive
+gitlinks, a cold build from an optional qualified-local-SDK RPC repair, local
+results from hosted CI, and original runtime gates still open. No cloud image
+registry or multi-host deployment is claimed by a source tag.
+
 ## 2026-12-09: Expanded live RPC and explorer audit (repair qualification)
 
 The retained native network was queried through both ELs, authenticated Engine

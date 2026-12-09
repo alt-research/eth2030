@@ -1,5 +1,7 @@
 # ETH2030 independent EIP-8288 / PQC devnet operator guide
 
+For fixed cloud source tags and clone commands, see the [cloud source handoff](cloud-native-pq8288/README.md).
+
 This guide builds and operates **our own independent network**, starting directly
 from a native PQ genesis. It covers ETH2030 EL, our Lighthouse CL fork, validator
 clients, the mandatory EIP-8288 aggregation service, an external builder, and Dora.
@@ -919,6 +921,7 @@ a cold deployment or an SDK change. Archive the reviewed replacement EL commit
 as in section 3, then use the old campaign image as an immutable local base:
 
 ```bash
+export PQ_EL_UPGRADE_LOGS="$(mktemp -d "$PQ_WORKSPACE/.native8288-el-upgrade.XXXXXX")"
 export PQ_QUALIFIED_EL_IMAGE="$(docker image inspect --format '{{.Id}}' "$PQ_EL_IMAGE")"
 export PQ_EL_IMAGE="eth2030:rpc-${PQ_EL_REV:0:12}"
 "$PQ_PY" "$PQ_BUILD_TOOL" "${PQ_VM_ARGS[@]}" \
@@ -927,14 +930,14 @@ export PQ_EL_IMAGE="eth2030:rpc-${PQ_EL_REV:0:12}"
   --source-revision "$PQ_EL_REV" --image "$PQ_EL_IMAGE" \
   --qualified-native-image "$PQ_QUALIFIED_EL_IMAGE" \
   > "$PQ_BUILD/el-rpc-build.log" 2>&1
-"$PQ_PY" "$PQ_OPS" stop --root "$PQ_ROOT" > "$PQ_RUN/el-upgrade-stop.json"
+"$PQ_PY" "$PQ_OPS" stop --root "$PQ_ROOT" > "$PQ_EL_UPGRADE_LOGS/el-upgrade-stop.json"
 "$PQ_PY" "$PQ_EL/pkg/devnet/pq8288-genesis/native_recovery.py" snapshot \
-  --root "$PQ_ROOT" --snapshot "$PQ_RUN/el-upgrade-snapshot" \
-  > "$PQ_RUN/el-upgrade-snapshot.json"
+  --root "$PQ_ROOT" --snapshot "$PQ_EL_UPGRADE_LOGS/el-upgrade-snapshot" \
+  > "$PQ_EL_UPGRADE_LOGS/el-upgrade-snapshot.json"
 "$PQ_PY" "$PQ_OPS" upgrade-el --root "$PQ_ROOT" --el-image "$PQ_EL_IMAGE" \
-  --snapshot "$PQ_RUN/el-upgrade-snapshot" > "$PQ_RUN/el-upgrade.json"
-"$PQ_PY" "$PQ_OPS" start --root "$PQ_ROOT" > "$PQ_RUN/el-upgrade-start.json"
-"$PQ_PY" "$PQ_OPS" status --root "$PQ_ROOT" > "$PQ_RUN/el-upgrade-status.json"
+  --snapshot "$PQ_EL_UPGRADE_LOGS/el-upgrade-snapshot" > "$PQ_EL_UPGRADE_LOGS/el-upgrade.json"
+"$PQ_PY" "$PQ_OPS" start --root "$PQ_ROOT" > "$PQ_EL_UPGRADE_LOGS/el-upgrade-start.json"
+"$PQ_PY" "$PQ_OPS" status --root "$PQ_ROOT" > "$PQ_EL_UPGRADE_LOGS/el-upgrade-status.json"
 ```
 
 **Expected:** a fresh complete stopped snapshot, exact current source tree and

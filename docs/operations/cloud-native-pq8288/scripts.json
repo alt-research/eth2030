@@ -1,0 +1,365 @@
+{
+  "scope": "Native cloud launch/test tools and explicitly retained historical/supporting tooling; component Go/Rust tests remain in their original repositories. No private campaign material is included.",
+  "files": [
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/Dockerfile.cl",
+      "sha256": "e47caf93eaa4dad381f68423a7e25d3124f9ccdb6fc34321fb3b166b12021a11",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/Dockerfile.el",
+      "sha256": "ee8dfab613a34a444083fec9a1ee8d9a372a1e14bcc1d79dd5fa6b1216467dca",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/Dockerfile.native-el",
+      "sha256": "f685aa330e8e8b2a3913d3f5129fef84c882ab6d006ed8f68f2a1c923edef2d5",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/Dockerfile.native-el-rpc",
+      "sha256": "28d432a58b5c2b1b22f218ea127ac4218b99d10fc22ca4dd5b73f20fa10d748f",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/aggregation_service.py",
+      "sha256": "248c2726a26d692e534f8219d99e4b00b21418349e3635d8a1484f2aba17341b",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/build_component.py",
+      "sha256": "2619de475033a5698ce88f4142bfb75942f0503741a85e1cf62216cfd7f0c1a3",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/cold_snapshot.py",
+      "sha256": "295a5e3bcbb493253d944bf97e4de92be17f117e300edefdad7c1118753f39a0",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/execution_storage.py",
+      "sha256": "27efb38382387dd984f46a21cdec3deadb33f16d83b78cebd33b0104b8f85ee8",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/full_acceptance.py",
+      "sha256": "67f6ef9e4b04a6282e8b465d8b1f8cdb23916a2726c0af3525ada0d71edf3836",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/full_capture.py",
+      "sha256": "b5bbea6bb4ad2eec403724a9ac691cc97e5d601e55408d4a076798392bc9336c",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/full_monitor.py",
+      "sha256": "31d3726d6c90879556ada0e22a759f82860743b4be10bdf7788f56cf597d2ca7",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/full_network.py",
+      "sha256": "1ac2476693b757580819d0b94f82fcf9f43e82a87d137536a954b06c2b45a75b",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/minimal-config.yaml",
+      "sha256": "b79d5d9fa8f5f8a9b0574f4d5bd32c81fef5915db75e9d42875106ea73833edb",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native-minimal-config.yaml",
+      "sha256": "f1397a7aa793e101f169a467d020a53cafa416467330a322bed4a668b25c5c22",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native_audit.py",
+      "sha256": "c9c3bbb9f9c5b90246a0d721085618f52626b9fa02e9ea87983bc4e1cdb18012",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native_multi_workload.py",
+      "sha256": "865d2c5512d30a6ac20a7ddd4bfdc7b6c94cca34c29b165b6a47a546e1249e42",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native_network.py",
+      "sha256": "588ccbd0bad8d56515d5c9ac3dfc554d9d8fa7de0e5cb3fc14baa34bd6307043",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native_ptc_audit.py",
+      "sha256": "65c1b9bb0b9eb64c1356fe937f1464b367244e112176d7eaec585bf374f6b1c0",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native_recovery.py",
+      "sha256": "4212b0e71d819cbfba2ff2a378421f93968093579817f264732ace1c17c6583a",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/native_workload.py",
+      "sha256": "e337e754a3a817f03edb5c57cc6dc7cc8872112fe9aa2c87a2d1b2e6e620c9de",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/requirements.txt",
+      "sha256": "ed79398225f3014cc66cc99ec656409500b3a280fbed9f1dc0003f0e1a3fa8fd",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/restart.py",
+      "sha256": "9d60c7fc2bea21a9aad9081f6a797cf14fed3903bb4e19b0e4bfa5abf973c382",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_build_component.py",
+      "sha256": "e3c5e8aab035e803a90c40bfe6fd00a9a23a9b73ead8b3787e538a0f2935c76f",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_cold_snapshot.py",
+      "sha256": "9cfacc953be70c08969c54b934f3e66ea342276a2eb6e47da5506132af63473e",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_execution_storage.py",
+      "sha256": "3a85ab32a432ee6bdf24307ad93a6a7613a8614296a6b7944ac7b840b1c66d65",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_full_acceptance.py",
+      "sha256": "dabbfdc3efab39650223f59e7299783881798c73091b8d59473cf90a3a1e80d2",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_full_monitor.py",
+      "sha256": "f81a3039c480012b267c0f2a121cb271488bd695c3e50dccc5522b974f5f05e7",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_full_network.py",
+      "sha256": "d29eabee1fac6ef756b2b33cd84c610bcbc4d9df68e359dad88a2ac43a0cbae9",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_audit.py",
+      "sha256": "545ad93b7e77c15b51091822abdaa5089dd109a338ea4b3d26a40fd1b7bf918c",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_el_upgrade.py",
+      "sha256": "7c0d5ce7b0f5700300233d76157d4a16a6e143fa43c2ee02cb045416637a264e",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_multi_workload.py",
+      "sha256": "ce37f6dc8a462491cb280400fb0faaaa0a77fe583eedfa8f4ef13d6abe8e33fb",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_network.py",
+      "sha256": "16f44b0a192e4ad51e629e5ad9aa83b66ad7e685ecc8ec5bb6e0fe08ccbb500a",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_ptc_audit.py",
+      "sha256": "446425f389c838eb4ce731d3e37ad309e298459f425b09e318d8698590466023",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_recovery.py",
+      "sha256": "7efac52c1b522435eb459f7b25889fd732ad3f65b7e2ea4e0adc9df2c29d9c06",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_native_workload.py",
+      "sha256": "f78529dae75e8031a3c02b2082104b9462ae69b4c44f9e88a65cf4f7bb190d1d",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_prover_service.py",
+      "sha256": "fcd5098d025a9e1e0bde07cc7a712a8e8178fc7a6abad6080a6c37b6c121d503",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/test_verify.py",
+      "sha256": "a9ef9fab2b2cb46c5eabcfa82e547f7be35957fa9297e38c488146d1f6a591ee",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "pkg/devnet/pq8288-genesis/verify.py",
+      "sha256": "8a7764eee5b28094cefc446f1854c2310dec24a4d220a72cd53f404c996d54a6",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/audit_eip8288_design.py",
+      "sha256": "bf33207e659893fc8e4eaeeae21ecbabdcd31cca0e67c54493fb63940d18112e",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/hegota/check_pq_8288.py",
+      "sha256": "32ddd7eec76dae16eb060c37812c4fb6d7ef4680aeb758031f7089b7a82a2ec0",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/hegota/run_pq_8288_e2e.py",
+      "sha256": "e9dc34d3adc53f856c882bd7fd8c73245a746c1ca5e35841bed1b94fb9816f2d",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/hegota/test_pq_8288.py",
+      "sha256": "1896631ec618aee9c5a04215649c3936940722d92885e5dead585e7b27f2c8dd",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/hegota/test_pq_8288_e2e.py",
+      "sha256": "41c5c04c43df8bbed60610633c90e4e74df609035d0e98a55c9ce7064c194fef",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/native_import_replay.py",
+      "sha256": "0dbbdcd0cdd6a1174a22d331d23672005b899a2b7381904a1f3d46ff49501d3f",
+      "category": "current-native"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/pqdevnet/suite.py",
+      "sha256": "c772bee8a436042aa36ce949c22923b6e2bf91c0041929b9d323fc6cbb80a6d1",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/pqdevnet/test_suite.py",
+      "sha256": "e3680906a5227a064fedc83d1e047f9ac423d2ed6de85921bad9027bea01f5b8",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "execution",
+      "path": "tools/test_audit_eip8288_design.py",
+      "sha256": "da7175b78ea85b303e5282a532dc2802a2c886ffc71733bd42315959f0f94045",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "consensus",
+      "path": "scripts/leanvm-tier-rustc",
+      "sha256": "d520fafed6375ee3050b3320ec95ae5cabd04d8740edcdbbc70aa5a7f75138a0",
+      "category": "current-native-build-or-measurement"
+    },
+    {
+      "repository": "consensus",
+      "path": "scripts/local_testnet/pq-genesis/lighthouse-pq-bn",
+      "sha256": "d90002cd422af6f6c5c80f5bd32f90f22835b1a8bc7e69a05cde4bdb4da579d5",
+      "category": "current-native-build-or-measurement"
+    },
+    {
+      "repository": "consensus",
+      "path": "scripts/pq-measurement/plot.py",
+      "sha256": "b4b42599c0196cf9b9e69236786c2f1c7797bd0486842058543e94554aa75007",
+      "category": "current-native-build-or-measurement"
+    },
+    {
+      "repository": "consensus",
+      "path": "scripts/pq-measurement/test_plot.py",
+      "sha256": "116a18fd26f30bab9d7ebb56b49de5e526eb432e16331511569400478150f736",
+      "category": "current-native-build-or-measurement"
+    },
+    {
+      "repository": "consensus",
+      "path": "scripts/tests/test_vendor_complete.py",
+      "sha256": "eb0c68380b7c8adb57bc7e9a15871afdbc3d37a075a452b955c0fe59a0248e29",
+      "category": "current-native-build-or-measurement"
+    },
+    {
+      "repository": "consensus",
+      "path": "scripts/vendor-complete.py",
+      "sha256": "69e4e5c63952b93b9cc63583e989d9ae4138cb90ee4a0e8229bb2997646bd7f6",
+      "category": "current-native-build-or-measurement"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/pqc_devnet_health_audit.py",
+      "sha256": "196669e83c9ff4c4a6fbf1d25da7f736983df43c8aa6e9c08615b827ac4a0524",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/pqc_display_audit.py",
+      "sha256": "0c7f206882f6fd1786ba49a45316ebc67011385fda03c97081b65964d15de555",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/pqc_explorer_surface_audit.py",
+      "sha256": "dbc95cf81e451fdf9590e4533fe87f2f3f939ec803b425be41dfef2ba5229237",
+      "category": "current-native"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/pqc_native022_display_audit.py",
+      "sha256": "9a4a6aa84c3c258f189b888fdb8e0dbccfa83c64d84c8c1c68fcb6097df94e02",
+      "category": "current-native"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/pqc_native_retained_audit.py",
+      "sha256": "4fb3a1ccdcbbb10b4a641fb89056d86bfef6165a4122c6414a51f6b912726119",
+      "category": "supporting-or-historical"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/test_pqc_explorer_surface_audit.py",
+      "sha256": "b02f7b3c865c474161fdc46af76aa769456e5083fa7ef471bd0ae1b018039555",
+      "category": "current-native"
+    },
+    {
+      "repository": "explorer",
+      "path": "tools/test_pqc_native022_display_audit.py",
+      "sha256": "08bb478ad5651c0ce8272c6f7f2c17fea925bb9ebe36e06220b987688974dbff",
+      "category": "current-native"
+    }
+  ]
+}

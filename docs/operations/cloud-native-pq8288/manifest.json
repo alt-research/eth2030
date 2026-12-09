@@ -1,0 +1,81 @@
+{
+  "release": "pq8288-devnet-20261209-rc1",
+  "status": "source-release-candidate; not final whole-network or hosted-CI acceptance",
+  "network": {
+    "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+    "el_profile": "eip8288-7188434f-leanvm022-v1",
+    "chain_id": 8288,
+    "slot_seconds": 60,
+    "slots_per_epoch": 8,
+    "validators": 16,
+    "ptc_size": 8,
+    "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+    "ipc_version": 3,
+    "proof_protocol": 5,
+    "fresh_genesis_required_for_cloud": true
+  },
+  "components": {
+    "execution": {
+      "repository": "https://github.com/alt-research/eth2030",
+      "tag": "pq8288-devnet-20261209-rc1",
+      "commit": "resolve this tag to its peeled commit; this manifest is part of that commit",
+      "roles": [
+        "execution",
+        "dependency8288-aggregator",
+        "dependency8288-devnet",
+        "native SDK worker",
+        "offline genesis/workload signer"
+      ],
+      "dockerfile": "pkg/devnet/pq8288-genesis/Dockerfile.native-el",
+      "context": "pkg"
+    },
+    "consensus": {
+      "repository": "https://github.com/jiayaoqijia/lighthouse",
+      "tag": "pq8288-devnet-20261209-rc1",
+      "commit": "1c850f9a4d4aa7723c816d41671c50cfc013f272",
+      "roles": [
+        "beacon",
+        "validator",
+        "lcli pq022-builder",
+        "lcli pq-genesis"
+      ],
+      "dockerfile": "Dockerfile",
+      "features": "spec-minimal,portable",
+      "lcli_features": "portable"
+    },
+    "explorer": {
+      "repository": "https://github.com/jiayaoqijia/dora",
+      "tag": "pq8288-devnet-20261209-rc1",
+      "commit": "06b54459d43be1b632b177e0bca6bdf0e26b5a75",
+      "roles": [
+        "explorer"
+      ],
+      "dockerfile": "Dockerfile",
+      "recursive_submodules_required": true
+    }
+  },
+  "dora_gitlinks": {
+    "repository": "https://github.com/fyInALT/go-eth2-client",
+    "go-eth2-client": "79989d2591dc7a964990097a1e048db49d4d3890",
+    "pq-go-eth2-client": "10a1cbd13eef796e77fccca1f9ab8cda7f0adaec",
+    "native_dependency_tag": "pq8288-devnet-20261209-rc1"
+  },
+  "known_open_gates": [
+    "forced live IL omission/EMPTY",
+    "actual missed-package Req/Resp cold fetch",
+    "remaining builder and fault lifecycle cases",
+    "post-repair deployment RPC and Dora acceptance",
+    "final applicable hosted CI"
+  ],
+  "local_qualification": {
+    "all_operator_tests_normal": 101,
+    "all_operator_tests_optimized": 101,
+    "rpc_race_test_events": 1125,
+    "engine_backend_race_test_events": 1091,
+    "dora_affected_race_test_events": 390,
+    "test_events_include_subtests": true,
+    "skipped_test_events": 0,
+    "expected_roots_changed": false,
+    "prover_optimization": "deferred"
+  }
+}

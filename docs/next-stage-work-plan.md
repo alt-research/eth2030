@@ -1,5 +1,69 @@
 # ETH2030 next-stage development plan
 
+## Independent native PQC/8288 scope — December9,2026
+
+This is our own fresh-genesis network, profile
+`eip8288-7188434f-pq780d3d1f-il-v1`, chain8288, with two ELs, two CLs,
+two VCs, an independent8288 aggregation service, a role-bound native builder
+and Dora. The older release plan below retains its original scope; this section
+tracks the subsequently adopted native work. Operator commands and per-step
+checks are in [our native runbook](operations/our-native-pq8288-devnet.zh-CN.md).
+
+The source contract is [EIP8288](https://eips.ethereum.org/EIPS/eip-8288)
+7188434f, [EIP8141](https://eips.ethereum.org/EIPS/eip-8141) d44d2fd4,
+[EIP8250](https://eips.ethereum.org/EIPS/eip-8250),
+[EIP7906](https://eips.ethereum.org/EIPS/eip-7906),
+[EIP8272](https://eips.ethereum.org/EIPS/eip-8272) and consensus780d3d1f.
+SDK022 is9d84a9bf; SDK019 and the older private aggregation profiles remain
+separate and preserved. The selected circuit VK/dependency digest is our
+explicit private genesis composition while draft constants remain TBD.
+Scheme0x11 is reserved and must be rejected under the current draft.
+
+| Area | Evidence already obtained | Remaining release gate |
+|---|---|---|
+| Mode5, wrapper0/1, hash reference | Actual canonical native receipts on both ELs, preserved signed inputs, genuine SDK proof and wire/header/MPT checks | Execute the new two-key/6000-gas mode0/mode1 and mixed multi-transaction wrapper cases |
+| PROOF/HASCLAIM, keyed/single-use nonce, ASSERT, recent roots | All11 live positive cases and11 paired rejection controls pass; exact rollback/prefix settlement and consensus-slot storage checked | Keep these artifacts canonical across the completed CL repair/restart |
+| Recursive aggregation | Actual service union/pruning and changed-proof/statement controls pass with the pinned SDK | Bind the new two-claim block proofs and exact missing-claim rejection |
+| Native CL schema/PTC/producer | Native blocks/envelopes and aggregates publish; both CLs finalize39; registered external builder0 selected at328 | Finish immediate/deferred gossip FULL-head/waiter repair qualification and verify both peers accept the next FULL-parent bids |
+| Native PQ IL/builder | Complete signed IL/material and builder input/coverage implementations; real fenced builder registration, deposit, selected signed envelope | Recheck full peer coverage, nonempty IL enforcement/cold material, PTC and retained builder journal on the repaired runtime |
+| Dora | Source48affe91 deployed with complete1556-byte IL authentication, correct native IDs, explicit unknown appendability, durable signed-bid variants and paginated public JSON | Run native all-surface and detailed-material audits, including original downloads and the actual registration block |
+| Recovery/preservation | Full used SQL histories, independent fences, node/explorer data and builder journal retained; current private backup87c79552 | Same-genesis restart and complete empty-store recovery verification with monotonic used leaf/history checks |
+| Prover performance | Genuine proofs are available and used in every positive crypto gate | Optimization and the1000ms performance target are deferred by the user; no proving settings or test roots change |
+| Delivery | Component qualification and public failed/success evidence are committed locally | Final maintained-base/source-pin check, exact-head applicable CI, then English PRs |
+
+Next actions, in order:
+
+1. Complete network regressions in the repository's documented legacy BLS test
+   backend/preset matrix, plus separate real-BLS/genuine-SDK native controls.
+   Preserve the original7348573d arbitrary oracle and all52 frozen native fixtures.
+   No skipped tests, oracle replacements or production fake-crypto build.
+2. Link and smoke both real shipping CL executables from the qualified source,
+   then use stopped-only `upgrade-cl` and resume the retained campaign. Require
+   both peers' FULL-head bid acceptance and payload-waiter completion.
+3. Run `native_multi_workload.py`; require actual two-key aggregate block proof,
+   both EL states/receipts and incomplete-proof cryptographic rejection. Keep
+   the completed baseline workload's inputs/evidence unchanged.
+4. Close actual builder/PTC/PQ IL lifecycle, cold-material and peer checks.
+   Derive authority from the signed chain/state and genuine SDK; never inject
+   checkpoints, registry entries, account state or signer counters.
+5. Run Dora's `pqc_explorer_surface_audit.py --native` and
+   `pqc_native022_display_audit.py` against the real functional artifacts.
+   HTTP success alone is not data acceptance. Preserve unknown/unavailable
+   outcomes and compare original header/envelope/proof/transaction downloads.
+6. Qualify retained restart and complete recovery, then update the runtime
+   receipts/coverage ledger. Never restore an older used fence over a newer one.
+7. Recheck maintained EL/CL/Dora bases and specification pins. Publish the pinned
+   beacon-client submodule before recursive Dora CI, run all applicable exact-head
+   hosted checks, and open English PRs after local acceptance. Required independent
+   review remains a repository protection gate.
+
+Current whole-network/hosted-CI acceptance remains **false**. The successful
+11-case transaction gate and source-bound reports are retained under
+[the native evidence directory](reviews/draft8288-runtime/native-canonical-20261209/).
+
+## Previously completed release scope
+
+
 Updated November24,2026. The adopted frozen Glamsterdam node scope is complete and merged:33/33 original task IDs plus5/5 confirmed follow-ups. There is no active confirmed implementation TODO in this reviewed scope. [Current ledger and plan](plans/glamsterdam/NEXT_STEPS_20261124.md) · [Progress](PROGRESS.md).
 
 48h/larger-scale acceptance and upstream Lodestar approval are deferred by the user and excluded from development progress. Their absence is not converted to acceptance. Original04 exact historical attribution remains unknown. Public activation is a separate network rollout decision, using already implemented timestamp/genesis/override and persisted compatibility paths. No new public fork parameters or future formats are adopted here.

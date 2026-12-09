@@ -2582,3 +2582,9 @@ Exact6000/0/no-log frame receipt, both EL state/receipts, genuine canonical
 two-claim block proof and missing-claim cryptographic rejection are required.
 All27 native operations/audit/workload tests pass normally and under -O; live
 execution awaits the qualified CL gossip repair. No prover tuning or root edits.
+
+Updated the next-stage plan around our independent native network, with exact
+source/circuit boundaries, completed11+11 actual transaction evidence, deferred
+prover optimization and explicit remaining CL peer/IL/PTC/builder, multi-claim,
+Dora, recovery and hosted-CI gates. The older completed release scope remains
+intact; no missing gate is reported as complete.

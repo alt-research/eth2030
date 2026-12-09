@@ -7,4 +7,5 @@
 - [x] Implement bounded GPU-worker translation, verified child reuse, exact keep, timeouts and cold recovery.
 - [x] Test input validation, forged output rejection, remote failures and legacy compatibility.
 - [x] Run actual GPU-to-EL verification and mode5 wrapper/header integration on 10.1.1.80.
-- [ ] Build, review, commit separately and publish stacked changes without merging parent PRs.
+- [x] Build, review, commit separately and publish stacked changes without merging parent PRs.
+- [ ] Complete hosted CI and human review before considering either branch for merge.

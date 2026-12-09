@@ -1,0 +1,335 @@
+{
+  "eip_8141_revision": "1f9cc15999082b64570502da504f914532d673de",
+  "previous_revision": "d44d2fd4d748a6b5620529e377349d865e9fc7f0",
+  "changed_lines": [
+    292
+  ],
+  "change": "Only the normative leanSPHINCS source reference changes from EthLib to leanVM lean_sphincs; transaction layout, validation, gas, PROOF and hashing text are unchanged.",
+  "normative_leanvm": "f26be5b12a353776deca4bd44c5834c9bc773691",
+  "deployed_sdk_leanvm": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "identical_production_source_tree": "905086ff950115f11661eb77e8f4c5f39d8412f4",
+  "complete_crate_files_compared": 52,
+  "crate_file_differences": [],
+  "files": [
+    {
+      "path": "crates/lean_sphincs/Cargo.toml",
+      "git_blob": "5b5f44be1e7138f4ecaeeebc5ffc66c6c4fb4277",
+      "mode": "100644",
+      "size": 302
+    },
+    {
+      "path": "crates/lean_sphincs/src/fors.rs",
+      "git_blob": "37db00ec01a139e6a59e2fe5fb5ca1eefd46d4e6",
+      "mode": "100644",
+      "size": 4020
+    },
+    {
+      "path": "crates/lean_sphincs/src/hash.rs",
+      "git_blob": "c3c84e888bd38a899bbf50cc5a95c533a5ae909b",
+      "mode": "100644",
+      "size": 5357
+    },
+    {
+      "path": "crates/lean_sphincs/src/lib.rs",
+      "git_blob": "eab424b05e7a2646a6cd4c37a6dc6377ac2be332",
+      "mode": "100644",
+      "size": 7251
+    },
+    {
+      "path": "crates/lean_sphincs/src/scheme.rs",
+      "git_blob": "0844f6107ea33a08fbb680a8e537a0c170907eb3",
+      "mode": "100644",
+      "size": 11134
+    },
+    {
+      "path": "crates/lean_sphincs/src/wots.rs",
+      "git_blob": "a3c1b545b76e7a88b5f6d8397643a1afbf7ed612",
+      "mode": "100644",
+      "size": 5309
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib.rs",
+      "git_blob": "15959737c89de4116cb24f32812698dbb3921a54",
+      "mode": "100644",
+      "size": 2057
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/COMMIT",
+      "git_blob": "a7168a6dc5f75f44dc538e4912609fdf26690aad",
+      "mode": "100644",
+      "size": 41
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/SHA256SUMS",
+      "git_blob": "be413167a7b6f0fe7dbaa4e14a14fd67b2b63ce1",
+      "mode": "100644",
+      "size": 3835
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/key_gen/format.md",
+      "git_blob": "aada7a99f8338a7b8f0f0af3eb21445641343aa2",
+      "mode": "100644",
+      "size": 1065
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/key_gen/key_gen_known_answer/data.yaml",
+      "git_blob": "98ecf299fde77beffb0428464cc8a02927877abb",
+      "mode": "100644",
+      "size": 161
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/key_gen/key_gen_long_seed/data.yaml",
+      "git_blob": "f1f26f193cc47a030f622f76fa9c67edad1e68c6",
+      "mode": "100644",
+      "size": 99
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/key_gen/key_gen_short_seed/data.yaml",
+      "git_blob": "fbe991a10f820ad59fe72747307ee19f954fe98e",
+      "mode": "100644",
+      "size": 95
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/key_gen/key_gen_zero_seed/data.yaml",
+      "git_blob": "44dd46c59c49498cedee5dc821c71a8b52dc1fdd",
+      "mode": "100644",
+      "size": 161
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sign/format.md",
+      "git_blob": "acfcc2b7816a43817c611c85b479077b3990c24a",
+      "mode": "100644",
+      "size": 1305
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sign/sign_known_answer/data.yaml",
+      "git_blob": "41b04d4b2b0fa25f34336b79f3c85da68b6ab654",
+      "mode": "100644",
+      "size": 15657
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sign/sign_short_message/data.yaml",
+      "git_blob": "5a5d125fa3a708ae92008eb2acf8654845c678c2",
+      "mode": "100644",
+      "size": 175
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sign/sign_short_seed/data.yaml",
+      "git_blob": "68f714a992cd932f9e69717dcf8e295bc5ce6bab",
+      "mode": "100644",
+      "size": 175
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sign/sign_zero_message/data.yaml",
+      "git_blob": "68a15f626024a052b2067facee799618021d4c91",
+      "mode": "100644",
+      "size": 15657
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sign/sign_zero_seed/data.yaml",
+      "git_blob": "3b57d27d5e094c41eedf47a5de986e085b2f6ddf",
+      "mode": "100644",
+      "size": 15657
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/sync.sh",
+      "git_blob": "926bb0039e795dc9607db6417b1072b2bced2002",
+      "mode": "100755",
+      "size": 968
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/format.md",
+      "git_blob": "6b635cbeaef4466d08cbfc2e8fccb58760202d6e",
+      "mode": "100644",
+      "size": 1376
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_long_signature/data.yaml",
+      "git_blob": "eb7ed1e4209ab0f5879aa3cad8dcf9dabb4c3036",
+      "mode": "100644",
+      "size": 15683
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_other_key/data.yaml",
+      "git_blob": "ce601bccdbc681ac3d61b6ad7382851c8a316acc",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_short_message/data.yaml",
+      "git_blob": "de3897662e20c46245ff76c090bf4e4c3a719680",
+      "mode": "100644",
+      "size": 15679
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_short_public_key/data.yaml",
+      "git_blob": "8d38cd7d252e047d0e89e1ab81f0a8b123165a5b",
+      "mode": "100644",
+      "size": 15679
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_short_signature/data.yaml",
+      "git_blob": "7b7a94b14025995ca011b6f721a169a412ee267c",
+      "mode": "100644",
+      "size": 15679
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_bottom_chain_value/data.yaml",
+      "git_blob": "3e3c5cfba9eb0a9b470e28c920041d66af8221cd",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_bottom_counter/data.yaml",
+      "git_blob": "1fa21f6d12b4e046361f0fdb45c9a4abace9ea32",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_bottom_sibling/data.yaml",
+      "git_blob": "1fb0950f179b02ba638bd39ac71ea2e440a39196",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_fors_path_node/data.yaml",
+      "git_blob": "6fc6e67ba31c0d0b922a00cc02c7992337579b15",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_fors_secret/data.yaml",
+      "git_blob": "c86d770fe6d7ae02db1cefdd4a7abe7d2bee2a2f",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_middle_chain_value/data.yaml",
+      "git_blob": "26a9860cfdb013e6eac9ac2482c8e0fb874f602f",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_middle_counter/data.yaml",
+      "git_blob": "f2fefd8b2a70ac19141b44b75d80fc38889441a8",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_middle_sibling/data.yaml",
+      "git_blob": "1d6e6ed03e0c13af1c47d7ed45bb5cd8e3ec71fc",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_randomizer/data.yaml",
+      "git_blob": "6d3f4d7daccdde1010c31346189dbfecc47077ac",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_top_chain_value/data.yaml",
+      "git_blob": "844c24ce3aee069b8fea2e22e674e4750dc222b4",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_top_counter/data.yaml",
+      "git_blob": "428bc2be7b52fd9f44af96b3773e197399d30715",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_top_last_sibling/data.yaml",
+      "git_blob": "87892287862eb117c2ed392a48cc6f930a8d6e4b",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_tampered_top_sibling/data.yaml",
+      "git_blob": "586b9ac124f4b869296d58e3e50fcc1840d920d0",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_valid_known_answer/data.yaml",
+      "git_blob": "a7c01276a692422912f7b081aba98161423e986f",
+      "mode": "100644",
+      "size": 15681
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_valid_zero_message/data.yaml",
+      "git_blob": "4fa0c35727cae8b8b87645e0f831e412527e9dff",
+      "mode": "100644",
+      "size": 15681
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_valid_zero_seed/data.yaml",
+      "git_blob": "0c26cef6b0e8b53f22f274bc0d6340f717e89686",
+      "mode": "100644",
+      "size": 15681
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_wrong_message/data.yaml",
+      "git_blob": "cc245a30d208bc288b043d591371a0c914782f6d",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_wrong_pk_seed/data.yaml",
+      "git_blob": "a82878e6938e46fb0995fa7f4a7208cd27021ec3",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_wrong_root/data.yaml",
+      "git_blob": "aa9fec470ea4398dd6af6d45d215ca2894585679",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_zeroed_fors_secret/data.yaml",
+      "git_blob": "a81cf9353f24647136604682a0dc75bfe6cd1b52",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib/verify/verify_zeroed_top_last_sibling/data.yaml",
+      "git_blob": "0955d76af8f0b2f31e6d924a3e4b26a85c219ea2",
+      "mode": "100644",
+      "size": 15682
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/ethlib_cases.rs",
+      "git_blob": "16c11b37206b2d08650c3d9e3da7811b3c341012",
+      "mode": "100644",
+      "size": 3893
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/known_answer.hex",
+      "git_blob": "d91f7ae9b89f611d2271c85218d256ecca0f5719",
+      "mode": "100644",
+      "size": 15546
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/main.rs",
+      "git_blob": "bf31367ed85e86b8f3bd1f1ebb2464499024e693",
+      "mode": "100644",
+      "size": 42
+    },
+    {
+      "path": "crates/lean_sphincs/tests/lean_sphincs/scheme.rs",
+      "git_blob": "c4e1113fbfd26d30def22bd47843fca588671830",
+      "mode": "100644",
+      "size": 3099
+    }
+  ],
+  "sdk_or_prover_configuration_changed": false,
+  "genesis_or_protocol_gate_changed": false,
+  "whole_network_and_ci_accepted": false,
+  "sources": [
+    "https://github.com/ethereum/EIPs/commit/1f9cc15999082b64570502da504f914532d673de",
+    "https://github.com/leanEthereum/leanVM/tree/f26be5b12a353776deca4bd44c5834c9bc773691/crates/lean_sphincs",
+    "https://github.com/leanEthereum/leanVM/tree/9d84a9bf3f07f812c6ad7b7126787defa8db61f4/crates/lean_sphincs"
+  ]
+}

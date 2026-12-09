@@ -2616,3 +2616,9 @@ multi-dependency wrappers, original builder/PTC authentication, PQ IL, Dora
 data/download checks and complete retained recovery before final CI/PR delivery.
 The existing11 positive/11 paired rejection results remain preserved; whole
 network and hosted-CI acceptance remain false until the remaining gates pass.
+Latest EIP8141 is now1f9cc159 (December9). A line-by-line comparison withd44d2fd4
+finds only the normative leanSPHINCS source citation changed. All52 crate files
+at the newly cited leanVMf26be5b1 exactly match deployed SDK0229d84a9bf and the
+local pinned source, including the production tree905086ff. Record the complete
+blob inventory and primary links inupstream-eip8141-1f9cc159.json. Keep current
+proving settings, private genesis, transaction gate and all root expectations.

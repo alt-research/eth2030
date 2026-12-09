@@ -10,7 +10,8 @@ tracks the subsequently adopted native work. Operator commands and per-step
 checks are in [our native runbook](operations/our-native-pq8288-devnet.zh-CN.md).
 
 The source contract is [EIP8288](https://eips.ethereum.org/EIPS/eip-8288)
-7188434f, [EIP8141](https://eips.ethereum.org/EIPS/eip-8141) d44d2fd4,
+7188434f, [EIP8141](https://eips.ethereum.org/EIPS/eip-8141) 1f9cc159
+(the d44d2fd4 transaction layout/gate is unchanged),
 [EIP8250](https://eips.ethereum.org/EIPS/eip-8250),
 [EIP7906](https://eips.ethereum.org/EIPS/eip-7906),
 [EIP8272](https://eips.ethereum.org/EIPS/eip-8272) and consensus780d3d1f.
@@ -69,6 +70,12 @@ Request/operation lists are already bounded; qualify the exact native
 aggregation-bit and mainnet indexed-attester SSZ limits before claiming latest
 wire conformance. EIP8531 naming replaces the placeholder exit labels without
 changing the compared selected request layout. [Exact comparison record](reviews/draft8288-runtime/upstream-pq-901d0903.json).
+
+The December9 EIP8141 update1f9cc159 changes only its normative leanSPHINCS
+reference to leanVM f26be5b1. All52 files of that crate, including its tests and
+encodings, are byte-identical to our pinned SDK0229d84a9bf and local source;
+the production source tree is905086ff. No SDK/prover settings, genesis, layout
+gate or expected roots change. [Exact comparison record](reviews/draft8288-runtime/upstream-eip8141-1f9cc159.json).
 
 ## Previously completed release scope
 

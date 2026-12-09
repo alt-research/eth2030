@@ -1,5 +1,7 @@
 ## Native retained CL repair and functional launch
 
+- [x] Recheck the just-published8141 revision1f9cc159: its only changed line updates the normative signature reference; all52 lean_sphincs crate files match the deployed SDK and local source, so no SDK/prover/genesis change is needed.
+
 - [x] Stop the actual stalled native network cleanly and check all three signing databases; retain used fences and the signed builder request.
 - [x] Add stopped-only source/SDK-bound CL replacement without key/genesis/history initialization; qualify positive and unsafe-input cases.
 - [x] Correct the runbook's actual CL executable entrypoint and document stopped repair/resume.

@@ -2606,3 +2606,13 @@ configured observers. All36 native audit/operations/workload tests pass normally
 and under Python-O. This does not claim the still-pending live PTC gate.
 New upstream PQ901d0903 comparison is recorded; exact native SSZ boundary limits
 remain a follow-up gate with every existing valid encoding/root preserved.
+## 2026-12-09: Functional launch remains the priority
+
+The user reaffirmed that the prover only needs to be usable for this release.
+Keep its current SDK, verification, proving and resource configuration. The
+one-second performance target is deferred, not a functional acceptance claim.
+Continue the complete native8288 matrix, source-bound CL shipping, actual
+multi-dependency wrappers, original builder/PTC authentication, PQ IL, Dora
+data/download checks and complete retained recovery before final CI/PR delivery.
+The existing11 positive/11 paired rejection results remain preserved; whole
+network and hosted-CI acceptance remain false until the remaining gates pass.

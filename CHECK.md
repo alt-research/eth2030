@@ -73,7 +73,7 @@
 - [x] Verify strict wire/profile/capability, resource, ownership and outage controls through the real SDK and HTTP.
 - [x] Run all affected regressions/build, update evidence and commit; CL signed transport/cold retrieval and whole network remain open.
 - [x] Separate bounded retained standby from the includable frontier; preserve every wrapper limit and qualify actual SDK/node recovery (native-frontier.json).
-- [ ] Measure and optimize native verifier/prover startup and repeated-material verification against one-second aggregation and real committee deadlines.
+- Deferred by the user: verifier/prover optimization and the one-second performance target. Keep the current working SDK/proving configuration; complete functional8288 and own-devnet acceptance first.
 
 ## 2026-12-08: Native material-aware Engine and omission predicate
 

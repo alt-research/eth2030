@@ -1,0 +1,31 @@
+{
+  "scope": "Private complete stopped native snapshot, stale-restore refusal and empty-path restoration tooling; not real network recovery acceptance",
+  "native_cases": 33,
+  "normal_and_optimized_python": "passed",
+  "dedicated_recovery_cases": 6,
+  "prover_changes": false,
+  "expected_root_changes": false,
+  "whole_network_accepted": false,
+  "logs": [
+    {
+      "file": "native-recovery-tests-first.log.gz",
+      "sha256": "de3a6349f1b4e21abf1421db01c5fe100238e60b262c3210c407ea7fefe0ba9f",
+      "result": "failed receipt permission control"
+    },
+    {
+      "file": "native-recovery-tests-second.log.gz",
+      "sha256": "f98235b380b1c51947a7a85b900fc970952af506d5fb4f685729e7e727f8869e",
+      "result": "passed"
+    },
+    {
+      "file": "native-recovery-all-tests.log.gz",
+      "sha256": "739b13b09339f636894a19c5e03cecff26dcb6c76c115e67164d2ba60930bdab",
+      "result": "passed"
+    },
+    {
+      "file": "native-recovery-all-tests-optimized.log.gz",
+      "sha256": "97e53cecb880571666a841325cb86a06e656bdeb77db10c55988f95b90283cec",
+      "result": "passed"
+    }
+  ]
+}

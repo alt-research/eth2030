@@ -402,7 +402,41 @@ builder index/fork、manifest 或 fence 不符都必须先修复完整恢复输�
 镜像引用；genesis、密钥、历史、fence、builder 已签名输入和节点数据全部保留。
 `builder` 重试复用已有签名文件，不重新签署 preregistration、不重置叶索引。
 
-### 9.1 只升级 Dora，保留网络和全部索引数据
+### 9.1 完整停止快照与空路径恢复验收
+
+本工具仅适用于已启动并使用过 external builder 的完整九服务网络。先执行 `stop`，
+然后创建本地私有快照；工具检查所有服务的镜像、正常退出、四个数据库、三个独立
+fence 和 builder journal，逐文件核对内容、权限与内部 symlink。只排除根目录下的
+历史 `backups`，完整当前运行材料全部保留。快照及其 receipt 含私有材料，不能提交或上传。
+
+```bash
+export PQ_RECOVERY=$PQ_EL/pkg/devnet/pq8288-genesis/native_recovery.py
+export PQ_SNAPSHOT=/Users/fy/Projects/.eth2030-native-current-snapshot-a
+"$PQ_BUILD/venv/bin/python" "$PQ_RECOVERY" snapshot --root "$PQ_ROOT" --snapshot "$PQ_SNAPSHOT"
+"$PQ_BUILD/venv/bin/python" "$PQ_RECOVERY" verify --snapshot "$PQ_SNAPSHOT"
+```
+
+验证：`complete=true`；snapshot 和 receipt 是新路径，源数据和服务状态在复制前后不变。
+以下是停机状态下的恢复演练，必须在下一次 `start` 之前执行。它要求当前完整目录仍与
+该快照逐文件完全一致，任何新签名、fence、数据库或服务退出身份变化都会拒绝恢复。
+工具先准备并校验完整副本，再将原目录原样保留到新路径，并恢复到原来的空路径。
+不会启动服务，不会初始化历史，也不会用旧 fence 覆盖新 fence。
+
+```bash
+export PQ_PRESERVED=/Users/fy/Projects/.eth2030-native-complete-preserved-a
+"$PQ_BUILD/venv/bin/python" "$PQ_RECOVERY" restore --root "$PQ_ROOT" \
+  --snapshot "$PQ_SNAPSHOT" --preserve "$PQ_PRESERVED"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" start --root "$PQ_ROOT"
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" status --root "$PQ_ROOT" \
+  > "$PQ_ROOT/captures/empty-path-restored-status.json"
+```
+
+验证：`restored_into_empty_path=true`、`histories_fences_journal_preserved=true`。
+启动后仍需对照恢复前的实际 canonical receipts、header/MPT/proof、genesis、builder
+registry/journal 和 Dora 下载数据，并观察新 block/aggregate/PTC 和最终化继续推进；
+复制一致或 HTTP 成功不能单独代表整网恢复通过。
+
+### 9.2 只升级 Dora，保留网络和全部索引数据
 
 先按第3节构建并核对实际二进制来源，再设置新的 `PQ_DORA_IMAGE`。网络正在运行时可以只升级 Dora；EL、CL、VC、builder 和聚合服务继续工作。
 

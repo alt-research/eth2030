@@ -2588,3 +2588,13 @@ source/circuit boundaries, completed11+11 actual transaction evidence, deferred
 prover optimization and explicit remaining CL peer/IL/PTC/builder, multi-claim,
 Dora, recovery and hosted-CI gates. The older completed release scope remains
 intact; no missing gate is reported as complete.
+Native complete cold-recovery tooling now checks all nine exact-image clean
+service exits, four SQL databases and complete used fences/journal before an
+inventory-verified private snapshot. Empty-path restore refuses any stale
+current tree, prepares a complete verified copy first and preserves the original
+tree before replacing its empty path. Six focused controls pass, covering exact
+recovery, stale fences, corruption/permissions/links, missing/active/OOM/wrong
+services and missing histories/fences. Initial receipt-permission failure was
+fixed with explicit0600 creation and fsync. All33 native operations/audit/workload
+tests pass with ordinary and optimized Python; real cold recovery follows. No proving settings or
+expected roots change; whole-network acceptance remains open.

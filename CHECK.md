@@ -1182,3 +1182,10 @@ Detailed gate ownership and negative controls are in
 Basis: latest EIP8288 frame triples, deduplicated dependencies, wrapper modes0/1
 and recursive block validity. The completed11-case workload remains unchanged.
 This adds functional coverage, with no prover optimization or timing SLA gate.
+
+### Native complete cold recovery
+
+- [x] Require all nine owned services to be cleanly stopped and bound to the exact campaign images before a complete native snapshot.
+- [x] Verify every retained file, permission and internal symlink, including all three signer histories, independent fences, builder journal and explorer database.
+- [x] Refuse restoration from a snapshot older than the current used tree; preserve the complete current tree before an empty-path restore, never overwrite a newer fence.
+- [ ] Test corruption, missing/active services, stale restore and exact recovery; then execute real same-genesis recovery and canonical history checks.

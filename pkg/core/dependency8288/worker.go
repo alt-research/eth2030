@@ -141,6 +141,7 @@ type Runner struct {
 	prover            *RemoteProver
 	vk                [32]byte
 	slots             chan struct{}
+	proverSlots       chan struct{}
 	ctx               context.Context
 	cancel            context.CancelFunc
 	mu                sync.Mutex
@@ -171,9 +172,6 @@ func newRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *
 	expected, err := hex.DecodeString(expectedSHA256)
 	if err != nil || len(expected) != 32 || vk == ([32]byte{}) || maxJobs < 1 || maxJobs > 16 {
 		return nil, errors.New("invalid native worker configuration")
-	}
-	if prover != nil && prover.worker != hex.EncodeToString(expected) {
-		return nil, errors.New("remote mode5 worker receipt differs")
 	}
 	source, err := os.Open(binary)
 	if err != nil {
@@ -214,6 +212,9 @@ func newRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *
 	ctx, cancel := context.WithCancel(context.Background())
 	ok = true
 	runner := &Runner{binary: path, directory: dir, workerSHA256: hex.EncodeToString(expected), prover: prover, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}
+	if prover != nil {
+		runner.proverSlots = make(chan struct{}, maxJobs)
+	}
 	if persistent {
 		runner.workers = make(chan *workerSession, maxJobs)
 		for range maxJobs {
@@ -274,25 +275,32 @@ func (r *Runner) call(ctx context.Context, req request) (response, error) {
 		r.mu.Unlock()
 		return out, ErrUnavailable
 	}
+	slots := r.slots
+	if req.Action == "prove" && r.prover != nil {
+		slots = r.proverSlots
+	}
 	select {
-	case r.slots <- struct{}{}:
+	case slots <- struct{}{}:
 	default:
 		r.mu.Unlock()
 		return out, fmt.Errorf("%w: %w", ErrUnavailable, ErrBusy)
 	}
 	r.jobs.Add(1)
 	r.mu.Unlock()
-	defer func() { <-r.slots; r.jobs.Done() }()
+	defer func() { <-slots; r.jobs.Done() }()
 	job, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
 	stop := context.AfterFunc(r.ctx, cancel)
 	defer stop()
 	var result []byte
 	if req.Action == "prove" && r.prover != nil {
-		result, err = r.prover.prove(job, raw)
+		artifact, err := r.prover.prove(job, req, r.vk)
 		if err != nil {
 			return out, err
 		}
+		// Remote build metadata never impersonates the pinned local SDK. The
+		// common Prove path checks exact claims and verifies this artifact locally.
+		return response{Status: "proved", Proof: artifact.Proof, Claims: artifact.Claims}, nil
 	} else if r.workers != nil {
 		return r.callPersistent(job, req, raw)
 	} else {
@@ -353,6 +361,18 @@ func (r *Runner) decodeResponse(req request, result []byte) (response, error) {
 	return out, nil
 }
 func (r *Runner) Ready(ctx context.Context) error {
+	if err := r.VerifierReady(ctx); err != nil {
+		return err
+	}
+	if r.prover != nil {
+		return r.prover.Ready(ctx)
+	}
+	return nil
+}
+
+// VerifierReady checks only local verification. Remote prover availability
+// cannot select a local verifier or prevent verification of received proofs.
+func (r *Runner) VerifierReady(ctx context.Context) error {
 	count := 1
 	if r.workers != nil {
 		count = cap(r.workers)
@@ -363,9 +383,6 @@ func (r *Runner) Ready(ctx context.Context) error {
 		if _, err := r.call(ctx, request{Version: ProtocolVersion, Action: "ready"}); err != nil {
 			return err
 		}
-	}
-	if r.prover != nil {
-		return r.prover.Ready(ctx)
 	}
 	return nil
 }

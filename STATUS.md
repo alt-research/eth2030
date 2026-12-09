@@ -2631,3 +2631,11 @@ native-final-qualification-20261209 directory. Real production shipping is
 retrying a transient Debian503; all nine network services remain stopped until
 source-bound executable checks pass. No prover configuration or expected roots
 change, and whole-network/hosted-CI acceptance remains pending.
+The new source-bound CL image649bc5e7 is built and smoke-qualified; all nine
+services resume with the same genesis, used histories and fences. The first
+multi-key workload exposes a helper-only field-order bug: it writes the new gas
+limit into RLP value position4 instead of limits position3. The actual EL rejects
+the malformed wrapper before admission. Keep its original public inputs/logs,
+correct the helper against latest8141's explicit frame order, and add independent
+zero-value/malformed-template guards before rerunning real acceptance. No node
+rule, frozen oracle, expected root or prover setting changes.

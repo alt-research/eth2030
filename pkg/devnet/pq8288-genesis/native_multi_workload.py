@@ -27,11 +27,14 @@ def add_dependency(raw, extra_key):
             or len(extra_key) != 32 or not any(extra_key)):
         raise ValueError('bounded current single-declaration template required')
     first = fields[4][0]
-    if first[5][:64] != bytes(31)+b'\x10'+bytes(32) or first[5][64:] == extra_key:
+    # EIP8141: [mode, flags, target, limits, value, data]. A malformed
+    # template must never be signed, and extending gas must not replace value.
+    if (first[1:3] != [b'', b''] or first[3] != [b'\x0b\xb8', b''] or first[4] != b''
+            or first[5][:64] != bytes(31)+b'\x10'+bytes(32) or first[5][64:] == extra_key):
         raise ValueError('two distinct wildcard leanSPHINCS keys required')
     keys = sorted([first[5][64:], extra_key])
     first[5] = b''.join(bytes(31)+b'\x10'+bytes(32)+key for key in keys)
-    first[4] = [(6000).to_bytes(2, 'big'), b'']
+    first[3] = [(6000).to_bytes(2, 'big'), b'']
     wire = b'\x06'+rlp.encode(fields)
     statement = audit.transaction_statement(wire)
     if len(statement['claims']) != 2 or {x[0] for x in statement['claims']} != set(keys):

@@ -1,5 +1,8 @@
 ## Native retained CL repair and functional launch
 
+- [x] Preserve the first real multi-key submission failure; correct only the workload helper to the normative frame order[mode,flags,target,limits,value,data], retaining the scalar zero value and unchanged independent oracle.
+- [ ] Re-run actual multi-key/multi-transaction acceptance after the added malformed-template regression; do not count the EL's pre-admission RLP rejection as a positive transaction.
+
 - [x] Recheck the just-published8141 revision1f9cc159: its only changed line updates the normative signature reference; all52 lean_sphincs crate files match the deployed SDK and local source, so no SDK/prover/genesis change is needed.
 
 - [x] Stop the actual stalled native network cleanly and check all three signing databases; retain used fences and the signed builder request.

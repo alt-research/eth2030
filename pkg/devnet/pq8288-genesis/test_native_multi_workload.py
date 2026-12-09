@@ -20,8 +20,11 @@ class NativeMultiWorkloadTests(unittest.TestCase):
         original=self.template()
         wire,statement=multi.add_dependency(original,bytes.fromhex('41'*32))
         fields=rlp.decode(wire[1:]);frame=fields[4][0]
-        self.assertEqual(int.from_bytes(frame[4][0],'big'),6000)
-        self.assertEqual(frame[4][1],b'')
+        # Follow the independent EIP8141 frame layout, including its scalar
+        # value position. The original oracle file is never rewritten.
+        self.assertEqual(int.from_bytes(frame[3][0],'big'),6000)
+        self.assertEqual(frame[3][1],b'')
+        self.assertEqual(frame[4],b'')
         self.assertEqual(len(frame[5]),192)
         self.assertEqual(frame[5][:64],bytes(31)+b'\x10'+bytes(32))
         self.assertEqual([key for key,_ in statement['claims']],[bytes.fromhex('41'*32),bytes.fromhex('42'*32)])
@@ -30,6 +33,14 @@ class NativeMultiWorkloadTests(unittest.TestCase):
         self.assertEqual(original,self.template())
         for key in [bytes.fromhex('42'*32),bytes(32),bytes(31),bytes(33)]:
             with self.assertRaises(ValueError):multi.add_dependency(original,key)
+
+    def test_noncanonical_frame_limits_value_target_and_flags_are_not_resigned(self):
+        original=self.template()
+        for index,value in [(1,b'\x01'),(2,bytes(20)),(3,[b'\x01',b'']),
+                            (3,b''),(4,b'\x01'),(4,[b'\x17\x70',b''])]:
+            fields=rlp.decode(original[1:]);fields[4][0][index]=value
+            with self.assertRaises(ValueError):
+                multi.add_dependency(b'\x06'+rlp.encode(fields),bytes.fromhex('41'*32))
 
     def test_both_wrapper_modes_require_exact_witnesses_and_preserve_raw_transaction(self):
         wire,statement=multi.add_dependency(self.template(),bytes.fromhex('43'*32))

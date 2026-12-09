@@ -1,0 +1,20 @@
+{
+  "time": 1796654178,
+  "old_image": "sha256:609407565b96c3e8cae332e4021d53d3d17bbc13fd61747248d5c6b14f4a2c24",
+  "next": {
+    "id": "sha256:b10f7960f62af2c243ab6916e5a8e5bafe37e7e8aac24e9aabaa1d88393febbd",
+    "architecture": "arm64",
+    "source": "65855a49273e892129ad3aec04f6f11a4a8e40be"
+  },
+  "old_exit_code": 0,
+  "full_directory_backup": "/Users/fy/Projects/.eth2030-pq-post197-20261207-a/backups/dora-before-cache-fix-1796654175462340000",
+  "backup_files": 30,
+  "all_file_hashes_match": true,
+  "sqlite_integrity": "ok",
+  "retained_rows": {
+    "el_transactions": 241,
+    "slots": 280
+  },
+  "only_service_upgraded": "dora",
+  "genesis_keys_EL_CL_unchanged": true
+}

@@ -1779,3 +1779,41 @@ pass. Repository protection requires another review before ordinary merge.
 This design-only change does not implement or qualify M1-M8; all protocol,
 native and real-devnet gates remain explicit in the design rather than being
 misreported as completed runtime support.
+
+Post-merge review starts from master1bb1315c. PR197 is design-only; no runtime
+pkg code changed in that merge. Current full public8288 support is therefore
+still not implemented. User chose to pause the retained network and start a
+fresh private-genesis campaign, preserving its databases and signing history.
+
+Fresh-chain sampling reproduced an import/reorg nonce race between the
+pre-submit read and RPC admission. The monitor now defers only that exact
+rejection after observing a changed nonce; unchanged-state or crypto/policy
+errors still fail, and a deferral never becomes a receipt or successful
+submission. All56 tooling controls pass in normal/optimized Python. Original
+failed samples remain preserved; full144-receipt acceptance is still required.
+
+Fresh private genesis is now fully accepted for the frozen workload: all3 ELs
+agree on144 successful finalized receipts,54 canonical workload blocks, wallet
+nonces48 each, exact requests/state/tries and real native proof controls
+(53 on-chain aggregates plus1 complete-inline block). Both service instances
+have proof-SHA-bound generation logs. All old leaf/root tuples and64 genesis
+bindings per signer survived restart; complete cold backups have matching
+hashes and no conflicting leaf bindings. The old397-file key inventory and
+paused databases remain intact; the49080 primary keeps progressing.
+
+Fresh Dora reproduced a30-minute pending-page cache bug. Dora65855a49 limits
+unstable pages to5 seconds; the clean backed-up upgrade preserves241 inclusion
+rows and passes144 exact evidence links,128 validator exports,144 fee and3
+balance checks. Public audit covers54 canonical payloads/8359424 aggregate
+bytes and6 losing payloads. Three historical index hints remain explicitly
+distinct from EL canonical truth. Actual CL late-broadcast/aggregate-availability
+and EL canceled-build observations remain open performance work. This is not
+full public8288: M1-M8, public mode5/wrappers/scheduler/IL/builder remain pending.
+Final exact-head hosted results are tracked on the delivery PRs.
+
+Final CI found an outdated runbook binding and preexisting merged-site checker
+hash drift. Current site build/export,178 normal/optimized admission controls
+and all60 mandatory E consumers in11 complete native packages pass. Source
+records were regenerated from the actual3680-pass JSON log, retaining the six
+existing opt-in external campaigns and immutable prior qualification. No
+checker, test skip or expected consensus root changed; final hosted CI reruns.

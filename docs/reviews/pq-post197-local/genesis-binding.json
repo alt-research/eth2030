@@ -1,0 +1,28 @@
+{
+  "genesis": {
+    "genesis_hash": "0x3d155302cef64459978a20606d251297066e669f0e97feb115ef26ac0d920536",
+    "genesis_state_root": "0x0b72a5e44f27254ef43428dd2d34f04fd5b3d2bd88e4507f0329123d5cb48c22",
+    "genesis_time": 1796652357,
+    "note": "Public bootstrap artifacts; consensus keys remain never-signed. Disposable request keys are distinct and never loaded by a VC.",
+    "profile": {
+      "profile": "pq8288-87000095-sighash-v1",
+      "time": 0,
+      "requests": "pq-fe2a31bd-xmss-v1"
+    },
+    "validator_count": 128,
+    "wallet_senders": [
+      "0x327e224b54e5121af18548ddf3bc2af7eeff933d",
+      "0x33e340e95bcae9ff0e1d1c069108652900154771",
+      "0xe9c3d61fb6696d5e61235eafa8a80d072846e7d0"
+    ]
+  },
+  "public_genesis_files_sha256": {
+    "bootstrap/el-genesis.json": "181cf0664f4753572065a92f6115c9bb5ecdcf6ab13f6b904a25653f6b05ccec",
+    "network/genesis.ssz": "4490e9b30ff3c0a7f582e5fb46949a9e4ae3b63b5ccb042a0045d4093db321bd",
+    "network/config.yaml": "b79d5d9fa8f5f8a9b0574f4d5bd32c81fef5915db75e9d42875106ea73833edb",
+    "keys/public.json": "197d74f4e9a1e12e9d9cd880ade1b850338d8a37d81e7060081ec37551d28ce2",
+    "bootstrap/transactions.json": "50428968726dc7f7edab7c5089daf97ced7f10175aa38fe510e339fea27576bc"
+  },
+  "actual_new_pubkeys_disjoint_from_two_old_campaigns": true,
+  "CL_tree_matches_maintained_eth2030_branch": true
+}

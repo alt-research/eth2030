@@ -24,6 +24,34 @@ def next_transactions(transactions, nonces, receipts, exit_index, epoch, eligibl
     return list(chosen.values())
 
 
+def submit_current_transaction(target, transaction, expected_nonce):
+    """Reconcile a proven nonce race without counting it as admission/receipt."""
+    known = network.rpc(target, 'eth_getTransactionByHash', [transaction['id']])
+    if known is not None:
+        if known.get('hash') != transaction['id']:
+            raise ValueError('transaction lookup changed the frozen private transaction ID')
+        return {'status': 'known'}
+    params = [transaction['sender'], 'latest']
+    observed = int(network.rpc(target, 'eth_getTransactionCount', params), 16)
+    if observed != expected_nonce:
+        return {'status': 'deferred', 'expected_nonce': expected_nonce, 'observed_nonce': observed}
+    try:
+        accepted = network.rpc(target, 'eth_sendRawTransaction', [transaction['raw']])
+    except ValueError as error:
+        # An import/reorg can occur after the preceding read. Re-read only for
+        # this exact rejection; unchanged state and every other failure remain
+        # errors. Complete acceptance still requires every frozen receipt.
+        if 'Frame public nonce must match the current sender nonce' not in str(error):
+            raise
+        observed = int(network.rpc(target, 'eth_getTransactionCount', params), 16)
+        if observed == expected_nonce:
+            raise
+        return {'status': 'deferred', 'expected_nonce': expected_nonce, 'observed_nonce': observed}
+    if accepted != transaction['id']:
+        raise ValueError('submission changed the frozen private transaction ID')
+    return {'status': 'submitted', 'id': accepted}
+
+
 def monitor(root, duration, interval):
     network.metadata(root)
     transactions = json.loads((root/'bootstrap/transactions.json').read_text())
@@ -35,7 +63,7 @@ def monitor(root, duration, interval):
     deadline = time.monotonic()+duration
     with destination.open('x') as output:
         while time.monotonic() < deadline:
-            sample = {'time': int(time.time()), 'receipts': {}, 'submitted': []}
+            sample = {'time': int(time.time()), 'receipts': {}, 'submitted': [], 'admission_deferred': []}
             try:
                 sample['status'] = network.status(root)
                 nodes = sample['status']['nodes']
@@ -57,17 +85,11 @@ def monitor(root, duration, interval):
                         if validator['status'] != 'active_ongoing' or int(validator['validator']['activation_epoch'])+eligible_epoch > epoch:
                             raise ValueError('exit-only validator is not actually eligible')
                     target = 1+index%2
-                    if network.rpc(target, 'eth_getTransactionByHash', [transaction['id']]) is not None:
-                        continue
-                    # Sampling two live peers can straddle an import. Wait for
-                    # the selected endpoint's state instead of misclassifying
-                    # its correct current-nonce policy as a workload failure.
-                    if int(network.rpc(target, 'eth_getTransactionCount', [transaction['sender'], 'latest']), 16) != nonces[transaction['sender']]:
-                        continue
-                    accepted = network.rpc(target, 'eth_sendRawTransaction', [transaction['raw']])
-                    if accepted != transaction['id']:
-                        raise ValueError('submission changed the frozen private transaction ID')
-                    sample['submitted'].append({'index': index, 'id': accepted})
+                    result = submit_current_transaction(target, transaction, nonces[transaction['sender']])
+                    if result['status'] == 'submitted':
+                        sample['submitted'].append({'index': index, 'id': result['id']})
+                    elif result['status'] == 'deferred':
+                        sample['admission_deferred'].append({'index': index, 'id': transaction['id'], **result})
                 sample['wallet_nonces'] = nonces
                 if exit_index >= 0:
                     sample['exit_validator'] = network.rest(1, f'/eth/v1/beacon/states/head/validators/{receipt["exit_validator_index"]}')['data']

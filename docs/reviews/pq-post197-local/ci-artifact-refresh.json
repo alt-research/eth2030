@@ -1,0 +1,60 @@
+{
+  "reason": "Updated runbook plus preexisting merged export-checker drift; checkers and expected consensus roots unchanged.",
+  "normal_and_optimized_checker_tests": 178,
+  "mandatory_native_consumers_passed": 60,
+  "native_run": {
+    "log_sha256": "9601dfc6f23c6ca6a4a62b0cb3da8c481c920f4e03347439cea4c680163e69d5",
+    "named": {
+      "pass": 3680,
+      "skip": 6
+    },
+    "packages": {
+      "pass": 11
+    },
+    "completed_packages": 11
+  },
+  "unchanged_opt_in_external_campaigns_not_supplied": [
+    "TestLoadGenesisFile_Kurtosis",
+    "TestLoadGenesisFile_Kurtosis_AllocDetails",
+    "TestNodeWithGenesisFile_Kurtosis",
+    "TestNativeCommitStallDiagnostic",
+    "TestNativeMatureImportReplay",
+    "TestTrack4LiveDevnet"
+  ],
+  "test_skips_added": 0,
+  "expected_roots_changed": false,
+  "logs": {
+    "hegota-tests": {
+      "path": "/tmp/eth2030-post197-hegota-tests.log",
+      "sha256": "7ebfde44f170e57ae188c84f3bb53d868ea778df1cc0c7aa234d761c8b1c9609"
+    },
+    "hegota-tests-opt": {
+      "path": "/tmp/eth2030-post197-hegota-tests-opt.log",
+      "sha256": "c375aa92fa72c9a24b1addc1c746ee1a875906d342d080279d8fb112ae71551b"
+    },
+    "hegota-e-native.jsonl": {
+      "path": "/tmp/eth2030-post197-hegota-e-native.jsonl",
+      "sha256": "9601dfc6f23c6ca6a4a62b0cb3da8c481c920f4e03347439cea4c680163e69d5"
+    },
+    "source-check": {
+      "path": "/tmp/eth2030-post197-source-check.log",
+      "sha256": "f264b129ad0ffcccfacc93132885c2d0ab09bb29af6ea63ba2c6f2f4b64ff493"
+    },
+    "all-source-checks": {
+      "path": "/tmp/eth2030-post197-all-source-checks.log",
+      "sha256": "421d743639ea3d6c418a810282a4643238a1acde15d72cad180effedf288891b"
+    },
+    "site-build": {
+      "path": "/tmp/eth2030-post197-site-build.log",
+      "sha256": "a91d49d509a20b22cf65581d83e91c02860827a985972cd4fdb039780666b28d"
+    },
+    "site-export": {
+      "path": "/tmp/eth2030-post197-site-export.log",
+      "sha256": "4947d0a33a78652ee51bd43d5d588a1e096dc889d390849df77cefa506ba9d8a"
+    },
+    "ci-build-failure": {
+      "path": "/tmp/eth2030-post197-ci-build-failure.log",
+      "sha256": "7dd3ef572256fb4bfb35aa9924bf21db6a15220eb717fdbe0720cf4b693b681b"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "runtime_regressions": {
+    "bytes": 305,
+    "sha256": "5a6500c5b51e2e7359d960e2f4b7c029476578f1bf1139a2c17796fd0c9109d6"
+  },
+  "tool_tests": {
+    "bytes": 339,
+    "sha256": "e21adafda6f799296323fd52cc1918206b423b4c0ec3ffa756ef5098463e62a9"
+  },
+  "tool_tests_optimized": {
+    "bytes": 339,
+    "sha256": "e645f24995298a3ac13775504a45f2da76b6bf85b0e445c91ea126b9209ef3f2"
+  },
+  "EL_image_build": {
+    "bytes": 2973,
+    "sha256": "5c144158705008413fa75c88d5f18e51ceb71ac99ca43a5ce098c19e92689c2d"
+  }
+}

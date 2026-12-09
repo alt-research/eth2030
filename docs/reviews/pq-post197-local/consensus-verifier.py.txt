@@ -1,0 +1,32 @@
+import base64,hashlib,json,pathlib,subprocess,time,urllib.request
+sha=lambda x:hashlib.sha256(x).digest()
+image='sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da'
+def check(key,message,signature,expected):
+ job={'Version':2,'Action':'verify_xmss','Signatures':[{'Claim':{'Key':list(key),'Message':list(message)},'Signature':base64.b64encode(signature).decode()}]}
+ run=subprocess.run(['docker','run','--rm','-i','--network','none','--memory=768m','--cpus=2','--pids-limit=256','--entrypoint','pq8288-worker',image,'--serve-one'],input=json.dumps(job),text=True,capture_output=True,timeout=120)
+ if run.returncode:raise ValueError('local verifier unavailable')
+ r=json.loads(run.stdout)
+ if r.get('Version')!=2 or r.get('LeanVMRevision')!='17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b' or r.get('Status')!=expected:raise ValueError('native XMSS result differs: '+str(r))
+rows=[];negative=0
+for name,cl,dora in [('fresh','http://127.0.0.1:51152','http://127.0.0.1:51080')]:
+ def read(base,path):return json.load(urllib.request.urlopen(base+path,timeout=20))
+ spec=read(cl,'/eth/v1/config/spec')['data'];g=read(cl,'/eth/v1/beacon/genesis')['data'];vs=read(cl,'/eth/v1/beacon/states/finalized/validators')['data'];keys={int(v['index']):bytes.fromhex(v['validator']['pubkey'][2:]) for v in vs}
+ domain=bytes.fromhex(spec['DOMAIN_BEACON_PROPOSER'][2:])+sha(bytes.fromhex(spec['PQ_FORK_VERSION'][2:])+bytes(28)+bytes.fromhex(g['genesis_validators_root'][2:]))[:28]
+ root=pathlib.Path('/Users/fy/Projects/.eth2030-pq-post197-20261207-a'); selected=[root/'captures/proof-gossipsub-1796652719545146000.json',root/'captures/proof-announce-pull-1796653098476441000.json']; evidence={'rows':[]}
+ for p in selected:
+  j=json.load(open(p)); slot=int(j['observations'][0]['block']['slotNumber'],16); evidence['rows'].append({'root':read(cl,'/eth/v1/beacon/headers/'+str(slot))['data']['root']})
+ for i,r in enumerate(evidence['rows']):
+  h=read(cl,'/eth/v1/beacon/headers/'+r['root'])['data']['header'];m=h['message'];sig=bytes.fromhex(h['signature'][2:]);nodes=[int(m[k]).to_bytes(32,'little') for k in ['slot','proposer_index']]+[bytes.fromhex(m[k][2:]) for k in ['parent_root','state_root','body_root']]+[bytes(32)]*3
+  while len(nodes)>1:nodes=[sha(nodes[j]+nodes[j+1]) for j in range(0,len(nodes),2)]
+  if '0x'+nodes[0].hex()!=r['root']:raise ValueError('independent SSZ header root differs')
+  signing=sha(nodes[0]+domain);key=keys[int(m['proposer_index'])];view=read(dora,'/slot/'+r['root']+'/pqc?format=json')['consensus'];leaf=int.from_bytes(sig[:4],'little')
+  if view['proposer']!=int(m['proposer_index']) or view['leaf_index']!=leaf or view['signature_bytes']!=len(sig):raise ValueError('Dora consensus fields differ')
+  if leaf != (1<<15)+(1<<29)+(1<<30)+8*int(m['slot']):raise ValueError('this campaign signer policy differs')
+  check(key,signing,sig,'valid')
+  if i==0:
+   check(key,bytes([signing[0]^1])+signing[1:],sig,'invalid');check(key,signing,bytes([sig[0]^1])+sig[1:],'invalid');negative+=2
+  rows.append({'network':name,'slot':int(m['slot']),'root':r['root'],'proposer':int(m['proposer_index']),'leaf':leaf,'signature_sha256':hashlib.sha256(sig).hexdigest(),'native_status':'valid'})
+  if i%20==0:print(json.dumps({'network':name,'verified':i+1}),flush=True)
+report={'time':int(time.time()),'image':image,'sdk_revision':'17cb5cc6bb9af2321cfff3a50ccbeaf612e0113b','native_beacon_signatures':len(rows),'negative_controls':negative,'signing_or_proving_jobs':0,'scope':'Exact native proposer XMSS verification; attestation aggregate proofs remain validated by the live CLs, not this independent driver.','rows':rows}
+pathlib.Path('/tmp/eth2030-post197-native-consensus.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps({k:v for k,v in report.items() if k!='rows'}))

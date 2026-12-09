@@ -1,0 +1,15 @@
+{
+  "time": 1796654148,
+  "rows": [
+    {
+      "vc": 1,
+      "conflicting_validator_leaf_bindings": 0,
+      "source": "verified complete cold backup, not live host-mounted database"
+    },
+    {
+      "vc": 2,
+      "conflicting_validator_leaf_bindings": 0,
+      "source": "verified complete cold backup, not live host-mounted database"
+    }
+  ]
+}

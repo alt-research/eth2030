@@ -1,0 +1,22 @@
+{
+  "time": 1796653365,
+  "key_files": 397,
+  "all_old_key_files_unchanged": true,
+  "inventory_sha256": "197e91727353c9a0355f500b2712eee333c287f64045eaa34d89494672e2f391",
+  "old_root": "/Users/fy/Projects/.eth2030-pq-full-20261206-b",
+  "scope": "Every retained signer directory file compared against pre-new-genesis pause inventory.",
+  "all10_retained_containers_stopped": true,
+  "exit_codes": {
+    "/eth2030-pq-f9dcb15305-cl-1-1": 0,
+    "/eth2030-pq-f9dcb15305-cl-2-1": 0,
+    "/eth2030-pq-f9dcb15305-cl-3-1": 0,
+    "/eth2030-pq-f9dcb15305-collector-1": 1,
+    "/eth2030-pq-f9dcb15305-dora-1": 0,
+    "/eth2030-pq-f9dcb15305-el-1-1": 0,
+    "/eth2030-pq-f9dcb15305-el-2-1": 0,
+    "/eth2030-pq-f9dcb15305-el-3-1": 0,
+    "/eth2030-pq-f9dcb15305-vc-1-1": 0,
+    "/eth2030-pq-f9dcb15305-vc-2-1": 0
+  },
+  "database_directories_present": true
+}

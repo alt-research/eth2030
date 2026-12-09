@@ -1,0 +1,27 @@
+{
+  "EL_runtime": {
+    "id": "sha256:93329cefba9af7a5c7d19ca0f9ba58147bf1559474540f1e82a6edcc452957da",
+    "architecture": "arm64",
+    "source": "1bb1315c36c4275282e65b741f07792846476065"
+  },
+  "EL_runtime_source": "1bb1315c36c4275282e65b741f07792846476065",
+  "EL_monitor_source": "e11e6548d8dbb8d8c851123da4bc6a5ea35f946b",
+  "CL": {
+    "id": "sha256:1e1352d30ef9f6b3de74ab52a55df8f0176540ef15e1566bddabc415aae2b523",
+    "architecture": "arm64",
+    "source": "d60a798a5754e45a44d680dc5b81576f36bf6a2b"
+  },
+  "CL_maintained_eth2030_tree_equivalent_commit": "8b0baeb2973b24eed11e7ee5fcbe2a6ee19d302b",
+  "Dora": {
+    "id": "sha256:b10f7960f62af2c243ab6916e5a8e5bafe37e7e8aac24e9aabaa1d88393febbd",
+    "architecture": "arm64",
+    "source": "65855a49273e892129ad3aec04f6f11a4a8e40be"
+  },
+  "Dora_review_head": "1c00119f21a1db44792c0316e680899509fe0dda",
+  "EIP8288_current_commit": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "profile": "pq8288-87000095-sighash-v1",
+  "phase": "running",
+  "genesis_public_artifacts_unchanged": true,
+  "full_public_EIP8288_supported": false,
+  "private_genesis_144_workload_accepted": true
+}

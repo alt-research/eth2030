@@ -1,0 +1,15 @@
+{
+  "full_acceptance_failed_during_signer_cold_backup": {
+    "path": "/tmp/eth2030-post197-full-acceptance-failed-during-maintenance.log",
+    "sha256": "e0582cccc761fdbe80fc18718a299e26909108f4ad7b183393d432ce0c6e0a65",
+    "error": "strict running-signer check found no running container during planned cold backup",
+    "rerun": "complete 144-receipt/54-block acceptance passed after both signers resumed"
+  },
+  "dora_initial_public_audit": {
+    "path": "/tmp/eth2030-post197-dora-final.log",
+    "sha256": "5aff559c98f578b57537837e1d3fa16734afa618c5868b6be6bc604902d336f6",
+    "error": "early transaction overview cached without canonical PQ link",
+    "fix": "65855a49, cap unstable pages at5s and invalidate v2 cache",
+    "rerun": "all144 canonical transaction evidence links passed"
+  }
+}

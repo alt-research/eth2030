@@ -1,0 +1,53 @@
+import json,pathlib,base64,urllib.request,decimal,time
+D=decimal.Decimal
+reports=[]
+for label,port,rpcport in [('fresh',51080,51001)]:
+ folder=pathlib.Path('/tmp/eth2030-post197-dora-surface-final');s=json.load(open(folder/'surface-report.json'));rows={r['path']:r for r in s['rows']};base=f'http://127.0.0.1:{port}'
+ def body(r):return json.loads((folder/'responses'/r['sha256']).read_text())
+ def rpc(m,p):
+  req=urllib.request.Request(f'http://127.0.0.1:{rpcport}',data=json.dumps({'jsonrpc':'2.0','id':1,'method':m,'params':p}).encode(),headers={'Content-Type':'application/json'})
+  r=json.load(urllib.request.urlopen(req));return r['result']
+ validators=json.load(open(folder/'cl-validators.json'));problems=[];keys=0
+ for val in validators:
+  i=val['index'];key=val['validator']['pubkey'];v=body(rows['/api/v1/validator/'+i])['data']
+  if v['pubkey']!=key or v['slashed']!=val['validator']['slashed'] or v['effectivebalance']!=int(val['validator']['effective_balance']):problems.append('validator '+i)
+  if key not in rows['/validator/'+i]['text'] or val['validator']['vrf_root'] not in rows['/validator/'+i]['text']:problems.append('HTML validator '+i)
+  got=body(rows['/api/v1/validator/'+key])['data']
+  if got['validatorindex']!=int(i):problems.append('key lookup '+i)
+  keys+=1
+ download=body(rows['/validators?json&c=1000']);download_keys={str(v['index']):'0x'+base64.b64decode(v['pubkey']).hex() for v in download['validators']}
+ if download_keys!={v['index']:v['validator']['pubkey'] for v in validators}:problems.append('download identities')
+ listed=body(rows['/api/v1/validators?limit=1000'])['data']['validators']
+ if {str(v['index']):v['public_key'] for v in listed}!={v['index']:v['validator']['pubkey'] for v in validators}:problems.append('list API identities')
+ families={p for family in s['pagination'] for p in family['pages']};seen=set();counts={'canonical':0,'orphaned':0,'unavailable':0};fees=0;roots={};receipts={};ids=set()
+ for path in families:
+  r=rows[path];header=r.get('rows',[[]])[0];feeidx=header.index('Txn Fee') if 'Txn Fee' in header else -1
+  for cells,links in zip(r.get('rows',[]),r.get('row_links',[])):
+   txs=[x.split('/tx/')[1] for x in links if x.startswith('/tx/')];rs=[x.split('/slot/')[1] for x in links if x.startswith('/slot/0x')]
+   if not txs or not rs:continue
+   tx,root=txs[0],rs[0];pair=(tx,root)
+   if pair in seen:continue
+   seen.add(pair);ids.add(tx)
+   if root not in roots:
+    view=json.load(urllib.request.urlopen(base+'/slot/'+root+'/pqc?format=json'));roots[root]=view
+   view=roots[root];can=view.get('payload_canonical','unavailable')
+   if view.get('orphaned'):can='orphaned'
+   if can not in counts:can='unavailable'
+   counts[can]+=1;status=cells[-1]
+   if can=='canonical' and status!='Success':problems.append('canonical row '+tx+' '+status)
+   if can=='orphaned' and status!='Orphaned':problems.append('losing row '+tx+' '+status)
+   if can=='unavailable' and status not in ('Orphaned','Inclusion unknown'):problems.append('unavailable row '+tx+' '+status)
+   if can=='canonical' and feeidx>=0:
+    if tx not in receipts:receipts[tx]=rpc('eth_getTransactionReceipt',[tx])
+    rec=receipts[tx];expected=D(int(rec['gasUsed'],16)*int(rec['effectiveGasPrice'],16))/D(10**18);display=D(cells[feeidx])
+    if abs(expected-display)>max(D('0.01')*expected,D('0.000000000000000001')):problems.append('fee '+tx)
+    fees+=1
+ wallets={t['sender'] for t in json.load(open(('/Users/fy/Projects/.eth2030-pq-post197-20261207-a' if label=='new' else '/Users/fy/Projects/.eth2030-pq-post197-20261207-a')+'/bootstrap/transactions.json'))};balances=0
+ for addr in wallets:
+  v=json.load(urllib.request.urlopen(base+'/address/'+addr+'/balances'))
+  if int(v['eth_balance_raw'],16)!=int(rpc('eth_getBalance',[addr,'latest']),16):problems.append('wallet balance '+addr)
+  if any(t['contract'].lower()=='0x'+'ff'*19+'fe' for t in v['token_balances']):problems.append('false ERC20 balance '+addr)
+  balances+=1
+ reports.append({'network':label,'dora':base,'requests':s['requests'],'validator_identities_checked':keys,'validator_export_matches':not any('identities' in p for p in problems),'unique_list_transaction_ids':len(ids),'unique_list_inclusions':len(seen),'inclusion_states':counts,'canonical_receipt_fees_checked':fees,'wallet_balances_checked':balances,'errors':problems})
+print(json.dumps(reports));pathlib.Path('/tmp/eth2030-post197-cross-page.json').write_text(json.dumps(reports,indent=2)+'\n')
+if any(r['errors'] for r in reports):raise SystemExit(1)

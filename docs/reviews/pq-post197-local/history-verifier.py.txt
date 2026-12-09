@@ -1,0 +1,22 @@
+import os,sys,pathlib,json,time,subprocess,signal,shutil,hashlib
+r=pathlib.Path('/Users/fy/Projects/.eth2030-pq-post197-20261207-a');sys.path.insert(0,'/Users/fy/Projects/eth2030-pq-local-acceptance/pkg/devnet/pq8288-genesis');import full_network as n;import cold_snapshot as cold
+os.environ['DOCKER_HOST']='unix:///Users/fy/.colima/eth2030-pq/docker.sock';os.environ['DOCKER_CONFIG']='/tmp/eth2030-pq-full-docker-config';os.environ.pop('DOCKER_CONTEXT',None);n.metadata(r)
+txs=json.loads((r/'bootstrap/transactions.json').read_text());deadline=time.monotonic()+1200
+while time.monotonic()<deadline:
+ rec=[n.rpc(1,'eth_getTransactionReceipt',[tx['id']]) for tx in txs]
+ if all(rec) and min(int(n.rpc(i,'eth_getBlockByNumber',['finalized',False])['number'],16) for i in (1,2,3))>=max(int(v['blockNumber'],16) for v in rec):break
+ time.sleep(12)
+else:raise TimeoutError('frozen workload not finalized')
+m=json.loads((r/'captures/owned-monitor.json').read_text());cmd=subprocess.check_output(['ps','-p',str(m['pid']),'-o','command='],text=True);assert 'full_monitor.py' in cmd and str(r) in cmd;os.kill(m['pid'],signal.SIGTERM)
+n.compose(r,'stop','vc-1','vc-2');output=r/'backups'/f'final-history-{time.time_ns()}';output.mkdir(mode=0o700);rows=[]
+for i in (1,2):
+ c=n.compose(r,'ps','-a','-q',f'vc-{i}').strip();state=json.loads(n.docker('inspect',c))[0]['State'];assert not state['Running'] and state['ExitCode']==0 and not state['OOMKilled']
+ old,b=cold.signing_history(r/f'backups/before-announce-pull-1796652767/vc-{i}/slashing_protection.sqlite');live,v=cold.signing_history(r/f'keys/vc-{i}/slashing_protection.sqlite');assert old<=live and b==v and len(b)==64
+ src=r/f'keys/vc-{i}';dst=output/f'vc-{i}';shutil.copytree(src,dst)
+ def hashes(base):return {str(p.relative_to(base)):hashlib.sha256(p.read_bytes()).hexdigest() for p in base.rglob('*') if p.is_file()}
+ before=hashes(src);after=hashes(dst);assert before==after
+ rows.append({'vc':i,'before_leaves':len(old),'after_leaves':len(live),'history_subset':True,'bindings_unchanged':True,'genesis_bindings':len(v),'integrity':'ok','complete_directory_backup_files':len(before),'all_file_hashes_match':True,'exit_code':state['ExitCode']})
+ n.write_json(output/f'vc-{i}-hashes.json',after,True)
+n.compose(r,'up','-d','--no-deps','vc-1','vc-2')
+result={'time':int(time.time()),'snapshot':str(output),'method':'both signers cleanly stopped; complete cold directories copied and SHA256 checked; exact leaf/root subset and genesis bindings checked; resumed without initialization','rows':rows,'monitor_stopped_after_all144_finalized':m['pid']}
+n.write_json(r/'captures/final-history.json',result,True);print(json.dumps(result),flush=True)

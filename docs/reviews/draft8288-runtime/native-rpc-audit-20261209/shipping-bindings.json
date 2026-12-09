@@ -1,0 +1,19 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "genesis_validators_root": "0x83fb4c37a1bd2975b3b04a827ea8d5d3fb67dd18c48437ce8b2aaaf96044b816",
+  "el": {
+    "id": "sha256:47fb45ed37741590cb9fb11199fd56b1af17a526de745e08bb50fbed78c38afc",
+    "source": "586a91a15535cd6848dc2ccb2f769ea509a67aef"
+  },
+  "cl": {
+    "id": "sha256:649bc5e75eda5576de90b4ff916f7cfd4b61bceb78ec92d0028f40eb54e83a3e",
+    "source": "a959681bc999fb2223941ff5678266d1ddd868e1"
+  },
+  "dora": {
+    "id": "sha256:28e38ae4cd2579009b85307ec4dc25f8081356cc1c8a2c01d7d83bd6fbe8870f",
+    "source": "85ab9f5c7b89c6e22fb5ec7c08a2e13f5cee9aa1"
+  },
+  "worker_sha256": "e9c21477872916115df9cb5e250317632aebb613e558d0d19b9d772fa00ce975",
+  "offline_signer_sha256": "32f5f01df087b1f0290fe9c25467b59830d8628a741dff9fdddad5778266a85b"
+}

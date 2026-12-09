@@ -1,21 +1,27 @@
 # Cloud source handoff: independent native PQC / EIP-8288 devnet
 
-Use **`pq8288-devnet-20261209-rc1`** in each service repository. This is a source
+Use **`pq8288-devnet-20261209-rc2`** in each service repository. This is a source
 release candidate for our independent genesis network. It is not a declaration
 that every remaining runtime gate or hosted CI has passed. The tags include the
 current implementations and operator scripts; the default branches can lag them.
 No prebuilt cloud registry images are published by this source handoff.
+RC2 fixes the first Dora upgrade when its backup parent is absent and the
+native slot overview's misleading default payment-quorum display; RC1 remains
+immutable and is superseded for cloud use.
 
 | Component | Repository | Source tag | Build / executable |
 |---|---|---|---|
-| Execution and mandatory transaction aggregation | [alt-research/eth2030](https://github.com/alt-research/eth2030) | `pq8288-devnet-20261209-rc1` | `pkg/devnet/pq8288-genesis/Dockerfile.native-el`, context `pkg`; `eth2030`, `dependency8288-aggregator` |
-| Beacon, validator, external block builder and CL genesis | [jiayaoqijia/lighthouse](https://github.com/jiayaoqijia/lighthouse) | `pq8288-devnet-20261209-rc1` | Root `Dockerfile`; `lighthouse`, `lcli pq022-builder`, `lcli pq-genesis` |
-| Explorer | [jiayaoqijia/dora](https://github.com/jiayaoqijia/dora) | `pq8288-devnet-20261209-rc1` | Root `Dockerfile`; initialize both client submodules at exact gitlinks |
-| Dora native codec dependency | [fyInALT/go-eth2-client](https://github.com/fyInALT/go-eth2-client) | `pq8288-devnet-20261209-rc1` | Native gitlink `10a1cbd13eef796e77fccca1f9ab8cda7f0adaec`; historical gitlink remains `79989d2591dc7a964990097a1e048db49d4d3890` |
+| Execution and mandatory transaction aggregation | [alt-research/eth2030](https://github.com/alt-research/eth2030) | `pq8288-devnet-20261209-rc2` | `pkg/devnet/pq8288-genesis/Dockerfile.native-el`, context `pkg`; `eth2030`, `dependency8288-aggregator` |
+| Beacon, validator, external block builder and CL genesis | [jiayaoqijia/lighthouse](https://github.com/jiayaoqijia/lighthouse) | `pq8288-devnet-20261209-rc2` | Root `Dockerfile`; `lighthouse`, `lcli pq022-builder`, `lcli pq-genesis` |
+| Explorer | [jiayaoqijia/dora](https://github.com/jiayaoqijia/dora) | `pq8288-devnet-20261209-rc2` | Root `Dockerfile`; initialize both client submodules at exact gitlinks |
+| Dora native codec dependency | [fyInALT/go-eth2-client](https://github.com/fyInALT/go-eth2-client) | `pq8288-devnet-20261209-rc2` | Native gitlink `10a1cbd13eef796e77fccca1f9ab8cda7f0adaec`; historical gitlink remains `79989d2591dc7a964990097a1e048db49d4d3890` |
 
 [manifest.json](manifest.json) records profiles, source pins, roles and remaining
 gates. [scripts.json](scripts.json) lists every file in the scoped operator/test
 inventory, with repository, path, SHA256 and current/historical classification.
+The tests also read unchanged fixtures in `pkg/core/types/testdata/` and
+`specs/hegota/experiments/pq8288-genesis/`. Keep the full checkout; copying only
+the scripts directory is insufficient.
 The inventory includes supporting and retained historical tools; classification
 does not mean a historical runner can launch the native profile.
 
@@ -33,7 +39,7 @@ umask 077
 export PQ_WORKSPACE="$HOME/pq8288-cloud"
 mkdir -p "$PQ_WORKSPACE"
 export PQ_WORKSPACE="$(cd "$PQ_WORKSPACE" && pwd -P)"
-export PQ_TAG=pq8288-devnet-20261209-rc1
+export PQ_TAG=pq8288-devnet-20261209-rc2
 git clone --branch "$PQ_TAG" --single-branch https://github.com/alt-research/eth2030.git "$PQ_WORKSPACE/eth2030"
 git clone --branch "$PQ_TAG" --single-branch https://github.com/jiayaoqijia/lighthouse.git "$PQ_WORKSPACE/lighthouse"
 git clone --branch "$PQ_TAG" --single-branch --recurse-submodules https://github.com/jiayaoqijia/dora.git "$PQ_WORKSPACE/dora"
@@ -139,15 +145,15 @@ export PQ_QA_PY="$PQ_WORKSPACE/qa-venv/bin/python"
 "$PQ_QA_PY" -m unittest discover -s "$PQ_DORA/tools" -p 'test_pqc_*.py' -v
 ```
 
-**Expected at RC creation:**101 operator tests pass normally and under `-O`;
+**Expected at RC creation:**102 operator tests pass normally and under `-O`;
 no cases skipped. The existing Go/Rust component tests remain in their original
 trees and CI. For the latest RPC/backend/display repair, local affected race
-runs have1125 RPC,1091 Engine/backend and390 Dora passing test events (including
+runs have1125 RPC,1091 Engine/backend and391 Dora passing test events (including
 subtests), zero failures/skips. These are local results, not hosted CI results.
 The tests do not replace the live guide's real cryptographic checks.
 
 Forced live IL omission/EMPTY, actual missed-package Req/Resp cold fetch,
-remaining builder/fault lifecycle cases, post-repair deployed RPC/Dora acceptance
+remaining builder/fault lifecycle cases, cloud-host fresh-genesis acceptance
 and final applicable hosted CI remain explicit release gates. The previous
 retained-network results are linked from the main guide and STATUS.md. Do not
 reinterpret this RC tag as their completion, and do not skip tests or change

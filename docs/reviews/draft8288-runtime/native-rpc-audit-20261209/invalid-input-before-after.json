@@ -1,0 +1,260 @@
+[
+  {
+    "method": "eth_getBlockByNumber",
+    "params": [
+      "0x00",
+      false
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": {
+        "number": "0x0",
+        "hash": "0xd5b6218390bc95e5f64ac691aae1e70bf0068559b4fcc07aaad93dd7cc9008d9",
+        "parentHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+        "miner": "0x0000000000000000000000000000000000000000",
+        "stateRoot": "0xe2e972a0e85194161b25dbad212acf0ec8f03ba6e0e7101b639d1c806e117519",
+        "transactionsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "receiptsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "difficulty": "0x0",
+        "gasLimit": "0x1c9c380",
+        "gasUsed": "0x0",
+        "timestamp": "0x0",
+        "extraData": "0x",
+        "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "nonce": "0x0000000000000000",
+        "size": "0x318",
+        "baseFeePerGas": "0x1",
+        "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "blobGasUsed": "0x0",
+        "excessBlobGas": "0x0",
+        "parentBeaconBlockRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "transactions": [],
+        "uncles": [],
+        "withdrawals": [],
+        "slotNumber": "0x0",
+        "blockAccessListHash": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+        "dependencyProofHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470",
+        "blockDepsHash": "0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470"
+      },
+      "id": "invalid:eth_getBlockByNumber:['0x00', False]"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "invalid block number QUANTITY: hex number with leading zero digits"
+      },
+      "id": "invalid:eth_getBlockByNumber:['0x00', False]"
+    }
+  },
+  {
+    "method": "eth_getBlockByHash",
+    "params": [
+      "0x1",
+      false
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": null,
+      "id": "invalid:eth_getBlockByHash:['0x1', False]"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "parameter 0 must be 32-byte hexadecimal DATA"
+      },
+      "id": "invalid:eth_getBlockByHash:['0x1', False]"
+    }
+  },
+  {
+    "method": "eth_getBlockByHash",
+    "params": [
+      "0xd13cdba4151e057c4fedb4d8446a103399d535d3b645528e21e7e81b959b4beb",
+      "true"
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": {
+        "number": "0x38",
+        "hash": "0xd13cdba4151e057c4fedb4d8446a103399d535d3b645528e21e7e81b959b4beb",
+        "parentHash": "0x28c37616c17c54d9484a8982543f1191581a0deba0caab222c978b2b212147b4",
+        "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+        "miner": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "stateRoot": "0x48a1b99c6729a3a0fdc3da0b00511cd19b5cc966a9d006f61cfdbdc00ca11c50",
+        "transactionsRoot": "0x1e4d44b60550d303faffe4ad4275ecedf077149152d0c23cfadaee59aa78f709",
+        "receiptsRoot": "0x88eb85eb6490794b27482df5846835820b1bc888fc418875543b6a37a660c679",
+        "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000100000000008000000000000000000000000000000000000000000000000000000006000000000000000000000000000010000000010000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000004000008000000000000020000000000000000000000000000400000000004000000000000000000000000000000000000000000000000000000",
+        "difficulty": "0x0",
+        "gasLimit": "0x1e37b08",
+        "gasUsed": "0x95dea",
+        "timestamp": "0x6b18f0fe",
+        "extraData": "0x",
+        "mixHash": "0x6a7bc9982fc7c4ea41c1e5615c2980d683e2e464b28c18960164544b43241b8c",
+        "nonce": "0x0000000000000000",
+        "size": "0x318",
+        "baseFeePerGas": "0x1",
+        "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421",
+        "blobGasUsed": "0x0",
+        "excessBlobGas": "0x0",
+        "parentBeaconBlockRoot": "0xfcaa16ba53fabc044ee1813da9c5cb6e4414ec4b12fe9b57f62e0fa8526b4335",
+        "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "transactions": [
+          "0x388a72dffded17da3d3435cabd9f3716d8d609b89348577d3a2c8e36156d492f",
+          "0xbf0b5ec2cb03003f00de42e394cd7718e71ca98318353e9cc30518dcefb7084c"
+        ],
+        "uncles": [],
+        "withdrawals": [],
+        "slotNumber": "0x204",
+        "blockAccessListHash": "0x60182ddf133911ebd98fd14ae9f9148cfb44ea02ae703a1fe531379c51857ac4",
+        "dependencyProofHash": "0x8424b29fdc7bfca09675ad2ad894d1ee661d4d6d6342ccd6b7530e9c556bbfcd",
+        "blockDepsHash": "0xfe70d113c7ced8a6dd35897f95556e3450c81ec2d747735bef44fea38c8d20ea"
+      },
+      "id": "invalid:eth_getBlockByHash:['0xd13cdba4151e057c4fedb4d8446a103399d535d3b645528e21e7e81b959b4beb', 'true']"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "fullTx must be a boolean"
+      },
+      "id": "invalid:eth_getBlockByHash:['0xd13cdba4151e057c4fedb4d8446a103399d535d3b645528e21e7e81b959b4beb', 'true']"
+    }
+  },
+  {
+    "method": "eth_getBalance",
+    "params": [
+      "0x1",
+      "latest"
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": "0x0",
+      "id": "invalid:eth_getBalance:['0x1', 'latest']"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "parameter 0 must be 20-byte hexadecimal DATA"
+      },
+      "id": "invalid:eth_getBalance:['0x1', 'latest']"
+    }
+  },
+  {
+    "method": "eth_getBalance",
+    "params": [
+      "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+      {
+        "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "requireCanonical": true
+      }
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32001,
+        "message": "block not found"
+      },
+      "id": "invalid:eth_getBalance:['0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e', {'blockHash': '0x0000000000000000000000000000000000000000000000000000000000000000', 'requireCanonical': True}]"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32001,
+        "message": "block not found"
+      },
+      "id": "invalid:eth_getBalance:['0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e', {'blockHash': '0x0000000000000000000000000000000000000000000000000000000000000000', 'requireCanonical': True}]"
+    }
+  },
+  {
+    "method": "eth_getStorageAt",
+    "params": [
+      "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+      "0xz",
+      "latest"
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": "0x60dae79891f7c430f87ae4011518bd85314e6540ed91d5aeedddabc7d45bccaf",
+      "id": "invalid:eth_getStorageAt:['0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e', '0xz', 'latest']"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "invalid hexadecimal storage key"
+      },
+      "id": "invalid:eth_getStorageAt:['0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e', '0xz', 'latest']"
+    }
+  },
+  {
+    "method": "eth_call",
+    "params": [
+      {
+        "to": "0x1"
+      },
+      "latest"
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32015,
+        "message": "execution error: invalid call arguments: to: hex string of odd length"
+      },
+      "id": "invalid:eth_call:[{'to': '0x1'}, 'latest']"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32015,
+        "message": "execution error: invalid call arguments: to: hex string of odd length"
+      },
+      "id": "invalid:eth_call:[{'to': '0x1'}, 'latest']"
+    }
+  },
+  {
+    "method": "eth_getTransactionByHash",
+    "params": [
+      "not-a-hash"
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": null,
+      "id": "invalid:eth_getTransactionByHash:['not-a-hash']"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "parameter 0 must be 32-byte hexadecimal DATA"
+      },
+      "id": "invalid:eth_getTransactionByHash:['not-a-hash']"
+    }
+  },
+  {
+    "method": "eth_getLogs",
+    "params": [
+      {
+        "fromBlock": "latest",
+        "blockHash": "0x0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    ],
+    "before": {
+      "jsonrpc": "2.0",
+      "result": [],
+      "id": "invalid:eth_getLogs:[{'fromBlock': 'latest', 'blockHash': '0x0000000000000000000000000000000000000000000000000000000000000000'}]"
+    },
+    "after": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "blockHash is mutually exclusive with fromBlock/toBlock"
+      },
+      "id": "invalid:eth_getLogs:[{'fromBlock': 'latest', 'blockHash': '0x0000000000000000000000000000000000000000000000000000000000000000'}]"
+    }
+  }
+]

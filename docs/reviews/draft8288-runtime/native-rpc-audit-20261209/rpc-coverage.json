@@ -1,0 +1,476 @@
+{
+  "el_requests": 382,
+  "methods": {
+    "web3_clientVersion": 1,
+    "net_version": 1,
+    "net_listening": 1,
+    "net_peerCount": 1,
+    "eth_chainId": 1,
+    "eth_blockNumber": 1,
+    "eth_syncing": 1,
+    "eth_gasPrice": 1,
+    "eth_maxPriorityFeePerGas": 1,
+    "eth_blobBaseFee": 1,
+    "eth_accounts": 1,
+    "eth_coinbase": 1,
+    "eth_mining": 1,
+    "eth_hashrate": 1,
+    "eth_protocolVersion": 1,
+    "txpool_status": 1,
+    "txpool_content": 1,
+    "txpool_inspect": 1,
+    "rpc_modules": 1,
+    "web3_sha3": 1,
+    "eth_feeHistory": 1,
+    "eth_getTransactionByHash": 17,
+    "eth_getTransactionReceipt": 16,
+    "eth_getBlockByHash": 18,
+    "eth_getBlockReceipts": 16,
+    "eth_getTransactionByBlockHashAndIndex": 16,
+    "eth_getTransactionByBlockNumberAndIndex": 15,
+    "eth_getBlockTransactionCountByHash": 15,
+    "eth_getBalance": 10,
+    "eth_getTransactionCount": 8,
+    "eth_getCode": 8,
+    "eth_getStorageAt": 9,
+    "eth_getProof": 8,
+    "eth_call": 9,
+    "eth_getBlockByNumber": 2,
+    "eth_getLogs": 3
+  },
+  "engine_requests": 50,
+  "initial_cl_requests": 38,
+  "proof_controls": {
+    "checks": [
+      {
+        "peer": 1,
+        "block": "0x0",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x0",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x2e",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x2e",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x2e",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x2e",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x38",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x38",
+        "address": "0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x0",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x0",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x2e",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x2e",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x2e",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x2e",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 1,
+        "block": "0x38",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      },
+      {
+        "peer": 2,
+        "block": "0x38",
+        "address": "0xdef55a72f59c72b590fc296f78e42b02eb6abfd1",
+        "account_and_storage_mpt_verified": true
+      }
+    ],
+    "all_passed": true
+  },
+  "comparison": {
+    "equal_replies": 360,
+    "unchanged_independently_verified_proof_replies": 16,
+    "changed_case_names": [
+      "eth_blockNumber",
+      "fee-history",
+      "invalid:eth_getBalance:['0x1', 'latest']",
+      "invalid:eth_getBlockByHash:['0x1', False]",
+      "invalid:eth_getBlockByHash:['0xd13cdba4151e057c4fedb4d8446a103399d535d3b645528e21e7e81b959b4beb', 'true']",
+      "invalid:eth_getBlockByNumber:['0x00', False]",
+      "invalid:eth_getLogs:[{'fromBlock': 'latest', 'blockHash': '0x0000000000000000000000000000000000000000000000000000000000000000'}]",
+      "invalid:eth_getStorageAt:['0xd4c88a8ead48068a9a2ae7439bbfa63de8a8e03e', '0xz', 'latest']",
+      "invalid:eth_getTransactionByHash:['not-a-hash']",
+      "missing-or-logs:eth_getLogs",
+      "rpc_modules"
+    ]
+  },
+  "read_only_contract_errors": "Calling the native Frame wallet marker through ordinary legacy eth_call correctly rejects its opcode; rpc_modules is optional and remains -32601. Neither is counted as an unexplained failure.",
+  "specific_regressions": [
+    {
+      "port": 50001,
+      "request": {
+        "method": "eth_chainId",
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "invalid jsonrpc version"
+          },
+          "id": 9
+        },
+        "sha256": "2421a2f6f49aa457ef130dfb2b63044bb53dece43be1173df1ad8bc4c9152e2e"
+      }
+    },
+    {
+      "port": 50001,
+      "request": {
+        "jsonrpc": "1.0",
+        "method": "eth_chainId",
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "invalid jsonrpc version"
+          },
+          "id": 9
+        },
+        "sha256": "2421a2f6f49aa457ef130dfb2b63044bb53dece43be1173df1ad8bc4c9152e2e"
+      }
+    },
+    {
+      "port": 50001,
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "eth_chainId",
+        "id": true
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "invalid request id"
+          },
+          "id": null
+        },
+        "sha256": "c137dc4acc1a28e9948bd35127756710dc81c7263531f1a0384509dee5bf4678"
+      }
+    },
+    {
+      "port": 50001,
+      "request": 7,
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "request must be an object"
+          },
+          "id": null
+        },
+        "sha256": "0d4b95b4d383ede626aded68a1f3860eed750f1ceaf4101358544aa6c0a72c3a"
+      }
+    },
+    {
+      "port": 50001,
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "eth_chainId",
+        "params": {},
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32602,
+            "message": "positional parameters must be an array"
+          },
+          "id": 9
+        },
+        "sha256": "32e0480053146acf65dd0af91e6c8483d087aba7246baaebf39a314aa9deadd4"
+      }
+    },
+    {
+      "port": 50001,
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "no_such_method",
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32601,
+            "message": "the method no_such_method does not exist/is not available"
+          },
+          "id": 9
+        },
+        "sha256": "ca2389ef068d7bba5ebbae102a3e21dce147d4e45918774349a42216fd9f112c"
+      }
+    },
+    {
+      "port": 50001,
+      "logs": 1,
+      "weighted_tip": 2,
+      "notification": {
+        "http": 204,
+        "response": null,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "large_id": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "result": "0x2060",
+          "id": 9007199254740993
+        },
+        "sha256": "c36000704677af75b6feccb1429c72cb401224ef4191ea4bd1a37e68fef7eb04"
+      },
+      "batch": {
+        "http": 200,
+        "response": [
+          {
+            "jsonrpc": "2.0",
+            "error": {
+              "code": -32600,
+              "message": "request must be an object"
+            },
+            "id": null
+          },
+          {
+            "jsonrpc": "2.0",
+            "result": "0x2060",
+            "id": 9007199254740993
+          }
+        ],
+        "sha256": "f0425ca7644c9e6af5b12fd5e7a501c7677518a29cc0c7b3dea3fffa35523e6f"
+      },
+      "owned_filter_lifecycle": true,
+      "positive_call": true
+    },
+    {
+      "port": 50011,
+      "request": {
+        "method": "eth_chainId",
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "invalid jsonrpc version"
+          },
+          "id": 9
+        },
+        "sha256": "2421a2f6f49aa457ef130dfb2b63044bb53dece43be1173df1ad8bc4c9152e2e"
+      }
+    },
+    {
+      "port": 50011,
+      "request": {
+        "jsonrpc": "1.0",
+        "method": "eth_chainId",
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "invalid jsonrpc version"
+          },
+          "id": 9
+        },
+        "sha256": "2421a2f6f49aa457ef130dfb2b63044bb53dece43be1173df1ad8bc4c9152e2e"
+      }
+    },
+    {
+      "port": 50011,
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "eth_chainId",
+        "id": true
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "invalid request id"
+          },
+          "id": null
+        },
+        "sha256": "c137dc4acc1a28e9948bd35127756710dc81c7263531f1a0384509dee5bf4678"
+      }
+    },
+    {
+      "port": 50011,
+      "request": 7,
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32600,
+            "message": "request must be an object"
+          },
+          "id": null
+        },
+        "sha256": "0d4b95b4d383ede626aded68a1f3860eed750f1ceaf4101358544aa6c0a72c3a"
+      }
+    },
+    {
+      "port": 50011,
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "eth_chainId",
+        "params": {},
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32602,
+            "message": "positional parameters must be an array"
+          },
+          "id": 9
+        },
+        "sha256": "32e0480053146acf65dd0af91e6c8483d087aba7246baaebf39a314aa9deadd4"
+      }
+    },
+    {
+      "port": 50011,
+      "request": {
+        "jsonrpc": "2.0",
+        "method": "no_such_method",
+        "id": 9
+      },
+      "reply": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "error": {
+            "code": -32601,
+            "message": "the method no_such_method does not exist/is not available"
+          },
+          "id": 9
+        },
+        "sha256": "ca2389ef068d7bba5ebbae102a3e21dce147d4e45918774349a42216fd9f112c"
+      }
+    },
+    {
+      "port": 50011,
+      "logs": 1,
+      "weighted_tip": 2,
+      "notification": {
+        "http": 204,
+        "response": null,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "large_id": {
+        "http": 200,
+        "response": {
+          "jsonrpc": "2.0",
+          "result": "0x2060",
+          "id": 9007199254740993
+        },
+        "sha256": "c36000704677af75b6feccb1429c72cb401224ef4191ea4bd1a37e68fef7eb04"
+      },
+      "batch": {
+        "http": 200,
+        "response": [
+          {
+            "jsonrpc": "2.0",
+            "error": {
+              "code": -32600,
+              "message": "request must be an object"
+            },
+            "id": null
+          },
+          {
+            "jsonrpc": "2.0",
+            "result": "0x2060",
+            "id": 9007199254740993
+          }
+        ],
+        "sha256": "f0425ca7644c9e6af5b12fd5e7a501c7677518a29cc0c7b3dea3fffa35523e6f"
+      },
+      "owned_filter_lifecycle": true,
+      "positive_call": true
+    }
+  ]
+}

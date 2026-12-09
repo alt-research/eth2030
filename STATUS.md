@@ -1,3 +1,29 @@
+## 2026-12-09: RPC/display repair deployment and cloud RC2 preparation
+
+The [expanded live report](docs/reviews/draft8288-runtime/native-rpc-audit-20261209/README.md)
+records382 after-repair EL requests and50 Engine requests passing,16 unchanged
+independently verified historical proof replies, all18 actual nonempty native
+PQC blocks with genuine SDK controls,20 original transaction IDs,71 unchanged
+original downloads and exact8-seat historical PTC membership. The final Dora
+image85ab9f5c passes222 surface probes and all18 corrected native overviews;
+19 intentionally invalid, disabled or unsupported routes remain classified.
+Native settlement is explicitly unindexed, rather than a false0% / Below-quorum
+verdict. A fresh proposer and PTC696 pass genuine SDK controls after restart.
+
+A complete14,310-entry stopped snapshot precedes the guarded EL upgrade; actual
+Go executable revisions and both SDK binary hashes are verified. The first Dora
+backup-directory failure is repaired and reproduced in regression controls.
+All102 operator cases pass normally and under -O;1125 RPC,1091 Engine/backend
+and391 Dora affected race test events pass with0 failures/skips. Actual EL and
+Dora images build, and affected vet passes. New checkpoint advancement after
+this restart is still being observed; final network/CI acceptance remains false.
+
+The corrected cloud handoff targets immutable `pq8288-devnet-20261209-rc2` tags
+in all three service repositories and the exact native Dora dependency. RC1 is
+retained. The test inventory includes60 scoped files and SHA256, with full
+original fixtures retained in the repository. Source tags do not bypass PR,
+review, exact-head CI or actual cloud-host qualification.
+
 ## 2026-12-09: First Dora-upgrade directory repair
 
 The actual stopped retained campaign exposed a first-use operator error:

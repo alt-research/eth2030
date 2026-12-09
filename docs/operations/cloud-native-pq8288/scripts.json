@@ -100,7 +100,7 @@
     {
       "repository": "execution",
       "path": "pkg/devnet/pq8288-genesis/native_network.py",
-      "sha256": "588ccbd0bad8d56515d5c9ac3dfc554d9d8fa7de0e5cb3fc14baa34bd6307043",
+      "sha256": "84f559fa48edc31a0605c945a29721f29398438e4a6212a222fa78de23e6d3a5",
       "category": "current-native"
     },
     {
@@ -190,7 +190,7 @@
     {
       "repository": "execution",
       "path": "pkg/devnet/pq8288-genesis/test_native_network.py",
-      "sha256": "16f44b0a192e4ad51e629e5ad9aa83b66ad7e685ecc8ec5bb6e0fe08ccbb500a",
+      "sha256": "c3502b5de61f95665162af15339f7372842b563ab9fe3ddd136d0550dc60d304",
       "category": "current-native"
     },
     {

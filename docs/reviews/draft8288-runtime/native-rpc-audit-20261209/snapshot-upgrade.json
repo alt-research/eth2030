@@ -1,0 +1,20 @@
+{
+  "complete_stopped_snapshot": true,
+  "inventory_entries": 14310,
+  "clean_services": 9,
+  "el_sdk_executables_unchanged": true,
+  "root_keys_genesis_and_databases_not_initialized": true,
+  "dora_complete_backups": [
+    {
+      "source": "06b54459d43be1b632b177e0bca6bdf0e26b5a75",
+      "sha256": "1170e6c49f6c5bbb7314277fa4798298971aeadf4526d1e54daba2aa87bff668",
+      "sqlite_quick_check": "ok"
+    },
+    {
+      "source": "85ab9f5c7b89c6e22fb5ec7c08a2e13f5cee9aa1",
+      "sha256": "5ac24e76db35e473047d768d34ace978d2ca0fa8b7238ff14730b72bcbe1314c",
+      "sqlite_quick_check": "ok"
+    }
+  ],
+  "private_snapshots_not_published": true
+}

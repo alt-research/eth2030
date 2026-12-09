@@ -1,0 +1,84 @@
+{
+  "requests": 222,
+  "transport_errors": [],
+  "invalid_json": [],
+  "template_errors": [],
+  "http_non_200": [
+    {
+      "path": "/api/v1/validator_names",
+      "status": 400
+    },
+    {
+      "path": "/api/v1/validators/status",
+      "status": 400
+    },
+    {
+      "path": "/builders/submit_deposit",
+      "status": 404
+    },
+    {
+      "path": "/builders/submit_exit",
+      "status": 404
+    },
+    {
+      "path": "/epoch/38/attesters",
+      "status": 404
+    },
+    {
+      "path": "/epoch/38/attesters/node",
+      "status": 404
+    },
+    {
+      "path": "/pqc?before=bad",
+      "status": 400
+    },
+    {
+      "path": "/slot/0x9b8ab70a7bddb529f0f70cffd71bd90a7da4034d4638053f61d6c5121b3ae7bf/blob/0",
+      "status": 400
+    },
+    {
+      "path": "/slot/310/arrival",
+      "status": 404
+    },
+    {
+      "path": "/slot/310/attesters",
+      "status": 404
+    },
+    {
+      "path": "/slot/310/attesters/node",
+      "status": 404
+    },
+    {
+      "path": "/slot/310/proofs/slots/0",
+      "status": 400
+    },
+    {
+      "path": "/slot/310/tracoor",
+      "status": 404
+    },
+    {
+      "path": "/slot/310/waves",
+      "status": 404
+    },
+    {
+      "path": "/validators/deposits/submit",
+      "status": 404
+    },
+    {
+      "path": "/validators/submit_consolidations",
+      "status": 404
+    },
+    {
+      "path": "/validators/submit_withdrawals",
+      "status": 404
+    },
+    {
+      "path": "/validators/summary",
+      "status": 404
+    },
+    {
+      "path": "/validators/summary?json",
+      "status": 404
+    }
+  ]
+}

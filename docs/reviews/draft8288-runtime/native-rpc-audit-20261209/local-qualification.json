@@ -1,0 +1,54 @@
+{
+  "rpc-race-tests.jsonl": {
+    "sha256": "7f385bac270e15b335b4a7e9aeeda5a523956f8daf2dac798a05134df5822715",
+    "passing_test_events": 1125,
+    "failing_test_events": 0,
+    "skipped_test_events": 0,
+    "passing_packages": 15,
+    "includes_subtests": true
+  },
+  "engine-race-tests.jsonl": {
+    "sha256": "be42379077a476dae475873d3b51326fb903b4083fc9ae3a9882781629a0f83e",
+    "passing_test_events": 1091,
+    "failing_test_events": 0,
+    "skipped_test_events": 0,
+    "passing_packages": 16,
+    "includes_subtests": true
+  },
+  "dora-rc2-final-race-tests.jsonl": {
+    "sha256": "cf1d2fee644c6ebbba73f77adad184050680d23afcd3201f9b7af76b93c46c53",
+    "passing_test_events": 391,
+    "failing_test_events": 0,
+    "skipped_test_events": 0,
+    "passing_packages": 4,
+    "includes_subtests": true
+  },
+  "rc2-operator-tests.log": {
+    "sha256": "a681fa7a3cb7c25bc17af432582cbc4078c83617b0f606165e96d5b6dc36491b",
+    "bytes": 18487
+  },
+  "rc2-operator-optimized-tests.log": {
+    "sha256": "f9f460b139b2881589ab284a8cf9f11e8ee3306a9176e5f81305f202f2e8a2dc",
+    "bytes": 18487
+  },
+  "dora-auditor-tests.log": {
+    "sha256": "96345181d2b5dc6259d32b848bc24810a9c8ffb049ab0d0927de3e395c32ccf4",
+    "bytes": 2118
+  },
+  "el-tag-image-build.log": {
+    "sha256": "8387bd25bed2cc3aaec9684ae3a88af5fcff25e4dcbf5b7a991c325182336b99",
+    "bytes": 3892
+  },
+  "dora-rc2-final-image-build.log": {
+    "sha256": "aa995ea72e8841dff144fb5cd5c59872f0cd69b53785d61a8381e8d06e4167ff",
+    "bytes": 4984
+  },
+  "rpc-vet.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  },
+  "dora-rc2-vet.log": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0
+  }
+}

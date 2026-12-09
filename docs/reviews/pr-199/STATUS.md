@@ -1,5 +1,27 @@
 # Independent EIP-8288 prover integration
 
+## Current result, 2026-12-10
+
+The user waived waiting for CI and confirmed that only generated Lean data and
+caches should be cleaned. Every Lean validation job, tracked proof and expected
+root is retained. Shipping EL ead38f37 passed all 15 CI checks, including both
+genuine native architecture campaigns. GPU 3ff69d05 passed full LeanSPHINCS and
+the axiom gate; full LeanVM failed from hosted-runner disk exhaustion after
+approximately three hours. It is not qualified, and neither PR is merged.
+
+Fresh private-genesis CPU, GPU HTTP v4, local independent verification, incremental
+pruning, node-originated proving, producer outage and cold service restart passed
+their actual canonical/state checks. Dora's 14 baseline and 3 additional GPU/builder
+blocks matched original canonical materials. The complete network recovery gate
+**failed** after exact empty-path restoration: CL2 initialized at 56 rather than
+its pre-stop 62 and diverged from CL1. All nine services are now cleanly stopped;
+all advanced signing histories/fences and complete snapshots remain local.
+
+See [the acceptance report](local-native-gpu-acceptance.md) and
+[public result/receipt hashes](local-native-gpu-acceptance.json). Later sections
+are dated historical records; their former wait-for-CI gate is superseded by the
+user's instruction. Complete devnet acceptance remains open.
+
 Base: 57e89bdac3825266173c3a378155806875c673e3 (active SDK022 branch). GPU counterpart is stacked on unmerged PR 6 at 5584df95.
 
 Implemented: HTTP v4 accepts independent or absent prover build metadata, while the local verifier executable and genesis-bound proof identity remain pinned. Separate remote proving admission cannot occupy local verification slots. HTTP v3, local IPC v3, proof protocol 5, independent header binding, private aggregation and expected roots remain intact. See [the operator guide](../../operations/independent-pq8288-prover.md).

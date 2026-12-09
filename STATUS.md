@@ -2463,3 +2463,12 @@ command runs. The runbook now uses the actual lighthouse executable entrypoint
 and documents repair/resume. All76 Python tests pass normally and with `-O`,
 including unchanged native root and d44 transaction-ID vectors. Prover optimization
 is deferred as requested; whole-network and final CI gates remain open.
+
+## Actual native mode5 audit worker invocation
+
+Both real ELs now confirm the same successful builder preregistration transaction
+in canonical block1, a3e410a5a67eab9ba73944542cce6cb64cb2f163a12038f320f696f4f88a19d1.
+The read-only SDK audit exposed a missing explicit `--serve-one` argument: the
+shipping verifier refuses unspecified transport. Add that argument and an exact
+invocation regression without weakening proof/signature checks. Live SDK
+acceptance and invalid-proof/statement controls remain mandatory.

@@ -2,6 +2,8 @@ import json
 import hashlib
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 import native_audit as audit
 import rlp
@@ -9,6 +11,15 @@ import verify
 
 
 class NativeAuditTests(unittest.TestCase):
+    def test_worker_requests_explicit_one_shot_transport(self):
+        value = {'el': {'id': 'source-bound-image'}, 'verifying_key': '0x'+'11'*32}
+        response = {'Version': 3, 'ProofProtocol': 5, 'LeanVMRevision': audit.native.SDK,
+                    'Profile': audit.native.EL_PROFILE, 'VerifyingKey': [17]*32, 'Status': 'valid'}
+        with patch.object(audit.subprocess, 'run', return_value=SimpleNamespace(returncode=0, stdout=json.dumps(response))) as run:
+            self.assertEqual(audit.worker(value, {'Version': 3, 'Action': 'verify_header'}, 'valid'), response)
+            self.assertEqual(run.call_args.args[0][-2:], ['source-bound-image', '--serve-one'])
+            self.assertEqual(run.call_args.kwargs['timeout'], 180)
+
     def test_all_unchanged_latest8141_signature_and_identifying_hashes(self):
         path = Path(__file__).resolve().parents[2]/'core/types/testdata/eip8141-d44d2fd4.json'
         vectors = json.loads(path.read_text())

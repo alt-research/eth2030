@@ -63,7 +63,7 @@ def dependency_digest(claims):
 
 def worker(value, job, expected):
     result = subprocess.run(['docker', 'run', '--rm', '--network', 'none', '-i', '--entrypoint',
-                             '/usr/local/bin/eth2030-dependency8288-worker', value['el']['id']],
+                             '/usr/local/bin/eth2030-dependency8288-worker', value['el']['id'], '--serve-one'],
                             input=json.dumps(job), capture_output=True, text=True, timeout=180)
     if result.returncode:
         raise ValueError('real pinned native worker failed; retain operator logs')

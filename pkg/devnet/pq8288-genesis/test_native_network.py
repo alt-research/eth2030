@@ -286,8 +286,6 @@ class NativeUpgradeTests(unittest.TestCase):
                     self.assertFalse((root/'builder-history/history.sqlite').exists())
 
 
-if __name__ == '__main__':
-    unittest.main()
 
 class NativeDoraUpgradeTests(unittest.TestCase):
     def setup_root(self, temporary):
@@ -341,3 +339,7 @@ class NativeDoraUpgradeTests(unittest.TestCase):
                 self.assertEqual(value,snapshot)
             with patch.object(native,'metadata',return_value=value),patch.object(native,'image',return_value=value['dora']),patch.object(native,'compose') as compose:
                 self.assertFalse(native.upgrade_dora(root,'same')['changed']);compose.assert_not_called()
+
+
+if __name__ == '__main__':
+    unittest.main()

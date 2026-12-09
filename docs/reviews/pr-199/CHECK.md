@@ -9,3 +9,12 @@
 - [x] Run actual GPU-to-EL verification and mode5 wrapper/header integration on 10.1.1.80.
 - [x] Build, review, commit separately and publish stacked changes without merging parent PRs.
 - [ ] Complete hosted CI and human review before considering either branch for merge.
+
+## CI repair and complete devnet gate
+
+- [x] Re-run full default/race/PQ native tests and preserve the original historical reports.
+- [x] Regenerate source evidence only from fresh complete logs, real builds and unchanged baseline vectors.
+- [x] Verify source tampering, missing-test and incomplete-log rejection.
+- [ ] Resolve paired Lean memory and runner routing, with all kernel checks retained.
+- [ ] Observe all required checks passing on both final PR heads.
+- [ ] Then run complete independent devnet acceptance with mandatory local verification.

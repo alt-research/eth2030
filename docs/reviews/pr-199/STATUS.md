@@ -30,3 +30,21 @@ A manual CUDA campaign initially used the shared Cargo output path while a concu
 The current EIP-8288 document and the pinned SDK022 genesis profile are separate authorities. This change improves remote proving for the existing private mode5 profile; it does not claim complete conformance to every subsequent EIP revision. It does not change genesis, transaction wire bytes, gas, guest code, proof encodings or consensus commitments.
 
 Whole-devnet acceptance, physical Tesla T4 execution, WAN deadlines, streaming uploads and concurrent leaf scheduling have not been qualified by this change. Existing production devnet services were not restarted. The temporary GPU gateway was stopped, its worker exited and the device returned to zero utilization with no compute processes. Parent branches remain unmerged. Published as draft [EL PR 199](https://github.com/alt-research/eth2030/pull/199), paired with draft [GPU PR 7](https://github.com/alt-research/leanVM-gpu/pull/7). The EL runtime/test commit is `e3013184`; later tracker changes do not alter that tested source. Hosted CI and human review remain pending.
+
+## CI repair in progress
+
+The complete fresh default and race executions on 10.1.1.80 each completed all 256 main-module packages with no failures. All eight native PQ laboratory packages also passed with the real leanVM backend. Vet, both CLI builds, actual version invocations and the native/upstream baseline completed. Runtime/test inputs remain identical to c2030514; workflow and receipt-writer changes have separate validation.
+
+The receipt generator requires complete package and source input inventories, actual default/race/PQ logs, real binary/version receipts, and exact equality with the existing baseline. It preserves earlier reports byte for byte, then regenerates current source records and runs checker tamper controls normally and under Python optimization. No expected root is rewritten. General CI also applies to the stacked PR target.
+
+The paired Lean workflow no longer requires h1 for diff detection and defaults to a hosted proof runner. Swap allocation now checks disk capacity and retains build/log space; all full kernel and Rust/guest checks remain enabled. Hosted gates and full independent devnet acceptance are still pending.
+
+## Fresh source receipts, 2026-12-10
+
+Requalification passed all unchanged A-E/M1/PROOF/adoption/wallet checkers. Each full/default and race execution passed 25,286 named tests across all 256 packages, with the 120 existing optional exclusions recorded with their actual explanations. The separate native PQ campaign passed 233 tests in eight packages with zero skips. Both source-stamped CLI builds report c2030514. All 182 Python checker/tamper regressions passed normally and under optimization.
+
+The eleven previous reports remain byte-identical to their c2030514 Git blobs under `ci-evidence-history/`; their earlier network and mutation campaigns remain historical. `tools/hegota/requalify.py` requires actual complete execution logs, a complete package inventory, unchanged runtime inputs, successful build/version receipts and the unchanged baseline. It rejects failed/incomplete logs, omitted inputs and attempts to replace archived evidence. The unchanged prerequisite inventory independently rejected an initial receipt that omitted PRE test mappings; the final generator requires and records those executed tests too. No checker was weakened.
+
+The locked baseline SHA-256 remains cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b. Runtime, reference and spec files are unchanged from c2030514. General CI now runs for stacked PR targets. The native PQ job has a 60-minute runner budget for release compilation and both complete native campaigns; per-test/consensus deadlines and all assertions remain unchanged.
+
+Paired GPU head 3ff69d05 passed the full LeanSPHINCS build and axiom-footprint check after guarded swap setup. All 56 other checks passed; the complete LeanVM kernel/Rust/guest gate remains running. Neither PR is merged, and full independent devnet acceptance has not started.

@@ -1,14 +1,15 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-10",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "b37f958d4f1d746ea7bea57210d41324ac22835b",
+  "implementation_commit": "c2030514f0dc91add9b1185f9e9f13304d481abe",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
-    ".github/workflows/ci.yml": "6356263b18d533d177465317fe093ea327293d586cf1943dc98cdec99ebc5f90",
+    ".github/workflows/ci.yml": "86866035fa2d71c57ad538bb7011c134628819287c7d2d67ed054f0013e7199f",
     "pkg/core/framewallet/assets.go": "063dae3900e85cbbf3f57928238c55224784ceb344abfb811e5f0c298da61d9a",
     "pkg/core/framewallet/contracts/DemoAssets.sol": "62e9ec8ecf6542649cb58f1565546832cf3d73916408c08a64f164df45e50f9d",
     "pkg/core/framewallet/contracts/demo-assets.json": "72470562ee6bf27c6db0e45e56f304d868579313adc61664b0e7ee88672997cd",
+    "pkg/core/framewallet/dependency8288.go": "0cca653f4c23f407edc365d5e5fefc4b2fc953ef3eec4b9383217c00ec0fcc94",
     "pkg/core/framewallet/wallet.go": "6f0c209c3c1bc19f34cd12e73077aef4750159f06892fe5099e4e6cb8041a6bc",
     "pkg/core/framewallet/wallet_test.go": "282e9d89ca686f2513969ed4198d239bea00c921f3bb3189a7d971b7ace43a93",
     "pkg/research/pq8288/integration/node_fixture_test.go": "b12f641b2fcf1f3f9cff6a638c665e37f32b42fc79a475beca3b5ee0bdacaec7",
@@ -22,39 +23,39 @@
   },
   "runs": [
     {
-      "log_sha256": "2a977d339c0ae5da9861895ea5346ca6b40af09a37f8598e4282190c21f78ba6",
+      "log_sha256": "d9aeddfeba16d65a9a3e05fe39c383fdec1e0f5b73faa0e3b4308a00f4251531",
       "named": {
-        "pass": 25017,
-        "skip": 124
+        "pass": 25286,
+        "skip": 120
       },
       "packages": {
-        "pass": 232,
+        "pass": 235,
         "skip": 21
       },
-      "completed_packages": 253,
+      "completed_packages": 256,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "083efe3dff4f2c30feba5eda2b65fe705da996b0cff99a0883c8ce5b0e4c1ab7",
+      "log_sha256": "ad6a1165d79dd3ca80eb07a2a8d9bcd72ba510887d15444f5b054c18f3d72459",
       "named": {
-        "pass": 25017,
-        "skip": 124
+        "pass": 25286,
+        "skip": 120
       },
       "packages": {
-        "pass": 232,
+        "pass": 235,
         "skip": 21
       },
-      "completed_packages": 253,
+      "completed_packages": 256,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "e82e079963d467d5140a2dd676fb217babc5836fa3ff60c44e3b4478c7174c72",
+      "log_sha256": "bc9a556acd506b87b78195bf6329901c8f079b61dc73f87852c4b3e416d96f51",
       "named": {
         "pass": 233
       },

@@ -381,6 +381,34 @@ builder index/fork、manifest 或 fence 不符都必须先修复完整恢复输�
 镜像引用；genesis、密钥、历史、fence、builder 已签名输入和节点数据全部保留。
 `builder` 重试复用已有签名文件，不重新签署 preregistration、不重置叶索引。
 
+### 9.1 只升级 Dora，保留网络和全部索引数据
+
+先按第3节构建并核对实际二进制来源，再设置新的 `PQ_DORA_IMAGE`。网络正在运行时可以只升级 Dora；EL、CL、VC、builder 和聚合服务继续工作。
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" upgrade-dora --root "$PQ_ROOT" --dora-image "$PQ_DORA_IMAGE"
+# 验证：返回 changed=true、旧/新 source/image、完整备份相对路径及 SHA256。
+# 相同镜像返回 changed=false，不停止任何服务。
+python3 - "$PQ_ROOT" <<'PYVERIFY'
+import json, hashlib, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+v = json.loads((root/'native-campaign.json').read_text())
+u = v['dora_upgrades'][-1]
+backup = root/u['backup']
+if hashlib.sha256(backup.read_bytes()).hexdigest() != u['backup_sha256']:
+    raise SystemExit('Dora backup digest differs')
+print('complete Dora backup verified:', u['replacement'])
+PYVERIFY
+curl --fail --silent "http://127.0.0.1:$((50080 + PQ_PORT_OFFSET))/" >/dev/null
+curl --fail --silent "http://127.0.0.1:$((50080 + PQ_PORT_OFFSET))/pqc" >/dev/null
+"$PQ_BUILD/venv/bin/python" "$PQ_OPS" status --root "$PQ_ROOT"
+# 验证：双 EL/CL 继续推进；Dora 索引旧区块和新块，/pqc 使用配置的原生 profile。
+```
+
+命令验证同一 owned campaign/daemon、source/profile label、Dora 正常退出以及 SQLite `quick_check`，然后在私有 `backups/dora-upgrade-*/complete-explorer.tar` 保存整个 Dora 数据目录。它不删除或重新初始化索引，不触碰任何签名材料。停机状态下执行此命令不会启动服务；随后按第5节执行 `start`。
+
+新版本的 signed bid 原始材料可通过 `/slot/{slot}/bidseen?authentication=1` 取回，每页最多16项，`has_more=true` 时使用 `offset=next_offset` 继续读取。每项包含完整签名、公有 signed JSON、观察节点和首次偏移；页面展示 family、长度、摘要和 carried leaf。旧版本未保留的签名不能补造成历史事实；这些字段也不表示 Dora 独立完成了 SDK 验签。启动失败或数据核验失败时保留新旧数据和日志，继续排查，不能把 HTTP 可达等同于完整 devnet 验收。
+
 ## 10. 来源和开发验收边界
 
 协议依据为仓库固定的 [EIP-8288](../designs/eip8288-7188434f/eip-8288.snapshot.md)、

@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 import sqlite3
 import subprocess
+import tarfile
 import time
 
 import full_network as legacy
@@ -588,9 +589,59 @@ def upgrade_cl(root, cl_image):
     return {'changed': True, 'cl': replacement, 'preserved': 'genesis, keys, histories, fences and all service data'}
 
 
+def upgrade_dora(root, dora_image):
+    """Upgrade only the owned explorer after retaining its complete stopped data."""
+    value = metadata(root)
+    if value['phase'] not in ['running', 'stopped']:
+        raise ValueError('Dora upgrade requires a running or cleanly stopped native campaign')
+    replacement = image(dora_image, 'dora')
+    if replacement == value['dora']:
+        return {'changed': False, 'dora': replacement}
+    candidate = json.loads(json.dumps(value))
+    candidate['dora'] = replacement
+    specification(root, candidate)
+    data = root/'dora'
+    database = data/'explorer.sqlite'
+    if (data.is_symlink() or not data.is_dir() or database.is_symlink() or not database.is_file()
+            or any(path.is_symlink() for path in data.rglob('*'))):
+        raise ValueError('complete owned explorer data without symlinks is required')
+    identifier = compose(root, 'ps', '-a', '-q', 'dora').strip()
+    if not identifier:
+        raise ValueError('owned Dora container is required before replacement')
+    state = json.loads(docker('inspect', identifier))[0]['State']
+    if value['phase'] == 'stopped' and state['Running']:
+        raise ValueError('stopped campaign has a running explorer')
+    if state['Running']:
+        compose(root, 'stop', 'dora')
+        state = json.loads(docker('inspect', identifier))[0]['State']
+    if state['Running'] or state['ExitCode'] != 0 or state['OOMKilled']:
+        raise ValueError('Dora must exit cleanly; preserve original data and logs')
+    with sqlite3.connect(database.resolve().as_uri()+'?mode=ro', uri=True) as connection:
+        if connection.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
+            raise ValueError('explorer database integrity failed; leave original data intact')
+    backup = root/'backups'/('dora-upgrade-'+str(time.time_ns()))
+    backup.mkdir(mode=0o700)
+    archive = backup/'complete-explorer.tar'
+    with tarfile.open(archive, mode='x') as stream:
+        stream.add(data, arcname='dora', recursive=True)
+    archive.chmod(0o600)
+    report = {'at': int(time.time()), 'previous': value['dora'], 'replacement': replacement,
+              'backup': str(archive.relative_to(root)), 'backup_sha256': sha(archive),
+              'database_sha256_before': sha(database), 'sqlite_quick_check': 'ok',
+              'preserved': 'all EL/CL/VC/builder identities, genesis, histories, fences and signed inputs'}
+    value.setdefault('dora_upgrades', []).append(report)
+    value['dora'] = replacement
+    write_json(root/'native-campaign.json', value)
+    write_json(root/'native-compose.json', specification(root, value))
+    if value['phase'] == 'running':
+        compose(root, 'up', '-d', '--no-deps', 'dora')
+    return {'changed': True, 'dora': replacement, 'report': report,
+            'verification': 'verify actual HTTP pages and retained data; replacement does not imply acceptance'}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['create', 'start', 'builder', 'status', 'stop', 'upgrade-cl'])
+    parser.add_argument('action', choices=['create', 'start', 'builder', 'status', 'stop', 'upgrade-cl', 'upgrade-dora'])
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--el-image')
     parser.add_argument('--cl-image')
@@ -603,6 +654,10 @@ def main():
         if not all([args.el_image, args.cl_image, args.dora_image]):
             parser.error('create requires all three source-bound native image names')
         result = create(root, args.el_image, args.cl_image, args.dora_image, args.genesis_delay, args.port_offset)
+    elif args.action == 'upgrade-dora':
+        if not args.dora_image:
+            parser.error('upgrade-dora requires --dora-image')
+        result = upgrade_dora(root, args.dora_image)
     elif args.action == 'upgrade-cl':
         if not args.cl_image:
             parser.error('upgrade-cl requires --cl-image')

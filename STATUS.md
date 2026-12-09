@@ -2541,3 +2541,12 @@ Both native CLs justify epoch39 with genuine published aggregates. Finalization,
 remaining workload cases and builder/IL/PTC gates are still pending. No prover
 settings changed. Preparing a source-bound Dora-only upgrade that retains and
 backs up the explorer DB while the signing network continues normally.
+
+Added upgrade-dora: only the owned explorer stops, clean exit and SQLite
+integrity are mandatory, then the complete explorer directory is backed up
+with a receipt before replacing the source/profile-bound image. Stopped
+campaigns never start automatically; no signer/genesis/history paths change.
+All24 native operations/audit/workload unit cases pass, including complete
+backup, earliest data retention, stopped/no-op and unsafe-exit controls. Runbook
+now includes backup digest, HTTP/PQC/status checks and signed-bid pagination.
+Actual new image deployment remains a separate runtime gate.

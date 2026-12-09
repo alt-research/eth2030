@@ -1169,6 +1169,6 @@ Detailed gate ownership and negative controls are in
 
 ### Dora retained-data image upgrade
 
-- [ ] Add an owned-Dora-only upgrade with explicit source/profile identity, clean exit, complete explorer-data backup and SQLite integrity check.
-- [ ] Preserve EL/CL/VC/builder images, used genesis, signed inputs, histories and fences; support stopped campaigns without starting services.
-- [ ] Test backup/error/no-op/stopped behavior and document each verification step before use.
+- [x] Add an owned-Dora-only upgrade with explicit source/profile identity, clean exit, complete explorer-data backup and SQLite integrity check.
+- [x] Preserve EL/CL/VC/builder images, used genesis, signed inputs, histories and fences; support stopped campaigns without starting services.
+- [x] Test backup/error/no-op/stopped behavior and document each verification step before use.

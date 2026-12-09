@@ -288,3 +288,56 @@ class NativeUpgradeTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class NativeDoraUpgradeTests(unittest.TestCase):
+    def setup_root(self, temporary):
+        import sqlite3
+        root = Path(temporary)
+        (root/'dora').mkdir(); (root/'backups').mkdir()
+        with sqlite3.connect(root/'dora/explorer.sqlite') as connection:
+            connection.execute('CREATE TABLE retained (value TEXT)')
+            connection.execute("INSERT INTO retained VALUES ('original')")
+        (root/'dora/retained-body.bin').write_bytes(b'complete explorer body')
+        return root
+
+    def test_running_upgrade_only_stops_dora_and_backs_up_all_data(self):
+        import tarfile
+        with tempfile.TemporaryDirectory() as temporary:
+            root = self.setup_root(temporary)
+            value = NativeNetworkTests().value();value['phase']='running'
+            old = copy.deepcopy(value)
+            replacement = {'id':'sha256:'+'44'*32,'source':'4'*40}
+            events=[]
+            def compose(root,*args):
+                events.append(args)
+                return 'owned-dora' if args==('ps','-a','-q','dora') else ''
+            states=[json.dumps([{'State':{'Running':True,'ExitCode':0,'OOMKilled':False}}]),
+                    json.dumps([{'State':{'Running':False,'ExitCode':0,'OOMKilled':False}}])]
+            with patch.object(native,'metadata',return_value=value),patch.object(native,'image',return_value=replacement),patch.object(native,'compose',side_effect=compose),patch.object(native,'docker',side_effect=states):
+                result=native.upgrade_dora(root,'new-dora')
+            self.assertEqual(events,[('ps','-a','-q','dora'),('stop','dora'),('up','-d','--no-deps','dora')])
+            self.assertEqual(value['cl'],old['cl']);self.assertEqual(value['el'],old['el'])
+            self.assertEqual(value['dora'],replacement)
+            archive=root/result['report']['backup']
+            self.assertEqual(native.sha(archive),result['report']['backup_sha256'])
+            with tarfile.open(archive) as stream:
+                self.assertEqual(stream.extractfile('dora/retained-body.bin').read(),b'complete explorer body')
+                self.assertIn('dora/explorer.sqlite',stream.getnames())
+            self.assertEqual(result['report']['database_sha256_before'],native.sha(root/'dora/explorer.sqlite'))
+
+    def test_stopped_upgrade_never_starts_signers_or_explorer_and_errors_preserve_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root=self.setup_root(temporary)
+            value=NativeNetworkTests().value();value['phase']='stopped'
+            replacement={'id':'sha256:'+'44'*32,'source':'4'*40}
+            clean=json.dumps([{'State':{'Running':False,'ExitCode':0,'OOMKilled':False}}])
+            with patch.object(native,'metadata',return_value=value),patch.object(native,'image',return_value=replacement),patch.object(native,'compose',return_value='owned-dora') as compose,patch.object(native,'docker',return_value=clean):
+                native.upgrade_dora(root,'new-dora')
+                compose.assert_called_once_with(root,'ps','-a','-q','dora')
+            for bad in [{'Running':False,'ExitCode':137,'OOMKilled':True},{'Running':True,'ExitCode':0,'OOMKilled':False}]:
+                snapshot=copy.deepcopy(value)
+                with patch.object(native,'metadata',return_value=value),patch.object(native,'image',return_value={'id':'different','source':'5'*40}),patch.object(native,'compose',return_value='owned-dora'),patch.object(native,'docker',return_value=json.dumps([{'State':bad}])):
+                    with self.assertRaises(ValueError):native.upgrade_dora(root,'bad')
+                self.assertEqual(value,snapshot)
+            with patch.object(native,'metadata',return_value=value),patch.object(native,'image',return_value=value['dora']),patch.object(native,'compose') as compose:
+                self.assertFalse(native.upgrade_dora(root,'same')['changed']);compose.assert_not_called()

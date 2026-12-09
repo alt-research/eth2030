@@ -1,0 +1,35 @@
+{
+  "genesis_validators_root": "0x83fb4c37a1bd2975b3b04a827ea8d5d3fb67dd18c48437ce8b2aaaf96044b816",
+  "positive_cases": 11,
+  "paired_rejection_controls": 11,
+  "real_recursive_union_and_prune": true,
+  "whole_network_and_hosted_ci_accepted": false,
+  "remaining": "gossip FULL-head/waiter repair, complete peer/builder/PTC/IL/explorer/recovery gates",
+  "prover_optimization": "deferred by user",
+  "logs": {
+    "binding.json": {
+      "sha256": "0c590dd21343aa7483d4cfc4452ab2e12dacb1dfabd7475d2638918a85933808",
+      "bytes": 434
+    },
+    "mode1-reference-transfer-reference-admitted.json": {
+      "sha256": "5df88160235c87dc52454daaf10dddd6d64b38678e46f4873f9239741bb42471",
+      "bytes": 267
+    },
+    "native-workload-live-first.log": {
+      "sha256": "807def43ef8241a6fd0210685a277ff472f6d18b94dd544e86bbdcaa2d54f22e",
+      "bytes": 6061
+    },
+    "native-dora-upgrade-tests.log": {
+      "sha256": "d3d0c830e8d3fbe018a17c12bf82cc32e348a097624acf1a1d941d6d5128ea9a",
+      "bytes": 4201
+    },
+    "native-dora-upgrade-tests-optimized.log": {
+      "sha256": "b6a5c1aa96e1d307d61d151f37629a9d7f4aba005fff7adfe796744024a9736a",
+      "bytes": 4201
+    },
+    "native-pre-gossip-completion-stop.log": {
+      "sha256": "d31ee0d64f777145a96a24b70c71bb4354c0836b724a111b956d273a29342fac",
+      "bytes": 156
+    }
+  }
+}

@@ -2550,3 +2550,20 @@ All24 native operations/audit/workload unit cases pass, including complete
 backup, earliest data retention, stopped/no-op and unsafe-exit controls. Runbook
 now includes backup digest, HTTP/PQC/status checks and signed-bid pagination.
 Actual new image deployment remains a separate runtime gate.
+
+The actual independent native workload passes all11 positive cases and11
+paired rejection controls, including real service recursion/union/pruning,
+retained Engine bodies, unchanged IDs/MPT/header commitments, actual inline
+and aggregate SDK controls, proposer XMSS verification and both EL state/
+canonical receipts. ASSERT failure rolls body effects back and keeps prefix
+settlement; bad root, expiry and consumed single-use are actually rejected.
+Public reports and source-bound reference admission are retained under
+`docs/reviews/draft8288-runtime/native-canonical-20261209`. Both CLs finalize39;
+native external builder0 is selected and publishes its own envelope at328.
+
+Acceptance found a CL gossip completion bug: peer envelope import omits head
+recomputation/payload-waiter release, unlike HTTP/RPC. Network is cleanly stopped
+and fully privately backed up (SHA25687c79552381991ab64f3eb0b58150c08615718ed4de6b01bb4f850e6d42ac5c9)
+before qualification of that repair. Whole-network/hosted-CI acceptance remains
+false; no prover tuning or root changes. Dora48affe91 is deployed with complete
+IL/native signed-bid retention; all-page/genuine builder peer audits remain open.

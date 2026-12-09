@@ -1156,3 +1156,13 @@ Detailed gate ownership and negative controls are in
 - [x] Connect explicit bounded reusable sessions to production node/service selection without changing retained defaults or adding fallback.
 - [x] Kill and drain canceled/broken sessions before reuse; actual process transport doubles and442 executed normal/race cases pass.
 - [ ] Qualify genuine SDK direct/recursive/prune/merge and negative controls plus cold/warm timings; retain1000ms scheduling as a measured gate.
+
+### Complete native transaction runtime acceptance (2026-12-09)
+
+- [x] Verify the real canonical mode5 builder registration with independent SDK proof/signature, header/MPT and both EL/CL retention checks.
+- [ ] Add a resumable native workload using the already provisioned stateless wallets and immutable used genesis; retain signed inputs and public evidence, never reset signer history/fences.
+- [ ] Exercise mode0/mode1 wrappers, real service recursion/merge/prune, references and malformed/corrupt/unknown-scheme rejections.
+- [ ] Exercise PROOF/HASCLAIM, reserved/keyed/single-use nonces, ASSERT success/body rollback/prefix settlement and actual recent-root write/verify/bad-root controls on both ELs.
+- [ ] Resume qualified source-bound CL on the same network, verify genuine aggregate publication and finalization, then real builder selection, PTC and authenticated PQ IL enforcement.
+- [ ] Finish explorer native bid/IL persistence and all page audits, retained restart/restore and source-head hosted CI before English PRs.
+- [ ] Prover optimization/SLA is deferred by the user; use genuine proofs without changing proving settings or expected roots.

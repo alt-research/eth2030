@@ -2479,3 +2479,24 @@ case-insensitive IPC decoder had hidden the audit's case mismatch. The Python
 auditor now checks the actual wire key against the same pinned SDK, without
 skipping any version/profile/VK/result checks. Its invocation test uses the real
 wire spelling. Independent live cryptographic qualification is rerun below.
+
+## 2026-12-09: Genuine mode5 block audited; prover optimization deferred
+
+The source-bound native CL envelope repair now imports real execution on both
+ELs. Builder preregistration082fb021f87cdc3ddc5dc3f77241a6fb437ab4b0d5ae16837d2b022ed151f1bf
+is successful in canonical block1/a3e410a5a67eab9ba73944542cce6cb64cb2f163a12038f320f696f4f88a19d1.
+The independent audit verifies its actual164416-byte SDK proof, rejects corrupt
+proof and changed statements, recomputes the header/MPT/witness-bound ID, and
+verifies both CLs' retained native1556-byte proposer signature with carried leaf3
+at slot212. This report is public evidence; used key/material/history/fence
+backups remain private and are not committed.
+
+The next gate is complete actual native behavior, not prover performance. The
+network is stopped cleanly with every current signer history/fence retained while
+CL aggregate publication is repaired and fully qualified. A native workload will
+exercise latest seven-field transactions and mode5 wrappers using the existing
+stateless wallets. The original refs checkout still contains historical eight-field
+EIP8250 text; latest normative seven-field/two-fee/PROOF-elision rules are checked
+against the current primary EIP pages and our pinned latest revisions. No read-only
+reference, expected root, SDK/prover setting or used genesis is edited. Whole-network
+acceptance and hosted CI/PR gates remain open.

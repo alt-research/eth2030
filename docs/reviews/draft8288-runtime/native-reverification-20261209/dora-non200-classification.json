@@ -1,0 +1,220 @@
+{
+  "classified_non_200": [
+    {
+      "path": "/api/v1/validator_names",
+      "status": 400,
+      "observed_status": 400,
+      "body_excerpt": "{\"status\": \"ERROR: either indices or pubkeys parameter must be provided\"}",
+      "body_sha256": "b94db6052cc99945aa9b6ddb5c14e55041b7628921db4ee78dbb502fa6b98710",
+      "classification": "missing required API parameter; retest valid indices"
+    },
+    {
+      "path": "/api/v1/validators/status",
+      "status": 400,
+      "observed_status": 400,
+      "body_excerpt": "{\"status\": \"ERROR: indices parameter must be provided\"}",
+      "body_sha256": "20094a82a11d9e5058c851b51fbcef795467fcb66d987b328af44ca7b21d4f3d",
+      "classification": "missing required API parameter; retest valid indices"
+    },
+    {
+      "path": "/builders/submit_deposit",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "This action is disabled for this explorer.",
+      "body_sha256": "858f78b94afc5ae9a166ecf79690c2e419237259425e7e1a3b1906dc0957bd21",
+      "classification": "operator transaction-submission form disabled"
+    },
+    {
+      "path": "/builders/submit_exit",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "This action is disabled for this explorer.",
+      "body_sha256": "858f78b94afc5ae9a166ecf79690c2e419237259425e7e1a3b1906dc0957bd21",
+      "classification": "operator transaction-submission form disabled"
+    },
+    {
+      "path": "/epoch/38/attesters",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "Attester arrivals are not available",
+      "body_sha256": "0281c129c2632c131272efe9cf647e842fe2b990b7c1afc189774e3b49da8ee0",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/epoch/38/attesters/node",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "Attester arrivals are not available",
+      "body_sha256": "0281c129c2632c131272efe9cf647e842fe2b990b7c1afc189774e3b49da8ee0",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/pqc?before=bad",
+      "status": 400,
+      "observed_status": 400,
+      "body_excerpt": "Invalid before cursor",
+      "body_sha256": "66d3659096bc88f0cf9a6f2fe6761b28cc83d93c9791256e9d78c8022dc9dab0",
+      "classification": "intentional malformed pagination rejection"
+    },
+    {
+      "path": "/slot/0x9b8ab70a7bddb529f0f70cffd71bd90a7da4034d4638053f61d6c5121b3ae7bf/blob/0",
+      "status": 400,
+      "observed_status": 400,
+      "body_excerpt": "Blob index out of range",
+      "body_sha256": "e719eaa6f568c0ab955f6715b65eac4650b8efcf1c6b4a4936d26059f1dd6335",
+      "classification": "inventory fixture has no corresponding blob/proof; original native materials audited separately"
+    },
+    {
+      "path": "/slot/310/arrival",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "Xatu is not configured",
+      "body_sha256": "3fda568952905ac04c52e07303a16593b42adccbcda25a0bbc75033da7902847",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/slot/310/attesters",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "Attester arrivals are not available",
+      "body_sha256": "0281c129c2632c131272efe9cf647e842fe2b990b7c1afc189774e3b49da8ee0",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/slot/310/attesters/node",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "Attester arrivals are not available",
+      "body_sha256": "0281c129c2632c131272efe9cf647e842fe2b990b7c1afc189774e3b49da8ee0",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/slot/310/proofs/slots/0",
+      "status": 400,
+      "observed_status": 400,
+      "body_excerpt": "Invalid proof type",
+      "body_sha256": "214ab7a5e4974c8b861b67984728a39d7f7f2a7be5e15c206e352dced3bb59eb",
+      "classification": "inventory fixture has no corresponding blob/proof; original native materials audited separately"
+    },
+    {
+      "path": "/slot/310/tracoor",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "{\"error\": \"Tracoor not configured\"}",
+      "body_sha256": "db5aaea82f9a81e1d1120a1d76eff36cc8a1f1f61cd47f23b89edcfb3b44860e",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/slot/310/waves",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "Xatu cbt is not configured",
+      "body_sha256": "dfb31df3b29a11487055d2e87b2c62e29238a88f331fb4d27a74a0b1975b7fdf",
+      "classification": "optional arrival/Xatu/Tracoor backend unavailable"
+    },
+    {
+      "path": "/validators/deposits/submit",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "This action is disabled for this explorer.",
+      "body_sha256": "858f78b94afc5ae9a166ecf79690c2e419237259425e7e1a3b1906dc0957bd21",
+      "classification": "operator transaction-submission form disabled"
+    },
+    {
+      "path": "/validators/submit_consolidations",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "This action is disabled for this explorer.",
+      "body_sha256": "858f78b94afc5ae9a166ecf79690c2e419237259425e7e1a3b1906dc0957bd21",
+      "classification": "operator transaction-submission form disabled"
+    },
+    {
+      "path": "/validators/submit_withdrawals",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "This action is disabled for this explorer.",
+      "body_sha256": "858f78b94afc5ae9a166ecf79690c2e419237259425e7e1a3b1906dc0957bd21",
+      "classification": "operator transaction-submission form disabled"
+    },
+    {
+      "path": "/validators/summary",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "ETH2030 \u00b7 Not Found ETH2030 Explorer ETH2030 Blockchain PQC / EIP-8288 Overview Epochs Slots Blocks Blobs Transactions Transfers Tokens Validators Validators Validator Activity Withdrawal Dashboard De",
+      "body_sha256": "a61d7269b5e9477f3ad145297eb90aa89e21991de2354ce7268fb02e54105186",
+      "classification": "optional validator-summary route disabled"
+    },
+    {
+      "path": "/validators/summary?json",
+      "status": 404,
+      "observed_status": 404,
+      "body_excerpt": "ETH2030 \u00b7 Not Found ETH2030 Explorer ETH2030 Blockchain PQC / EIP-8288 Overview Epochs Slots Blocks Blobs Transactions Transfers Tokens Validators Validators Validator Activity Withdrawal Dashboard De",
+      "body_sha256": "115c5ce29dbb70a8fa7906c83d10c020060ed8af9408433598507e60fc08e7bc",
+      "classification": "optional validator-summary route disabled"
+    }
+  ],
+  "classification_counts": {
+    "missing required API parameter; retest valid indices": 2,
+    "operator transaction-submission form disabled": 5,
+    "optional arrival/Xatu/Tracoor backend unavailable": 7,
+    "intentional malformed pagination rejection": 1,
+    "inventory fixture has no corresponding blob/proof; original native materials audited separately": 2,
+    "optional validator-summary route disabled": 2
+  },
+  "valid_parameter_retests": [
+    {
+      "path": "/api/v1/validator_names?indices=0,1",
+      "status": 200,
+      "response": {
+        "status": "OK",
+        "data": {
+          "validator_names": [
+            {
+              "index": 0,
+              "public_key": "0x1206797371f880023d5a661afda95311eabd24064939b13cc8a058fe92107e1f",
+              "found": true
+            },
+            {
+              "index": 1,
+              "public_key": "0x2a1f6221f3b878c52c11a6490df62d941eede79f226fa72da2fc9fb044fd395a",
+              "found": true
+            }
+          ],
+          "count": 2
+        }
+      }
+    },
+    {
+      "path": "/api/v1/validators/status?indices=0,1",
+      "status": 200,
+      "response": {
+        "status": "OK",
+        "data": {
+          "validators": [
+            {
+              "index": 0,
+              "status": "active_ongoing",
+              "slashed": false,
+              "activation_epoch": 0,
+              "exit_epoch": 18446744073709551615,
+              "withdrawable_epoch": 18446744073709551615,
+              "effective_balance": 32000000000
+            },
+            {
+              "index": 1,
+              "status": "active_ongoing",
+              "slashed": false,
+              "activation_epoch": 0,
+              "exit_epoch": 18446744073709551615,
+              "withdrawable_epoch": 18446744073709551615,
+              "effective_balance": 32000000000
+            }
+          ],
+          "count": 2
+        }
+      }
+    }
+  ],
+  "unclassified": 0,
+  "all_routes_successful": false
+}

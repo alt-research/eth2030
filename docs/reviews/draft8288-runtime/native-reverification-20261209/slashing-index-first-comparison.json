@@ -1,0 +1,192 @@
+{
+  "prior_record_subset_check_passed": false,
+  "databases": [
+    {
+      "database": "vc-1/slashing_protection.sqlite",
+      "tables": {
+        "validators": {
+          "columns": [
+            "id",
+            "public_key",
+            "enabled"
+          ],
+          "old_rows": 8,
+          "new_rows": 8,
+          "missing_old_rows": 0,
+          "missing_examples": []
+        },
+        "signed_blocks": {
+          "columns": [
+            "validator_id",
+            "slot",
+            "signing_root"
+          ],
+          "old_rows": 9,
+          "new_rows": 10,
+          "missing_old_rows": 7,
+          "missing_examples": [
+            [
+              1,
+              565,
+              "cca5bc18885215f156944eedea742ae62052fc0b9ddfe0c46692847be2c6541b"
+            ],
+            [
+              3,
+              566,
+              "36ab94e0379f894a6283605ea51667cfc9e30032ddef0c6a10f0a045b0cfb8d3"
+            ],
+            [
+              4,
+              579,
+              "cf97184bc521fd5effecf2b004d1d6027f3f574d8aa966311e4bf7451ce24699"
+            ]
+          ]
+        },
+        "signed_attestations": {
+          "columns": [
+            "validator_id",
+            "source_epoch",
+            "target_epoch",
+            "signing_root"
+          ],
+          "old_rows": 11,
+          "new_rows": 15,
+          "missing_old_rows": 11,
+          "missing_examples": [
+            [
+              1,
+              72,
+              73,
+              "60b28fd31334ec6be5b05aaf2f0a6a9d9fbdccf70a268dd1fdf2175fd59fd6ce"
+            ],
+            [
+              2,
+              72,
+              73,
+              "80b8a166c0ac7864ecbcc2971c1181e24ad9e5443c9830e489f8a660a64b7922"
+            ],
+            [
+              2,
+              73,
+              74,
+              "a13cc2361b7c10d152069f910542a548a3561826ecdb6146ee679964e4494a6b"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "database": "vc-2/slashing_protection.sqlite",
+      "tables": {
+        "validators": {
+          "columns": [
+            "id",
+            "public_key",
+            "enabled"
+          ],
+          "old_rows": 8,
+          "new_rows": 8,
+          "missing_old_rows": 0,
+          "missing_examples": []
+        },
+        "signed_blocks": {
+          "columns": [
+            "validator_id",
+            "slot",
+            "signing_root"
+          ],
+          "old_rows": 11,
+          "new_rows": 13,
+          "missing_old_rows": 8,
+          "missing_examples": [
+            [
+              1,
+              585,
+              "2fafeccae176ba5d77b93eb1d34a9b765e5868d13450f395b8e8485b58dbe165"
+            ],
+            [
+              3,
+              586,
+              "7a272e37edbbe208f47921fd9bf463a5073b6a059ce69b4a13b1fa3cc0e5aebc"
+            ],
+            [
+              4,
+              575,
+              "e7ea86e5f97ddb8018f31157bd1e5050a6e3bb178a6baf2dc432c521b4c6041b"
+            ]
+          ]
+        },
+        "signed_attestations": {
+          "columns": [
+            "validator_id",
+            "source_epoch",
+            "target_epoch",
+            "signing_root"
+          ],
+          "old_rows": 11,
+          "new_rows": 15,
+          "missing_old_rows": 11,
+          "missing_examples": [
+            [
+              1,
+              72,
+              73,
+              "cddec01901bec230c6233477421b272d99399737bb68ef4f63c7bda6f6f3552a"
+            ],
+            [
+              2,
+              72,
+              73,
+              "b279f3a1ae84466d69a797c2046482ca42149369bf4acf5de06ca258affaa8bf"
+            ],
+            [
+              2,
+              73,
+              74,
+              "c4fd5573231f3829badcd9ba733a7c78217ad156cf0bf843e551c35d51c8d8db"
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "database": "builder-history/history.sqlite",
+      "tables": {
+        "validators": {
+          "columns": [
+            "id",
+            "public_key",
+            "enabled"
+          ],
+          "old_rows": 1,
+          "new_rows": 1,
+          "missing_old_rows": 0,
+          "missing_examples": []
+        },
+        "signed_blocks": {
+          "columns": [
+            "validator_id",
+            "slot",
+            "signing_root"
+          ],
+          "old_rows": 0,
+          "new_rows": 0,
+          "missing_old_rows": 0,
+          "missing_examples": []
+        },
+        "signed_attestations": {
+          "columns": [
+            "validator_id",
+            "source_epoch",
+            "target_epoch",
+            "signing_root"
+          ],
+          "old_rows": 0,
+          "new_rows": 0,
+          "missing_old_rows": 0,
+          "missing_examples": []
+        }
+      }
+    }
+  ]
+}

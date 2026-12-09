@@ -1,0 +1,166 @@
+{
+  "cases": [
+    {
+      "case": "mode0-transfer-corrupt-witness",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x770de8d013260ed743ace0d4b01af8ae7331af337d00051a05fd9edc62446fad",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        }
+      ]
+    },
+    {
+      "case": "mode0-transfer-duplicate-dependency",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0xf97f5287ac13d841d2eea518bd7733d2c6776e29a1f92f657d75a8903d1e90e8",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "duplicate wrapper dependency"
+        },
+        {
+          "code": -32603,
+          "message": "duplicate wrapper dependency"
+        }
+      ]
+    },
+    {
+      "case": "mode0-transfer-reserved-scheme",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x54fb5a325a54e1dd3b11944de4ec160ff6b1f12b3c13d8bda1c08a7e2876e90f",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "reserved scheme or noncanonical dependency order"
+        },
+        {
+          "code": -32603,
+          "message": "reserved scheme or noncanonical dependency order"
+        }
+      ]
+    },
+    {
+      "case": "mode0-transfer-unknown-reference",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x62c3ca7da34f76dcd1ba978c7db9c37980143704c618df900aa75964446f4d17",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 wrapper transaction reference unavailable: mode5 wrapper transaction reference unavailable"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 wrapper transaction reference unavailable: mode5 wrapper transaction reference unavailable"
+        }
+      ]
+    },
+    {
+      "case": "mode1-transfer-corrupt-witness",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0xf72fc35f829197dba67842c4ef5a67a281ba2617d2f50c897df4b7cc41f37573",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        }
+      ]
+    },
+    {
+      "case": "mode1-transfer-duplicate-dependency",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0xddefbce12fe25c292d85cb4e8ee0d568b8482e7206abfa500940e49e2e6fcdd6",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "duplicate wrapper dependency"
+        },
+        {
+          "code": -32603,
+          "message": "duplicate wrapper dependency"
+        }
+      ]
+    },
+    {
+      "case": "mode1-transfer-reserved-scheme",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x8b1686aea0ff13a4a94e0b56220f5b0897f6e4bf0152fb963ba3a3ce1e781af9",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "reserved scheme or noncanonical dependency order"
+        },
+        {
+          "code": -32603,
+          "message": "reserved scheme or noncanonical dependency order"
+        }
+      ]
+    },
+    {
+      "case": "mode1-transfer-unknown-reference",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x92f99c80f75cb50926d35e3e5398358b0c25cd27ad613c46ea2cf045a5f44cb5",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 wrapper transaction reference unavailable: mode5 wrapper transaction reference unavailable"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 wrapper transaction reference unavailable: mode5 wrapper transaction reference unavailable"
+        }
+      ]
+    },
+    {
+      "case": "multi-mode1-two-claim-inline-missing-claim",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x949c456ab86c8c4f859688ea3d0c378f8ac899ffc9eba1c57aae13d4d5c0933b",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        }
+      ]
+    },
+    {
+      "case": "multi-mode1-two-claim-missing-claim",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x60c2e343a7afd01fe01537334957ed45c8f54e8963220c508ebae2c6a72185ef",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 cryptographic verification rejected"
+        }
+      ]
+    }
+  ],
+  "paired_rejection_groups": 10,
+  "all_reexecuted_against_both_els": true
+}

@@ -1,8 +1,10 @@
 import copy
+import io
 import json
 from pathlib import Path
 import tempfile
 import unittest
+import urllib.error
 from unittest.mock import patch
 
 import native_network as native
@@ -132,6 +134,38 @@ class NativeNetworkTests(unittest.TestCase):
                 with patch.object(native.verify, 'request', return_value=wrong):
                     with self.assertRaises(ValueError):
                         native.aggregator_status(root, self.value())
+
+    def test_status_preserves_chain_progress_when_aggregation_admission_is_unavailable(self):
+        value = {**self.value(), 'phase': 'running'}
+        error = urllib.error.HTTPError('http://aggregator/readyz', 503, 'Unavailable', {},
+                                       io.BytesIO(b'private backend diagnostic'))
+        with patch.object(native, 'metadata', return_value=value), \
+             patch.object(native, 'aggregator_status', side_effect=error), \
+             patch.object(native, 'rpc', side_effect=lambda value, peer, method, args: {'peer': peer, 'number': '0x7'}), \
+             patch.object(native, 'rest', side_effect=lambda value, peer, path: {'peer': peer, 'path': path}):
+            result = native.status(Path('/owned/native'))
+        self.assertEqual([row['peer'] for row in result['execution_heads']], [1, 2])
+        self.assertEqual([row['peer'] for row in result['consensus_heads']], [1, 2])
+        self.assertEqual([row['peer'] for row in result['finality']], [1, 2])
+        self.assertEqual(result['aggregator']['status'], 'unavailable')
+        self.assertIs(result['aggregator']['ready'], False)
+        self.assertIs(result['aggregator']['identity_verified'], False)
+        self.assertEqual(result['aggregator']['http_status'], 503)
+        self.assertNotIn('private backend diagnostic', json.dumps(result))
+
+    def test_status_does_not_mask_authentication_or_identity_errors(self):
+        value = {**self.value(), 'phase': 'running'}
+        failures = [ValueError('SDK identity differs')]
+        failures += [urllib.error.HTTPError('http://aggregator/readyz', code, 'failure', {}, None)
+                     for code in [400, 401, 403, 500]]
+        for failure in failures:
+            with self.subTest(failure=failure), \
+                 patch.object(native, 'metadata', return_value=value), \
+                 patch.object(native, 'aggregator_status', side_effect=failure), \
+                 patch.object(native, 'rpc') as rpc:
+                with self.assertRaises(type(failure)):
+                    native.status(Path('/owned/native'))
+                rpc.assert_not_called()
 
     def test_receipt_requires_both_execution_peers_and_canonical_inclusion(self):
         with tempfile.TemporaryDirectory() as temp:

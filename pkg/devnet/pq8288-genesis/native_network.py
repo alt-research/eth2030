@@ -11,6 +11,7 @@ import sqlite3
 import subprocess
 import tarfile
 import time
+import urllib.error
 
 import full_network as legacy
 import verify
@@ -514,8 +515,20 @@ def start(root):
 
 def status(root):
     value = metadata(root)
+    try:
+        aggregator = aggregator_status(root, value)
+    except urllib.error.HTTPError as error:
+        if error.code != 503:
+            raise
+        error.close()
+        # Readiness shares bounded admission with proof work. An unavailable
+        # probe must remain unavailable, while EL/CL progress is still visible.
+        # Startup and workload admission continue using strict aggregator_status.
+        aggregator = {'status': 'unavailable', 'ready': False, 'http_status': 503,
+                      'identity_verified': False,
+                      'reason': 'aggregation readiness or admission unavailable'}
     return {'profile': PROFILE, 'phase': value['phase'], 'time': int(time.time()),
-            'aggregator': aggregator_status(root, value),
+            'aggregator': aggregator,
             'execution_heads': [rpc(value, i, 'eth_getBlockByNumber', ['latest', False]) for i in [1, 2]],
             'consensus_heads': [rest(value, i, '/eth/v1/beacon/headers/head') for i in [1, 2]],
             'finality': [rest(value, i, '/eth/v1/beacon/states/head/finality_checkpoints') for i in [1, 2]]}

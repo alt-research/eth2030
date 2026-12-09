@@ -1,0 +1,100 @@
+{
+  "cases": [
+    {
+      "case": "mode0-transfer",
+      "id": "0x96b53222030131591c67da2f38184ca5d8f886d3f7f0ca20d9f45ffb9f7a4424",
+      "block_hash": "0x7f6df46388aca1396ca076e4a3ff78193d1fd5deee558a6f446b59ae4633d441",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "mode1-transfer",
+      "id": "0x21c27ceba1615f0b434885a81091db211f85b8918f214ad31036ecc43b32d47e",
+      "block_hash": "0xaadd9b28f8e495d8ef7aad87154b0563c9305bcc412d44d3f213050b119e9434",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "mode1-reference-transfer",
+      "id": "0xd6cd268c91398b7e6d8439939e142cd1847b7ab3d8a2972255e6007e38dfeb4e",
+      "block_hash": "0xca6003d00db40f096ec77b58880f1644376897e774a1c59ea94150f028f3cfab",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "proof-hasclaim-transfer",
+      "id": "0x70e131e691e3abe111733d9d3bcd92826b4d7fc4dd5dfae93d4225c67d11a1b1",
+      "block_hash": "0x2f557df198b2cdd05d32dfc8d4fa294eed554ce11ea31c72d23cd48ac6bb2ae5",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "mode5-keyed-transfer",
+      "id": "0x98629a983daa0927be52f22dd23a38d00316cc8389451e522832bfb22c6333ef",
+      "block_hash": "0x40c8f3b3e9051313fda64b29b5f149f5e3153dc13d31651bc010ea907d91bd30",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "proof-keyed-transfer",
+      "id": "0xccf74ec5cb37cfe87d2ec0cc5b805a68b430d46ae8174faeda9f9f84446bf066",
+      "block_hash": "0xd27b15e2e98a2318af846955ed4e4498c1199abdd3dba9084b1cd77249349513",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "mode5-single-use-transfer",
+      "id": "0x6937fc31e8ec6b34d21ac02a581f369778f07bd0f4d1ca960ff7255c51fdbcc7",
+      "block_hash": "0xc8dff0014401a9eb55e73f9cc73386603cfde215f241c3885f7aa3bd61ff6fa0",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "recent-root-write",
+      "id": "0x04332bf53e5dc09625461bfd660de034686e448be53bb992523e2f1917bc74ba",
+      "block_hash": "0x9cd5c6f751a31eeb7cf9e1c5da4af8edf8ccf816a865bcbaea7d97dcf6d944d5",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "mode5-recent-root-verify",
+      "id": "0xd296c784129d6cea8ff534009696a13f1edff504deb6091969c4cf1092a89500",
+      "block_hash": "0xb8ebc5877aae1dd0ef1d754cb15517a15d89e7c26625b8d81185323af1b3b8d3",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "proof-keyed-root-assert",
+      "id": "0xb9f0b29337dbf9c271721380fbf77bd615c28fee47e4d32891fd9fa8a6e4b87e",
+      "block_hash": "0xb807d4b086eecc16df8066c9f8d09da1bc4ffa0528ca080e782c7174e718e28e",
+      "receipt_unchanged_on_both_els": true
+    },
+    {
+      "case": "mode5-assert-body-rollback",
+      "id": "0x01e589bcd2d1241b30d927756eea4be0fcb24fa589c5434820ce2114ceb7d667",
+      "block_hash": "0xb3b47a2b865f684301547a0f344965814ac1287ee71c0a3fa290800da3c7d208",
+      "receipt_unchanged_on_both_els": true
+    }
+  ],
+  "original_mode5_sdk_audit": {
+    "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+    "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+    "execution_block": "0x7f6df46388aca1396ca076e4a3ff78193d1fd5deee558a6f446b59ae4633d441",
+    "number": 27,
+    "transactions": [
+      "0x96b53222030131591c67da2f38184ca5d8f886d3f7f0ca20d9f45ffb9f7a4424"
+    ],
+    "claim_count": 1,
+    "proof_bytes": 164192,
+    "proof_hash": "0xd65a69ba27236f4ce2afcbcc2b63bdef6fc60415652e3d806f7d79339aa444af",
+    "dependencies_hash": "0x789ec0b23371958ce9d7c1a4a96b66f0275222721d3938c82f2ef97ba1c8d065",
+    "both_execution_clients_canonical": true,
+    "independent_header_and_mpt": true,
+    "real_sdk_proof_verified": true,
+    "corrupt_proof_rejected": true,
+    "changed_statement_rejected": true,
+    "prover_performance_target": "deferred by user",
+    "consensus": {
+      "beacon_root": "0x9b8ab70a7bddb529f0f70cffd71bd90a7da4034d4638053f61d6c5121b3ae7bf",
+      "slot": 310,
+      "proposer": 6,
+      "signature_bytes": 1556,
+      "carried_leaf": 27,
+      "real_sdk_xmss_verified": true,
+      "changed_signed_message_rejected": true,
+      "both_cl_clients_retain_same_block": true
+    }
+  },
+  "original_receipts_unchanged": true
+}

@@ -1,0 +1,44 @@
+{
+  "recent_selected": [
+    {
+      "slot": 612,
+      "builder_index": 18446744073709551615,
+      "signature_nonzero": false
+    },
+    {
+      "slot": 613,
+      "builder_index": 18446744073709551615,
+      "signature_nonzero": false
+    },
+    {
+      "slot": 614,
+      "builder_index": 18446744073709551615,
+      "signature_nonzero": false
+    },
+    {
+      "slot": 615,
+      "builder_index": 18446744073709551615,
+      "signature_nonzero": false
+    },
+    {
+      "slot": 616,
+      "builder_index": 0,
+      "signature_nonzero": true
+    },
+    {
+      "slot": 617,
+      "builder_index": 0,
+      "signature_nonzero": true
+    },
+    {
+      "slot": 618,
+      "builder_index": 0,
+      "signature_nonzero": true
+    },
+    {
+      "slot": 619,
+      "builder_index": 0,
+      "signature_nonzero": true
+    }
+  ]
+}

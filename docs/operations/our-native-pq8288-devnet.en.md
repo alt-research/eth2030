@@ -439,6 +439,12 @@ docker compose --project-name "$PQ_PROJECT" -f "$PQ_COMPOSE" exec -T 8288-aggreg
 Counters describe the current service process. Readiness or an increased counter
 does not prove that a valid aggregate was included on chain.
 
+During bounded proof work, a readiness probe can return HTTP503. The `status`
+command preserves EL/CL progress and reports the aggregator as unavailable with
+`ready=false` and `identity_verified=false`. Recheck after the active proof
+completes. Startup and workload gates still require the strict authenticated
+readiness/identity check; an unavailable probe never counts as valid crypto.
+
 ## 7. Register and activate the external builder
 
 **Run this before ordinary wallet transfers or the workloads in section 8.**
@@ -554,6 +560,13 @@ Inputs, signatures, proofs, and results remain in `captures/native-workload-v1`.
 Reruns reuse the original inputs and verify their binding. Preserve failed runs;
 do not delete evidence or reset nonces to make a rerun pass. These scripts use
 stateless EL signing helpers and do not initialize XMSS histories.
+
+After later workloads advance the wallets, the baseline negative cases' original
+pre-admission snapshots are historical. Recheck positive receipts/state at their
+original block tags and use new named inputs with current nonces/state for fresh
+negative execution. A cached rejection is not a newly executed control, and a
+whole-workload rerun can correctly stop on an outdated before-state assertion.
+Keep that assertion and its evidence intact rather than changing its expectation.
 
 ### 8.3 Submit one additional mode5 transfer
 
@@ -835,6 +848,13 @@ must remain present; key/genesis/range bindings must agree and SQL counters/fenc
 must be monotonic. Also require new blocks, authenticated duties and advancing
 finality. File-copy equality alone does not establish runtime recovery.
 
+The existing CL prunes rolling block/attestation slashing indexes using retained
+lower bounds. After live duties resume, compare immutable native reservations
+and `signed_leaves`, key bindings and high-water fences; do not require every
+rolling-index row or the live database file hash to stay unchanged. Preserve the
+complete native databases and independent fences. A rolling-index export alone
+does not contain the complete native used-leaf history.
+
 ## 12. Upgrade binaries while preserving the network
 
 ### CL upgrade
@@ -932,6 +952,14 @@ The last paused integration report still left these release gates open:
 - Complete live PQ IL enforcement/omission, material-verification and cold-fetch controls.
 - Full stopped snapshot/empty-path recovery with immutable reservations and monotonic fences.
 - Classification of explorer route gaps, publication of the new evidence, and all applicable exact-head hosted CI/PR checks.
+
+The subsequent [live reverification report](../reviews/draft8288-runtime/native-reverification-20261209/README.md)
+closes complete stopped restoration, new post-recovery execution and finality
+(72 to 75), revalidates original/fresh IL crypto and builder/PTC duties, and
+classifies all 19 inventory non-200 responses. It extends detailed Dora material
+checks to 17 blocks. Forced live omission/EMPTY, actual missed-package Req/Resp
+cold fetch and final delivery gates remain open; consult that newer report when
+assessing the current checkpoint.
 
 A working demonstration or a report with a narrower `*_gate_passed=true` is not
 a blanket release result. Reports intentionally retain

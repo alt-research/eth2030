@@ -1,5 +1,16 @@
 ## Native retained CL repair and functional launch
 
+### Resumed live verification (December 9, 2026)
+
+- [x] Capture current source/image/genesis bindings, all owned service states, paired EL/CL heads, finality, aggregator readiness and relevant error logs.
+- [x] Revalidate retained baseline/multi-dependency receipts and genuine proof/PTC/builder evidence; distinguish new observations from historical results.
+- [x] Verify original and fresh nonempty IL authentication/materials, classify Dora's 19 non-200 responses and bind 17 canonical blocks to original downloads.
+- [x] Complete stopped snapshot/original-empty-path restoration, preserve all 1,350 reservations and 17 fences, verify monotonic new duties, and execute a new two-claim mode0 transaction after recovery.
+- [x] Reproduce status-query failure under real aggregation admission backpressure; preserve chain status without claiming readiness, add regression tests and pass all 39 native tests normally and under -O.
+- [x] Require fresh finality advancement after this complete recovery: both CLs advance72 to75; external builder selected616–619; post-recovery PTC and independent complete-state/proposer verification pass.
+- [ ] Close forced live IL omission/EMPTY and actual missed-package Req/Resp cold fetch; do not infer these from valid signed lists or a stopped snapshot.
+- [x] Preserve failures, publish sanitized evidence and update the current plan/status; prepare only authored changes for commit and report remaining blockers honestly.
+
 ### English operator runbook (documentation only)
 
 - [x] Write a complete English guide for our independent native8288/PQC network, from source archives and fresh genesis through mandatory aggregation, builder, Dora and retained recovery.
@@ -7,7 +18,7 @@
 - [x] Validate embedded shell/Python syntax and local links, update documentation entry points and STATUS.md, and prepare only the authored documentation for commit. Do not resume paused development or launch tests/services for this documentation task.
 
 - [x] Preserve the first real multi-key submission failure; correct only the workload helper to the normative frame order[mode,flags,target,limits,value,data], retaining the scalar zero value and unchanged independent oracle.
-- [ ] Re-run actual multi-key/multi-transaction acceptance after the added malformed-template regression; do not count the EL's pre-admission RLP rejection as a positive transaction.
+- [x] Re-run actual multi-key/multi-transaction acceptance after the added malformed-template regression; do not count the EL's pre-admission RLP rejection as a positive transaction.
 
 - [x] Recheck the just-published8141 revision1f9cc159: its only changed line updates the normative signature reference; all52 lean_sphincs crate files match the deployed SDK and local source, so no SDK/prover/genesis change is needed.
 
@@ -1186,9 +1197,9 @@ Detailed gate ownership and negative controls are in
 
 ### Actual multi-dependency aggregation
 
-- [ ] Extend functional acceptance with a transaction declaring two genuine leanSPHINCS key/message claims in one mode5 frame (6000 execution gas), exercising both wrapper modes.
-- [ ] Use the existing two stateless EL wallet keys through the hash-qualified offline signer; never touch XMSS histories/fences or a used genesis.
-- [ ] Require actual canonical two-claim block proof, both EL receipts/state and real SDK/body/CL checks; reject an incomplete aggregate statement.
+- [x] Extend functional acceptance with a transaction declaring two genuine leanSPHINCS key/message claims in one mode5 frame (6000 execution gas), exercising both wrapper modes.
+- [x] Use the existing two stateless EL wallet keys through the hash-qualified offline signer; never reset XMSS histories/fences or a used genesis.
+- [x] Require actual canonical two-claim block proof, both EL receipts/state and real SDK/body/CL checks; reject an incomplete aggregate statement.
 
 Basis: latest EIP8288 frame triples, deduplicated dependencies, wrapper modes0/1
 and recursive block validity. The completed11-case workload remains unchanged.
@@ -1199,10 +1210,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Require all nine owned services to be cleanly stopped and bound to the exact campaign images before a complete native snapshot.
 - [x] Verify every retained file, permission and internal symlink, including all three signer histories, independent fences, builder journal and explorer database.
 - [x] Refuse restoration from a snapshot older than the current used tree; preserve the complete current tree before an empty-path restore, never overwrite a newer fence.
-- [ ] Test corruption, missing/active services, stale restore and exact recovery; then execute real same-genesis recovery and canonical history checks.
+- [x] Test corruption, missing/active services, stale restore and exact recovery; then execute real same-genesis recovery and canonical history checks.
 
 ### Native PTC public material audit
 
-- [ ] Recompute the actual same-slot PTC statement/domain from both retained CL states and verify original Dora-observed1556-byte messages with the pinned SDK.
-- [ ] Require two configured observers, exact membership/seat mapping and displayed leaf/hash/bytes; reject corrupt signatures, changed statements and changed carried-leaf expectations.
+- [x] Recompute the actual same-slot PTC statement/domain from both retained CL states and verify original Dora-observed1556-byte messages with the pinned SDK.
+- [x] Require two configured observers, exact membership/seat mapping and displayed leaf/hash/bytes; reject corrupt signatures, changed statements and changed carried-leaf expectations.
 - [ ] Preserve missing historical observations as unavailable and qualify actual FULL/EMPTY vote behavior after the final CL/Dora upgrades.

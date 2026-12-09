@@ -1,0 +1,163 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "blocks": [
+    {
+      "slot": 212,
+      "beacon_root": "0x5533a5676fb34696909251a723ad9f363fa9c10376bce0f7a96f62333e6961dc",
+      "execution_hash": "0xa3e410a5a67eab9ba73944542cce6cb64cb2f163a12038f320f696f4f88a19d1",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164416,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 310,
+      "beacon_root": "0x9b8ab70a7bddb529f0f70cffd71bd90a7da4034d4638053f61d6c5121b3ae7bf",
+      "execution_hash": "0x7f6df46388aca1396ca076e4a3ff78193d1fd5deee558a6f446b59ae4633d441",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164192,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 312,
+      "beacon_root": "0x38648b3c1686ab62df423cbdd7bcdfcdb0274f1565cdc89d3cec86d59f73e2ae",
+      "execution_hash": "0xaadd9b28f8e495d8ef7aad87154b0563c9305bcc412d44d3f213050b119e9434",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164384,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 314,
+      "beacon_root": "0x78c195e8ae0579d4b5d35f7c2da9f764de7e8de3f443fd3769b12fe8e3945f29",
+      "execution_hash": "0xca6003d00db40f096ec77b58880f1644376897e774a1c59ea94150f028f3cfab",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164560,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 316,
+      "beacon_root": "0x5ac443ce06da5f482005f94831d4e12239ba630c35aa8d9eaa27c07f486ee3d0",
+      "execution_hash": "0x2f557df198b2cdd05d32dfc8d4fa294eed554ce11ea31c72d23cd48ac6bb2ae5",
+      "transactions": 1,
+      "aggregate_claims": 0,
+      "proof_bytes": 0,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 318,
+      "beacon_root": "0x1cc49573eb89ed0a3bfe0476440e85062487377a23884d6c423cf45557f61c5f",
+      "execution_hash": "0x40c8f3b3e9051313fda64b29b5f149f5e3153dc13d31651bc010ea907d91bd30",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 163936,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 320,
+      "beacon_root": "0x05dc2f133cbf7e63c2e1c69699f85c835b3ecf475bb141c300dd84675571ac68",
+      "execution_hash": "0xd27b15e2e98a2318af846955ed4e4498c1199abdd3dba9084b1cd77249349513",
+      "transactions": 1,
+      "aggregate_claims": 0,
+      "proof_bytes": 0,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 322,
+      "beacon_root": "0x674cc512c0a566d699a82ab444eca098407d824871e1d5ce15591610dfe934fa",
+      "execution_hash": "0xc8dff0014401a9eb55e73f9cc73386603cfde215f241c3885f7aa3bd61ff6fa0",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164576,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 324,
+      "beacon_root": "0xa19965108a1a910aa91f7e6fcac99883495b044e1c8294e3c8bc3ab9df6f78dc",
+      "execution_hash": "0x9cd5c6f751a31eeb7cf9e1c5da4af8edf8ccf816a865bcbaea7d97dcf6d944d5",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164992,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 326,
+      "beacon_root": "0x8d6f15a56c9ef6d426d8d6587e497455791e5b69563fc775dc7c80d759983875",
+      "execution_hash": "0xb8ebc5877aae1dd0ef1d754cb15517a15d89e7c26625b8d81185323af1b3b8d3",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 164352,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 328,
+      "beacon_root": "0x59a61a9e5a4a81b307f417e3fdc61806604663f4e99f4f08c05ad31440f8e741",
+      "execution_hash": "0xb807d4b086eecc16df8066c9f8d09da1bc4ffa0528ca080e782c7174e718e28e",
+      "transactions": 1,
+      "aggregate_claims": 0,
+      "proof_bytes": 0,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 330,
+      "beacon_root": "0x54a8f1f2fcbd38c9fecf80e36c4ac8d89a610fc7f386c7d9dc71f11b59f7abf0",
+      "execution_hash": "0xb3b47a2b865f684301547a0f344965814ac1287ee71c0a3fa290800da3c7d208",
+      "transactions": 1,
+      "aggregate_claims": 1,
+      "proof_bytes": 163328,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 514,
+      "beacon_root": "0xe3df664f09013880342a81ab77f3c93ba5d88f038aa64b746fcc455f34948f2a",
+      "execution_hash": "0x372bc6dc01cb479085afb91508de5f26973b106f45ad5b9f98dc20c4a5ccb5db",
+      "transactions": 1,
+      "aggregate_claims": 2,
+      "proof_bytes": 151472,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 515,
+      "beacon_root": "0xfcaa16ba53fabc044ee1813da9c5cb6e4414ec4b12fe9b57f62e0fa8526b4335",
+      "execution_hash": "0x28c37616c17c54d9484a8982543f1191581a0deba0caab222c978b2b212147b4",
+      "transactions": 1,
+      "aggregate_claims": 2,
+      "proof_bytes": 150992,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 516,
+      "beacon_root": "0xe78a9391d76c62e5c8246565191707e04053f4f23a43909e4f3d26b77eefc04c",
+      "execution_hash": "0xd13cdba4151e057c4fedb4d8446a103399d535d3b645528e21e7e81b959b4beb",
+      "transactions": 2,
+      "aggregate_claims": 2,
+      "proof_bytes": 151088,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 592,
+      "beacon_root": "0x733cc245ad8e8bfb0a7707c0fea74b2a493f8b656aeb61d2a72d6aee0cbfed98",
+      "execution_hash": "0x0c3d4ecff75295f563451f954ef8242ace19e2178c309ea97fc1e168d7a0a2a1",
+      "transactions": 2,
+      "aggregate_claims": 2,
+      "proof_bytes": 150832,
+      "both_el_cl_retention_and_downloads_match": true
+    },
+    {
+      "slot": 598,
+      "beacon_root": "0x5f844df7d6a326cf6d230f8e9c5c1f715f08f4970c4c18f56f1ea11ec19a07f2",
+      "execution_hash": "0x4dcc6a9f2a23d4e3f4ebc68debe352abc4a60ec10de476df9f5e8bc1a62e7ba3",
+      "transactions": 1,
+      "aggregate_claims": 2,
+      "proof_bytes": 150320,
+      "both_el_cl_retention_and_downloads_match": true
+    }
+  ],
+  "native_display_material_gate_passed": true,
+  "proving_or_signing_jobs": 0,
+  "crypto_authority": "Exact canonical bytes bound to previously genuine SDK-qualified native workload artifacts",
+  "whole_network_and_ci_accepted": false
+}

@@ -1,3 +1,41 @@
+## 2026-12-09: Resumed native devnet verification and recovery
+
+The [live reverification report](docs/reviews/draft8288-runtime/native-reverification-20261209/README.md)
+records actual current-network checks: all11 original transaction cases and all3
+multi-dependency cases revalidated;10 fresh paired wrapper rejection groups and3
+fresh semantic rejection groups pass. A new mixed mode1 wrapper succeeds with2
+transactions at slot592; a new two-claim mode0 transaction succeeds after full
+recovery at598. Real recursive proofs, original wires, both EL receipts/state,
+header/MPT and SDK controls remain mandatory. No expected roots were changed.
+
+Three historical and2 fresh native IL signatures pass independent roots and
+genuine SDK controls. Three original two-claim materials pass actual Engine
+verification on both ELs; damaged proofs return false. Both-observer PTC581/604
+and external builder576 pass original-message SDK controls. Dora's222 surface
+requests have no transport/JSON/template errors; all19 non-200 responses are
+classified, valid API parameters return200, and17 canonical blocks plus3 new
+transaction pages pass detailed original-material checks.
+
+All9 services were cleanly stopped. The complete9,265-entry snapshot was verified,
+the original tree preserved, and an exact copy restored into the original empty
+path. All1,350 native signing reservations and17 independent fences matched
+before restart; every old signed root remains and counters/fences advance
+monotonically. Rolling block/attestation indexes prune normally; each removed
+root remains in both permanent native tables and retained lower bounds cover it.
+Post-recovery finalized epoch advances72 to75 on both CLs; the external builder
+is selected at616–619. Independent pinned pyspec state roots and genuine proposer
+authentication also pass after recovery.
+
+Fixed one observed host-operator defect: aggregation readiness503 previously
+aborted the whole status query. Status now reports unavailable/unverified while
+retaining EL/CL progress; strict startup/workload/authentication/identity checks
+remain unchanged. A fresh real recursive union reproduces82 such probes and
+then returns ready with its proof SDK-verified. All39 native operator tests pass
+normally and under -O, with no skips. Shipping binaries, SDK and prover settings
+remain unchanged. Forced live IL omission/EMPTY, missed-package Req/Resp cold
+fetch, remaining lifecycle/fault coverage and final hosted CI/PR gates are still
+open; whole-network/all-CI acceptance remains false.
+
 ## 2026-12-09: English independent native PQC/8288 operator guide
 
 Added [the English operator guide](docs/operations/our-native-pq8288-devnet.en.md)

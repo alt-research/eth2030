@@ -1,0 +1,135 @@
+{
+  "databases": [
+    {
+      "database": "vc-1/slashing_protection.sqlite",
+      "signers": 8,
+      "old_reservations": 634,
+      "new_reservations": 672,
+      "all_old_reservations_and_signed_roots_preserved": true,
+      "counter_bindings_and_monotonicity_verified": true
+    },
+    {
+      "database": "vc-2/slashing_protection.sqlite",
+      "signers": 8,
+      "old_reservations": 613,
+      "new_reservations": 654,
+      "all_old_reservations_and_signed_roots_preserved": true,
+      "counter_bindings_and_monotonicity_verified": true
+    },
+    {
+      "database": "builder-history/history.sqlite",
+      "signers": 1,
+      "old_reservations": 103,
+      "new_reservations": 103,
+      "all_old_reservations_and_signed_roots_preserved": true,
+      "counter_bindings_and_monotonicity_verified": true
+    }
+  ],
+  "fences": [
+    {
+      "path": "fences/builder/0xf19c006fe65543bfdb949e6e7583a0088420fdf8d6186b75853c778c69187902/counter.json",
+      "before": 103,
+      "after": 103,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x041a8c8877f1c6e004c71d0f5725a77cdab57ffd7d73ddcfe678b711d2828712/counter.json",
+      "before": 74,
+      "after": 78,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x1206797371f880023d5a661afda95311eabd24064939b13cc8a058fe92107e1f/counter.json",
+      "before": 70,
+      "after": 79,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x2210a4de8585ba419c195764ee4fd0685ebed3100b935be9ff073475ad3b5751/counter.json",
+      "before": 75,
+      "after": 82,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x2a1f6221f3b878c52c11a6490df62d941eede79f226fa72da2fc9fb044fd395a/counter.json",
+      "before": 84,
+      "after": 86,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x3a6398ec43e2d4cf672c4dff3f153dcc72b4d4b88bca48f69a1487c2595a9320/counter.json",
+      "before": 70,
+      "after": 79,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x6a25b94dd53d882817f9da2732705306c0ad7f3327fe2ecb87eae155d782eda1/counter.json",
+      "before": 87,
+      "after": 89,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0x7220df6b65c0cd875bd542083eab9f3062d11ecbbdfb1061ae7b5af0a6befeef/counter.json",
+      "before": 86,
+      "after": 91,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-1/0xa0ccf93e05342d8f41b4c1732681fd77f0c959788946312452b1dcab17e79706/counter.json",
+      "before": 88,
+      "after": 88,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0x6df0b3ac3033580233fbb07c232b7775f3a81636533b5937369b48458c6411f0/counter.json",
+      "before": 83,
+      "after": 87,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0x77621133ccf96a406c5f0c4e353fe9fb8d04cb3de694051721c876c78f8e5b8e/counter.json",
+      "before": 89,
+      "after": 89,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0xa611f174b84b5fe92c27744704682185b648140a2e3831714c80e0edda891eca/counter.json",
+      "before": 68,
+      "after": 78,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0xa8b5ee95d4cab5e78993f1a0e19b3aa7e6141a1ad9ab734c44ae47b0aac6b25d/counter.json",
+      "before": 74,
+      "after": 79,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0xb19c21913d883c6ae87088114924bb89a3974d718683f6d89fe6bd6231fe95a8/counter.json",
+      "before": 60,
+      "after": 67,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0xc935a5b3cbcd2a8f7ebc758821c6adce77cb416ac2b335bd9d9bc5ece9936b1a/counter.json",
+      "before": 74,
+      "after": 79,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0xd789fc42eb440bf19a908343a22d198ceeb3f274b42a54076cd76a80c1212566/counter.json",
+      "before": 92,
+      "after": 99,
+      "binding_unchanged": true
+    },
+    {
+      "path": "fences/vc-2/0xdfbcf7fbc041df8840780253cc75d2059afc71e49ccdff15762ef91fd0623f76/counter.json",
+      "before": 73,
+      "after": 76,
+      "binding_unchanged": true
+    }
+  ],
+  "all_immutable_signed_material_preserved": true,
+  "all_counters_and_fences_monotonic": true,
+  "complete_stopped_inventory_entries": 9265
+}

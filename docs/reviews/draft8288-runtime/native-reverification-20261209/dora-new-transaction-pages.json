@@ -1,0 +1,20 @@
+{
+  "pages": [
+    {
+      "id": "0x8bc342e731cf0530186a5f566add6308d11d8d864212eba3d3a59d2cc63ff213",
+      "status": 200,
+      "bytes": 40969
+    },
+    {
+      "id": "0xc432631d75ceca8c677beceaa9e1fdb5399193ef91b819b1324968781bb551f5",
+      "status": 200,
+      "bytes": 71466
+    },
+    {
+      "id": "0xd30957dd67ffcc40ea86c230ba252bb5b37990ac2e974019f85fc49b6ea22ac4",
+      "status": 200,
+      "bytes": 40969
+    }
+  ],
+  "format": "HTML; transaction route does not define a JSON query API"
+}

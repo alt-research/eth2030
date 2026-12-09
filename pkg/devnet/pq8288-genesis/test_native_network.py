@@ -325,12 +325,30 @@ class NativeDoraUpgradeTests(unittest.TestCase):
     def setup_root(self, temporary):
         import sqlite3
         root = Path(temporary)
-        (root/'dora').mkdir(); (root/'backups').mkdir()
+        # A freshly provisioned native campaign has no previous backup directory.
+        (root/'dora').mkdir()
         with sqlite3.connect(root/'dora/explorer.sqlite') as connection:
             connection.execute('CREATE TABLE retained (value TEXT)')
             connection.execute("INSERT INTO retained VALUES ('original')")
         (root/'dora/retained-body.bin').write_bytes(b'complete explorer body')
         return root
+
+    def test_non_directory_backup_parent_preserves_identity(self):
+        for symlink in [False, True]:
+            with self.subTest(symlink=symlink), tempfile.TemporaryDirectory() as temporary:
+                root = self.setup_root(temporary)
+                if symlink:
+                    (root/'backups').symlink_to(root/'dora', target_is_directory=True)
+                else:
+                    (root/'backups').write_bytes(b'preserve')
+                value = NativeNetworkTests().value(); value['phase'] = 'stopped'
+                original = copy.deepcopy(value)
+                clean = json.dumps([{'State': {'Running': False, 'ExitCode': 0, 'OOMKilled': False}}])
+                with patch.object(native, 'metadata', return_value=value), patch.object(native, 'image', return_value={'id':'sha256:'+'44'*32,'source':'4'*40}), patch.object(native, 'compose', return_value='owned-dora'), patch.object(native, 'docker', return_value=clean):
+                    with self.assertRaisesRegex(ValueError, 'backup directory'):
+                        native.upgrade_dora(root, 'replacement')
+                self.assertEqual(value, original)
+                self.assertFalse((root/'native-campaign.json').exists())
 
     def test_running_upgrade_only_stops_dora_and_backs_up_all_data(self):
         import tarfile

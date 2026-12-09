@@ -1,3 +1,14 @@
+## 2026-12-09: First Dora-upgrade directory repair
+
+The actual stopped retained campaign exposed a first-use operator error:
+`upgrade-dora` assumed `backups/` already existed. The complete14,310-entry
+snapshot and successful EL identity replacement remain preserved; the failure
+occurred before changing Dora metadata or starting services. The operator now
+creates the private backup parent and rejects symlink/non-directory parents.
+Both original running/stopped upgrade regressions now start without that parent;
+new unsafe-parent controls preserve identity. All102 operator tests pass normally
+and under -O. RC1 remains immutable; the corrected cloud candidate will be RC2.
+
 ## 2026-12-09: Cloud source handoff and versioned test inventory
 
 Added an [English cloud handoff](docs/operations/cloud-native-pq8288/README.md),

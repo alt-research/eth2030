@@ -672,7 +672,11 @@ def upgrade_dora(root, dora_image):
     with sqlite3.connect(database.resolve().as_uri()+'?mode=ro', uri=True) as connection:
         if connection.execute('PRAGMA quick_check').fetchall() != [('ok',)]:
             raise ValueError('explorer database integrity failed; leave original data intact')
-    backup = root/'backups'/('dora-upgrade-'+str(time.time_ns()))
+    backups = root/'backups'
+    if backups.is_symlink() or backups.exists() and not backups.is_dir():
+        raise ValueError('owned regular explorer backup directory required')
+    backups.mkdir(mode=0o700, exist_ok=True)
+    backup = backups/('dora-upgrade-'+str(time.time_ns()))
     backup.mkdir(mode=0o700)
     archive = backup/'complete-explorer.tar'
     with tarfile.open(archive, mode='x') as stream:

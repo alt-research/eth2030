@@ -47,7 +47,11 @@ The host `status` command now preserves EL/CL progress during an aggregation
 readiness503, explicitly reporting unavailable/unverified; strict startup and
 workload gates are unchanged. The original39-case status qualification passed normally and
 under -O, and82 real busy probes reproduced that repaired behavior; the current
-operator suite has102 passing cases in both modes. No SDK,
+operator suite has102 passing cases in both modes. The four RC2 tags and exact
+Dora gitlink are now public; fresh remote source checks pass. After this repair,
+both peers finalize83→87, all2,203 old immutable signing records remain within
+2,416 current records,17 independent fences remain monotonic, and the final cold
+comparison validates the rolling builder manifest/body commitments before resume. No SDK,
 prover, genesis or expected-root changes were made.
 
 Next actions, in order:

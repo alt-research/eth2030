@@ -70,7 +70,17 @@ exact local log digests; these are not hosted-CI results.
 The stopped source snapshot contains14,310 inventory entries and all9 clean
 service identities. The guarded EL replacement checks all three actual Go
 executables and exact worker/offline-signer SHA256; Dora replacements retain full
-explorer archives and check SQLite integrity. Private snapshots, keys, secrets,
+explorer archives and check SQLite integrity. A final clean stop independently compares the three complete signing databases:
+all2,203 prior immutable signed roots/reservations remain within2,416 current
+records, all17 fences/bindings agree and counters advance monotonically. The
+builder's mutable manifest checkpoint matches its actual SHA256-bound manifest
+and body;16 old plans have become finalized/prunable, while permanent signed
+history remains. Both peers finalize83→87 before this cold check and resume at
+87 afterward. The network is running again. See the
+[history comparison](final-history-preservation.json) and
+[finality/resume record](finality-and-resume.json).
+
+Private snapshots, keys, secrets,
 full signing databases and authorization headers are not published.
 
 [Shipping bindings](shipping-bindings.json) identify the actual images. The
@@ -106,7 +116,14 @@ directories; fetching those exact tracked paths restores all101 original RC1
 tests without modifying a fixture. RC2 has102 cases. A new audit harness initially
 assumed an installed historical filter's first poll was empty; the existing
 implementation/tests correctly return its requested historical logs on the
-first poll, then empty. The harness now checks that established behavior.
+first poll, then empty. The harness now checks that established behavior. The final cold observer also
+initially treated the builder's rolling manifest checkpoint as immutable, then
+used a plan ID where the implementation addresses payload files by body hash.
+The corrected read-only check follows the pinned journal source: the stored
+current checkpoint/body hashes must match exactly, all permanent signing rows
+remain, and only finalized plan-cache entries may disappear. No stored root is
+modified. The first12-minute finality observer expires; later unchanged83→87
+checkpoint advancement is actually observed and recorded.
 
 Forced live IL omission/EMPTY, actual missed-package Req/Resp cold fetch,
 remaining builder/reorg/cancellation/fault lifecycle controls, actual cloud-host

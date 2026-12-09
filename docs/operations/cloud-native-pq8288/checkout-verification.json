@@ -1,0 +1,53 @@
+{
+  "release": "pq8288-devnet-20261209-rc2",
+  "verified": [
+    {
+      "component": "el",
+      "commit": "e9f6835804b66847f906149be5c316ada577695f",
+      "tag": "pq8288-devnet-20261209-rc2",
+      "clean": true
+    },
+    {
+      "component": "cl",
+      "commit": "1c850f9a4d4aa7723c816d41671c50cfc013f272",
+      "tag": "pq8288-devnet-20261209-rc2",
+      "clean": true
+    },
+    {
+      "component": "dora",
+      "commit": "85ab9f5c7b89c6e22fb5ec7c08a2e13f5cee9aa1",
+      "tag": "pq8288-devnet-20261209-rc2",
+      "clean": true
+    },
+    {
+      "component": "go-eth2-client",
+      "commit": "79989d2591dc7a964990097a1e048db49d4d3890",
+      "exact_gitlink": true
+    },
+    {
+      "component": "pq-go-eth2-client",
+      "commit": "10a1cbd13eef796e77fccca1f9ab8cda7f0adaec",
+      "exact_gitlink": true
+    },
+    {
+      "log": "cloud-rc2-operator-tests.log",
+      "sha256": "2cff7c64bfee3ecf988f629d6a0fa40e50fb4fd337051c4fb904f5797719d370",
+      "passes": 102,
+      "skips": 0
+    },
+    {
+      "log": "cloud-rc2-operator-optimized-tests.log",
+      "sha256": "65c4a3d8185a93c38dbd206687875a76d371340989c0261b7d65711403e4eb02",
+      "passes": 102,
+      "skips": 0
+    }
+  ],
+  "checkout_scope": {
+    "execution": "fresh remote sparse checkout, including unchanged original fixture directories",
+    "consensus": "fresh remote sparse checkout of packaging/SDK pin files",
+    "explorer": "fresh complete recursive remote checkout, both exact client gitlinks"
+  },
+  "hosted_ci_accepted": false,
+  "cloud_host_runtime_accepted": false,
+  "no_tag_moved_or_protected_branch_rewritten": true
+}

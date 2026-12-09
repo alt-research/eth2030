@@ -1,0 +1,60 @@
+{
+  "services": [
+    {
+      "service": "8288-aggregator",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "builder",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "cl-1",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "cl-2",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "dora",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "el-1",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "el-2",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "vc-1",
+      "running": true,
+      "oom": false
+    },
+    {
+      "service": "vc-2",
+      "running": true,
+      "oom": false
+    }
+  ],
+  "both_execution_head": "0xfc",
+  "both_consensus_heads": [
+    "718",
+    "718"
+  ],
+  "finalized_epochs": [
+    "87",
+    "87"
+  ],
+  "aggregator": "ready",
+  "dora_http": 200
+}

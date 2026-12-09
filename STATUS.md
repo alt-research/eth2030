@@ -1,3 +1,26 @@
+## 2026-12-09: Cloud RC2 published and final retained-history checks passed
+
+All four public repositories now expose immutable annotated
+`pq8288-devnet-20261209-rc2` tags. Remote peeled commits are verified, three fresh
+checkouts and both Dora gitlinks match, and the remotely fetched EL passes all102
+operator tests normally and under -O. `native_network.py` and the complete scoped
+script inventory are available in the EL tag; default protected branches are
+not rewritten. [Published refs](docs/operations/cloud-native-pq8288/published-tags.json)
+and [checkout/test receipts](docs/operations/cloud-native-pq8288/checkout-verification.json)
+record the exact sources. RC1 remains immutable and superseded.
+
+After the binary repair both peers actually finalize83→87. The final complete
+cold DB check preserves all2,203 previous immutable signed roots/reservations
+within2,416 current records; all17 fences and genesis/key/range bindings remain
+and counters advance. The builder journal's current checkpoint and live body
+hashes match its actual SQL commitment;16 now-finalized old plans are legitimately
+pruned while permanent signature history remains. The first new observer's
+incorrect immutable-manifest/body-filename assumptions and the initial12-minute
+finality timeout are preserved and explained in the live report. No expected
+root, stored checkpoint or history is edited. The network resumes successfully
+with both peers finalized87. Full hosted CI/cloud/fault-lifecycle acceptance
+remains false and no PR/protected merge is claimed.
+
 ## 2026-12-09: RPC/display repair deployment and cloud RC2 preparation
 
 The [expanded live report](docs/reviews/draft8288-runtime/native-rpc-audit-20261209/README.md)

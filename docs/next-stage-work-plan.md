@@ -24,9 +24,9 @@ Scheme0x11 is reserved and must be rejected under the current draft.
 | Mode5, wrapper0/1, hash reference | Actual canonical native receipts on both ELs, preserved signed inputs, genuine SDK proof and wire/header/MPT checks | Execute the new two-key/6000-gas mode0/mode1 and mixed multi-transaction wrapper cases |
 | PROOF/HASCLAIM, keyed/single-use nonce, ASSERT, recent roots | All11 live positive cases and11 paired rejection controls pass; exact rollback/prefix settlement and consensus-slot storage checked | Keep these artifacts canonical across the completed CL repair/restart |
 | Recursive aggregation | Actual service union/pruning and changed-proof/statement controls pass with the pinned SDK | Bind the new two-claim block proofs and exact missing-claim rejection |
-| Native CL schema/PTC/producer | Native blocks/envelopes and aggregates publish; both CLs finalize39; registered external builder0 selected at328 | Finish immediate/deferred gossip FULL-head/waiter repair qualification and verify both peers accept the next FULL-parent bids |
+| Native CL schema/PTC/producer | Native blocks/envelopes and aggregates publish; both CLs finalize39; registered external builder0 selected at328; full minimal248/mainnet244 network suites pass after preserving all assertions and preset-correct fixtures | Qualify the newer authenticated native PTC SSE source, ship and verify both peers' next FULL-parent bids and original PTC messages |
 | Native PQ IL/builder | Complete signed IL/material and builder input/coverage implementations; real fenced builder registration, deposit, selected signed envelope | Recheck full peer coverage, nonempty IL enforcement/cold material, PTC and retained builder journal on the repaired runtime |
-| Dora | Source48affe91 deployed with complete1556-byte IL authentication, correct native IDs, explicit unknown appendability, durable signed-bid variants and paginated public JSON | Run native all-surface and detailed-material audits, including original downloads and the actual registration block |
+| Dora | Source48affe91 deployed; candidate94d34815 adds durable original native PTC messages and honest same-slot slot/PQC/API views; full race/vet/staticcheck/build pass | Ship the exact new candidate, genuinely verify both observers' PTC material, and run native all-surface/detailed-material audits including original downloads and actual registration |
 | Recovery/preservation | Full used SQL histories, independent fences, node/explorer data and builder journal retained; current private backup87c79552 | Same-genesis restart and complete empty-store recovery verification with monotonic used leaf/history checks |
 | Prover performance | Genuine proofs are available and used in every positive crypto gate | Optimization and the1000ms performance target are deferred by the user; no proving settings or test roots change |
 | Delivery | Component qualification and public failed/success evidence are committed locally | Final maintained-base/source-pin check, exact-head applicable CI, then English PRs |
@@ -60,6 +60,15 @@ Next actions, in order:
 Current whole-network/hosted-CI acceptance remains **false**. The successful
 11-case transaction gate and source-bound reports are retained under
 [the native evidence directory](reviews/draft8288-runtime/native-canonical-20261209/).
+
+Latest PQ follow-up check: upstream `pq` is now901d0903. Its PTC denominator
+refactor preserves the block's actual committee-size threshold; progressive
+LIMIT annotations move rejection to the SSZ type boundary without changing
+valid roots. Keep all52 frozen fixtures and the already used private genesis.
+Request/operation lists are already bounded; qualify the exact native
+aggregation-bit and mainnet indexed-attester SSZ limits before claiming latest
+wire conformance. EIP8531 naming replaces the placeholder exit labels without
+changing the compared selected request layout. [Exact comparison record](reviews/draft8288-runtime/upstream-pq-901d0903.json).
 
 ## Previously completed release scope
 

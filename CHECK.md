@@ -1189,3 +1189,9 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Verify every retained file, permission and internal symlink, including all three signer histories, independent fences, builder journal and explorer database.
 - [x] Refuse restoration from a snapshot older than the current used tree; preserve the complete current tree before an empty-path restore, never overwrite a newer fence.
 - [ ] Test corruption, missing/active services, stale restore and exact recovery; then execute real same-genesis recovery and canonical history checks.
+
+### Native PTC public material audit
+
+- [ ] Recompute the actual same-slot PTC statement/domain from both retained CL states and verify original Dora-observed1556-byte messages with the pinned SDK.
+- [ ] Require two configured observers, exact membership/seat mapping and displayed leaf/hash/bytes; reject corrupt signatures, changed statements and changed carried-leaf expectations.
+- [ ] Preserve missing historical observations as unavailable and qualify actual FULL/EMPTY vote behavior after the final CL/Dora upgrades.

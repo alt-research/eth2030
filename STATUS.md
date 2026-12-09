@@ -2598,3 +2598,11 @@ services and missing histories/fences. Initial receipt-permission failure was
 fixed with explicit0600 creation and fsync. All33 native operations/audit/workload
 tests pass with ordinary and optimized Python; real cold recovery follows. No proving settings or
 expected roots change; whole-network acceptance remains open.
+Native PTC public audit tooling independently binds both CLs' canonical header,
+same-slot committee, validator key and fork/domain to Dora's original signed
+messages. It uses the pinned SDK's genuine XMSS verifier, with changed-message,
+changed expected-leaf and damaged-signature rejection controls, and requires both
+configured observers. All36 native audit/operations/workload tests pass normally
+and under Python-O. This does not claim the still-pending live PTC gate.
+New upstream PQ901d0903 comparison is recorded; exact native SSZ boundary limits
+remain a follow-up gate with every existing valid encoding/root preserved.

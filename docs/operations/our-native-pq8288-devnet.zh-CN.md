@@ -357,6 +357,30 @@ curl -fsS http://127.0.0.1:50252/eth/v1/beacon/states/head/finality_checkpoints
 完整链路还需接受损坏签名/证明、缺失材料、错误 profile/leaf/nonce、服务停机、reorg、
 cold fetch、登记/退出、SQL/fence恢复和保留库重启的正反例。
 
+### 8.1 原生 PTC 观测与真实验签
+
+新版 PQ 的 PTC 票针对同 slot，通过网络发送，不再放入下一个 block body。
+Dora 的 native PTC 页和 `/api/v1/slot/{slotOrHash}/ptc_votes` 展示保留的完整
+1556-byte 消息、carried leaf、签名摘要、独立观察节点与实际委员会位置。
+历史上未收集到的消息显示 unavailable；不能从空表推断无人投票。
+分页仅统计本页已观察到的位置，不把缺失观测称为 non-voter 或共识 quorum。
+
+```bash
+export PQ_PTC_SLOT=实际已出块且PTC投票完成的slot
+curl -fsS "http://127.0.0.1:50080/api/v1/slot/$PQ_PTC_SLOT/ptc_votes" \
+  > "$PQ_ROOT/captures/ptc-public-$PQ_PTC_SLOT.json"
+"$PQ_BUILD/venv/bin/python" "$PQ_EL/pkg/devnet/pq8288-genesis/native_ptc_audit.py" \
+  --root "$PQ_ROOT" --dora http://127.0.0.1:50080 --slot "$PQ_PTC_SLOT" \
+  --output "$PQ_ROOT/captures/ptc-sdk-$PQ_PTC_SLOT" --require-present-majority
+```
+
+验证：两个 CL 的原 canonical header、state、同 slot PTC 委员会一致；两 configured
+节点都保留该 slot 的观测；工具独立重算 statement/domain 并调用真实 SDK 验签，
+改 message、carried leaf 期望或 signature 均拒绝。Dora 显示的签名长度、摘要、叶与
+委员位置逐项匹配。`--require-present-majority` 要求真实已验签的 payload-present
+席位严格超过一半；检查实际 EMPTY/late 情况时去掉此 flag，并保留实际票值，不能
+把缺失、超时或错误签名计作成功。工具不证明、不签名、不访问 signer 历史。
+
 ## 9. 停机、完整备份与恢复
 
 ```bash

@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"encoding/json"
+	"fmt"
 	"math/big"
 	"testing"
 
@@ -389,11 +390,8 @@ func TestRPC_Web3Sha3_MissingParam(t *testing.T) {
 // ---------- FilterCriteria JSON unmarshaling ----------
 
 func TestFilterCriteria_SingleAddress(t *testing.T) {
-	// The Ethereum JSON-RPC spec allows "address" to be a single string
-	// or an array. Our FilterCriteria.Addresses is []string, so JSON
-	// arrays are handled. Single strings need the caller to wrap them,
-	// which is standard in the spec (most clients send arrays).
-	raw := `{"fromBlock":"0x1","address":["0xaaaa"],"topics":[]}`
+	// EIP-1474 accepts a scalar address as well as an array.
+	raw := fmt.Sprintf(`{"fromBlock":"0x1","address":%q,"topics":[]}`, types.HexToAddress("0xaaaa").Hex())
 	var fc FilterCriteria
 	if err := json.Unmarshal([]byte(raw), &fc); err != nil {
 		t.Fatalf("unmarshal: %v", err)
@@ -404,7 +402,7 @@ func TestFilterCriteria_SingleAddress(t *testing.T) {
 }
 
 func TestFilterCriteria_NestedTopics(t *testing.T) {
-	raw := `{"topics":[["0x1111","0x2222"],null,["0x3333"]]}`
+	raw := fmt.Sprintf(`{"topics":[[%q,%q],null,[%q]]}`, types.HexToHash("0x1111").Hex(), types.HexToHash("0x2222").Hex(), types.HexToHash("0x3333").Hex())
 	var fc FilterCriteria
 	if err := json.Unmarshal([]byte(raw), &fc); err != nil {
 		t.Fatalf("unmarshal: %v", err)

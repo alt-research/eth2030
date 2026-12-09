@@ -602,6 +602,46 @@ def upgrade_cl(root, cl_image):
     return {'changed': True, 'cl': replacement, 'preserved': 'genesis, keys, histories, fences and all service data'}
 
 
+def upgrade_el(root, el_image, snapshot):
+    """Replace read/RPC binaries only with an exact stopped snapshot and SDK bytes."""
+    import native_recovery as recovery
+    value = metadata(root)
+    if value['phase'] != 'stopped':
+        raise ValueError('EL upgrade requires a cleanly stopped native campaign')
+    record = recovery.verify_snapshot(snapshot)
+    if (record['source'] != str(root) or record['processes'] != recovery.stopped(root)
+            or record['inventory'] != recovery.inventory(root)):
+        raise ValueError('EL upgrade requires the exact current stopped snapshot')
+    replacement = image(el_image, 'el')
+    actual = docker('run', '--rm', '--network', 'none', '--entrypoint', 'cat', replacement['id'],
+                    '/usr/local/bin/source-revision').strip()
+    if actual != replacement['source']:
+        raise ValueError('EL replacement source file differs')
+    for executable in ['eth2030', 'dependency8288-aggregator', 'dependency8288-devnet']:
+        version = docker('run', '--rm', '--network', 'none', '--entrypoint', '/usr/local/bin/'+executable,
+                         replacement['id'], '--version')
+        if replacement['source'] not in version:
+            raise ValueError('EL replacement executable source differs: '+executable)
+    for executable, field in [('eth2030-dependency8288-worker', 'worker_sha256'),
+                              ('dependency8288-offline-signer', 'offline_signer_sha256')]:
+        digest = docker('run', '--rm', '--network', 'none', '--entrypoint', 'sha256sum', replacement['id'],
+                        '/usr/local/bin/'+executable).split()[0]
+        if digest != value[field]:
+            raise ValueError('EL replacement must preserve exact SDK executable: '+executable)
+    if replacement == value['el']:
+        return {'changed': False, 'el': replacement}
+    candidate = json.loads(json.dumps(value))
+    candidate.setdefault('el_upgrades', []).append({'at': int(time.time()), 'previous': value['el'],
+        'replacement': replacement, 'snapshot': str(snapshot),
+        'snapshot_inventory_entries': len(record['inventory']), 'sdk_executables_unchanged': True})
+    candidate['el'] = replacement
+    compose_spec = specification(root, candidate)
+    write_json(root/'native-campaign.json', candidate)
+    write_json(root/'native-compose.json', compose_spec)
+    return {'changed': True, 'el': replacement, 'services_started': False,
+            'preserved': 'same genesis, SDK binaries, keys, histories, fences, journal and all service data'}
+
+
 def upgrade_dora(root, dora_image):
     """Upgrade only the owned explorer after retaining its complete stopped data."""
     value = metadata(root)
@@ -654,11 +694,12 @@ def upgrade_dora(root, dora_image):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action', choices=['create', 'start', 'builder', 'status', 'stop', 'upgrade-cl', 'upgrade-dora'])
+    parser.add_argument('action', choices=['create', 'start', 'builder', 'status', 'stop', 'upgrade-cl', 'upgrade-el', 'upgrade-dora'])
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--el-image')
     parser.add_argument('--cl-image')
     parser.add_argument('--dora-image')
+    parser.add_argument('--snapshot', type=Path)
     parser.add_argument('--genesis-delay', type=int, default=900)
     parser.add_argument('--port-offset', type=int, default=0)
     args = parser.parse_args()
@@ -667,6 +708,10 @@ def main():
         if not all([args.el_image, args.cl_image, args.dora_image]):
             parser.error('create requires all three source-bound native image names')
         result = create(root, args.el_image, args.cl_image, args.dora_image, args.genesis_delay, args.port_offset)
+    elif args.action == 'upgrade-el':
+        if not args.el_image or not args.snapshot:
+            parser.error('upgrade-el requires --el-image and --snapshot')
+        result = upgrade_el(root, args.el_image, args.snapshot.resolve())
     elif args.action == 'upgrade-dora':
         if not args.dora_image:
             parser.error('upgrade-dora requires --dora-image')

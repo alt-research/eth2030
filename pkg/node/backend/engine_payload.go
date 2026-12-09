@@ -15,6 +15,7 @@ import (
 	"github.com/eth2030/eth2030/core/gas"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/crypto"
+	engerrors "github.com/eth2030/eth2030/engine/errors"
 	"github.com/eth2030/eth2030/engine/payload"
 	enginepayload "github.com/eth2030/eth2030/engine/payload"
 	"github.com/eth2030/eth2030/rlp"
@@ -38,7 +39,7 @@ func (b *EngineBackend) awaitPayload(id payload.PayloadID) (*pendingPayload, err
 
 	if !ok {
 		slog.Warn("engine_getPayload: payload not found", "payloadID", id)
-		return nil, fmt.Errorf("payload %v not found", id)
+		return nil, fmt.Errorf("%w: %v", engerrors.ErrUnknownPayload, id)
 	}
 
 	timeout := b.buildTimeout

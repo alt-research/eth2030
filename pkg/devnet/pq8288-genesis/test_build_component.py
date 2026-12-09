@@ -9,6 +9,16 @@ import build_component as build
 
 
 class BuildControls(unittest.TestCase):
+    def test_rpc_update_requires_an_immutable_qualified_sdk_image(self):
+        identity = 'sha256:'+'ab'*32
+        args = build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture',
+                             qualified_native_image=identity)
+        self.assertIn('QUALIFIED_NATIVE_IMAGE='+identity, args)
+        self.assertIn('QUALIFIED_NATIVE_TAG=eth2030-qualified-sdk:'+'ab'*32, args)
+        for bad in ['mutable:latest', 'sha256:'+'ab'*31, 'sha256:'+'GG'*32]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture', qualified_native_image=bad)
+
     def test_source_release_and_native_dora_profile_are_explicit(self):
         args = build.command(Path('/source'), Path('/recipe'), 'a'*40, 'native:fixture',
                              pq_profile='eip8288-7188434f-pq780d3d1f-il-v1', release_source=True)

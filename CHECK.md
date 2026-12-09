@@ -1,5 +1,12 @@
 ## Native retained CL repair and functional launch
 
+### Expanded RPC and Dora audit (December 9, 2026)
+
+- [ ] Capture the current owned network and enumerate actual EL/Engine/CL methods and Dora routes from source.
+- [ ] Verify canonical cross-endpoint data, JSON quantity/DATA/null/error/batch behavior, transaction/receipt/block relations, historical state and supported proof/material APIs using bounded requests.
+- [ ] Check Dora pages, API fields, pagination, native authentication/aggregation and original downloads against both EL/CL peers; inspect rendered pages where useful.
+- [ ] Preserve and diagnose anomalies, add regression tests for any fixes, run appropriate checks, and commit sanitized evidence and updated plans without changing expected roots, used histories or prover settings.
+
 ### Resumed live verification (December 9, 2026)
 
 - [x] Capture current source/image/genesis bindings, all owned service states, paired EL/CL heads, finality, aggregator readiness and relevant error logs.

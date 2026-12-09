@@ -318,6 +318,7 @@ func (args *CallArgs) GetData() []byte {
 
 // FilterCriteria contains parameters for log filtering.
 type FilterCriteria struct {
+	BlockHash *types.Hash  `json:"blockHash,omitempty"`
 	FromBlock *BlockNumber `json:"fromBlock"`
 	ToBlock   *BlockNumber `json:"toBlock"`
 	Addresses []string     `json:"address"`

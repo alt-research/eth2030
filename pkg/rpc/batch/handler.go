@@ -179,7 +179,14 @@ func (bh *BatchHandler) ExecuteParallelContext(ctx context.Context, requests []B
 		responses[i] = BatchResponse{JSONRPC: "2.0", ID: req.ID, Error: &rpctypes.RPCError{Code: -32000, Message: ctx.Err().Error()}}
 	}
 	wg.Wait()
-	return responses
+	visible := make([]BatchResponse, 0, len(responses))
+	for i, req := range requests {
+		if len(req.ID) == 0 && req.JSONRPC == "2.0" && req.Method != "" && (req.decodeError == nil || req.decodeError.Code == rpctypes.ErrCodeInvalidParams) {
+			continue
+		}
+		visible = append(visible, responses[i])
+	}
+	return visible
 }
 
 func isAdminMethod(method string) bool {
@@ -233,6 +240,12 @@ func (bh *BatchHandler) executeOne(req BatchRequest) BatchResponse {
 }
 
 func (bh *BatchHandler) executeOneContext(ctx context.Context, req BatchRequest) BatchResponse {
+	if req.decodeError != nil {
+		return BatchResponse{JSONRPC: "2.0", ID: req.ID, Error: req.decodeError}
+	}
+	if !rpctypes.ValidRequestID(req.ID) {
+		return BatchResponse{JSONRPC: "2.0", Error: &rpctypes.RPCError{Code: rpctypes.ErrCodeInvalidRequest, Message: "invalid request id"}}
+	}
 	if req.JSONRPC != "2.0" {
 		return BatchResponse{
 			JSONRPC: "2.0",

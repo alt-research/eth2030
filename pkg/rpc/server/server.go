@@ -212,15 +212,18 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var req rpctypes.Request
-	if err := json.Unmarshal(body, &req); err != nil {
-		writeError(w, nil, rpctypes.ErrCodeParse, "invalid JSON")
+	decoded, decodeErr := rpctypes.DecodeRequest(body)
+	if decodeErr != nil {
+		writeDecodeError(w, decoded, decodeErr)
 		return
 	}
+	req := *decoded
 
 	req = *req.WithContext(r.Context())
 	if !methodAllowed(req.Method, s.allowedModules) {
-		writeJSON(w, methodUnavailableResponse(req.Method))
+		resp := methodUnavailableResponse(req.Method)
+		resp.ID = req.ID
+		writeRPCResponse(w, &req, resp)
 		return
 	}
 
@@ -235,7 +238,27 @@ func (s *Server) handleRPC(w http.ResponseWriter, r *http.Request) {
 	default:
 		resp = s.api.HandleRequest(&req)
 	}
+	writeRPCResponse(w, &req, resp)
+}
+
+func writeRPCResponse(w http.ResponseWriter, req *rpctypes.Request, resp *rpctypes.Response) {
+	if len(req.ID) == 0 {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
 	writeJSON(w, resp)
+}
+
+func writeDecodeError(w http.ResponseWriter, req *rpctypes.Request, err *rpctypes.RPCError) {
+	if req != nil && len(req.ID) == 0 && err.Code == rpctypes.ErrCodeInvalidParams {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	var id json.RawMessage
+	if req != nil {
+		id = req.ID
+	}
+	writeError(w, id, err.Code, err.Message)
 }
 
 // isAdminMethod reports whether the JSON-RPC method belongs to the admin namespace.
@@ -590,21 +613,26 @@ func (s *ExtServer) handleRPC(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !json.Valid(body) {
+		writeError(w, nil, rpctypes.ErrCodeParse, "invalid JSON")
+		return
+	}
 	if rpcbatch.IsBatchRequest(body) {
 		s.handleBatch(w, r.Context(), body)
 		return
 	}
 
-	var req rpctypes.Request
-	if err := json.Unmarshal(body, &req); err != nil {
+	decoded, decodeErr := rpctypes.DecodeRequest(body)
+	if decodeErr != nil {
 		rpcLog.Debug("rpc_parse_error",
 			"event", "rpc_parse_error",
 			"remote", r.RemoteAddr,
-			"error", err,
+			"error", decodeErr,
 		)
-		writeError(w, nil, rpctypes.ErrCodeParse, "invalid JSON")
+		writeDecodeError(w, decoded, decodeErr)
 		return
 	}
+	req := *decoded
 
 	// Capture seq after method is known; used to correlate start/done entries.
 	seq := s.requestCount.Load()
@@ -619,7 +647,9 @@ func (s *ExtServer) handleRPC(w http.ResponseWriter, r *http.Request) {
 	// Namespace allowlist (--http.api). Denied methods report the same
 	// geth-style "not available" error as unknown methods.
 	if !methodAllowed(req.Method, s.config.AllowedModules) {
-		writeJSON(w, methodUnavailableResponse(req.Method))
+		resp := methodUnavailableResponse(req.Method)
+		resp.ID = req.ID
+		writeRPCResponse(w, &req, resp)
 		return
 	}
 
@@ -668,7 +698,7 @@ func (s *ExtServer) handleRPC(w http.ResponseWriter, r *http.Request) {
 			"latency_ms", latency.Milliseconds(),
 		)
 	}
-	writeJSON(w, resp)
+	writeRPCResponse(w, &req, resp)
 }
 
 func (s *ExtServer) handleBatch(w http.ResponseWriter, ctx context.Context, body []byte) {
@@ -685,6 +715,10 @@ func (s *ExtServer) handleBatch(w http.ResponseWriter, ctx context.Context, body
 		"count", len(responses),
 		"latency_ms", time.Since(batchStart).Milliseconds(),
 	)
+	if len(responses) == 0 {
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
 	writeJSON(w, responses)
 }
 

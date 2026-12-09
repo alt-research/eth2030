@@ -1,6 +1,7 @@
 package rpc
 
 import (
+	"github.com/eth2030/eth2030/core/types"
 	"math/big"
 	"testing"
 
@@ -69,6 +70,7 @@ func TestEthGetLogs_ClampsToHeadAndCapsRange(t *testing.T) {
 // capped and validated.
 func TestEthFeeHistoryRewardPercentileLimits(t *testing.T) {
 	mb := testutil.NewMockBackend()
+	mb.Blocks[42] = types.NewBlock(mb.Headers[42], nil)
 	api := NewEthAPI(mb)
 
 	// Too many percentiles.

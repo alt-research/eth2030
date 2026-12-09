@@ -64,6 +64,9 @@ func (api *EthAPI) executionAPI(req *Request) *EthAPI {
 
 // HandleRequest dispatches a JSON-RPC request to the appropriate method.
 func (api *EthAPI) HandleRequest(req *Request) *Response {
+	if err := validateReadParams(req); err != nil {
+		return errorResponse(req.ID, ErrCodeInvalidParams, err.Error())
+	}
 	switch req.Method {
 	case "zkvm_proveExecution", "zkvm_getProof", "zkvm_cancelProof", "zkvm_verifyExecution":
 		return api.canonicalProofRequest(req)
@@ -596,12 +599,12 @@ func (api *EthAPI) feeHistory(req *Request) *Response {
 		result.BlobGasUsedRatio = nil
 	}
 
-	// If reward percentiles are requested, return default priority fee for each.
+	// Reward percentiles describe actual historical settlement, not suggestions.
 	if len(rewardPercentiles) > 0 {
 		for i := oldest; i <= newestNum; i++ {
-			rewards := make([]string, len(rewardPercentiles))
-			for j := range rewardPercentiles {
-				rewards[j] = encodeBigInt(defaultPriorityFee)
+			rewards, err := api.feeHistoryRewards(i, rewardPercentiles)
+			if err != nil {
+				return errorResponse(req.ID, -32002, err.Error())
 			}
 			result.Reward = append(result.Reward, rewards)
 		}
@@ -705,6 +708,7 @@ func (api *EthAPI) createAccessList(req *Request) *Response {
 // criteriaToQuery converts a JSON-RPC FilterCriteria to an internal FilterQuery.
 func criteriaToQuery(c FilterCriteria, backend Backend) FilterQuery {
 	var q FilterQuery
+	q.BlockHash = c.BlockHash
 
 	if c.FromBlock != nil {
 		var from uint64
@@ -951,6 +955,13 @@ func (api *EthAPI) getLogs(req *Request) *Response {
 	if err := json.Unmarshal(req.Params[0], &criteria); err != nil {
 		return errorResponse(req.ID, ErrCodeInvalidParams, err.Error())
 	}
+	var selected *types.Header
+	if criteria.BlockHash != nil {
+		selected = api.backend.HeaderByHash(*criteria.BlockHash)
+		if selected == nil {
+			return &Response{JSONRPC: "2.0", ID: req.ID, Error: &RPCError{Code: -32000, Message: "Block not found.", Data: criteria.BlockHash.Hex()}}
+		}
+	}
 
 	// Determine block range
 	current := api.backend.CurrentHeader()
@@ -999,6 +1010,9 @@ func (api *EthAPI) getLogs(req *Request) *Response {
 		}
 		toBlock = n
 	}
+	if selected != nil {
+		fromBlock, toBlock = selected.Number.Uint64(), selected.Number.Uint64()
+	}
 	if fromBlock > toBlock {
 		return successResponse(req.ID, []*RPCLog{})
 	}
@@ -1039,6 +1053,9 @@ func (api *EthAPI) getLogs(req *Request) *Response {
 			}
 		}
 		header := api.backend.HeaderByNumber(BlockNumber(blockNum))
+		if selected != nil {
+			header = selected // EIP-234 also allows a known noncanonical hash.
+		}
 		if header == nil {
 			continue
 		}

@@ -2,6 +2,7 @@ package rpc
 
 import (
 	"encoding/json"
+	"github.com/eth2030/eth2030/core/types"
 	"testing"
 
 	"github.com/eth2030/eth2030/rpc/internal/testutil"
@@ -209,7 +210,9 @@ func TestAPI_EthFeeHistory(t *testing.T) {
 
 // TestAPI_EthFeeHistory_WithRewardPercentiles tests fee history with reward percentiles.
 func TestAPI_EthFeeHistory_WithRewardPercentiles(t *testing.T) {
-	api := NewEthAPI(testutil.NewMockBackend())
+	backend := testutil.NewMockBackend()
+	backend.Blocks[42] = types.NewBlock(backend.Headers[42], nil)
+	api := NewEthAPI(backend)
 	resp := callRPC(t, api, "eth_feeHistory", "0x1", "latest", []float64{25.0, 75.0})
 	if resp.Error != nil {
 		t.Fatalf("unexpected error: %s", resp.Error.Message)

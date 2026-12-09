@@ -17,7 +17,7 @@ multi-key workload helper. The default branches may not contain unmerged work.
 | A genuinely new network with fresh keys | Sections 2–9; `create` requires a nonexistent path |
 | An existing running campaign | Load its environment in section 10 and inspect it; do not run `create` or `start` again |
 | An existing cleanly stopped campaign | Section 10; reuse its original root, images, histories, and fences |
-| A CL or Dora binary upgrade | Section 12 |
+| An EL, CL or Dora binary upgrade | Section 12 |
 | A complete stopped snapshot and recovery rehearsal | Section 11 |
 
 Contents: [Protocol and ports](#1-protocol-identity-and-topology) ·
@@ -910,9 +910,42 @@ there is no new `dora_upgrades` entry to verify. A stopped upgrade does not star
 Dora; run normal campaign startup before checking HTTP. Re-run the explorer
 audits after a changed running deployment.
 
-The runner has no general EL-upgrade action. An EL replacement needs its own
-reviewed compatibility and retained-data procedure; do not force it by editing
-the campaign's frozen identity.
+### EL RPC repair with the already qualified SDK
+
+This path is for a reviewed compatible Go/RPC repair. It preserves the exact
+qualified SDK worker and offline signer; it does not authorize changing consensus
+rules, database formats, SDK pins or genesis. Use the full build in section 4 for
+a cold deployment or an SDK change. Archive the reviewed replacement EL commit
+as in section 3, then use the old campaign image as an immutable local base:
+
+```bash
+export PQ_QUALIFIED_EL_IMAGE="$(docker image inspect --format '{{.Id}}' "$PQ_EL_IMAGE")"
+export PQ_EL_IMAGE="eth2030:rpc-${PQ_EL_REV:0:12}"
+"$PQ_PY" "$PQ_BUILD_TOOL" "${PQ_VM_ARGS[@]}" \
+  --context "$PQ_BUILD/el/pkg" \
+  --dockerfile "$PQ_BUILD/el/pkg/devnet/pq8288-genesis/Dockerfile.native-el-rpc" \
+  --source-revision "$PQ_EL_REV" --image "$PQ_EL_IMAGE" \
+  --qualified-native-image "$PQ_QUALIFIED_EL_IMAGE" \
+  > "$PQ_BUILD/el-rpc-build.log" 2>&1
+"$PQ_PY" "$PQ_OPS" stop --root "$PQ_ROOT" > "$PQ_RUN/el-upgrade-stop.json"
+"$PQ_PY" "$PQ_EL/pkg/devnet/pq8288-genesis/native_recovery.py" snapshot \
+  --root "$PQ_ROOT" --snapshot "$PQ_RUN/el-upgrade-snapshot" \
+  > "$PQ_RUN/el-upgrade-snapshot.json"
+"$PQ_PY" "$PQ_OPS" upgrade-el --root "$PQ_ROOT" --el-image "$PQ_EL_IMAGE" \
+  --snapshot "$PQ_RUN/el-upgrade-snapshot" > "$PQ_RUN/el-upgrade.json"
+"$PQ_PY" "$PQ_OPS" start --root "$PQ_ROOT" > "$PQ_RUN/el-upgrade-start.json"
+"$PQ_PY" "$PQ_OPS" status --root "$PQ_ROOT" > "$PQ_RUN/el-upgrade-status.json"
+```
+
+**Expected:** a fresh complete stopped snapshot, exact current source tree and
+clean service identities, matching source labels/files and all three actual Go
+executables, and unchanged worker/offline-signer checksums. The operation updates
+only the EL image references and upgrade receipt. It neither initializes history
+nor starts services. Keep all output outside `PQ_ROOT` between snapshot and
+upgrade: any intervening inventory change requires a new snapshot. After restart,
+verify old receipts and roots, all immutable reservations and monotonic fences,
+new authenticated duties and advancing finality. Do not restore an older signing
+snapshot after any fresh signatures have been created.
 
 ## 13. Troubleshooting and acceptance boundaries
 

@@ -30,7 +30,8 @@ def build_environment(profile=None):
 
 
 def command(context, dockerfile, revision, image, repository=None, environment=None,
-            rust_features=None, lcli_features=None, cargo_jobs=None, pq_profile=None, release_source=False):
+            rust_features=None, lcli_features=None, cargo_jobs=None, pq_profile=None, release_source=False,
+            qualified_native_image=None):
     if len(revision) != 40 or any(c not in '0123456789abcdef' for c in revision):
         raise ValueError('build requires the full source commit')
     args = ['docker', 'build', '--progress', 'plain', '-f', str(dockerfile),
@@ -52,6 +53,11 @@ def command(context, dockerfile, revision, image, repository=None, environment=N
         args += ['--build-arg', 'PQ_PROFILE='+pq_profile]
     if release_source:
         args += ['--build-arg', 'release='+revision]
+    if qualified_native_image is not None:
+        if not re.fullmatch(r'sha256:[0-9a-f]{64}', qualified_native_image):
+            raise ValueError('qualified SDK image requires an immutable local image ID')
+        args += ['--build-arg', 'QUALIFIED_NATIVE_IMAGE='+qualified_native_image]
+        args += ['--build-arg', 'QUALIFIED_NATIVE_TAG=eth2030-qualified-sdk:'+qualified_native_image[7:]]
     for name in PROXIES:
         if (environment or {}).get(name):
             # Docker's predefined proxy arguments are supplied from the child
@@ -73,12 +79,29 @@ def main():
     parser.add_argument('--cargo-jobs', type=int)
     parser.add_argument('--pq-profile')
     parser.add_argument('--release-source', action='store_true')
+    parser.add_argument('--qualified-native-image')
     args = parser.parse_args()
     environment = build_environment(args.colima_profile)
     invocation = command(args.context, args.dockerfile, args.source_revision,
                          args.image, args.source_repository, environment,
-                         args.rust_features, args.lcli_features, args.cargo_jobs, args.pq_profile, args.release_source)
-    raise SystemExit(subprocess.run(invocation, env=environment).returncode)
+                         args.rust_features, args.lcli_features, args.cargo_jobs, args.pq_profile, args.release_source,
+                         args.qualified_native_image)
+    if args.qualified_native_image:
+        # BuildKit resolves a local named base reliably. The unique tag embeds
+        # the required image ID; verify it before and after the build.
+        tag = 'eth2030-qualified-sdk:'+args.qualified_native_image[7:]
+        subprocess.run(['docker', 'tag', args.qualified_native_image, tag], check=True, env=environment)
+        actual = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}', tag],
+                                         text=True, env=environment).strip()
+        if actual != args.qualified_native_image:
+            raise ValueError('qualified SDK base tag differs from its required image ID')
+    result = subprocess.run(invocation, env=environment)
+    if args.qualified_native_image:
+        actual = subprocess.check_output(['docker', 'image', 'inspect', '--format', '{{.Id}}', tag],
+                                         text=True, env=environment).strip()
+        if actual != args.qualified_native_image:
+            raise ValueError('qualified SDK base tag changed during the build')
+    raise SystemExit(result.returncode)
 
 
 if __name__ == '__main__':

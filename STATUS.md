@@ -1,3 +1,25 @@
+## 2026-12-09: Expanded live RPC and explorer audit (repair qualification)
+
+The retained native network was queried through both ELs, authenticated Engine
+and both CLs. The initial EL matrix contains382 requests;34 full transaction
+contexts have matching transaction/receipt/block relations and peers. Sixteen
+account/storage proofs independently verify against actual historical header
+state roots. Positive CL endpoints and exact historical state/PTC routes work.
+
+Observed defects are addressed with regressions: strict address/hash/storage
+validation, EIP234 exact-block log filtering, actual gas-weighted historical fee
+rewards, JSON-RPC envelope/ID/notification handling, and Engine unknown-payload
+error propagation from the real cache backend. No expected root or original
+assertion is changed. Old incomplete RPC mock bodies and abbreviated filter
+inputs now provide the valid data their existing assertions require.
+
+Dora separately repairs native mode5 overview wording and exact-root historical
+PTC membership. Local RPC race and Dora affected-package race tests pass. A
+stopped-snapshot/source/SDK-bound EL replacement command and source-bound Go-only
+image build preserve the already qualified cryptographic executables. Live
+replacement and after-repair acceptance are still pending at this commit; final
+hosted CI and remaining IL/lifecycle gates remain open.
+
 ## 2026-12-09: Resumed native devnet verification and recovery
 
 The [live reverification report](docs/reviews/draft8288-runtime/native-reverification-20261209/README.md)

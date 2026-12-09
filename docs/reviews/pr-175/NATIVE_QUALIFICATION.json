@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-10",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "c2030514f0dc91add9b1185f9e9f13304d481abe",
+  "tested_worktree_base": "66a671abba00e8fe8277b363e9e88d3ea37202ae",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -30,7 +30,7 @@
   },
   "run": {
     "named": {
-      "pass": 50572,
+      "pass": 50574,
       "skip": 240
     },
     "packages": {
@@ -39,15 +39,15 @@
     },
     "completed_packages": 512,
     "logs": [
-      "d9aeddfeba16d65a9a3e05fe39c383fdec1e0f5b73faa0e3b4308a00f4251531",
-      "ad6a1165d79dd3ca80eb07a2a8d9bcd72ba510887d15444f5b054c18f3d72459"
+      "0bbb6b2a52dd0b8156f2263fc646f96776bd973e1219166e07782918dbbb06eb",
+      "458026e98216bafe67e3d4dd96524c8677bb210be3e3263ffaf2bca6f86c4524"
     ]
   },
   "runs": [
     {
-      "log_sha256": "d9aeddfeba16d65a9a3e05fe39c383fdec1e0f5b73faa0e3b4308a00f4251531",
+      "log_sha256": "0bbb6b2a52dd0b8156f2263fc646f96776bd973e1219166e07782918dbbb06eb",
       "named": {
-        "pass": 25286,
+        "pass": 25287,
         "skip": 120
       },
       "packages": {
@@ -57,9 +57,9 @@
       "completed_packages": 256
     },
     {
-      "log_sha256": "ad6a1165d79dd3ca80eb07a2a8d9bcd72ba510887d15444f5b054c18f3d72459",
+      "log_sha256": "458026e98216bafe67e3d4dd96524c8677bb210be3e3263ffaf2bca6f86c4524",
       "named": {
-        "pass": 25286,
+        "pass": 25287,
         "skip": 120
       },
       "packages": {
@@ -2286,8 +2286,8 @@
     "pkg/node/dependency8288_genesis_test.go": "e3270080e13e2183b986b916f0b079650a82f1f45e626c26c155997f7b0b46d3",
     "pkg/node/dependency8288_journal.go": "5588bca64da5dc248451b5f3045d02071c509d0b8d0bcd3035064e13b2924330",
     "pkg/node/dependency8288_native_test.go": "9f7824c7592836b76f48c6ec5290c81c60cf9ff6e90e9e7696110e8a90410d0f",
-    "pkg/node/dependency8288_peer.go": "6edf6eda6f77463c1e4cd14a166eb6b2b40d33e4fd7843fb9c78327c73fd7fc6",
-    "pkg/node/dependency8288_peer_test.go": "44b8362ad13acaabdf7de530fdda8ac781b810529200ae09aa34fcd9970ed34c",
+    "pkg/node/dependency8288_peer.go": "464d68c67fe15d42a5d42a3b8966ff6077ae71df864bf135e5baedfee15b3639",
+    "pkg/node/dependency8288_peer_test.go": "850bfc2a47037f3a8e9a7ed638628d824529199ce7b78761a6f562b30fdf8c66",
     "pkg/node/dependency8288_worker_transport_test.go": "93865aedcee1b976abc6557e68b474a161b8d0a96bbb628949e132ef87605690",
     "pkg/node/dependency_8504_integration_test.go": "2b2189647ef5cdb1adb78ee89ea5ba50ca8ac49aa930041a1fbff543d37270ba",
     "pkg/node/engine_timeout_test.go": "fbc97d3a0341a98b6a40b2a4f2c45e0dc5cb7090e7b9ed318b9ff9820b9aef46",
@@ -3325,7 +3325,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "8853cac02034b27db51ffb467ab82627bfe54cd9a9d3be9dd0127ed452e2ba41",
+  "source_fingerprint": "491ed0f7813f370173dc04fa4d4bfad8b6ad0704117c1161993040dc80f7cacd",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

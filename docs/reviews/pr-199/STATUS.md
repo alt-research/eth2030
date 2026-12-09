@@ -48,3 +48,17 @@ The eleven previous reports remain byte-identical to their c2030514 Git blobs un
 The locked baseline SHA-256 remains cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b. Runtime, reference and spec files are unchanged from c2030514. General CI now runs for stacked PR targets. The native PQ job has a 60-minute runner budget for release compilation and both complete native campaigns; per-test/consensus deadlines and all assertions remain unchanged.
 
 Paired GPU head 3ff69d05 passed the full LeanSPHINCS build and axiom-footprint check after guarded swap setup. All 56 other checks passed; the complete LeanVM kernel/Rust/guest gate remains running. Neither PR is merged, and full independent devnet acceptance has not started.
+
+## Native CI recovery finding
+
+Both native architecture jobs exposed a real dep5 backlog bug. Slow local verification let correctly paced announcements accumulate in the transport; the receiver interpreted processing-time bursts as wire-rate violations and disconnected pending recovery. The new receiver retains the same admission spacing, packet/cache bounds and all deadlines, waits before admitting more work, and handles already-pending announcements before pacing. It changes no proof verification or consensus root.
+
+The queued-reference regression failed on the old code with `dep5 wrapper rate exceeded`, then passed five times with race enabled. Existing genuine SDK/RLPx, full-wrapper recovery, aggregate-only persistence and history-import tests passed three times per worker transport on x86 (race) and Linux ARM, using the original pinned SDK verifiers. Full default/race/PQ requalification is running again for these two changed Go files. No test or expected value was removed or changed.
+
+## Peer recovery qualification, 2026-12-10
+
+The complete default and race executions each passed 25,287 named tests across all 256 main-module packages after the backpressure fix. All 233 native PQ laboratory tests passed across eight packages, with zero skips. The 120 existing optional main-module exclusions retain their actual explanations. Vet, both source-stamped CLI builds and all twelve unchanged native/upstream baseline cases passed. All 182 Python checker and tamper regressions passed normally and under optimization; every unchanged source and acceptance checker passed.
+
+The tested source is `66a671ab` with the two changed peer Go files recorded in the complete input inventory. Build stamps identify that source base; exact tested file hashes identify the patch. The eleven prior reports from `66a671ab` are preserved byte for byte under `ci-native-recovery-history/` and independently match the original Git blobs. The earlier `ci-evidence-history/` archive remains intact. The locked baseline SHA-256 remains `cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b`.
+
+No native test assertion, consensus deadline, expected root, SDK executable or local verification requirement changed. Final-head hosted CI remains the prerequisite for complete independent devnet acceptance; no network restart is inferred from these execution receipts.

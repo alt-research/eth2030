@@ -18,3 +18,8 @@
 - [ ] Resolve paired Lean memory and runner routing, with all kernel checks retained.
 - [ ] Observe all required checks passing on both final PR heads.
 - [ ] Then run complete independent devnet acceptance with mandatory local verification.
+
+- [x] Reproduce the native x86/ARM RLPx recovery failures with a failing queued-reference regression.
+- [x] Preserve the admission frequency and all crypto/timeout assertions while pacing backlog processing.
+- [x] Run race regressions five times and actual SDK/RLPx recovery three times per transport on x86 and ARM.
+- [x] Re-run complete suites and regenerate evidence for the peer backpressure change before final CI.

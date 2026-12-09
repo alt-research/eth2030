@@ -399,6 +399,7 @@ if hashlib.sha256(backup.read_bytes()).hexdigest() != u['backup_sha256']:
     raise SystemExit('Dora backup digest differs')
 print('complete Dora backup verified:', u['replacement'])
 PYVERIFY
+PQ_PORT_OFFSET=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["port_offset"])' "$PQ_ROOT/native-campaign.json")
 curl --fail --silent "http://127.0.0.1:$((50080 + PQ_PORT_OFFSET))/" >/dev/null
 curl --fail --silent "http://127.0.0.1:$((50080 + PQ_PORT_OFFSET))/pqc" >/dev/null
 "$PQ_BUILD/venv/bin/python" "$PQ_OPS" status --root "$PQ_ROOT"

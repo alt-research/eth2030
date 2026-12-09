@@ -2567,3 +2567,9 @@ and fully privately backed up (SHA25687c79552381991ab64f3eb0b58150c08615718ed4de
 before qualification of that repair. Whole-network/hosted-CI acceptance remains
 false; no prover tuning or root changes. Dora48affe91 is deployed with complete
 IL/native signed-bid retention; all-page/genuine builder peer audits remain open.
+
+Adding a separate multi-dependency functional gate to the already successful
+11-case workload: two genuine stateless keys/claims in one declaration and one
+canonical block, actual mode0 and mode1 wrappers plus missing-claim rejection.
+Use existing EL stateless keys and immutable offline helper; no additional
+genesis, funds/state injection, CL key initialization or prover tuning.

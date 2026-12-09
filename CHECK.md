@@ -1172,3 +1172,13 @@ Detailed gate ownership and negative controls are in
 - [x] Add an owned-Dora-only upgrade with explicit source/profile identity, clean exit, complete explorer-data backup and SQLite integrity check.
 - [x] Preserve EL/CL/VC/builder images, used genesis, signed inputs, histories and fences; support stopped campaigns without starting services.
 - [x] Test backup/error/no-op/stopped behavior and document each verification step before use.
+
+### Actual multi-dependency aggregation
+
+- [ ] Extend functional acceptance with a transaction declaring two genuine leanSPHINCS key/message claims in one mode5 frame (6000 execution gas), exercising both wrapper modes.
+- [ ] Use the existing two stateless EL wallet keys through the hash-qualified offline signer; never touch XMSS histories/fences or a used genesis.
+- [ ] Require actual canonical two-claim block proof, both EL receipts/state and real SDK/body/CL checks; reject an incomplete aggregate statement.
+
+Basis: latest EIP8288 frame triples, deduplicated dependencies, wrapper modes0/1
+and recursive block validity. The completed11-case workload remains unchanged.
+This adds functional coverage, with no prover optimization or timing SLA gate.

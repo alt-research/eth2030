@@ -2513,3 +2513,15 @@ remains pending the qualified CL restart; no fixture or mock is counted as live
 acceptance. All22 native operations/audit/workload unit cases pass normally and
 under Python -O. The workload retains exclusive durable public inputs and refuses
 changed identity/results; no prover performance settings are changed.
+
+The native workload now has11 positive cases, including a real pending-transaction
+ID reference upgrade from complete mode0 material to a mode1 wrapper. Reference
+admission is durably recorded; a later canonical receipt alone cannot substitute
+for a missing reference-admission observation. Added live negative gates cover
+wrong recent-root content, expired PROOF validation and a newly signed replay of
+an exhausted single-use key, checking unchanged nonce domains/body effects.
+Worker/admission exhaustion remains unavailability rather than a successful
+negative control. Cached recursive artifacts must still match the exact expected
+claim union/keep and pass the real SDK. All22 native unit cases still pass normally
+and under -O. The11 live cases and all paired state/SDK checks remain pending
+production CL startup; no existing expected root or prover setting is edited.

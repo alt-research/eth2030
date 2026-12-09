@@ -151,7 +151,7 @@ class Campaign:
             if not isinstance(error, dict) or 'result' in result or not isinstance(error.get('code'), int):
                 raise ValueError('negative control unexpectedly admitted: '+name)
             message = str(error.get('message', '')).lower()
-            if not message or any(word in message for word in ['timeout', 'timed out', 'busy', 'exhausted', 'internal error']) or ('unavailable' in message and not (reference_missing and 'transaction reference unavailable' in message)):
+            if not message or any(word in message for word in ['timeout', 'timed out', 'busy', 'admission exhausted', 'worker exhausted', 'internal error']) or ('exhausted' in message and ('nonce' not in message or any(word in message for word in ['worker','admission','budget','queue']))) or ('unavailable' in message and not (reference_missing and 'transaction reference unavailable' in message)):
                 raise ValueError('negative control hit unavailability instead of rejection: '+name)
             errors.append(error)
         result = {'case': name, 'method': method, 'request_hash': request_hash, 'both_execution_clients_rejected': True, 'errors': errors}
@@ -222,7 +222,8 @@ class Campaign:
         return result
 
     def run_case(self, name, *, kind='dependency', keyed=None, single_use=False, mode=0,
-                 conditions=None, assertions=None, value=7, rollback=False, calls=None):
+                 conditions=None, assertions=None, value=7, rollback=False, calls=None,
+                 expect_rejection=False, reference=False):
         print(json.dumps({'case': name, 'phase': 'starting'}), flush=True)
         wallet = self.value['wallets'][0 if kind == 'dependency' else 1]
         recipient = '0x'+verify.digest(verify.data(self.value['genesis_validators_root'])+name.encode())[-20:].hex()
@@ -237,14 +238,14 @@ class Campaign:
             nonce = self.integer(1, 'eth_getTransactionCount', [wallet['address'], 'latest'])
             if keyed:
                 values = [self.integer(1, 'eth_getStorageAt', [NONCE_MANAGER, '0x'+verify.digest(verify.data(wallet['address']).rjust(32,b'\x00')+int(k,0).to_bytes(32,'big')).hex(), 'latest']) for k in keyed]
-                if len(set(values)) != 1 or single_use and values[0] != 0:
+                if len(set(values)) != 1 or single_use and values[0] != 0 and not expect_rejection:
                     raise ValueError('selected nonce domains do not share an available sequence')
                 sequence = MAX_SEQUENCE if single_use else values[0]
             else:
                 sequence = nonce
             if self.rpc(1, 'eth_getCode', [recipient, 'latest']) != '0x':
                 raise ValueError('workload recipient unexpectedly has code')
-            before = {'account_nonce': nonce, 'recipient': recipient,
+            before = {'account_nonce': nonce, 'keyed_values': values if keyed else [], 'recipient': recipient,
                       'recipient_balance': self.integer(1, 'eth_getBalance', [recipient, 'latest'])}
             spec = {'kind': kind, 'sender': wallet['address'], 'nonce_seq': sequence, 'nonce_keys': keyed or [],
                     'conditions': conditions or [], 'assertions': assertions or [],
@@ -263,10 +264,50 @@ class Campaign:
         if kind == 'dependency':
             transaction = wrapper(signed, None if artifact is None else base64.b64decode(artifact['Proof'], validate=True))
         method = 'eth_sendDependencyWrapper8288' if kind == 'dependency' else 'eth_sendRawTransaction'
-        if not self.rpc(1, 'eth_getTransactionReceipt', [signed['id']]):
+        if expect_rejection:
+            result = self.reject(name, method, [transaction])
+            for index in [1,2]:
+                if self.integer(index,'eth_getTransactionCount',[wallet['address'],'latest']) != before['account_nonce']:
+                    raise ValueError('rejected transaction consumed account nonce')
+                if self.integer(index,'eth_getBalance',[before['recipient'],'latest']) != before['recipient_balance']:
+                    raise ValueError('rejected transaction retained body effects')
+                for key, expected in zip(spec['nonce_keys'],before['keyed_values']):
+                    storage=verify.digest(verify.data(wallet['address']).rjust(32,b'\x00')+int(key,0).to_bytes(32,'big'))
+                    if self.integer(index,'eth_getStorageAt',[NONCE_MANAGER,'0x'+storage.hex(),'latest']) != expected:
+                        raise ValueError('rejected transaction consumed selected nonce key')
+            print(json.dumps(result),flush=True)
+            return result, signed
+        reference_path = self.directory/(name+'-reference-admitted.json')
+        existing_receipt = self.rpc(1, 'eth_getTransactionReceipt', [signed['id']])
+        if reference and existing_receipt and not reference_path.exists():
+            raise ValueError('consumed transaction has no retained reference admission evidence: '+name)
+        if not existing_receipt:
+            if reference:
+                if artifact is None:
+                    raise ValueError('reference workload requires a real mode1 artifact')
+                # Timing only, never a substitute for SLOTNUM in consensus/state checks.
+                # Keep the authenticated reference upgrade away from an ordinary slot boundary.
+                genesis=int(native.rest(self.value,1,'/eth/v1/beacon/genesis')['data']['genesis_time'])
+                deadline=time.monotonic()+self.timeout
+                while not 5 <= (time.time()-genesis)%native.SLOT_SECONDS <= 20:
+                    if time.monotonic() >= deadline:
+                        raise ValueError('pending-reference submission interval unavailable')
+                    time.sleep(1)
+                seeded=self.rpc(1,method,[wrapper(signed)])
+                if seeded != [signed['id']]:
+                    raise ValueError('complete original did not seed the actual reference resolver')
+                transaction=wrapper(signed,base64.b64decode(artifact['Proof'],validate=True),reference=True)
             result = self.rpc(1, method, [transaction])
             if result != ([signed['id']] if kind == 'dependency' else signed['id']):
                 raise ValueError('actual admission ID differs')
+            if reference:
+                admission={'id':signed['id'],'mode':1,'reference':signed['id'],
+                           'request_hash':'0x'+verify.digest(verify.data(transaction)).hex()}
+                if reference_path.exists():
+                    if json.loads(reference_path.read_text()) != admission:
+                        raise ValueError('retained reference admission changed')
+                else:
+                    new_json(reference_path,admission)
         receipt, block = self.receipt(signed['id'])
         expected_status = '0x0' if rollback else '0x1'
         if receipt['status'] != expected_status:
@@ -295,6 +336,7 @@ class Campaign:
                     raise ValueError('keyed nonce consumption differs')
         result = {'case': name, 'id': signed['id'], 'block_hash': receipt['blockHash'], 'block_number': int(receipt['blockNumber'],16),
                   'slot': int(block['slotNumber'],16), 'kind': kind, 'wrapper_mode': mode if kind == 'dependency' else None,
+                  'wrapper_reference': reference,
                   'receipt': receipt, 'both_el_canonical_and_state_checked': True, 'signed_input_retained': True}
         output = self.directory/(name+'-result.json')
         if output.exists():
@@ -316,6 +358,7 @@ def run(root, timeout):
     rows = []
     for name, options in [
         ('mode0-transfer', {}), ('mode1-transfer', {'mode':1}),
+        ('mode1-reference-transfer', {'mode':1,'reference':True}),
         ('proof-hasclaim-transfer', {'kind':'proof'}),
         ('mode5-keyed-transfer', {'keyed':['0x82880001']}),
         ('proof-keyed-transfer', {'kind':'proof','keyed':['0x82880002']}),
@@ -342,6 +385,12 @@ def run(root, timeout):
     rows.append(result)
     result,_ = c.run_case('mode5-assert-body-rollback',assertions=[call(4,NONCE_MANAGER,state=0),call(4,RECENT_ROOT,data=reference,state=0)],rollback=True)
     rows.append(result)
+    wrong_root=bytearray(root_hash);wrong_root[-1]^=1
+    c.run_case('bad-recent-root-rejected',kind='proof',expect_rejection=True,
+               conditions=[call(1,RECENT_ROOT,data='0x'+(source+slot.to_bytes(8,'big')+wrong_root).hex(),execution=12000,state=0)])
+    c.run_case('expired-proof-rejected',kind='proof',expect_rejection=True,
+               conditions=[call(1,EXPIRY,data='0x'+(1).to_bytes(8,'big').hex(),execution=1000,state=0)])
+    c.run_case('consumed-single-use-rejected',keyed=['0x82880003'],single_use=True,expect_rejection=True)
     # Merge and prune real previously proved statements; these proofs do not
     # authorize re-execution of already consumed transaction nonces.
     first = json.loads((c.directory/'mode0-transfer-signed.json').read_text())
@@ -355,7 +404,9 @@ def run(root, timeout):
         if row['kind']=='dependency':
             path=c.directory/(row['case']+'-block-audit.json')
             if not path.exists(): new_json(path,audit.audit(root,row['block_hash']))
-    report={'profile':native.PROFILE,'sdk':native.SDK,'cases':rows,'native_transaction_workload_passed':True,
+    report={'profile':native.PROFILE,'sdk':native.SDK,'cases':rows,
+            'rejection_controls':[json.loads(p.read_text()) for p in sorted(c.directory.glob('*-rejected.json'))],
+            'recursive_service_union_and_prune_verified':True,'native_transaction_workload_passed':True,
             'prover_performance_target':'deferred by user','whole_network_and_ci_accepted':False}
     path=c.directory/'workload-report.json'
     if not path.exists(): new_json(path,report)

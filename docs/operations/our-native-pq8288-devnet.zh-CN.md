@@ -293,7 +293,7 @@ python3 - "$PQ_ROOT" <<'PYVERIFY'
 import json,pathlib,sys
 p=pathlib.Path(sys.argv[1])/'captures/native-workload-v1/workload-report.json'
 r=json.loads(p.read_text())
-if not r['native_transaction_workload_passed'] or len(r['cases'])!=10:
+if not r['native_transaction_workload_passed'] or len(r['cases'])!=11:
     raise SystemExit('native transaction workload incomplete')
 if not all(x['both_el_canonical_and_state_checked'] for x in r['cases']):
     raise SystemExit('paired EL canonical/state checks incomplete')
@@ -301,13 +301,14 @@ print([(x['case'],x['id'],x['block_number']) for x in r['cases']])
 PYVERIFY
 ```
 
-验证：mode0/mode1 wrapper、PROOF/HASCLAIM、独立 keyed nonce 与 single-use key、
+验证：mode0/mode1 wrapper、已知交易 ID 的真实引用升级、PROOF/HASCLAIM、独立 keyed nonce 与 single-use key、
 recent-root 的真实写入/校验、PROOF + keyed nonce + recent-root + ASSERT 组合均有
 实际 canonical receipt。ASSERT 失败案例必须回滚 body 转账并跳过后续 assertion，
 保留已成功 validation prefix 的 nonce/payment。两个 EL 的历史余额和 nonce-manager
 槽都必须符合规则；root 用包含它的共识 slot，不能用 timestamp 推算。
 
-mode0/mode1 的坏 witness、重复 dependency、保留 scheme 和未知引用必须返回明确拒绝；
+mode0/mode1 的坏 witness、重复 dependency、保留 scheme、未知引用，以及错误 recent root、
+已过期 PROOF 和已消费 single-use key 都必须返回明确拒绝；
 超时、繁忙或后端不可用不能计为正确拒绝。脚本还通过真实聚合服务生成两个子证明并
 实际合并/裁剪，独立调用固定 SDK 验证结果。每个 mode5 执行块继续接受独立
 header/MPT/交易 ID/真实 proof 和两套 CL 的 XMSS 签名核验。

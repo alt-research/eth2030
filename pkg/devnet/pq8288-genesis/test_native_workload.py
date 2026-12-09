@@ -44,7 +44,7 @@ class NativeWorkloadTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             campaign=workload.Campaign.__new__(workload.Campaign)
             campaign.directory=Path(directory);campaign.value={'port_offset':0}
-            for response in [{'result':['accepted']},{'error':{'code':-32000,'message':'mode5 native worker unavailable'}},{'error':{'code':-32000,'message':'native verifier timed out'}}]:
+            for response in [{'result':['accepted']},{'error':{'code':-32000,'message':'mode5 native worker unavailable'}},{'error':{'code':-32000,'message':'native verifier timed out'}},{'error':{'code':-32000,'message':'mode5 worker admission budget exhausted'}}]:
                 with patch.object(workload.verify,'request',return_value=response):
                     with self.assertRaises(ValueError):campaign.reject('control','method',[])
                 self.assertFalse((Path(directory)/'control-rejected.json').exists())

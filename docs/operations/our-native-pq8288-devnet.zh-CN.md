@@ -495,6 +495,12 @@ curl --fail --silent "http://127.0.0.1:$((50080 + PQ_PORT_OFFSET))/pqc" >/dev/nu
 [最新版8141组合](../designs/eip8141-d44d2fd4/README.md)、
 [PQ780d3d1f](https://github.com/ethereum/consensus-specs/tree/780d3d1f6f2d70e54adf277ae124a53b95011bc2/specs/_features/pq)
 和 [EIP8282的0cac848b版本](https://github.com/ethereum/EIPs/blob/0cac848b7c5e1df0bc9753d510f8eae6867dfea5/EIPS/eip-8282.md)。
+2026-12-09 再核对：8141 更新至 `1f9cc159`，仅把 leanSPHINCS 的规范引用改为
+leanVM `f26be5b1`；该 crate 的全部52个文件与本网络固定 SDK022 完全一致，
+交易布局、genesis 门控和 proving 设置均不变。PQ `901d0903` 的类型边界更新
+已单独纳入 native 解码检查，合法 SSZ 和冻结根值保持不变，profile 名称继续保留。
+原始比较见 [8141记录](../reviews/draft8288-runtime/upstream-eip8141-1f9cc159.json)
+和 [PQ记录](../reviews/draft8288-runtime/upstream-pq-901d0903.json)。
 source pin 的规则差异、私有 IL/coverage、VK/digest 与完整剩余项见
 [当前接入计划](../designs/eip8288-7188434f/SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md)。
 本机完整验收和最终提交全部适用 CI 均通过后才发布 review-ready PR。

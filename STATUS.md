@@ -2622,3 +2622,12 @@ at the newly cited leanVMf26be5b1 exactly match deployed SDK0229d84a9bf and the
 local pinned source, including the production tree905086ff. Record the complete
 blob inventory and primary links inupstream-eip8141-1f9cc159.json. Keep current
 proving settings, private genesis, transaction gate and all root expectations.
+CL functionala959681bc qualification is complete: cargo check/strict Clippy and
+types23, state-processing102, eth2 codec31, targeted real-crypto3+3, complete
+minimal/mainnet network248/244, HTTP45, historicalPQ9 and current SDK019
+activation2 all pass. Complete named suites have zero ignored/filtered cases;
+targeted filters are explicitly recorded. Evidence is committed in the CL's
+native-final-qualification-20261209 directory. Real production shipping is
+retrying a transient Debian503; all nine network services remain stopped until
+source-bound executable checks pass. No prover configuration or expected roots
+change, and whole-network/hosted-CI acceptance remains pending.

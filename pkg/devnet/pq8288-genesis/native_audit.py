@@ -69,7 +69,7 @@ def worker(value, job, expected):
         raise ValueError('real pinned native worker failed; retain operator logs')
     response = json.loads(result.stdout)
     if (response.get('Version') != 3 or response.get('ProofProtocol') != 5
-            or response.get('LeanVMRevision') != native.SDK or response.get('Profile') != native.EL_PROFILE
+            or response.get('LeanVmRevision') != native.SDK or response.get('Profile') != native.EL_PROFILE
             or response.get('Status') != expected or response.get('VerifyingKey') != list(verify.data(value['verifying_key']))):
         raise ValueError('real SDK response or expected verification result differs')
     return response

@@ -13,7 +13,7 @@ import verify
 class NativeAuditTests(unittest.TestCase):
     def test_worker_requests_explicit_one_shot_transport(self):
         value = {'el': {'id': 'source-bound-image'}, 'verifying_key': '0x'+'11'*32}
-        response = {'Version': 3, 'ProofProtocol': 5, 'LeanVMRevision': audit.native.SDK,
+        response = {'Version': 3, 'ProofProtocol': 5, 'LeanVmRevision': audit.native.SDK,
                     'Profile': audit.native.EL_PROFILE, 'VerifyingKey': [17]*32, 'Status': 'valid'}
         with patch.object(audit.subprocess, 'run', return_value=SimpleNamespace(returncode=0, stdout=json.dumps(response))) as run:
             self.assertEqual(audit.worker(value, {'Version': 3, 'Action': 'verify_header'}, 'valid'), response)

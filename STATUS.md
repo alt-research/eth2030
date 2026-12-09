@@ -2472,3 +2472,10 @@ The read-only SDK audit exposed a missing explicit `--serve-one` argument: the
 shipping verifier refuses unspecified transport. Add that argument and an exact
 invocation regression without weakening proof/signature checks. Live SDK
 acceptance and invalid-proof/statement controls remain mandatory.
+
+The explicit one-shot invocation reaches the real worker. Its documented serde
+PascalCase response spells the revision field `LeanVmRevision`; Go's existing
+case-insensitive IPC decoder had hidden the audit's case mismatch. The Python
+auditor now checks the actual wire key against the same pinned SDK, without
+skipping any version/profile/VK/result checks. Its invocation test uses the real
+wire spelling. Independent live cryptographic qualification is rerun below.

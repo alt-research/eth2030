@@ -221,6 +221,60 @@ class Campaign:
         audit.worker(self.value, {'Version':3,'Action':'verify','Proof':result['Proof'],'Claims':result['Claims']}, 'valid')
         return result
 
+    def audit_block(self, row, signed):
+        block=self.rpc(1,'eth_getBlockByHash',[row['block_hash'],False])
+        verify.check_header(block)
+        bodies=[]
+        token=verify.jwt(verify.data('0x'+(self.root/'jwt.hex').read_text().strip()))
+        for index in [1,2]:
+            endpoint=f'http://127.0.0.1:{50002+self.value["port_offset"]+(index-1)*10}'
+            response=verify.rpc(endpoint,'engine_getPayloadBodiesByHashV3',[[row['block_hash']]],token)
+            if len(response)!=1 or not response[0]:
+                raise ValueError('actual retained Engine body unavailable')
+            bodies.append(response[0])
+        if any(body['transactions']!=bodies[0]['transactions'] or body['dependencyProof']!=bodies[0]['dependencyProof'] for body in bodies[1:]):
+            raise ValueError('retained canonical body/proof differs between ELs')
+        wires=bodies[0]['transactions']
+        verify.check_transactions_root(block['transactionsRoot'],wires)
+        statements=[audit.transaction_statement(verify.data(raw)) for raw in wires]
+        identities=[statement['id'] if statement else '0x'+verify.digest(verify.data(raw)).hex() for statement,raw in zip(statements,wires)]
+        if identities!=block['transactions'] or signed['transaction'] not in wires:
+            raise ValueError('retained original native wire or witness-bound identities differ')
+        result=None
+        if any(statement and statement['claims'] for statement in statements):
+            result=audit.audit(self.root,row['block_hash'])
+        else:
+            empty='0x'+verify.digest(b'').hex()
+            if bodies[0]['dependencyProof']!='0x' or block['dependencyProofHash']!=empty or block['blockDepsHash']!=empty:
+                raise ValueError('inline-only block has unneeded dependency proof/commitments')
+            result={'execution_block':row['block_hash'],'independent_header_and_mpt':True,
+                    'both_execution_clients_retain_exact_body':True,'dependency_proof':'empty, inline verification retained',
+                    'consensus':audit.verify_beacon_proposer(self.root,self.value,row['slot'])}
+        if row['kind']=='proof':
+            # Check the actual retained inline bytes, not just the offline signing receipt.
+            raw=signed['transaction'];statement=audit.transaction_statement(verify.data(raw))
+            frames=rlp.decode(verify.data(raw)[1:])[4]
+            signatures=[]
+            for frame in frames:
+                if frame[0]!=b'\x03': continue
+                data=frame[5]
+                if frame[2]!=bytes.fromhex('00000000000000000000000000000000000081a3') or len(data)!=64+7740:
+                    raise ValueError('workload inline proof verifier/shape differs')
+                message=verify.data(statement['signature_hash']) if data[32:64]==bytes(32) else data[32:64]
+                signatures.append({'Claim':{'Key':list(data[:32]),'Message':list(message)},'Signature':base64.b64encode(data[64:]).decode()})
+            if not signatures: raise ValueError('actual inline proof missing')
+            job={'Version':3,'Action':'verify_direct','Signatures':signatures}
+            audit.worker(self.value,job,'valid')
+            changed=copy.deepcopy(job);changed['Signatures'][0]['Claim']['Message'][0]^=1
+            audit.worker(self.value,changed,'invalid')
+            changed=copy.deepcopy(job)
+            signature=bytearray(base64.b64decode(changed['Signatures'][0]['Signature'],validate=True));signature[-1]^=1
+            changed['Signatures'][0]['Signature']=base64.b64encode(signature).decode()
+            audit.worker(self.value,changed,'invalid')
+            result['actual_inline_sdk_verified']=True
+            result['corrupt_inline_witness_and_message_rejected']=True
+        return result
+
     def run_case(self, name, *, kind='dependency', keyed=None, single_use=False, mode=0,
                  conditions=None, assertions=None, value=7, rollback=False, calls=None,
                  expect_rejection=False, reference=False):
@@ -279,6 +333,11 @@ class Campaign:
             return result, signed
         reference_path = self.directory/(name+'-reference-admitted.json')
         existing_receipt = self.rpc(1, 'eth_getTransactionReceipt', [signed['id']])
+        if reference and reference_path.exists():
+            expected={'id':signed['id'],'mode':1,'reference':signed['id'],
+                      'request_hash':'0x'+verify.digest(verify.data(wrapper(signed,base64.b64decode(artifact['Proof'],validate=True),reference=True))).hex()}
+            if json.loads(reference_path.read_text())!=expected:
+                raise ValueError('retained reference admission does not match the exact artifact')
         if reference and existing_receipt and not reference_path.exists():
             raise ValueError('consumed transaction has no retained reference admission evidence: '+name)
         if not existing_receipt:
@@ -401,9 +460,12 @@ def run(root, timeout):
     for name, keep in [('recursive-union',None),('recursive-prune',[first['signature']['Claim']])]:
         c.artifact(name,children=children,keep=keep)
     for row in rows:
-        if row['kind']=='dependency':
-            path=c.directory/(row['case']+'-block-audit.json')
-            if not path.exists(): new_json(path,audit.audit(root,row['block_hash']))
+        path=c.directory/(row['case']+'-block-audit.json')
+        signed=json.loads((c.directory/(row['case']+'-signed.json')).read_text())
+        if not path.exists(): new_json(path,c.audit_block(row,signed))
+        previous=json.loads(path.read_text())
+        if previous['execution_block']!=row['block_hash']:
+            raise ValueError('retained block audit identity differs')
     report={'profile':native.PROFILE,'sdk':native.SDK,'cases':rows,
             'rejection_controls':[json.loads(p.read_text()) for p in sorted(c.directory.glob('*-rejected.json'))],
             'recursive_service_union_and_prune_verified':True,'native_transaction_workload_passed':True,

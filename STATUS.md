@@ -2525,3 +2525,12 @@ negative control. Cached recursive artifacts must still match the exact expected
 claim union/keep and pass the real SDK. All22 native unit cases still pass normally
 and under -O. The11 live cases and all paired state/SDK checks remain pending
 production CL startup; no existing expected root or prover setting is edited.
+
+Workload auditing now retrieves the exact retained Engine body from both ELs,
+recomputes header/MPT/witness-bound identities, and checks actual inline PROOF
+bytes with the real SDK (positive and corrupted-witness/changed-message negatives).
+Inline-only blocks must retain empty aggregate commitments; genuine mode5 block
+auditing remains strict and unchanged. Every case also checks the actual native
+CL proposer signature. This closes the workload's inline-only audit gap without
+reclassifying inline witnesses as aggregate proofs. All22 native unit cases pass
+normally and under -O; actual workload results are still pending startup.

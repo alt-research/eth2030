@@ -2534,3 +2534,10 @@ auditing remains strict and unchanged. Every case also checks the actual native
 CL proposer signature. This closes the workload's inline-only audit gap without
 reclassifying inline witnesses as aggregate proofs. All22 native unit cases pass
 normally and under -O; actual workload results are still pending startup.
+
+Native live transaction acceptance now verifies dual-EL canonical mode0, real
+service mode1, admitted32-byte reference, PROOF/HASCLAIM and mode5/keyed nonce.
+Both native CLs justify epoch39 with genuine published aggregates. Finalization,
+remaining workload cases and builder/IL/PTC gates are still pending. No prover
+settings changed. Preparing a source-bound Dora-only upgrade that retains and
+backs up the explorer DB while the signing network continues normally.

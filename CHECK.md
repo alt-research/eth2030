@@ -1166,3 +1166,9 @@ Detailed gate ownership and negative controls are in
 - [ ] Resume qualified source-bound CL on the same network, verify genuine aggregate publication and finalization, then real builder selection, PTC and authenticated PQ IL enforcement.
 - [ ] Finish explorer native bid/IL persistence and all page audits, retained restart/restore and source-head hosted CI before English PRs.
 - [x] Prover optimization/SLA is deferred by the user; use genuine proofs without changing proving settings or expected roots.
+
+### Dora retained-data image upgrade
+
+- [ ] Add an owned-Dora-only upgrade with explicit source/profile identity, clean exit, complete explorer-data backup and SQLite integrity check.
+- [ ] Preserve EL/CL/VC/builder images, used genesis, signed inputs, histories and fences; support stopped campaigns without starting services.
+- [ ] Test backup/error/no-op/stopped behavior and document each verification step before use.

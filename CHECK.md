@@ -1165,4 +1165,4 @@ Detailed gate ownership and negative controls are in
 - [ ] Exercise PROOF/HASCLAIM, reserved/keyed/single-use nonces, ASSERT success/body rollback/prefix settlement and actual recent-root write/verify/bad-root controls on both ELs.
 - [ ] Resume qualified source-bound CL on the same network, verify genuine aggregate publication and finalization, then real builder selection, PTC and authenticated PQ IL enforcement.
 - [ ] Finish explorer native bid/IL persistence and all page audits, retained restart/restore and source-head hosted CI before English PRs.
-- [ ] Prover optimization/SLA is deferred by the user; use genuine proofs without changing proving settings or expected roots.
+- [x] Prover optimization/SLA is deferred by the user; use genuine proofs without changing proving settings or expected roots.

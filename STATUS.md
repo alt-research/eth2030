@@ -2500,3 +2500,16 @@ EIP8250 text; latest normative seven-field/two-fee/PROOF-elision rules are check
 against the current primary EIP pages and our pinned latest revisions. No read-only
 reference, expected root, SDK/prover setting or used genesis is edited. Whole-network
 acceptance and hosted CI/PR gates remain open.
+
+A native workload driver now retains signed inputs, resolves latest seven-field
+identities independently, submits mode0/mode1 or inline PROOF through the actual
+RPC, and checks both canonical EL receipts and historical state. Its10 positive
+cases cover sequential/keyed/single-use nonce domains, real recent-root write and
+verification, combined PROOF/keyed/root/ASSERT, and failing ASSERT body rollback
+with suffix skipping/prefix settlement. It also requires explicit corrupt witness,
+duplicate dependency, reserved scheme and unknown reference rejection, plus real
+service recursive union/pruning and independent SDK verification. Runtime execution
+remains pending the qualified CL restart; no fixture or mock is counted as live
+acceptance. All22 native operations/audit/workload unit cases pass normally and
+under Python -O. The workload retains exclusive durable public inputs and refuses
+changed identity/results; no prover performance settings are changed.

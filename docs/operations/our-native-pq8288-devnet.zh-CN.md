@@ -282,6 +282,41 @@ beacon block，真实 XMSS 签名通过，改变消息后失败。报告中的�
 签名，不能从 slot 推算。该脚本不提交交易、不修改签名历史；性能目标已按要求暂缓。
 输出文件采用独占创建，重复验收请使用新的文件名保留旧证据。
 
+### 7.1 保留输入的原生链上工作负载
+
+在同一条网络正常出块后运行：
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_EL/pkg/devnet/pq8288-genesis/native_workload.py" \
+  --root "$PQ_ROOT" --timeout 600
+python3 - "$PQ_ROOT" <<'PYVERIFY'
+import json,pathlib,sys
+p=pathlib.Path(sys.argv[1])/'captures/native-workload-v1/workload-report.json'
+r=json.loads(p.read_text())
+if not r['native_transaction_workload_passed'] or len(r['cases'])!=10:
+    raise SystemExit('native transaction workload incomplete')
+if not all(x['both_el_canonical_and_state_checked'] for x in r['cases']):
+    raise SystemExit('paired EL canonical/state checks incomplete')
+print([(x['case'],x['id'],x['block_number']) for x in r['cases']])
+PYVERIFY
+```
+
+验证：mode0/mode1 wrapper、PROOF/HASCLAIM、独立 keyed nonce 与 single-use key、
+recent-root 的真实写入/校验、PROOF + keyed nonce + recent-root + ASSERT 组合均有
+实际 canonical receipt。ASSERT 失败案例必须回滚 body 转账并跳过后续 assertion，
+保留已成功 validation prefix 的 nonce/payment。两个 EL 的历史余额和 nonce-manager
+槽都必须符合规则；root 用包含它的共识 slot，不能用 timestamp 推算。
+
+mode0/mode1 的坏 witness、重复 dependency、保留 scheme 和未知引用必须返回明确拒绝；
+超时、繁忙或后端不可用不能计为正确拒绝。脚本还通过真实聚合服务生成两个子证明并
+实际合并/裁剪，独立调用固定 SDK 验证结果。每个 mode5 执行块继续接受独立
+header/MPT/交易 ID/真实 proof 和两套 CL 的 XMSS 签名核验。
+
+所有输入、签名输出、证明和结果保留在 `captures/native-workload-v1/`；再次运行会复用
+已有签名与 nonce 输入并重新核查链上状态，不初始化 XMSS、不重建 genesis。
+中断或失败时保留目录修复问题后继续，不能删除它来隐藏失败。此工作负载通过只是
+交易功能验收；finality、真实外部 builder/PTC/PQ IL、Dora 页面、恢复和 CI 仍需完成。
+
 ## 8. 展示和最终验收
 
 ```bash

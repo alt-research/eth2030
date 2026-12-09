@@ -1,3 +1,22 @@
+## 2026-12-09: English independent native PQC/8288 operator guide
+
+Added [the English operator guide](docs/operations/our-native-pq8288-devnet.en.md)
+for our own network: frozen source archives and exact Dora submodule gitlinks,
+sequential shipping-image builds, fresh keys/genesis, both EL/CL/VC pairs,
+mandatory authenticated aggregation, real builder registration/activation,
+mode5/wrapper and PROOF workloads, PTC/PQ IL/Dora checks, finality, safe resume,
+complete stopped snapshots/recovery, and CL/Dora upgrades. The native tooling
+README and current plan now point to this guide; historical profiles remain
+documented separately.
+
+Cross-checked commands against local implementations. All 31 Bash blocks pass
+`bash -n`; all 9 embedded Python programs compile; all 30 local links/anchors
+checked across the guide and updated entry points resolve. Recovery output stays
+outside the stopped inventory, and Dora upgrade verification handles unchanged
+images and stopped campaigns. Historical results and remaining runtime/CI gates
+are explicit. This documentation-only task did not rebuild images, start/stop
+services, submit workloads, or resume paused integration testing.
+
 ## 2026-12-08: Real read-only retained-storage regression coverage
 
 Three original freezer read-only tests previously opened empty directories and

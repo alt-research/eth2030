@@ -1,5 +1,11 @@
 ## Native retained CL repair and functional launch
 
+### English operator runbook (documentation only)
+
+- [x] Write a complete English guide for our independent native8288/PQC network, from source archives and fresh genesis through mandatory aggregation, builder, Dora and retained recovery.
+- [x] Cross-check CLI contracts, ports, nonce ordering, source/submodule binding and validation commands against the implementation; distinguish functional checkpoints from remaining release gates.
+- [x] Validate embedded shell/Python syntax and local links, update documentation entry points and STATUS.md, and prepare only the authored documentation for commit. Do not resume paused development or launch tests/services for this documentation task.
+
 - [x] Preserve the first real multi-key submission failure; correct only the workload helper to the normative frame order[mode,flags,target,limits,value,data], retaining the scalar zero value and unchanged independent oracle.
 - [ ] Re-run actual multi-key/multi-transaction acceptance after the added malformed-template regression; do not count the EL's pre-admission RLP rejection as a positive transaction.
 

@@ -1,9 +1,12 @@
 # Private latest-PQ / 8288 acceptance
 
-For the complete build, key/genesis creation, EL/CL/VC/Dora startup and retained
-operations procedure, see [our own devnet operations guide](../../../docs/operations/our-pq-devnet.zh-CN.md).
-It starts this project's independent PQC/8288 network, including the real
-transaction-proof aggregation worker and the separate CL consensus prover.
+For the complete build, fresh keys/genesis, EL/CL/VC, mandatory aggregation
+service, external builder, Dora, and retained recovery procedure, see the
+[English native PQC/8288 operator guide](../../../docs/operations/our-native-pq8288-devnet.en.md).
+It starts this project's independent network using `native_network.py` and
+keeps the transaction-proof aggregator separate from the CL consensus prover.
+The older `full_network.py` campaigns below retain their historical profiles;
+their commands, images, ports, and state must not be mixed with the native guide.
 
 ## Full Docker service campaign
 

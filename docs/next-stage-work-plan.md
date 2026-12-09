@@ -7,7 +7,7 @@ This is our own fresh-genesis network, profile
 two VCs, an independent8288 aggregation service, a role-bound native builder
 and Dora. The older release plan below retains its original scope; this section
 tracks the subsequently adopted native work. Operator commands and per-step
-checks are in [our native runbook](operations/our-native-pq8288-devnet.zh-CN.md).
+checks are in [our English native runbook](operations/our-native-pq8288-devnet.en.md).
 
 The source contract is [EIP8288](https://eips.ethereum.org/EIPS/eip-8288)
 7188434f, [EIP8141](https://eips.ethereum.org/EIPS/eip-8141) 1f9cc159

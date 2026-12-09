@@ -2573,3 +2573,12 @@ Adding a separate multi-dependency functional gate to the already successful
 canonical block, actual mode0 and mode1 wrappers plus missing-claim rejection.
 Use existing EL stateless keys and immutable offline helper; no additional
 genesis, funds/state injection, CL key initialization or prover tuning.
+
+Added a separate three-case native multi-dependency workload: mode0/mode1 with
+two real stateless keys in one declaration, plus a mixed multi-transaction
+wrapper carrying another sender's inline PROOF. Offline helper SHA/image/key/
+message and private stdin are mandatory; original11-case evidence is preserved.
+Exact6000/0/no-log frame receipt, both EL state/receipts, genuine canonical
+two-claim block proof and missing-claim cryptographic rejection are required.
+All27 native operations/audit/workload tests pass normally and under -O; live
+execution awaits the qualified CL gossip repair. No prover tuning or root edits.

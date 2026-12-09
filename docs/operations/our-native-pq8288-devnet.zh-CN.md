@@ -318,6 +318,27 @@ header/MPT/交易 ID/真实 proof 和两套 CL 的 XMSS 签名核验。
 中断或失败时保留目录修复问题后继续，不能删除它来隐藏失败。此工作负载通过只是
 交易功能验收；finality、真实外部 builder/PTC/PQ IL、Dora 页面、恢复和 CI 仍需完成。
 
+### 7.2 真实双密钥聚合与多交易 wrapper
+
+第7.1节完整通过后，继续运行：
+
+```bash
+"$PQ_BUILD/venv/bin/python" "$PQ_EL/pkg/devnet/pq8288-genesis/native_multi_workload.py" \
+  --root "$PQ_ROOT" --timeout 600
+python3 - "$PQ_ROOT" <<'PYVERIFY'
+import json,pathlib,sys
+p=pathlib.Path(sys.argv[1])/'captures/native-workload-v1/multi-dependency-report.json'
+v=json.loads(p.read_text())
+if not v['multi_dependency_functional_gate_passed'] or len(v['cases']) != 3:
+    raise SystemExit('multi-dependency functional gate incomplete')
+print([(r['case'],len(r['ids'])) for r in v['cases']])
+PYVERIFY
+```
+
+三项分别验证 mode0 双密钥声明、mode1 双密钥聚合，以及 mode1 同时携带双声明交易和另一个发送者的完整 inline PROOF 交易。原生 mode5 帧包含两个不同密钥的真实签名声明，执行 gas 精确为6000，state gas 为0，且没有日志。通过实际聚合服务证明两个 key/message，缺失其中一个声明的证明必须被双 EL 的密码学验证拒绝。
+
+工具使用现有两个 stateless EL 钱包，在离线 helper 的 SHA256 与 immutable image 校验后通过私有 stdin 签名；不初始化任何 CL 密钥或历史，不改变已用 genesis。所有公有输入、签名、wrapper、规范收据和 SDK/根/交易身份核验结果保存在原 workload 目录的 `multi-*` 文件中。密钥 seed、token、JWT 不写入输出。多交易 wrapper 原子进入 mempool；草案没有要求它们在同一区块执行，结果会记录真实规范区块。至少一个实际区块必须包含双声明的真实聚合证明。功能门槛通过仍不代表整个网络和 CI 已验收。
+
 ## 8. 展示和最终验收
 
 ```bash

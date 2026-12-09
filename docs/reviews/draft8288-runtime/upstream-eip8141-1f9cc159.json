@@ -10,6 +10,49 @@
   "identical_production_source_tree": "905086ff950115f11661eb77e8f4c5f39d8412f4",
   "complete_crate_files_compared": 52,
   "crate_file_differences": [],
+  "direct_production_hash_dependency": {
+    "crate": "crates/keccak256",
+    "source_tree": "2c9c2c5019ed3659fbb4f68e16c81adc45195918",
+    "all_six_files_identical_at_both_revisions": true,
+    "files": [
+      {
+        "path": "crates/keccak256/Cargo.toml",
+        "git_blob": "8a873940c52a453ac97fd8abeffc0b7e8fb618c2",
+        "mode": "100644",
+        "size": 442
+      },
+      {
+        "path": "crates/keccak256/benches/hash_throughput.rs",
+        "git_blob": "a2145b081235c5f13f51d1f8f504d1de6a86f54a",
+        "mode": "100644",
+        "size": 1341
+      },
+      {
+        "path": "crates/keccak256/src/lanes.rs",
+        "git_blob": "37b1b872d03d53f4e997e8d9f8ca6639785dc10c",
+        "mode": "100644",
+        "size": 37092
+      },
+      {
+        "path": "crates/keccak256/src/lib.rs",
+        "git_blob": "0c5a79f10caebc048615d31e7ac4d0d9836fb279",
+        "mode": "100644",
+        "size": 15910
+      },
+      {
+        "path": "crates/keccak256/src/positions.rs",
+        "git_blob": "fb1e8abec003ee79017a0466df9671c0ed08c63b",
+        "mode": "100644",
+        "size": 3238
+      },
+      {
+        "path": "crates/keccak256/src/single_avx512.rs",
+        "git_blob": "8bc98f5bdcc0d2edffbd50c984fa466a345ee63b",
+        "mode": "100644",
+        "size": 8432
+      }
+    ]
+  },
   "files": [
     {
       "path": "crates/lean_sphincs/Cargo.toml",

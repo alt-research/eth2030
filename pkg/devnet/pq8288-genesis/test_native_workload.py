@@ -12,6 +12,61 @@ import verify
 
 
 class NativeWorkloadTests(unittest.TestCase):
+    def test_rerun_namespace_preserves_old_binding_and_single_use_domains(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            metadata={'phase':'running','genesis_validators_root':'public-root','el':{'id':'old-image'}}
+            with patch.object(workload.native,'metadata',return_value=metadata), patch.object(workload.native,'aggregator_status'):
+                original=workload.Campaign(root,600)
+                binding=(original.directory/'binding.json').read_bytes()
+                metadata['el']={'id':'new-image'}
+                with self.assertRaises(ValueError):workload.Campaign(root,600)
+                rerun=workload.Campaign(root,600,'verifier-fix')
+                self.assertNotEqual(rerun.directory,original.directory)
+                self.assertEqual((original.directory/'binding.json').read_bytes(),binding)
+                self.assertEqual(workload.Campaign(root,600,'verifier-fix').directory,rerun.directory)
+                metadata['el']={'id':'third-image'}
+                with self.assertRaises(ValueError):workload.Campaign(root,600,'verifier-fix')
+            bases=['0x82880001','0x82880002','0x82880003','0x82880004']
+            keys=[workload.run_nonce_key('verifier-fix',base) for base in bases]
+            self.assertEqual(len(set(keys)),4)
+            for base,key in zip(bases,keys):
+                self.assertEqual(workload.run_nonce_key(None,base),base)
+                self.assertEqual(workload.run_nonce_key('verifier-fix',base),key)
+                self.assertNotEqual(workload.run_nonce_key('another-run',base),key)
+                self.assertLess(int(key,0),2**256)
+                self.assertGreaterEqual(int(key,0),2**95)
+                self.assertEqual(int(key,0)&0xffffffff,int(base,0))
+
+    def test_rerun_identifier_cannot_escape_its_owned_directory(self):
+        for bad in ['', '.', '..', '../run', 'a/b', '/tmp/run', 'a.b', 'x'*65, '非ASCII', 7]:
+            with self.assertRaises(ValueError):workload.workload_directory(Path('/owned'),bad)
+            with self.assertRaises(ValueError):workload.run_nonce_key(bad,'0x82880003')
+        for good in ['one','run-2','run_3']:
+            self.assertEqual(workload.workload_directory(Path('/owned'),good).parent,Path('/owned/captures'))
+
+    def test_signing_helper_uses_selected_namespace_without_rewriting_wire(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            campaign=workload.Campaign.__new__(workload.Campaign)
+            campaign.root=root
+            campaign.directory=workload.workload_directory(root,'verifier-fix')
+            campaign.directory.mkdir(parents=True)
+            campaign.value={'el':{'id':'image'},'offline_signer_sha256':'pinned-signer'}
+            signed=self.signed();signed['wrapper']=workload.wrapper(signed)
+            output=campaign.directory/'case-signed.json'
+            def execute(*args):
+                output.write_text(json.dumps(signed))
+                return ''
+            with patch.object(workload.native,'docker',side_effect=execute) as docker, patch.object(workload.audit,'worker') as sdk:
+                actual=campaign.signed('case',{'kind':'dependency'})
+            self.assertEqual(actual,signed)
+            args=docker.call_args.args
+            self.assertEqual(args[args.index('--input')+1],'/campaign/captures/native-workload-v1-verifier-fix/case-input.json')
+            self.assertEqual(args[args.index('--out')+1],'/campaign/captures/native-workload-v1-verifier-fix/case-signed.json')
+            self.assertEqual(sdk.call_count,1)
+            self.assertFalse((root/'captures/native-workload-v1').exists())
+
     def signed(self):
         path=Path(__file__).resolve().parents[2]/'core/types/testdata/dependency8288-independent.json'
         vector=json.loads(path.read_text())['cases'][-1]

@@ -53,7 +53,7 @@ def main():
         bad=copy.deepcopy(request);raw=bytearray(base64.b64decode(bad['Signatures'][i]['Signature'],validate=True));raw[-1]^=1
         bad['Signatures'][i]['Signature']=base64.b64encode(raw).decode()
         status,result,_=send(bad)
-        need(status==503 and 'Proof' not in result and result.get('error')=='proof generation unavailable','GPU raw signature/cache refusal differs')
+        need(status==503 and 'Proof' not in result and result.get('error')=='prover unavailable','GPU raw signature/cache refusal differs')
         rows.append({'kind':'corrupt-signature-before-cached-result','index':i,'http_status':status,'body':result})
     for part in ['Key','Message']:
         bad=copy.deepcopy(request);bad['Signatures'][0]['Claim'][part][0]^=1

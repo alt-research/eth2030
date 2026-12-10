@@ -146,9 +146,31 @@ workload blocks. Slot 260 PTC authentication passed original SDK checks and chan
 message/leaf/signature rejection controls, with eight of eight positions reporting
 payload present. The old external builder bid/envelope and nonempty IL signatures
 remain verifiable; a new self-build's empty bid is correctly rejected as an
-external builder signature. Fresh external-builder selection and finality after
-the paused interval are tracked in the final receipt, separately from these
-retained-material controls.
+external builder signature. Finality advanced from epoch 29 to 33 without changing any history. Its real
+checkpoint advanced the builder journal from finalized slot 232 to 264, naturally
+releasing the 16-candidate backpressure. External builder 0 was selected at slot
+280, and then included a fresh mode1 transaction at slot 282. The new bid/envelope,
+aggregate, proposer, exact statement and Dora downloads passed independent
+verification, including changed-message/leaf/signature controls. No journal record
+or signing history was deleted to manufacture capacity.
+
+The extra transaction brings fresh execution to 16 transactions and Dora coverage
+to 15 new workload blocks. Final paired capture at head 283 contains 278 canonical
+CL headers, 274 EL headers and 40 identical receipts. All old canonical data is
+unchanged. All three signer databases retain every old signed leaf and counter
+reservation; all 17 fence/counter bindings remain unchanged and monotonic, with
+total next-leaf high water advancing from 2,428 to 2,715. Across 231 five-second
+paired health samples (462 peer observations), neither CL reported EL offline,
+optimistic execution or syncing.
+
+The CPU v3 service completed 18 proofs with zero failures. Its last output digest
+matches the exact submitted mode1 wrapper artifact. The final canonical block
+carries a separately verified proof for the exact block statement; proof byte
+identity across wrapper and block layers is not a protocol requirement. An extra
+receipt-construction check initially assumed this identity and stopped. Its failed
+script/log remain inventoried; the corrected receipt records both actual digests
+and their independent verification. No expected consensus root, product test or
+native negative assertion was changed.
 
 After restart, all 249 old CL headers, 246 EL headers and 24 receipts were unchanged
 on both peers. Final canonical, signer-history/fence, health and resumed-builder

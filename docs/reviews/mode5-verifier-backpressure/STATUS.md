@@ -24,6 +24,10 @@ from epoch 29 to 33; external builder 0 resumed selection at slot 280 after its
 bounded journal was pruned by the actual finalized checkpoint. No signing history
 was deleted to release capacity.
 
-Publication and the final public receipt are being completed. Do not restore the
+The [public receipt](RECEIPT.json) records the final head 283, 40 matching receipts,
+15 new Dora-verified workload blocks and a fresh external-builder mode1 transfer
+at slot 282. All 17 fence high-water values remained monotonic (sum 2,428 → 2,715).
+231 paired health samples observed zero EL-offline, optimistic or syncing states.
+Publication is being completed. Do not restore the
 pre-upgrade snapshot: the current signing histories and fences have advanced.
 The user explicitly requested a separate PR and no CI wait; do not merge it.

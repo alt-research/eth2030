@@ -1,0 +1,387 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "parent_pr": 199,
+  "parent_revision": "620df1b6723b0a81f258d8b970136a7de122f6ac",
+  "qualified_runtime_revision": "fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d",
+  "shipping": {
+    "image": {
+      "id": "sha256:0b2b1181576149e8e043686a3772cbe169dc218cb82b927f57d80ab812613ea5",
+      "source": "fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d"
+    },
+    "base_image": {
+      "id": "sha256:16a134b9d0f630d5512e24f8205cb61a4f9372723ba55c156b9ea56c8e8a7cac",
+      "source": "ead38f373f41262ad372b10cea61fa7fc4330313"
+    },
+    "versions": {
+      "eth2030": "eth2030 v0.1.0-dev (commit fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d)",
+      "dependency8288-aggregator": "dependency8288-aggregator source=fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d sdk=9d84a9bf3f07f812c6ad7b7126787defa8db61f4 protocol=3 proof_protocol=5 profile=eip8288-7188434f-leanvm022-v1",
+      "dependency8288-devnet": "dependency8288-devnet source=fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d"
+    },
+    "binaries_sha256": {
+      "eth2030": "cfc312e97e204e764a54573c3b436352913feb491394515e87772f13083e2c6e",
+      "dependency8288-aggregator": "1b8f6aaaa0664100dc5034ed889916cf2192c963b5e57bc45837a403f951f7bc",
+      "dependency8288-devnet": "c46104efbb925c186bba4e3726d35f55021f55da98a182fd31b4ee84eb5c3e08",
+      "eth2030-dependency8288-worker": "e9c21477872916115df9cb5e250317632aebb613e558d0d19b9d772fa00ce975",
+      "dependency8288-offline-signer": "32f5f01df087b1f0290fe9c25467b59830d8628a741dff9fdddad5778266a85b"
+    },
+    "original_sdk_executables_unchanged": true
+  },
+  "reproduced_shipping_binaries": {
+    "exact_final_qualified_checkout_rebuild_matches_shipping_image": true,
+    "code_revision": "fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d",
+    "binaries": {
+      "eth2030": "cfc312e97e204e764a54573c3b436352913feb491394515e87772f13083e2c6e",
+      "dependency8288-aggregator": "1b8f6aaaa0664100dc5034ed889916cf2192c963b5e57bc45837a403f951f7bc",
+      "dependency8288-devnet": "c46104efbb925c186bba4e3726d35f55021f55da98a182fd31b4ee84eb5c3e08"
+    }
+  },
+  "admission": {
+    "devnet_active_workers_unchanged": 1,
+    "max_waiting_verifications": 16,
+    "waiting_consumes_original_deadline": true,
+    "remote_prover_slots_independent": true
+  },
+  "go_executions": {
+    "full": {
+      "test_pass": 25296,
+      "package_pass": 235,
+      "package_skip": 21,
+      "test_skip": 120,
+      "log_sha256": "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef"
+    },
+    "race": {
+      "test_pass": 25296,
+      "package_pass": 235,
+      "package_skip": 21,
+      "test_skip": 120,
+      "log_sha256": "c7ddbf34fcb6589edb26e51eb52718793e1a6fcd8ea13719ccf555371f34ecb4"
+    },
+    "native": {
+      "test_pass": 2204,
+      "package_pass": 10,
+      "test_skip": 6,
+      "log_sha256": "fb93b003ca960d52604f15691e9523441a7abf3a12869067e546e01051e1d4aa"
+    },
+    "pq": {
+      "test_pass": 233,
+      "package_pass": 8,
+      "log_sha256": "53e89337f8c1fd1524598b9de8b9404c5285b97a0db4895f61ef5d57abc5afa0"
+    }
+  },
+  "python_tests": {
+    "operator_normal_and_optimized": 105,
+    "source_checkers_normal_and_optimized": 182
+  },
+  "baseline_cases": 12,
+  "expected_roots_unchanged": true,
+  "no_test_removed_or_disabled": true,
+  "cpu_gpu": {
+    "all_native_required_packages_executed": 10,
+    "independent_cuda_go_test_exit": 0,
+    "sixteen_fresh_signatures": {
+      "claims": 16,
+      "confirmed_gpu_trees": 2,
+      "local_independent_verifier_status": "valid",
+      "wall_ms": 1308.9,
+      "prover_sha256": "b2d689686d8a1fb9e5498d2cd62089118d81d5128377ec479d54642583dc2f3c",
+      "verifier_sha256": "89db8a95942c96df743eeac4e8b398915e0c06fb8cbd7094aa24058178a40bb0",
+      "public_fixture_messages_only": true
+    },
+    "temporary_gpu_service_stop": {
+      "owned_gateway_stop_requested": true,
+      "pid": 420240,
+      "gpu_test_exit": 0,
+      "sixteen_real_gpu_verified": {
+        "claims": 16,
+        "confirmed_gpu_trees": 2,
+        "local_independent_verifier_status": "valid",
+        "wall_ms": 1308.9,
+        "prover_sha256": "b2d689686d8a1fb9e5498d2cd62089118d81d5128377ec479d54642583dc2f3c",
+        "verifier_sha256": "89db8a95942c96df743eeac4e8b398915e0c06fb8cbd7094aa24058178a40bb0",
+        "public_fixture_messages_only": true
+      }
+    },
+    "live_cpu_v3_status": {
+      "version": 3,
+      "proofProtocol": 5,
+      "profile": "eip8288-7188434f-leanvm022-v1",
+      "verifyingKey": [
+        188,
+        152,
+        80,
+        174,
+        10,
+        207,
+        128,
+        101,
+        42,
+        4,
+        155,
+        44,
+        163,
+        186,
+        213,
+        173,
+        63,
+        251,
+        121,
+        96,
+        228,
+        198,
+        117,
+        107,
+        154,
+        213,
+        6,
+        246,
+        185,
+        92,
+        210,
+        70
+      ],
+      "leanVMRevision": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+      "workerSHA256": "e9c21477872916115df9cb5e250317632aebb613e558d0d19b9d772fa00ce975",
+      "status": "ready",
+      "proofRequests": 18,
+      "completedProofs": 18,
+      "failedProofs": 0,
+      "activeRequests": 0,
+      "capacity": 1
+    },
+    "live_cpu_service_mode1_wrapper_proof_digest": "1b258e49944b620db3de07b8c128ec7a1fb8e477e6f888c7de9fdc8035bbd2dc",
+    "independently_verified_canonical_block_proof_digest": "25f13f3e27016f08b632d51f869edb423868162d275ee66dfe68c2795f4eba0d",
+    "service_artifact_and_block_proof_are_independently_verified_no_byte_identity_assumed": true
+  },
+  "local_devnet": {
+    "same_genesis_and_used_histories_preserved": true,
+    "all_nine_services_running": true,
+    "complete_stopped_snapshot_entries": 15563,
+    "baseline_cases": [
+      {
+        "case": "mode0-transfer",
+        "id": "0x7547c9df7f4ca87fb6f9758ab466c12597743b197408e9f493f193943aa92ea8",
+        "block_number": 249,
+        "slot": 259
+      },
+      {
+        "case": "mode1-transfer",
+        "id": "0x38bda1ed8a7f5aa465c11b94f38cbf66dadb95e88a7c34d98a1dce9a93c1c121",
+        "block_number": 250,
+        "slot": 260
+      },
+      {
+        "case": "mode1-reference-transfer",
+        "id": "0x6e831d4d8e3e4065b7551d1bc5b0bb97a2138f0159db8c1541cfcb17b217cfb0",
+        "block_number": 251,
+        "slot": 261
+      },
+      {
+        "case": "proof-hasclaim-transfer",
+        "id": "0x4b556919f811f0293627bfc2ba206ad656ad749058b122528f461ebc9be57cb7",
+        "block_number": 252,
+        "slot": 262
+      },
+      {
+        "case": "mode5-keyed-transfer",
+        "id": "0xb1cbab3cb911cb6a47e6c56ade6427021afdc70fe380dbe7ed1989e6ffafc3d1",
+        "block_number": 253,
+        "slot": 263
+      },
+      {
+        "case": "proof-keyed-transfer",
+        "id": "0xba57f2cb264a9d76abcadffa18cb2151286174bd3728ae34a9a2f99a350b6c52",
+        "block_number": 254,
+        "slot": 264
+      },
+      {
+        "case": "mode5-single-use-transfer",
+        "id": "0x19096410af078637fa6ba9f2ee7f6e28eca69f7a5b883c7938b81fe4ac682ff8",
+        "block_number": 255,
+        "slot": 265
+      },
+      {
+        "case": "recent-root-write",
+        "id": "0x0964d7f36bfafb1efab7c947a153c63ae65db7407b68d763ee3194b7e8dccc0f",
+        "block_number": 256,
+        "slot": 266
+      },
+      {
+        "case": "mode5-recent-root-verify",
+        "id": "0xb58188d6f59904fb68f788c6a00e77c9f1387a5e68b3b4bc7cebd6363725d491",
+        "block_number": 257,
+        "slot": 267
+      },
+      {
+        "case": "proof-keyed-root-assert",
+        "id": "0x4de1529cd05017ffe4a4f149d3a6202b7e499f2a797153ee078fb04edd7f0216",
+        "block_number": 258,
+        "slot": 268
+      },
+      {
+        "case": "mode5-assert-body-rollback",
+        "id": "0xf446d40dcef7f15dd7151ddb43cabb466ae4efe7d83d2362794f1bce65e6edb7",
+        "block_number": 259,
+        "slot": 269
+      }
+    ],
+    "paired_rejections": 11,
+    "recursive_service_union_and_prune_verified": true,
+    "multi_key_cases": 3,
+    "multi_key_transactions": 4,
+    "post_finality_external_builder_mode1_transfer": {
+      "slot": 282,
+      "beacon_root": "0xbee827faf2feaaa8405a80fef6cf54fb6bf420317f62a2b6e4fb5d03c1703089",
+      "execution_hash": "0xf5636929937fbbed89e143e36a3d380c70b1fbe2111237bd53aac9a091990c0a",
+      "proof_bytes": 164256,
+      "claim_count": 1,
+      "builder_index": 0,
+      "actual_aggregate_already_independently_sdk_verified": true,
+      "both_peers_and_Dora_original_downloads_match": true,
+      "receipt_sha256": "05349cb21dda8682228e33684dab220bc8a16dcbf74cee850b1c2027adde5207"
+    },
+    "new_transactions": 16,
+    "dora_exact_new_block_downloads": 15,
+    "ptc": {
+      "slot": 260,
+      "distinct_verified_messages": 2,
+      "payload_present_positions": 8,
+      "changed_message_leaf_and_signature_rejected": true
+    },
+    "new_builder_audit": {
+      "beacon_block_root": "0xbee827faf2feaaa8405a80fef6cf54fb6bf420317f62a2b6e4fb5d03c1703089",
+      "bid_and_envelope_sdk_verified": true,
+      "bid_root": "0x66d18dbae08a8851e8c82ef9095365cea48bc7b00daae219923f6b7f223519a6",
+      "builder_index": 0,
+      "changed_message_leaf_and_signature_rejected": true,
+      "execution_hash": "0xf5636929937fbbed89e143e36a3d380c70b1fbe2111237bd53aac9a091990c0a",
+      "independently_verified_IL_roots": [
+        "0x6176ec249c1ee5e1a70f46113b0161cd29a89a4d5e48b3265c0aaa640175b16f",
+        "0x99fb1344a90462322e32722ab22216d6a7eca7acb437e3457a6112236d0afd3f"
+      ],
+      "request_and_parent_bindings_match": true,
+      "slot": "282",
+      "both_CLs_canonical_and_exact_materials_match": true,
+      "Dora_builder_identity_and_original_authentication_present": true,
+      "Dora_original_signed_envelope_download_matches": true
+    },
+    "self_build_signature_negative": {
+      "empty_self_build_bid_not_misreported_as_builder_signature": true,
+      "actual_slot": 260
+    },
+    "signing_history_preservation": {
+      "all_immutable_reservations_and_signed_leaves_preserved": true,
+      "all_counter_and_fence_bindings_preserved": true,
+      "all_next_leaf_values_monotonic": true,
+      "fences": 17,
+      "old_next_leaf_sum": 2428,
+      "new_next_leaf_sum": 2715
+    },
+    "old_canonical_data_verified": {
+      "all_old_canonical_headers_and_receipts_unchanged": true,
+      "verified_CL_headers_per_peer": 249,
+      "verified_EL_headers_per_peer": 246,
+      "verified_receipts_per_peer": 24,
+      "old_head_slot": 249,
+      "new_head_slot": 283,
+      "required_finality_advance": true
+    },
+    "final_head_slot": 283,
+    "canonical_cl_headers": 278,
+    "canonical_el_headers": 274,
+    "canonical_receipts": 40,
+    "finalized": {
+      "epoch": "33",
+      "root": "0x39951cb98b1bfd9533e212a71699b15d8f00d8dc6c4e370f2f3589fd3197d704"
+    },
+    "health": {
+      "samples": 231,
+      "peer_observations": 462,
+      "el_offline": 0,
+      "optimistic": 0,
+      "syncing": 0,
+      "first_head_slots": [
+        "264",
+        "264"
+      ],
+      "last_head_slots": [
+        "283",
+        "283"
+      ]
+    },
+    "read_only_bursts": [
+      {
+        "requests": 48,
+        "expected_results": 19,
+        "availability_errors": 29,
+        "wrong_verdicts": 0,
+        "unexpected_errors": 0,
+        "expect_old_overload": true
+      },
+      {
+        "requests": 48,
+        "expected_results": 48,
+        "availability_errors": 0,
+        "wrong_verdicts": 0,
+        "unexpected_errors": 0,
+        "expect_old_overload": false
+      },
+      {
+        "requests": 160,
+        "expected_results": 160,
+        "availability_errors": 0,
+        "wrong_verdicts": 0,
+        "unexpected_errors": 0,
+        "expect_old_overload": false
+      }
+    ]
+  },
+  "evidence_files_sha256": {
+    "red.log": "41324269c4fde7bf58f79a7c13247cb473be93ff9122b056afcef366d689e06e",
+    "green-first.log": "10d3f119289b37f7ff2971dc4bf73e8b415de205462652798e5661fda4f52b99",
+    "core-tests.log": "32dc841f90820d3ebaaddb0267f2e7a0b022f8de677396b6088b7e6b5f4e2a16",
+    "queue-race.log": "71c7c6a9cfa563a2b8de39fb1ace2001aeebde90e9113d34ad9cc1a00a751ac2",
+    "operator-tests.log": "6550be6ba6bf1866a797011a394fb51e183866f1a1cd911056d98df7f19af6be",
+    "operator-tests-optimized.log": "c2c2b4b99f547d66b2bc5ad59e1756aa73591573bd91be17717a27ee48a63ed9",
+    "operator-fixture-error.log": "56f2841aec6095d76e10f178bb1d31efcf1616f9286fb451dc40ed90c94d41a8",
+    "requalify.log": "a6fcce66223bd82922f020219f36c5cbc1fe86b32bfbb8391d858696c0b28fe2",
+    "requalify-missing-refs-python39-error.log": "e315025e5f578d1ca516852afdfd9f654beb4fde1f0ab05edc7a7fc95ad8408b",
+    "requalify-missing-refs-python312-error.log": "22c5060c93a671b507f9ab9ea526c91b0e3f82c9e149752f08ef20cc9d825dbf",
+    "shipping-receipt.json": "d1cd541ec4a2c051ad85c7d241a751ab89e902dcb8062ac155727cc13088b30a",
+    "shipping-rebuild-match.json": "dafe7b571551f785932d942e4ce1af6c71aa5debd87299ca49f48031871a6c88",
+    "full-workload.log": "aacfb088de439537c7d2e7d7e070f27973dac34f6eed23960bc456245d1d86d0",
+    "multi-workload.log": "1a14643b9687ed87e78a2541d8995bbd37bb14f4ecb12a7792aeb78d3758f75d",
+    "dora-audit.log": "c01e99ccb8ba5f73338ff04905456f311b59d4a942c857d86bd6b5081b111457",
+    "ptc-audit.log": "439d979f8fbaf280f97a3d535a99ddc31b45b60cbe7eff614e6f7c0cc4338be5",
+    "builder-new-audit.log": "09e0f7d4968308d39dad0aa01bd303f486c86b04bcd4b21a0ee30027839e5f82",
+    "builder-transfer-audit.log": "6520306c58ae1f7dc9634e31153be0672c3f861c7bc21f0266abc3eeced4cb42",
+    "builder-retained-audit.log": "6758b8d98c4085e2fd58722b7502f79320601d3c81b5e92cd5ebb0bf9f0bd283",
+    "builder-selfbuild-control.log": "86d2fb1af7f30375693221170b4904716bd34ad347c3bfc1aa5531192cce5db3",
+    "builder-audit.log": "9a7dba6c2f11b838fecc86b69c61b70427c75c9f23eb89afe65904cc4afbb696",
+    "canonical-final.json": "4154ff076ac92a42a473e5b726ff9a270e5744dd118ce58ccb1de41a02c34650",
+    "canonical-final-verified.json": "88f2f8150cb65559d219f38e6f113fb0958de5b8ad5865b7fc750a5588f19e20",
+    "history-final-comparison.json": "53c51e5bfe26bd925aa24c9f9ee0a8baf166e0550470dde90c16a6e9956ae923",
+    "live-health.jsonl": "511e0b3faf64e704ea4c3d67c733226a2afa391eb80771a86a3718080847d04a",
+    "live-health-summary.json": "48a8313c08fd8a38e0e9d13464c0615c6969dbf062bf4a150d3e21611b622e83",
+    "live-burst-before.json": "f128accc4cab84b79bd477c6013932043d8e10330763fd9d46a23d1f2e5c3f24",
+    "live-burst-after.json": "6436abd57d8a2c39f876a2318c4c06eae8ed32441ac9ccd9a59a7d8389b90556",
+    "live-burst-under-workload.json": "9d2f15c2196ef15ba6ada7fdf836c6e588e1aa05e9446acbe41238eae04e0355",
+    "post-finality-transfer.json": "05349cb21dda8682228e33684dab220bc8a16dcbf74cee850b1c2027adde5207",
+    "post-finality-display.json": "7e345ea391befba12245eb2b0909d19c9ad3fc16bc8b1b01b43358b8c00bc552",
+    "aggregator-final.log": "bd3d64fdcdb91b18731f8aa51a6d944a89db956dff8c7d90ac0cfef91cc0276a",
+    "aggregator-final-ready.json": "ae046ec0df619881b0e87b7f6cde8ba601c6473108a5f350d575dfbf8579a7b4",
+    "complete-executions-public.tar.gz": "50fc517b385da73859a9a9f30715096fc008a8239da2cead9b3515f83659226d",
+    "display-audit-harness.json": "1569f38e584d0aca3c6c15599315c3e6729316108c06af0d0ecf86fc3edce155",
+    "receipt-proof-byte-identity-error.log": "c8b06134fa367d1cc68d5bc07e932f0e9c14e8eb9ab4fda4656ca11c9ac573cb",
+    "finalize_receipt_initial_byte_identity.py": "283777b69ad47a77c80256824bf4204b38645d4ceebc3ec3d572c199a325c0b6"
+  },
+  "private_keys_tokens_databases_and_snapshots_excluded": true,
+  "hosted_ci_not_waited": true,
+  "not_claimed": [
+    "Unbounded-load availability",
+    "Strict FIFO admission",
+    "New T4 hardware execution",
+    "WAN or production throughput qualification",
+    "New upstream draft-wide conformance"
+  ]
+}

@@ -45,6 +45,10 @@ Distinct global dependencies and exact selected work determine proving demand. I
 
 Provider work units are admission estimates, not billing attestations or gas. Each tenant has bounded bytes, request rate, work credits and pending jobs; complete child claim counts also incur charges. Queued inputs and unreleased outputs remain pinned, so overload cannot evict another customer's pending witness. Client cancellation does not reset shared computation. The server's separate watchdog owns stuck-backend recovery.
 
+The recursive two-child service now keeps four ordered private credits and refills each response independently. It does not wait for a complete pair before dispatching new work. Only one speculative recursive background job is reserved at a time, leaving progress for newly arriving rounds; final and raw jobs retain bounded fair admission. The coordinator verifies returned child proofs before admission. Native cache IDs are optimistic hints, with one verified reimport after an actual miss and no extension of the caller deadline. A customer's output-storage refusal fails that job without discarding independent customers' results.
+
+The default is `--pipeline-scheduling rolling` for qualified recursive two-child workers. `--pipeline-scheduling batches` preserves the coordinator/child batch scheduler. CPU services and older workers retain the compatible batch path. A rolling worker owns its private pipe continuously; legacy v4 proving needs a separate worker group, while its readiness endpoint remains a nonintrusive snapshot. Existing v4-only deployments do not change mode automatically.
+
 Each worker group owns one GPU and in-memory jobs/cache epoch. Horizontal deployments require lifecycle affinity. Random load balancing without a shared job/CAS registry produces material misses and unknown jobs. Distributed persistence, billing, cross-GPU coordination and hardware attestation require separate implementations. No WAN capacity or physical T4 deadline guarantee follows from loopback 2080 Ti testing.
 
 ## Transport and customer capacity budgets

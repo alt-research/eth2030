@@ -173,7 +173,7 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.IntVar(&cfg.Dependency8288WorkerJobs, "dependency8288.worker-jobs", cfg.Dependency8288WorkerJobs, "maximum concurrent mode5 worker jobs (default1)")
 	fs.StringVar(&cfg.Dependency8288ProverURL, "dependency8288.prover-url", cfg.Dependency8288ProverURL, "independent SDK0.22 mode5 proving service; verification remains local")
 	fs.StringVar(&cfg.Dependency8288ProverToken, "dependency8288.prover-token", cfg.Dependency8288ProverToken, "path to the mode5 service authentication token")
-	fs.StringVar(&cfg.Dependency8288ProverAPI, "dependency8288.prover-api", cfg.Dependency8288ProverAPI, "proving service API: v3 (default) or v4 for an independent implementation")
+	fs.StringVar(&cfg.Dependency8288ProverAPI, "dependency8288.prover-api", cfg.Dependency8288ProverAPI, "proving service API: v3 (default), v4 independent, or v5 incremental pipeline")
 	fs.StringVar(&cfg.Dependency8288ProverSHA256, "dependency8288.prover-worker-sha256", cfg.Dependency8288ProverSHA256, "optional remote build receipt; independent of the pinned local verifier")
 	fs.StringVar(&cfg.PQ8288Worker, "pq8288.worker", cfg.PQ8288Worker, "pinned leanVM helper executable for the explicit private PQ8288 genesis")
 	fs.StringVar(&cfg.PQ8288WorkerSHA256, "pq8288.worker-sha256", cfg.PQ8288WorkerSHA256, "SHA-256 from the helper's actual build receipt")

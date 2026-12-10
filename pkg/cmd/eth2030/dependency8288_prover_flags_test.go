@@ -46,3 +46,18 @@ func TestIndependentProverFlagsKeepLocalAndRemoteBuildsSeparate(t *testing.T) {
 		t.Fatal("malformed build receipt accepted")
 	}
 }
+
+func TestIncrementalProverIsExplicitAndPreservesDefaults(t *testing.T) {
+	defaults, _, _ := parseFlags(nil)
+	if defaults.Dependency8288ProverAPI != "v3" {
+		t.Fatal("legacy default changed")
+	}
+	cfg, exit, code := parseFlags([]string{"--dependency8288.prover-url", "https://provider.example",
+		"--dependency8288.prover-token", "/private/tenant.token", "--dependency8288.prover-api", "v5"})
+	if exit || code != 0 || cfg.Dependency8288ProverAPI != "v5" {
+		t.Fatal("incremental flags unavailable")
+	}
+	if err := cfg.Validate(); err != nil {
+		t.Fatal(err)
+	}
+}

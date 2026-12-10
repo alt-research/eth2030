@@ -1,3 +1,26 @@
+## 2026-12-10: Incremental third-party GPU service integration
+
+Added explicit HTTP v5 node selection, binary public-material presence/upload,
+asynchronous jobs and bounded two-job proving. Admitted signatures are staged
+before proving, with sixteen-input or400-ms preparation, verified recursive
+parents and exact selected-set pruning. Local SDK proof/header verification,
+CPU/v3/v4 paths, immutable histories and all expected roots are preserved.
+
+Affected dependency8288, txpool, node and CLI suites pass under the race detector;
+local node build and vet pass. Real external CUDA plus the separate pinned SDK
+verifier pass logical256-input composition, incremental staging, parent lineage,
+subset pruning, invalid redundant witness, cached outage and wrapper/header
+controls. A real Node additionally admits raw mode0 over RPC, prepares it and
+publishes a locally verified exact mode1 round. GPU service release suites and
+real HTTP campaigns exercise both CUDA and CPU-only producers.
+
+The provider adds tenant quotas, public content adoption, exact-work coalescing,
+bounded work units and separate client/backend cancellation. Source is frozen at
+leanVM-gpu9b895543 for serial2080 Ti25/50-per-second campaigns, each one hour
+after warmup. Preliminary50/s runs still miss deadlines; do not claim performance
+qualification, physical T4 or full-devnet acceptance. Results and resource
+receipts will be recorded after the uninterrupted campaigns. No hosted CI wait.
+
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 
 All four public repositories now expose immutable annotated

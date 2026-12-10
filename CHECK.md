@@ -1,3 +1,13 @@
+## GPU service pipeline and third-party protocol (2026-12-10)
+
+- [x] Freeze the unchanged EIP/profile and define bounded tenant-scoped material/job APIs.
+- [x] Connect two private pipeline children to HTTP with bounded full-duplex I/O.
+- [x] Implement binary incremental uploads, fair admission, expiry and finalization scheduling.
+- [x] Add node v5 transport, early preparation and bounded parallel builder leaves; retain independent verification and CPU paths.
+- [x] Add regression, real-proof and cancellation/recovery tests without changing expected roots.
+- [ ] Measure sustained fresh 25/s and 50/s on RTX 2080 Ti, including small jobs and final closure; report failures and T4 limits.
+- [ ] Validate builds and documentation, update status and commit only authored files.
+
 ## Native retained CL repair and functional launch
 
 ### Cloud source release and test-script index (December 9, 2026)

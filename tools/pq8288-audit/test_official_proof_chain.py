@@ -142,4 +142,21 @@ class HashRoleTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'dependency union'):c.check_commitments(proof,[(b'k'*32,b'm'*32)],block,values.__getitem__)
 
 
+class RetainedGPUCorpusTests(unittest.TestCase):
+    def test_original_gpu_proof_bytes_and_exact_witness_coverage_are_preserved(self):
+        root=Path(__file__).parent/'testdata'
+        expected={'latest-gpu':'b78f48a6d940af4e4347eebc39640e9a77f074605768c700a69fdc353bddb182',
+            'canonical-parent':'2fa0a27aad6242ff0a7756de81cbea5dba9b90e97ad9757abc4bb165ed3542d1',
+            'canonical-incremental':'fc27e723f6c4aeb20a50e0e463137af9b99cd8b0c48d6c7bc7719d2c787e37bf'}
+        for name,digest in expected.items():
+            request=a.read(root/(name+'-request.json'));response=a.read(root/(name+'-response.json'))
+            proof,claims=a.artifact(response)
+            self.assertEqual(a.sha(proof),digest)
+            self.assertEqual(claims,a.expected_claims(request))
+            self.assertEqual(len(claims),16)
+            pool=list(request.get('Signatures') or [])
+            if name=='canonical-incremental':pool+=a.read(root/'canonical-all-original-witnesses.json')
+            self.assertLessEqual(set(claims),{a.signature(s)[:2] for s in pool})
+
+
 if __name__=='__main__':unittest.main()

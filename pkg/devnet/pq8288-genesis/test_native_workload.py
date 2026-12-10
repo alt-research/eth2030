@@ -15,6 +15,7 @@ class NativeWorkloadTests(unittest.TestCase):
     def test_rerun_namespace_preserves_old_binding_and_single_use_domains(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory)
+            (root/'captures').mkdir()
             metadata={'phase':'running','genesis_validators_root':'public-root','el':{'id':'old-image'}}
             with patch.object(workload.native,'metadata',return_value=metadata), patch.object(workload.native,'aggregator_status'):
                 original=workload.Campaign(root,600)

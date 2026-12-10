@@ -77,7 +77,7 @@ fn main() {
     assert!(post.verify(&post_claims));fs::write(out.join("official-stable-after-negatives.proof"),post.to_bytes()).unwrap();
     let mut preimage=Vec::new();for (key,message) in &claims.lean_sphincs {preimage.extend(key.to_bytes());preimage.extend(message);}
     let report=json!({"official_sdk_revision":"9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
-        "proof_protocol":5,"verifying_key":hex(&vk),"actual_gpu_proof_verified":true,
+        "proof_protocol":5,"verifying_key":hex(&vk),"actual_gpu_proof_verified":true,"actual_proof_keccak256":hex(&keccak256::hash(&proof)),
         "private_profile_dependencies_hash":hex(&keccak256::hash(&preimage)),
         "original_raw_signatures":raw.len(),"official_stable_positive_before_and_after":true,
         "invalid_witness_cases":rows,"no_eth2030_or_gpu_verifier_linked":true});

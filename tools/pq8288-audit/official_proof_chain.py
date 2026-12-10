@@ -238,7 +238,7 @@ def run(args):
         'reference_sdk_revision':SDK_REVISION,'genesis_verification_key':VK,'source_proof_sha256':sha(proof),
         'source_inputs':source_inputs,'nodes':nodes,'source_id':'actual-gpu','final_id':'recombined',
         'original_raw_signatures_verified':len(witnesses),'distinct_raw_claims':len(indexed),
-        'root_claim_count':len(root_claims),'actual_request_child_ids':parents,'per_claim':controls,
+        'root_claim_count':len(root_claims),'raw_witness_claims_not_in_root':wire_claims(sorted(set(indexed)-set(root_claims))),'actual_request_child_ids':parents,'per_claim':controls,
         'global_negative_controls':global_controls,'all_checks_passed':True,
         'limits':['Finite regression evidence is not a universal mathematical soundness proof.',
                   'Proof public statements bind keys/messages, not particular signature byte strings.',

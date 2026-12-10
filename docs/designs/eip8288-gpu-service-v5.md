@@ -10,7 +10,7 @@ Keep the existing genesis and independently pinned local SDK worker. Select thes
 
 ```text
 service:
-  --pipeline-workers 2 --threads 8 --work-quantum 64
+  --enable-v5 --pipeline-workers 2 --threads 8 --work-quantum 64
   --tenant-token-files /secure/tenants.json
 
 node:
@@ -35,7 +35,7 @@ The builder substitutes useful locally verified children before partitioning. An
 
 Remote logical requests retain the native 256-signature/16-child bounds. A transport unit satisfies the advertised work quantum, `raw_count + 16 * child_count`. Large logical requests split into bounded leaves and recursive fan-in, with no reset of the caller's deadline. Every intermediate proof is independently checked by the node. Selected mempool rounds use a one-second budget; builder calls retain their actual enclosing deadline. CPU/v3/v4 scheduling and budgets are preserved.
 
-HTTP v5 first resolves public content IDs, uploads only unknown immutable material in binary form and submits asynchronous jobs referencing those IDs. Presence hints are bounded and reset with the service epoch. One material-miss response permits a bounded repair from caller-owned bytes. Overload, lost jobs and deadline failures remain unavailable; they do not establish cryptographic rejection. The client releases each completed result or cancels a no-longer-needed job without resetting another customer's worker.
+HTTP v5 first resolves public content IDs, uploads only unknown immutable material in binary form and submits asynchronous jobs referencing those IDs. Presence hints are bounded and reset with the service epoch. One material-miss response permits a bounded repair from caller-owned bytes. Overload, lost jobs and deadline failures remain unavailable; they do not establish cryptographic rejection. The client releases each completed result or cancels a no-longer-needed job without resetting another customer's worker. Two owned cleanup workers and a bounded queue keep normal release traffic outside the independent verification path; shutdown drains them and queue exhaustion applies bounded backpressure. A release is not a billing or verification receipt. V5 response keys/messages require exactly32 byte integers; short, oversized, null and padded arrays are rejected instead of relying on Go's fixed-array coercion.
 
 ## Shared-provider accounting
 

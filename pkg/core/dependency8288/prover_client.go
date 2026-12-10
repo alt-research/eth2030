@@ -62,16 +62,20 @@ type ProverStatus struct {
 // RemoteProver supplies public proving material only. Runner still verifies
 // every returned proof using its own immutable local SDK worker.
 type RemoteProver struct {
-	endpoint  string
-	token     string
-	worker    string
-	version   int
-	client    *http.Client
-	hintsMu   sync.Mutex
-	hints     map[string]bool
-	hintOrder []string
-	epoch     string
-	quantum   int
+	endpoint      string
+	token         string
+	worker        string
+	version       int
+	client        *http.Client
+	hintsMu       sync.Mutex
+	hints         map[string]bool
+	hintOrder     []string
+	epoch         string
+	quantum       int
+	releases      chan string
+	releaseMu     sync.Mutex
+	releaseWG     sync.WaitGroup
+	releaseClosed bool
 }
 
 func validProverToken(token string) bool {
@@ -125,13 +129,17 @@ func newRemoteProver(endpoint, token, workerSHA256 string, version int) (*Remote
 		ResponseHeaderTimeout: 2 * time.Minute,
 		IdleConnTimeout:       30 * time.Second,
 	}
-	return &RemoteProver{
+	prover := &RemoteProver{
 		endpoint: strings.TrimRight(parsed.String(), "/"), token: token, worker: hex.EncodeToString(digest), version: version,
 		client: &http.Client{
 			Transport: transport, Timeout: 2 * time.Minute,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
-	}, nil
+	}
+	if version == IncrementalProverVersion {
+		prover.startReleases()
+	}
+	return prover, nil
 }
 
 func (p *RemoteProver) request(ctx context.Context, method, path string, input []byte) ([]byte, string, error) {
@@ -272,7 +280,18 @@ func (p *RemoteProver) prove(ctx context.Context, input request, vk [32]byte) (A
 	return artifact, nil
 }
 
-func (p *RemoteProver) Close() { p.client.CloseIdleConnections() }
+func (p *RemoteProver) Close() {
+	if p.releases != nil {
+		p.releaseMu.Lock()
+		if !p.releaseClosed {
+			p.releaseClosed = true
+			close(p.releases)
+		}
+		p.releaseMu.Unlock()
+		p.releaseWG.Wait()
+	}
+	p.client.CloseIdleConnections()
+}
 
 func encodeProverResponse(value any) ([]byte, error) {
 	raw, err := json.Marshal(value)

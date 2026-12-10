@@ -49,7 +49,7 @@ func TestIndependentProverFlagsKeepLocalAndRemoteBuildsSeparate(t *testing.T) {
 
 func TestIncrementalProverIsExplicitAndPreservesDefaults(t *testing.T) {
 	defaults, _, _ := parseFlags(nil)
-	if defaults.Dependency8288ProverAPI != "v3" {
+	if defaults.Dependency8288ProverAPI != "" || defaults.Dependency8288ProverURL != "" || defaults.Dependency8288ProverToken != "" {
 		t.Fatal("legacy default changed")
 	}
 	cfg, exit, code := parseFlags([]string{"--dependency8288.prover-url", "https://provider.example",

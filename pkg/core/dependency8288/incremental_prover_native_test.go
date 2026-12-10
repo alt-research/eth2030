@@ -32,6 +32,7 @@ func TestNativeIncrementalPreparationTreeAndIndependentVerification(t *testing.T
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer remote.Close()
 	runner, err := NewPersistentRunnerWithProver(binary, hex.EncodeToString(digest[:]), [32]byte(types.HexToHash(VerificationKeyHex)), 1, remote)
 	if err != nil {
 		t.Fatal(err)

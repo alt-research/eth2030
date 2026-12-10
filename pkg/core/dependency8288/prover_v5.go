@@ -259,11 +259,7 @@ func (p *RemoteProver) proveV5(ctx context.Context, input request, vk [32]byte) 
 		return Artifact{}, err
 	}
 
-	defer func() {
-		cleanup, cancel := context.WithTimeout(context.Background(), 250*time.Millisecond)
-		defer cancel()
-		_, _, _ = p.request(cleanup, http.MethodDelete, "/v5/jobs/"+id, nil)
-	}()
+	defer p.releaseJob(id)
 	for {
 		var result remoteJobV5
 		if strictJSON(raw, &result) != nil || result.Version != 5 || result.JobID != id || !validServiceEpoch(result.Epoch) {

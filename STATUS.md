@@ -5,6 +5,9 @@ asynchronous jobs and bounded two-job proving. Admitted signatures are staged
 before proving, with sixteen-input or400-ms preparation, verified recursive
 parents and exact selected-set pruning. Local SDK proof/header verification,
 CPU/v3/v4 paths, immutable histories and all expected roots are preserved.
+Normal v5 result release uses two owned workers and a bounded queue, keeping
+cleanup outside local proof verification. Strict v5 response arrays reject silent
+fixed-array padding/truncation; legacy codecs and defaults remain unchanged.
 
 Affected dependency8288, txpool, node and CLI suites pass under the race detector;
 local node build and vet pass. Real external CUDA plus the separate pinned SDK

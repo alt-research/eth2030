@@ -20,6 +20,7 @@ import (
 func TestIncrementalTransportUploadsOnlyMissingMaterialAndRepairsEviction(t *testing.T) {
 	var mu sync.Mutex
 	uploaded, acknowledged := 0, 0
+	released := make(chan struct{}, 3)
 	materials := make(map[string]bool)
 	claim := Claim{Key: [32]byte{1}, Message: [32]byte{2}}
 	artifact := Artifact{Proof: []byte{3}, Claims: []Claim{claim}}
@@ -36,6 +37,7 @@ func TestIncrementalTransportUploadsOnlyMissingMaterialAndRepairsEviction(t *tes
 		if r.Method == http.MethodDelete {
 			acknowledged++
 			json.NewEncoder(w).Encode(map[string]any{})
+			released <- struct{}{}
 			return
 		}
 		if r.URL.Path == "/v5/materials/resolve" {
@@ -126,6 +128,13 @@ func TestIncrementalTransportUploadsOnlyMissingMaterialAndRepairsEviction(t *tes
 	if _, err = remote.prove(t.Context(), input, [32]byte(types.HexToHash(VerificationKeyHex))); err != nil {
 		t.Fatal(err)
 	}
+	for range 3 {
+		select {
+		case <-released:
+		case <-time.After(5 * time.Second):
+			t.Fatal("completed jobs were not released")
+		}
+	}
 	mu.Lock()
 	defer mu.Unlock()
 	if uploaded != 2 || acknowledged != 3 {
@@ -198,5 +207,35 @@ func TestSelectedLeavesDispatchTwoJobsWithoutReorderingStatements(t *testing.T) 
 	got, err := proveSelectedJobs(ctx, backend, jobs)
 	if err != nil || len(got) != 2 || got[0].Proof[0] != 1 || got[1].Proof[0] != 2 || backend.maxActive != 2 {
 		t.Fatal("pipeline dispatch/order", got, err, backend.maxActive)
+	}
+}
+
+func TestIncrementalResponseRejectsPaddedTruncatedAndNullHashArrays(t *testing.T) {
+	valid := remoteJobV5{Version: 5, Status: "proved", VerifyingKey: [32]byte(types.HexToHash(VerificationKeyHex)),
+		Claims: []Claim{{Key: [32]byte{1}, Message: [32]byte{2}}}}
+	raw, err := json.Marshal(valid)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var decoded remoteJobV5
+	if err = strictJSON(raw, &decoded); err != nil || decoded.VerifyingKey != valid.VerifyingKey || decoded.Claims[0] != valid.Claims[0] {
+		t.Fatal("canonical response rejected", err)
+	}
+	for _, mutation := range []func(map[string]any){
+		func(v map[string]any) { v["VerifyingKey"] = v["VerifyingKey"].([]any)[:31] },
+		func(v map[string]any) { v["VerifyingKey"] = append(v["VerifyingKey"].([]any), 0) },
+		func(v map[string]any) { v["Claims"].([]any)[0].(map[string]any)["Key"] = []any{1} },
+		func(v map[string]any) { v["Claims"].([]any)[0].(map[string]any)["Message"].([]any)[31] = nil },
+		func(v map[string]any) { delete(v["Claims"].([]any)[0].(map[string]any), "Message") },
+	} {
+		var value map[string]any
+		if err := json.Unmarshal(raw, &value); err != nil {
+			t.Fatal(err)
+		}
+		mutation(value)
+		changed, _ := json.Marshal(value)
+		if err := strictJSON(changed, new(remoteJobV5)); err == nil {
+			t.Fatal("ambiguous fixed-byte response accepted", string(changed))
+		}
 	}
 }

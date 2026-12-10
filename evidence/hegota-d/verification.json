@@ -1,7 +1,7 @@
 {
   "date": "2026-12-10",
   "timezone": "Asia/Shanghai",
-  "source_revision": "66a671abba00e8fe8277b363e9e88d3ea37202ae",
+  "source_revision": "4203a31ddfb62f573875771b4d2f1290e5a17e84",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -214,9 +214,9 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "0bbb6b2a52dd0b8156f2263fc646f96776bd973e1219166e07782918dbbb06eb",
+    "log_sha256": "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef",
     "named": {
-      "pass": 25287,
+      "pass": 25296,
       "skip": 120
     },
     "packages": {

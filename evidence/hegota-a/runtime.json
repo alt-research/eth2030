@@ -1,6 +1,6 @@
 {
   "date": "2026-12-10",
-  "source_base_commit": "66a671abba00e8fe8277b363e9e88d3ea37202ae",
+  "source_base_commit": "fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d",
   "source_file_sha256": {
     ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "86866035fa2d71c57ad538bb7011c134628819287c7d2d67ed054f0013e7199f",
@@ -507,7 +507,10 @@
     "pkg/core/dependency8288/round_inputs.go": "3be6a0b774084c24ae6238f0ec80024b5290730d249ac4998267c72a11b83fc8",
     "pkg/core/dependency8288/round_inputs_test.go": "b6beed3dd885173f47c6c3b2696377699d8412438cff0d4b2e76b9a1969a231d",
     "pkg/core/dependency8288/round_test.go": "b15ece0099d942013e94686439bdee75ee2920444ad9093af7626d01dd001fe1",
-    "pkg/core/dependency8288/worker.go": "9e53b7bc5754d00f6af2206ed5bb4ea3ea25ab7573dc98ee42a7a858b83915cf",
+    "pkg/core/dependency8288/verifier_admission.go": "137d6c251044d7ed7691215a4222420c400b773da0fc2c861bcdf7b33c2cf439",
+    "pkg/core/dependency8288/verifier_admission_native_test.go": "78b7dde26232747f6945a5eaefa7df3db4cdd1f23b4b757d1fec435f4922b186",
+    "pkg/core/dependency8288/verifier_admission_test.go": "97dd2e4d8cda24d309894475df528712a79120df449592f38bf94371c0e5cf07",
+    "pkg/core/dependency8288/worker.go": "5bc71e20eea74213b180ebf02de506a24bdfbe922cdf60dca29dbf29656835d0",
     "pkg/core/dependency8288/worker_session.go": "236bfd7fc3beb42de86b6c55c0f5e266e5b61f8263eb50206674f734b906dfc6",
     "pkg/core/dependency8288/worker_session_native_test.go": "a09ec5ff11082843814fda8acddc46e73754927c19ce1cba22b8b511a008aaa2",
     "pkg/core/dependency8288/worker_session_test.go": "fddcf78968a1d26b2218416d7a4bdd6e5e42c2d8eec1054c9d042a51482e3a2e",
@@ -3248,32 +3251,32 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "618090fabdda9ad6e449d8ea8157c0a6835fa013134c594a6911fb3cfe57d1c3",
+  "source_fingerprint_sha256": "12aa767858c4f8ff4795c17e009f1f0d31f927228b7af0814316ee309cfa3399",
   "binaries": [
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "c7ce70a8799de3fc9b7726dd0b2b5ea86108e84166e1f8e50f9ed9da3f56338d",
-      "version_output": "eth2030 v0.1.0-dev (commit 66a671abba00e8fe8277b363e9e88d3ea37202ae)",
+      "sha256": "294c15bd4c146a7307277d2d6090535a1d71f24d004e489a36f1b92bfb334880",
+      "version_output": "eth2030 v0.1.0-dev (commit fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d)",
       "run": "Actual Linux amd64 build and version invocation; tested source inputs are recorded separately."
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "8768bc55af27642417e83a40e7cf26b62b1d1f525c0e2a3a252081b54e5ae36b",
-      "version_output": "eth2030-geth v0.2.0 (commit 66a671abba00e8fe8277b363e9e88d3ea37202ae)",
+      "sha256": "75e095a1f9dce770427037e66db47c334c36aeec44c04deb74ef37d1031d4105",
+      "version_output": "eth2030-geth v0.2.0 (commit fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d)",
       "run": "Actual Linux amd64 build and version invocation; tested source inputs are recorded separately."
     }
   ],
   "native_runtime_identity": "Source-built native node and distinct upstream Geth wrapper; no devnet execution is inferred.",
   "previous_qualification": {
-    "archive": "docs/reviews/pr-199/ci-native-recovery-history",
+    "archive": "docs/reviews/mode5-verifier-backpressure/qualification-history",
     "scope": "Unmodified prior reports, including all earlier network evidence."
   },
   "tested_inputs": {
-    "revision": "66a671abba00e8fe8277b363e9e88d3ea37202ae",
+    "revision": "fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d",
     "go_version": "go version go1.26.11 linux/amd64",
-    "files": 3913,
-    "sha256": "d613b70606b115e4c1fcd6d3d9cad1113bac68fe6882d20b4dacfd4c2ac2ec36"
+    "files": 3916,
+    "sha256": "e0c56e2f0fb16c6985dcad15fbe45e1c56e48bf76fa07bb1ffb95b89a52933e2"
   }
 }

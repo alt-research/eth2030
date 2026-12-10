@@ -179,6 +179,8 @@ validator seeds, databases and snapshots are excluded from repository evidence.
 
 ## Publication
 
-Submit a separate English PR on top of PR199's branch. Do not merge or wait for
-hosted CI. Runtime source remains the qualified frozen commit; subsequent report
+Published as [PR200](https://github.com/alt-research/eth2030/pull/200), targeting
+PR199’s branch. Hosted CI was not awaited and no merge was performed. The source
+qualification generator was rerun after moving evidence into this numbered review
+directory; original archived reports and all baseline roots remained unchanged. Runtime source remains the qualified frozen commit; subsequent report
 and PR-number changes do not imply a different deployed binary.

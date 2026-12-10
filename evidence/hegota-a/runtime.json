@@ -3270,7 +3270,7 @@
   ],
   "native_runtime_identity": "Source-built native node and distinct upstream Geth wrapper; no devnet execution is inferred.",
   "previous_qualification": {
-    "archive": "docs/reviews/mode5-verifier-backpressure/qualification-history",
+    "archive": "docs/reviews/pr-200/qualification-history",
     "scope": "Unmodified prior reports, including all earlier network evidence."
   },
   "tested_inputs": {

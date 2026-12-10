@@ -373,7 +373,8 @@
     "complete-executions-public.tar.gz": "50fc517b385da73859a9a9f30715096fc008a8239da2cead9b3515f83659226d",
     "display-audit-harness.json": "1569f38e584d0aca3c6c15599315c3e6729316108c06af0d0ecf86fc3edce155",
     "receipt-proof-byte-identity-error.log": "c8b06134fa367d1cc68d5bc07e932f0e9c14e8eb9ab4fda4656ca11c9ac573cb",
-    "finalize_receipt_initial_byte_identity.py": "283777b69ad47a77c80256824bf4204b38645d4ceebc3ec3d572c199a325c0b6"
+    "finalize_receipt_initial_byte_identity.py": "283777b69ad47a77c80256824bf4204b38645d4ceebc3ec3d572c199a325c0b6",
+    "requalify-after-pr200.log": "d0fc487bd5547c2418f3da58ca9deb416514d668850e12b808023324213a6e5a"
   },
   "private_keys_tokens_databases_and_snapshots_excluded": true,
   "hosted_ci_not_waited": true,
@@ -383,5 +384,14 @@
     "New T4 hardware execution",
     "WAN or production throughput qualification",
     "New upstream draft-wide conformance"
-  ]
+  ],
+  "publication": {
+    "pr": 200,
+    "url": "https://github.com/alt-research/eth2030/pull/200",
+    "branch": "codex/mode5-verifier-backpressure",
+    "base": "codex/independent-8288-prover",
+    "hosted_ci_not_waited": true,
+    "automatic_merge": false
+  },
+  "qualification_history": "qualification-history/receipt.json"
 }

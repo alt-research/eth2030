@@ -28,6 +28,7 @@ The [public receipt](RECEIPT.json) records the final head 283, 40 matching recei
 15 new Dora-verified workload blocks and a fresh external-builder mode1 transfer
 at slot 282. All 17 fence high-water values remained monotonic (sum 2,428 → 2,715).
 231 paired health samples observed zero EL-offline, optimistic or syncing states.
-Publication is being completed. Do not restore the
+Published as [PR200](https://github.com/alt-research/eth2030/pull/200), targeting
+PR199’s branch. Hosted CI is not awaited and no merge was performed. Do not restore the
 pre-upgrade snapshot: the current signing histories and fences have advanced.
 The user explicitly requested a separate PR and no CI wait; do not merge it.

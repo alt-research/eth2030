@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-10",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "4203a31ddfb62f573875771b4d2f1290e5a17e84",
+  "tested_worktree_base": "65511f1703c82edef959b27accda6aa25e91d8b6",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {

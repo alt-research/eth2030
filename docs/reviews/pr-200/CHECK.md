@@ -8,4 +8,4 @@
 - [x] Build and identify the shipping image; reproduce the three ARM binaries from the qualified Git checkout; preserve the immutable SDK verifier.
 - [x] Upgrade the owned retained-genesis devnet and pass fresh transaction, recursive/multi-key, concurrent validation, Dora and PTC checks.
 - [x] Verify finality advances, external builder selection resumes and all old canonical history, signer reservations and 17 fences remain intact.
-- [ ] Finish the public receipt and publish a separate English PR without waiting for CI or merging.
+- [x] Finish the public receipt and publish a separate English PR without waiting for CI or merging.

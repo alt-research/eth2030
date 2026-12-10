@@ -4,6 +4,9 @@ import importlib.util
 import json
 from pathlib import Path
 import tempfile
+from unittest import mock
+import types
+import urllib.error
 import unittest
 
 spec=importlib.util.spec_from_file_location('audit',Path(__file__).with_name('official_proof_chain.py'))
@@ -91,6 +94,30 @@ class StructuralAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'duplicate'):a.check_dag([source,source],'source','source')
         source['parents']=['source']
         with self.assertRaisesRegex(ValueError,'cyclic'):a.check_dag([source],'source','source')
+
+
+class ReadinessTests(unittest.TestCase):
+    def load_gpu(self):
+        spec=importlib.util.spec_from_file_location('gpu_controls',Path(__file__).with_name('gpu_input_controls.py'))
+        module=importlib.util.module_from_spec(spec)
+        with mock.patch.dict('sys.modules',{'py_lean_pq':types.ModuleType('py_lean_pq')}):spec.loader.exec_module(module)
+        return module
+
+    def test_unavailable_startup_is_not_a_signature_rejection(self):
+        g=self.load_gpu();r=mock.MagicMock();r.__enter__.return_value.read.return_value=json.dumps(
+            {'status':'ready','backend':'cuda','proofProtocol':5,'workerSHA256':'a'*64}).encode()
+        with mock.patch.object(g.urllib.request,'urlopen',side_effect=[urllib.error.URLError('starting'),r]), mock.patch.object(g.time,'sleep'):
+            self.assertEqual(g.wait_ready('http://127.0.0.1:1','private','a'*64)['backend'],'cuda')
+
+    def test_wrong_ready_identity_does_not_start_negative_tests(self):
+        g=self.load_gpu();r=mock.MagicMock();r.__enter__.return_value.read.return_value=json.dumps(
+            {'status':'ready','backend':'cpu','proofProtocol':5,'workerSHA256':'a'*64}).encode()
+        with mock.patch.object(g.urllib.request,'urlopen',return_value=r):
+            with self.assertRaisesRegex(ValueError,'pinned CUDA'):g.wait_ready('http://127.0.0.1:1','private','a'*64)
+
+    def test_readiness_timeout_propagates_as_unavailability(self):
+        g=self.load_gpu()
+        with self.assertRaises(TimeoutError):g.wait_ready('http://127.0.0.1:1','private','a'*64,timeout=0)
 
 
 if __name__=='__main__':unittest.main()

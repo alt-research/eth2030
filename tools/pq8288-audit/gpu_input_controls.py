@@ -9,6 +9,7 @@ import base64
 import copy
 import hashlib
 import json
+import time
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -20,14 +21,33 @@ def need(ok,message):
     if not ok:raise ValueError(message)
 
 
+def wait_ready(url, token, expected_worker, timeout=30):
+    deadline=time.monotonic()+timeout
+    while time.monotonic()<deadline:
+        req=urllib.request.Request(url+'/readyz',headers={'Authorization':'Bearer '+token})
+        try:
+            with urllib.request.urlopen(req,timeout=5) as response:status=json.load(response)
+        except (urllib.error.URLError, TimeoutError):
+            time.sleep(.1)
+            continue
+        need(status.get('status')=='ready' and status.get('backend')=='cuda'
+             and status.get('proofProtocol')==5 and status.get('workerSHA256')==expected_worker,
+             'ready response does not identify the pinned CUDA prover')
+        return status
+    raise TimeoutError('owned GPU service did not become ready before testing')
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--url',required=True);p.add_argument('--token-file',type=Path,required=True)
     p.add_argument('--request',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
+    p.add_argument('--worker-sha256',default='b2d689686d8a1fb9e5498d2cd62089118d81d5128377ec479d54642583dc2f3c')
     a=p.parse_args();need(a.url.startswith('http://127.0.0.1:'),'this regression uses an owned loopback service')
     token=a.token_file.read_text().strip();request=json.loads(a.request.read_text());rows=[]
     need(lpq.__version__=='0.22.0' and lpq.PROTOCOL_VERSION==5,'official verifier version differs')
-    lpq.setup(2);a.output.mkdir(exist_ok=False)
+    lpq.setup(2)
+    ready=wait_ready(a.url,token,a.worker_sha256)
+    a.output.mkdir(exist_ok=False)
 
     def send(job):
         raw=json.dumps(job).encode()
@@ -66,7 +86,7 @@ def main():
     need(status==503 and 'Proof' not in result,'valid child hid a corrupt raw duplicate signature')
     rows.append({'kind':'valid-child-plus-invalid-duplicate','http_status':status,'body':result})
     _,after=positive('positive-after')
-    report={'schema':1,'positive_before':before,'negative_cases':rows,'positive_after':after,
+    report={'schema':1,'pinned_ready':ready,'positive_before':before,'negative_cases':rows,'positive_after':after,
         'all_producer_input_controls_passed':True,
         'scope':'Producer input/cache refusal plus independent verification of healthy outputs; HTTP failure alone is not cryptographic invalidity.'}
     (a.output/'report.json').write_text(json.dumps(report,indent=2)+'\n')

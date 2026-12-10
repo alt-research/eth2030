@@ -11,6 +11,7 @@ import copy
 import json
 import os
 from pathlib import Path
+import re
 import time
 import urllib.request
 
@@ -78,19 +79,42 @@ def validate_signed(signed, kind):
     return frames
 
 
+def workload_directory(root, run_id=None):
+    if run_id is not None and (not isinstance(run_id, str) or
+                              re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}', run_id) is None):
+        raise ValueError('run ID must be 1..64 ASCII letters, digits, underscores or hyphens')
+    return root/'captures'/('native-workload-v1'+('' if run_id is None else '-'+run_id))
+
+
+def run_nonce_key(run_id, base):
+    if run_id is None:
+        return base
+    workload_directory(Path('.'), run_id)
+    value = int(base, 0)
+    if not 0 < value < 2**32:
+        raise ValueError('workload nonce domain requires a nonzero 32-bit base')
+    # A stable 96-bit test domain fits the existing key bound. Resume the same
+    # run deterministically, without reusing another run's consumed single-use key.
+    prefix = int.from_bytes(verify.digest(b'eth2030-native-workload-v1/'+run_id.encode())[:8], 'big') | (1 << 63)
+    return hex((prefix << 32) | value)
+
+
 class Campaign:
-    def __init__(self, root, timeout):
+    def __init__(self, root, timeout, run_id=None):
+        directory = workload_directory(root, run_id)
         self.root, self.timeout = root, timeout
         self.value = native.metadata(root)
         if self.value['phase'] != 'running':
             raise ValueError('start the same retained native campaign first')
-        self.directory = root/'captures/native-workload-v1'
+        self.directory = directory
         if self.directory.is_symlink():
             raise ValueError('owned regular workload directory required')
         self.directory.mkdir(mode=0o700, exist_ok=True)
         binding = {'profile': native.PROFILE, 'sdk': native.SDK,
                    'genesis_validators_root': self.value['genesis_validators_root'],
                    'el': self.value['el'], 'root': str(root)}
+        if run_id is not None:
+            binding['run_id'] = run_id
         path = self.directory/'binding.json'
         if path.exists():
             if json.loads(path.read_text()) != binding:
@@ -186,8 +210,8 @@ class Campaign:
                           '--signer-sha256', self.value['offline_signer_sha256'],
                           '--wallet', '/campaign/keys/wallet-'+str(0 if spec['kind'] == 'dependency' else 1),
                           '--genesis', '/campaign/bootstrap/el-genesis.json',
-                          '--input', '/campaign/captures/native-workload-v1/'+name+'-input.json',
-                          '--out', '/campaign/captures/native-workload-v1/'+name+'-signed.json')
+                          '--input', '/campaign/'+(self.directory/(name+'-input.json')).relative_to(self.root).as_posix(),
+                          '--out', '/campaign/'+path.relative_to(self.root).as_posix())
         signed = json.loads(path.read_text())
         validate_signed(signed, spec['kind'])
         audit.worker(self.value, {'Version': 3, 'Action': 'verify_direct', 'Signatures': [signed['signature']]}, 'valid')
@@ -412,16 +436,16 @@ def call(mode, target, *, data='0x', value=0, execution=30000, state=200000):
             'execution_gas': execution, 'state_gas': state}
 
 
-def run(root, timeout):
-    c = Campaign(root, timeout)
+def run(root, timeout, run_id=None):
+    c = Campaign(root, timeout, run_id)
     rows = []
     for name, options in [
         ('mode0-transfer', {}), ('mode1-transfer', {'mode':1}),
         ('mode1-reference-transfer', {'mode':1,'reference':True}),
         ('proof-hasclaim-transfer', {'kind':'proof'}),
-        ('mode5-keyed-transfer', {'keyed':['0x82880001']}),
-        ('proof-keyed-transfer', {'kind':'proof','keyed':['0x82880002']}),
-        ('mode5-single-use-transfer', {'keyed':['0x82880003'],'single_use':True}),
+        ('mode5-keyed-transfer', {'keyed':[run_nonce_key(run_id,'0x82880001')]}),
+        ('proof-keyed-transfer', {'kind':'proof','keyed':[run_nonce_key(run_id,'0x82880002')]}),
+        ('mode5-single-use-transfer', {'keyed':[run_nonce_key(run_id,'0x82880003')],'single_use':True}),
     ]:
         result, signed = c.run_case(name, **options)
         rows.append(result)
@@ -439,7 +463,7 @@ def run(root, timeout):
     conditions = [call(1,RECENT_ROOT,data=reference,execution=12000,state=0)]
     result,_ = c.run_case('mode5-recent-root-verify',conditions=conditions)
     rows.append(result)
-    result,_ = c.run_case('proof-keyed-root-assert',kind='proof',keyed=['0x82880004'],conditions=conditions,
+    result,_ = c.run_case('proof-keyed-root-assert',kind='proof',keyed=[run_nonce_key(run_id,'0x82880004')],conditions=conditions,
                          assertions=[call(4,RECENT_ROOT,data=reference,execution=12000,state=0)])
     rows.append(result)
     result,_ = c.run_case('mode5-assert-body-rollback',assertions=[call(4,NONCE_MANAGER,state=0),call(4,RECENT_ROOT,data=reference,state=0)],rollback=True)
@@ -449,7 +473,7 @@ def run(root, timeout):
                conditions=[call(1,RECENT_ROOT,data='0x'+(source+slot.to_bytes(8,'big')+wrong_root).hex(),execution=12000,state=0)])
     c.run_case('expired-proof-rejected',kind='proof',expect_rejection=True,
                conditions=[call(1,EXPIRY,data='0x'+(1).to_bytes(8,'big').hex(),execution=1000,state=0)])
-    c.run_case('consumed-single-use-rejected',keyed=['0x82880003'],single_use=True,expect_rejection=True)
+    c.run_case('consumed-single-use-rejected',keyed=[run_nonce_key(run_id,'0x82880003')],single_use=True,expect_rejection=True)
     # Merge and prune real previously proved statements; these proofs do not
     # authorize re-execution of already consumed transaction nonces.
     first = json.loads((c.directory/'mode0-transfer-signed.json').read_text())
@@ -479,10 +503,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--timeout',type=int,default=600)
+    parser.add_argument('--run-id',help='independent evidence and nonce-key namespace for a retained-genesis rerun')
     args=parser.parse_args()
     if not 60 <= args.timeout <= 3600:
         parser.error('timeout must be60..3600 seconds per genuine inclusion')
-    report=run(args.root.resolve(),args.timeout)
+    report=run(args.root.resolve(),args.timeout,args.run_id)
     print(json.dumps({'cases':len(report['cases']),'native_transaction_workload_passed':True}))
 
 

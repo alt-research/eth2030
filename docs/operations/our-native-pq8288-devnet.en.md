@@ -570,6 +570,45 @@ negative execution. A cached rejection is not a newly executed control, and a
 whole-workload rerun can correctly stop on an outdated before-state assertion.
 Keep that assertion and its evidence intact rather than changing its expectation.
 
+#### Fresh acceptance on a retained genesis
+
+After an EL upgrade, use a new explicit run ID for a fresh complete workload.
+This preserves the original image-bound evidence and avoids reusing its consumed
+single-use nonce keys. Use the same ID for both scripts and keep the existing
+genesis, database, signing history and fences:
+
+```bash
+export PQ_WORKLOAD_RUN=upgrade-20261210-a  # Choose a new ID for each fresh acceptance.
+"$PQ_PY" "$PQ_EL/pkg/devnet/pq8288-genesis/native_workload.py" \
+  --root "$PQ_ROOT" --run-id "$PQ_WORKLOAD_RUN" --timeout 600 \
+  > "$PQ_RUN/workload-$PQ_WORKLOAD_RUN.log" 2>&1
+"$PQ_PY" "$PQ_EL/pkg/devnet/pq8288-genesis/native_multi_workload.py" \
+  --root "$PQ_ROOT" --run-id "$PQ_WORKLOAD_RUN" --timeout 600 \
+  > "$PQ_RUN/multi-workload-$PQ_WORKLOAD_RUN.log" 2>&1
+"$PQ_PY" - "$PQ_ROOT" "$PQ_WORKLOAD_RUN" <<'PY'
+import json, pathlib, sys
+p = pathlib.Path(sys.argv[1])/('captures/native-workload-v1-'+sys.argv[2])
+baseline = json.loads((p/'workload-report.json').read_text())
+multi = json.loads((p/'multi-dependency-report.json').read_text())
+if (baseline.get('native_transaction_workload_passed') is not True
+        or len(baseline['cases']) != 11
+        or multi.get('multi_dependency_functional_gate_passed') is not True
+        or len(multi['cases']) != 3):
+    raise SystemExit('Fresh retained-genesis workloads incomplete')
+if not all(row['both_el_canonical_and_state_checked'] for row in baseline['cases']):
+    raise SystemExit('Paired canonical receipt/state checks incomplete')
+print('Fresh native functional gates passed:', p)
+PY
+```
+
+IDs contain 1–64 ASCII letters, digits, underscores or hyphens, beginning with a
+letter or digit. Each ID binds a separate evidence directory to the actual EL
+image and genesis, and deterministically selects new 96-bit keyed-nonce domains.
+Without `--run-id`, existing directory names, nonce keys and binding checks are
+unchanged. An ID resumes its retained inputs; choose another ID to execute a new
+campaign after wallet state has advanced. Point downstream explorer audits at
+that same namespace rather than treating an older report as current acceptance.
+
 ### 8.3 Submit one additional mode5 transfer
 
 Run this after the preceding workloads if you want a separate demonstration.

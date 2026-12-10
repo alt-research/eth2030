@@ -87,6 +87,12 @@ func TestNativeIndependentProverWrappersAndBlockBinding(t *testing.T) {
 		}
 	}
 	remote, err := NewIndependentRemoteProver(url, token, os.Getenv("DEPENDENCY8288_PROVER_SHA256"))
+	if version := os.Getenv("DEPENDENCY8288_PROVER_API"); version != "" {
+		if version != "v5" || os.Getenv("DEPENDENCY8288_PROVER_URL") == "" {
+			t.Fatal("incremental qualification requires an explicit v5 external service")
+		}
+		remote, err = NewIncrementalRemoteProver(url, token, os.Getenv("DEPENDENCY8288_PROVER_SHA256"))
+	}
 	if err != nil {
 		t.Fatal(err)
 	}

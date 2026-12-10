@@ -1,3 +1,59 @@
+## 2026-12-10: Incremental third-party GPU service integration
+
+Added explicit HTTP v5 node selection, binary public-material presence/upload,
+asynchronous jobs and bounded two-job proving. Admitted signatures are staged
+before proving, with sixteen-input or400-ms preparation, verified recursive
+parents and exact selected-set pruning. Local SDK proof/header verification,
+CPU/v3/v4 paths, immutable histories and all expected roots are preserved.
+Normal v5 result release uses two owned workers and a bounded queue, keeping
+cleanup outside local proof verification. Strict v5 response arrays reject silent
+fixed-array padding/truncation; legacy codecs and defaults remain unchanged.
+Own review also reproduced a builder-only partial-cache bypass: an exact cached
+statement could hide a remaining unknown raw witness. The new fast path now
+requires one child and no remaining raw inputs. Its regression fails before the
+fix and passes after it; genuine SDK coverage is included in the native campaign.
+
+Affected dependency8288, txpool, node and CLI suites pass under the race detector;
+local node build and vet pass. Real external CUDA plus the separate pinned SDK
+verifier pass logical256-input composition, incremental staging, parent lineage,
+subset pruning, invalid redundant witness, cached outage and wrapper/header
+controls. A real Node additionally admits raw mode0 over RPC, prepares it and
+publishes a locally verified exact mode1 round. GPU service release suites and
+real HTTP campaigns exercise both CUDA and CPU-only producers.
+
+The provider adds tenant quotas, public content adoption, exact-work coalescing,
+bounded work units and separate client/backend cancellation. The measured
+41a69499 provider completes all91,500 dependencies at25/s over3,660seconds,
+including60seconds warmup, with zero failures. All five-minute windows and the
+final-thirty-minute backlog pass; leaf P99 is452.3ms and final closure P99 is
+1,110.4ms. The50/s attempt misses deadlines and is stopped as unqualified.
+Keep prior public failures and successful evidence intact; current-candidate
+hour campaigns were stopped at the user's request. Physical T4, WAN and
+full-devnet acceptance remain separate. No hosted CI wait.
+
+The currentc553bb3e provider removes whole-batch waiting with four bounded,
+ordered private credits, retaining both two-child batch/coordinator and CPU
+paths.24 scheduler/HTTP cases,4 full-duplex/stream lifecycle cases and12 genuine
+CPU/GPU cases pass, including native cache-miss repair, eight fresh leaf jobs,
+cross-tenant output-quota isolation and expired-work pin retention. The actual
+EL/provider pair passes all three native SDK/node controls. A50/s180-second
+pilot improves to8,846 of9,000 completed dependencies, but still misses deadlines;
+it is not qualified. Thread comparisons also fail50/s. The current25/s run is stopped at about47minutes
+with70,575 recorded completed dependencies, no failure rows and470 saved finals;
+leaf P99 is644.2ms and final P99 is1,047.1ms. It is not hour-qualified; the
+subsequent50/s hour was not run. Owned processes stop and GPU returns to0%/17MiB.
+Incomplete or failed prior phases remain unqualified and their evidence stays
+retained. No fixture root, guest, key, signature scheme or history was changed.
+
+Quantitative reassessment finds689/720 leaf jobs within one second and16/30
+final sets delivered in the16-thread50/s short trial. Finals are per-tenant:
+150 claims at25/s and300 at50/s, rather than one full global300/600-claim block.
+The harness propagates failed leaf futures without a final-budget recovery;
+this is not a measured chain block failure rate. Full-block handoff, burst,
+endurance and physical T4 gates remain open. No new load was started.
+
+Publication: [EL PR204](https://github.com/alt-research/eth2030/pull/204) targets the unmerged PR201 branch. [GPU service PR8](https://github.com/alt-research/leanVM-gpu/pull/8) targets the unmerged PR7 branch. Both feature branches are pushed to `alt-research`, with English descriptions, independent verification controls and explicit50/s/full-block qualification gaps. No dependency is merged and no hosted CI completion is assumed. The local/80 validation receipts above remain the evidence for this publication.
+
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 
 All four public repositories now expose immutable annotated

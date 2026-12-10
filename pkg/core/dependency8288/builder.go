@@ -3,6 +3,7 @@ package dependency8288
 import (
 	"context"
 	"fmt"
+	"sync"
 
 	"github.com/eth2030/eth2030/core/types"
 )
@@ -88,6 +89,29 @@ func AggregateSelected(ctx context.Context, native NativeBackend, transactions [
 		seen[s.Claim] = struct{}{}
 		signatures = append(signatures, s)
 	}
+	if prepared, ok := native.(interface {
+		PreparedInputs([]Artifact, []Signature, []Claim) ([]Artifact, []Signature)
+	}); ok {
+		active, signatures = prepared.PreparedInputs(active, signatures, keep)
+		// A partial cache substitution must not discard an unknown raw
+		// witness or another child merely because one proof covers keep.
+		if len(active) == 1 && len(signatures) == 0 {
+			a := active[0]
+			if samePreparedClaims(a.Claims, keep) {
+				if err := native.Verify(ctx, a.Proof, keep); err != nil {
+					return nil, err
+				}
+				digest, err := DependenciesHash(deps)
+				if err != nil {
+					return nil, err
+				}
+				if err = native.VerifyHeader(ctx, a.Proof, digest); err != nil {
+					return nil, err
+				}
+				return append([]byte(nil), a.Proof...), nil
+			}
+		}
+	}
 	for {
 		if err := ctx.Err(); err != nil {
 			return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
@@ -110,6 +134,7 @@ func AggregateSelected(ctx context.Context, native NativeBackend, transactions [
 			return artifact.Proof, nil
 		}
 		var next []Artifact
+		var jobs []selectedProofJob
 		for len(active) > 0 || len(signatures) > 0 {
 			nc, ns := min(16, len(active)), min(256, len(signatures))
 			cs, ds := active[:nc], signatures[:ns]
@@ -129,13 +154,57 @@ func AggregateSelected(ctx context.Context, native NativeBackend, transactions [
 				subset = append(subset, c)
 			}
 			subset, _ = CanonicalClaims(subset)
-			artifact, err := native.Prove(ctx, cs, ds, subset)
-			if err != nil {
-				return nil, err
-			}
-			next = append(next, artifact)
+			jobs = append(jobs, selectedProofJob{cs, ds, subset})
 			active, signatures = active[nc:], signatures[ns:]
+		}
+		var err error
+		next, err = proveSelectedJobs(ctx, native, jobs)
+		if err != nil {
+			return nil, err
 		}
 		active = next
 	}
+}
+
+type selectedProofJob struct {
+	children []Artifact
+	direct   []Signature
+	keep     []Claim
+}
+
+func proveSelectedJobs(ctx context.Context, native NativeBackend, jobs []selectedProofJob) ([]Artifact, error) {
+	concurrency := 1
+	if capable, ok := native.(interface{ ProvingConcurrency() int }); ok {
+		concurrency = max(1, min(2, capable.ProvingConcurrency()))
+	}
+	results := make([]Artifact, len(jobs))
+	failures := make([]error, len(jobs))
+	if concurrency == 1 {
+		for i, job := range jobs {
+			artifact, err := native.Prove(ctx, job.children, job.direct, job.keep)
+			if err != nil {
+				return nil, err
+			}
+			results[i] = artifact
+		}
+		return results, nil
+	}
+	for offset := 0; offset < len(jobs); offset += concurrency {
+		var group sync.WaitGroup
+		for i := offset; i < min(len(jobs), offset+concurrency); i++ {
+			group.Add(1)
+			go func() {
+				defer group.Done()
+				j := jobs[i]
+				results[i], failures[i] = native.Prove(ctx, j.children, j.direct, j.keep)
+			}()
+		}
+		group.Wait()
+		for i := offset; i < min(len(jobs), offset+concurrency); i++ {
+			if failures[i] != nil {
+				return nil, failures[i]
+			}
+		}
+	}
+	return results, nil
 }

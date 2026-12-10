@@ -31,6 +31,17 @@ Coordinator/leaf overlap is being qualified before fresh full25/50/s campaigns;
 keep prior public failures and successful evidence intact. Physical T4, WAN and
 full-devnet acceptance remain separate. No hosted CI wait.
 
+The current466f56e4 provider removes whole-batch waiting with four bounded,
+ordered private credits, retaining both two-child batch/coordinator and CPU
+paths.24 scheduler/HTTP cases,4 full-duplex/stream lifecycle cases and11 genuine
+CPU/GPU cases pass, including native cache-miss repair, eight fresh leaf jobs,
+cross-tenant output-quota isolation and expired-work pin retention. The actual
+EL/provider pair passes all three native SDK/node controls. A50/s180-second
+pilot improves to8,846 of9,000 completed dependencies, but still misses deadlines;
+it is not qualified. Short host-thread comparisons precede fresh hour campaigns.
+Incomplete or failed prior phases remain unqualified and their evidence stays
+retained. No fixture root, guest, key, signature scheme or history was changed.
+
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 
 All four public repositories now expose immutable annotated

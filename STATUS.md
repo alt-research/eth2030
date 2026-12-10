@@ -52,6 +52,8 @@ The harness propagates failed leaf futures without a final-budget recovery;
 this is not a measured chain block failure rate. Full-block handoff, burst,
 endurance and physical T4 gates remain open. No new load was started.
 
+Publication: [EL PR204](https://github.com/alt-research/eth2030/pull/204) targets the unmerged PR201 branch. [GPU service PR8](https://github.com/alt-research/leanVM-gpu/pull/8) targets the unmerged PR7 branch. Both feature branches are pushed to `alt-research`, with English descriptions, independent verification controls and explicit50/s/full-block qualification gaps. No dependency is merged and no hosted CI completion is assumed. The local/80 validation receipts above remain the evidence for this publication.
+
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 
 All four public repositories now expose immutable annotated

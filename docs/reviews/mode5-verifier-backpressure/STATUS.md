@@ -1,16 +1,29 @@
 # Mode5 bounded verification backpressure
 
-Based on PR199 head `620df1b6723b0a81f258d8b970136a7de122f6ac`, preserving the
-existing CPU HTTP v3, independent HTTP v4 and locally pinned SDK022 verifier.
-The observed failure is transient contention for one local verification slot:
-Engine validation receives `ErrBusy`, and CL2 briefly reports its EL offline.
+Runtime repair complete and deployed from frozen source
+`fd9f46b01b7d49fb6d0a3b4d8dc32262cc1ff80d`, on top of PR199's
+`620df1b6723b0a81f258d8b970136a7de122f6ac`. See [REPORT.md](REPORT.md) for the
+admission/lifecycle design, test counts, actual exclusions, retained evidence and
+operational limits. CPU v3, independent CPU/CUDA v4 and pinned local SDK022
+verification remain present.
 
-The intended repair bounds and serializes waiting verification requests while
-honoring cancellation and the original deadlines. Proof generation retains its
-existing admission and separate remote-prover budget. No cryptographic check,
-expected root, profile, signing history or fence will be replaced or bypassed.
+Complete main default/race suites each passed 25,296 test/subtest events; the
+full native campaign passed 2,204, and the nested genuine-PQ race suite passed
+233. Vet, source-stamped builds, all 12 unchanged baseline cases, operator
+105-test suites and source-checker 182-test suites passed. The independent CUDA
+consumer passed; a fresh 16-signature request confirmed two GPU trees and exact
+independent CPU verification. No expected root or test exclusion was introduced.
 
-Reproduction and regression work are in progress. The running nine-service
-network and its advanced histories remain authoritative; do not restore an older
-snapshot. The user authorized local reacceptance and a separate PR, and explicitly
-waived waiting for CI.
+The owned retained-genesis network was safely upgraded with histories/fences
+preserved. A 48-call live burst changed from 29 availability errors to zero;
+another 160 calls under transaction load returned the correct verdicts. Eleven
+positive combinations, 11 paired rejection controls, recursive service union/prune
+and three multi-key cases passed. Dora checked 14 new workload blocks, and original
+PTC authentication passed with 8/8 payload-present positions. Finality advanced
+from epoch 29 to 33; external builder 0 resumed selection at slot 280 after its
+bounded journal was pruned by the actual finalized checkpoint. No signing history
+was deleted to release capacity.
+
+Publication and the final public receipt are being completed. Do not restore the
+pre-upgrade snapshot: the current signing histories and fences have advanced.
+The user explicitly requested a separate PR and no CI wait; do not merge it.

@@ -1,10 +1,11 @@
 # Mode5 bounded verification backpressure
 
-- [ ] Pin PR199's complete CPU/GPU integration and preserve all profiles, proofs and signing data.
-- [ ] Reproduce one-slot verification contention and Engine availability errors with unchanged negative assertions.
-- [ ] Add bounded, cancellable verification admission without increasing worker concurrency or reserving local capacity for remote proving.
-- [ ] Cover queue overflow, caller deadlines, process failure, shutdown/drain and invalid-proof classification with regression/race tests.
-- [ ] Run the relevant native CPU/GPU interface suites and required full-source checks without dropping existing tests or changing expected roots.
-- [ ] Build and identify the actual shipping image while retaining the immutable SDK verifier.
-- [ ] Deploy safely to the owned local devnet and rerun concurrent validation, transactions, canonical-history and signer/fence preservation checks.
-- [ ] Record exact results and submit a separate English PR without waiting for CI or merging it.
+- [x] Pin PR199's complete CPU/GPU integration and preserve all profiles, proofs and signing data.
+- [x] Reproduce one-slot verification contention with unchanged negative assertions and a genuine before/after live burst.
+- [x] Add bounded, cancellable verification admission without increasing worker concurrency or sharing remote-prover slots.
+- [x] Cover queue overflow, caller deadlines, process recovery, shutdown/drain and invalid-proof classification with regression/race tests.
+- [x] Run complete main/race/native/PQ suites, operator tests and source-evidence gates; retain actual existing optional exclusions and all expected roots.
+- [x] Build and identify the shipping image; reproduce the three ARM binaries from the qualified Git checkout; preserve the immutable SDK verifier.
+- [x] Upgrade the owned retained-genesis devnet and pass fresh transaction, recursive/multi-key, concurrent validation, Dora and PTC checks.
+- [x] Verify finality advances, external builder selection resumes and all old canonical history, signer reservations and 17 fences remain intact.
+- [ ] Finish the public receipt and publish a separate English PR without waiting for CI or merging.

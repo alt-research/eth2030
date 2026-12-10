@@ -120,4 +120,26 @@ class ReadinessTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):g.wait_ready('http://127.0.0.1:1','private','a'*64,timeout=0)
 
 
+class HashRoleTests(unittest.TestCase):
+    def load_context(self):
+        spec=importlib.util.spec_from_file_location('context_check',Path(__file__).with_name('check_private_context.py'))
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module);return module
+
+    def test_service_sha256_is_not_compared_as_header_keccak(self):
+        c=self.load_context();proof=b'public proof';statement=b'k'*32+b'm'*32
+        values={proof:b'P'*32,statement:b'D'*32}
+        block={'proof_hash':'0x'+(b'P'*32).hex(),'dependencies_hash':'0x'+(b'D'*32).hex()}
+        result=c.check_commitments(proof,[(b'k'*32,b'm'*32)],block,values.__getitem__)
+        self.assertEqual(result['proof_sha256'],a.sha(proof))
+        self.assertNotEqual(result['proof_sha256'],result['proof_keccak256'])
+        block['proof_hash']='0x'+a.sha(proof)
+        with self.assertRaisesRegex(ValueError,'Keccak proof'):c.check_commitments(proof,[(b'k'*32,b'm'*32)],block,values.__getitem__)
+
+    def test_dependency_hash_mismatch_is_not_hidden_by_a_valid_proof_hash(self):
+        c=self.load_context();proof=b'public proof';statement=b'k'*32+b'm'*32
+        values={proof:b'P'*32,statement:b'D'*32}
+        block={'proof_hash':'0x'+(b'P'*32).hex(),'dependencies_hash':'0x'+(b'E'*32).hex()}
+        with self.assertRaisesRegex(ValueError,'dependency union'):c.check_commitments(proof,[(b'k'*32,b'm'*32)],block,values.__getitem__)
+
+
 if __name__=='__main__':unittest.main()

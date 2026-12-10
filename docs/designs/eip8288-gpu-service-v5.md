@@ -45,6 +45,23 @@ Provider work units are admission estimates, not billing attestations or gas. Ea
 
 Each worker group owns one GPU and in-memory jobs/cache epoch. Horizontal deployments require lifecycle affinity. Random load balancing without a shared job/CAS registry produces material misses and unknown jobs. Distributed persistence, billing, cross-GPU coordination and hardware attestation require separate implementations. No WAN capacity or physical T4 deadline guarantee follows from loopback 2080 Ti testing.
 
+## Transport and customer capacity budgets
+
+An uploaded raw dependency occupies 7,804 bytes before record framing. A job references that exact object by a 64-character content ID; a node with a presence hint sends no witness again. Parent and final jobs similarly reference verified proof objects already held by the service. Their proof bytes are downloaded for mandatory independent node verification, so reduced upload does not eliminate proof egress.
+
+| Fresh global dependency rate | Raw ingress with no sharing | Identical workload followed by 100 nodes with successful resolution | Distinct workload from 100 nodes |
+| --- | ---: | --- | --- |
+| 25/s |195,100 bytes/s|Approximately one global witness upload; customer metadata, resolution and proof deliveries still multiply|2,500 dependencies/s and19.51 MB/s raw ingress|
+| 50/s |390,200 bytes/s|The same sharing assumption;50/s execution remains subject to qualification|5,000 dependencies/s and39.02 MB/s raw ingress|
+
+The 100-node columns are planning examples, not measured acceptance. They exceed the current 64-token group limit and require several routed groups or an additional shared control plane. Identical claims alone are insufficient for sharing: witness bytes, selected sets and recursive shapes must match. For illustration, a200-kB binary proof becomes roughly267 kB in base64 before JSON claims and headers; four deliveries/s to100 recipients consume about107 MB/s even if proving is shared. Actual proof size varies with the statement. Off-host deployment therefore needs a separately measured egress budget, not just a GPU count.
+
+Advance uploads become useful only after the signature and its exact message exist. They do not predict an unsigned transaction, a future state-dependent statement or the final selected set. The node stages admitted public witnesses, proves early subsets and prepares parents; the builder then freezes its actual set and locally verifies the exact final proof. Upload, resolve, queueing, computation, download and local verification all consume the same caller deadline. The provider's one-second round cap excludes pre-submission upload time; node and load measurements must also retain arrival-to-verified time.
+
+For a commercial service, allocate customer admission credits against measured **unique** work and reserve final-merge headroom before offering deadlines. The sum of configured token-bucket rates is not a capacity reservation; `capacity=2` counts private children, not customers or dependencies/s. Mixed work can additionally use the coordinator CPU pool and both child pools, up to twice the configured proving threads. On overload, reject bounded work early with429/503 and let the caller use its independent local cache or configured fallback rather than extending its deadline. The existing node does not silently replace a selected v5 backend with a different prover.
+
+Current group limits also bound retained job records, owned object metadata, pinned inputs and response allocations. Shared public bytes do not remove per-customer accounting or these limits. Hundreds of customers, cross-group jobs and durable retries need a separate routing/CAS layer with stable request ownership, shared public objects and explicit worker-group admission; that layer is not implemented here. Signing keys and local verification remain outside that control plane.
+
 ## Verification
 
 Run the dependency8288 and txpool suites under the race detector, node/CLI tests and a local node build. Transport doubles cover framing and admission only. The real proof campaigns are explicit and never skip absent prerequisites:

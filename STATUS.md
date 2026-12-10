@@ -21,8 +21,11 @@ The provider adds tenant quotas, public content adoption, exact-work coalescing,
 bounded work units and separate client/backend cancellation. Source is frozen at
 leanVM-gpu9b895543 for serial2080 Ti25/50-per-second campaigns, each one hour
 after warmup. Preliminary50/s runs still miss deadlines; do not claim performance
-qualification, physical T4 or full-devnet acceptance. Results and resource
-receipts will be recorded after the uninterrupted campaigns. No hosted CI wait.
+qualification, physical T4 or full-devnet acceptance. The25/s phase completes all91,500 dependencies over3,660seconds, including60seconds
+warmup, with zero failures. All five-minute windows and final-thirty-minute
+backlog gates pass; leaf P99 is452.3ms and final closure P99 is1,110.4ms. The
+50/s full phase is running and remains unqualified. See the performance report
+for complete scope, input and bandwidth limits. No hosted CI wait.
 
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 

@@ -2,13 +2,13 @@
 
 Report date: December 11, 2026, Asia/Shanghai. This report concerns our independent genesis profile, `eip8288-7188434f-leanvm022-v1`. It measures provider and node interfaces for that independent network.
 
-The HTTP/node integration, incremental public uploads, early proofs, recursive preparation and bounded tenant scheduling are implemented. The 25/s provider campaign passes its sustained-rate and latency gates. The 50/s attempt misses deadlines and is stopped as unqualified. Coordinator/leaf overlap is being tested before fresh full campaigns. Physical T4, WAN and complete EL/CL/builder/Dora acceptance remain separate gates.
+The HTTP/node integration, incremental public uploads, early proofs, recursive preparation and bounded tenant scheduling are implemented. The earlier25/s baseline passes its sustained-rate and latency gates. Short50/s attempts still miss deadlines. The frozen response-driven candidate is undergoing fresh hour campaigns; their final results must be recorded before claiming qualification. Physical T4, WAN and complete EL/CL/builder/Dora acceptance remain separate gates.
 
 ## Scope and source identity
 
 The baseline is the requester-supplied performance requirements at `cc4d420b` and the assessment at `c7e21c3f`. The inspected parents are GPU PR7, `3fac969481738de9ed62368d97f98c83c4548ba0`, and EL PR201, `8cbe3bfa7625c9207fded60afcf945d67c237760`. Both remain separate review dependencies.
 
-The completed 25/s baseline provider is `41a6949966ba3edfe3318dfe4dba5cca2fd14b5b`, CUDA worker SHA-256 `a6d83038da07f28ee255db1c9f35005122263a904e40baa1ed67010b1adf6343`. The current overlap candidate is `61e1f1be6f0b21900fe0c96863f168a3ba640a92`, worker SHA-256 `497ac2775e027b1f097f512898151c965b42ccdf4fa9a40e34a7b55bc1aaecc7`. It can schedule two private leaf children with an independent coordinator parent. The earlier baseline hour does not qualify this new scheduler. Node code is `d88e874da64709575580a38b6802ba7e9c79817c`, including asynchronous release, strict v5 arrays and the partial-cache builder repair.
+The completed 25/s baseline provider is `41a6949966ba3edfe3318dfe4dba5cca2fd14b5b`, CUDA worker SHA-256 `a6d83038da07f28ee255db1c9f35005122263a904e40baa1ed67010b1adf6343`. The frozen response-driven candidate is `c553bb3eb8e48202378506d893de6b06bcb264f2`, worker SHA-256 `497ac2775e027b1f097f512898151c965b42ccdf4fa9a40e34a7b55bc1aaecc7`. Its default refills four ordered private credits on individual replies and limits speculative recursive background reservations. Both batch/coordinator scheduling and optional coordinator background placement remain available; the latter is disabled after a worse latency trial. The earlier baseline hour does not qualify this new scheduler. Node code is `d88e874da64709575580a38b6802ba7e9c79817c`, including asynchronous release, strict v5 arrays and the partial-cache builder repair.
 
 Proof protocol remains 5, private worker IPC remains 1 and local node SDK IPC remains 3. The local SDK is pinned to `9d84a9bf3f07f812c6ad7b7126787defa8db61f4`, verification key `bc9850ae0acf80652a049b2ca3bad5ad3ffb7960e4c6756b9ad506f6b95cd246`. The separately built node verifier is SHA-256 `89db8a95942c96df743eeac4e8b398915e0c06fb8cbd7094aa24058178a40bb0`; the continuous campaign's separate CPU-only verifier is `ba922ca5cf4db8787856ffda762f8c43d7f4858110f4331ad954c2585f5b6116`.
 
@@ -75,7 +75,16 @@ Application bodies total 728,871,873 uploaded bytes and 2,295,528,335 downloaded
 
 ## 50/s status
 
-The attempt is stopped after repeated deadline misses. Its partial observations and failure logs are retained, and no hour result is claimed. A new coordinator/leaf overlap candidate will receive fresh qualification. Short runs already expose deadline misses, so50/s must not be advertised as qualified from isolated bulk throughput or the successful25/s campaign.
+The earlier attempt is stopped after repeated deadline misses; its partial observations and failures are retained without an hour claim. Short response-driven trials below also fail. A frozen default candidate is receiving a complete hour measurement, including any failures. No50/s qualification follows from isolated bulk throughput or the successful baseline25/s campaign.
+
+| Short50/s trial,180seconds | Completed / offered fresh dependencies | Successful leaf P99 | Successful final P99 |
+| --- | ---: | ---: | ---: |
+| Response-driven,16 proving threads |8,846 /9,000|1,051.1ms|1,510.2ms|
+| Response-driven,8 proving threads |8,876 /9,000|1,151.9ms|1,924.9ms|
+| Response-driven,12 proving threads |8,850 /9,000|1,110.9ms|2,046.3ms|
+| Streamed coordinator background parents,16 threads |8,604 /9,000|1,234.4ms|1,478.8ms|
+
+These percentiles describe successful outputs only. Missing/expired jobs remain failures and cannot disappear into a latency percentile. The coordinator trial saves some imports but blocks ordered replies/refill; it is retained as explicit opt-in rather than the default. None of these short runs qualifies a sustained tier.
 
 ## Third-party service implications
 
@@ -93,6 +102,6 @@ The measured instruction path remains `compute_75`; the kernel and proof mathema
 
 The affected Go dependency8288, txpool, node and CLI suites pass under the race detector, with local build/vet. Transport/lifecycle tests cover one bounded material repair, asynchronous release ownership and exact 32-byte response arrays. Own review reproduced a builder cache shortcut that discarded an unknown remaining raw witness; the new regression fails before the fix and passes after it. The shortcut now requires one child and no remaining raw inputs. The current EL/provider pair passes all three genuine node/SDK controls: wrapper/header binding; logical256 composition, early upload, parent lineage, subset pruning, bad raw witnesses including that builder path and cached outage; and a real Node admitting mode0 over RPC, preparing it and publishing an independently verified exact mode1 round.
 
-The Rust release workspace, strict Clippy and rustdoc checks pass. The workspace preserves its five existing ignored slow/manual cases; no new test is skipped. Manual table regeneration is not a validation command and was not used to change an oracle. Current Linux service release tests pass: CPU8 library/8 process cases, CUDA8 library/15 process cases. The process suite now automatically includes19 HTTP/scheduler cases,2 full-duplex pipe cases and8 real-proof cases; the existing12 legacy adapter/lifecycle cases also pass. Genuine CPU and GPU suites demonstrate one computation shared across eight authenticated callers, independent verification for every result, rejection of changed raw witness bytes, two leaves plus an independent parent, exact pruning and cold recovery. Cargo uses a separate verification-only process with GPU disabled; the continuous and node campaigns additionally use separately built CPU/SDK executables identified above.
+The Rust release workspace, strict Clippy and rustdoc checks pass. The workspace preserves its five existing ignored slow/manual cases; no new test is skipped. Manual table regeneration is not a validation command and was not used to change an oracle. Current Linux service release tests pass: CPU8 library/8 process cases, CUDA8 library/15 process cases. The process suite now automatically includes HTTP/scheduler, pipe and real-proof campaigns; the latest standalone CPU/GPU runs pass24 HTTP/scheduler cases,4 full-duplex/stream cases and12 real-proof cases; the existing12 legacy adapter/lifecycle cases also pass. Genuine CPU and GPU suites demonstrate one computation shared across eight authenticated callers, independent verification for every result, rejection of changed raw witness bytes, two leaves plus an independent parent, exact pruning and cold recovery. Cargo uses a separate verification-only process with GPU disabled; the continuous and node campaigns additionally use separately built CPU/SDK executables identified above.
 
 Remaining acceptance includes the completed50/s hour result, physical T4, WAN and proxy behavior, burst recovery,24-hour endurance and a whole EL/CL/builder/Dora network at the target rate. These are not inferred from the component campaign. Hosted CI is not awaited, per the user's instruction.

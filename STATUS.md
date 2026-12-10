@@ -8,6 +8,10 @@ CPU/v3/v4 paths, immutable histories and all expected roots are preserved.
 Normal v5 result release uses two owned workers and a bounded queue, keeping
 cleanup outside local proof verification. Strict v5 response arrays reject silent
 fixed-array padding/truncation; legacy codecs and defaults remain unchanged.
+Own review also reproduced a builder-only partial-cache bypass: an exact cached
+statement could hide a remaining unknown raw witness. The new fast path now
+requires one child and no remaining raw inputs. Its regression fails before the
+fix and passes after it; genuine SDK coverage is included in the native campaign.
 
 Affected dependency8288, txpool, node and CLI suites pass under the race detector;
 local node build and vet pass. Real external CUDA plus the separate pinned SDK

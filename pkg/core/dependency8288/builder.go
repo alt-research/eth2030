@@ -93,7 +93,10 @@ func AggregateSelected(ctx context.Context, native NativeBackend, transactions [
 		PreparedInputs([]Artifact, []Signature, []Claim) ([]Artifact, []Signature)
 	}); ok {
 		active, signatures = prepared.PreparedInputs(active, signatures, keep)
-		for _, a := range active {
+		// A partial cache substitution must not discard an unknown raw
+		// witness or another child merely because one proof covers keep.
+		if len(active) == 1 && len(signatures) == 0 {
+			a := active[0]
 			if samePreparedClaims(a.Claims, keep) {
 				if err := native.Verify(ctx, a.Proof, keep); err != nil {
 					return nil, err

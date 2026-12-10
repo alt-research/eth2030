@@ -5,6 +5,7 @@
 - [x] Implement binary incremental uploads, fair admission, expiry and finalization scheduling.
 - [x] Add node v5 transport, early preparation and bounded parallel builder leaves; retain independent verification and CPU paths.
 - [x] Add regression, real-proof and cancellation/recovery tests without changing expected roots.
+- [x] Reproduce and fix the builder partial-cache fast path that discarded unknown remaining witnesses; add unit and native controls.
 - [ ] Measure sustained fresh 25/s and 50/s on RTX 2080 Ti, including small jobs and final closure; report failures and T4 limits.
 - [ ] Validate builds and documentation, update status and commit only authored files.
 

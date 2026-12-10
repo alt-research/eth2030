@@ -104,6 +104,26 @@ func TestNativeIncrementalPreparationTreeAndIndependentVerification(t *testing.T
 	if _, err = runner.Prove(ctx, []Artifact{whole}, []Signature{bad}, whole.Claims); err == nil {
 		t.Fatal("invalid redundant raw witness borrowed a valid proof")
 	}
+	if err = runner.Prepare(ctx, raw[:16]); err != nil {
+		t.Fatal("prepare exact builder selection", err)
+	}
+	var transactions []*types.Transaction
+	for i, signature := range raw[:16] {
+		wire, _, _ := transaction(t, signature.Claim, uint64(i), 1)
+		tx, decodeErr := decodeOwnedTransaction(wire)
+		if decodeErr != nil {
+			t.Fatal(decodeErr)
+		}
+		transactions = append(transactions, tx)
+	}
+	if _, err = AggregateSelected(ctx, runner, transactions, extensions(), nil, raw[:16]); err != nil {
+		t.Fatal("exact prepared builder selection", err)
+	}
+	changed := append([]Signature(nil), raw[:16]...)
+	changed[0] = bad
+	if _, err = AggregateSelected(ctx, runner, transactions, extensions(), nil, changed); err == nil {
+		t.Fatal("builder cache discarded an invalid remaining raw witness")
+	}
 	// Simulate transport outage only for this runner, leaving shared customers
 	// untouched. The exact locally retained parent still requires SDK checking.
 	unavailable, err := NewIncrementalRemoteProver("http://127.0.0.1:1", token, "")

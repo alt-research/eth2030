@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -170,6 +171,46 @@ func TestPreparedCacheBindsExactRawWitnessAndReturnsOwnedMaterial(t *testing.T) 
 	runner.prepared[0].expires = time.Now().Add(-time.Second)
 	if len(runner.NeedsPreparation([]Signature{sig})) != 1 {
 		t.Fatal("expired preparation reused")
+	}
+}
+
+type preparedSelectionBackend struct {
+	faultBackend
+	runner *Runner
+	proved int
+}
+
+func (b *preparedSelectionBackend) PreparedInputs(c []Artifact, s []Signature, keep []Claim) ([]Artifact, []Signature) {
+	return b.runner.PreparedInputs(c, s, keep)
+}
+func (b *preparedSelectionBackend) Prove(context.Context, []Artifact, []Signature, []Claim) (Artifact, error) {
+	b.proved++
+	return Artifact{}, ErrRejected
+}
+
+func TestSelectedCacheCannotDiscardAnUnknownRemainingWitness(t *testing.T) {
+	first := Signature{Claim: Claim{Key: [32]byte{1}, Message: [32]byte{1}}, Signature: make([]byte, 7740)}
+	second := Signature{Claim: Claim{Key: [32]byte{1}, Message: [32]byte{2}}, Signature: make([]byte, 7740)}
+	var transactions []*types.Transaction
+	for i, sig := range []Signature{first, second} {
+		wire, _, _ := transaction(t, sig.Claim, uint64(i), 1)
+		tx, err := decodeOwnedTransaction(wire)
+		if err != nil {
+			t.Fatal(err)
+		}
+		transactions = append(transactions, tx)
+	}
+	entry := preparedEntry{witnesses: map[string]bool{signatureMaterial(first).id: true, signatureMaterial(second).id: true},
+		artifact: Artifact{Proof: []byte{3}, Claims: []Claim{first.Claim, second.Claim}}, expires: time.Now().Add(time.Minute)}
+	runner := &Runner{prover: &RemoteProver{version: 5}, prepared: []preparedEntry{entry}}
+	backend := &preparedSelectionBackend{runner: runner}
+	if _, err := AggregateSelected(t.Context(), backend, transactions, extensions(), nil, []Signature{first, second}); err != nil || backend.proved != 0 {
+		t.Fatal("known complete selection did not retain locally verified cache use", err)
+	}
+	second.Signature = bytes.Clone(second.Signature)
+	second.Signature[0] ^= 1
+	if _, err := AggregateSelected(t.Context(), backend, transactions, extensions(), nil, []Signature{first, second}); !errors.Is(err, ErrRejected) || backend.proved != 1 {
+		t.Fatal("selected cache discarded an unknown redundant witness", err, backend.proved)
 	}
 }
 

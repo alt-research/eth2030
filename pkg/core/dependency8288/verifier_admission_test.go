@@ -3,6 +3,7 @@ package dependency8288
 import (
 	"context"
 	"errors"
+	"os"
 	"testing"
 	"time"
 
@@ -90,5 +91,102 @@ func TestVerifierQueuedDeadlineDoesNotStartAnotherProcess(t *testing.T) {
 	}
 	if workerStarts(t, log) != starts || len(runner.slots) != 1 {
 		t.Fatal("expired waiting verification spawned work or consumed another slot")
+	}
+}
+
+func waitVerificationQueue(t *testing.T, runner *Runner, count int) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for len(runner.verificationWaiters) != count {
+		if time.Now().After(deadline) {
+			t.Fatalf("waiting verification count: got %d, want %d", len(runner.verificationWaiters), count)
+		}
+		time.Sleep(time.Millisecond)
+	}
+}
+
+func verificationResult(t *testing.T, results <-chan error) error {
+	t.Helper()
+	select {
+	case err := <-results:
+		return err
+	case <-time.After(5 * time.Second):
+		t.Fatal("verification did not drain")
+		return nil
+	}
+}
+
+func TestVerifierWaitingCapacityAndCancellationRemainBounded(t *testing.T) {
+	runner, log, _, _ := blockedVerifier(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	results := make(chan error, maxWaitingVerifications)
+	for range maxWaitingVerifications {
+		go func() { results <- runner.VerifyHeader(ctx, []byte{0}, types.Hash{1}) }()
+	}
+	waitVerificationQueue(t, runner, maxWaitingVerifications)
+	if err := runner.VerifyHeader(t.Context(), []byte{0}, types.Hash{1}); !errors.Is(err, ErrBusy) || !errors.Is(err, ErrUnavailable) {
+		t.Fatal("overflow exceeded the bounded validation queue", err)
+	}
+	if _, err := runner.call(t.Context(), request{Version: ProtocolVersion, Action: "prove"}); !errors.Is(err, ErrBusy) {
+		t.Fatal("local proving acquired another slot or an unbounded queue", err)
+	}
+	if workerStarts(t, log) != 1 || len(runner.slots) != 1 {
+		t.Fatal("waiting validation increased worker concurrency")
+	}
+	cancel()
+	for range maxWaitingVerifications {
+		if err := verificationResult(t, results); !errors.Is(err, ErrUnavailable) || !errors.Is(err, context.Canceled) || errors.Is(err, ErrBusy) || errors.Is(err, ErrRejected) {
+			t.Fatal("queued cancellation changed classification", err)
+		}
+	}
+	if len(runner.verificationWaiters) != 0 || len(runner.slots) != 1 || workerStarts(t, log) != 1 {
+		t.Fatal("canceled queue leaked admission or started native work")
+	}
+}
+
+func TestVerifierShutdownCancelsAndJoinsWaitingJobs(t *testing.T) {
+	runner, log, _, first := blockedVerifier(t)
+	results := make(chan error, maxWaitingVerifications)
+	for range maxWaitingVerifications {
+		go func() { results <- runner.VerifyHeader(t.Context(), []byte{0}, types.Hash{1}) }()
+	}
+	waitVerificationQueue(t, runner, maxWaitingVerifications)
+	closed := make(chan struct{})
+	go func() { runner.Close(); close(closed) }()
+	select {
+	case <-closed:
+	case <-time.After(5 * time.Second):
+		t.Fatal("Close did not cancel and join the verification backlog")
+	}
+	for range maxWaitingVerifications {
+		if err := verificationResult(t, results); !errors.Is(err, ErrUnavailable) || errors.Is(err, ErrBusy) || errors.Is(err, ErrRejected) {
+			t.Fatal("shutdown became an overload or cryptographic verdict", err)
+		}
+	}
+	if err := verificationResult(t, first); !errors.Is(err, ErrUnavailable) {
+		t.Fatal("active process cancellation changed classification", err)
+	}
+	if len(runner.verificationWaiters) != 0 || len(runner.slots) != 0 || workerStarts(t, log) != 1 {
+		t.Fatal("Close left active/waiting work or started an extra worker")
+	}
+	if _, err := os.Stat(runner.directory); !os.IsNotExist(err) {
+		t.Fatal("Close did not remove its private executable after draining", err)
+	}
+	if err := runner.VerifyHeader(t.Context(), []byte{0}, types.Hash{1}); !errors.Is(err, ErrUnavailable) || errors.Is(err, ErrRejected) {
+		t.Fatal("closed verifier admitted work", err)
+	}
+}
+
+func TestVerifierAlreadyCanceledCallerDoesNotReserveAdmission(t *testing.T) {
+	runner, log, _, _ := blockedVerifier(t)
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	err := runner.VerifyHeader(ctx, []byte{0}, types.Hash{1})
+	if !errors.Is(err, context.Canceled) || !errors.Is(err, ErrUnavailable) || errors.Is(err, ErrBusy) || errors.Is(err, ErrRejected) {
+		t.Fatal("pre-canceled validation entered admission", err)
+	}
+	if len(runner.verificationWaiters) != 0 || len(runner.slots) != 1 || workerStarts(t, log) != 1 {
+		t.Fatal("pre-canceled validation reserved resources")
 	}
 }

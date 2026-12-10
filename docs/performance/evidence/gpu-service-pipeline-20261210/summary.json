@@ -336,5 +336,31 @@
     "The subsequent50/s hour was not run. Short50/s trials miss deadlines.",
     "Final proofs were independently verified during receipt; no post-stop proof rerun is claimed.",
     "Loopback synthetic one-key/distinct-message workload; physical T4/WAN/full-chain acceptance is separate."
-  ]
+  ],
+  "derived_gate_analysis": {
+    "source_50_report_sha256": "a480bd9c6c43d283afc35ae1a9fc3401251b3689adf472c769a91e2763d9399d",
+    "source_50_case": "/home/fy/gpu-service-pipeline-20261210/pilot50-recursive-rolling",
+    "leaf_jobs_expected": 720,
+    "leaf_jobs_returned": 706,
+    "returned_leaf_jobs_over_1s": 17,
+    "leaf_jobs_within_1s": 689,
+    "fraction_leaf_jobs_within_1s": 0.9569444444444445,
+    "minimum_jobs_within_1s_for_nearest_rank_p99": 713,
+    "final_sets_expected": 30,
+    "final_sets_returned": 16,
+    "fraction_final_sets_returned": 0.5333333333333333,
+    "final_claims_delivered": 4800,
+    "offered_claims": 9000,
+    "per_tenant_final_claims_at25": 150,
+    "per_tenant_final_claims_at50": 300,
+    "aggregate_global_claims_per12s_at25": 300,
+    "aggregate_global_claims_per12s_at50": 600,
+    "scope": "The harness propagates a failed leaf future through parent/final tasks without a final-deadline recovery attempt. These are workload results, not a measured chain block failure rate.",
+    "burst_capacity_arithmetic_only": {
+      "background": 25,
+      "extra_dependencies": 2200,
+      "rate_if_processing_through3s_arrival_and60s_recovery": 59.92063492063492,
+      "rate_if_extra_backlog_is_cleared_in60s": 61.666666666666664
+    }
+  }
 }

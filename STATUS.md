@@ -45,6 +45,13 @@ subsequent50/s hour was not run. Owned processes stop and GPU returns to0%/17MiB
 Incomplete or failed prior phases remain unqualified and their evidence stays
 retained. No fixture root, guest, key, signature scheme or history was changed.
 
+Quantitative reassessment finds689/720 leaf jobs within one second and16/30
+final sets delivered in the16-thread50/s short trial. Finals are per-tenant:
+150 claims at25/s and300 at50/s, rather than one full global300/600-claim block.
+The harness propagates failed leaf futures without a final-budget recovery;
+this is not a measured chain block failure rate. Full-block handoff, burst,
+endurance and physical T4 gates remain open. No new load was started.
+
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 
 All four public repositories now expose immutable annotated

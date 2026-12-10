@@ -28,6 +28,37 @@ Each phase lasts 3,660 seconds:60 seconds warmup followed by3,600 seconds at the
 
 The live resource observer records GPU utilization, memory, power, temperature and clocks every 200 ms, plus owned service/client process CPU/RSS and per-tenant queues every second. Aggregate RSS includes shared pages. Client RSS additionally includes the mapped input dataset and must not be mistaken for provider memory growth.
 
+## Reproduction contract
+
+Use the GPU repository's `public_load_inputs` example to create the deliberately public fixture before any timed work:
+
+```bash
+cargo run --locked --release -p leanvm-prover-service \
+  --example public_load_inputs -- 280000 8 /DATA/public-load-280000.bin
+```
+
+Start a fresh gateway for each phase with `--enable-v5`, `--pipeline-workers 2`, `--pipeline-scheduling rolling`, `--threads 16`, `--work-quantum 64` and `--gpu-pool-mb 1024`. Do not select `--background-coordinator` for the default campaign. Pin the actual worker hash and source revision, provide distinct operator and named-tenant tokens, and bind loopback. The example requires a new output fixture file, avoiding accidental replacement of existing data.
+
+The unchanged load harness runs these two cases against separate clean gateway lifetimes:
+
+```bash
+python3 crates/prover_service/tests/load_service.py \
+  --endpoint http://127.0.0.1:28393 \
+  --token-file /SECURE/operator.token --second-token-file /SECURE/node-b.token \
+  --cpu-worker /BIN/independent-cpu-worker \
+  --inputs /DATA/public-load-280000.bin --start-index 2500 \
+  --rate 25 --duration 3660 --warmup 60 --output /EVIDENCE/rate25
+# Restart the gateway with empty in-memory caches before this second case.
+python3 crates/prover_service/tests/load_service.py \
+  --endpoint http://127.0.0.1:28393 \
+  --token-file /SECURE/operator.token --second-token-file /SECURE/node-b.token \
+  --cpu-worker /BIN/independent-cpu-worker \
+  --inputs /DATA/public-load-280000.bin --start-index 97000 \
+  --rate 50 --duration 3660 --warmup 60 --output /EVIDENCE/rate50
+```
+
+Keep the source/worker/verifier receipts, complete job logs, resource samples and saved final `.proof`/`.claims` files. No compiler, fixture signer or other prover should run concurrently on the measured host. Reverify stored finals only after both timed phases end, independently deriving each window's exact statement from the public input range, rate and tenant assignment. The earlier baseline hour, aborted runs, short thread comparisons and failed coordinator-placement trial remain separate evidence; none substitutes for a completed current-candidate hour.
+
 ## 25/s completed result
 
 All 91,500 dependencies, including 1,500 warmup dependencies, complete with zero failed jobs. The qualified hour completes 90,000 dependencies. All 12 five-minute windows complete exactly 7,500. All seven final-thirty-minute boundary samples have zero outstanding dependencies.

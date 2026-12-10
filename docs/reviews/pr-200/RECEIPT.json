@@ -149,9 +149,15 @@
       "activeRequests": 0,
       "capacity": 1
     },
-    "live_cpu_service_mode1_wrapper_proof_digest": "1b258e49944b620db3de07b8c128ec7a1fb8e477e6f888c7de9fdc8035bbd2dc",
-    "independently_verified_canonical_block_proof_digest": "25f13f3e27016f08b632d51f869edb423868162d275ee66dfe68c2795f4eba0d",
-    "service_artifact_and_block_proof_are_independently_verified_no_byte_identity_assumed": true
+    "live_cpu_service_mode1_wrapper_proof_sha256": "1b258e49944b620db3de07b8c128ec7a1fb8e477e6f888c7de9fdc8035bbd2dc",
+    "canonical_block_proof_keccak256": "25f13f3e27016f08b632d51f869edb423868162d275ee66dfe68c2795f4eba0d",
+    "service_wrapper_and_canonical_proof_bytes_are_identical": true,
+    "canonical_block_proof_sha256": "1b258e49944b620db3de07b8c128ec7a1fb8e477e6f888c7de9fdc8035bbd2dc",
+    "hash_role_correction": {
+      "scope": "Report correction: previously compared service SHA-256 with header Keccak-256; same proof bytes. No expected root changed.",
+      "slot": 282,
+      "correction_receipt_sha256": "41059bc20a529572e6933efb84ca80afd8683bed695d02e7511cdba46eabd0fa"
+    }
   },
   "local_devnet": {
     "same_genesis_and_used_histories_preserved": true,

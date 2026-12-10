@@ -163,14 +163,19 @@ total next-leaf high water advancing from 2,428 to 2,715. Across 231 five-second
 paired health samples (462 peer observations), neither CL reported EL offline,
 optimistic execution or syncing.
 
-The CPU v3 service completed 18 proofs with zero failures. Its last output digest
-matches the exact submitted mode1 wrapper artifact. The final canonical block
-carries a separately verified proof for the exact block statement; proof byte
-identity across wrapper and block layers is not a protocol requirement. An extra
-receipt-construction check initially assumed this identity and stopped. Its failed
-script/log remain inventoried; the corrected receipt records both actual digests
-and their independent verification. No expected consensus root, product test or
-native negative assertion was changed.
+The CPU v3 service completed 18 proofs with zero failures. Its last output is
+byte-identical to both the submitted mode1 wrapper proof and the canonical slot
+282 proof downloaded again from Dora during the follow-up audit. The same bytes
+have SHA-256 `1b258e49944b620db3de07b8c128ec7a1fb8e477e6f888c7de9fdc8035bbd2dc`
+and Keccak-256 `25f13f3e27016f08b632d51f869edb423868162d275ee66dfe68c2795f4eba0d`.
+The latter is the unchanged header `dependencyProofHash`.
+
+Correction from the follow-up GPU proof-chain audit: the extra receipt-construction
+check compared a SHA-256 service log with a Keccak-256 header commitment. The first
+version of this report incorrectly explained that mismatch as different proofs.
+The actual bytes are identical. The corrected receipt names both hash algorithms
+and records the byte comparison. The failed script/log remain inventoried; no
+product test, expected root or original native negative assertion changed.
 
 After restart, all 249 old CL headers, 246 EL headers and 24 receipts were unchanged
 on both peers. Final canonical, signer-history/fence, health and resumed-builder

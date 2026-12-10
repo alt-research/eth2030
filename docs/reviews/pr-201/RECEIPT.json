@@ -1,0 +1,489 @@
+{
+  "date": "2026-12-10",
+  "timezone": "Asia/Shanghai",
+  "scope": "Actual private SDK022 leanSPHINCS CUDA proofs; no runtime or signing-state changes",
+  "official_sdk_revision": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "proof_protocol": 5,
+  "verifying_key": "bc9850ae0acf80652a049b2ca3bad5ad3ffb7960e4c6756b9ad506f6b95cd246",
+  "archive": {
+    "filename": "eth2030-gpu-proof-chain-audit-20261210.tar.gz",
+    "bytes": 21851565,
+    "sha256": "6543b5b35a507a83f9d56fa1e84e699343968afa8814226f5c198e4a9c1ff39d",
+    "sha256sums_sha256": "c2e2a9a3b1fc01df45cf13041ae82905ce72e7e8456536ab638233c49796eba4"
+  },
+  "cases": {
+    "latest": {
+      "source_proof_sha256": "b78f48a6d940af4e4347eebc39640e9a77f074605768c700a69fdc353bddb182",
+      "source_proof_bytes": 163712,
+      "root_claims": 16,
+      "proof_nodes": 18,
+      "official_negative_controls": 197,
+      "official_low_level_vm_refusals": 16,
+      "chain_manifest_sha256": "90c5602dc0db5f97d2df906da29f811cc364b3fc394b6a0f0743176d1e9e5baa",
+      "native_report_sha256": "a692d034c8894f4ec3f3a756834285b15d087a2c14bdacd12a93614214357d05"
+    },
+    "canonical-parent": {
+      "source_proof_sha256": "2fa0a27aad6242ff0a7756de81cbea5dba9b90e97ad9757abc4bb165ed3542d1",
+      "source_proof_bytes": 163456,
+      "root_claims": 16,
+      "proof_nodes": 18,
+      "official_negative_controls": 197,
+      "official_low_level_vm_refusals": 16,
+      "chain_manifest_sha256": "d43a6e1a57bbb5e708b7b061fb4bc89faf350696e0ecd4609b0a65fb2efe61a6",
+      "native_report_sha256": "eacf19dff22d042af0b1e257761dcd794ae5d6a2622c5e63658bf6d79dfe481b"
+    },
+    "canonical-incremental": {
+      "source_proof_sha256": "fc27e723f6c4aeb20a50e0e463137af9b99cd8b0c48d6c7bc7719d2c787e37bf",
+      "source_proof_bytes": 169224,
+      "root_claims": 16,
+      "proof_nodes": 19,
+      "official_negative_controls": 197,
+      "official_low_level_vm_refusals": 16,
+      "chain_manifest_sha256": "46beec9dea46b27a3ce11cdd206a8af1013d92e06af98726677188900fad7741",
+      "native_report_sha256": "d6f99427284a549c1ceba823d9bbfcb49496029b6924fc8bee5bec00a9314af7"
+    }
+  },
+  "distinct_original_signature_byte_strings": 34,
+  "total_proof_nodes": 55,
+  "single_claim_projections": 48,
+  "official_cryptographic_negative_controls": 591,
+  "official_low_level_guest_refusals": 48,
+  "gpu_input_policy_refusals": 19,
+  "structural_tests_normal_and_optimized": 18,
+  "source_provenance": {
+    "official_sdk_git_revision": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+    "tracked_source_unmodified": true,
+    "official_source_files_sha256": {
+      "crates/aggregation/src/lib.rs": "e8856bada569b805384e35f9b27772a96378c7057c1160698dafcf8b1da4c857",
+      "crates/aggregation/src/proof.rs": "b6e37e666a65c8d6a97cc60591eb2afd2e613eb2f8ace16f5b2a910c9196a4e8",
+      "crates/aggregation/src/node.rs": "8e2cda10243a00e5bf844f9c6b1fbc7e5ca0fe7f43daca73cf9cc3b64aeac047",
+      "crates/aggregation/src/statement.rs": "a1fb4ef30619f34cd274f5faf741a9a8d01b97ca86bb3cc529ad8e1bd5ddb413",
+      "crates/aggregation/src/hints.rs": "6fadf822564ce930df63b03ce1e02e9af3e70fafc26b02750a6b214e3ada2e08",
+      "guests/lean_ethereum.py": "7a8f3e3a77bcfb62383d6accfe8ce287c6fc3d8d1f976d97564c18b93007af3e",
+      "formal/LIMITATIONS.md": "0d249c076c2ab874371d791b334c5479c9e3b61ed7d03fa3cca5fc2068430187"
+    },
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "native_driver_sha256": "5b5dd766a09006118588bceb725202c4689c285c2947b3d19c213a235de293d8",
+    "native_driver_source_sha256": "54d527b8bf64c3019137aeac4b21e4a1d7c776d26114f91a5c11c8f908f5c65b",
+    "native_cargo_lock_sha256": "14423b35f37858ae2bf2ec324821d57e114e194ec21eb74e6d55d69047e33bfa",
+    "locked_offline_rebuild_matched_actual_auditor_binary": true,
+    "locked_build_log_sha256": "90c8a1a69c0155761cff4bfe0e61bbee007961d2b96729d2127c2e0c291489dd"
+  },
+  "linux_official_tool": {
+    "package": "py-lean-pq",
+    "version": "0.22.0",
+    "protocol_version": 5,
+    "wheel": "py_lean_pq-0.22.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "wheel_sha256": "662c3e91057b65eeca74394c01aa5126e9fe73ed97f9773d38ccefc41b6e0430",
+    "wheel_digest_matches_official_pypi": true,
+    "official_wheel_url": "https://files.pythonhosted.org/packages/fb/fd/8994789316a2c0e94d18003ebc93fa59337c3cd8bc6ae00273a12296242e/py_lean_pq-0.22.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+    "project_urls": {
+      "Changelog": "https://github.com/leanEthereum/leanVM/blob/main/bindings/CHANGELOG.md",
+      "Issues": "https://github.com/leanEthereum/leanVM/issues",
+      "Repository": "https://github.com/leanEthereum/leanVM/tree/main/bindings/python"
+    },
+    "native_libraries": {
+      "py_lean_pq.cpython-312-x86_64-linux-gnu.so": "26faa7fc9ad464dd3857aea0d8c3cf71be8384b435a406559b473917ab4f846b"
+    }
+  },
+  "macos_official_tool": {
+    "package": "py-lean-pq",
+    "version": "0.22.0",
+    "proof_protocol": 5,
+    "platform": "macOS-26.7.3-arm64-arm-64bit",
+    "machine": "arm64",
+    "wheel": "py_lean_pq-0.22.0-cp312-cp312-macosx_11_0_arm64.whl",
+    "wheel_sha256": "88064402ea4b21a61ec074a11edb4461ce8c78f5978ffa17a95863c7ea548d22",
+    "native_libraries": {
+      "py_lean_pq.cpython-312-darwin.so": "6c58ef54298456b003ad8a1b077e1dec694ff16bcd04603ffdd39308d7802c9e"
+    },
+    "wheel_digest_matches_official_pypi": true,
+    "official_wheel_url": "https://files.pythonhosted.org/packages/fe/ac/0b427a370fe3588c9b8bf0a05d1cee9fd9783c359d43e58e79680cd08ac5/py_lean_pq-0.22.0-cp312-cp312-macosx_11_0_arm64.whl"
+  },
+  "canonical_context": {
+    "execution_block": "0x8528b13264daea6532915adaf406ed4ae641fda6f47240c229f47f40563d51b2",
+    "number": 51,
+    "transactions": [
+      {
+        "id": "0x365e77e759d0f355c199423cdbb8beeb8ef72da19526191e941351e0035df780",
+        "signing_hash": "0x6cf12143bb19ba04d0ada293d307585316fc28f930f348580fa63a84bf9da1ae",
+        "mode5_claims": 8
+      },
+      {
+        "id": "0x6f23d15edc44dd549bb3864e6bebcc54a7d1325aef5afd3283af655f766ebbb3",
+        "signing_hash": "0xec5613dfe01228a4b97cc77f51bbbe2622d937bdb7f876c3211b6ac9c0b0e07b",
+        "mode5_claims": 8
+      }
+    ],
+    "commitments": {
+      "proof_sha256": "fc27e723f6c4aeb20a50e0e463137af9b99cd8b0c48d6c7bc7719d2c787e37bf",
+      "proof_keccak256": "1b5dad3518ad56da19a4a9dbad7ab2c67d31e01a3c8845fb14d3f1dd710c62cb",
+      "dependencies_keccak256": "735aad4abef5ab9afad364c6f3cfd497dedaef54acd0023d1a399caa8192a21f",
+      "claims": 16
+    },
+    "inline_proof_witnesses": 1,
+    "inline_claims_in_dependency_aggregate": [
+      false
+    ],
+    "private_decoder_source_sha256": "c9c3bbb9f9c5b90246a0d721085618f52626b9fa02e9ea87983bc4e1cdb18012",
+    "scope": "Historical canonical association from retained evidence, not a new live devnet/interop run."
+  },
+  "inline_original_verification": {
+    "inline_signature_count": 1,
+    "actual_embedded_bytes_verified_by_official_tool": true,
+    "not_claimed_as_gpu_aggregate_coverage": true
+  },
+  "independent_native_and_binding_reverification": {
+    "latest": {
+      "fresh_separate_process_verification": {
+        "independently_reverified_nodes": 18,
+        "original_raw_signatures": 16,
+        "root_claims": 16
+      },
+      "official_native_positive_proofs": [
+        {
+          "file": "official-stable-after-negatives.proof",
+          "sha256": "b78f48a6d940af4e4347eebc39640e9a77f074605768c700a69fdc353bddb182",
+          "official_wheel_verifies": true,
+          "byte_identical_to_actual_gpu_proof": true
+        },
+        {
+          "file": "official-stable-rebuilt.proof",
+          "sha256": "b78f48a6d940af4e4347eebc39640e9a77f074605768c700a69fdc353bddb182",
+          "official_wheel_verifies": true,
+          "byte_identical_to_actual_gpu_proof": true
+        }
+      ]
+    },
+    "canonical-parent": {
+      "fresh_separate_process_verification": {
+        "independently_reverified_nodes": 18,
+        "original_raw_signatures": 16,
+        "root_claims": 16
+      },
+      "official_native_positive_proofs": [
+        {
+          "file": "official-stable-after-negatives.proof",
+          "sha256": "2fa0a27aad6242ff0a7756de81cbea5dba9b90e97ad9757abc4bb165ed3542d1",
+          "official_wheel_verifies": true,
+          "byte_identical_to_actual_gpu_proof": true
+        },
+        {
+          "file": "official-stable-rebuilt.proof",
+          "sha256": "2fa0a27aad6242ff0a7756de81cbea5dba9b90e97ad9757abc4bb165ed3542d1",
+          "official_wheel_verifies": true,
+          "byte_identical_to_actual_gpu_proof": true
+        }
+      ]
+    },
+    "canonical-incremental": {
+      "fresh_separate_process_verification": {
+        "independently_reverified_nodes": 19,
+        "original_raw_signatures": 18,
+        "root_claims": 16
+      },
+      "official_native_positive_proofs": [
+        {
+          "file": "official-stable-after-negatives.proof",
+          "sha256": "458dd67f8274d1ddbd2a24acd062fa2b07d289d462d32acbafe20f7feb423cac",
+          "official_wheel_verifies": true,
+          "byte_identical_to_actual_gpu_proof": false
+        },
+        {
+          "file": "official-stable-rebuilt.proof",
+          "sha256": "458dd67f8274d1ddbd2a24acd062fa2b07d289d462d32acbafe20f7feb423cac",
+          "official_wheel_verifies": true,
+          "byte_identical_to_actual_gpu_proof": false
+        }
+      ]
+    }
+  },
+  "gpu_input_cache_controls": {
+    "schema": 1,
+    "pinned_ready": {
+      "version": 4,
+      "proofProtocol": 5,
+      "profile": "eip8288-7188434f-leanvm022-v1",
+      "verifyingKey": [
+        188,
+        152,
+        80,
+        174,
+        10,
+        207,
+        128,
+        101,
+        42,
+        4,
+        155,
+        44,
+        163,
+        186,
+        213,
+        173,
+        63,
+        251,
+        121,
+        96,
+        228,
+        198,
+        117,
+        107,
+        154,
+        213,
+        6,
+        246,
+        185,
+        92,
+        210,
+        70
+      ],
+      "workerSHA256": "b2d689686d8a1fb9e5498d2cd62089118d81d5128377ec479d54642583dc2f3c",
+      "proverRevision": "0b76058d9bbb24df521cdad4d62ae810af4b53ee",
+      "backend": "cuda",
+      "status": "ready",
+      "proofRequests": 0,
+      "completedProofs": 0,
+      "failedProofs": 0,
+      "activeRequests": 0,
+      "capacity": 1
+    },
+    "positive_before": {
+      "http_status": 200,
+      "claims": 16,
+      "confirmed_gpu_trees": 2,
+      "official_verified": true,
+      "proof_sha256": "b78f48a6d940af4e4347eebc39640e9a77f074605768c700a69fdc353bddb182"
+    },
+    "negative_cases": [
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 0,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 1,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 2,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 3,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 4,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 5,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 6,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 7,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 8,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 9,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 10,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 11,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 12,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 13,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 14,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "corrupt-signature-before-cached-result",
+        "index": 15,
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "changed-key",
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "changed-message",
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      },
+      {
+        "kind": "valid-child-plus-invalid-duplicate",
+        "http_status": 503,
+        "body": {
+          "error": "prover unavailable"
+        }
+      }
+    ],
+    "positive_after": {
+      "http_status": 200,
+      "claims": 16,
+      "confirmed_gpu_trees": 0,
+      "official_verified": true,
+      "proof_sha256": "b78f48a6d940af4e4347eebc39640e9a77f074605768c700a69fdc353bddb182"
+    },
+    "all_producer_input_controls_passed": true,
+    "scope": "Producer input/cache refusal plus independent verification of healthy outputs; HTTP failure alone is not cryptographic invalidity."
+  },
+  "temporary_gpu_service_shutdown": {
+    "owned_pid": 431188,
+    "stop_requested": true,
+    "service_port": 28392,
+    "all_public_input_controls_passed": true
+  },
+  "pr200_hash_role_correction": {
+    "slot": 282,
+    "proof_bytes": 164256,
+    "canonical_bytes_equal_service_wrapper": true,
+    "canonical_sha256": "1b258e49944b620db3de07b8c128ec7a1fb8e477e6f888c7de9fdc8035bbd2dc",
+    "canonical_keccak256": "25f13f3e27016f08b632d51f869edb423868162d275ee66dfe68c2795f4eba0d",
+    "header_dependency_proof_hash": "0x25f13f3e27016f08b632d51f869edb423868162d275ee66dfe68c2795f4eba0d"
+  },
+  "pr200_correction_commit": "7408e7c1",
+  "artifact_corpus_files_sha256": {
+    "canonical-all-original-witnesses.json": "e678e68b57145911c93a2d7040888fc5056e668cfa4260d34b39835a4f893041",
+    "canonical-inclusion-context.json": "73c2c5c18afbe2f5ade1b222a943374917fff9568fad67dee4ea56e5dd04c896",
+    "canonical-incremental-request.json": "23de689fac8c8dafe6b574b507658325b2c6c09cf03feaf6ac0fa860942626ad",
+    "canonical-incremental-response.json": "d4faef0e5e8727678757361e8e01892a5164f72f1978455d2f50d3f6db7d5f1b",
+    "canonical-output-witness-cover.json": "83e4d54251878f2ec42dd5570d7f86c6bfc4a22bdeeaf4c478a4afc1a8ed309f",
+    "canonical-parent-request.json": "07548a01a8192d1b6c7e983776c917e92e57eb9285a69f9d1c86bb758dc33af7",
+    "canonical-parent-response.json": "a96ac007ada5af75692de44d081e301aa2c2562ee913342d4a305ef81116d62b",
+    "latest-gpu-request.json": "7fa47e29a4d19d1714d4d780da6a12008863a5fcca7d42e66e63ad96eca768ae",
+    "latest-gpu-response.json": "c6da6101604cc59972644477b49658cf14b9066bd3674a0444c4bab3ec422474"
+  },
+  "local_execution_log_sha256": {
+    "structural-tests-corpus.log": "d2acb6cd3fbe06929e105d386442f118a35535ad1bfd119b7f858f281591e652",
+    "structural-tests-corpus-optimized.log": "73ed38c1c1c30be6e0a0860ecb8abbd21a40dc36dd1b7922d8246b1c7885630c",
+    "final-linux-delivery-verification.log": "82c738ee505eed78b48d5ccb5f382ab61ee066db3eacff05bfae315b4d067926",
+    "final-macos-delivery-verification.log": "2873fd5257e02c50052320132359f0fccbc46f8c19a74f5871ad7565e5ca02ed",
+    "canonical-context-binding.log": "acbfe01148919328f2aae4d67326f986d182e874787cd9324ca528dc1d6d08ed"
+  },
+  "all_tested_original_signatures_and_proofs_verified": true,
+  "invalid_attached_signature_bytes_do_not_change_the_original_public_statement": true,
+  "private_keys_tokens_signer_databases_and_snapshots_excluded": true,
+  "no_expected_root_changed": true,
+  "not_claimed": [
+    "Universal mathematical forgery impossibility",
+    "Proof authentication of a particular signature byte string or GPU execution",
+    "Quantum-security theorem or Rust/formal equivalence",
+    "T4 hardware test or new live-devnet/official-devnet interoperability run"
+  ],
+  "sealed_bundle_tamper_controls": [
+    {
+      "case": "unexpected-file",
+      "rejected": true,
+      "reason": "unexpected or missing bundle file",
+      "exit_code": 1
+    },
+    {
+      "case": "changed-proof",
+      "rejected": true,
+      "reason": "bundle file digest differs",
+      "exit_code": 1
+    }
+  ],
+  "delivery_seal_failure_corrected": {
+    "failure_log_sha256": "8b6780a16b7be2d32b6bfb8b5cad32cb18c1a29ebc194a28fb3ed539ed3527cf",
+    "cause": "Generated interpreter bytecode was included in immutable inputs. Removed only that cache, disabled bytecode writes and added unexpected-file rejection. Both final sealed deliveries verified; original proof/signature/root bytes unchanged."
+  },
+  "publication": {
+    "pr": 201,
+    "url": "https://github.com/alt-research/eth2030/pull/201",
+    "base": "codex/mode5-verifier-backpressure",
+    "parent_pr": 200,
+    "branch": "codex/gpu-proof-chain-audit",
+    "hosted_ci_not_waited": true,
+    "merge_performed": false
+  }
+}

@@ -1,8 +1,8 @@
 # Incremental EIP-8288 GPU service validation
 
-Report date: December11,2026, Asia/Shanghai. This report concerns our independent genesis profile, `eip8288-7188434f-leanvm022-v1`. It does not qualify an official devnet or mainnet release.
+Report date: December11,2026, Asia/Shanghai. This report concerns our independent genesis profile, `eip8288-7188434f-leanvm022-v1`. It measures provider and node interfaces for that independent network.
 
-The HTTP/node integration, incremental public uploads, early proofs, recursive preparation and bounded tenant scheduling are implemented. The25/s provider campaign passes its sustained-rate and latency gates. The50/s hour campaign is running; preliminary50/s runs miss deadlines and are not qualified. Physical T4, WAN and complete EL/CL/builder/Dora acceptance remain separate gates.
+The HTTP/node integration, incremental public uploads, early proofs, recursive preparation and bounded tenant scheduling are implemented. The25/s provider campaign passes its sustained-rate and latency gates. The50/s attempt misses deadlines and is stopped as unqualified. Coordinator/leaf overlap is being tested before fresh full campaigns. Physical T4, WAN and complete EL/CL/builder/Dora acceptance remain separate gates.
 
 ## Scope and source identity
 
@@ -28,7 +28,7 @@ Each phase lasts3,660seconds:60seconds warmup followed by3,600seconds at the tar
 
 The live resource observer records GPU utilization, memory, power, temperature and clocks every200ms, plus owned service/client process CPU/RSS and per-tenant queues every second. Aggregate RSS includes shared pages. Client RSS additionally includes the mapped input dataset and must not be mistaken for provider memory growth.
 
-##25/s completed result
+## 25/s completed result
 
 All91,500 dependencies, including1,500 warmup dependencies, complete with zero failed jobs. The qualified hour completes90,000 dependencies. All12 five-minute windows complete exactly7,500. All seven final-thirty-minute boundary samples have zero outstanding dependencies.
 
@@ -42,9 +42,9 @@ Five leaf completions exceed one second end to end; the P99 requirement passes. 
 
 Application bodies total728,871,873 uploaded bytes and2,295,528,335 downloaded bytes over the full phase, approximately0.199MB/s ingress and0.627MB/s egress. Headers, TCP/TLS and unsuccessful HTTP exchanges are outside these counters. Intermediate proof downloads mean this workload's egress exceeds its raw-signature ingress; incremental upload alone does not solve provider bandwidth.
 
-##50/s status
+## 50/s status
 
-The full phase is running. Its exact final counts, windows, failures, resource plateau and latency will be recorded after completion. Short runs already expose deadline misses, so50/s must not be advertised as qualified from isolated bulk throughput or the successful25/s campaign.
+The attempt is stopped after repeated deadline misses. Its partial observations and failure logs are retained, and no hour result is claimed. A new coordinator/leaf overlap candidate will receive fresh qualification. Short runs already expose deadline misses, so50/s must not be advertised as qualified from isolated bulk throughput or the successful25/s campaign.
 
 ## Third-party service implications
 

@@ -18,14 +18,14 @@ publishes a locally verified exact mode1 round. GPU service release suites and
 real HTTP campaigns exercise both CUDA and CPU-only producers.
 
 The provider adds tenant quotas, public content adoption, exact-work coalescing,
-bounded work units and separate client/backend cancellation. Source is frozen at
-leanVM-gpu9b895543 for serial2080 Ti25/50-per-second campaigns, each one hour
-after warmup. Preliminary50/s runs still miss deadlines; do not claim performance
-qualification, physical T4 or full-devnet acceptance. The25/s phase completes all91,500 dependencies over3,660seconds, including60seconds
-warmup, with zero failures. All five-minute windows and final-thirty-minute
-backlog gates pass; leaf P99 is452.3ms and final closure P99 is1,110.4ms. The
-50/s full phase is running and remains unqualified. See the performance report
-for complete scope, input and bandwidth limits. No hosted CI wait.
+bounded work units and separate client/backend cancellation. The measured
+41a69499 provider completes all91,500 dependencies at25/s over3,660seconds,
+including60seconds warmup, with zero failures. All five-minute windows and the
+final-thirty-minute backlog pass; leaf P99 is452.3ms and final closure P99 is
+1,110.4ms. The50/s attempt misses deadlines and is stopped as unqualified.
+Coordinator/leaf overlap is being qualified before fresh full25/50/s campaigns;
+keep prior public failures and successful evidence intact. Physical T4, WAN and
+full-devnet acceptance remain separate. No hosted CI wait.
 
 ## 2026-12-09: Cloud RC2 published and final retained-history checks passed
 

@@ -1,0 +1,96 @@
+"""Structural/tamper tests. Real cryptographic tests run with the official SDK."""
+import base64
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+spec=importlib.util.spec_from_file_location('audit',Path(__file__).with_name('official_proof_chain.py'))
+a=importlib.util.module_from_spec(spec);spec.loader.exec_module(a)
+
+
+def claim(i):return {'Key':[i]+[0]*31,'Message':[i+10]+[0]*31}
+
+
+def artifact(*indices):return {'Proof':base64.b64encode(b'public-test-placeholder').decode(),'Claims':[claim(i) for i in indices]}
+
+
+class StructuralAuditTests(unittest.TestCase):
+    def test_duplicate_json_fields_fail_before_verification(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp)/'input.json';p.write_text('{"Proof": "a", "Proof": "b"}')
+            with self.assertRaisesRegex(ValueError,'duplicate'):a.read(p)
+
+    def test_boolean_octets_are_not_claim_bytes(self):
+        c=claim(1);c['Key'][0]=True
+        with self.assertRaisesRegex(ValueError,'octet'):a.claim(c)
+
+    def test_duplicate_and_unsorted_claims_are_refused(self):
+        for c in [[claim(1),claim(1)],[claim(2),claim(1)]]:
+            with self.assertRaisesRegex(ValueError,'sorted'):a.claims(c)
+
+    def test_invalid_base64_and_empty_proof_are_refused(self):
+        for raw in ['***','']:
+            with self.assertRaises(ValueError):a.artifact({'Proof':raw,'Claims':[claim(1)]})
+
+    def test_requested_output_cannot_invent_a_claim(self):
+        req={'Version':4,'Action':'prove','Children':[artifact(1,2)],'Keep':[claim(3)]}
+        with self.assertRaisesRegex(ValueError,'uncovered'):a.expected_claims(req)
+
+    def test_incremental_union_and_explicit_pruning_use_exact_claims(self):
+        signed={'Claim':claim(3),'Signature':base64.b64encode(bytes(7740)).decode()}
+        req={'Version':4,'Action':'prove','Children':[artifact(1,2)],'Signatures':[signed]}
+        self.assertEqual(a.expected_claims(req),[a.claim(claim(i)) for i in [1,2,3]])
+        req['Keep']=[claim(2),claim(3)]
+        self.assertEqual(a.expected_claims(req),[a.claim(claim(i)) for i in [2,3]])
+
+    def test_mutations_cannot_accidentally_select_a_real_claim(self):
+        c=[a.claim(claim(1)),a.claim(claim(2))]
+        for field in [0,1]:
+            changed=a.changed(c,0,field)
+            self.assertEqual(len(set(changed)),2);self.assertNotEqual(changed,sorted(c))
+
+    def test_unavailability_is_not_a_negative_cryptographic_pass(self):
+        class SDK:
+            class LeanPqError(Exception):pass
+        def unavailable():raise TimeoutError('worker timeout')
+        with self.assertRaises(TimeoutError):a.rejection(SDK,unavailable)
+        def rejected():raise SDK.LeanPqError('invalid signature')
+        self.assertEqual(a.rejection(SDK,rejected)['kind'],'LeanPqError')
+        with self.assertRaisesRegex(ValueError,'unexpectedly accepted'):a.rejection(SDK,lambda:None)
+
+    def test_proof_file_substitution_cannot_reuse_old_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp);(p/'proof').write_bytes(b'original')
+            node={'proof_file':'proof','proof_sha256':a.sha(b'original'),'claims':[claim(1)]}
+            self.assertEqual(a.node_material(p,node)[0],b'original')
+            (p/'proof').write_bytes(b'replacement')
+            with self.assertRaisesRegex(ValueError,'digest'):a.node_material(p,node)
+
+    def test_proof_paths_cannot_escape_the_bundle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p=Path(temp)/'bundle';p.mkdir();(p.parent/'outside').write_bytes(b'proof')
+            node={'proof_file':'../outside','proof_sha256':a.sha(b'proof'),'claims':[claim(1)]}
+            with self.assertRaisesRegex(ValueError,'escaped'):a.node_material(p,node)
+
+    def test_dag_cannot_launder_a_missing_or_new_claim(self):
+        source={'id':'source','operation':'external','parents':[],'claims':[claim(1),claim(2)]}
+        leaf={'id':'leaf','operation':'project','parents':['source'],'claims':[claim(1)]}
+        end={'id':'final','operation':'union','parents':['leaf'],'claims':[claim(1),claim(2)]}
+        with self.assertRaisesRegex(ValueError,'invents'):a.check_dag([source,leaf,end],'source','final')
+        end['claims']=[claim(1)]
+        with self.assertRaisesRegex(ValueError,'final statement'):a.check_dag([source,leaf,end],'source','final')
+        leaf['claims']=[claim(3)]
+        with self.assertRaisesRegex(ValueError,'invents'):a.check_dag([source,leaf],'source','leaf')
+
+    def test_dag_cycles_duplicates_and_silent_union_pruning_are_rejected(self):
+        source={'id':'source','operation':'external','parents':[],'claims':[claim(1),claim(2)]}
+        end={'id':'final','operation':'union','parents':['source'],'claims':[claim(1)]}
+        with self.assertRaisesRegex(ValueError,'union dropped'):a.check_dag([source,end],'source','final')
+        with self.assertRaisesRegex(ValueError,'duplicate'):a.check_dag([source,source],'source','source')
+        source['parents']=['source']
+        with self.assertRaisesRegex(ValueError,'cyclic'):a.check_dag([source],'source','source')
+
+
+if __name__=='__main__':unittest.main()

@@ -29,3 +29,7 @@ portable artifact hash and formal-security limits. Existing proof validity does
 not authenticate an arbitrary attached signature byte string. No universal
 forgery-impossibility, quantum-security theorem or production qualification is
 claimed. Hosted CI is not a substitute for these executions and is not awaited.
+
+Published as [PR201](https://github.com/alt-research/eth2030/pull/201), stacked on
+PR200. Runtime/package files remain byte-identical to the parent branch. No merge
+or CI wait was performed.

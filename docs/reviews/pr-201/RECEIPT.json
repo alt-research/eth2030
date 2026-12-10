@@ -65,7 +65,9 @@
     "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
     "native_driver_sha256": "5b5dd766a09006118588bceb725202c4689c285c2947b3d19c213a235de293d8",
     "native_driver_source_sha256": "54d527b8bf64c3019137aeac4b21e4a1d7c776d26114f91a5c11c8f908f5c65b",
-    "native_cargo_lock_sha256": "14423b35f37858ae2bf2ec324821d57e114e194ec21eb74e6d55d69047e33bfa"
+    "native_cargo_lock_sha256": "14423b35f37858ae2bf2ec324821d57e114e194ec21eb74e6d55d69047e33bfa",
+    "locked_offline_rebuild_matched_actual_auditor_binary": true,
+    "locked_build_log_sha256": "90c8a1a69c0155761cff4bfe0e61bbee007961d2b96729d2127c2e0c291489dd"
   },
   "linux_official_tool": {
     "package": "py-lean-pq",
@@ -474,5 +476,14 @@
   "delivery_seal_failure_corrected": {
     "failure_log_sha256": "8b6780a16b7be2d32b6bfb8b5cad32cb18c1a29ebc194a28fb3ed539ed3527cf",
     "cause": "Generated interpreter bytecode was included in immutable inputs. Removed only that cache, disabled bytecode writes and added unexpected-file rejection. Both final sealed deliveries verified; original proof/signature/root bytes unchanged."
+  },
+  "publication": {
+    "pr": 201,
+    "url": "https://github.com/alt-research/eth2030/pull/201",
+    "base": "codex/mode5-verifier-backpressure",
+    "parent_pr": 200,
+    "branch": "codex/gpu-proof-chain-audit",
+    "hosted_ci_not_waited": true,
+    "merge_performed": false
   }
 }

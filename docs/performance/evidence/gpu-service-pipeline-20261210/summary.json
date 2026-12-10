@@ -1,0 +1,340 @@
+{
+  "scope": "Completed baseline, unqualified short trials and user-stopped current partial run; no further long tests were run.",
+  "profile": "eip8288-7188434f-leanvm022-v1",
+  "gpu_head": "c553bb3eb8e48202378506d893de6b06bcb264f2",
+  "el_code_head": "d88e874da64709575580a38b6802ba7e9c79817c",
+  "baseline25": {
+    "offered_dependencies": 91500,
+    "completed_fresh_dependencies": 91500,
+    "input_records_sha256": "015c8bd24a85f26accc165ad3166951135e8735380fd42717f59ddcacc341456",
+    "functional_workload_passed": true,
+    "sustained_rate_passed": true,
+    "latency_profile_passed": true,
+    "latencies": {
+      "leaf": {
+        "count": 7320,
+        "p50_ms": 323.7859390064841,
+        "p95_ms": 396.1912250088062,
+        "p99_ms": 452.3302430025069,
+        "max_ms": 1015.7398270093836
+      },
+      "parent": {
+        "count": 1830,
+        "p50_ms": 747.5112600077409,
+        "p95_ms": 834.9246680008946,
+        "p99_ms": 856.3070019881707,
+        "max_ms": 884.0966069983551
+      },
+      "final": {
+        "count": 610,
+        "p50_ms": 975.8615540049504,
+        "p95_ms": 1047.8541740012588,
+        "p99_ms": 1110.3553630091483,
+        "max_ms": 1147.0894670055714
+      }
+    },
+    "windows": [
+      {
+        "start_seconds": 60,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 360,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 660,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 960,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 1260,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 1560,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 1860,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 2160,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 2460,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 2760,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 3060,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      },
+      {
+        "start_seconds": 3360,
+        "offered": 7500,
+        "completed": 7500,
+        "completed_per_second": 25.0,
+        "completed_at_least_offered": true
+      }
+    ],
+    "final_thirty_minute_backlog": [
+      {
+        "second": 1860,
+        "outstanding_dependencies": 0
+      },
+      {
+        "second": 2160,
+        "outstanding_dependencies": 0
+      },
+      {
+        "second": 2460,
+        "outstanding_dependencies": 0
+      },
+      {
+        "second": 2760,
+        "outstanding_dependencies": 0
+      },
+      {
+        "second": 3060,
+        "outstanding_dependencies": 0
+      },
+      {
+        "second": 3360,
+        "outstanding_dependencies": 0
+      },
+      {
+        "second": 3660,
+        "outstanding_dependencies": 0
+      }
+    ],
+    "no_backlog_growth": true,
+    "leaf_round_overruns": 5,
+    "closure_overruns": 0,
+    "client_body_bytes": [
+      {
+        "sent": 364436055,
+        "received": 1147820265
+      },
+      {
+        "sent": 364435818,
+        "received": 1147708070
+      }
+    ],
+    "elapsed_seconds": 3660.8543732010003
+  },
+  "current_partial25": {
+    "scope": "User-stopped partial phase; no hour qualification. Counts include only recorded completed results.",
+    "gpu_revision": "c553bb3eb8e48202378506d893de6b06bcb264f2",
+    "proving_threads": 16,
+    "rate": 25,
+    "recorded_completed_fresh_dependencies": 70575,
+    "failure_rows": [],
+    "latest_progress_checkpoint": {
+      "second": 2820,
+      "offered_dependencies": 70525,
+      "completed_fresh_dependencies": 70500,
+      "pending_tasks": 5,
+      "failures": 0
+    },
+    "latencies": {
+      "leaf": {
+        "count": 5646,
+        "p50_ms": 319.95384000765625,
+        "p95_ms": 595.7544020056957,
+        "p99_ms": 644.1795650025597,
+        "max_ms": 755.6048520054901
+      },
+      "parent": {
+        "count": 1410,
+        "p50_ms": 552.6035179937026,
+        "p95_ms": 951.7215980013134,
+        "p99_ms": 972.0507790043484,
+        "max_ms": 1046.3830760127166
+      },
+      "final": {
+        "count": 470,
+        "p50_ms": 657.5259630044457,
+        "p95_ms": 1026.642823999282,
+        "p99_ms": 1047.1155569975963,
+        "max_ms": 1091.3070170063293
+      }
+    },
+    "last_record_seconds": 2822.3443762450042,
+    "leaf_overruns": 0,
+    "closure_overruns": 0,
+    "stored_final_proofs": 470,
+    "service_rss_max_bytes": 1277218816,
+    "service_rss_last_bytes": 1096507392,
+    "last15m_mean_service_rss_bytes": 1110548548.2666667,
+    "previous15m_mean_service_rss_bytes": 1110135134.4355555,
+    "gpu": {
+      "utilization_percent": {
+        "mean": 23.17141396435875,
+        "max": 54.0
+      },
+      "memory_utilization_percent": {
+        "mean": 5.568288051416886,
+        "max": 17.0
+      },
+      "memory_mib": {
+        "mean": 2844.761320479112,
+        "max": 3904.0
+      },
+      "power_watts": {
+        "mean": 122.40914256500146,
+        "max": 226.67
+      },
+      "temperature_celsius": {
+        "mean": 59.851738241308794,
+        "max": 64.0
+      },
+      "sm_clock_mhz": {
+        "mean": 1885.5411919368973,
+        "max": 1935.0
+      },
+      "memory_clock_mhz": {
+        "mean": 6800.0,
+        "max": 6800.0
+      }
+    }
+  },
+  "thread_trials": [
+    {
+      "name": "pilot50-rolling-threads8",
+      "exit": 1,
+      "started_utc": 1796924582.5633817,
+      "ended_utc": 1796924764.5962274,
+      "worker_sha256": "497ac2775e027b1f097f512898151c965b42ccdf4fa9a40e34a7b55bc1aaecc7",
+      "proving_threads": 8,
+      "offered_dependencies": 9000,
+      "completed_fresh_dependencies": 8876,
+      "functional_workload_passed": false,
+      "sustained_rate_passed": false,
+      "latency_profile_passed": false,
+      "latencies": {
+        "leaf": {
+          "count": 707,
+          "p50_ms": 600.9001190104755,
+          "p95_ms": 994.492605997948,
+          "p99_ms": 1151.9125150080072,
+          "max_ms": 1227.5107410096098
+        },
+        "parent": {
+          "count": 196,
+          "p50_ms": 955.2813810005318,
+          "p95_ms": 1477.844148001168,
+          "p99_ms": 1719.9771110026632,
+          "max_ms": 1734.4127419928554
+        },
+        "final": {
+          "count": 16,
+          "p50_ms": 1297.2209420113359,
+          "p95_ms": 1924.8923490085872,
+          "p99_ms": 1924.8923490085872,
+          "max_ms": 1924.8923490085872
+        }
+      }
+    },
+    {
+      "name": "pilot50-rolling-threads12",
+      "exit": 1,
+      "started_utc": 1796924769.8861582,
+      "ended_utc": 1796924952.068653,
+      "worker_sha256": "497ac2775e027b1f097f512898151c965b42ccdf4fa9a40e34a7b55bc1aaecc7",
+      "proving_threads": 12,
+      "offered_dependencies": 9000,
+      "completed_fresh_dependencies": 8850,
+      "functional_workload_passed": false,
+      "sustained_rate_passed": false,
+      "latency_profile_passed": false,
+      "latencies": {
+        "leaf": {
+          "count": 708,
+          "p50_ms": 592.9285989986965,
+          "p95_ms": 953.2042189966887,
+          "p99_ms": 1110.8713149878895,
+          "max_ms": 1244.5707739971112
+        },
+        "parent": {
+          "count": 197,
+          "p50_ms": 910.3429749957286,
+          "p95_ms": 1411.601262007025,
+          "p99_ms": 1592.2901559970342,
+          "max_ms": 1797.5101839983836
+        },
+        "final": {
+          "count": 18,
+          "p50_ms": 1253.9758059865562,
+          "p95_ms": 2046.2972889945377,
+          "p99_ms": 2046.2972889945377,
+          "max_ms": 2046.2972889945377
+        }
+      }
+    }
+  ],
+  "stop_receipt": {
+    "utc": 1796928354.9374654,
+    "reason": "Stopped at user request; preserve observations and summarize completed tests.",
+    "clients_signalled": [
+      1213709
+    ],
+    "controllers_signalled": [
+      1213651
+    ],
+    "forced_clients": [],
+    "qualification": "Current incomplete phase is unqualified; the subsequent50/s hour was not run."
+  },
+  "artifacts": {
+    "remote_root": "/home/fy/gpu-service-pipeline-20261210",
+    "current_jobs_sha256": "cd200ce064c0da4dbc4b38c0eb309a7ac5c8009d201824f69b193b5476021b23",
+    "baseline_jobs_sha256": "f219e06e2da0d78a52cf9e542f79515b8c2588322b7fd46f7ce17d05d7bc9ca5"
+  },
+  "limits": [
+    "The current phase was stopped before60minutes; no current-candidate hour qualification.",
+    "The subsequent50/s hour was not run. Short50/s trials miss deadlines.",
+    "Final proofs were independently verified during receipt; no post-stop proof rerun is claimed.",
+    "Loopback synthetic one-key/distinct-message workload; physical T4/WAN/full-chain acceptance is separate."
+  ]
+}

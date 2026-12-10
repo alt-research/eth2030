@@ -1,8 +1,8 @@
 # Incremental EIP-8288 GPU service validation
 
-Report date: December 11, 2026, Asia/Shanghai. This report concerns our independent genesis profile, `eip8288-7188434f-leanvm022-v1`. It measures provider and node interfaces for that independent network.
+Measurement UTC date: December 10, 2026. This report concerns our independent genesis profile, `eip8288-7188434f-leanvm022-v1`. It measures provider and node interfaces for that independent network.
 
-The HTTP/node integration, incremental public uploads, early proofs, recursive preparation and bounded tenant scheduling are implemented. The earlier25/s baseline passes its sustained-rate and latency gates. Short50/s attempts still miss deadlines. The frozen response-driven candidate is undergoing fresh hour campaigns; their final results must be recorded before claiming qualification. Physical T4, WAN and complete EL/CL/builder/Dora acceptance remain separate gates.
+The HTTP/node integration, incremental public uploads, early proofs, recursive preparation and bounded tenant scheduling are implemented. The earlier25/s baseline passes its sustained-rate and latency gates. Short50/s attempts still miss deadlines. At the user's request, the frozen response-driven25/s run was stopped after about47minutes and the subsequent50/s hour was not started. Its recorded70,575 successful dependencies and470 final proofs remain partial evidence, not hour qualification. Physical T4, WAN and complete EL/CL/builder/Dora acceptance remain separate gates.
 
 ## Scope and source identity
 
@@ -20,11 +20,11 @@ The isolated host is `10.1.1.80`: Ryzen 7 3800X, eight physical cores / 16 logic
 
 Each phase starts a clean gateway/worker group with 16 configured proving threads, two private children, a 64-unit work quantum and the existing bounded GPU pool. Each child uses eight proving threads. In the default rolling campaign, even an isolated proof uses a private child's eight-thread pool. Optional batch/coordinator placement can also use the coordinator's full pool, up to32 configured proving threads together with both children. This is not a hard whole-host CPU limit. The independent CPU verifier is a separate process. These tests use loopback HTTP and include client processing and independent verification; they exclude WAN, transaction execution, CL duties and finality.
 
-The dataset contains 280,000 individually signed and verified public leanSPHINCS witnesses. One deliberately public key signs distinct messages. This is a distinct-message synthetic workload, not diverse-wallet mainnet qualification. The two hour campaigns use disjoint ranges:25/s uses indices 2,500 through 93,999;50/s uses 97,000 through 279,999. Earlier smoke trials reuse portions of that public dataset and are reported separately. Every timed 16-input leaf must report positive GPU work and must not be a cached result.
+The dataset contains 280,000 individually signed and verified public leanSPHINCS witnesses. One deliberately public key signs distinct messages. This is a distinct-message synthetic workload, not diverse-wallet mainnet qualification. The planned full hour campaigns use disjoint ranges:25/s uses indices2,500 through93,999;50/s uses97,000 through279,999. The current run was stopped before exhausting its25/s range, and its50/s hour was not started. Earlier smoke trials reuse portions of that public dataset and are reported separately. Every timed 16-input leaf must report positive GPU work and must not be a cached result.
 
 Every second offers 25 or 50 fresh dependencies as concurrent jobs of at most 16. Thus 25/s uses 16+9, while 50/s uses 16+16+16+2. This is an explicit microburst model, not evenly spaced individual arrivals. Two authenticated tenants receive disjoint work. First-half incremental uploads precede proving submission; recursive parents are prepared in groups of four. Each tenant freezes its exact preceding 12-second dependency set and requests final closure. The two tenants' distinct final selections do not share their final proof.
 
-Each phase lasts 3,660 seconds:60 seconds warmup followed by3,600 seconds at the target rate. Warmup failures are retained. The report retains all successful-job percentiles, every failure, all five-minute completion windows and the final-thirty-minute backlog. A missing/expired proof is never counted as completed. Every returned proof is checked by the separate CPU verifier; final statements must equal the entire frozen set. The final proof/claims files are retained.
+The full qualification design uses3,660seconds:60seconds warmup followed by3,600seconds at the target rate. This was completed for the earlier baseline only; later stopped or short phases do not inherit that duration. Warmup failures are retained. The report retains all successful-job percentiles, every failure, all five-minute completion windows and the final-thirty-minute backlog. A missing/expired proof is never counted as completed. Every returned proof is checked by the separate CPU verifier; final statements must equal the entire frozen set. The final proof/claims files are retained.
 
 The live resource observer records GPU utilization, memory, power, temperature and clocks every 200 ms, plus owned service/client process CPU/RSS and per-tenant queues every second. Aggregate RSS includes shared pages. Client RSS additionally includes the mapped input dataset and must not be mistaken for provider memory growth.
 
@@ -39,7 +39,7 @@ cargo run --locked --release -p leanvm-prover-service \
 
 Start a fresh gateway for each phase with `--enable-v5`, `--pipeline-workers 2`, `--pipeline-scheduling rolling`, `--threads 16`, `--work-quantum 64` and `--gpu-pool-mb 1024`. Do not select `--background-coordinator` for the default campaign. Pin the actual worker hash and source revision, provide distinct operator and named-tenant tokens, and bind loopback. The example requires a new output fixture file, avoiding accidental replacement of existing data.
 
-The unchanged load harness runs these two cases against separate clean gateway lifetimes:
+For a separately requested full qualification, the unchanged harness supports these two cases against separate clean gateways. They are reproduction commands, not a claim that both were completed, and will not be resumed automatically after the user stopped long testing:
 
 ```bash
 python3 crates/prover_service/tests/load_service.py \
@@ -59,7 +59,7 @@ python3 crates/prover_service/tests/load_service.py \
 
 Keep the source/worker/verifier receipts, complete job logs, resource samples and saved final `.proof`/`.claims` files. No compiler, fixture signer or other prover should run concurrently on the measured host. Reverify stored finals only after both timed phases end, independently deriving each window's exact statement from the public input range, rate and tenant assignment. The earlier baseline hour, aborted runs, short thread comparisons and failed coordinator-placement trial remain separate evidence; none substitutes for a completed current-candidate hour.
 
-## 25/s completed result
+## Earlier baseline: completed25/s hour
 
 All 91,500 dependencies, including 1,500 warmup dependencies, complete with zero failed jobs. The qualified hour completes 90,000 dependencies. All 12 five-minute windows complete exactly 7,500. All seven final-thirty-minute boundary samples have zero outstanding dependencies.
 
@@ -73,9 +73,25 @@ Five leaf completions exceed one second end to end; the P99 requirement passes. 
 
 Application bodies total 728,871,873 uploaded bytes and 2,295,528,335 downloaded bytes over the full phase, approximately 0.199 MB/s ingress and 0.627 MB/s egress. Headers, TCP/TLS and unsuccessful HTTP exchanges are outside these counters. Intermediate proof downloads mean this workload's egress exceeds its raw-signature ingress; incremental upload alone does not solve provider bandwidth.
 
+## Current candidate: user-stopped25/s run
+
+The latest default, `c553bb3e`, records70,575 fresh dependencies completed,5,646 successful leaves,1,410 prepared parents and470 final closures. The last recorded completion is2,822.344seconds after the load base, about47minutes. No failure rows, leaf completions above1second or final closures above2seconds are recorded. This does not meet the full-hour duration gate. Work interrupted at shutdown is not counted as completed, and no exact final offered/completed equality is inferred after interruption.
+
+| Output | Recorded count | P50 | P95 | P99 | Maximum |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fresh leaf |5,646|320.0ms|595.8ms|644.2ms|755.6ms|
+| Prepared parent |1,410|552.6ms|951.7ms|972.1ms|1,046.4ms|
+| Exact final closure |470|657.5ms|1,026.6ms|1,047.1ms|1,091.3ms|
+
+Compared with the earlier full baseline, observed final median/P99 improve while leaf P99 increases. This is a tradeoff, not an across-the-board speedup or a controlled equal-duration A/B claim. All returned proofs were independently checked during the original run. The470 saved proof/claim pairs are retained; no extra proof rerun was launched after the stop request.
+
+The sampled GPU averages23.17% utilization and peaks at54%,3,904MiB VRAM and64C. Provider aggregate RSS peaks at1,277,218,816bytes. The final and preceding15-minute RSS means are1,110,548,548 and1,110,135,134bytes, respectively, with no obvious growing provider-memory trend in this interval. Client mapped-input RSS is excluded. GPU utilization is sampled busy time, not kernel occupancy or a measured hardware ceiling. On cleanup the GPU returns to0% and17MiB, with the owned load, gateway and verifier processes stopped.
+
+The [machine-readable summary](evidence/gpu-service-pipeline-20261210/summary.json) preserves the baseline gates, partial counters, thread trials, stop receipt and raw-job hashes. Raw jobs, resource samples and original proof files remain in the recorded evidence directories.
+
 ## 50/s status
 
-The earlier attempt is stopped after repeated deadline misses; its partial observations and failures are retained without an hour claim. Short response-driven trials below also fail. A frozen default candidate is receiving a complete hour measurement, including any failures. No50/s qualification follows from isolated bulk throughput or the successful baseline25/s campaign.
+The earlier attempt is stopped after repeated deadline misses; its partial observations and failures are retained without an hour claim. Short response-driven trials below also fail. The planned frozen-candidate50/s hour was not started after the user stopped long testing. No50/s qualification follows from isolated bulk throughput or the successful baseline25/s campaign.
 
 | Short50/s trial,180seconds | Completed / offered fresh dependencies | Successful leaf P99 | Successful final P99 |
 | --- | ---: | ---: | ---: |
@@ -104,4 +120,4 @@ The affected Go dependency8288, txpool, node and CLI suites pass under the race 
 
 The Rust release workspace, strict Clippy and rustdoc checks pass. The workspace preserves its five existing ignored slow/manual cases; no new test is skipped. Manual table regeneration is not a validation command and was not used to change an oracle. Current Linux service release tests pass: CPU8 library/8 process cases, CUDA8 library/15 process cases. The process suite now automatically includes HTTP/scheduler, pipe and real-proof campaigns; the latest standalone CPU/GPU runs pass24 HTTP/scheduler cases,4 full-duplex/stream cases and12 real-proof cases; the existing12 legacy adapter/lifecycle cases also pass. Genuine CPU and GPU suites demonstrate one computation shared across eight authenticated callers, independent verification for every result, rejection of changed raw witness bytes, two leaves plus an independent parent, exact pruning and cold recovery. Cargo uses a separate verification-only process with GPU disabled; the continuous and node campaigns additionally use separately built CPU/SDK executables identified above.
 
-Remaining acceptance includes the completed50/s hour result, physical T4, WAN and proxy behavior, burst recovery,24-hour endurance and a whole EL/CL/builder/Dora network at the target rate. These are not inferred from the component campaign. Hosted CI is not awaited, per the user's instruction.
+The50/s deadline target remains unmet in the short tests. Next work should first use bounded, repeatable small-job/parent/final schedules and instrument their queue/import/compute/return/local-verification stages. Physical T4, WAN/proxy behavior, burst/endurance and a complete EL/CL/builder/Dora network at target rate remain separate acceptance. Longer campaigns are deferred at the user's request; do not automatically restart them. These are not inferred from the component campaign. Hosted CI is not awaited, per the user's instruction.

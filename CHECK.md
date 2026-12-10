@@ -7,8 +7,9 @@
 - [x] Add regression, real-proof and cancellation/recovery tests without changing expected roots.
 - [x] Reproduce and fix the builder partial-cache fast path that discarded unknown remaining witnesses; add unit and native controls.
 - [x] Replace whole-batch waiting with bounded response-driven private-pipe refill; retain the batch fallback, cache repair, cancellation and independent verification.
-- [ ] Measure sustained fresh 25/s and 50/s on RTX 2080 Ti, including small jobs and final closure; report failures and T4 limits.
-- [ ] Validate builds and documentation, update status and commit only authored files.
+- [x] Record the completed25/s baseline, failed short50/s trials and current~47-minute25/s run stopped at user request; preserve all failures, proof artifacts and T4 limits.
+- [ ] Close the remaining50/s deadline gap with short targeted schedules; longer qualification is deferred at user request.
+- [x] Validate affected builds/tests and documentation, update status and commit only authored files.
 
 ## Native retained CL repair and functional launch
 

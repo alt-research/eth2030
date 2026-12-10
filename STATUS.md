@@ -27,18 +27,21 @@ bounded work units and separate client/backend cancellation. The measured
 including60seconds warmup, with zero failures. All five-minute windows and the
 final-thirty-minute backlog pass; leaf P99 is452.3ms and final closure P99 is
 1,110.4ms. The50/s attempt misses deadlines and is stopped as unqualified.
-Coordinator/leaf overlap is being qualified before fresh full25/50/s campaigns;
-keep prior public failures and successful evidence intact. Physical T4, WAN and
+Keep prior public failures and successful evidence intact; current-candidate
+hour campaigns were stopped at the user's request. Physical T4, WAN and
 full-devnet acceptance remain separate. No hosted CI wait.
 
-The current466f56e4 provider removes whole-batch waiting with four bounded,
+The currentc553bb3e provider removes whole-batch waiting with four bounded,
 ordered private credits, retaining both two-child batch/coordinator and CPU
-paths.24 scheduler/HTTP cases,4 full-duplex/stream lifecycle cases and11 genuine
+paths.24 scheduler/HTTP cases,4 full-duplex/stream lifecycle cases and12 genuine
 CPU/GPU cases pass, including native cache-miss repair, eight fresh leaf jobs,
 cross-tenant output-quota isolation and expired-work pin retention. The actual
 EL/provider pair passes all three native SDK/node controls. A50/s180-second
 pilot improves to8,846 of9,000 completed dependencies, but still misses deadlines;
-it is not qualified. Short host-thread comparisons precede fresh hour campaigns.
+it is not qualified. Thread comparisons also fail50/s. The current25/s run is stopped at about47minutes
+with70,575 recorded completed dependencies, no failure rows and470 saved finals;
+leaf P99 is644.2ms and final P99 is1,047.1ms. It is not hour-qualified; the
+subsequent50/s hour was not run. Owned processes stop and GPU returns to0%/17MiB.
 Incomplete or failed prior phases remain unqualified and their evidence stays
 retained. No fixture root, guest, key, signature scheme or history was changed.
 

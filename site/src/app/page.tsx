@@ -1,11 +1,44 @@
+import type { Metadata } from 'next';
 import Hero from '@/components/Hero';
 import FeaturesGrid from '@/components/FeaturesGrid';
 import RoadmapTimeline from '@/components/RoadmapTimeline';
 import GettingStarted from '@/components/GettingStarted';
+import { GITHUB_URL, SITE_URL } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+};
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}#website`,
+      name: 'ETH2030',
+      url: SITE_URL,
+      inLanguage: 'en',
+      about: { '@id': `${SITE_URL}#project` },
+    },
+    {
+      '@type': 'SoftwareSourceCode',
+      '@id': `${SITE_URL}#project`,
+      name: 'ETH2030',
+      url: SITE_URL,
+      description: 'Experimental Ethereum execution client in Go exploring the Ethereum L1 Strawmap.',
+      codeRepository: GITHUB_URL,
+      programmingLanguage: 'Go',
+    },
+  ],
+};
 
 export default function Home() {
   return (
     <main className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
+      />
       <Hero />
       <FeaturesGrid />
       <RoadmapTimeline />

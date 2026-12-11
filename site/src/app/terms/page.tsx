@@ -5,6 +5,7 @@ import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Terms of Service — ETH2030',
   description: 'Terms of Service for the ETH2030 website and open-source software.',
+  alternates: { canonical: '/terms/' },
 };
 
 export default function TermsPage() {

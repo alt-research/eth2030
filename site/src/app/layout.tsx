@@ -69,6 +69,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     // The theme script sets data-theme on <html> before React loads, so the attribute can differ.
     <html lang="en" suppressHydrationWarning>
       <head>
+        <link rel="describedby" href="/llms.txt" />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-X7E4QDFTLB"
           strategy="afterInteractive"

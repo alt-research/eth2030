@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GITHUB_URL } from '@/lib/constants';
+
+export const metadata: Metadata = {
+  title: 'Post-Quantum Ethereum Research Notes — ETH2030',
+  description: 'Read ETH2030 research notes on post-quantum Ethereum, with source code, tests and the scope of each experiment.',
+  alternates: { canonical: '/pq-roadmap/' },
+};
 
 const repo = GITHUB_URL;
 const revision = '81951e52373bebb01405c9cefadc39ff3b6304d3';

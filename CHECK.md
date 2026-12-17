@@ -1298,3 +1298,9 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Bound CL duties and reuse verified child proofs under shared EL and CL scheduling.
 - [x] Exercise queue expiry, lost sessions, worker replacement and EL compatibility.
 - [x] Compare real Metal replay strategies and audit a fresh Silver network against two stock peers.
+
+## S4 Silver two second review
+
+- [ ] Check publication receipts, scheduling budgets and peer verification.
+- [ ] Record cold start and crash recovery separately on the same signed history.
+- [ ] Bind Metal replay, live votes, finality and historical EL checks to source.

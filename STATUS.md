@@ -1,3 +1,7 @@
+## 2026-12-18 · Silver restart review
+
+The [review](docs/reviews/public8288-s4-restart.md) and [evidence](docs/reviews/public8288-s4-restart.json) cover 985 two second slots with mixed Metal traffic, canonical finality from epochs 2 through 28 and a VC crash with preserved signing history. The 512 slots after restart passed all 3072 first reads and earliest inclusions. Four earlier first reads failed under load and slot 422 left the canonical chain. Full interval zero loss remains open. All four large replays passed. No runtime defaults or P0 pins changed.
+
 ## 2026-12-17 · Silver two second genesis
 
 [Qualification and limits](docs/reviews/public8288-s4-genesis.md) and the [evidence index](docs/reviews/public8288-s4-genesis.json) cover the optional VC preference scheduler and the cold leaf deadline. Two second slots passed 1350 of 1350 first reads and first eligible inclusions including genesis. Three nodes finalized epochs 2 through 5. The single signer control covered 222 of 222 votes through slot 36. The P0 profile, SDK022, historical 8288 and signing directories are unchanged.

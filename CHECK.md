@@ -1301,6 +1301,6 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## S4 Silver two second review
 
-- [ ] Check publication receipts, scheduling budgets and peer verification.
-- [ ] Record cold start and crash recovery separately on the same signed history.
-- [ ] Bind Metal replay, live votes, finality and historical EL checks to source.
+- [x] Check publication receipts, scheduling budgets and peer verification.
+- [x] Record cold start and crash recovery separately on the same signed history.
+- [x] Bind Metal replay, live votes, finality and historical EL checks to source.

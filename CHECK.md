@@ -1277,3 +1277,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Select only necessary pipeline leaves and preserve exact selection semantics.
 - [x] Add opt-in live and pipelined sessions, preserving default RSM3 and P0 pins.
 - [x] Test service, EL, Metal and a fresh two-pair Lighthouse devnet.
+
+## S4 Silver remote aggregation
+
+- [x] Review the pinned XMSS adapter and bind a separate Revision 3 profile.
+- [x] Bound CL duties and reuse verified child proofs under shared EL and CL scheduling.
+- [x] Exercise queue expiry, lost sessions, worker replacement and EL compatibility.
+- [x] Compare real Metal replay strategies and audit a fresh Silver network against two stock peers.

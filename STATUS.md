@@ -1,3 +1,7 @@
+## 2026-12-17 · Silver S4
+
+[Silver qualification](docs/reviews/public8288-s4.md) covers the opt-in XMSS v9 service, shared EL and CL scheduling, Metal replay and two warm worker replacements. Stock peers imported 21 consecutive proof-bearing blocks. The final coordinator supplied the last eight. Default Silver replay left three late votes out of its first proof. The comparison strategy covered all five slots. P0, SDK022, existing signers and the default route are unchanged.
+
 ## 2026-12-17 · Public 8288 S1 to S3
 
 [Review and tests](docs/reviews/public8288-s3.md) cover tenant-aware

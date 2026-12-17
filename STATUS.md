@@ -1,3 +1,15 @@
+## 2026-12-17 · Public 8288 P3
+
+[Native two-pair acceptance](docs/reviews/public8288-p3.md) and
+[run evidence](docs/reviews/public8288-p3.json) bind EL d5f7a503 and
+Lighthouse 775ba7fee. The opt-in BLS Gloas genesis uses p0dep/1 for
+complete wrappers and proof history. Both clients agreed on three
+proof-bearing blocks across partition, a distance-four reorg and
+restart of the second pair. Both finalized epochs 2 through 5.
+The original P0 pin, default networks, SDK022 and existing signing
+history are unchanged. Two late broadcasts occurred under local load.
+Public WAN, sustained throughput and deadline testing remain open.
+
 ## 2026-12-17 · Public 8288 P2
 
 The [independent experimental genesis](pkg/research/public8288/genesis.json)

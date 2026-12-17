@@ -48,15 +48,37 @@ remove the private extracted library.
 
 ## Transport and recovery
 
-The adapter negotiates OPN3/RSM3, binding the complete v6 guest, format,
+By default the adapter negotiates OPN3/RSM3, binding the complete v6 guest, format,
 region, generation, backend and advertised limits. Use one client per
 serialized proving lane. INV3 queries full signed record IDs. PRE3 stages
 up to 256 records per leaf. SEL3 sends an occurrence bitmap in restored,
 prepared and tail order. A short tail joins the recursive root. AGG3 accepts
 up to 16 independent child proofs and up to 256 raw inputs within the 8192
 claim service budget. The preparation interface accepts up to 8192 raw rows.
-These limits do not restrict local payload verification. This version uses
+These limits do not restrict local payload verification. The default uses
 serial PRE3 and full replies. It does not require PIP3 or proof references.
+
+On the independent P0 network only, set `--public8288.session liv3` or
+`--public8288.session pip3` alongside `--experimental.public8288`. The library
+equivalent is Config.Session. The [S3 service revision](s3-service.txt)
+is a separate transport test pin. The original P0 profile, guest, proof
+encoding and local verifier apply to every session.
+
+* LIV3 supports combined inventory and selection through GET3. An incomplete
+  inventory supplies hints for PRE3 and SEL3. The client can offer a SHA-256
+  reference to its last verified proof with RPT3. It checks the returned
+  digest and verifies the restored bytes against the caller's exact target.
+* PIP3 sends balanced leaves of up to 256 rows, using at most eight frames
+  per receipt. Prepare returns after precheck and queue admission. FIN3
+  sends the bitmap in original ticket order, including rows removed from
+  the final candidate. Later choices can use the same tickets. Changed
+  preparation snapshots and recovery use live inventory to minimize uploads.
+* Final selections can cancel a competing preparation. CAN3 uses a separate
+  connection and the original token and sequence. Cancellation is best effort
+  and requires a free control connection. An already dispatched native call
+  may finish. The local deadline still bounds the caller's wait. A successful
+  receipt alone never authorizes a claim. Status 7 is an operational failure.
+  Child-proof jobs retain the AGG3 path. Small jobs retain the CPU path.
 
 All operations share the caller's deadline with a four-minute maximum.
 A transport loss or unknown ticket permits one scoped reconnect and repair.
@@ -96,3 +118,8 @@ public P0 corpus with deterministic supplemental test signatures in a
 temporary directory. No commissioned keys or existing network are used.
 
 See [measured results](../../../docs/reviews/public8288-p1.md).
+
+
+For live, pipelined and restart coverage against the S3 service, run
+`python3 -B replay.py --s3 "$PACKAGE" "$S3_SERVICE"`. The original replay
+still requires the service revision in the P0 lock.

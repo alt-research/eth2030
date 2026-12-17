@@ -1,3 +1,7 @@
+## 2026-12-18 · Silver verifier recovery and producer cadence
+
+[Report](docs/reviews/public8288-s4-cadence.md) and [evidence index](docs/reviews/public8288-s4-cadence.json) for leanVM-gpu `251eeaa7e`. The opt in `--warm` producer passed 767 four stream batches on Metal with 3068 independent v6 and v7 checks. The maximum start interval was 3012.170 ms with no gaps reaching five seconds. All four injected verifier failures recovered. Across 1152 two second slots from genesis, all 6912 voting positions passed first read and earliest canonical inclusion. The VC recorded 6892 PTC acknowledgements. All three peers finalized epochs 2 through 34 consecutively. The previous 992 slot ledger still reproduces both failures. Signing history, defaults, SDK022, historical 8288 and P0 pins were preserved.
+
 ## 2026-12-18 · Silver overload and recovery
 
 [Report](docs/reviews/public8288-s4-pressure.md) and [evidence index](docs/reviews/public8288-s4-pressure.json) for `8b69a0635` with additional CLI tests at `f783ab709`. The optional listener split kept CL reconnects available with all four EL sessions occupied. The 992 slot run passed 5952 first read and earliest canonical positions, 5936 PTC acknowledgements and continuous finality from epoch 2 through 29. It included eight Metal pressure windows and seven coordinated process pauses. Two EL batch intervals exceeded the five second target. A separate 44 second warm verifier replay met it. The combined long run cadence check remains open. Defaults, P0 pins and existing signing records were preserved.

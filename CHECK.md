@@ -1321,7 +1321,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Silver verifier recovery and producer cadence
 
-- [ ] Review queue bounds, absolute timeouts and verifier replacement.
-- [ ] Test real and simulated overload, rejection and fault recovery.
-- [ ] Exercise a longer fresh network with independent v6 and v7 checks.
-- [ ] Confirm inclusion, finality, cadence, signer continuity and old profiles.
+- [x] Review queue bounds, absolute timeouts and verifier replacement.
+- [x] Test real and simulated overload, rejection and fault recovery.
+- [x] Exercise a longer fresh network with independent v6 and v7 checks.
+- [x] Confirm inclusion, finality, cadence, signer continuity and old profiles.

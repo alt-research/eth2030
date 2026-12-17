@@ -1311,3 +1311,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Test opt in isolation and overload protection while preserving default behavior.
 - [x] Run mixed Metal traffic and check every duty from genesis beyond the previous stall.
 - [x] Bind the result, limitations and historical checks to the tested revision.
+
+## Silver overload and recovery
+
+- [ ] Review reservation, signing and measurement under contention.
+- [ ] Exercise saturation, concurrency, stalls and recovery with negative controls.
+- [ ] Measure a longer mixed network from fresh genesis through finality.
+- [ ] Verify historical compatibility and bind the results to source and binaries.

@@ -1,3 +1,13 @@
+## 2026-12-17 · Public 8288 S1 to S3
+
+[Review and tests](docs/reviews/public8288-s3.md) cover tenant-aware
+Revision 3 scheduling, selective FIN3, queue cancellation and opt-in
+LIV3 and PIP3. The [separate-certificate devnet](docs/reviews/public8288-s3.json)
+reached slot 56 with four consecutive finalized checkpoints after
+partition, reorg and restart. The second VC missed duties while its BN
+was offline. The P0 lock, default RSM3 route, SDK022 and prior signing
+history remain unchanged.
+
 ## 2026-12-17 · Public 8288 P3
 
 [Native two-pair acceptance](docs/reviews/public8288-p3.md) and

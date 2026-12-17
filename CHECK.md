@@ -1273,7 +1273,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [ ] Preserve missing historical observations as unavailable and qualify actual FULL/EMPTY vote behavior after the final CL/Dora upgrades.
 
 ## S1-S3: optional Revision 3 proving on P0
-- [ ] Review scheduler isolation, deadlines, cancellation and fairness.
-- [ ] Select only necessary pipeline leaves and preserve exact selection semantics.
-- [ ] Add opt-in live and pipelined sessions, preserving default RSM3 and P0 pins.
-- [ ] Test service, EL, Metal and a fresh two-pair Lighthouse devnet.
+- [x] Review scheduler isolation, deadlines, cancellation and fairness.
+- [x] Select only necessary pipeline leaves and preserve exact selection semantics.
+- [x] Add opt-in live and pipelined sessions, preserving default RSM3 and P0 pins.
+- [x] Test service, EL, Metal and a fresh two-pair Lighthouse devnet.

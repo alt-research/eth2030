@@ -1,3 +1,10 @@
+## Silver remote scheduling review
+
+- [x] Reproduce the partial first read on the pinned replay and separate publication from inclusion.
+- [x] Exercise mixed EL and Silver sessions, cancellation, expiry and standby recovery.
+- [x] Compare both strategies across the pinned and late arrival fixtures.
+- [x] Bind the final Silver build to fresh devnet evidence and consecutive finalized checkpoints.
+
 ## Public 8288 P3
 
 - [x] Bind independent Lighthouse profile to P0 and test payload reconstruction.

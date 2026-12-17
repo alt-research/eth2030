@@ -1,3 +1,7 @@
+## 2026-12-17 · Silver scheduling review
+
+[Results and limits](docs/reviews/public8288-s4-scheduling.md) and the [evidence index](docs/reviews/public8288-s4-scheduling.json) cover both predictive strategies, 30000 replay positions and two Silver networks. The final Metal build covered 1158 of 1158 first reads and canonical positions including genesis, verified 384 EL calls and finalized epochs 2 through 4. The shorter two second trial included all votes but had a partial first genesis read. The default path, P0, SDK022, legacy 8288 and existing signer histories are unchanged.
+
 ## 2026-12-17 · Silver S4
 
 [Silver qualification](docs/reviews/public8288-s4.md) covers the opt-in XMSS v9 service, shared EL and CL scheduling, Metal replay and two warm worker replacements. Stock peers imported 21 consecutive proof-bearing blocks. The final coordinator supplied the last eight. Default Silver replay left three late votes out of its first proof. The comparison strategy covered all five slots. P0, SDK022, existing signers and the default route are unchanged.

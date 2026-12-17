@@ -309,7 +309,7 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
 			snapshot, e := pool.Public8288Inputs(ids)
 			if e == nil {
-				if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil {
+				if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil && !errors.Is(err, context.Canceled) {
 					slog.Warn("P0 preparation failed, builder will retry", "error", err)
 				}
 			}

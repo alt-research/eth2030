@@ -61,6 +61,16 @@ func TestPublic8288GenesisGate(t *testing.T) {
 	if checkPublic8288(&cfg, config.TestConfigHogota, g) == nil {
 		t.Fatal("flag on default chain")
 	}
+	for _, mode := range []string{"pip3", "liv3", "auto", "PIP3"} {
+		cfg.Public8288Session = mode
+		if ok := checkPublic8288(&cfg, spec.Config, g) == nil; ok != (mode == "liv3" || mode == "pip3") {
+			t.Fatal(mode)
+		}
+		if checkPublic8288(&Config{Public8288Session: mode}, config.TestConfigHogota, g) == nil {
+			t.Fatal("session flag on default chain")
+		}
+	}
+	cfg.Public8288Session = ""
 	cfg.Dependency8288Worker = "sdk022"
 	if checkPublic8288(&cfg, spec.Config, g) == nil {
 		t.Fatal("mixed workers")

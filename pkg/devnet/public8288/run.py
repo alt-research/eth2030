@@ -185,7 +185,7 @@ def el(i):
         "--public8288.package",
         base / "n.nupkg",
         "--public8288.socket",
-        sock,
+        root / "second.sock" if sessions and i == 2 else sock,
         *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
         "--public8288.backend",
         "metal",
@@ -375,7 +375,10 @@ def vc(i):
 
 
 with ExitStack() as stack:
-    sock, _, _ = start(stack, root, "metal")
+    if sessions:
+        sock, _, _ = start(stack, root, "metal", second=True)
+    else:
+        sock, _, _ = start(stack, root, "metal")
     (root / "jwt").write_text(os.urandom(32).hex())
     g = json.loads((corpus / "genesis.json").read_text())
     g["alloc"]["0x" + "00" * 16 + "82880002"] = {
@@ -575,6 +578,18 @@ with ExitStack() as stack:
                 transactions=[audit(tx), audit(contested), result],
             )
             if sessions:
+                evidence["distinct_client_certificates"] = len({
+                    sha(root / "tls" / role / "cert.pem") for role in ("client", "client2")
+                })
+                evidence["prepared"] = {}
+                for i, mode in enumerate(sessions.split(","), 1):
+                    lines = (root / f"el{i}.log").read_text().splitlines()
+                    evidence["prepared"][str(i)] = sum(
+                        "prepared P0 sidecar inventory" in line and f"session={mode.upper()}" in line
+                        for line in lines
+                    )
+                if not all(evidence["prepared"].values()) or evidence["distinct_client_certificates"] != 2:
+                    raise RuntimeError("missing independently prepared inventories")
                 evidence["verified_selections"] = {
                     str(i): [line.split("verified P0 sidecar selection", 1)[1].strip()
                              for line in (root / f"el{i}.log").read_text().splitlines()

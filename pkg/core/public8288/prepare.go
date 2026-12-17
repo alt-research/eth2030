@@ -17,10 +17,13 @@ type table struct {
 // complete record (including its witness), then upload just the misses.
 func (c *Client) prepare(ctx context.Context, records []byte, stats *Stats) error {
 	id := sha256.Sum256(records)
+	// A changed snapshot should query inventory instead of uploading every
+	// signature again. A new pipeline is only useful on a cold connection.
+	cold := c.conn == nil
 	if c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
 		c.disconnect()
 	}
-	return c.route(ctx, true, func(s *session) error {
+	return c.route(ctx, cold || c.conn != nil && c.conn.finishing, func(s *session) error {
 		if s.mode == "PIP3" && s.seq == 0 {
 			return s.upload(ctx, id, records, stats)
 		}

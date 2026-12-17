@@ -52,6 +52,7 @@ type Client struct {
 	cfg      Config
 	prepMu   sync.Mutex
 	stopPrep context.CancelFunc
+	finals   int
 	gate     chan struct{}
 	local    *Verifier
 	small    worker
@@ -262,6 +263,10 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (Stats, error) {
 	defer c.release()
 	if c.cfg.Session != "" {
 		c.prepMu.Lock()
+		if c.finals != 0 {
+			c.prepMu.Unlock()
+			return stats, context.Canceled
+		}
 		c.stopPrep = cancel
 		c.prepMu.Unlock()
 		defer func() { c.prepMu.Lock(); c.stopPrep = nil; c.prepMu.Unlock() }()
@@ -273,6 +278,9 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (Stats, error) {
 		return stats, nil
 	}
 	err := c.prepare(ctx, records, &stats)
+	if err == nil && c.cfg.Session != "" {
+		slog.Info("prepared P0 sidecar inventory", "session", c.conn.mode, "uploaded", stats.Uploaded, "restored", stats.Restored)
+	}
 	return stats, err
 }
 
@@ -285,8 +293,15 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	if len(output) == 0 {
 		return nil, stats, ErrRejected
 	}
-	if c.cfg.Session != "" && ctx.Err() == nil {
+	if ctx.Err() != nil {
+		return nil, stats, ctx.Err()
+	}
+	if c.cfg.Session != "" {
+		// Publish intent before waiting for the gate. A queued preparation
+		// that acquires it first must yield even if it has no cancel handle yet.
 		c.prepMu.Lock()
+		c.finals++
+		defer func() { c.prepMu.Lock(); c.finals--; c.prepMu.Unlock() }()
 		if c.stopPrep != nil {
 			c.stopPrep()
 		}

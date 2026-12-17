@@ -269,6 +269,7 @@ func TestNativeFaults(t *testing.T) {
 // before SEL3. The old token, inventory and server cache are all gone.
 func TestRestart(t *testing.T) {
 	cfg := liveConfig(t)
+	cfg.Session = os.Getenv("P1_RESTART_SESSION")
 	client := openClient(t, cfg)
 	raw, claims := corpus(t)
 	stats, err := client.Prepare(t.Context(), raw)
@@ -324,5 +325,67 @@ func TestMultiLeaf(t *testing.T) {
 	_, stats = prove(t, c, bytes.Join(target, nil), stream)
 	if stats.Restored != 272 || stats.Uploaded != 1 || stats.Trees == 0 {
 		t.Fatal("tail repair", stats)
+	}
+}
+
+func TestLiveMetal(t *testing.T) {
+	cfg := liveConfig(t)
+	cfg.Session = "liv3"
+	c := openClient(t, cfg)
+	rows, claims := corpus(t)
+	proof, st := prove(t, c, claims, rows)
+	if st.Uploaded != 16 || st.Trees == 0 || !bytes.Equal(proof, fixture(t, "v6.proof")) {
+		t.Fatal("cold GET3 repair", st)
+	}
+	seq := c.conn.seq
+	again, st := prove(t, c, claims, rows)
+	if !bytes.Equal(proof, again) || !st.RemoteHit || c.conn.seq != seq+1 || c.conn.lastSeq != seq {
+		t.Fatal("RPT3", st)
+	}
+	c.conn.Close()
+	_, st = prove(t, c, claims[claimSize:], rows)
+	if st.Restored != 16 || st.Uploaded != 0 {
+		t.Fatal("GET3 reconnect", st)
+	}
+	expanded := append(bytes.Clone(rows), inlineRecord(t)...)
+	target := [][]byte{claims[:claimSize], expanded[len(rows):][:claimSize]}
+	slices.SortFunc(target, bytes.Compare)
+	_, st = prove(t, c, bytes.Join(target, nil), expanded)
+	if st.Restored != 16 || st.Uploaded != 1 {
+		t.Fatal("GET3 delta", st)
+	}
+}
+
+func TestPipelineMetal(t *testing.T) {
+	cfg := liveConfig(t)
+	cfg.Session = "pip3"
+	c := openClient(t, cfg)
+	raw, claims := corpus(t)
+	extra, err := os.ReadFile(filepath.Join(filepath.Dir(cfg.Socket), "extra"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool := append(bytes.Clone(raw), extra...)
+	stats, err := c.Prepare(t.Context(), pool)
+	if err != nil || stats.Uploaded != 273 || !c.conn.finishing || c.conn.seq != 2 {
+		t.Fatal(stats, err)
+	}
+	// Builder selection uses a strict subset of the prepared pool.
+	proof, st := prove(t, c, claims, raw)
+	if c.conn.finishing || c.conn.seq != 3 || st.Uploaded != 0 || st.Trees == 0 {
+		t.Fatal("FIN3", st)
+	}
+	again, st := prove(t, c, claims, raw)
+	if !bytes.Equal(proof, again) || !st.RemoteHit {
+		t.Fatal("RPT3", st)
+	}
+	_, st = prove(t, c, extra[len(extra)-recordSize:][:claimSize], pool)
+	if st.Uploaded != 0 {
+		t.Fatal("skipped ticket", st)
+	}
+	c.conn.Close()
+	_, st = prove(t, c, claims[claimSize:], raw)
+	if st.Restored != 16 || st.Uploaded != 0 || c.conn.mode != "LIV3" {
+		t.Fatal("restore", st)
 	}
 }

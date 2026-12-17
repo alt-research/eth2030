@@ -39,11 +39,13 @@ root = Path(__file__).resolve().parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("package", type=Path)
 parser.add_argument("service", type=Path)
+parser.add_argument("--s3", action="store_true")
 args = parser.parse_args()
 pin = json.loads((root / "../../research/public8288/profile.json").read_text())
 service = args.service.resolve()
 head = subprocess.check_output(["git", "-C", service, "rev-parse", "HEAD"], text=True).strip()
-if head != pin["service"]:
+revision = (root / "s3-service.txt").read_text().strip() if args.s3 else pin["service"]
+if head != revision:
     raise ValueError("wrong service checkout")
 subprocess.run(
     ["git", "-C", service, "diff", "--quiet", "HEAD", "--", "services", "gpu/protocols"], check=True
@@ -63,14 +65,16 @@ with tempfile.TemporaryDirectory(dir="/tmp") as temp:
         sock, _, _ = start(stack, work, "metal")
         return sock
 
-    for case in ("MultiLeaf", "Metal", "Recovery", "NativeFaults", "Restart"):
-        if case == "MultiLeaf":
+    cases = ("PipelineMetal", "LiveMetal", "Restart") if args.s3 else ("MultiLeaf", "Metal", "Recovery", "NativeFaults", "Restart")
+    for case in cases:
+        if case in ("MultiLeaf", "PipelineMetal"):
             supplemental(args.package, Path(temp))
         with ExitStack() as stack:
             initial = stack.enter_context(ExitStack())
             link = Path(temp) / case
             link.symlink_to(launch(initial))
-            env = dict(os.environ, P1_PACKAGE=str(args.package.resolve()), P1_SOCKET=str(link))
+            env = dict(os.environ, P1_PACKAGE=str(args.package.resolve()), P1_SOCKET=str(link),
+                       P1_RESTART_SESSION="pip3" if args.s3 else "")
             cmd = [exe, "-test.v", "-test.timeout=150s", "-test.run", f"^Test{case}$"]
             with subprocess.Popen(cmd, env=env, cwd=root) as test:
                 try:

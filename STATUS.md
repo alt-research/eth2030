@@ -1,3 +1,17 @@
+## 2026-12-17 · Public 8288 P2
+
+The [independent experimental genesis](pkg/research/public8288/genesis.json)
+and explicit node flag select the P0 seven-field transaction, length-aware
+claims, 90-byte Mode 5 entries and v6 proof route. Mixed transactions retain
+inline proofs. The EL handles RPC admission, pool preparation, journal
+recovery, builder pruning, header commitments and block replay.
+
+[Local acceptance](docs/reviews/public8288-p2.md) covers real Metal, all
+12 payload cases, 16+1 incremental inputs, both wrapper modes, mixed
+authorization and two node restarts. Default networks, the P0 pin, SDK022
+and signing history are unchanged. Public networking, EL/CL devnet and
+proposer deadline qualification remain open.
+
 ## 2026-12-17 · Public 8288 P1
 
 Added an [explicit v6 verifier and proving adapter](pkg/core/public8288/README.md).

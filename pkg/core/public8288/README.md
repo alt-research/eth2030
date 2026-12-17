@@ -2,9 +2,9 @@
 
 This package implements the [P0 protocol decision](../../../docs/designs/eip8288-public-p0.md)
 against the [pinned guest and native verifier](../../research/public8288/profile.json).
-It is available to explicit Go callers. No node flags, fork dispatch, network
-activation or existing SDK022 dependencies change. There is no signer or
-validator storage access in the adapter.
+The [P2 node integration](../../../docs/reviews/public8288-p2.md) selects this
+adapter only on an independent experimental genesis. The adapter has no
+signer or validator storage access.
 
 ## Calling contract
 

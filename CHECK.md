@@ -1,9 +1,9 @@
 ## Public 8288 P2
 
-- [ ] Gate an independent P0 execution profile at genesis and startup.
-- [ ] Wire typed Frames, mixed claims, proof-aware hashing, execution and gas.
-- [ ] Verify canonical wrappers and connect RPC, incremental pool preparation and exact builder closure.
-- [ ] Verify committed blocks, exercise real P0 vectors and regress old profiles.
+- [x] Gate an independent P0 execution profile at genesis and startup.
+- [x] Wire typed Frames, mixed claims, proof-aware hashing, execution and gas.
+- [x] Verify canonical wrappers and connect RPC, incremental pool preparation and exact builder closure.
+- [x] Verify committed blocks, exercise real P0 vectors and regress old profiles.
 
 ## Public 8288 P1 (2026-12-17)
 

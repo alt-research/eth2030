@@ -1,8 +1,8 @@
 # Replaying the public 8288 P0 vectors
 
 See the [protocol decision](../../../docs/designs/eip8288-public-p0.md) and
-[version pin](profile.json). This directory contains test code only. The
-keys derive from public fixture seeds. Never use them for funds or validators.
+[version pin](profile.json). The [P2 replay and example genesis](../../../docs/reviews/public8288-p2.md)
+exercise the opt-in EL path. The keys derive from public fixture seeds. Never use them for funds or validators.
 
 ## Readers
 

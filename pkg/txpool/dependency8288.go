@@ -106,6 +106,11 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	staged := pool.stageMode5Locked()
 	added := 0
 	for _, tx := range transactions {
+		// A duplicate P0 announcement must not replace local proving
+		// material or downgrade its scheduling provenance.
+		if pool.publicRunner != nil && verified.IsPeerInput() && staged.lookup.Get(tx.Hash()) != nil && staged.lookup.mode5Wrappers[tx.Hash()] != nil {
+			continue
+		}
 		staged.lookup.mode5Wrappers[tx.Hash()] = verified
 		if staged.lookup.Get(tx.Hash()) != nil {
 			continue
@@ -119,6 +124,9 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		if staged.lookup.Get(id) == nil {
 			return nil, errors.New("wrapper transactions conflict or exceed atomic capacity")
 		}
+	}
+	if added == 0 && pool.publicRunner != nil && verified.IsPeerInput() {
+		return verified.IDs(), nil
 	}
 	if len(staged.lookup.mode5Wrappers) > dependency8288.MaxWrapperTransactions {
 		return nil, ErrDependencyCapacity
@@ -329,4 +337,20 @@ func (pool *TxPool) Public8288Inputs(ids []types.Hash) ([]*dependency8288.Verifi
 		}
 	}
 	return out, nil
+}
+
+// PublicRelayGroups returns immutable origins without copying proofs or doing
+// any recursive proving under the pool lock.
+func (pool *TxPool) PublicRelayGroups() map[*dependency8288.VerifiedWrapper][]types.Hash {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	groups := map[*dependency8288.VerifiedWrapper][]types.Hash{}
+	if pool.publicRunner != nil {
+		for id, w := range pool.lookup.mode5Wrappers {
+			if pool.lookup.Get(id) != nil {
+				groups[w.Origin()] = append(groups[w.Origin()], id)
+			}
+		}
+	}
+	return groups
 }

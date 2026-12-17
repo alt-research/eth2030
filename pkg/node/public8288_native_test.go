@@ -4,12 +4,14 @@ package node
 
 import (
 	"bytes"
+	"context"
 	"encoding/hex"
 	"encoding/json"
 	"math/big"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/config"
@@ -27,7 +29,7 @@ func (p publicNodePool) Pending() []*types.Transaction { return []*types.Transac
 
 func TestP2NativeNodeRPC(t *testing.T) {
 	cfg := makeTestConfig(t)
-	cfg.MaxPeers = 0
+	cfg.MaxPeers = 4
 	cfg.EngineAuthToken = "P2-test"
 	cfg.ExperimentalPublic8288 = true
 	cfg.Public8288Package, cfg.Public8288Socket = os.Getenv("P1_PACKAGE"), os.Getenv("P1_SOCKET")
@@ -93,6 +95,13 @@ func TestP2NativeNodeRPC(t *testing.T) {
 	if e = n.Start(); e != nil {
 		t.Fatal(e)
 	}
+	peerCfg := cfg
+	peerCfg.DataDir = t.TempDir()
+	peer := newTestNode(t, &peerCfg)
+	if e = peer.Start(); e != nil {
+		t.Fatal(e)
+	}
+	connectSyncNodes(t, n, peer)
 	client := track4NodeRPC(t, n, cfg.EngineAuthToken)
 	body, e := rlp.EncodeToBytes([]any{[][]byte{raw}, uint8(0), []any{rows, sigs}})
 	if e != nil {
@@ -102,6 +111,16 @@ func TestP2NativeNodeRPC(t *testing.T) {
 	client.call(t, "eth_sendDependencyWrapper8288", &ids, "0x"+hex.EncodeToString(body))
 	if len(ids) != 1 || ids[0] != tx.Hash() || n.txPool.Count() != 1 {
 		t.Fatal("RPC result", ids)
+	}
+	until := time.Now().Add(15 * time.Second)
+	for peer.txPool.Get(tx.Hash()) == nil && time.Now().Before(until) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	if peer.txPool.Get(tx.Hash()) == nil {
+		t.Fatal("p0dep wrapper lost")
+	}
+	if e = peer.Stop(); e != nil {
+		t.Fatal(e)
 	}
 	if e = n.Stop(); e != nil {
 		t.Fatal(e)
@@ -119,19 +138,72 @@ func TestP2NativeNodeRPC(t *testing.T) {
 	if e != nil || len(receipts) != 1 {
 		t.Fatal("node build", e, len(receipts))
 	}
+	emptyBuilder := block.NewBlockBuilder(c, bc, nil)
+	emptyBuilder.SetDependency8288Runner(restored.dependency8288Runner)
+	emptyBuilder.SetState(bc.State().Dup())
+	other, _, e := emptyBuilder.BuildBlock(bc.Genesis().Header(), &block.BuildBlockAttributes{Timestamp: 13, SlotNumber: &slot, BeaconRoot: &types.Hash{}, GasLimit: bc.Genesis().GasLimit()})
+	if e != nil {
+		t.Fatal(e)
+	}
 	if _, e = bc.InsertSyncedBlockWithResult(built); e != nil {
 		t.Fatal("import", e)
 	}
 	if e = bc.ApplyForkchoice(built.Hash(), types.Hash{}, types.Hash{}); e != nil {
 		t.Fatal(e)
 	}
+	if _, e = bc.InsertSyncedBlockWithResult(other); e != nil {
+		t.Fatal(e)
+	}
+	if e = bc.ApplyForkchoice(other.Hash(), types.Hash{}, types.Hash{}); e != nil {
+		t.Fatal(e)
+	}
+	if bc.CurrentBlock().Hash() != other.Hash() || bc.State().GetRoot() != other.Root() {
+		t.Fatal("empty branch not canonical")
+	}
 	if e = restored.Stop(); e != nil {
 		t.Fatal(e)
 	}
 	reopened := newTestNode(t, &cfg)
+	if reopened.blockchain.CurrentBlock().Hash() != other.Hash() {
+		t.Fatal("reorg restart")
+	}
+	if e = reopened.blockchain.ApplyForkchoice(built.Hash(), types.Hash{}, types.Hash{}); e != nil {
+		t.Fatal(e)
+	}
 	head := reopened.blockchain.CurrentBlock()
 	proof, available := head.DependencyProof8288()
 	if !available || len(proof) == 0 || head.Hash() != built.Hash() || len(head.Transactions()) != 1 || head.Transactions()[0].Hash() != tx.Hash() {
 		t.Fatal("persisted P0 head", head.Hash(), built.Hash(), available, len(proof))
+	}
+	if e = reopened.Start(); e != nil {
+		t.Fatal(e)
+	}
+	peerCfg.DataDir = t.TempDir()
+	cold := newTestNode(t, &peerCfg)
+	if e = cold.Start(); e != nil {
+		t.Fatal(e)
+	}
+	connectSyncNodes(t, reopened, cold)
+	ctx, cancel := context.WithTimeout(t.Context(), 15*time.Second)
+	defer cancel()
+	for _, want := range []*types.Block{other, built} {
+		got, e := cold.ethHandler.FetchBlock(ctx, want.Hash())
+		if e != nil {
+			t.Fatal("P0 history", e)
+		}
+		bytesGot, ok := got.DependencyProof8288()
+		bytesWant, _ := want.DependencyProof8288()
+		if !ok || !bytes.Equal(bytesGot, bytesWant) {
+			t.Fatal("proof history changed")
+		}
+		if _, e = cold.blockchain.InsertSyncedBlockWithResult(got); e != nil {
+			t.Fatal("P0 reexecution", e)
+		}
+		if e = cold.blockchain.ApplyForkchoice(got.Hash(), types.Hash{}, types.Hash{}); e != nil {
+			t.Fatal(e)
+		}
+		if cold.blockchain.State().GetRoot() != want.Root() {
+			t.Fatal("cold root mismatch")
+		}
 	}
 }

@@ -759,6 +759,11 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	if n.nativeConsensus != nil {
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.nativeProtocol())
 	}
+	if chainConfig.IsPublic8288() && n.dependency8288Runner.IsPublic() {
+		network := &publicNetwork{node: n, peers: make(map[string]*publicPeer)}
+		n.ethHandler.SetPublicProofFetch(network.fetch)
+		p2pCfg.Protocols = append(p2pCfg.Protocols, network.protocol())
+	}
 	if n.dependency8288Runner != nil && !chainConfig.IsPublic8288() {
 		n.mode5Network = &mode5Network{node: n, peers: make(map[string]*mode5Peer)}
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.mode5Protocol())

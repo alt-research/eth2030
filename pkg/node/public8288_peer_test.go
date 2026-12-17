@@ -1,0 +1,97 @@
+package node
+
+import (
+	"strings"
+	"testing"
+
+	dep "github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/types"
+	"github.com/eth2030/eth2030/p2p"
+	"github.com/ethereum/go-ethereum/rlp"
+)
+
+func TestPublic8288ProofCorrelation(t *testing.T) {
+	h := types.Hash{1}
+	w := &proofWaiter{h, make(chan publicProof, 1)}
+	p := &publicPeer{pending: map[uint64]*proofWaiter{1: w}}
+	valid := publicRequest{1, h}
+	for _, r := range []publicProof{
+		{publicRequest{2, h}, true, nil},
+		{publicRequest{1, types.Hash{2}}, true, nil},
+		{valid, false, []byte{1}},
+		{valid, true, make([]byte, types.PQ8288MaxProofBytes+1)},
+	} {
+		if p.deliver(r) == nil || len(w.reply) != 0 {
+			t.Fatal("malformed response accepted")
+		}
+	}
+	r := publicProof{valid, true, []byte{}}
+	if p.deliver(r) != nil || p.deliver(r) == nil || !(<-w.reply).Available {
+		t.Fatal("repeated or lost empty proof")
+	}
+	if (&publicNetwork{}).protocol().Name != "p0dep" {
+		t.Fatal("private capability reused")
+	}
+}
+
+func TestPublic8288HandshakeIsolatesGenesisAndProver(t *testing.T) {
+	cfg := makeTestConfig(t)
+	node := newTestNode(t, &cfg)
+	m := &publicNetwork{node: node, peers: make(map[string]*publicPeer)}
+	for name, alter := range map[string]func(*mode5Status){
+		"network": func(s *mode5Status) { s.Network++ },
+		"genesis": func(s *mode5Status) { s.Genesis[0] ^= 1 },
+		"legacy":  func(s *mode5Status) { s.Profile = dep.Profile },
+		"sdk":     func(s *mode5Status) { s.SDK = dep.LeanVMRevision },
+		"v7":      func(s *mode5Status) { s.ProofProtocol = 7 },
+		"guest":   func(s *mode5Status) { s.VK[1] ^= 1 },
+	} {
+		t.Run(name, func(t *testing.T) {
+			status := mode5Status{cfg.NetworkID, node.blockchain.Genesis().Hash(), dep.PublicProfile, dep.PublicSDK, 6, types.HexToHash(dep.PublicVK)}
+			alter(&status)
+			raw, err := rlp.EncodeToBytes(status)
+			if err != nil {
+				t.Fatal(err)
+			}
+			reader := &mode5QueuedReader{input: []p2p.Msg{{Code: 0, Size: uint32(len(raw)), Payload: raw}}}
+			if err = m.run("other", reader); err == nil || !strings.Contains(err.Error(), "handshake mismatch") || len(m.peers) != 0 {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestPublic8288MissingAndEmptyHistory(t *testing.T) {
+	for _, available := range []bool{false, true} {
+		a, b := p2p.MsgPipe()
+		p := &publicPeer{mode5Peer: &mode5Peer{transport: a}, pending: make(map[uint64]*proofWaiter)}
+		m := &publicNetwork{peers: map[string]*publicPeer{"a": p}}
+		hash := types.Hash{2}
+		fail := make(chan error, 1)
+		go func() {
+			msg, err := b.ReadMsg()
+			if err != nil {
+				fail <- err
+				return
+			}
+			var req publicRequest
+			if err = rlp.DecodeBytes(msg.Payload, &req); err != nil {
+				fail <- err
+				return
+			}
+			fail <- p.deliver(publicProof{req, available, nil})
+		}()
+		if _, err := m.fetch(t.Context(), "b", hash); err == nil {
+			t.Fatal("unnegotiated peer")
+		}
+		proof, err := m.fetch(t.Context(), "a", hash)
+		if e := <-fail; e != nil {
+			t.Fatal(e)
+		}
+		if available != (err == nil) || available != (proof != nil) || len(p.pending) != 0 {
+			t.Fatal("missing/empty", err, proof)
+		}
+		a.Close()
+		b.Close()
+	}
+}

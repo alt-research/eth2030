@@ -1,0 +1,53 @@
+// Generate a local-only complete wrapper from the P0 public test corpus.
+// The approving test wallet is funded only on a disposable devnet.
+package main
+
+import (
+	"fmt"
+	dep "github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/types"
+	"math/big"
+	"os"
+	"strconv"
+)
+
+func main() {
+	nonce, e := strconv.ParseUint(os.Args[1], 10, 64)
+	if e != nil {
+		panic(e)
+	}
+	records, e := os.ReadFile("research/public8288/fixtures/records.bin")
+	if e != nil || len(records) != 16*5718 {
+		panic("P0 records")
+	}
+	var rows []byte
+	var sigs [][]byte
+	for len(records) > 0 {
+		addr := types.HexToAddress("0x81a3")
+		rows = append(rows, addr[:]...)
+		rows = append(rows, 36, 32)
+		rows = append(rows, records[:68]...)
+		sigs = append(sigs, records[72:5718])
+		records = records[5718:]
+	}
+	tx, e := types.NewPublic8288Transaction(&types.FrameProof12714{Nonce: nonce, Sender: types.HexToAddress("0x82880002"), ChainID: big.NewInt(8288002), Frames: []types.Frame8141{
+		{Mode: 5, Data: rows, Limits: types.FrameGasLimits{Execution: 48000}},
+		{Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 50000}},
+	}, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(1)}})
+	if e != nil {
+		panic(e)
+	}
+	var proof []byte
+	if nonce%2 != 0 {
+		proof, e = os.ReadFile("research/public8288/fixtures/v6.proof")
+		if e != nil {
+			panic(e)
+		}
+		sigs = nil
+	}
+	raw, e := dep.EncodePublicWrapper([]*types.Transaction{tx}, sigs, proof)
+	if e != nil {
+		panic(e)
+	}
+	fmt.Printf("0x%x", raw)
+}

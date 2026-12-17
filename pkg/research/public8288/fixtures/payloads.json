@@ -1,0 +1,14 @@
+[
+  ["exact", "all", "v6", "all", "v6", "available", "VALID"],
+  ["empty", "empty", "empty", "empty", "empty", "available", "VALID"],
+  ["empty-no-worker", "empty", "empty", "empty", "empty", "offline", "VALID"],
+  ["unavailable", "all", "v6", "all", "v6", "offline", "SYNCING"],
+  ["foreign-guest", "all", "v7", "all", "v7", "available", "INVALID"],
+  ["superset-proof", "subset", "v6", "subset", "v6", "available", "INVALID"],
+  ["wrong-deps-header", "all", "v6", "subset", "v6", "offline", "INVALID"],
+  ["wrong-proof-header", "all", "v6", "all", "v7", "offline", "INVALID"],
+  ["missing-bytes", "all", "empty", "all", "empty", "available", "INVALID"],
+  ["unexpected-bytes", "empty", "v6", "empty", "v6", "available", "INVALID"],
+  ["oversized", "all", "oversized", "all", "unchecked", "offline", "INVALID"],
+  ["changed-proof-rehashed", "all", "changed", "all", "changed", "available", "INVALID"]
+]

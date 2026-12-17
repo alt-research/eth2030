@@ -1,3 +1,23 @@
+## 2026-12-17 · Public 8288 P0
+
+Selected the independent [v6 testnet profile](docs/designs/eip8288-public-p0.md).
+The [offline corpus](pkg/research/public8288/README.md) pins the current
+Frames and aggregation drafts, public reference scheme, Revision 3 format,
+guest and independent verifier. No runtime, history or genesis changes.
+
+Go (4) and Rust (2) tests passed with seven positive and 19 malformed
+transaction vectors. The offline and live Metal replays reproduced the
+fixtures and passed 12 payload cases. The real v6 and v7 service routes
+rejected foreign proofs. The v6 native package verified a recursive subset.
+Small fresh Metal work can return Unavailable even when standalone proving
+succeeds. This remains a P1 release gate.
+
+The Go regression run with -mod=readonly -count=1 covered core/dependency8288,
+core/types, txpool, node, rpc/ethapi, eth and engine/... with 2447 top-level
+passes, six environment skips and zero failures. Three Kurtosis genesis
+tests, two native diagnostics and Track4LiveDevnet were skipped. No live
+EL/CL network or additional SDK022 native-tag run was performed.
+
 ## 2026-12-10: Incremental third-party GPU service integration
 
 Added explicit HTTP v5 node selection, binary public-material presence/upload,

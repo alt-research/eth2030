@@ -1,0 +1,26 @@
+{
+  "profile": "eth2030-8288-p0-v6",
+  "activation": "offline-only",
+  "eips": {
+    "8141": "17e50434e1fa956e166e6904da52d7d704b8ed87",
+    "8288": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+    "8437_reference_only": "81a90efc672bdd6130c813d8dae005e5b3a8ce5b",
+    "consensus_specs_reference_only": "d2021d2719235f0df4726a1d330502cb15aa8ea3"
+  },
+  "lean_sphincs": "e03316dff00781c6e11a9ddaba15d3f6b63a87d5",
+  "python_reference_sha256": "c487aa67513c268fbb5a5c410f6e5f789845dc62272c87cb99c839badfc4a310",
+  "nuget": "Ethereum.LeanPq/0.23.0-beta.3",
+  "nuget_sha256": "6d209d304bdfab95077ae9b1c426df9b25fea86bb1f37159f6491e391b8cd943",
+  "service": "b4af241c23980a750c070fe83d82e52008378442",
+  "revision": 3,
+  "protocol": 6,
+  "verifier": "00000000000000000000000000000000000081a3",
+  "format_id": "4f4375145d0c417832b4ab0711cdc9dfe133ecad18c43b1a98f9cb3bfc9d1765",
+  "guest": "8d75bdc7762686b7002339e5d941c786cbd65e541e48b97baf396225b915d87d",
+  "verifier_source": "c61a17c4349fc810cb3715cf6d7ae71a871da365",
+  "pcs": "2b33677f5a151eec46bfea10c8a3c9ddadddb951",
+  "negative_guests": {
+    "7": "1d8646addbf2baab0d24fb9d57c00f3fa6b7637038b5e52c5902873b6a6cbc9a",
+    "6-port": "822830197f9d8f4c0552376925e2a89c3c5e46bb8f7860cb7effa3842cf1cc56"
+  }
+}

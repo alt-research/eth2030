@@ -1,9 +1,9 @@
 ## Public EIP-8288 P0 (2026-12-17)
 
-- [ ] Review the pinned Frames, aggregation and consensus material and the actual v6/v7 service.
-- [ ] Specify an isolated profile, canonical bytes, validation, compatibility and release conditions.
-- [ ] Generate reproducible public fixtures and check independent client and guest implementations.
-- [ ] Run offline checks and legacy regressions, document outcomes and commit only P0 work.
+- [x] Review the pinned Frames, aggregation and consensus material and the actual v6/v7 service.
+- [x] Specify an isolated profile, canonical bytes, validation, compatibility and release conditions.
+- [x] Generate reproducible public fixtures and check independent client and guest implementations.
+- [x] Run offline checks and legacy regressions, document outcomes and commit only P0 work.
 
 ## GPU service pipeline and third-party protocol (2026-12-10)
 

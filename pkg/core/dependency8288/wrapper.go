@@ -249,6 +249,7 @@ type NativeBackend interface {
 // successful complete verification constructs it. It grants crypto coverage,
 // not a payer/state admission verdict or permission to mutate a transaction pool.
 type VerifiedWrapper struct {
+	public   *publicMaterial
 	valid    bool
 	peer     bool // Local scheduling provenance only; never crypto authority or wire data.
 	origin   *VerifiedWrapper
@@ -301,7 +302,11 @@ func (v *VerifiedWrapper) Transactions() ([]*types.Transaction, error) {
 	}
 	txs := make([]*types.Transaction, len(v.wires))
 	for i, wire := range v.wires {
-		tx, err := decodeOwnedTransaction(wire)
+		revision := types.LatestProofClaimsRevision
+		if v.public != nil {
+			revision = types.Public8288Revision
+		}
+		tx, err := decodeAtRevision(wire, revision)
 		if err != nil {
 			return nil, err
 		}
@@ -310,6 +315,9 @@ func (v *VerifiedWrapper) Transactions() ([]*types.Transaction, error) {
 	return txs, nil
 }
 func decodeOwnedTransaction(wire []byte) (*types.Transaction, error) {
+	return decodeAtRevision(wire, types.LatestProofClaimsRevision)
+}
+func decodeAtRevision(wire []byte, revision string) (*types.Transaction, error) {
 	tx, err := types.DecodeTxRLP(bytes.Clone(wire))
 	if err != nil {
 		return nil, err
@@ -317,7 +325,7 @@ func decodeOwnedTransaction(wire []byte) (*types.Transaction, error) {
 	if _, ok := tx.Inner().(*types.FrameTx8141); !ok {
 		return nil, errors.New("wrapper contains non-Frame transaction")
 	}
-	if err = tx.BindProofClaimsAtRevision(types.LatestProofClaimsRevision); err != nil {
+	if err = tx.BindProofClaimsAtRevision(revision); err != nil {
 		return nil, err
 	}
 	encoded, err := tx.EncodeRLP()
@@ -346,6 +354,9 @@ func (v *VerifiedWrapper) RetainedBytes() uint64 {
 		return v.origin.RetainedBytes()
 	}
 	n := uint64(len(v.deps)*96 + len(v.ids)*32)
+	if p := v.public; p != nil {
+		n += uint64(len(p.raw) + len(p.records) + len(p.child.Claims) + len(p.child.Proof))
+	}
 	for _, wire := range v.wires {
 		n += uint64(len(wire))
 	}
@@ -376,6 +387,12 @@ func (v *VerifiedWrapper) ProvingInputs() ([]Artifact, []Signature) {
 }
 
 func VerifyWrapper(ctx context.Context, raw []byte, ext types.FrameExtensions, resolver Resolver, native NativeBackend) (*VerifiedWrapper, error) {
+	if ext.ProofClaimsRevision == types.Public8288Revision {
+		if ctx.Err() != nil {
+			return nil, publicError(ctx.Err())
+		}
+		return verifyPublicWrapper(ctx, raw, ext, LocalXMSSRunner(native))
+	}
 	if !ext.Dependency8288 || native == nil {
 		return nil, ErrUnavailable
 	}
@@ -491,6 +508,9 @@ func (v *VerifiedWrapper) CompleteWire() ([]byte, error) {
 	if v.origin != nil {
 		return v.origin.CompleteWire()
 	}
+	if v.public != nil {
+		return bytes.Clone(v.public.raw), nil
+	}
 	w := Wrapper{Transactions: v.wires, Dependencies: v.deps}
 	if v.artifact != nil {
 		w.Mode = 1
@@ -516,7 +536,7 @@ func (v *VerifiedWrapper) Select(ids []types.Hash) (*VerifiedWrapper, error) {
 	if v == nil || !v.valid || len(ids) == 0 || len(ids) > MaxWrapperTransactions {
 		return nil, errors.New("invalid verified subset")
 	}
-	out := &VerifiedWrapper{valid: true, origin: v.Origin(), artifact: v.artifact, direct: v.direct}
+	out := &VerifiedWrapper{valid: true, public: v.public, origin: v.Origin(), artifact: v.artifact, direct: v.direct}
 	seen := make(map[types.Hash]struct{})
 	for _, id := range ids {
 		if _, ok := seen[id]; ok {
@@ -526,6 +546,11 @@ func (v *VerifiedWrapper) Select(ids []types.Hash) (*VerifiedWrapper, error) {
 		wire, ok := v.Wire(id)
 		if !ok {
 			return nil, errors.New("uncovered verified subset ID")
+		}
+		if v.public != nil {
+			out.wires = append(out.wires, wire)
+			out.ids = append(out.ids, id)
+			continue
 		}
 		tx, err := decodeOwnedTransaction(wire)
 		if err != nil {

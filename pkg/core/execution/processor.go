@@ -811,6 +811,7 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			IsProofClaims:     config.IsProofClaims(header.Time),
 			IsPQ8288:          config.IsPQ8288(header.Time),
 			IsDependency8288:  config.IsDependency8288(header.Time),
+			IsPublic8288:      config.IsPublic8288(),
 			IsEIP8298Deferred: config.IsEIP8298Deferred(header.Time),
 			IsEIP8298Latest:   config.IsLatestAdoption(header.Time),
 			IsHogota:          rules.IsHogota,

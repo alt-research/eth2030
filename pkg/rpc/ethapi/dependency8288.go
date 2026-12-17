@@ -15,8 +15,12 @@ func (api *EthAPI) sendDependencyWrapper8288(req *Request) *Response {
 	if len(req.Params) != 1 {
 		return errorResponse(req.ID, ErrCodeInvalidParams, "expected one wrapper DATA argument")
 	}
+	limit := dependency8288.MaxWrapperBytes
+	if b, ok := api.backend.(interface{ DependencyWrapperLimit8288() int }); ok {
+		limit = min(limit, b.DependencyWrapperLimit8288())
+	}
 	var encoded string
-	if err := json.Unmarshal(req.Params[0], &encoded); err != nil || len(encoded) > 2+dependency8288.MaxWrapperBytes*2 {
+	if err := json.Unmarshal(req.Params[0], &encoded); err != nil || len(encoded) > 2+limit*2 {
 		return errorResponse(req.ID, ErrCodeInvalidParams, "invalid wrapper DATA/byte budget")
 	}
 	raw, err := hexutil.Decode(encoded)

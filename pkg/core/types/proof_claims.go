@@ -22,7 +22,14 @@ func (tx *Transaction) BindProofClaimsAtRevision(revision string) error {
 	if !ok || !f.proof12714 {
 		return nil
 	}
-	if !f.proofModeAuthority.CompareAndSwap(0, uint32(mode)) && f.proofModeAuthority.Load() != uint32(mode) {
+	if f.nonce8250 && mode != ModeProofClaims75fa {
+		return errors.New("seven-field claims require mode 3")
+	}
+	authority := uint32(mode)
+	if revision == Public8288Revision {
+		authority = publicAuthority
+	}
+	if !f.proofModeAuthority.CompareAndSwap(0, authority) && f.proofModeAuthority.Load() != authority {
 		return errors.New("PROOF transaction is bound to another revision")
 	}
 	tx.BindProofClaims()
@@ -57,6 +64,14 @@ func (p *FrameProof12714) IdentifyingHash() (Hash, error) {
 	var digests []byte
 	for _, f := range p.Frames {
 		if f.Mode == p.ProofMode() {
+			if p.public8288 {
+				end, e := PublicClaimLength(f.Data)
+				if e != nil {
+					return Hash{}, e
+				}
+				digests = append(digests, crypto.Keccak256(f.Data[end:])...)
+				continue
+			}
 			if len(f.Data) < 64 {
 				return Hash{}, errors.New("short proof claim")
 			}

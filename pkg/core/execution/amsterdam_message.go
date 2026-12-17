@@ -171,7 +171,7 @@ func applyAmsterdamMessage(cfg *corconfig.ChainConfig, db state.StateDB, header 
 				preError = vm.ErrOutOfGas
 			}
 			if preError == nil && !evm.IsProtocolVerifier(*msg.To) {
-				if delegate, ok := types.ParseDelegation(db.GetCode(*msg.To)); ok {
+				if delegate, ok := evm.ExecutionDelegate(db.GetCode(*msg.To)); ok {
 					cost := uint64(100)
 					if !db.AddressInAccessList(delegate) {
 						cost = vm.AmsterdamColdAccount

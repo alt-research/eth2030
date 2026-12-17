@@ -110,7 +110,7 @@ func DependencyDeclarations8288(frames []Frame8141) (uint64, error) {
 // original bytes, signing hash, frame introspection and typed trie wire stay
 // unchanged. Callers validate the selected chain's complete transaction first.
 func (tx *FrameTx8141) DependenciesDraft8288() ([]FrameDependency8288, error) {
-	if tx == nil || !tx.proof12714 || tx.ProofMode12714() != ModeProofClaims75fa {
+	if tx == nil || tx.IsPublic8288() || !tx.proof12714 || tx.ProofMode12714() != ModeProofClaims75fa {
 		return nil, errors.New("EIP-8288 requires the latest six-field PROOF envelope")
 	}
 	if _, err := DependencyDeclarations8288(tx.Frames); err != nil {

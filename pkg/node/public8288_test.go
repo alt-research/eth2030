@@ -1,0 +1,74 @@
+package node
+
+import (
+	"encoding/hex"
+	"encoding/json"
+	"math/big"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/eth2030/eth2030/core/config"
+	dep "github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/state"
+	"github.com/eth2030/eth2030/core/types"
+)
+
+func publicGenesis(t *testing.T) map[string]any {
+	t.Helper()
+	var g map[string]any
+	if e := json.Unmarshal(builderRequestGenesisJSON(8288002), &g); e != nil {
+		t.Fatal(e)
+	}
+	delete(g["alloc"].(map[string]any), "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266")
+	c := *config.TestConfigHogota
+	c.ChainID = big.NewInt(8288002)
+	z := uint64(0)
+	c.Proof12714Time, c.EIP8141ReservedNonceKeysTime = &z, &z
+	c.Proof12714Revision = types.Public8288Revision
+	c.Proof12714Verifiers = config.ProofClaimsVerifiers()
+	c.Dependency8288 = &config.Dependency8288Config{Profile: dep.PublicProfile, Time: &z, SDKRevision: dep.PublicSDK, ProofProtocol: 6, VerifyingKey: types.HexToHash(dep.PublicVK)}
+	g["config"], g["extraData"], g["baseFeePerGas"] = &c, "0x"+hex.EncodeToString([]byte(dep.PublicProfile)), "0x1"
+	return g
+}
+func TestPublic8288GenesisGate(t *testing.T) {
+	cfg := makeTestConfig(t)
+	cfg.NetworkID = 8288002
+	cfg.GenesisPath = filepath.Join("..", "research", "public8288", "genesis.json")
+	raw, err := json.MarshalIndent(publicGenesis(t), "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	actual, err := os.ReadFile(cfg.GenesisPath)
+	if err != nil || string(actual) != string(raw)+"\n" {
+		t.Fatal("independent genesis mismatch", err)
+	}
+	spec, err := loadGenesisFile(&cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := spec.SetupGenesisBlock(state.NewMemoryStateDB())
+	if g.Hash() != types.HexToHash("129efa49ce85590b5f37906b3e60c95167fff760c084123e79ac09b1758d5158") {
+		t.Fatal("changed genesis", g.Hash())
+	}
+	if !spec.Config.IsPublic8288() || checkPublic8288(&cfg, spec.Config, g) == nil {
+		t.Fatal("missing flag accepted")
+	}
+	cfg.ExperimentalPublic8288 = true
+	if err = checkPublic8288(&cfg, spec.Config, g); err != nil {
+		t.Fatal(err)
+	}
+	if checkPublic8288(&cfg, config.TestConfigHogota, g) == nil {
+		t.Fatal("flag on default chain")
+	}
+	cfg.Dependency8288Worker = "sdk022"
+	if checkPublic8288(&cfg, spec.Config, g) == nil {
+		t.Fatal("mixed workers")
+	}
+	cfg.Dependency8288Worker = ""
+	h := g.Header()
+	h.Extra = nil
+	if checkPublic8288(&cfg, spec.Config, g.WithHeader(h)) == nil {
+		t.Fatal("missing genesis marker")
+	}
+}

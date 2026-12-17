@@ -644,3 +644,7 @@ func (b *EngineBackend) ProcessInclusionList(il *types.InclusionList) error {
 }
 
 func ptrString(s string) *string { return &s }
+
+func (r *txPoolReader) Public8288Inputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
+	return r.pool.Public8288Inputs(ids)
+}

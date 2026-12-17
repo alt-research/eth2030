@@ -303,6 +303,8 @@ func (l *txSortedList) Ready(baseNonce uint64) []*types.Transaction {
 
 // TxPool implements a transaction pool for pending and queued transactions.
 type TxPool struct {
+	publicRunner   *dependency8288.Runner
+	publicWake     chan struct{}
 	mode5Admission chan struct{}
 	mode5Active    []types.Hash // Sticky includable frontier, never queued transaction authority.
 	mode5Persist   func([]dependency8288.StoredWrapper) error

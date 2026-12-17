@@ -20,7 +20,11 @@ func (n *Node) initDependency8288Journal() error {
 	if n.config.DataDir == "" {
 		return errors.New("mode5 requires a persistent owned data directory")
 	}
-	journal, err := dependency8288.NewJournal(n.config.ResolvePath("dependency8288.json"), bc.Genesis().Hash())
+	name, newJournal := "dependency8288.json", dependency8288.NewJournal
+	if bc.Config().IsPublic8288() {
+		name, newJournal = "public8288-v6.json", dependency8288.NewPublicJournal
+	}
+	journal, err := newJournal(n.config.ResolvePath(name), bc.Genesis().Hash())
 	if err != nil {
 		return err
 	}

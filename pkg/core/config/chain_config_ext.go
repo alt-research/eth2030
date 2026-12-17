@@ -143,7 +143,7 @@ func (c *ChainConfig) Validate() error {
 	}
 
 	// Optional EIPs are independent schedules, not additional named-fork order.
-	if c.EIP8141ReservedNonceKeysTime != nil && (c.Proof12714Time == nil || *c.EIP8141ReservedNonceKeysTime < *c.Proof12714Time || c.Proof12714Revision != types.LatestProofClaimsRevision) {
+	if c.EIP8141ReservedNonceKeysTime != nil && (c.Proof12714Time == nil || *c.EIP8141ReservedNonceKeysTime < *c.Proof12714Time || c.Proof12714Revision != types.LatestProofClaimsRevision && !c.IsPublic8288()) {
 		return errors.New("reserved nonce_keys requires prior or simultaneous latest EIP-8141 PROOF activation")
 	}
 	if c.EIP8250Time != nil && (c.HogotaTime == nil || *c.EIP8250Time < *c.HogotaTime) {

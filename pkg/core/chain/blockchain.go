@@ -225,7 +225,7 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 		proc = &selected
 	}
 	if config.IsDependency8288(genesis.Time()) {
-		if opts.Dependency8288Runner == nil || opts.Dependency8288Runner.VerifyingKey() != [32]byte(config.Dependency8288.VerifyingKey) {
+		if opts.Dependency8288Runner == nil || opts.Dependency8288Runner.IsPublic() != config.IsPublic8288() || opts.Dependency8288Runner.VerifyingKey() != [32]byte(config.Dependency8288.VerifyingKey) {
 			return nil, fmt.Errorf("%w: mode5 genesis requires its source-pinned worker and VK", dependency8288.ErrUnavailable)
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)

@@ -35,6 +35,7 @@ type Transaction struct {
 	inner               TxData
 	hash                atomic.Pointer[Hash]
 	proofClaims         atomic.Bool
+	publicHash          atomic.Pointer[Hash]
 	proofClaimsHash     atomic.Pointer[Hash]
 	pq8288              atomic.Bool
 	pq8288Hash          atomic.Pointer[Hash]
@@ -590,6 +591,14 @@ func (tx *Transaction) Hash() Hash {
 		return h
 	}
 	if tx.proofClaims.Load() {
+		if f := tx.inner.(*FrameTx8141); f.IsPublic8288() {
+			if h := tx.publicHash.Load(); h != nil {
+				return *h
+			}
+			h, _ := f.ProofProfile12714().IdentifyingHash()
+			tx.publicHash.Store(&h)
+			return h
+		}
 		if h := tx.proofClaimsHash.Load(); h != nil {
 			return *h
 		}

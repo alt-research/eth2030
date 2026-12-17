@@ -721,7 +721,7 @@ func (c *ChainConfig) IsEIP8250(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsHogota(time) && isTimestampForked(c.EIP8250Time, time)
 }
 func (c *ChainConfig) IsEIP8141ReservedNonceKeys(time uint64) bool {
-	return c != nil && c.IsProofClaims(time) && c.Proof12714Revision == types.LatestProofClaimsRevision && isTimestampForked(c.EIP8141ReservedNonceKeysTime, time)
+	return c != nil && c.IsProofClaims(time) && (c.Proof12714Revision == types.LatestProofClaimsRevision || c.IsPublic8288()) && isTimestampForked(c.EIP8141ReservedNonceKeysTime, time)
 }
 func (c *ChainConfig) IsEIP8151(time uint64) bool {
 	return c != nil && c.IsMerge() && c.IsGlamsterdan(time) && isTimestampForked(c.EIP8151Time, time)

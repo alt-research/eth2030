@@ -1189,6 +1189,35 @@ func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header,
 				}
 			}
 		}
+		if b.config.IsPublic8288() {
+			var inputs []*dependency8288.VerifiedWrapper
+			if len(ids) > 0 {
+				provider, ok := b.txPool.(interface {
+					Public8288Inputs([]types.Hash) ([]*dependency8288.VerifiedWrapper, error)
+				})
+				if !ok {
+					return nil, dependency8288.ErrUnavailable
+				}
+				var e error
+				inputs, e = provider.Public8288Inputs(ids)
+				if e != nil {
+					return nil, e
+				}
+			}
+			ext := b.config.FrameExtensions(header.Time)
+			proof, e := dependency8288.LocalXMSSRunner(b.dependency8288Runner).AggregatePublic(ctx, body.Transactions, ext, inputs)
+			if e != nil {
+				return nil, e
+			}
+			result, e := dependency8288.AttachPayloadProof(types.NewBlock(header, body), proof, ext)
+			if e != nil {
+				return nil, e
+			}
+			if _, e = dependency8288.VerifyBlock(ctx, b.dependency8288Runner, result, ext); e != nil {
+				return nil, e
+			}
+			return result, nil
+		}
 		var children []dependency8288.Artifact
 		var direct []dependency8288.Signature
 		if sources != nil {

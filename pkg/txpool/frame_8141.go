@@ -99,7 +99,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 		}
 	}
 	if pool.frameConfig.IsProofClaims(pool.frameTime) {
-		if err := execution.PreflightFrameProtocolClaims(pool.frameConfig, tx, pool.frameTime); err != nil {
+		if err := execution.PreflightFrameProtocolClaims(pool.frameConfig, tx, pool.frameTime, pool.publicRunner); err != nil {
 			return nil, err
 		}
 	}
@@ -149,7 +149,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 	validation := pool.lookup.frameValidations[tx.Hash()]
 	profile := pool.frameProfile()
 	if validation == nil || validation.Profile != profile || !validation.Unchanged(db) {
-		validation, err = execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
+		validation, err = execution.ValidateFrame8141DependenciesWithContext(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, execution.FrameValidationContext{VMConfig: vm.Config{Dependency8288Runner: pool.publicRunner}}, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 		if err != nil {
 			return nil, err
 		}
@@ -414,7 +414,7 @@ func (pool *TxPool) ValidateFrameForBuild(tx *types.Transaction, db state.StateD
 	if err != nil {
 		return err
 	}
-	validation, err := execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
+	validation, err := execution.ValidateFrame8141DependenciesWithContext(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, execution.FrameValidationContext{VMConfig: vm.Config{Dependency8288Runner: pool.publicRunner}}, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 	if err != nil {
 		return err
 	}

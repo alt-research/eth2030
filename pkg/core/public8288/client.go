@@ -360,3 +360,23 @@ func (c *Client) store(claims, proof []byte) {
 		_ = os.Rename(f.Name(), path)
 	}
 }
+
+// VerifyRecords never acquires the proving gate. A pending GPU job must not
+// block local admission, execution or block verification.
+func (c *Client) VerifyRecords(ctx context.Context, records []byte) error {
+	if len(records) == 0 || len(records)%recordSize != 0 || len(records) > 256*recordSize {
+		return ErrRejected
+	}
+	for i := 0; i < len(records); i += recordSize {
+		if !validClaim(records[i:]) {
+			return ErrRejected
+		}
+	}
+	_, err := c.local.worker.call(ctx, 'C', nil, records)
+	return err
+}
+func (c *Client) Verify(ctx context.Context, a Artifact) error { return c.local.Verify(ctx, a) }
+func (c *Client) Ready(ctx context.Context) error {
+	_, err := c.local.worker.call(ctx, 'C', nil, nil)
+	return err
+}

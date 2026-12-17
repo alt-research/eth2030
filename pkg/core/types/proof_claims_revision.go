@@ -8,14 +8,14 @@ const LatestProofClaimsRevision = "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0"
 const ModeProofClaims75fa uint8 = 3
 
 func IsProofClaimsRevision(revision string) bool {
-	return revision == ProofClaimsRevision || revision == LatestProofClaimsRevision
+	return revision == ProofClaimsRevision || revision == LatestProofClaimsRevision || revision == Public8288Revision
 }
 
 func proofClaimsMode(revision string) (uint8, error) {
 	switch revision {
 	case ProofClaimsRevision:
 		return ModeProof12714, nil
-	case LatestProofClaimsRevision:
+	case LatestProofClaimsRevision, Public8288Revision:
 		return ModeProofClaims75fa, nil
 	default:
 		return 0, errors.New("unknown PROOF claims revision")
@@ -39,6 +39,16 @@ func (p *FrameProof12714) WithProofClaimsRevision(revision string) (*FrameProof1
 		return nil, errors.New("nil PROOF transaction")
 	}
 	copy := *p
+	if p.public8288 && revision != Public8288Revision {
+		return nil, errors.New("P0 envelope cannot change revision")
+	}
+	copy.public8288 = revision == Public8288Revision
+	if copy.public8288 {
+		if !p.nonce8250 || len(p.nonceKeys8250) != 0 || len(p.stripped8288) != 0 {
+			return nil, errors.New("P0 requires a full seven-field envelope and empty nonce_keys")
+		}
+		copy.dependency8288 = true
+	}
 	copy.proofMode = mode
 	copy.proofClaims = true
 	return &copy, nil
@@ -59,7 +69,7 @@ func NewFrameTransactionClaimsAtRevision(p *FrameProof12714, revision string) (*
 	}
 	tx := NewFrameTransactionClaims(selected)
 	if err := tx.inner.(*FrameTx8141).ValidateWithExtensions(FrameExtensions{
-		Proof12714: true, ProofClaims: true, ProofClaimsRevision: revision,
+		Proof12714: true, ProofClaims: true, ProofClaimsRevision: revision, Dependency8288: selected.public8288, ReservedNonceKeys8141: selected.public8288,
 	}); err != nil {
 		return nil, err
 	}

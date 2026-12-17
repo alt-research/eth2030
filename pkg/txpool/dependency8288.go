@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sort"
 
 	"github.com/eth2030/eth2030/core/dependency8288"
@@ -148,6 +149,12 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		}
 	}
 	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
+	if pool.publicWake != nil {
+		select {
+		case pool.publicWake <- struct{}{}:
+		default:
+		}
+	}
 	for range added {
 		metrics.TxPoolAdded.Inc()
 	}
@@ -204,7 +211,7 @@ func (pool *TxPool) RestoreDependency8288(ctx context.Context, verified *depende
 }
 
 func (pool *TxPool) stageMode5Locked() *TxPool {
-	staged := &TxPool{config: pool.config, frameConfig: pool.frameConfig, frameTime: pool.frameTime, frameNumber: pool.frameNumber, frameSlot: pool.frameSlot, chainID: pool.chainID, pqForkKnown: pool.pqForkKnown, pqActive: pool.pqActive, state: pool.state, codeReader: pool.codeReader, baseFee: pool.baseFee, blobBaseFee: pool.blobBaseFee, suggestor: pool.suggestor, pending: make(map[types.Address]*txSortedList), queue: make(map[types.Address]*txSortedList), lookup: newTxLookup()}
+	staged := &TxPool{publicRunner: pool.publicRunner, config: pool.config, frameConfig: pool.frameConfig, frameTime: pool.frameTime, frameNumber: pool.frameNumber, frameSlot: pool.frameSlot, chainID: pool.chainID, pqForkKnown: pool.pqForkKnown, pqActive: pool.pqActive, state: pool.state, codeReader: pool.codeReader, baseFee: pool.baseFee, blobBaseFee: pool.blobBaseFee, suggestor: pool.suggestor, pending: make(map[types.Address]*txSortedList), queue: make(map[types.Address]*txSortedList), lookup: newTxLookup()}
 	staged.staging = true
 	for _, tx := range pool.lookup.all {
 		staged.lookup.Add(tx)
@@ -267,4 +274,59 @@ func (pool *TxPool) Dependency8288Inputs(ids []types.Hash) ([]dependency8288.Art
 		direct = append(direct, d...)
 	}
 	return children, direct, nil
+}
+
+// ConfigurePublic8288 is called before journal replay. Verification is local,
+// and a coalesced wakeup lets the prover work outside the pool mutex.
+func (pool *TxPool) ConfigurePublic8288(r *dependency8288.Runner) {
+	pool.mu.Lock()
+	defer pool.mu.Unlock()
+	if r.IsPublic() {
+		pool.publicRunner = r
+		pool.publicWake = make(chan struct{}, 1)
+	}
+}
+func (pool *TxPool) RunPublic8288(ctx context.Context) {
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-pool.publicWake:
+			pool.mu.RLock()
+			ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
+			for id := range pool.lookup.mode5Wrappers {
+				ids = append(ids, id)
+			}
+			pool.mu.RUnlock()
+			sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
+			snapshot, e := pool.Public8288Inputs(ids)
+			if e == nil {
+				if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil {
+					slog.Warn("P0 preparation failed, builder will retry", "error", err)
+				}
+			}
+		}
+	}
+}
+func (pool *TxPool) Public8288Inputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	var out []*dependency8288.VerifiedWrapper
+	seen := map[*dependency8288.VerifiedWrapper]bool{}
+	for _, id := range ids {
+		w := pool.lookup.mode5Wrappers[id]
+		tx := pool.lookup.Get(id)
+		if w == nil || tx == nil {
+			return nil, dependency8288.ErrUnavailable
+		}
+		f, ok := tx.Inner().(*types.FrameTx8141)
+		if !ok || !f.IsPublic8288() || !w.Coverage().AuthorizesFrame(f) {
+			return nil, dependency8288.ErrUnavailable
+		}
+		if o := w.Origin(); !seen[o] {
+			seen[o] = true
+			out = append(out, o)
+		}
+	}
+	return out, nil
 }

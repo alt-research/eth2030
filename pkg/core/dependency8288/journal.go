@@ -37,6 +37,7 @@ type journalEnvelope struct {
 	SHA256  string
 }
 type Journal struct {
+	public  bool
 	path    string
 	genesis types.Hash
 	mu      sync.Mutex
@@ -48,11 +49,21 @@ func NewJournal(path string, genesis types.Hash) (*Journal, error) {
 	}
 	return &Journal{path: path, genesis: genesis}, nil
 }
+func NewPublicJournal(path string, genesis types.Hash) (*Journal, error) {
+	j, err := NewJournal(path, genesis)
+	if err == nil {
+		j.public = true
+	}
+	return j, err
+}
 func (j *Journal) payload(records []StoredWrapper) journalPayload {
+	if j.public {
+		return journalPayload{Version: 1, Profile: PublicProfile, Genesis: j.genesis, SDKRevision: PublicSDK, ProofProtocol: 6, VerifyingKey: types.HexToHash(PublicVK), Records: records}
+	}
 	return journalPayload{Version: 1, Profile: Profile, Genesis: j.genesis, SDKRevision: LeanVMRevision, ProofProtocol: ProofProtocol, VerifyingKey: types.HexToHash(VerificationKeyHex), Records: records}
 }
 
-func canonicalRecords(input []StoredWrapper) ([]StoredWrapper, error) {
+func (j *Journal) canonicalRecords(input []StoredWrapper) ([]StoredWrapper, error) {
 	if len(input) > MaxWrapperTransactions {
 		return nil, errors.New("journal record budget")
 	}
@@ -63,7 +74,15 @@ func canonicalRecords(input []StoredWrapper) ([]StoredWrapper, error) {
 		if len(record.ActiveIDs) == 0 || len(record.ActiveIDs) > MaxWrapperTransactions || len(record.Wrapper) == 0 || len(record.Wrapper) > MaxWrapperBytes {
 			return nil, errors.New("journal record shape")
 		}
-		w, err := DecodeWrapper(record.Wrapper)
+		var w Wrapper
+		var err error
+		if j.public {
+			var raw wrapperWire
+			raw, _, err = decodePublicWrapper(record.Wrapper)
+			w.Transactions = raw.Transactions
+		} else {
+			w, err = DecodeWrapper(record.Wrapper)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -105,7 +124,7 @@ func checksum(payload journalPayload) (string, error) {
 }
 
 func (j *Journal) Commit(input []StoredWrapper) error {
-	records, err := canonicalRecords(input)
+	records, err := j.canonicalRecords(input)
 	if err != nil {
 		return err
 	}
@@ -203,5 +222,5 @@ func (j *Journal) Load() ([]StoredWrapper, error) {
 	if err != nil || sum != envelope.SHA256 {
 		return nil, errors.New("journal checksum differs")
 	}
-	return canonicalRecords(p.Records)
+	return j.canonicalRecords(p.Records)
 }

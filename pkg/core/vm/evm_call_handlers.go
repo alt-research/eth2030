@@ -122,8 +122,8 @@ func (ch *CallHandler) HandleCall(params *CallHandlerParams) *CallHandlerResult 
 	// EOA's execution context (storage/balance stay with the EOA). The
 	// delegation is followed exactly once — the resolved code is executed
 	// as-is and never re-resolved, per the EIP.
-	if types.HasDelegationPrefix(code) {
-		if delegate, ok := types.ParseDelegation(code); ok {
+	if ch.evm.delegationPrefix(code) {
+		if delegate, ok := ch.evm.ExecutionDelegate(code); ok {
 			code = ch.evm.StateDB.GetCode(delegate)
 		}
 	}

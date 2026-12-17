@@ -25,11 +25,16 @@ net.mkdir()
 cl = base / "target/debug"
 corpus = Path("research/public8288")
 pin = json.loads((corpus / "profile.json").read_text())
+sessions = os.environ.get("S3_SESSIONS", "")
+if sessions not in ("", "pip3,liv3", "liv3,pip3"):
+    raise ValueError("choose a mixed S3 session pair or leave S3_SESSIONS unset")
+revision = (Path("core/public8288/s3-service.txt").read_text().strip()
+            if sessions else pin["service"])
 if (
     subprocess.check_output(
         ["git", "-C", service, "rev-parse", "HEAD"], text=True
     ).strip()
-    != pin["service"]
+    != revision
 ):
     raise ValueError("wrong service revision")
 subprocess.run(
@@ -60,11 +65,17 @@ def sha(path):
 
 evidence = {
     "profile": pin["profile"],
+    "service": revision,
+    "sessions": sessions.split(",") if sessions else ["rsm3", "rsm3"],
+    "el_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
     "sha256": {
         p.name: sha(p)
         for p in [
             base / "el",
             base / "workload",
+            service / "services/target/release/leanvm-profiles",
+            service / "services/target/release/leanvm-sidecar",
+            service / "target/protocols/6/metal/profile-prover",
             cl / "lcli",
             cl / "lighthouse",
             corpus / "profile.json",
@@ -175,6 +186,7 @@ def el(i):
         base / "n.nupkg",
         "--public8288.socket",
         sock,
+        *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
         "--public8288.backend",
         "metal",
         "--public8288.generation",
@@ -562,6 +574,15 @@ with ExitStack() as stack:
                 head=a,
                 transactions=[audit(tx), audit(contested), result],
             )
+            if sessions:
+                evidence["verified_selections"] = {
+                    str(i): [line.split("verified P0 sidecar selection", 1)[1].strip()
+                             for line in (root / f"el{i}.log").read_text().splitlines()
+                             if "verified P0 sidecar selection" in line]
+                    for i in (1, 2)
+                }
+                if not any(evidence["verified_selections"].values()):
+                    raise RuntimeError("no live verification evidence")
             (root / "acceptance.json").write_text(json.dumps(evidence, indent=2) + "\n")
             print("finalized", a)
             break

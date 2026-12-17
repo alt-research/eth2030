@@ -61,10 +61,23 @@ type session struct {
 	seq   uint32
 	// Tickets never survive a connection. The inventory associates exact
 	// record IDs with fresh tickets after each reconnect.
-	table *table
+	table      *table
+	mode       string
+	finishing  bool
+	last       [32]byte
+	lastSeq    uint32
+	verified   []byte
+	cancelCall func([16]byte, uint32)
 }
 
 func (s *session) exchange(ctx context.Context, data []byte) ([]byte, error) {
+	return s.transfer(ctx, data, false)
+}
+
+func (s *session) transfer(ctx context.Context, data []byte, more bool) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	if len(data) > frameLimit {
 		return nil, ErrBounds
 	}
@@ -74,9 +87,13 @@ func (s *session) exchange(ctx context.Context, data []byte) ([]byte, error) {
 	}
 	stop := context.AfterFunc(ctx, func() { s.Close() })
 	defer stop()
-	err := send(s, be.AppendUint32(nil, uint32(len(data))), data)
+	size := uint32(len(data))
+	if more {
+		size |= 1 << 31
+	}
+	err := send(s, be.AppendUint32(nil, size), data)
 	var b []byte
-	if err == nil {
+	if err == nil && !more {
 		b, err = receive(s, replyLimit)
 	}
 	if ctx.Err() != nil {
@@ -87,12 +104,19 @@ func (s *session) exchange(ctx context.Context, data []byte) ([]byte, error) {
 	}
 	return b, err
 }
-func (c *Client) connect(ctx context.Context) error {
+func (c *Client) connect(ctx context.Context, mode string) error {
 	con, err := (&net.Dialer{}).DialContext(ctx, "unix", c.cfg.Socket)
 	if err != nil {
 		return fmt.Errorf("%w: dial: %v", ErrUnavailable, err)
 	}
-	s := &session{Conn: con}
+	s := &session{Conn: con, mode: mode}
+	window := uint32(1)
+	if mode == "PIP3" {
+		window = 16
+	}
+	if mode != "RSM3" {
+		s.cancelCall = c.cancelQueued
+	}
 	req := be.AppendUint32([]byte("OPN3"), 3)
 	req = be.AppendUint32(req, 6)
 	for _, x := range []string{guest, formatID} {
@@ -102,7 +126,7 @@ func (c *Client) connect(ctx context.Context) error {
 	req = append(req, c.cfg.Region[:]...)
 	req = be.AppendUint64(req, c.cfg.Generation)
 	req = be.AppendUint32(req, map[string]uint32{"cpu": 0, "metal": 1, "cuda": 2}[c.cfg.Backend])
-	req = append(req, "RSM3"...)
+	req = append(req, mode...)
 	ack, err := s.exchange(ctx, req)
 	if err != nil {
 		s.Close()
@@ -113,7 +137,7 @@ func (c *Client) connect(ctx context.Context) error {
 		limits = be.AppendUint32(limits, n)
 	}
 	if len(ack) != 216 || string(ack[:4]) != "ACK3" || !bytes.Equal(ack[4:120], req[4:120]) ||
-		!bytes.Equal(ack[136:172], limits) || string(ack[188:]) != "CHK3VFY3AGG3PRE3SEL3\x00\x00\x00\x01RSM3" {
+		!bytes.Equal(ack[136:172], limits) || string(ack[188:208]) != "CHK3VFY3AGG3PRE3SEL3" || be.Uint32(ack[208:]) != window || string(ack[212:]) != mode {
 		s.Close()
 		return errProtocol
 	}
@@ -123,6 +147,10 @@ func (c *Client) connect(ctx context.Context) error {
 }
 
 func (s *session) call(ctx context.Context, op string, body []byte) ([]byte, uint32, error) {
+	return s.frame(ctx, op, body, false)
+}
+
+func (s *session) frame(ctx context.Context, op string, body []byte, more bool) ([]byte, uint32, error) {
 	if s.seq == ^uint32(0) {
 		return nil, 0, errDisconnected
 	}
@@ -137,7 +165,13 @@ func (s *session) call(ctx context.Context, op string, body []byte) ([]byte, uin
 	req = append(req, s.token[:]...)
 	req = be.AppendUint32(req, s.seq)
 	req = be.AppendUint32(req, uint32(min(ms, 240000)))
-	reply, err := s.exchange(ctx, append(req, body...))
+	reply, err := s.transfer(ctx, append(req, body...), more)
+	if err != nil && ctx.Err() != nil && s.cancelCall != nil && op != "CAN3" {
+		go s.cancelCall(s.token, s.seq)
+	}
+	if more {
+		return nil, 0, err
+	}
 	if err != nil {
 		return nil, 0, err
 	}
@@ -146,7 +180,7 @@ func (s *session) call(ctx context.Context, op string, body []byte) ([]byte, uin
 	}
 	status, trees := be.Uint32(reply[24:]), be.Uint32(reply[28:])
 	if status != 0 {
-		if len(reply) != 32 || trees != 0 || status > 6 {
+		if len(reply) != 32 || trees != 0 || status > 7 {
 			return nil, 0, errProtocol
 		}
 		// The remote service has no authority to invalidate a local input.
@@ -156,6 +190,19 @@ func (s *session) call(ctx context.Context, op string, body []byte) ([]byte, uin
 		return nil, 0, fmt.Errorf("%w: %s status %d", ErrUnavailable, op, status)
 	}
 	return reply[32:], trees, nil
+}
+
+// CAN3 uses a separate connection because a live request owns its reply stream.
+// The coordinator scopes cancellation to the certificate, profile, token and sequence.
+func (c *Client) cancelQueued(token [16]byte, seq uint32) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	ctrl := Client{cfg: c.cfg}
+	if ctrl.connect(ctx, "RSM3") != nil {
+		return
+	}
+	defer ctrl.disconnect()
+	_, _, _ = ctrl.conn.call(ctx, "CAN3", be.AppendUint32(token[:], seq))
 }
 
 func (c *Client) disconnect() {
@@ -168,13 +215,26 @@ func (c *Client) disconnect() {
 // One repair attempt after a transport loss, within the caller's original
 // deadline. Explicit rejection, bad framing and capacity are never retried.
 func (c *Client) remote(ctx context.Context, do func(*session) error) error {
+	return c.route(ctx, false, do)
+}
+func (c *Client) route(ctx context.Context, upload bool, do func(*session) error) error {
 	var err error
-	for range 2 {
+	if !upload && c.conn != nil && c.conn.finishing {
+		c.disconnect()
+	}
+	for attempt := range 2 {
 		if ctx.Err() != nil {
 			return ctx.Err()
 		}
 		if c.conn == nil {
-			err = c.connect(ctx)
+			mode := "RSM3"
+			if c.cfg.Session != "" {
+				mode = "LIV3"
+			}
+			if attempt == 0 && upload && c.cfg.Session == "pip3" {
+				mode = "PIP3"
+			}
+			err = c.connect(ctx, mode)
 		}
 		if c.conn != nil {
 			err = do(c.conn)

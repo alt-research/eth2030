@@ -6,6 +6,7 @@ import (
 )
 
 type table struct {
+	ids     [][32]byte
 	id      [32]byte
 	tickets []byte
 	order   []int
@@ -19,7 +20,12 @@ func (c *Client) prepare(ctx context.Context, records []byte, stats *Stats) erro
 	if c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
 		c.disconnect()
 	}
-	return c.remote(ctx, func(s *session) error { return c.fill(ctx, s, id, records, stats) })
+	return c.route(ctx, true, func(s *session) error {
+		if s.mode == "PIP3" && s.seq == 0 {
+			return s.upload(ctx, id, records, stats)
+		}
+		return c.fill(ctx, s, id, records, stats)
+	})
 }
 func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []byte, stats *Stats) error {
 	if s.table != nil {
@@ -28,18 +34,19 @@ func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []by
 		}
 		return nil
 	}
-	n := len(records) / recordSize
-	inv := make([]byte, 0, 34*n)
-	for i := 0; i < n; i++ {
-		h := sha256.Sum256(records[i*recordSize : (i+1)*recordSize])
-		inv = append(inv, 0, 0)
-		inv = append(inv, h[:]...)
-	}
+	inv := inventory(fingerprint(records))
 	reply, trees, err := s.call(ctx, "INV3", inv)
 	if err != nil {
 		return err
 	}
-	if trees != 0 || len(reply) != 16+(n+7)/8 || (n%8 != 0 && reply[len(reply)-1]>>(n%8) != 0) {
+	if trees != 0 {
+		return errProtocol
+	}
+	return c.restore(ctx, s, id, records, stats, reply)
+}
+func (c *Client) restore(ctx context.Context, s *session, id [32]byte, records []byte, stats *Stats, reply []byte) error {
+	n := len(records) / recordSize
+	if len(reply) != 16+(n+7)/8 || (n%8 != 0 && reply[len(reply)-1]>>(n%8) != 0) {
 		return errProtocol
 	}
 	t := &table{id: id}
@@ -56,6 +63,12 @@ func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []by
 	}
 	stats.Restored += len(t.order)
 	t.order = append(t.order, missing...)
+	if c.cfg.Session != "" {
+		ids := fingerprint(records)
+		for _, pos := range t.order {
+			t.ids = append(t.ids, ids[pos])
+		}
+	}
 	for len(missing) > 0 {
 		k := min(256, len(missing))
 		raw := make([]byte, 0, k*recordSize)
@@ -86,14 +99,19 @@ func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []by
 
 func (c *Client) selectProof(ctx context.Context, output, records []byte, stats *Stats) (proof []byte, err error) {
 	id := sha256.Sum256(records)
-	if c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
+	if c.cfg.Session == "" && c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
 		c.disconnect()
 	}
 	wanted := make(map[[claimSize]byte]bool, len(output)/claimSize)
 	for i := 0; i < len(output); i += claimSize {
 		wanted[[claimSize]byte(output[i:])] = true
 	}
-	err = c.remote(ctx, func(s *session) error {
+	err = c.route(ctx, true, func(s *session) error {
+		if c.cfg.Session != "" {
+			var e error
+			proof, e = c.liveSelection(ctx, s, output, records, wanted, stats)
+			return e
+		}
 		if err := c.fill(ctx, s, id, records, stats); err != nil {
 			return err
 		}

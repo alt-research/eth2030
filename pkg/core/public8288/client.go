@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -36,6 +37,7 @@ var (
 type Config struct {
 	Package, Python string
 	Socket, Backend string
+	Session         string
 	Generation      uint64
 	Region, Scope   [32]byte
 	CacheDir        string
@@ -48,6 +50,8 @@ type Stats struct {
 }
 type Client struct {
 	cfg      Config
+	prepMu   sync.Mutex
+	stopPrep context.CancelFunc
 	gate     chan struct{}
 	local    *Verifier
 	small    worker
@@ -89,8 +93,12 @@ func (v *Verifier) Close() error {
 	return v.closeErr
 }
 
+func ValidSession(mode string) bool {
+	return mode == "" || mode == "liv3" || mode == "pip3"
+}
+
 func New(cfg Config) (*Client, error) {
-	if cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
+	if !ValidSession(cfg.Session) || cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
 		(cfg.Backend != "metal" && cfg.Backend != "cuda" && cfg.Backend != "cpu") {
 		return nil, fmt.Errorf("%w: incomplete v6 route", ErrUnavailable)
 	}
@@ -252,6 +260,12 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (Stats, error) {
 		return stats, err
 	}
 	defer c.release()
+	if c.cfg.Session != "" {
+		c.prepMu.Lock()
+		c.stopPrep = cancel
+		c.prepMu.Unlock()
+		defer func() { c.prepMu.Lock(); c.stopPrep = nil; c.prepMu.Unlock() }()
+	}
 	if err := c.validate(ctx, nil, records, nil); err != nil {
 		return stats, err
 	}
@@ -270,6 +284,13 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	var stats Stats
 	if len(output) == 0 {
 		return nil, stats, ErrRejected
+	}
+	if c.cfg.Session != "" && ctx.Err() == nil {
+		c.prepMu.Lock()
+		if c.stopPrep != nil {
+			c.stopPrep()
+		}
+		c.prepMu.Unlock()
 	}
 	if err := c.acquire(ctx); err != nil {
 		return nil, stats, err
@@ -314,6 +335,10 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 			return nil, stats, fmt.Errorf("%w: produced proof failed local verification", ErrUnavailable)
 		}
 		return nil, stats, err
+	}
+	if c.conn != nil && c.conn.lastSeq != 0 && len(children) == 0 && !stats.SmallCPU && c.conn.last == sha256.Sum256(output) {
+		c.conn.verified = bytes.Clone(proof)
+		slog.Info("verified P0 sidecar selection", "session", c.conn.mode, "trees", stats.Trees, "claims", len(output)/claimSize)
 	}
 	c.store(output, proof)
 	return proof, stats, nil

@@ -150,7 +150,7 @@ func TestFrameFailures(t *testing.T) {
 		want   error
 	}{
 		{"token", 0, 5, errProtocol}, {"sequence", 0, 23, errProtocol}, {"prefix", 0, 0, errProtocol},
-		{"unknown", 7, -1, errProtocol}, {"busy", 5, -1, ErrUnavailable}, {"expired", 2, -1, ErrUnavailable},
+		{"unknown", 8, -1, errProtocol}, {"cancelled", 7, -1, ErrUnavailable}, {"busy", 5, -1, ErrUnavailable}, {"expired", 2, -1, ErrUnavailable},
 		{"unavailable", 3, -1, ErrUnavailable}, {"provider invalid", 1, -1, ErrUnavailable}, {"ticket", 6, -1, errDisconnected},
 	} {
 		t.Run(tc.label, func(t *testing.T) {

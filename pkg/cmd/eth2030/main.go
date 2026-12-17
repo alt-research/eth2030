@@ -169,6 +169,7 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.StringVar(&cfg.SyncMode, "syncmode", cfg.SyncMode, "sync mode (full, snap)")
 	fs.BoolVar(&cfg.ExperimentalPublic8288, "experimental.public8288", false, "enable only the independent P0 8141/8288 genesis")
 	fs.StringVar(&cfg.Public8288Package, "public8288.package", "", "pinned v6 LeanPq .nupkg")
+	fs.StringVar(&cfg.Public8288Session, "public8288.session", "", "experimental v6 sidecar session (liv3 or pip3, default RSM3)")
 	fs.StringVar(&cfg.Public8288Socket, "public8288.socket", "", "Revision 3 sidecar Unix socket")
 	fs.StringVar(&cfg.Public8288Region, "public8288.region", "", "32-byte region ID in hex")
 	fs.StringVar(&cfg.Public8288Backend, "public8288.backend", "", "metal, cuda or cpu")

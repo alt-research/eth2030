@@ -1,3 +1,10 @@
+## Silver two second genesis
+
+- [x] Reproduce the old partial read against the stricter audit.
+- [x] Check the gated VC and planner changes against the pinned client.
+- [x] Verify cold failover, preference coverage, canonical votes and sustained finality.
+- [x] Bind the run to source, binaries and the unchanged protocol lock.
+
 ## Silver remote scheduling review
 
 - [x] Reproduce the partial first read on the pinned replay and separate publication from inclusion.

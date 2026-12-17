@@ -1,3 +1,7 @@
+## 2026-12-17 · Silver two second genesis
+
+[Qualification and limits](docs/reviews/public8288-s4-genesis.md) and the [evidence index](docs/reviews/public8288-s4-genesis.json) cover the optional VC preference scheduler and the cold leaf deadline. Two second slots passed 1350 of 1350 first reads and first eligible inclusions including genesis. Three nodes finalized epochs 2 through 5. The single signer control covered 222 of 222 votes through slot 36. The P0 profile, SDK022, historical 8288 and signing directories are unchanged.
+
 ## 2026-12-17 · Silver scheduling review
 
 [Results and limits](docs/reviews/public8288-s4-scheduling.md) and the [evidence index](docs/reviews/public8288-s4-scheduling.json) cover both predictive strategies, 30000 replay positions and two Silver networks. The final Metal build covered 1158 of 1158 first reads and canonical positions including genesis, verified 384 EL calls and finalized epochs 2 through 4. The shorter two second trial included all votes but had a partial first genesis read. The default path, P0, SDK022, legacy 8288 and existing signer histories are unchanged.

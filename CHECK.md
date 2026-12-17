@@ -1271,3 +1271,9 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Recompute the actual same-slot PTC statement/domain from both retained CL states and verify original Dora-observed1556-byte messages with the pinned SDK.
 - [x] Require two configured observers, exact membership/seat mapping and displayed leaf/hash/bytes; reject corrupt signatures, changed statements and changed carried-leaf expectations.
 - [ ] Preserve missing historical observations as unavailable and qualify actual FULL/EMPTY vote behavior after the final CL/Dora upgrades.
+
+## S1-S3: optional Revision 3 proving on P0
+- [ ] Review scheduler isolation, deadlines, cancellation and fairness.
+- [ ] Select only necessary pipeline leaves and preserve exact selection semantics.
+- [ ] Add opt-in live and pipelined sessions, preserving default RSM3 and P0 pins.
+- [ ] Test service, EL, Metal and a fresh two-pair Lighthouse devnet.

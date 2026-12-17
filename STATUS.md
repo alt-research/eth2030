@@ -1,3 +1,7 @@
+## 2026-12-18 · Silver duty isolation
+
+With opt in worker isolation and VC protection, `e86d9471c` passed all 3840 first reads and earliest canonical positions from genesis through slot 639, including two EL worker stalls. The auditor at `214f18318` confirmed 3829 payload acknowledgements, 871 verified EL calls and continuous finality across epochs 2 through 18. A separate preflight failed before the early genesis window was added. These results apply to the measured VM and workload. Runtime defaults, signing histories and protocol pins remain unchanged. See the [report](docs/reviews/public8288-s4-isolation.md) and [evidence index](docs/reviews/public8288-s4-isolation.json).
+
 ## 2026-12-18 · Silver restart review
 
 The [review](docs/reviews/public8288-s4-restart.md) and [evidence](docs/reviews/public8288-s4-restart.json) cover 985 two second slots with mixed Metal traffic, canonical finality from epochs 2 through 28 and a VC crash with preserved signing history. The 512 slots after restart passed all 3072 first reads and earliest inclusions. Four earlier first reads failed under load and slot 422 left the canonical chain. Full interval zero loss remains open. All four large replays passed. No runtime defaults or P0 pins changed.

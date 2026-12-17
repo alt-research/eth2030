@@ -1307,7 +1307,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Silver mixed load qualification from genesis
 
-- [ ] Trace queue delay, host pressure and signer contention at slots 421 to 425.
-- [ ] Test opt in isolation and overload protection while preserving default behavior.
-- [ ] Run mixed Metal traffic and check every duty from genesis beyond the previous stall.
-- [ ] Bind the result, limitations and historical checks to the tested revision.
+- [x] Trace queue delay, host pressure and signer contention at slots 421 to 425.
+- [x] Test opt in isolation and overload protection while preserving default behavior.
+- [x] Run mixed Metal traffic and check every duty from genesis beyond the previous stall.
+- [x] Bind the result, limitations and historical checks to the tested revision.

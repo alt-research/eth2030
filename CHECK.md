@@ -1318,3 +1318,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Exercise saturation, concurrency, stalls and recovery with negative controls.
 - [x] Measure a longer mixed network from fresh genesis through finality.
 - [x] Verify historical compatibility and bind the results to source and binaries.
+
+## Silver verifier recovery and producer cadence
+
+- [ ] Review queue bounds, absolute timeouts and verifier replacement.
+- [ ] Test real and simulated overload, rejection and fault recovery.
+- [ ] Exercise a longer fresh network with independent v6 and v7 checks.
+- [ ] Confirm inclusion, finality, cadence, signer continuity and old profiles.

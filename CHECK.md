@@ -1314,7 +1314,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Silver overload and recovery
 
-- [ ] Review reservation, signing and measurement under contention.
-- [ ] Exercise saturation, concurrency, stalls and recovery with negative controls.
-- [ ] Measure a longer mixed network from fresh genesis through finality.
-- [ ] Verify historical compatibility and bind the results to source and binaries.
+- [x] Review reservation, signing and measurement under contention.
+- [x] Exercise saturation, concurrency, stalls and recovery with negative controls.
+- [x] Measure a longer mixed network from fresh genesis through finality.
+- [x] Verify historical compatibility and bind the results to source and binaries.

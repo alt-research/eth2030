@@ -1,3 +1,7 @@
+## 2026-12-18 · Silver overload and recovery
+
+[Report](docs/reviews/public8288-s4-pressure.md) and [evidence index](docs/reviews/public8288-s4-pressure.json) for `8b69a0635` with additional CLI tests at `f783ab709`. The optional listener split kept CL reconnects available with all four EL sessions occupied. The 992 slot run passed 5952 first read and earliest canonical positions, 5936 PTC acknowledgements and continuous finality from epoch 2 through 29. It included eight Metal pressure windows and seven coordinated process pauses. Two EL batch intervals exceeded the five second target. A separate 44 second warm verifier replay met it. The combined long run cadence check remains open. Defaults, P0 pins and existing signing records were preserved.
+
 ## 2026-12-18 · Silver duty isolation
 
 With opt in worker isolation and VC protection, `e86d9471c` passed all 3840 first reads and earliest canonical positions from genesis through slot 639, including two EL worker stalls. The auditor at `214f18318` confirmed 3829 payload acknowledgements, 871 verified EL calls and continuous finality across epochs 2 through 18. A separate preflight failed before the early genesis window was added. These results apply to the measured VM and workload. Runtime defaults, signing histories and protocol pins remain unchanged. See the [report](docs/reviews/public8288-s4-isolation.md) and [evidence index](docs/reviews/public8288-s4-isolation.json).

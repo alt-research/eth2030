@@ -1,0 +1,98 @@
+# Public 8288 P1 · opt-in v6 aggregation
+
+This package implements the [P0 protocol decision](../../../docs/designs/eip8288-public-p0.md)
+against the [pinned guest and native verifier](../../research/public8288/profile.json).
+It is available to explicit Go callers. No node flags, fork dispatch, network
+activation or existing SDK022 dependencies change. There is no signer or
+validator storage access in the adapter.
+
+## Calling contract
+
+Use `OpenVerifier(packagePath, python)` for a local verifier with no network
+configuration. The native library comes from the exact SHA-256-pinned
+Ethereum.LeanPq 0.23.0-beta.3 NuGet archive. An empty Python setting resolves
+python3. The embedded Python 3.8+ bridge uses only the standard library and
+calls the native ABI. Always close the verifier to retire its process and
+remove the private extracted library.
+
+1. Reconstruct the P0 resolved, sorted, distinct 90-byte entries locally.
+   Resolve the zero sentinel before calling `Project`. The function validates
+   the verifier, both length bytes, nonzero key and canonical order, returning
+   concatenated 72-byte guest rows. Raw records append 5646 signature bytes
+   per row. A claim has a nonzero 36-byte key and a 32-byte message followed
+   by four zero bytes.
+2. `Verifier.Verify` checks the exact nonempty guest statement and proof.
+   `Verifier.VerifyCommitments` additionally checks the two P0 Keccak hashes,
+   the 1 MiB bound and the empty rule. The caller still owns transaction
+   validation, field presence, historical dispatch and reconstruction of
+   the block hash.
+3. For proving, use `New(Config{...})` with the package path, Unix socket,
+   backend, 32-byte region, generation and a nonzero 32-byte scope derived
+   from chain identity and fork. Pass an optional private node cache
+   directory. Configure the pinned Sidecar separately for mTLS. A stable
+   certificate and route allow inventory reuse. Isolate deployments by
+   chain and fork. Close the client when done.
+4. Call `Prepare(ctx, records)` on incoming snapshots, then
+   `Prove(ctx, output, records, children)` with the exact independently
+   selected canonical target. Retain the full immutable input at the caller
+   through completion. Previous snapshot IDs include all witness bytes.
+   Changed records require fresh signature checks. A valid new signature
+   for an existing claim can use the same proof only after that check.
+5. A direct snapshot of 1–15 records closes on a separate local v6 CPU
+   process using aggregate_create_only. This is a conservative scheduling
+   threshold for the tested Metal build. It preserves strict accelerated
+   worker accounting. A raw four-record request sent straight to the pinned
+   Metal service can still return Unavailable. Use this adapter for routing.
+   A client receiving proof-only children uses recursive aggregation even
+   for one output. It never fabricates missing signatures.
+
+## Transport and recovery
+
+The adapter negotiates OPN3/RSM3, binding the complete v6 guest, format,
+region, generation, backend and advertised limits. Use one client per
+serialized proving lane. INV3 queries full signed record IDs. PRE3 stages
+up to 256 records per leaf. SEL3 sends an occurrence bitmap in restored,
+prepared and tail order. A short tail joins the recursive root. AGG3 accepts
+up to 16 independent child proofs and up to 256 raw inputs within the 8192
+claim service budget. The preparation interface accepts up to 8192 raw rows.
+These limits do not restrict local payload verification. This version uses
+serial PRE3 and full replies. It does not require PIP3 or proof references.
+
+All operations share the caller's deadline with a four-minute maximum.
+A transport loss or unknown ticket permits one scoped reconnect and repair.
+Tickets never cross sessions. If the coordinator lost its inventory the
+adapter restages the caller's inputs. Route, framing, capacity and explicit
+remote rejections fail the job. A remote response cannot declare a local
+transaction invalid. ErrRejected identifies a completed local rejection or
+malformed input. ErrUnavailable, ErrBounds and context errors are operational
+failures. The original deadline also bounds waits for local workers.
+Cancellation interrupts the affected native process. Subsequent requests
+can relaunch it.
+
+Every child, locally generated result, downloaded proof and disk hit is
+verified locally against its expected claims. The optional cache uses 32
+direct-mapped slots per scope, each containing a 32-byte identity and at
+most 1 MiB of proof bytes. Atomic replacement is best effort. A collision,
+missing entry or damaged file can require reproving. An unavailable verifier
+cannot authorize a cache hit. A verified exact result can survive prover
+outage. A strict subset still needs a new proof.
+
+## Replay
+
+Run from this directory. For the native tests use the [P0 archive and Metal
+build instructions](../../research/public8288/README.md). Set SERVICE to an
+unchanged checkout at the pinned commit and PACKAGE to the local nupkg.
+
+```sh
+go test -mod=readonly -race -count=1 .
+go vet -mod=readonly -tags public8288_native .
+python3 -B replay.py "$PACKAGE" "$SERVICE"
+```
+
+The last command builds the tagged Go tests with race detection, launches
+disposable loopback mTLS infrastructure, and replaces both relay and
+coordinator during the restart test. The multi-leaf case extends the
+public P0 corpus with deterministic supplemental test signatures in a
+temporary directory. No commissioned keys or existing network are used.
+
+See [measured results](../../../docs/reviews/public8288-p1.md).

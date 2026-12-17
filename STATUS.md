@@ -1,3 +1,16 @@
+## 2026-12-17 · Public 8288 P1
+
+Added an [explicit v6 verifier and proving adapter](pkg/core/public8288/README.md).
+Small direct jobs use an isolated same-guest CPU process. Larger snapshots
+and recursive selections use Revision 3 with record inventory, reconnect,
+ticket repair and reverified proof caching. There is no default node wiring.
+The P0, SDK022 and historical profiles are unchanged.
+
+[Local acceptance](docs/reviews/public8288-p1.md) includes six unit tests,
+five race-enabled Metal integration cases, cold restarts and a 272+1 record
+increment. Legacy Go regression passed 2447 tests with six environment skips.
+No public network was started.
+
 ## 2026-12-17 · Public 8288 P0
 
 Selected the independent [v6 testnet profile](docs/designs/eip8288-public-p0.md).

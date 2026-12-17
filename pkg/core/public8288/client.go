@@ -1,0 +1,362 @@
+// Package public8288 is the opt-in P0 v6 prover adapter. It has no node
+// registration or SDK022 dependencies. All arguments are borrowed for the
+// duration of a call. Claims are concatenated canonical 72-byte guest rows.
+package public8288
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"sync"
+	"time"
+)
+
+const (
+	claimSize  = 72
+	recordSize = 5718
+	maxProof   = 1 << 20
+	maxRows    = 8192
+	gpuMin     = 16
+)
+
+var (
+	ErrRejected    = errors.New("public8288: invalid public input or proof")
+	ErrUnavailable = errors.New("public8288: provider or verifier unavailable")
+	ErrBounds      = errors.New("public8288: service capacity exceeded")
+)
+
+// Config is explicit. Scope is the chain/fork identity chosen by the caller.
+// A cache directory is optional and must be local to this node.
+type Config struct {
+	Package, Python string
+	Socket, Backend string
+	Generation      uint64
+	Region, Scope   [32]byte
+	CacheDir        string
+}
+
+type Artifact struct{ Claims, Proof []byte }
+type Stats struct {
+	Uploaded, Restored, Trees     int
+	LocalHit, RemoteHit, SmallCPU bool
+}
+type Client struct {
+	cfg      Config
+	gate     chan struct{}
+	local    *Verifier
+	small    worker
+	conn     *session
+	checked  map[[32]byte]struct{}
+	closed   bool
+	once     sync.Once
+	closeErr error
+}
+
+// Verifier needs only the pinned local package. It can run without a
+// Sidecar, coordinator, proving process or writable proof cache.
+type Verifier struct {
+	worker   worker
+	once     sync.Once
+	closeErr error
+}
+
+func OpenVerifier(packagePath, python string) (*Verifier, error) {
+	if python == "" {
+		python = "python3"
+	}
+	py, err := exec.LookPath(python)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
+	}
+	lib, err := extract(packagePath)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
+	}
+	return &Verifier{worker: worker{lib: lib, python: py, gate: make(chan struct{}, 1)}}, nil
+}
+
+func (v *Verifier) Close() error {
+	v.once.Do(func() {
+		v.worker.close()
+		v.closeErr = os.RemoveAll(filepath.Dir(v.worker.lib))
+	})
+	return v.closeErr
+}
+
+func New(cfg Config) (*Client, error) {
+	if cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
+		(cfg.Backend != "metal" && cfg.Backend != "cuda" && cfg.Backend != "cpu") {
+		return nil, fmt.Errorf("%w: incomplete v6 route", ErrUnavailable)
+	}
+	if cfg.CacheDir != "" {
+		cfg.CacheDir = filepath.Join(cfg.CacheDir, "public8288-v6", fmt.Sprintf("%x", cfg.Scope))
+		if err := os.MkdirAll(cfg.CacheDir, 0700); err != nil {
+			return nil, fmt.Errorf("%w: %v", ErrUnavailable, err)
+		}
+	}
+	local, err := OpenVerifier(cfg.Package, cfg.Python)
+	if err != nil {
+		return nil, err
+	}
+	small := worker{lib: local.worker.lib, python: local.worker.python, gate: make(chan struct{}, 1)}
+	return &Client{cfg: cfg, gate: make(chan struct{}, 1), local: local, small: small}, nil
+}
+
+func (c *Client) Close() error {
+	c.once.Do(func() {
+		c.gate <- struct{}{}
+		defer c.release()
+		c.closed = true
+		c.disconnect()
+		c.small.close()
+		c.closeErr = c.local.Close()
+	})
+	return c.closeErr
+}
+
+func (c *Client) acquire(ctx context.Context) error {
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case c.gate <- struct{}{}:
+		if c.closed {
+			c.release()
+			return ErrUnavailable
+		}
+		return nil
+	}
+}
+func (c *Client) release() { <-c.gate }
+
+func validClaim(row []byte) bool {
+	return [36]byte(row) != [36]byte{} && [4]byte(row[68:]) == [4]byte{}
+}
+func canonical(claims []byte) bool {
+	if len(claims) == 0 || len(claims)%claimSize != 0 {
+		return false
+	}
+	for i := 0; i < len(claims); i += claimSize {
+		if !validClaim(claims[i:]) || i > 0 && bytes.Compare(claims[i-claimSize:i], claims[i:i+claimSize]) >= 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// Verify checks a nonempty P0 statement independently of remote availability.
+// Only completed cryptographic rejections or malformed inputs yield ErrRejected.
+// Prover capacity limits do not determine payload validity.
+func (c *Verifier) Verify(ctx context.Context, a Artifact) error {
+	if len(a.Proof) == 0 || len(a.Proof) > maxProof || !canonical(a.Claims) {
+		return ErrRejected
+	}
+	if uint64(len(a.Claims)) > 1<<32-1 {
+		return ErrBounds
+	}
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+	defer cancel()
+	_, err := c.worker.call(ctx, 'V', a.Claims, a.Proof)
+	return err
+}
+
+// validate all material before any cache lookup. A new signature for the
+// same claim never inherits the verdict on its predecessor.
+func (c *Client) validate(ctx context.Context, output, records []byte, children []Artifact) error {
+	n := len(records) / recordSize
+	if n > maxRows || len(output) > maxRows*claimSize || len(children) > 16 || len(children) > 0 && n > 256 {
+		return ErrBounds
+	}
+	if len(records)%recordSize != 0 || n+len(children) == 0 || output != nil && !canonical(output) {
+		return ErrRejected
+	}
+	covered := make(map[[claimSize]byte]bool, n)
+	for i := 0; i < len(records); i += recordSize {
+		if !validClaim(records[i:]) {
+			return ErrRejected
+		}
+		covered[[claimSize]byte(records[i:])] = true
+	}
+	for _, a := range children {
+		n += len(a.Claims) / claimSize
+		if n > maxRows {
+			return ErrBounds
+		}
+		if err := c.local.Verify(ctx, a); err != nil {
+			return err
+		}
+		for i := 0; i < len(a.Claims); i += claimSize {
+			covered[[claimSize]byte(a.Claims[i:])] = true
+		}
+	}
+	for i := 0; i < len(output); i += claimSize {
+		if !covered[[claimSize]byte(output[i:])] {
+			return ErrRejected
+		}
+	}
+	return c.checkRecords(ctx, records)
+}
+
+// Only the previous admitted snapshot is retained, keyed by the full signed
+// record. Reorders and replacements check only new bytes. A cancelled or
+// rejected batch never updates this set. Aggregate verification is mandatory
+// even on exact hits.
+func (c *Client) checkRecords(ctx context.Context, records []byte) error {
+	if len(records) == 0 {
+		return nil
+	}
+	next := make(map[[32]byte]struct{}, len(records)/recordSize)
+	var pending []byte
+	for off := 0; off < len(records); off += recordSize {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		row := records[off : off+recordSize]
+		digest := sha256.Sum256(row)
+		if _, ok := next[digest]; ok {
+			continue
+		}
+		next[digest] = struct{}{}
+		if _, ok := c.checked[digest]; ok {
+			continue
+		}
+		pending = append(pending, row...)
+		if len(pending) == 256*recordSize {
+			if _, err := c.local.worker.call(ctx, 'C', nil, pending); err != nil {
+				return err
+			}
+			pending = pending[:0]
+		}
+	}
+	if len(pending) > 0 {
+		if _, err := c.local.worker.call(ctx, 'C', nil, pending); err != nil {
+			return err
+		}
+	}
+	c.checked = next
+	return nil
+}
+
+// Prepare admits a new snapshot and starts proof work before builder selection.
+// Sub-threshold snapshots are verified here and closed locally on Prove.
+func (c *Client) Prepare(ctx context.Context, records []byte) (Stats, error) {
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+	defer cancel()
+	var stats Stats
+	if err := c.acquire(ctx); err != nil {
+		return stats, err
+	}
+	defer c.release()
+	if err := c.validate(ctx, nil, records, nil); err != nil {
+		return stats, err
+	}
+	if len(records) < gpuMin*recordSize {
+		return stats, nil
+	}
+	err := c.prepare(ctx, records, &stats)
+	return stats, err
+}
+
+// Prove takes a caller-derived, strictly sorted, exact selection. Supersets
+// require recursion. A lost ticket is repaired from caller-owned input only.
+func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
+	defer cancel()
+	var stats Stats
+	if len(output) == 0 {
+		return nil, stats, ErrRejected
+	}
+	if err := c.acquire(ctx); err != nil {
+		return nil, stats, err
+	}
+	defer c.release()
+	if err := c.validate(ctx, output, records, children); err != nil {
+		return nil, stats, err
+	}
+	if b := c.cached(output); b != nil {
+		err := c.local.Verify(ctx, Artifact{output, b})
+		if err == nil {
+			stats.LocalHit = true
+			return b, stats, nil
+		}
+		if !errors.Is(err, ErrRejected) {
+			return nil, stats, err
+		}
+	}
+	for _, child := range children {
+		if bytes.Equal(output, child.Claims) {
+			c.store(output, child.Proof)
+			return bytes.Clone(child.Proof), stats, nil
+		}
+	}
+	var proof []byte
+	var err error
+	switch {
+	case len(children) > 0:
+		proof, err = c.aggregate(ctx, output, records, children, &stats)
+	case len(records) < gpuMin*recordSize:
+		stats.SmallCPU = true
+		proof, err = c.small.call(ctx, 'P', output, records)
+	default:
+		proof, err = c.selectProof(ctx, output, records, &stats)
+	}
+	if err == nil {
+		err = c.local.Verify(ctx, Artifact{output, proof})
+	}
+	if err != nil {
+		if errors.Is(err, ErrRejected) {
+			c.disconnect()
+			return nil, stats, fmt.Errorf("%w: produced proof failed local verification", ErrUnavailable)
+		}
+		return nil, stats, err
+	}
+	c.store(output, proof)
+	return proof, stats, nil
+}
+
+// 32 direct-mapped slots per scope. Store only proof bytes, never raw
+// signatures or verdicts. A collision costs a reproof, not a stale hit.
+func (c *Client) slot(claims []byte) (string, []byte) {
+	h := sha256.New()
+	h.Write([]byte(formatID))
+	h.Write(c.cfg.Scope[:])
+	h.Write(claims)
+	id := h.Sum(nil)
+	return filepath.Join(c.cfg.CacheDir, fmt.Sprintf("%02x.proof", id[0]%32)), id
+}
+func (c *Client) cached(claims []byte) []byte {
+	if c.cfg.CacheDir == "" {
+		return nil
+	}
+	path, id := c.slot(claims)
+	f, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer f.Close()
+	b, err := io.ReadAll(io.LimitReader(f, int64(len(id)+maxProof+1)))
+	if err != nil || len(b) <= len(id) || len(b) > len(id)+maxProof || !bytes.HasPrefix(b, id) {
+		return nil
+	}
+	return b[len(id):]
+}
+func (c *Client) store(claims, proof []byte) {
+	if c.cfg.CacheDir == "" {
+		return
+	}
+	path, id := c.slot(claims)
+	f, err := os.CreateTemp(c.cfg.CacheDir, ".pending-*")
+	if err != nil {
+		return
+	}
+	defer os.Remove(f.Name())
+	err = send(f, id, proof)
+	if f.Close() == nil && err == nil {
+		_ = os.Rename(f.Name(), path)
+	}
+}

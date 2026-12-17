@@ -1,9 +1,9 @@
 ## Public 8288 P1 (2026-12-17)
 
-- [ ] Reproduce four-record Metal unavailability and qualify a pinned small-job lane.
-- [ ] Build opt-in Revision 3 client and independent v6 verification with no changes to legacy dispatch.
-- [ ] Verify incremental preparation, subset recursion, bounded cache, reconnect and failures.
-- [ ] Replay real Sidecar and P0 fixtures, run regressions and record evidence.
+- [x] Reproduce four-record Metal unavailability and qualify a pinned small-job lane.
+- [x] Build opt-in Revision 3 client and independent v6 verification with no changes to legacy dispatch.
+- [x] Verify incremental preparation, subset recursion, bounded cache, reconnect and failures.
+- [x] Replay real Sidecar and P0 fixtures, run regressions and record evidence.
 
 ## Public EIP-8288 P0 (2026-12-17)
 

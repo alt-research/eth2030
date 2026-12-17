@@ -1,0 +1,328 @@
+//go:build public8288_native
+
+package public8288
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"slices"
+	"testing"
+	"time"
+)
+
+func liveConfig(t *testing.T) Config {
+	cfg := Config{Package: os.Getenv("P1_PACKAGE"), Socket: os.Getenv("P1_SOCKET"), Backend: "metal", Generation: 1, Scope: [32]byte{1}}
+	for i := range cfg.Region {
+		cfg.Region[i] = byte(i)
+	}
+	if cfg.Package == "" || cfg.Socket == "" {
+		t.Fatal("use replay.py with the P0 pins")
+	}
+	return cfg
+}
+
+func openClient(t *testing.T, cfg Config) *Client {
+	t.Helper()
+	c, e := New(cfg)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(func() {
+		if e := c.Close(); e != nil {
+			t.Error(e)
+		}
+	})
+	return c
+}
+func prove(t *testing.T, c *Client, target, raw []byte, children ...Artifact) ([]byte, Stats) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	proof, stats, err := c.Prove(ctx, target, raw, children)
+	if err != nil {
+		t.Fatal(err, stats)
+	}
+	if err = c.local.Verify(ctx, Artifact{target, proof}); err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("claims=%d proof=%d %+v", len(target)/72, len(proof), stats)
+	return proof, stats
+}
+func TestMetal(t *testing.T) {
+	cfg := liveConfig(t)
+	c := openClient(t, cfg)
+	ctx := t.Context()
+	raw, claims := corpus(t)
+	if e := c.local.Verify(ctx, Artifact{claims, fixture(t, "v7.proof")}); !errors.Is(e, ErrRejected) {
+		t.Fatal(e)
+	}
+	if e := c.local.Verify(ctx, Artifact{claims, fixture(t, "v6.proof")}); e != nil {
+		t.Fatal(e)
+	}
+	for _, n := range []int{1, 4, 8, 15} {
+		_, st := prove(t, c, claims[:n*72], raw[:n*recordSize])
+		if !st.SmallCPU || c.conn != nil {
+			t.Fatal("small batch used metal")
+		}
+	}
+	_, st := prove(t, c, claims[:72], raw[:4*recordSize])
+	if !st.SmallCPU {
+		t.Fatal(st)
+	}
+	st, err := c.Prepare(ctx, raw)
+	if err != nil || st.Uploaded != 16 || st.Trees == 0 {
+		t.Fatal(st, err)
+	}
+	t.Logf("cold preparation %+v", st)
+	full, st := prove(t, c, claims, raw)
+	if !bytes.Equal(full, fixture(t, "v6.proof")) || st.Uploaded != 0 {
+		t.Fatal("P0 bytes or ticket reuse")
+	}
+	// Leave the session in place with a broken transport.
+	c.conn.Close()
+	_, st = prove(t, c, claims[72:], raw)
+	if st.Restored != 16 || st.Uploaded != 0 || st.Trees == 0 {
+		t.Fatal("resume", st)
+	}
+	// One fresh signature joins sixteen restored records. Reordering the
+	// manifest must not change the result or force a complete upload.
+	extra := inlineRecord(t)
+	expanded := append(bytes.Clone(extra), raw...)
+	selected := [][]byte{extra[:72], claims[:72], claims[15*72:]}
+	slices.SortFunc(selected, bytes.Compare)
+	target := bytes.Join(selected, nil)
+	_, st = prove(t, c, target, expanded)
+	if st.Restored != 16 || st.Uploaded != 1 || st.Trees == 0 {
+		t.Fatal("delta", st)
+	}
+	a := Artifact{claims, full}
+	sub, st := prove(t, c, claims[:72], nil, a)
+	if st.Trees == 0 {
+		t.Fatal("child was not pruned")
+	}
+	if e := c.local.Verify(ctx, Artifact{claims, sub}); !errors.Is(e, ErrRejected) {
+		t.Fatal("superset claim", e)
+	}
+	_, st = prove(t, c, target, extra, a)
+	if st.Trees == 0 {
+		t.Fatal("external child + new record")
+	}
+	// Same authenticated route, new EL process without any local tickets.
+	if err = c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	next := openClient(t, cfg)
+	_, st = prove(t, next, claims, raw)
+	if st.Restored != 16 || st.Uploaded != 0 {
+		t.Fatal("client restart", st)
+	}
+}
+
+func inlineRecord(t *testing.T) []byte {
+	var v struct {
+		Cases []struct{ Name, Wire, Hash40 string }
+	}
+	if e := json.Unmarshal(fixture(t, "vectors.json"), &v); e != nil {
+		t.Fatal(e)
+	}
+	row := v.Cases[1]
+	wire, e := hex.DecodeString(row.Wire)
+	if e != nil || row.Name != "inline" {
+		t.Fatal("fixture")
+	}
+	// RLP long byte string, 5716 bytes, followed by 36/32 claim lengths.
+	at := bytes.Index(wire, []byte{0xb9, 0x16, 0x54, 36, 32})
+	if at < 0 {
+		t.Fatal("missing inline claim")
+	}
+	h, e := hex.DecodeString(row.Hash40)
+	if e != nil {
+		t.Fatal(e)
+	}
+	data := wire[at+3:][:5716]
+	return bytes.Join([][]byte{data[2:38], h[:32], make([]byte, 4), data[70:]}, nil)
+}
+
+func TestRecovery(t *testing.T) {
+	cfg := liveConfig(t)
+	cfg.CacheDir = t.TempDir()
+	ctx := t.Context()
+	raw, claims := corpus(t)
+	c := openClient(t, cfg)
+	proof, st := prove(t, c, claims, raw)
+	if st.Trees == 0 || st.Uploaded != 16 || st.Restored != 0 {
+		t.Fatal("cold server", st)
+	}
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	disconnected := cfg
+	disconnected.Socket = cfg.Socket + ".missing"
+	local := openClient(t, disconnected)
+	got, st := prove(t, local, claims, raw)
+	if !st.LocalHit || !bytes.Equal(got, proof) {
+		t.Fatal("restart cache")
+	}
+	// Wrong raw witness or v7 child cannot inherit a cached claim verdict.
+	bad := bytes.Clone(raw)
+	bad[len(bad)-1] ^= 1
+	if _, _, e := local.Prove(ctx, claims, bad, nil); !errors.Is(e, ErrRejected) {
+		t.Fatal("witness", e)
+	}
+	if _, _, e := local.Prove(ctx, claims, nil, []Artifact{{claims, fixture(t, "v7.proof")}}); !errors.Is(e, ErrRejected) {
+		t.Fatal("child", e)
+	}
+	if _, _, e := local.Prove(ctx, claims[:72], raw, nil); !errors.Is(e, ErrUnavailable) {
+		t.Fatal("cached superset", e)
+	}
+	slot, id := local.slot(claims)
+	if e := os.WriteFile(slot, append(id, fixture(t, "v7.proof")...), 0600); e != nil {
+		t.Fatal(e)
+	}
+	if _, _, e := local.Prove(ctx, claims, raw, nil); !errors.Is(e, ErrUnavailable) {
+		t.Fatal("poisoned cache", e)
+	}
+	healed := openClient(t, cfg)
+	_, st = prove(t, healed, claims, raw)
+	if st.LocalHit || st.Restored != 16 {
+		t.Fatal("failed to repair cache")
+	}
+	_, st = prove(t, local, claims, raw)
+	if !st.LocalHit {
+		t.Fatal("not repaired")
+	}
+	// A verifier outage must not turn a cache hit into acceptance or INVALID.
+	local.local.worker.stop()
+	local.local.worker.python = "/missing-verifier"
+	if _, _, e := local.Prove(ctx, claims, raw, nil); !errors.Is(e, ErrUnavailable) {
+		t.Fatal("worker unavailable", e)
+	}
+}
+
+func TestNativeFaults(t *testing.T) {
+	cfg := liveConfig(t)
+	cfg.CacheDir = t.TempDir()
+	c := openClient(t, cfg)
+	raw, claims := corpus(t)
+	proof := fixture(t, "v6.proof")
+	deps := dependencies(t)
+	ctx := t.Context()
+	offline, e := OpenVerifier(cfg.Package, "")
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer offline.Close()
+	if e = offline.VerifyCommitments(ctx, deps, proof, keccak(deps), keccak(proof)); e != nil {
+		t.Fatal("offline", e)
+	}
+	if e := c.local.VerifyCommitments(ctx, deps, proof, keccak(deps), keccak(proof)); e != nil {
+		t.Fatal(e)
+	}
+	if e := c.local.VerifyCommitments(ctx, deps, proof, keccak(deps[90:]), keccak(proof)); !errors.Is(e, ErrRejected) {
+		t.Fatal(e)
+	}
+	if e := c.local.VerifyCommitments(ctx, deps[90:], proof, keccak(deps[90:]), keccak(proof)); !errors.Is(e, ErrRejected) {
+		t.Fatal(e)
+	}
+	if e := c.local.VerifyCommitments(ctx, deps, proof, keccak(deps), [32]byte{}); !errors.Is(e, ErrRejected) {
+		t.Fatal(e)
+	}
+	foreign := fixture(t, "v7.proof")
+	// A well-framed reply for the wrong guest is provider failure, not an
+	// invalid transaction. Nothing unverified may reach the persistent cache.
+	c.conn = scripted(t, func(req []byte) []byte { return response(req, 0, 2, foreign) })
+	if _, _, e := c.Prove(ctx, claims[:72], nil, []Artifact{{claims, proof}}); !errors.Is(e, ErrUnavailable) || errors.Is(e, ErrRejected) || c.cached(claims[:72]) != nil {
+		t.Fatal(e)
+	}
+	if err := c.local.worker.cmd.Process.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	if e := c.local.Verify(ctx, Artifact{claims, proof}); !errors.Is(e, ErrUnavailable) {
+		t.Fatal(e)
+	}
+	if e := c.local.Verify(ctx, Artifact{claims, proof}); e != nil {
+		t.Fatal(e)
+	}
+	// Cold CPU generation is interruptible, without retiring the verifier.
+	if _, e := c.Prepare(ctx, raw[:4*recordSize]); e != nil {
+		t.Fatal(e)
+	}
+	short, cancel := context.WithTimeout(ctx, 20*time.Millisecond)
+	defer cancel()
+	if _, _, e := c.Prove(short, claims[:4*72], raw[:4*recordSize], nil); !errors.Is(e, context.DeadlineExceeded) {
+		t.Fatal(e)
+	}
+	prove(t, c, claims[:4*72], raw[:4*recordSize])
+	wrong := cfg
+	wrong.Generation++
+	if _, e := openClient(t, wrong).Prepare(ctx, raw); !errors.Is(e, ErrUnavailable) {
+		t.Fatal("route mismatch", e)
+	}
+}
+
+// The harness replaces both the Sidecar and coordinator after PRE3 and
+// before SEL3. The old token, inventory and server cache are all gone.
+func TestRestart(t *testing.T) {
+	cfg := liveConfig(t)
+	client := openClient(t, cfg)
+	raw, claims := corpus(t)
+	stats, err := client.Prepare(t.Context(), raw)
+	if err != nil || stats.Uploaded != 16 {
+		t.Fatal(stats, err)
+	}
+	if e := os.WriteFile(cfg.Socket+".restart", []byte("ready"), 0600); e != nil {
+		t.Fatal(e)
+	}
+	end := time.Now().Add(45 * time.Second)
+	for {
+		if _, e := os.Stat(cfg.Socket + ".ready"); e == nil {
+			break
+		}
+		if time.Now().After(end) {
+			t.Fatal("restart timeout")
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	proof, st := prove(t, client, claims, raw)
+	if st.Uploaded != 16 || st.Restored != 0 || st.Trees == 0 || !bytes.Equal(proof, fixture(t, "v6.proof")) {
+		t.Fatal("cold repair", st)
+	}
+}
+
+func TestMultiLeaf(t *testing.T) {
+	cfg := liveConfig(t)
+	c := openClient(t, cfg)
+	raw, claims := corpus(t)
+	extra, e := os.ReadFile(filepath.Join(filepath.Dir(cfg.Socket), "extra"))
+	if e != nil || len(extra) != 257*recordSize {
+		t.Fatal("supplemental records", e)
+	}
+	stream := append(raw, extra...)
+	base := stream[:272*recordSize]
+	stats, e := c.Prepare(t.Context(), base)
+	if e != nil || stats.Uploaded != 272 || stats.Trees < 2 {
+		t.Fatal("two cold leaves", stats, e)
+	}
+	t.Logf("two leaves %+v", stats)
+	all := make([][]byte, 0, 272)
+	for i := 0; i < len(base); i += recordSize {
+		all = append(all, base[i:i+claimSize])
+	}
+	slices.SortFunc(all, bytes.Compare)
+	_, stats = prove(t, c, bytes.Join(all, nil), base)
+	if stats.Uploaded != 0 {
+		t.Fatal("reupload", stats)
+	}
+	// Select one row from each original leaf plus a one-record suffix.
+	target := [][]byte{claims[:72], stream[256*recordSize:][:72], stream[272*recordSize:][:72]}
+	slices.SortFunc(target, bytes.Compare)
+	_, stats = prove(t, c, bytes.Join(target, nil), stream)
+	if stats.Restored != 272 || stats.Uploaded != 1 || stats.Trees == 0 {
+		t.Fatal("tail repair", stats)
+	}
+}

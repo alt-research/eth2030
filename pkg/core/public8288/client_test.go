@@ -1,0 +1,257 @@
+package public8288
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"net"
+	"os"
+	"testing"
+	"time"
+)
+
+func fixture(t *testing.T, name string) []byte {
+	t.Helper()
+	b, e := os.ReadFile("../../research/public8288/fixtures/" + name)
+	if e != nil {
+		t.Fatal(e)
+	}
+	return b
+}
+func corpus(t *testing.T) ([]byte, []byte) {
+	t.Helper()
+	b := fixture(t, "records.bin")
+	var claims []byte
+	for i := 0; i < len(b); i += recordSize {
+		claims = append(claims, b[i:i+claimSize]...)
+	}
+	return b, claims
+}
+
+func dependencies(t *testing.T) []byte {
+	t.Helper()
+	_, claims := corpus(t)
+	var out []byte
+	for i := 0; i < len(claims); i += claimSize {
+		out = append(out, make([]byte, 18)...)
+		out = append(out, 0x81, 0xa3, 36, 32)
+		out = append(out, claims[i:i+68]...)
+	}
+	return out
+}
+func TestPinsAndClaims(t *testing.T) {
+	var pin struct {
+		Format             string `json:"format_id"`
+		Package            string `json:"nuget_sha256"`
+		Guest              string
+		Protocol, Revision int
+	}
+	b, err := os.ReadFile("../../research/public8288/profile.json")
+	if err != nil || json.Unmarshal(b, &pin) != nil || pin.Format != formatID || pin.Guest != guest || pin.Package != packageSHA || pin.Protocol != 6 || pin.Revision != 3 {
+		t.Fatal("pin drift", err)
+	}
+	_, claims := corpus(t)
+	deps := dependencies(t)
+	got, err := Project(deps)
+	if err != nil || !bytes.Equal(got, claims) {
+		t.Fatal(err)
+	}
+	for _, i := range []int{0, 18, 19, 20, 21} {
+		bad := bytes.Clone(deps)
+		bad[i] ^= 1
+		if _, e := Project(bad); !errors.Is(e, ErrRejected) {
+			t.Fatal("accepted verifier or length", i)
+		}
+	}
+	for _, d := range [][]byte{deps[1:], make([]byte, 96), append(bytes.Clone(deps), deps[:90]...), bytes.Repeat(deps[:90], 2)} {
+		if _, e := Project(d); !errors.Is(e, ErrRejected) {
+			t.Fatal("accepted malformed projection")
+		}
+	}
+	bad := bytes.Clone(claims)
+	bad[71] = 1
+	for _, invalid := range [][]byte{nil, claims[1:], bad, make([]byte, 72), bytes.Repeat(claims[:72], 2), append(bytes.Clone(claims), claims[:72]...)} {
+		if canonical(invalid) {
+			t.Fatal("invalid claim list")
+		}
+	}
+	cfg := Config{Package: "../../research/public8288/profile.json", Scope: [32]byte{1}, Generation: 1, Backend: "metal", Socket: "/unused"}
+	if _, e := New(cfg); !errors.Is(e, ErrUnavailable) {
+		t.Fatal("untrusted library", e)
+	}
+}
+
+func TestInputLimits(t *testing.T) {
+	ctx := t.Context()
+	c := &Client{local: new(Verifier)}
+	raw, claims := corpus(t)
+	if e := c.validate(ctx, claims, nil, make([]Artifact, 17)); e != ErrBounds {
+		t.Fatal(e)
+	}
+	if e := c.validate(ctx, claims, bytes.Repeat(raw, 17), []Artifact{{}}); e != ErrBounds {
+		t.Fatal(e)
+	}
+	if e := c.validate(ctx, claims, raw[:recordSize], nil); e != ErrRejected {
+		t.Fatal(e)
+	}
+	if e := c.validate(ctx, claims, raw[1:], nil); e != ErrRejected {
+		t.Fatal(e)
+	}
+	if e := c.local.Verify(ctx, Artifact{claims, make([]byte, maxProof+1)}); e != ErrRejected {
+		t.Fatal(e)
+	}
+	if e := c.local.VerifyCommitments(ctx, nil, nil, keccak(nil), keccak(nil)); e != nil {
+		t.Fatal(e)
+	}
+	if e := c.local.VerifyCommitments(ctx, nil, []byte{1}, keccak(nil), keccak([]byte{1})); e != ErrRejected {
+		t.Fatal(e)
+	}
+	if e := c.local.VerifyCommitments(ctx, dependencies(t), nil, keccak(dependencies(t)), keccak(nil)); e != ErrRejected {
+		t.Fatal(e)
+	}
+}
+
+// Serve an already negotiated connection, inspecting complete bounded frames.
+func scripted(t *testing.T, respond func([]byte) []byte) *session {
+	t.Helper()
+	a, b := net.Pipe()
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		defer b.Close()
+		for {
+			req, e := receive(b, frameLimit)
+			if e != nil {
+				return
+			}
+			reply := respond(req)
+			if reply == nil || send(b, blob(nil, reply)) != nil {
+				return
+			}
+		}
+	}()
+	t.Cleanup(func() { a.Close(); <-done })
+	return &session{Conn: a, token: [16]byte{19}}
+}
+func response(req []byte, code, trees uint32, body []byte) []byte {
+	header := append([]byte("RES3"), req[4:24]...)
+	return append(be.AppendUint32(be.AppendUint32(header, code), trees), body...)
+}
+
+func TestFrameFailures(t *testing.T) {
+	if _, e := receive(bytes.NewReader(be.AppendUint32(nil, replyLimit+1)), replyLimit); e != errProtocol {
+		t.Fatal(e)
+	}
+	for _, tc := range []struct {
+		label  string
+		code   uint32
+		offset int
+		want   error
+	}{
+		{"token", 0, 5, errProtocol}, {"sequence", 0, 23, errProtocol}, {"prefix", 0, 0, errProtocol},
+		{"unknown", 7, -1, errProtocol}, {"busy", 5, -1, ErrUnavailable}, {"expired", 2, -1, ErrUnavailable},
+		{"unavailable", 3, -1, ErrUnavailable}, {"provider invalid", 1, -1, ErrUnavailable}, {"ticket", 6, -1, errDisconnected},
+	} {
+		t.Run(tc.label, func(t *testing.T) {
+			s := scripted(t, func(req []byte) []byte {
+				b := response(req, tc.code, 0, nil)
+				if tc.offset >= 0 {
+					b[tc.offset] ^= 1
+				}
+				return b
+			})
+			ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+			defer cancel()
+			if _, _, e := s.call(ctx, "INV3", nil); !errors.Is(e, tc.want) || errors.Is(e, ErrRejected) {
+				t.Fatal(e)
+			}
+		})
+	}
+}
+
+func TestCanceledTransferAndGate(t *testing.T) {
+	a, b := net.Pipe()
+	defer b.Close()
+	defer a.Close()
+	s := session{Conn: a}
+	ctx, cancel := context.WithCancel(t.Context())
+	started := make(chan struct{})
+	go func() { close(started); cancel() }()
+	<-started
+	if _, err := s.exchange(ctx, []byte("blocked")); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	c := Client{gate: make(chan struct{}, 1)}
+	c.gate <- struct{}{}
+	if e := c.acquire(ctx); e != context.Canceled {
+		t.Fatal(e)
+	}
+}
+
+func TestInventoryAndSelectionFaults(t *testing.T) {
+	raw, claims := corpus(t)
+	for _, tc := range []string{"short", "padding", "ticket", "trees", "reference", "oversized", "hit-merge"} {
+		t.Run(tc, func(t *testing.T) {
+			c := Client{cfg: Config{Backend: "metal"}}
+			c.conn = scripted(t, func(req []byte) []byte {
+				switch string(req[:4]) {
+				case "INV3":
+					inv := make([]byte, 19)
+					if tc == "short" {
+						inv = inv[:18]
+					}
+					if tc == "padding" {
+						inv[18] = 2
+					}
+					return response(req, 0, 0, inv)
+				case "PRE3":
+					n, trees := 16, uint32(1)
+					if tc == "ticket" {
+						n = 15
+					}
+					if tc == "trees" {
+						trees = 0
+					}
+					return response(req, 0, trees, make([]byte, n))
+				case "SEL3":
+					data := make([]byte, 25)
+					if tc == "oversized" {
+						data = make([]byte, maxProof+25)
+					}
+					if tc == "reference" {
+						data[19] = 2
+					}
+					if tc == "hit-merge" {
+						data[19] = 1
+						data[15] = 1
+					}
+					return response(req, 0, 1, data)
+				}
+				return nil
+			})
+			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+			defer cancel()
+			more := append(bytes.Clone(raw), raw[:recordSize]...)
+			if _, e := c.selectProof(ctx, claims, more, new(Stats)); !errors.Is(e, errProtocol) || c.conn != nil {
+				t.Fatal(e)
+			}
+		})
+	}
+}
+
+func TestScopeAndBoundedCache(t *testing.T) {
+	cfg := Config{CacheDir: t.TempDir()}
+	c := Client{cfg: cfg}
+	for i := 0; i < 100; i++ {
+		c.store([]byte{byte(i)}, []byte{byte(i)})
+	}
+	files, err := os.ReadDir(cfg.CacheDir)
+	if err != nil || len(files) > 32 || !bytes.Equal(c.cached([]byte{99}), []byte{99}) {
+		t.Fatal(len(files), err)
+	}
+	c.cfg.Scope[0] = 1
+	if c.cached([]byte{99}) != nil {
+		t.Fatal("cross-scope cache hit")
+	}
+}

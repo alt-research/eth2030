@@ -1,3 +1,10 @@
+## Public 8288 P3
+
+- [ ] Bind independent Lighthouse profile to P0 and test payload reconstruction.
+- [ ] Isolate EL wrapper and proof transport from historical capabilities.
+- [ ] Run two EL/CL pairs with fresh data, verify inclusion, sync, restart, reorg and finality.
+- [ ] Record evidence, limits and compatibility.
+
 ## Public 8288 P2
 
 - [x] Gate an independent P0 execution profile at genesis and startup.

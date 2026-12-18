@@ -16,6 +16,7 @@ import (
 type retained struct {
 	Keys             []byte
 	First            uint64
+	Batches          []uint64
 	Transactions     []types.Hash
 	Proof            []byte
 	Deps, Commitment types.Hash
@@ -27,9 +28,16 @@ func (b retained) entries() ([]byte, error) {
 	if len(b.Transactions) == 0 || len(b.Transactions) > 512 {
 		return nil, fmt.Errorf("unexpected candidate count")
 	}
+	if b.Batches != nil && len(b.Batches) != len(b.Transactions) {
+		return nil, fmt.Errorf("inconsistent batch mapping")
+	}
 	var all []types.PublicDependency
 	for i, id := range b.Transactions {
-		tx, e := candidate(b.Keys, b.First+uint64(i))
+		batch := b.First + uint64(i)
+		if b.Batches != nil {
+			batch = b.Batches[i]
+		}
+		tx, e := candidate(b.Keys, batch)
 		if e != nil {
 			return nil, e
 		}

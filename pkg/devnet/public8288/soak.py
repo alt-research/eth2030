@@ -15,7 +15,8 @@ def canonical(i, tx, rpc, bodies, get):
     number = receipt["blockNumber"]
     b = rpc(i, "eth_getBlockByNumber", number, False)
     if (receipt["transactionHash"] != tx or receipt["status"] != "0x1"
-            or b["hash"] != receipt["blockHash"] or b["transactions"][0] != tx):
+            or b["hash"] != receipt["blockHash"] or b["transactions"][0] != tx
+            or int(receipt["transactionIndex"], 16) != 0 or b["number"] != number):
         raise ValueError(("noncanonical or unsuccessful transaction", i, tx))
     slot = int(b["slotNumber"], 16)
     return dict(slot=slot, number=int(number, 16), block=b["hash"], parent=b["parentHash"],
@@ -35,30 +36,34 @@ def retained(i, block, bodies, get):
 
 def check_block(block, first, keys, rows, rpc, bodies, get, verifier):
     ids = block["transactions"]
-    if ids != [row["tx"] for row in rows[first:first+len(ids)]]:
+    by_id = {row["tx"]: i for i, row in enumerate(rows)}
+    if not ids or len(set(ids)) != len(ids) or any(tx not in by_id for tx in ids):
         raise ValueError("candidate order or membership")
+    batches = [by_id[tx] for tx in ids]
     proofs = []
     for i in (1, 2):
         for j, tx in enumerate(ids[1:], 1):
             receipt = rpc(i, "eth_getTransactionReceipt", tx)
             if (not receipt or receipt["transactionHash"] != tx or receipt["status"] != "0x1"
-                    or receipt["blockHash"] != block["block"] or int(receipt["transactionIndex"], 16) != j):
+                    or receipt["blockHash"] != block["block"] or int(receipt["transactionIndex"], 16) != j
+                    or int(receipt["blockNumber"], 16) != block["number"]):
                 raise ValueError(("invalid receipt", i, tx))
         proofs.append(retained(i, block, bodies, get))
     if proofs[0] != proofs[1]:
         raise ValueError("engine proof disagreement")
     proof = proofs[0]
-    request = dict(first=first, keys=base64.b64encode(keys).decode(), transactions=ids,
+    request = dict(first=first, batches=batches, keys=base64.b64encode(keys).decode(), transactions=ids,
                    proof=base64.b64encode(proof).decode(), deps=block["deps"], commitment=block["commitment"])
     verifier.stdin.write(json.dumps(request)+"\n")
     verifier.stdin.flush()
     if verifier.stdout.readline().strip() != block["commitment"]:
         raise ValueError(("local v6 check failed", block["slot"]))
-    return dict(block, first=first, size=len(proof), proof_sha256=hashlib.sha256(proof).hexdigest())
+    return dict(block, first=first, batches=batches, size=len(proof), proof_sha256=hashlib.sha256(proof).hexdigest())
 
 
 def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier):
     first, epoch, previous = 0, 0, None
+    height, included = 1, set()
     deadline = None
     with (root/"canonical").open("x") as log, (root/"checkpoints").open("x") as checkpoints:
         while not abort.wait(2):
@@ -79,15 +84,27 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier):
                 epoch = a["epoch"]
                 print(json.dumps(a), file=checkpoints, flush=True)
             while first < len(rows) and epoch:
-                tx = rows[first]["tx"]
-                block, peer = [canonical(i, tx, rpc, bodies, get) for i in (1,2)]
-                # Strictly before the finalized checkpoint, including for a skipped slot.
-                if not block or block["slot"] >= epoch*8:
+                # Independent senders need not be included in submission order.
+                # Walk consecutive finalized heights, including empty blocks.
+                b = rpc(1, "eth_getBlockByNumber", hex(height), False)
+                if not b or int(b["slotNumber"], 16) >= epoch*8:
                     break
-                if block != peer:
+                other = rpc(2, "eth_getBlockByNumber", hex(height), False)
+                if (int(b["number"], 16) != height or not other or any(
+                        b[key] != other[key] for key in ("hash", "number", "slotNumber", "transactions"))):
+                    raise ValueError(("finalized height disagreement", height))
+                height += 1
+                if not b["transactions"]:
+                    continue
+                tx = b["transactions"][0]
+                block, peer = [canonical(i, tx, rpc, bodies, get) for i in (1,2)]
+                if not block or block["block"] != b["hash"] or block != peer:
                     raise ValueError(("finalized block disagreement", first))
                 if previous and block["number"] == previous["number"]+1 and block["parent"] != previous["block"]:
                     raise ValueError("broken canonical ancestry")
+                if included.intersection(block["transactions"]):
+                    raise ValueError("repeated canonical transaction")
+                included.update(block["transactions"])
                 checked = check_block(block, first, keys, rows, rpc, bodies, get, verifier)
                 print(json.dumps(checked), file=log, flush=True)
                 previous = block

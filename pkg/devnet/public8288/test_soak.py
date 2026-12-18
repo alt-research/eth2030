@@ -7,7 +7,7 @@ from soak import canonical, check_block, retained
 
 class CanonicalTests(unittest.TestCase):
     def setUp(self):
-        self.block = dict(slot=7, block="A", transactions=["a"], deps="d", commitment="c")
+        self.block = dict(slot=7, number=7, block="A", transactions=["a"], deps="d", commitment="c")
         self.verifier = SimpleNamespace(stdin=io.StringIO(), stdout=io.StringIO("c\n"))
         self.body = lambda i, block: dict(dependencyProof="0x1234")
         self.beacon = lambda i, path: dict(message=dict(payload=dict(block_hash="A", dependency_proof="0x1234")))
@@ -21,6 +21,20 @@ class CanonicalTests(unittest.TestCase):
                 return dict(hash="A", transactions=["a"])
             with self.assertRaises(ValueError):
                 canonical(1, "a", rpc, self.body, self.beacon)
+
+    def test_block_order_binds_each_receipt_and_batch(self):
+        import json
+        b = dict(self.block, transactions=["b", "a"])
+        def rpc(*args):
+            return dict(transactionHash="a", blockHash="A", blockNumber="0x7", transactionIndex="0x1", status="0x1")
+        out = check_block(b, 0, bytes(576), [dict(tx="a"),dict(tx="b")], rpc,
+                          self.body, self.beacon, self.verifier)
+        self.assertEqual(out["batches"], [1, 0])
+        self.assertEqual(json.loads(self.verifier.stdin.getvalue())["batches"], [1, 0])
+        for invalid in (["a", "a"], ["a", "foreign"]):
+            with self.assertRaisesRegex(ValueError, "membership"):
+                check_block(dict(b, transactions=invalid), 0, bytes(576), [dict(tx="a"),dict(tx="b")],
+                            rpc, self.body, self.beacon, self.verifier)
 
     def test_reject_missing_or_inconsistent_proof(self):
         for proof in ("0x", "0x0123", "0x"+"00"*1048577):
@@ -65,8 +79,8 @@ class CadenceTests(unittest.TestCase):
                 cadence(values)
 
     def test_reject_inconsistent_receipt_in_shared_block(self):
-        block = dict(slot=7, block="A", transactions=["a","b"], deps="d", commitment="c")
-        receipt = dict(transactionHash="b", status="0x1", blockHash="A", transactionIndex="0x1")
+        block = dict(slot=7, number=7, block="A", transactions=["a","b"], deps="d", commitment="c")
+        receipt = dict(transactionHash="b", blockNumber="0x7", status="0x1", blockHash="A", transactionIndex="0x1")
         for field, value in (("transactionHash","c"), ("status","0x0"), ("blockHash","B"), ("transactionIndex","0x0")):
             def rpc(*args):
                 return dict(receipt, **{field:value})

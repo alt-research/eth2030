@@ -69,7 +69,11 @@ def reconcile(root, expected, start, stop, coordinator=None):
     require(0 < start < stop and len(sends) == expected and blocks and checkpoints, "incomplete capture")
     ids = [r["tx"] for r in sends]
     require(len(set(ids)) == len(set(r["signing"] for r in sends)) == expected, "repeated claim")
-    require([x for b in blocks for x in b["transactions"]] == ids, "canonical transaction mismatch")
+    positions = {tx:i for i,tx in enumerate(ids)}
+    included = [x for b in blocks for x in b["transactions"]]
+    require(len(included) == expected and set(included) == set(ids), "canonical transaction mismatch")
+    for b in blocks:
+        require(b["batches"] == [positions[x] for x in b["transactions"]], "wrong signing batch")
     epochs = [r["epoch"] for r in checkpoints]
     require(epochs == list(range(2,epochs[-1]+1)) and len(set(r["finalized"] for r in checkpoints)) == len(epochs)
             and blocks[-1]["slot"] < epochs[-1]*8, "incomplete finality")
@@ -101,7 +105,7 @@ def reconcile(root, expected, start, stop, coordinator=None):
         t, builder, _ = min(candidates)
         builders[builder-1] += 1
         first += len(b["transactions"])
-        require(t >= sends[first-1]["sent"], "proof predates submission")
+        require(t >= max(sends[i]["sent"] for i in b["batches"]), "proof predates submission")
         require(all(t <= series[index] for series in imports.values()), "import predates selection")
         times.append(t)
     for field in ("block", "proof_sha256", "commitment", "deps"):

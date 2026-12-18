@@ -46,7 +46,11 @@ func TestSignedUnion(t *testing.T) {
 			t.Fatal("not a canonical union")
 		}
 	}
-	for _, bad := range []retained{{Keys: keys, First: 10, Transactions: ids}, {Keys: keys, First: 9, Transactions: []types.Hash{ids[1], ids[0]}}, {Keys: keys, First: 9, Transactions: []types.Hash{ids[0], ids[0]}}, {Keys: keys}} {
+	permuted := retained{Keys: keys, Batches: []uint64{10, 9}, Transactions: []types.Hash{ids[1], ids[0]}}
+	if again, e := permuted.entries(); e != nil || !bytes.Equal(entries, again) {
+		t.Fatal("claim union changed on a legal permutation", e)
+	}
+	for _, bad := range []retained{{Keys: keys, Batches: []uint64{10}, Transactions: ids}, {Keys: keys, Batches: []uint64{10, 9}, Transactions: ids}, {Keys: keys, First: 10, Transactions: ids}, {Keys: keys, First: 9, Transactions: []types.Hash{ids[1], ids[0]}}, {Keys: keys, First: 9, Transactions: []types.Hash{ids[0], ids[0]}}, {Keys: keys}} {
 		if _, err := bad.entries(); err == nil {
 			t.Fatal("wrong block accepted")
 		}

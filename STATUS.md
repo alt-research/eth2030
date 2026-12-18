@@ -1,3 +1,7 @@
+## 2026-12-19 · Three-GPU replay interrupted
+
+The [report](docs/reviews/public8288-silver-mixed-replay.md) and [measurements](docs/reviews/public8288-silver-mixed-replay.json) record two failed attempts. The second run matched 12,249 PTC publications over 2,048 slots. Gossip gave way to RPC at block 1168. Full merges stopped at duty 1313, finality stalled at epoch 39 and both GPU hosts became unreachable. The 4,096-slot gate remains open. All previous leaf and evidence digests matched after archival.
+
 ## 2026-12-19 · Signed CUDA forks and Silver vote retries
 
 The [partition report](docs/reviews/public8288-signed-reorg.md) and [captures](docs/reviews/public8288-signed-reorg.json) cover both LIV3/PIP3 assignments. The two clients independently verified the signed branches and the restarted observer retained the displaced proof. Two post-restart wrappers produced one 32-claim block per trial. The reverse run also rejected a bad signature, then admitted the original. The overlapping Silver trial completed 128 duties with two same-slot vote retries and 768 timely positions. Defaults and profile pins are unchanged.

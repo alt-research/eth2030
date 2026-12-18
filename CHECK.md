@@ -1371,6 +1371,8 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 ## Silver mixed load after cache cleanup
 
 - [x] Verify both remote branch tips and keep prior runs intact.
-- [ ] Recheck the evidence archive and signing history before and after the run.
+- [x] Recheck the evidence archive and signing history before and after the run.
 - [ ] Exercise the reversed PIP3/LIV3 pair alongside Silver for 4,096 slots with automatic clock sync and two vote retries.
-- [ ] Compare canonical votes, finality, proof receipts and EL intervals and publish measurements.
+- [x] Compare canonical votes, finality, proof receipts and EL intervals and publish measurements.
+
+Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver-mixed-replay.md) for the open 4,096-slot gate.

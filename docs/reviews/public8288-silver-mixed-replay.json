@@ -1,0 +1,401 @@
+{
+  "before_disconnect": {
+    "blocks": 1315,
+    "duties": {
+      "aggregate_headers": 5252,
+      "expected_ptc": 7851,
+      "genesis_complete_us": 822224,
+      "latest_complete_us": 822224,
+      "payload_publications": 7851
+    },
+    "finalized": [
+      2,
+      39
+    ],
+    "first_rpc_block": 1168,
+    "gossip_gate": "failed",
+    "issues": {
+      "coverage": "late receipt 1092",
+      "two_second": "first aggregator deadline"
+    },
+    "last_finalized": "0xecc2262b9c4b0f1608fab2d3fbd6d2586f96f874d25c4a7b064e2211e2542f38",
+    "merge_outside_window_us": {
+      "130": -3684
+    },
+    "peer_imports": {
+      "2": {
+        "gossip": 1166,
+        "rpc": 147,
+        "without_adjacent_verdict": [
+          1188,
+          1189
+        ]
+      },
+      "3": {
+        "gossip": 1166,
+        "rpc": 147,
+        "without_adjacent_verdict": []
+      }
+    },
+    "positions": 7878,
+    "replies": 1364,
+    "slots": 1313
+  },
+  "finality_observation": {
+    "at_last_poll": [
+      39,
+      39,
+      39
+    ],
+    "common_epochs": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39
+    ],
+    "regressions": [
+      {
+        "head": 1311,
+        "node": 2,
+        "previous": 39,
+        "reported": 38,
+        "stamp": 1797626741
+      }
+    ]
+  },
+  "first_2048_vc": {
+    "aggregate_headers": 5252,
+    "expected_ptc": 12249,
+    "first_missing_read": 1313,
+    "genesis_complete_us": 822224,
+    "latest_ack_us": {
+      "AggregateHeaders": 1815158,
+      "Attestations": 622271,
+      "PayloadAttestations": 1673678
+    },
+    "latest_complete_us": 822224,
+    "missing_first_reads": 735,
+    "missing_full_merges": 735,
+    "payload_publications": 12249,
+    "published_attestations": 12288
+  },
+  "genesis": 1797624114,
+  "history": {
+    "final_leaves": 5568,
+    "intermediate": 5376,
+    "intermediate_evidence": 2381,
+    "old_evidence": 2345,
+    "old_leaves": 5184
+  },
+  "host_free_KiB": {
+    "after": 79423872,
+    "before": 2189968,
+    "end": 73991080
+  },
+  "keys": {
+    "leanvm": "0.24",
+    "vrf_slots": "0:8191",
+    "xmss_leaves": "0:8191"
+  },
+  "mixed_prefix": {
+    "batches": 865,
+    "intervals_over_limit": 0,
+    "max_duration_ms": 3786.412,
+    "max_interval_ms": 3787.11,
+    "proofs": 3460,
+    "trees": 8650
+  },
+  "mixed_stop": "EOFError: disconnected",
+  "p0_prefix": {
+    "cadence": {
+      "admission": {
+        "max_ms": 4020.824,
+        "reached_limit_after": []
+      },
+      "el1_accept": {
+        "max_ms": 4227.0,
+        "reached_limit_after": []
+      },
+      "el2_accept": {
+        "max_ms": 4245.0,
+        "reached_limit_after": []
+      },
+      "inclusion": {
+        "max_ms": 4000,
+        "reached_limit_after": []
+      },
+      "selection": {
+        "max_ms": 5109.0,
+        "reached_limit_after": [
+          51
+        ]
+      },
+      "submission": {
+        "max_ms": 4009.912,
+        "reached_limit_after": []
+      }
+    },
+    "canonical_blocks": 655,
+    "finalized_epochs": [
+      2,
+      82
+    ],
+    "included": 655,
+    "submitted": 689
+  },
+  "previous_attempt": {
+    "blocks": 642,
+    "cuda": {
+      "adjustment_ms": [
+        -62,
+        541
+      ],
+      "minimum_margin_ms": 153.677,
+      "reconnect_slots": [],
+      "replies": 667,
+      "slowest_ms": 256.066,
+      "trees": 748
+    },
+    "duties": {
+      "aggregate_headers": 2560,
+      "genesis_complete_us": 813984,
+      "latest_complete_us": 813984,
+      "max_preferences_per_slot": 2,
+      "payload_publications": 3829
+    },
+    "genesis": 1797622577,
+    "history_files": 5376,
+    "interruption_ms": 132150.475,
+    "latest_ack_us": {
+      "AggregateHeaders": 1595703,
+      "Attestations": 620344,
+      "PayloadAttestations": 1642307
+    },
+    "positions": 3840,
+    "rejection": "client.Rejected: 1",
+    "result": "failed",
+    "resumed_rounds": 81,
+    "rounds": 311,
+    "selection_gaps_ms": [
+      5093.0,
+      5408.0
+    ],
+    "sha256": {
+      "before-reset": "29a5cdd25c1c7ffa5cb529071b275de673e7e13a2c06ee6b678b38755d8f4451",
+      "binaries": "039111fa6a2a41fb67ff4ed174ba1c4227819ca68bae02e6a8a842c8a9d81d3e",
+      "canonical": "5fe4f22d99997b877860924ce25364cadfbc65d3593648ffd86508088453023c",
+      "chain.log": "af40ca5de850d1bfbc8e04059ce9c23ad05cb9c011cdfe0f40ca23ecea971c15",
+      "checkpoints": "30aa1def3273ff55c477906a2e74e907f003eebc15b1f3fa590b64e4a8419079",
+      "commits": "1ebbfdb9f0a5682e07cab08aca482c324419bb989ef04561efc33f690d58ce0d",
+      "el1.log": "484e94b5f9972b8748e048e9b6c4a3e5f89ddb272dd002d30d1a7e0ae2db8016",
+      "el2.log": "1adb2dd8501aa53ef1efe6be58ffce2bbcdef7086fa0632aec032ec6852df770",
+      "evidence-after": "2613ed5791554c5f3a895932e8e8f47189d06f5aa29232970c33c2ba8316ffe5",
+      "evidence-before": "2613ed5791554c5f3a895932e8e8f47189d06f5aa29232970c33c2ba8316ffe5",
+      "guards": "16f79175bf14a7f399c47be49ab2c0fb5f6602480cc8c4f5c5b2fee80435121b",
+      "health-10.1.1.16": "11316e5438b0f6c9ab3c95d460c835b7a7198877911eebb7c9401b5a4782836c",
+      "health-10.1.1.80": "da7ed9e8047e5abe41eecafa54db26c3bc2a9055ab886f23f1190c94a0b4dd6a",
+      "ledger639": "6a01f61dee04989c650066cbff1d2c5ca4e315d7a568d2ada1cae11847be8441",
+      "mixed.err": "b0c9665dcb9e512425fbdf809c9f99f5eba201c094469ff24c0bb412a20a739a",
+      "mixed2.err": "c6dfb5c5347f8aacecc92d7704d8400a35877ef118b7802a81be69f3b6366132",
+      "p40sample": "2de0016ac76943e4daef47f32a5136c4628d994c0097acfa45603cbb89e39a49",
+      "partial.json": "b6f77f4524facef81e71da16002892daf4ef83efb6c7c926ca5461167ce6fa7d",
+      "prior-after": "c96a21a8d6e41c83fd83bbe8ae8ed53edde7ea8bcd6df39d2196226562f8d9b3",
+      "prior-before": "c96a21a8d6e41c83fd83bbe8ae8ed53edde7ea8bcd6df39d2196226562f8d9b3",
+      "receipts": "524a1534fe454de14f50fcb37d1570de3da760fbf4b9dcde073d0e69defcd648",
+      "rounds": "6c6f18650c0fe1ab0ef9a6ba06163388cb96c9afd8b55b8ae248507f819bde30",
+      "rounds2": "dfff72263a93841b99b87f5be34b25999cf49e11c03995121fc8a26101531737",
+      "setup.json": "a035b518811da9212ab1a3a2273c60b54b99fc5a278978017b0c0b0e5bb37f5e",
+      "steps": "11c83d5d51b824dce0249ced5bcd0717bd8d53df3f7424149cf5de5bc9362360",
+      "stopped-guards": "62c80f29767072fc29e2bf9195b95a45ce1f3a23fc6482fa0977066aec35fdf4",
+      "submissions": "d29fef399a7754f4351257d435af4230b41b624673633d0959df06ed3fc229d0",
+      "vote-fixture": "556f4a934007055d9c879d753ae45bc0565f559ad0068f11d7dfbfcb62f856b2",
+      "watch": "1e2fab3f81b675cef1afeb28f8feebc8faf32d3ba1b53bf591e76d0d9ceb162f"
+    },
+    "slots": 640,
+    "trial": "cuda4096-mixed3"
+  },
+  "receipt_timing": [
+    {
+      "deadline_ms": 1797626205959,
+      "host_ready": 1797626204042965000,
+      "host_send": 1797626203798990000,
+      "ready": 1797626204300476045,
+      "sent": 1797626204056501045,
+      "seq": 1091,
+      "shift_ns": 257511045
+    },
+    {
+      "deadline_ms": 1797626205159,
+      "host_ready": 1797626204172193750,
+      "host_send": 1797626204056758000,
+      "ready": 1797626204173257250,
+      "sent": 1797626204057821500,
+      "seq": 1092,
+      "shift_ns": 1063500
+    }
+  ],
+  "result": "failed",
+  "retry_fixture": [
+    {
+      "count": 1,
+      "sha256": "1b44cc38f1236ae499787aa2864abe33c82630ccfcfbb9c138239f2030fe109b",
+      "slot": 16
+    },
+    {
+      "count": 1,
+      "sha256": "00c21e21cbe36add2987c7ac91e99e9b4c844682f70fe778f0c621fabd1a947d",
+      "slot": 48
+    }
+  ],
+  "service": {
+    "backend": "cuda",
+    "genesis_time": 1797624018,
+    "profile": "eth2030-8288-p0-v6",
+    "service": "9bcb4e2ccca202f56a4d10dac9a9a9447d6fd865",
+    "sessions": [
+      "pip3",
+      "liv3"
+    ]
+  },
+  "sha256": {
+    "audit.py": "e0e1903853edc3a9f1fd6df6f9f73b19f9f0a898e39129466abd144be80181ea",
+    "clock_audit.py": "d59a56b34b5794834c8cae2e737a9b10885907b7cf8667d3213871e0f60fb975",
+    "cuda_audit.py": "72c47595c63c614a2aff6005c541712d8e93cc8f502e953a51046496b193aa86",
+    "cuda_bridge.py": "f505d0a8cd5debd1422c52b3bc127e172e3098e895eaf298c9f094a2bb20ceab",
+    "el": "6b5be7c5ac69f8f9ed5a4d846ed4e266d7fb59cc93ba6d7399437206022cf0d2",
+    "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c",
+    "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "lighthouse": "0dfe80b4f717e01f851067806b941fbf135f851276f4fade38acf058f6ff8db7",
+    "mixed.py": "be6b4ee580aa45f5b18c80da027ea94b25b583ba1452a71dc4f30b4572607b0d",
+    "p0/canonical": "2eb99d65022859564266df7a2a8dbc183f3dcdde069b4f175e9b888c6360894c",
+    "p0/checkpoints": "05268cf49f5949c0a141c58295646a32a481942ae8bae55801711b1a8181ea19",
+    "p0/el1.log": "a0b30261c56d80d47ed8a13774e332a8fb2959fcaa039c27f0089728bf745cd1",
+    "p0/el2.log": "013bc231bbdb5c7f1ee3fa78d5c2947e62503ddde9330d6354d7fcb39dca06d2",
+    "p0/setup.json": "e2e565a4ce8d8d1ca2e76c48a189389551452090758cee09665f445ad718823d",
+    "p0/submissions": "0b10767bb0a6c6feb222af3d75d24b15ea5948f4f4c003fa74f198352ab5f073",
+    "preflight": "deab259881b7322b7e86dc5d9d3fc078b608bd667bf45600e3d302d5d8c80dc5",
+    "preflight.rs": "3f77e6ffbc20806f8ccdfbcb098ab083b4983691bd08c54e2e22a6a777f01049",
+    "private/audit-tests": "253c93b63f221be4217c0febd72e382e552832746f43f93524da0d00f18f39b5",
+    "private/before-reset": "95e4db7a75d0b3c0e1531563c19409b66cc599c84651e1c11f48cfbc3859c23c",
+    "private/diag1023.json": "163d31e8587f7220bd388341061616d4a0da45a088058e60ee12ea07502c7449",
+    "private/diag1312.json": "1d1b4e6c15a8dbc7e4d3784993e0a27b25aadc711bbef1871f1eaf6d2f39d3e1",
+    "private/diag2047.json": "332b87f90ccadf1199cce5950ad1db2080418857b0d836a75c871df1db1993c8",
+    "private/disk-after": "b00d9692ecb5dfb881e5026771f23f13aa84a26055a536456645c213ee06fab2",
+    "private/disk-before": "f85579a0c1f1ea8616f2fd72f7ed22a4cfeaeb8f5d742af9efd2086deace219a",
+    "private/disk-end": "7398a786e774c62c93f5aade2fd7d84569faa21bb457bd23c1844e9e3b88b34b",
+    "private/el-tests": "6d6ab11a8341fe23fe62f7a416ea6f2a7d7093eb145fd8ba6508a0c28abb76e5",
+    "private/evidence-after": "5e096589695400e8a84890f47968bf723ea896b8c4c61c17f6559ccae66455c3",
+    "private/evidence-before": "5e096589695400e8a84890f47968bf723ea896b8c4c61c17f6559ccae66455c3",
+    "private/final-guards": "ae44ffbc7734baf306372951f65e99b818cc0a940d0e710a3ec0740f8692cd7a",
+    "private/flags": "d514905103c6502593e3f3e6712bd130cc933ccb4107dd928f7306671d346575",
+    "private/go-path.jsonl": "94918c2aaff2c760915b8fb5bfb1cb5e8e7185868bf3c23717dbdcf83009f24e",
+    "private/go-tests": "df35b0dcec072c5b3920d264e252cc0ee16c7076b1a269a42bc71b45e8a6a978",
+    "private/guards": "4f0710497a9e974a1a7467585089236d22f4f8afe9fb41a2dc1e62f192bfb625",
+    "private/guest-verified": "416421d8caf978868799f5ae0c4cde210ac66b91ca71fba24b58d6f40e772c84",
+    "private/mixed-tests": "c4ec1efa776cb3cdda1280b70153ae9c265646ba67b713156d524b596bd65185",
+    "private/prior-after": "29a5cdd25c1c7ffa5cb529071b275de673e7e13a2c06ee6b678b38755d8f4451",
+    "private/prior-before": "29a5cdd25c1c7ffa5cb529071b275de673e7e13a2c06ee6b678b38755d8f4451",
+    "private/steps": "5dc39cc3c2e46e004ed7f110294831c03b47016a898c5714fae1746716a7bbd7",
+    "private/stopped-guards": "f03052574eb31e0221a906491c914eec214cd99322684f44a2262f28addf3ee1",
+    "private/synctime": "b347b2a7e1fbc100ac36c2a8ef31ac9c7a1a18b167cb633d230b3b1319d33cbb",
+    "private/vote-fixture": "900620c0a56ff70b3bc961e5c7ef0baab32a024ce55531b0c1425640d20d7d69",
+    "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+    "retry_audit.py": "dc507779c771063fabd257a37e73c5442d7878db009f7008dbda555e4ed563fb",
+    "run/after1023": "82988ab3b007cf38da82a70a3f5373ca46a9b2ea8f91b747729f97d28821d663",
+    "run/chain.log": "ddc936f48aefee203cda97573b31d88165e091992b2abe6322fbc313c33f8373",
+    "run/clocks": "e897b36d53a1ee626771100baacd70a89b13823a03b83e294d343a90808774a1",
+    "run/health-10.1.1.16": "a485d64c0670a0b3380f58f03bbe436284842f0976976c626efd6f4630908e48",
+    "run/health-10.1.1.80": "cc40676051c36bf40dae3146be7669011b2a302f58dabc71d423eb8923dfbb48",
+    "run/health.err": "bec8a9061bd8c880525809fd8b94e165c188306cda9b126d88ee667f6420f885",
+    "run/ledger1023": "a572de4a9c2394c95408c77a830e031a83578ff1b42c19bf73ef21f606bb8f64",
+    "run/ledger1312": "142af0842b88bb1a126f2eaa95530a2901e222ef43b097a9dfc30ace473d2a7b",
+    "run/ledger1535.err": "0d5b278ead0a13255ee6b28d6e5489e658d79a8c1052c54a4865f6339a75d092",
+    "run/ledger2047.err": "e0cceb2d70d9ee5880bc81e6fccc3dcad40c969f896924293f70de668bb85cfb",
+    "run/mixed.err": "7619077332e8056ed7757588824ec6ed438c9d43b9c1a0cb7d79d17fe4b0229c",
+    "run/observer.err": "13a3fa3e7bd93b5edd08702b18c8e3795b06ef10e2a9c03975af5c893dfdcfaa",
+    "run/p40sample": "a6b6f88e82689015a5c55b641ea8e1c0955c59fab5f31f4ea02d13e8f87c2c17",
+    "run/p40sample.err": "42d712d6c8cbe245ea75b20c3d482e188c2ca6ad1a1c40bcf67decacd8578869",
+    "run/ptc.json": "c34b57c342db68e1cff5bbcf0d147652a11055d12cb290a8857a5a3347bc764d",
+    "run/receipts": "a220c6f69a2857715a1053db69988fc041209d54b0aed4a624b9692b41e08e10",
+    "run/rounds": "5ce25c107b588b976b62b3bc115d32b953981f9a69765fb0ab7a36cf8440e379",
+    "run/watch": "617bc4654f62141859428b052eb016f60ae0714cc2ac289c0780fe59e9a1fbe5",
+    "services/target/release/leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
+    "silver": "dce2330533bbc42ff29ef53815b8de5c4339831d323c8bb249363041d819e3d0",
+    "silver-peer": "c6988ddcfcbd6515ffda9ff663bf45088dc0f39f85159d6d31bb4c2c48c9a3ea",
+    "silver-vc": "caa2e04e15aca5ed029b8f222fdc4cf1ba4741b393e4e06a2675aa2517ace971",
+    "silver/bn1.log": "c17c59a9ac04f9730651e694a46ee828f506d05f2b15f15934a60e2c5a78234e",
+    "silver/bn2.log": "03184fd208aed845aef537ea04e90c4657b0850b4d77e134ad95411f39b1cec7",
+    "silver/bn3.log": "536db60d7ee554375710c2f37716b393e24c2d126504c389dca915bff274b444",
+    "silver/meta/config.yaml": "1394591908c9778eb9fa974b0dd6883bc02b6703aa6512554c59fb7caef027d9",
+    "silver/meta/genesis.json": "a3cc2f17e87346d48de14eae2cd4518bca4776f925a3f2936a17f8677278a220",
+    "silver/meta/genesis.ssz": "9814666005b3de730b98a4538ced9a0216e8ca4b8141318ba11ac065f7922901",
+    "silver/vc.log": "0b5d564f8f471edae8631e623dfab11da16630d3e389820139fa70bee1e53388",
+    "target/protocols/6/cuda/current/profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "target/protocols/7/cuda/current/profile-prover": "d9497707e8a52b4c52cbed3fb2dbfab6f28aab96824b5453d341d194a43b20ef",
+    "target/protocols/cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+    "target/protocols/xmss/9/cuda/xmss-worker": "6469c809cfe0c37663e2aeee526bc39339b34ae1b408101faa62bc98b656f6ac",
+    "vote_fixture.py": "a858229114daf68277301e23ee872117e5de31ccc4080b428e2b79c9e5d55b41",
+    "wall-clock.patch": "941c6346c454391d823edc71a9607d7f59bda08e95511dc88589f915930a3170",
+    "workload": "1e6831363f0dec158c92b8f1c78dd6dab6284086f9e41cffaaf599e5a79b6963"
+  },
+  "signing": {
+    "keys": 192,
+    "records": 1344,
+    "snapshots": [
+      35,
+      2088
+    ]
+  },
+  "slot_duration_ms": 2000,
+  "source": {
+    "el_build": "ba2ff073fdbce688c0223869927eee176aa4af25",
+    "el_checkout": "8b99d75a82e34269c6a407934fde5c145c8a68cc",
+    "el_harness": "17e170ebbf6772254a65123ee1ea525f9610d2b7",
+    "gpu_harness": "3fd2bc6e77a3bddc8a03015d9e565e72c3d68dee",
+    "previous_service_pin": "ade333feae4c3a06406232620b593ff367d3598f"
+  },
+  "target_slots": 4096,
+  "tests": {
+    "audit": 36,
+    "el": 23,
+    "go_path": 218,
+    "go_public8288_packages": 2,
+    "mixed": 12
+  },
+  "trial": "cuda4096-mixed4"
+}

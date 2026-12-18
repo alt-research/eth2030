@@ -18,6 +18,11 @@ def enabled(flag, batches, cuda):
     return True
 
 
+def open_window(genesis, slot, now):
+    # The pinned minimal Lighthouse testnet uses four-second slots.
+    return 0 <= now - genesis - slot * 4 < 1.25
+
+
 def check_finality(epochs, last_slot):
     numbers = list(epochs)
     if (len(numbers) < 4 or numbers != list(range(numbers[0], numbers[-1] + 1))

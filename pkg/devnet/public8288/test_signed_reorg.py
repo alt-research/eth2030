@@ -2,7 +2,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from signed_reorg import SignedReorg, admissions, check_finality, enabled
+from signed_reorg import SignedReorg, admissions, check_finality, enabled, open_window
 
 
 class SignedPartitionTests(unittest.TestCase):
@@ -10,6 +10,12 @@ class SignedPartitionTests(unittest.TestCase):
         self.ids = ["0x"+str(i)*64 for i in range(4)]
         self.rows = [(tx, "raw", str(i)) for i, tx in enumerate(self.ids)]
         self.trial = SignedReorg(Path("."), b"keys", self.rows, Mock(), Mock(), Mock())
+
+    def test_no_partition_after_candidate_close_or_on_a_stale_head(self):
+        for now in (112, 113.249):
+            self.assertTrue(open_window(100, 3, now))
+        for now in (111.99, 113.25, 116):
+            self.assertFalse(open_window(100, 3, now))
 
     def test_explicit_only(self):
         self.assertFalse(enabled("0", 2084, "bundle"))

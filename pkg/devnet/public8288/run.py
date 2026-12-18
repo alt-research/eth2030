@@ -518,8 +518,11 @@ with ExitStack() as stack:
     secondary = {x.name for x in (root / "vc2/validators").glob("0x*")}
     split = None
     merged = None
-    for i in range(165):
-        time.sleep(2)
+    if partition:
+        wait(lambda: all(head(i)["number"] >= 2 for i in (1, 2)), seconds=100)
+        audit(tx)
+    for i in range(660 if partition else 165):
+        time.sleep(.5 if partition else 2)
         a, b = snapshot()
         if split is None and a == b and a["number"] >= 3:
             slot = a["slot"]
@@ -530,7 +533,11 @@ with ExitStack() as stack:
             }
             if (duties[slot + 1] in secondary) == (duties[slot + 2] in secondary):
                 continue
-            audit(tx)
+            if partition:
+                if not signed_reorg.open_window(t, slot, time.time()):
+                    continue
+            else:
+                audit(tx)
             connect("remove")
             wait(lambda: peers() == 0)
             split = a
@@ -604,6 +611,9 @@ with ExitStack() as stack:
                 if evidence["restored_side_bodies"] != evidence["displaced"]:
                     raise RuntimeError("displaced history mismatch after restart")
             evidence.update(post_restart=a)
+            if partition:
+                # Issue both fresh senders in the same construction window.
+                wait(lambda: signed_reorg.open_window(t, head(1)["slot"], time.time()))
             second = submit(2)
             if partition:
                 submit(3)

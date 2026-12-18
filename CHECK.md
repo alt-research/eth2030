@@ -1356,7 +1356,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Synchronized 4096-slot review
 
-- [ ] Trace forward and backward crossings, liveness and persisted restart floors.
-- [ ] Exercise discontinuities, process restarts and signing history protections.
-- [ ] Run 4096 Silver duties alongside signed P0 and four v6/v7 streams.
-- [ ] Compare finality, clocks, positions, signer records and all six cadence series.
+- [x] Trace forward and backward crossings, liveness and persisted restart floors.
+- [x] Exercise discontinuities, process restarts and signing history protections.
+- [x] Run 4096 Silver duties alongside signed P0 and four v6/v7 streams.
+- [x] Compare finality, clocks, positions, signer records and all six cadence series.

@@ -1,0 +1,417 @@
+{
+  "blocks": 4098,
+  "clock": {
+    "block_1044": "0x28aaa9a960228985c197dac45d9bbbef1e0b6d268ec9d5e02e30a574f0994827",
+    "observed_changes": 16,
+    "steps": [
+      {
+        "applied_ms": 240.022,
+        "correction_ms": -240.263,
+        "correction_slot": 132,
+        "destination": 129,
+        "prior_offset_ms": 0.172,
+        "slot": 128
+      },
+      {
+        "applied_ms": -239.981,
+        "correction_ms": 257.736,
+        "correction_slot": 387,
+        "destination": 383,
+        "prior_offset_ms": 0.086,
+        "slot": 384
+      },
+      {
+        "applied_ms": 240.049,
+        "correction_ms": -237.032,
+        "correction_slot": 1047,
+        "destination": 1044,
+        "prior_offset_ms": -3.062,
+        "slot": 1043
+      },
+      {
+        "applied_ms": -239.973,
+        "correction_ms": 286.513,
+        "correction_slot": 1537,
+        "destination": 1535,
+        "prior_offset_ms": -46.427,
+        "slot": 1536
+      },
+      {
+        "applied_ms": 240.022,
+        "correction_ms": -192.995,
+        "correction_slot": 2177,
+        "destination": 2176,
+        "prior_offset_ms": -46.788,
+        "slot": 2175
+      },
+      {
+        "applied_ms": -239.972,
+        "correction_ms": 267.92,
+        "correction_slot": 2692,
+        "destination": 2687,
+        "prior_offset_ms": -27.239,
+        "slot": 2688
+      },
+      {
+        "applied_ms": 240.029,
+        "correction_ms": -225.935,
+        "correction_slot": 3202,
+        "destination": 3200,
+        "prior_offset_ms": -13.049,
+        "slot": 3199
+      },
+      {
+        "applied_ms": -239.98,
+        "correction_ms": 252.878,
+        "correction_slot": 3712,
+        "destination": 3711,
+        "prior_offset_ms": -12.815,
+        "slot": 3712
+      }
+    ],
+    "sync_samples": 93
+  },
+  "commits": {
+    "beacon_nodes": "98c3141028db9656a00b5ac7983e84aacf1ecfc9",
+    "clock_audit": "d6f9b004f31b063586f756c8c1733ad2787f15ef",
+    "el_build": "ba2ff073fdbce688c0223869927eee176aa4af25",
+    "el_harness": "054af36e15274b28ad1d7b2de191b6b9f96eeff5",
+    "gpu_harness": "dde3c018a9dcd23b6cfc31f6e54c342249801234",
+    "patch_context": "bad916f699da3d41f5eed3b87000c39d915bb700",
+    "previous_service_pin": "ade333feae4c3a06406232620b593ff367d3598f",
+    "restart_audit": "a47aecd5d88f7beb0855fd658041a5e17f0eb50c"
+  },
+  "cuda": {
+    "adjustment_ms": [
+      -224,
+      408
+    ],
+    "minimum_margin_ms": 108.885,
+    "reconnect_slots": [],
+    "replies": 4188,
+    "slowest_ms": 257.051,
+    "trees": 4464
+  },
+  "devices": {
+    "2080 Ti": "Silver v9",
+    "P40-0": "Builder v6",
+    "P40-1": "mixed v6/v7"
+  },
+  "duties": {
+    "aggregate_headers": 16384,
+    "genesis_complete_us": 859016,
+    "latest_complete_us": 859016,
+    "max_preferences_per_slot": 2,
+    "payload_publications": 24504
+  },
+  "finality_tail": {
+    "checkpoint_slot": 4128,
+    "last_epoch": 129,
+    "matching_slots": 4098,
+    "root": "0x414cbda42c8c9a6a8ad7b98e45d0b025eef0ed22a17a7f482b934b77c04b9508",
+    "total_consecutive_epochs": 128
+  },
+  "finalized": {
+    "count": 125,
+    "first": 2,
+    "last": 126,
+    "root": "0xf7e6c0ec6dd1eedab88385fc8778cbfbcc215595a773f48c1d15ebb297c51ed4"
+  },
+  "genesis": 1797611576,
+  "health": {
+    "min_free_bytes_80": 10463395840,
+    "restarts": 0,
+    "samples_per_host": 93
+  },
+  "history_files": 4800,
+  "history_files_at_stop": 4992,
+  "keys": {
+    "leanvm": "0.24",
+    "vrf_slots": "0:8191",
+    "xmss_leaves": "0:8191"
+  },
+  "latest_ack_us": {
+    "AggregateHeaders": 1834466,
+    "Attestations": 666166,
+    "PayloadAttestations": 1735337
+  },
+  "mixed": {
+    "batches": 2727,
+    "intervals_over_limit": 0,
+    "max_duration_ms": 1110.908,
+    "max_interval_ms": 3024.882,
+    "proofs": 10908,
+    "trees": 27270
+  },
+  "p0": {
+    "blocks": 2084,
+    "builders": [
+      1482,
+      602
+    ],
+    "cadence": {
+      "admission": {
+        "max_ms": 4055.548,
+        "reached_limit_after": []
+      },
+      "el1_accept": {
+        "max_ms": 4211.0,
+        "reached_limit_after": []
+      },
+      "el2_accept": {
+        "max_ms": 4506.0,
+        "reached_limit_after": []
+      },
+      "inclusion": {
+        "max_ms": 4000,
+        "reached_limit_after": []
+      },
+      "selection": {
+        "max_ms": 4759.0,
+        "reached_limit_after": []
+      },
+      "submission": {
+        "max_ms": 4010.231,
+        "reached_limit_after": []
+      }
+    },
+    "first_epoch": 2,
+    "inside_silver": {
+      "cadence": {
+        "admission": {
+          "max_ms": 4055.548,
+          "reached_limit_after": []
+        },
+        "el1_accept": {
+          "max_ms": 4211.0,
+          "reached_limit_after": []
+        },
+        "el2_accept": {
+          "max_ms": 4506.0,
+          "reached_limit_after": []
+        },
+        "inclusion": {
+          "max_ms": 4000,
+          "reached_limit_after": []
+        },
+        "selection": {
+          "max_ms": 4401.0,
+          "reached_limit_after": []
+        },
+        "submission": {
+          "max_ms": 4010.231,
+          "reached_limit_after": []
+        }
+      },
+      "canonical_slots": 2048,
+      "selections": 2048,
+      "submissions": 2048
+    },
+    "last_block": "0xdc2b0c40f252894fb37b8910a7e416a1ba1f9dca21f18ec1e77f8992d9560b79",
+    "last_epoch": 261,
+    "last_finalized": "0xcebb7c4f1ead2e41a23475ec1c94ebabf8bcbc30fc5f0046025c9b0c1574bbb3",
+    "missing_finalized_epochs": [],
+    "nonce_retries": 0,
+    "peer_admissions": 2084,
+    "recursive": 0,
+    "redeliveries": 0,
+    "signatures": 33344,
+    "transactions": 2084
+  },
+  "positions": 24576,
+  "regression": {
+    "bits": [
+      [
+        384,
+        "0x6f"
+      ],
+      [
+        384,
+        "0x6f"
+      ]
+    ],
+    "first_read": 5,
+    "publication_http": 400,
+    "published": 5,
+    "sha256": {
+      "before-reset": "dd0f63f265a92bbbfc2e21908a374bf999e663ed9b8c8c5aabda216f8a3f531c",
+      "bn1.log": "564a0cc06f44a3fdc21f8a381877a18c2526676cac278b5ca6580d48cd380f01",
+      "final-guards": "86a7542b2561775df743a6c9e7b5858d691e3f4f866a0829ba97d5a42988add3",
+      "ledger390": "d00bfedcaa580cdd11a84984dd6e03c38af3c083ce656d986bf368048ec0110f",
+      "prior-after": "60cc10ce2ab3ab80ac5ee6d8ab33e6545c68ec7a7f6d2570cb2d86914009ce03",
+      "prior-before": "60cc10ce2ab3ab80ac5ee6d8ab33e6545c68ec7a7f6d2570cb2d86914009ce03",
+      "silver-vc": "2e75e246327868d28b0e6c9894eae0d8ca489e96ed4271db0c03bf33e40ce7a3",
+      "steps": "22f13180d03d82709d577f964d4d03f49c65631f44b3809a27fdaf418c0937fb",
+      "synctime": "34e72f40bc6a61a0b2a90489c38c302884d811d9ae0a0fc065115bb1fcc6a45a",
+      "vc.log": "880a68d7fd35480660b3bbcce5b262cc31602b9e903aaa779b5b5376f6b12d12"
+    },
+    "slot": 384,
+    "source": "98c314102",
+    "trial": "cuda4096-sync1",
+    "wall_slot": 383
+  },
+  "restart": {
+    "duties": {
+      "aggregate_headers": 380,
+      "genesis_complete_us": null,
+      "latest_complete_us": 460919,
+      "max_preferences_per_slot": 2,
+      "payload_publications": 567
+    },
+    "finalized": 136,
+    "first": 4256,
+    "last": 4350,
+    "loaded_ms": 65.411,
+    "positions": 570,
+    "root": "0x65dd68d36243fb62886592461dde2b6c4e203ddbe55e73d4dc9d37dad56bd3c1",
+    "signing": {
+      "keys": 192,
+      "records": 1344,
+      "snapshots": [
+        4261,
+        4399
+      ]
+    },
+    "slot": 4264
+  },
+  "service": {
+    "backend": "cuda",
+    "genesis_time": 1797611480,
+    "service": "9bcb4e2ccca202f56a4d10dac9a9a9447d6fd865",
+    "sessions": [
+      "liv3",
+      "pip3"
+    ]
+  },
+  "sha256": {
+    "audit/audit.py": "e0e1903853edc3a9f1fd6df6f9f73b19f9f0a898e39129466abd144be80181ea",
+    "audit/clock_audit.py": "d59a56b34b5794834c8cae2e737a9b10885907b7cf8667d3213871e0f60fb975",
+    "audit/restart_audit.py": "39d2039cff49a22c1cec663501f5111ae04e2a5de51c43854d1cdd383f580dac",
+    "build-wall-clock.patch": "5f72aab65ff925fbf59b71263c2aded759b5f2da640195eb32e832f6d36cf09f",
+    "cuda_audit.py": "72c47595c63c614a2aff6005c541712d8e93cc8f502e953a51046496b193aa86",
+    "cuda_bridge.py": "f505d0a8cd5debd1422c52b3bc127e172e3098e895eaf298c9f094a2bb20ceab",
+    "el": "6b5be7c5ac69f8f9ed5a4d846ed4e266d7fb59cc93ba6d7399437206022cf0d2",
+    "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c",
+    "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "lighthouse": "0dfe80b4f717e01f851067806b941fbf135f851276f4fade38acf058f6ff8db7",
+    "mixed.py": "be6b4ee580aa45f5b18c80da027ea94b25b583ba1452a71dc4f30b4572607b0d",
+    "p0-build/config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+    "p0-build/cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+    "p0-build/el": "6b5be7c5ac69f8f9ed5a4d846ed4e266d7fb59cc93ba6d7399437206022cf0d2",
+    "p0-build/genesis.json": "18c9f3b11d469dbdd322bb9bc1b503084466db935b8af619b90bf8ec675169fc",
+    "p0-build/genesis.ssz": "4bb9af6d72cf954c0c7c51acae24aa38cbcd81f18534ecd8df8f94303cd81dd4",
+    "p0-build/lcli": "9c38d03699463302bf7c23d94f38e994b75728229c75f62c81b30aa8311cca73",
+    "p0-build/leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
+    "p0-build/leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "p0-build/lighthouse": "0dfe80b4f717e01f851067806b941fbf135f851276f4fade38acf058f6ff8db7",
+    "p0-build/profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "p0-build/profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+    "p0-build/v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+    "p0-build/workload": "1e6831363f0dec158c92b8f1c78dd6dab6284086f9e41cffaaf599e5a79b6963",
+    "p0/canonical": "dba479c7b1a5b304ed0e323a4eb72ac4bfc299e2ea4691d7ca21ad97926a1623",
+    "p0/checkpoints": "7f439119f1f08bc53727a4083c72bb60cb35797f6e1f404894a3270ccc4ba377",
+    "p0/el1.log": "e80ac630c9e495a180bc9f52653caf672a077f8357662122a625b8b38afb2a4b",
+    "p0/el2.log": "239aef9ab157057dda4a2abfb323a9ea2521243b142987c863736a1412f88bef",
+    "p0/setup.json": "4f7837b498f440668158ca21ecb66656aaad9d205830741b548ccc766bf2280d",
+    "p0/submissions": "a27642d0968cbde3d79c77d84c5388c73a5bb6cc39dadf36c78b9becf620fddf",
+    "preflight": "deab259881b7322b7e86dc5d9d3fc078b608bd667bf45600e3d302d5d8c80dc5",
+    "preflight.rs": "3f77e6ffbc20806f8ccdfbcb098ab083b4983691bd08c54e2e22a6a777f01049",
+    "private/audit-tests": "b840219099a66ab6e1574d3bd09af808186e442b00d791883f3be1b560aa1917",
+    "private/before-reset": "87889f0fe17ac55c0b141c3ed8193825ce465ed499225bb7f2d00de117369835",
+    "private/el-tests": "7dedc2ca5940d13ea02ce978640ec2e6f344797d42dd2a00ab2dfe1776c33623",
+    "private/failed.json": "ab2db93ac02bcc6eaa743e459afacd2072af1963419b510d5478d34a49860343",
+    "private/final-at-stop": "e24cf9d25b3ccc53cb9b7607ea02ca1f59cd2858b6019666b232ec6a0e577a43",
+    "private/final-guards": "d13594dd7749811fda521cd54c27f50ec73a1396c29944f28d6461899c8d2e62",
+    "private/flags": "d514905103c6502593e3f3e6712bd130cc933ccb4107dd928f7306671d346575",
+    "private/go-tests": "fd73fea8588b41029a473f47fadcab1f2812619674721962b4af0dd8c0220282",
+    "private/guards": "db5cd72c2f5b3821d3984524341e66d40ff7c970394494c60b0d5fd3edaee3d5",
+    "private/guest-status": "54233fea09439225592caba48eaef86204f35acbd98a0a8b8672f03f9ddc8cce",
+    "private/guest-verified": "1e51cb425059784cdd74ddbbdaea6a2bc76bbe93a75695befb38db1e0f291c97",
+    "private/key-range.json": "8533fe70f7e6560075e30fb2073e5f5d04372a3e7b059de954a51059338d2fc6",
+    "private/mixed-tests": "c37393cd9f0ac513536c76defef7ee5ec72cd2060a3ac67c15de017b963e6802",
+    "private/p0.json": "d84b56e496d23048f4629cd329e1a4681b38ad00a43fcefdd0516806c5f98f04",
+    "private/prior-after": "dd0f63f265a92bbbfc2e21908a374bf999e663ed9b8c8c5aabda216f8a3f531c",
+    "private/prior-before": "dd0f63f265a92bbbfc2e21908a374bf999e663ed9b8c8c5aabda216f8a3f531c",
+    "private/restart.json": "7811ef6be0e7c1ca6d8835112a41e03365662e4a58c75ecfe59d27541f77e6c0",
+    "private/silver.json": "ddda6cc74121179c8b3f9169e85dd6eb1d5afefb0f5072ede0c091d47b18dcf6",
+    "private/steps": "e406baa91f3a6e0643060490d66d4b126393a3d5ce8fd1bddc7da91a0732ea36",
+    "private/synctime": "e9cae1799b5440687b087154f4b284ac42653f2306258a6f75f6031d0c260972",
+    "private/test-clock": "d0e986ed5b74f20f59061a4094f166f5627be566ec51d48011fe6eec62616926",
+    "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+    "restart/after": "59ee3ca22f4da2a8f76129f0f7dca5336cdf4332b9db53fb57c5ccd89b397c50",
+    "restart/before": "7c7bdd2c2361111383735be308bd321235c887923260daff48fc6ae13d8f9355",
+    "restart/bn1.log": "2593c678bd1903b436994d27a3d41aa3b9c2119ff0fc20d2bd56b74a2f2cbb03",
+    "restart/bn2.log": "8482ba52e06b116b409c92342aaf346e9e6f37185f92a2eed6daabc675c33157",
+    "restart/bn3.log": "7372b930dab7776720113eff0b315ea480a4d7be01d1292aef19f63500d20320",
+    "restart/epochs": "db89a83913c646c02b511c5229563ae557d03151684da94349030c5f0e51da48",
+    "restart/event": "abb25970f97f28767fa90a81d7ff9fa967d853b7b8be2eaef27d0922b2dcd7a7",
+    "restart/ledger": "71f883f6320002219192012ad0038c5f740b0e64dd00f300c22cdc210d429a40",
+    "restart/ptc.log": "a02ee64a5b8d73b672f8782bae8e338d4a72a8985d77a927f2dc088e760a1841",
+    "restart/ptc133.json": "51cd0fd349cf006750700f1d73cf1aaa53419539d8ac9c42a77be8ace79e0eb7",
+    "restart/ptc134.json": "f776b5a4b38e3103d82b4bef38b80ab7c8ccfb68e07a0620b41d6d8867d44ac3",
+    "restart/ptc135.json": "cb54c7dc6f8c6808578645f926f9579e0b64ddb6069a543d806827c372b30120",
+    "restart/vc.log": "c5abf461906e4ee968fd35b9b41083e2209758d716369c8c48ace712beeef519",
+    "restart/watch": "c7db62a171d635322b1125e48be6ccdadc094d7196387e85a758105baada9a5a",
+    "restart/watch.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "services/target/release/leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
+    "silver": "dce2330533bbc42ff29ef53815b8de5c4339831d323c8bb249363041d819e3d0",
+    "silver-peer": "c6988ddcfcbd6515ffda9ff663bf45088dc0f39f85159d6d31bb4c2c48c9a3ea",
+    "silver-vc": "caa2e04e15aca5ed029b8f222fdc4cf1ba4741b393e4e06a2675aa2517ace971",
+    "silver/bn1.log": "a69a88b9ac2a4c2877f4eff692c3b9ac38d6a2ecef205b72356464412cd50084",
+    "silver/bn2.log": "7fd2140ec7aab30f822b23c7f4f53714b1658871588e7b1c6fe145c6f2d99bbd",
+    "silver/bn3.log": "5d7e5e9458024d27a59ba7699bbf339c0332c0981995fc1a6cc14a3b5da3dfbd",
+    "silver/bridge-warm": "e612a1b8bb08c4b423afd83df965cdd1970915c2d0a6987f200fc9ebc5693b4d",
+    "silver/clocks": "b9360088bf1c4491003ba82309d153adfddd483ab2e7af514302bd3a89bdbf02",
+    "silver/final-ledger": "5eb85f9de5dc7a39690e4e30a7f24cca07e4a33ab17d6e6ad62aa1b9eccf41b1",
+    "silver/guest-health": "08f9e4c6f8d240e7583cc0b08b44e3e2a0bcc214b7409dd940cb7f678c739d6e",
+    "silver/health-10.1.1.16": "6b0d435416137c65641d9c4b0b4ef498bbc486374f4c3d5e98fe690559da14a0",
+    "silver/health-10.1.1.80": "dc7e1388e5f5e923e0db88aafd86ded3008cb7a8fcae72a2386a88bb61390f83",
+    "silver/ledger4095": "4d870730cb07a2039b318c9b863f1212209546c4f2d6c9c03d3caaf3be7aa622",
+    "silver/meta/config.yaml": "f3df77b0bc0a2d5fedfd5e978091fd082cd34bdbd63f526328afcf399b86bf2f",
+    "silver/meta/genesis.json": "a48dfae70e87c61340f007be32f860c541adfb58dc177d3f6f61e310cb3df1d8",
+    "silver/meta/genesis.ssz": "e29be6804a875cc6e1a57436754f73f14898dfd7ef25940e06d1f6206824784e",
+    "silver/observe-clock.py": "8590e9d504239e9a76164380a5b7121bcc90ba97c7577985cb1abccad689ab7f",
+    "silver/observer.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "silver/ptc.json": "1ed6702fd767049bf9d9fe6cc5cceae3db42b5d66f9f7f8e87851575a798e310",
+    "silver/ready": "2b99c7a9227e9a5e7f96bf873a3e952ed279f08fd988d032d2996bc0f6716e55",
+    "silver/receipts": "6d0583263e39647f0559f1be32eb8fcebe52a67c29219f810cc247dc81a0b290",
+    "silver/resources": "855ee99ee734dd404efcee5f35ea88341107e1347a904cdf118458d523398590",
+    "silver/restart": "8a644429bcf058e619f76ba0b67f3590f8f7a6943c32ff9458abb539b33cc218",
+    "silver/restart-vc.py": "f0d32cd236ac6d1aa5e87b93dc7b9630e3616a59f5617656f8017537c987dcf1",
+    "silver/resume": "858cadab553d03df4e3640a70ac538ccc4330570a177796586f08b380d281135",
+    "silver/rounds": "94212009b3b390830743d55e3c61ee9bad6a80e7f0ef949c5502d03c329caf08",
+    "silver/start": "a653085f2fdfc75a4f6315aadf2a04907c544727a62ac269ac25350ece794854",
+    "silver/vc.log": "0711cf95c6e27d365fa9add8c8626c6b8e9ce19e48dbb1f7490ed1221b449b5d",
+    "silver/watch": "15c015399a691132b4c0c7f9624bbbf1f38ccde9ed45e5d4072bdf1b16697a41",
+    "silver/watch129": "b262e96237922a0ebe847356836d1f8762731ac8c198f679bd5f9e271052cc14",
+    "target/protocols/6/cuda/current/profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "target/protocols/7/cuda/current/profile-prover": "d9497707e8a52b4c52cbed3fb2dbfab6f28aab96824b5453d341d194a43b20ef",
+    "target/protocols/cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+    "target/protocols/xmss/9/cuda/xmss-worker": "6469c809cfe0c37663e2aeee526bc39339b34ae1b408101faa62bc98b656f6ac",
+    "test/silver_common": "dd52a29d02ef74c614ae3c684db615fb8d94aa5f8946abe623a46e13d7fea15d",
+    "test/silver_control": "c075f63d455ebe5b25ed94d223b339460c8996ca403e54a77b82ae213a70a692",
+    "test/silver_vc": "be814f9a9010f82fd15884eebce5f2be892ce807a242d8eef576006957aca228",
+    "wall-clock.patch": "941c6346c454391d823edc71a9607d7f59bda08e95511dc88589f915930a3170",
+    "workload": "1e6831363f0dec158c92b8f1c78dd6dab6284086f9e41cffaaf599e5a79b6963"
+  },
+  "signing": {
+    "keys": 192,
+    "records": 1344,
+    "snapshots": [
+      35,
+      4228
+    ]
+  },
+  "slot_duration_ms": 2000,
+  "slots": 4096,
+  "tests": {
+    "audit": 34,
+    "control": 46,
+    "el": 14,
+    "mixed": 12,
+    "ticker": 15,
+    "vc": 114
+  },
+  "trial": "cuda4096-sync2"
+}

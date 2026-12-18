@@ -46,7 +46,7 @@ def reconcile(root, expected, start, stop):
             selected.setdefault(digest, []).append((datetime.fromisoformat(stamp).timestamp(), node, int(claims)))
     accepted = [set(re.findall(r'engine_newPayload: accepted" blockNumber=\d+ blockHash=(0x[0-9a-f]{64})', log)) for log in logs]
     for i,s in enumerate(sends):
-        require(i == s["batch"] and i//2 == s["nonce"] and s["sender"] == 2+i%2
+        require(i == s["batch"] and i//16 == s["nonce"] and s["sender"] == 2+i%16
                 and 0 <= s["retries"] <= 15 and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
     times = []
     first = 0

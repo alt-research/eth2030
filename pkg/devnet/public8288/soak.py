@@ -134,7 +134,7 @@ def exercise(base, root, genesis, producer, keys, rpc, bodies, get, head, eviden
                         time.sleep(left)
                     start = time.time()
                     retries = submit(rpc, raw, tx, time.monotonic()+.8)
-                    row = dict(batch=batch, nonce=batch//2, sender=2+batch%2, retries=retries,
+                    row = dict(batch=batch, nonce=batch//16, sender=2+batch%16, retries=retries,
                                tx=tx, signing=h, sent=start, admitted=time.time())
                     print(json.dumps(row), file=log, flush=True)
                     rows.append(row)

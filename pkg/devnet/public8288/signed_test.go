@@ -72,7 +72,7 @@ func TestInterveningSlotForEachPublicNonce(t *testing.T) {
 			t.Fatal(err)
 		}
 		f := tx.Inner().(*types.FrameTx8141)
-		if f.Sender[19] != 2+byte(i%2) || f.Nonce != i/2 {
+		if f.Sender[19] != 2+byte(i%16) || f.Nonce != i/16 {
 			t.Fatalf("sender and nonce mismatch for batch %d", i)
 		}
 	}

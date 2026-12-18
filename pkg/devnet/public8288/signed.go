@@ -27,12 +27,12 @@ func candidate(keys []byte, batch uint64) (*types.Transaction, error) {
 		copy(row[22:], key)
 		rows = append(rows, row[:]...)
 	}
-	// Leave a full intervening slot for the previous transaction of each
+	// Leave fifteen intervening slots for the previous transaction of each
 	// account to propagate. Never depend on future nonce admission.
 	sender := types.HexToAddress("0x82880002")
-	sender[19] += byte(batch % 2)
+	sender[19] += byte(batch % 16)
 	return types.NewPublic8288Transaction(&types.FrameProof12714{
-		Nonce: batch / 2, Sender: sender, ChainID: big.NewInt(8288002), Frames: []types.Frame8141{
+		Nonce: batch / 16, Sender: sender, ChainID: big.NewInt(8288002), Frames: []types.Frame8141{
 			{Mode: 5, Data: rows, Limits: types.FrameGasLimits{Execution: 16 * types.DependencyExecutionGas8288}},
 			{Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 50000}},
 		}, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(1)}})

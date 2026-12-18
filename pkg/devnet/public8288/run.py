@@ -30,6 +30,14 @@ if sessions not in ("", "pip3,liv3", "liv3,pip3"):
     raise ValueError("choose a mixed S3 session pair or leave S3_SESSIONS unset")
 revision = (Path("core/public8288/s3-service.txt").read_text().strip()
             if sessions else pin["service"])
+soak = int(os.environ.get("SILVER_8288_BATCHES", "0"))
+if soak:
+    if not sessions or soak < 2:
+        raise ValueError("use both S3 session modes and at least two signed batches")
+    revision = Path(__file__).with_name("silver-service.txt").read_text().strip()
+    sockets = Path(os.environ["SILVER_8288_RELAYS"]).resolve()
+    if not all((sockets / f"node{i}.sock").is_socket() for i in (1, 2)):
+        raise ValueError("expected two local 8288 sidecars")
 if (
     subprocess.check_output(
         ["git", "-C", service, "rev-parse", "HEAD"], text=True
@@ -185,7 +193,7 @@ def el(i):
         "--public8288.package",
         base / "n.nupkg",
         "--public8288.socket",
-        root / "second.sock" if sessions and i == 2 else sock,
+        sockets / f"node{i}.sock" if soak else (root / "second.sock" if sessions and i == 2 else sock),
         *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
         "--public8288.backend",
         "metal",
@@ -375,7 +383,12 @@ def vc(i):
 
 
 with ExitStack() as stack:
-    if sessions:
+    if soak:
+        from signed import signed
+        producer = signed(base, soak)
+        stack.callback(producer.close)
+        wallet, keys = next(producer)
+    elif sessions:
         sock, _, _ = start(stack, root, "metal", second=True)
     else:
         sock, _, _ = start(stack, root, "metal")
@@ -383,7 +396,7 @@ with ExitStack() as stack:
     g = json.loads((corpus / "genesis.json").read_text())
     g["alloc"]["0x" + "00" * 16 + "82880002"] = {
         "balance": "10000000000000000000",
-        "code": "0x60035f5faa",
+        "code": wallet if soak else "0x60035f5faa",
     }
     (root / "genesis.json").write_text(json.dumps(g))
     el(1)
@@ -466,6 +479,10 @@ with ExitStack() as stack:
     )
     print("genesis time", t, "delta", t - time.time())
     wait(peers)
+    if soak:
+        from soak import exercise
+        exercise(base, root, t, producer, keys, rpc, bodies, get, head, evidence)
+        sys.exit(0)
     tx = submit(0)
     print("submitted", tx)
     secondary = {x.name for x in (root / "vc2/validators").glob("0x*")}

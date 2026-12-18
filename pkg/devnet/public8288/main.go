@@ -12,6 +12,22 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 3 && os.Args[1] == "verify" {
+		if err := verify(os.Stdin, os.Stdout, os.Args[2]); err != nil {
+			panic(err)
+		}
+		return
+	}
+	if len(os.Args) == 3 && os.Args[1] == "signed" {
+		count, err := strconv.ParseUint(os.Args[2], 10, 32)
+		if err != nil {
+			panic(err)
+		}
+		if err := stream(os.Stdin, os.Stdout, count); err != nil {
+			panic(err)
+		}
+		return
+	}
 	nonce, e := strconv.ParseUint(os.Args[1], 10, 64)
 	if e != nil {
 		panic(e)

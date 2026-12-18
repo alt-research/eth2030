@@ -1,0 +1,129 @@
+"""Signed P0 admission and canonical inclusion on the independent Lighthouse pair."""
+import base64
+import hashlib
+import json
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+
+
+def canonical(i, tx, rpc, bodies, get):
+    receipt = rpc(i, "eth_getTransactionReceipt", tx)
+    if not receipt:
+        return None
+    number = receipt["blockNumber"]
+    b = rpc(i, "eth_getBlockByNumber", number, False)
+    if (receipt["transactionHash"] != tx or receipt["status"] != "0x1"
+            or b["hash"] != receipt["blockHash"] or b["transactions"][0] != tx):
+        raise ValueError(("noncanonical or unsuccessful transaction", i, tx))
+    slot = int(b["slotNumber"], 16)
+    return dict(slot=slot, number=int(number, 16), block=b["hash"], parent=b["parentHash"],
+                state=b["stateRoot"], receipts=b["receiptsRoot"], transactions=b["transactions"],
+                commitment=b["dependencyProofHash"], deps=b["blockDepsHash"])
+
+
+def retained(i, block, bodies, get):
+    proof = bodies(i, block["block"])["dependencyProof"]
+    env = get(i, "beacon/execution_payload_envelopes/" + str(block["slot"]))
+    payload = env["message"]["payload"]
+    if (payload["block_hash"] != block["block"] or payload.get("dependency_proof") != proof
+            or not proof.startswith("0x") or not 2 < len(proof) <= 2 + 2*(1 << 20)):
+        raise ValueError(("incorrect historical proof", i, block["slot"]))
+    return bytes.fromhex(proof[2:])
+
+
+def check_block(block, first, keys, rows, rpc, bodies, get, verifier):
+    ids = block["transactions"]
+    if ids != [row["tx"] for row in rows[first:first+len(ids)]]:
+        raise ValueError("candidate order or membership")
+    proofs = []
+    for i in (1, 2):
+        for j, tx in enumerate(ids[1:], 1):
+            receipt = rpc(i, "eth_getTransactionReceipt", tx)
+            if (not receipt or receipt["transactionHash"] != tx or receipt["status"] != "0x1"
+                    or receipt["blockHash"] != block["block"] or int(receipt["transactionIndex"], 16) != j):
+                raise ValueError(("invalid receipt", i, tx))
+        proofs.append(retained(i, block, bodies, get))
+    if proofs[0] != proofs[1]:
+        raise ValueError("engine proof disagreement")
+    proof = proofs[0]
+    request = dict(first=first, keys=base64.b64encode(keys).decode(), transactions=ids,
+                   proof=base64.b64encode(proof).decode(), deps=block["deps"], commitment=block["commitment"])
+    verifier.stdin.write(json.dumps(request)+"\n")
+    verifier.stdin.flush()
+    if verifier.stdout.readline().strip() != block["commitment"]:
+        raise ValueError(("local v6 check failed", block["slot"]))
+    return dict(block, first=first, size=len(proof), proof_sha256=hashlib.sha256(proof).hexdigest())
+
+
+def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier):
+    first, epoch, previous = 0, 0, None
+    deadline = None
+    with (root/"canonical").open("x") as log, (root/"checkpoints").open("x") as checkpoints:
+        while not abort.wait(2):
+            if done.is_set():
+                deadline = deadline or time.monotonic()+230
+                if time.monotonic() > deadline:
+                    raise TimeoutError(("finality or inclusion", first, len(rows), epoch))
+            if first == len(rows):
+                if done.is_set():
+                    return
+                continue
+            a, b = head(1), head(2)
+            if (a["epoch"], a["finalized"]) != (b["epoch"], b["finalized"]):
+                continue
+            if a["epoch"] < epoch:
+                raise ValueError("finality regression")
+            if a["epoch"] > epoch:
+                epoch = a["epoch"]
+                print(json.dumps(a), file=checkpoints, flush=True)
+            while first < len(rows) and epoch:
+                tx = rows[first]["tx"]
+                block, peer = [canonical(i, tx, rpc, bodies, get) for i in (1,2)]
+                # Strictly before the finalized checkpoint, including for a skipped slot.
+                if not block or block["slot"] >= epoch*8:
+                    break
+                if block != peer:
+                    raise ValueError(("finalized block disagreement", first))
+                if previous and block["number"] == previous["number"]+1 and block["parent"] != previous["block"]:
+                    raise ValueError("broken canonical ancestry")
+                checked = check_block(block, first, keys, rows, rpc, bodies, get, verifier)
+                print(json.dumps(checked), file=log, flush=True)
+                previous = block
+                first += len(block["transactions"])
+
+
+def exercise(base, root, genesis, producer, keys, rpc, bodies, get, head, evidence):
+    evidence.update(public_keys=keys.hex())
+    (root/"setup.json").write_text(json.dumps(evidence, indent=2))
+    done, abort = Event(), Event()
+    rows = []
+    with subprocess.Popen([base/"workload", "verify", base/"n.nupkg"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as verifier:
+        with ThreadPoolExecutor(1) as pool, (root/"submissions").open("x") as log:
+            audit = pool.submit(observe, root, keys, rows, rpc, bodies, get, head, done, abort, verifier)
+            try:
+                for nonce, (tx, raw, h) in enumerate(producer):
+                    if audit.done():
+                        audit.result()
+                        raise ValueError("observer stopped before producer")
+                    planned = genesis + nonce*4 + 1
+                    while (left := planned - time.time()) > 0:
+                        time.sleep(left)
+                    start = time.time()
+                    result = rpc(2, "eth_sendDependencyWrapper8288", raw)
+                    if result != [tx]:
+                        raise ValueError(("unexpected admission", result, tx))
+                    row = dict(nonce=nonce, tx=tx, signing=h, sent=start, admitted=time.time())
+                    print(json.dumps(row), file=log, flush=True)
+                    rows.append(row)
+                    print("admitted", nonce, start-genesis, tx, flush=True)
+                done.set()
+                audit.result()
+            finally:
+                abort.set()
+        verifier.stdin.close()
+        if verifier.wait(timeout=10):
+            raise ValueError("independent verifier exited")
+    print("finalized signed transactions", len(rows), flush=True)

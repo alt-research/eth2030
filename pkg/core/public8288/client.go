@@ -353,7 +353,7 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	}
 	if c.conn != nil && c.conn.lastSeq != 0 && len(children) == 0 && !stats.SmallCPU && c.conn.last == sha256.Sum256(output) {
 		c.conn.verified = bytes.Clone(proof)
-		slog.Info("verified P0 sidecar selection", "session", c.conn.mode, "trees", stats.Trees, "claims", len(output)/claimSize)
+		slog.Info("verified P0 sidecar selection", "session", c.conn.mode, "trees", stats.Trees, "claims", len(output)/claimSize, "proof_sha256", fmt.Sprintf("%x", sha256.Sum256(proof)))
 	}
 	c.store(output, proof)
 	return proof, stats, nil

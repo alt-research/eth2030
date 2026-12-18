@@ -70,6 +70,7 @@ func (n *Node) applyExecutionTarget(target syncbeacon.ExecutionTarget) error {
 	n.txPool.SetForkRules(n.blockchain.Config(), n.blockchain.CurrentBlock().Time())
 	n.txPool.Reset(n.blockchain.State(), n.blockchain.CurrentBlock().Header())
 	n.restorePrivatePQReorgWitnesses(oldHead, n.blockchain.CurrentBlock())
+	n.restorePublic8288(oldHead, n.blockchain.CurrentBlock())
 	return nil
 }
 

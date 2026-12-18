@@ -16,6 +16,7 @@ import (
 	"github.com/eth2030/eth2030/core/block"
 	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/types"
+	syncbeacon "github.com/eth2030/eth2030/sync/beacon"
 	"github.com/eth2030/eth2030/txpool"
 	"github.com/ethereum/go-ethereum/rlp"
 )
@@ -148,17 +149,23 @@ func TestP2NativeNodeRPC(t *testing.T) {
 	if _, e = bc.InsertSyncedBlockWithResult(built); e != nil {
 		t.Fatal("import", e)
 	}
-	if e = bc.ApplyForkchoice(built.Hash(), types.Hash{}, types.Hash{}); e != nil {
+	if e = restored.applyExecutionTarget(syncbeacon.ExecutionTarget{Head: built.Hash()}); e != nil {
 		t.Fatal(e)
+	}
+	if restored.txPool.Get(tx.Hash()) != nil {
+		t.Fatal("mined transaction remains pending")
 	}
 	if _, e = bc.InsertSyncedBlockWithResult(other); e != nil {
 		t.Fatal(e)
 	}
-	if e = bc.ApplyForkchoice(other.Hash(), types.Hash{}, types.Hash{}); e != nil {
+	if e = restored.applyExecutionTarget(syncbeacon.ExecutionTarget{Head: other.Hash()}); e != nil {
 		t.Fatal(e)
 	}
 	if bc.CurrentBlock().Hash() != other.Hash() || bc.State().GetRoot() != other.Root() {
 		t.Fatal("empty branch not canonical")
+	}
+	if restored.txPool.Get(tx.Hash()) == nil {
+		t.Fatal("orphan lost during reorg")
 	}
 	if e = restored.Stop(); e != nil {
 		t.Fatal(e)
@@ -167,8 +174,14 @@ func TestP2NativeNodeRPC(t *testing.T) {
 	if reopened.blockchain.CurrentBlock().Hash() != other.Hash() {
 		t.Fatal("reorg restart")
 	}
-	if e = reopened.blockchain.ApplyForkchoice(built.Hash(), types.Hash{}, types.Hash{}); e != nil {
+	if reopened.txPool.Get(tx.Hash()) == nil {
+		t.Fatal("orphan lost during journal replay")
+	}
+	if e = reopened.applyExecutionTarget(syncbeacon.ExecutionTarget{Head: built.Hash()}); e != nil {
 		t.Fatal(e)
+	}
+	if reopened.txPool.Get(tx.Hash()) != nil {
+		t.Fatal("orphan retained after canonical return")
 	}
 	head := reopened.blockchain.CurrentBlock()
 	proof, available := head.DependencyProof8288()

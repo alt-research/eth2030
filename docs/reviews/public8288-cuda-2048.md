@@ -2,6 +2,8 @@
 
 **Passed on 18 December 2026.** Trial `cuda2048-a4` ran from Silver genesis at 19:07:34 to 20:15:50 China time, followed by finality checks. See the [measurements, commits and SHA-256 hashes](public8288-cuda-2048.json) and [deployment topology](public8288-cuda.md).
 
+The [follow-up clock recovery run](public8288-silver-clock.md) repeats this test with automatic synchronization enabled and deliberate clock jumps.
+
 ## What ran
 
 Two independent networks ran concurrently. The Silver network used three geth instances, an adapted Silver node, two stock Silver peers and one real VC controlling 192 new validators. The RTX 2080 Ti on host 80 served Silver v9. Silver used two-second slots and the existing signing protections. The dedicated guest ran with six virtual CPUs and 12 GiB of RAM.

@@ -1,3 +1,7 @@
+## 2026-12-18 · Silver clock recovery with automatic synchronization
+
+The [synchronized run](docs/reviews/public8288-silver-clock.md) and [measurements](docs/reviews/public8288-silver-clock.json) cover four guest clock steps and four automatic corrections. All 12,288 positions arrived on time, all 12,255 PTC publications matched the duty roster and epochs 2 through 65 finalized. All 1,060 P0 wrappers finalized. All six EL intervals stayed below five seconds. The opt-in clock patch lives in leanVM-gpu. Existing profile pins and defaults remain unchanged.
+
 ## 2026-12-18 · Three-device Silver and Builder acceptance
 
 [Trial report](docs/reviews/public8288-cuda-2048.md) and [measurements](docs/reviews/public8288-cuda-2048.json) cover 2,048 two-second Silver slots with a real VC. All 12,288 positions were present at first read and included on time. Three nodes agreed on finalized epochs 2 through 65. The separate P0 chain finalized 1,060 signed transactions and all six intervals stayed below five seconds. The four-stream v6/v7 load completed 1,364 batches. This result applies to the isolated devices and continuous guest clock used in this trial. The shared Metal gate remains open.

@@ -1349,7 +1349,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Silver guest clock recovery and automatic synchronization
 
-- [ ] Align live slot and duty clocks while retaining admission, replay and signing rules.
-- [ ] Exercise forward steps, rollback, restart and conflicting duties.
-- [ ] Run three CUDA lanes from genesis with guest synchronization enabled.
-- [ ] Audit every duty, finalized tail, historical signing file and P0 deadline.
+- [x] Align live slot and duty clocks while retaining admission, replay and signing rules.
+- [x] Exercise forward steps, rollback, restart and conflicting duties.
+- [x] Run three CUDA lanes from genesis with guest synchronization enabled.
+- [x] Audit every duty, finalized tail, historical signing file and P0 deadline.

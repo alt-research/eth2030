@@ -1,3 +1,9 @@
+## 2026-12-18 · Silver and signed public 8288 transactions
+
+[Review and evidence](docs/reviews/public8288-s5.md) cover TxPool admission, Builder aggregation, reorg recovery and cross-node import.
+
+The controlled run covered 1280 two second Silver slots from genesis. All 7680 positions passed first read and canonical inclusion. All 7666 PTC acknowledgements matched and the three peers finalized epochs 2 through 38. The four EL streams completed 853 rounds with a maximum interval of 3070.230 ms. On a separate four second chain using the same GPU, both execution clients verified 674 real P0 transactions and the Lighthouse peers finalized epochs 2 through 85. EL2 recorded one 5085 ms interval. The repeat timed out in round 71 and had an eight second P0 block gap. Joint acceptance remains open. The P0 lock, SDK022, historical 8288, signing history and defaults remain unchanged.
+
 ## 2026-12-18 · Silver verifier recovery and producer cadence
 
 [Report](docs/reviews/public8288-s4-cadence.md) and [evidence index](docs/reviews/public8288-s4-cadence.json) for leanVM-gpu `251eeaa7e`. The opt in `--warm` producer passed 767 four stream batches on Metal with 3068 independent v6 and v7 checks. The maximum start interval was 3012.170 ms with no gaps reaching five seconds. All four injected verifier failures recovered. Across 1152 two second slots from genesis, all 6912 voting positions passed first read and earliest canonical inclusion. The VC recorded 6892 PTC acknowledgements. All three peers finalized epochs 2 through 34 consecutively. The previous 992 slot ledger still reproduces both failures. Signing history, defaults, SDK022, historical 8288 and P0 pins were preserved.

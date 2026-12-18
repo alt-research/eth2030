@@ -1328,7 +1328,8 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Silver with canonical public 8288 transactions
 
-- [ ] Review the warm verifier, cadence audit and pinned payload boundaries.
-- [ ] Exercise real transaction admission, candidate selection, proving and independent import.
-- [ ] Test rejection, recovery and compatibility with old and pinned profiles.
-- [ ] Run a longer mixed Metal network and cross check inclusion, deadlines, finality and signing state.
+- [x] Review the warm verifier, cadence audit and pinned payload boundaries.
+- [x] Exercise real transaction admission, candidate selection, proving and independent import.
+- [x] Test rejection, recovery and compatibility with old and pinned profiles.
+- [x] Run a longer mixed Metal network and cross check inclusion, deadlines, finality and signing state.
+- [ ] Demonstrate continuous finality, zero missed votes and all intervals below five seconds together under contention.

@@ -135,11 +135,24 @@ def submit(rpc, raw, tx, deadline):
         return retries
 
 
+def redeliver_missing(rpc, tx, raw):
+    # Only called for acknowledged submissions, well before the next
+    # nonce. Fail closed on ambiguous replies. Never mint a new signature.
+    for node in (1, 2):
+        for method in ("eth_getTransactionReceipt", "eth_getTransactionByHash"):
+            if rpc(node, method, tx) is not None:
+                return False
+    if rpc(2, "eth_sendDependencyWrapper8288", raw) != [tx]:
+        raise ValueError("unexpected redelivery result")
+    return True
+
+
 def exercise(base, root, genesis, producer, keys, rpc, bodies, get, head, evidence):
     evidence.update(public_keys=keys.hex())
     (root/"setup.json").write_text(json.dumps(evidence, indent=2))
     done, abort = Event(), Event()
     rows = []
+    recent = {}
     with subprocess.Popen([base/"workload", "verify", base/"n.nupkg"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as verifier:
         with ThreadPoolExecutor(1) as pool, (root/"submissions").open("x") as log:
@@ -149,12 +162,21 @@ def exercise(base, root, genesis, producer, keys, rpc, bodies, get, head, eviden
                     if audit.done():
                         audit.result()
                         raise ValueError("observer stopped before producer")
+                    # Acknowledged input may disappear from both pools on
+                    # a branch change. Check batch i before sending i+8.
+                    resent = None
+                    if batch >= 8:
+                        old_tx, old_raw = recent.pop(batch-8)
+                        if redeliver_missing(rpc, old_tx, old_raw):
+                            resent = old_tx
+                            print("redelivered", batch-8, old_tx, flush=True)
                     planned = genesis + batch*4 + .65
                     while (left := planned - time.time()) > 0:
                         time.sleep(left)
                     start = time.time()
                     retries = submit(rpc, raw, tx, time.monotonic()+.8)
-                    row = dict(batch=batch, nonce=batch//16, sender=2+batch%16, retries=retries,
+                    recent[batch] = tx, raw
+                    row = dict(batch=batch, redelivered=resent, nonce=batch//16, sender=2+batch%16, retries=retries,
                                tx=tx, signing=h, sent=start, admitted=time.time())
                     print(json.dumps(row), file=log, flush=True)
                     rows.append(row)

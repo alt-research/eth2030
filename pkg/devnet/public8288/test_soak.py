@@ -101,6 +101,22 @@ class CadenceTests(unittest.TestCase):
 
 
 class AdmissionTests(unittest.TestCase):
+    def test_redelivery_only_for_missing_acknowledged_wrapper(self):
+        from unittest.mock import Mock
+        from soak import redeliver_missing
+        for pos in range(4):
+            rpc = Mock(side_effect=[None]*pos + [{"seen": True}])
+            self.assertFalse(redeliver_missing(rpc, "id", "wire"))
+            self.assertEqual(rpc.call_count, pos+1)
+        rpc = Mock(side_effect=[None]*4 + [["id"]])
+        self.assertTrue(redeliver_missing(rpc, "id", "wire"))
+        self.assertEqual(rpc.call_args.args, (2, "eth_sendDependencyWrapper8288", "wire"))
+        for replies in ([None, TimeoutError()], [None]*4 + [TimeoutError()], [None]*4 + [["wrong"]]):
+            rpc = Mock(side_effect=replies)
+            with self.assertRaises((TimeoutError, ValueError)):
+                redeliver_missing(rpc, "id", "wire")
+            self.assertEqual(rpc.call_count, len(replies))
+
     def test_retry_identical_bytes_only_for_definitive_nonce_rejection(self):
         from unittest.mock import Mock, patch
         from soak import submit

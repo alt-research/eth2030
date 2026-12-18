@@ -104,6 +104,8 @@ def reconcile(root, expected, start, stop, coordinator=None):
             selected.setdefault(digest, []).append((datetime.fromisoformat(stamp).timestamp(), node, int(claims)))
     imports = {f"el{i}_accept": accepted_times(log, blocks) for i, log in enumerate(logs, 1)}
     for i,s in enumerate(sends):
+        require(s.get("redelivered") is None or i >= 8 and s["redelivered"] == ids[i-8],
+                "unexpected redelivery")
         require(i == s["batch"] and i//16 == s["nonce"] and s["sender"] == 2+i%16
                 and 0 <= s["retries"] <= 15 and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
     times = []
@@ -135,6 +137,7 @@ def reconcile(root, expected, start, stop, coordinator=None):
         require(series[0] <= start and series[-1] >= stop, f"missing overlap {name}")
     return dict(network=meta, transactions=len(ids), signatures=16*len(ids), peer_admissions=len(admitted),
                 nonce_retries=sum(r["retries"] for r in sends),
+                redeliveries=[r["redelivered"] for r in sends if r.get("redelivered")],
                 blocks=len(blocks), builders=builders, recursive=recursive, first_epoch=epochs[0], last_epoch=epochs[-1],
                 missing_finalized_epochs=missing,
                 last_finalized=checkpoints[-1]["finalized"], last_block=blocks[-1]["block"],

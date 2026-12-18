@@ -1,3 +1,7 @@
+## 2026-12-19 · Signed CUDA forks and Silver vote retries
+
+The [partition report](docs/reviews/public8288-signed-reorg.md) and [captures](docs/reviews/public8288-signed-reorg.json) cover both LIV3/PIP3 assignments. The two clients independently verified the signed branches and the restarted observer retained the displaced proof. Two post-restart wrappers produced one 32-claim block per trial. The reverse run also rejected a bad signature, then admitted the original. The overlapping Silver trial completed 128 duties with two same-slot vote retries and 768 timely positions. Defaults and profile pins are unchanged.
+
 ## 2026-12-19 · Silver cross-slot rollback and VC restart
 
 The [4096-slot report](docs/reviews/public8288-silver-clock-4096.md) and [measurements](docs/reviews/public8288-silver-clock-4096.json) record a missed attestation on rollback at slot 384 and the fresh run after the VC queue fix. All 24,576 positions arrived on time. Epochs 2 through 129 finalized consecutively. The same-chain VC restart retained all 192 keys and progressed through finalized epoch 136. All 2,084 signed P0 wrappers finalized and the largest EL interval was 4.759 seconds. The clock option remains explicit and the P0 lock is unchanged.

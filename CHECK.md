@@ -1363,7 +1363,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Signed CUDA reorg and recovery
 
-- [ ] Exercise signed P0 traffic during a live partition and EL/CL restart.
-- [ ] Verify retained displaced and canonical proofs against reconstructed claims.
-- [ ] Check post-restart multi-wrapper inclusion and four consecutive checkpoints.
-- [ ] Replay synchronized Silver and test live three-device recovery without resetting histories.
+- [x] Exercise signed P0 traffic during a live partition and EL/CL restart.
+- [x] Verify retained displaced and canonical proofs against reconstructed claims.
+- [x] Check post-restart multi-wrapper inclusion and four consecutive checkpoints.
+- [x] Replay synchronized Silver and test live three-device recovery without resetting histories.

@@ -1325,3 +1325,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Test real and simulated overload, rejection and fault recovery.
 - [x] Exercise a longer fresh network with independent v6 and v7 checks.
 - [x] Confirm inclusion, finality, cadence, signer continuity and old profiles.
+
+## Silver with canonical public 8288 transactions
+
+- [ ] Review the warm verifier, cadence audit and pinned payload boundaries.
+- [ ] Exercise real transaction admission, candidate selection, proving and independent import.
+- [ ] Test rejection, recovery and compatibility with old and pinned profiles.
+- [ ] Run a longer mixed Metal network and cross check inclusion, deadlines, finality and signing state.

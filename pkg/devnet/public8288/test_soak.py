@@ -41,6 +41,22 @@ class CanonicalTests(unittest.TestCase):
 
 
 class CadenceTests(unittest.TestCase):
+    def test_first_canonical_import_on_each_node(self):
+        from check_soak import accepted_times, cadence
+        a, b = "0x"+"a"*64, "0x"+"b"*64
+        blocks = [dict(number=1, block=a), dict(number=2, block=b)]
+
+        def event(second, height, digest):
+            return (f'time=2026-01-01T00:00:0{second}.000+08:00 level=INFO '
+                    f'msg="engine_newPayload: accepted" blockNumber={height} blockHash={digest}\n')
+
+        log = event(1, 1, a) + event(2, 1, a) + event(5, 2, a) + event(5, 1, b)
+        with self.assertRaisesRegex(ValueError, "missing canonical"):
+            accepted_times(log, blocks)
+        times = accepted_times(log + event(6, 2, b), blocks)
+        self.assertEqual(cadence(times)["reached_limit_after"], [1])
+
+
     def test_threshold_order_and_invalid_clock(self):
         from check_soak import cadence
         self.assertEqual(cadence([1, 5.999, 10.999, 16])["reached_limit_after"], [2, 3])

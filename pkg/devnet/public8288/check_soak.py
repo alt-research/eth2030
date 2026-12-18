@@ -20,6 +20,18 @@ def cadence(values):
     return dict(max_ms=round(max(gaps)*1000, 3), reached_limit_after=[i+1 for i,g in enumerate(gaps) if g >= 5])
 
 
+def accepted_times(log, blocks):
+    # A duplicate newPayload after a retry cannot cover a slow import.
+    observed = {}
+    for stamp, number, digest in re.findall(
+            r'time=(\S+) level=INFO msg="engine_newPayload: accepted" blockNumber=(\d+) blockHash=(0x[0-9a-f]{64})\b', log):
+        key = (int(number), digest)
+        observed.setdefault(key, datetime.fromisoformat(stamp).timestamp())
+    keys = [(b["number"], b["block"]) for b in blocks]
+    require(all(key in observed for key in keys), "missing canonical newPayload acceptance")
+    return [observed[key] for key in keys]
+
+
 def reconcile(root, expected, start, stop):
     def rows(name):
         return [json.loads(line) for line in (root/name).read_text().splitlines()]
@@ -44,28 +56,31 @@ def reconcile(root, expected, start, stop):
         for stamp, claims, digest in re.findall(
                 r'time=(\S+) level=INFO msg="verified P0 sidecar selection" session=\w+ trees=\d+ claims=(\d+) proof_sha256=([0-9a-f]{64})', log):
             selected.setdefault(digest, []).append((datetime.fromisoformat(stamp).timestamp(), node, int(claims)))
-    accepted = [set(re.findall(r'engine_newPayload: accepted" blockNumber=\d+ blockHash=(0x[0-9a-f]{64})', log)) for log in logs]
+    imports = {f"el{i}_accept": accepted_times(log, blocks) for i, log in enumerate(logs, 1)}
     for i,s in enumerate(sends):
         require(i == s["batch"] and i//16 == s["nonce"] and s["sender"] == 2+i%16
                 and 0 <= s["retries"] <= 15 and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
     times = []
     first = 0
     builders = [0,0]
-    for b in blocks:
+    for index, b in enumerate(blocks):
         require(b["first"] == first and b["transactions"] and 0 < b["size"] <= 1048576
-                and all(b["block"] in node for node in accepted), f"missing import {first}")
+                and b["number"] > 0, f"invalid block {first}")
         candidates = selected.get(b["proof_sha256"], [])
         require(candidates and all(n == len(b["transactions"])*16 for _,_,n in candidates), f"missing selection {first}")
         t, builder, _ = min(candidates)
         builders[builder-1] += 1
         first += len(b["transactions"])
         require(t >= sends[first-1]["sent"], "proof predates submission")
+        require(all(t <= series[index] for series in imports.values()), "import predates selection")
         times.append(t)
     for field in ("block", "proof_sha256", "commitment", "deps"):
         require(len({b[field] for b in blocks}) == len(blocks), f"repeated {field}")
     sent = [r["sent"] for r in sends]
     slots = [meta["genesis_time"]+4*b["slot"] for b in blocks]
-    for name, series in (("submission", sent), ("selection", times), ("inclusion", slots)):
+    traces = dict(submission=sent, admission=[r["admitted"] for r in sends],
+                  selection=times, inclusion=slots, **imports)
+    for name, series in traces.items():
         require(series[0] <= start and series[-1] >= stop, f"missing overlap {name}")
     return dict(network=meta, transactions=len(ids), signatures=16*len(ids), peer_admissions=len(admitted),
                 nonce_retries=sum(r["retries"] for r in sends),
@@ -74,8 +89,7 @@ def reconcile(root, expected, start, stop):
                 inside_silver=dict(submissions=sum(start<=t<stop for t in sent),
                                    selections=sum(start<=t<stop for t in times),
                                    canonical_slots=sum(start<=t<stop for t in slots)),
-                cadence=dict(submission=cadence(sent), admission=cadence([r["admitted"] for r in sends]),
-                             selection=cadence(times), inclusion=cadence(slots)))
+                cadence={name: cadence(series) for name, series in traces.items()})
 
 
 if __name__ == "__main__":

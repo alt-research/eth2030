@@ -513,6 +513,8 @@ with ExitStack() as stack:
         from soak import exercise
         exercise(base, root, t, producer, keys, rpc, bodies, get, head, evidence)
         sys.exit(0)
+    if partition:
+        evidence['negative'] = trial.reject_invalid_signature()
     tx = submit(0)
     print("submitted", tx)
     secondary = {x.name for x in (root / "vc2/validators").glob("0x*")}

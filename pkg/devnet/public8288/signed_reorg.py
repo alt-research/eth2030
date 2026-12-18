@@ -48,6 +48,26 @@ class SignedReorg:
         self.submissions = []
         self.snapshots = {}
 
+    def reject_invalid_signature(self):
+        # The last field of the direct wrapper is the signature list. Change
+        # only its final byte so the RLP, transaction and dependency set match.
+        tx, raw, _ = self.rows[0]
+        corrupt = raw[:-2] + format(int(raw[-2:], 16) ^ 1, "02x")
+        try:
+            self.rpc(2, "eth_sendDependencyWrapper8288", corrupt)
+        except ValueError as exc:
+            error = exc.args[0]
+            reason = "mode5 cryptographic verification rejected: public8288: invalid public input or proof"
+            if not isinstance(error, dict) or error.get("code") != -32603 or error.get("message") != reason:
+                raise
+        else:
+            raise ValueError("invalid signature accepted")
+        for node in (1, 2):
+            for method in ("eth_getTransactionReceipt", "eth_getTransactionByHash"):
+                if self.rpc(node, method, tx) is not None:
+                    raise ValueError("rejected wrapper left transaction state")
+        return dict(tx=tx, code=error["code"], reason=reason)
+
     def send(self, batch):
         if batch != len(self.submissions):
             raise ValueError("unexpected signing batch")

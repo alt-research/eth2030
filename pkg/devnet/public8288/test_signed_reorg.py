@@ -8,7 +8,7 @@ from signed_reorg import SignedReorg, admissions, check_finality, enabled, open_
 class SignedPartitionTests(unittest.TestCase):
     def setUp(self):
         self.ids = ["0x"+str(i)*64 for i in range(4)]
-        self.rows = [(tx, "raw", str(i)) for i, tx in enumerate(self.ids)]
+        self.rows = [(tx, "0xaabb", str(i)) for i, tx in enumerate(self.ids)]
         self.trial = SignedReorg(Path("."), b"keys", self.rows, Mock(), Mock(), Mock())
 
     def test_no_partition_after_candidate_close_or_on_a_stale_head(self):
@@ -67,3 +67,18 @@ class SignedPartitionTests(unittest.TestCase):
         self.trial.rpc.side_effect = [dict(blockNumber="0x2"), dict(transactions=self.ids[2:3])]
         with self.assertRaisesRegex(ValueError, "union"):
             self.trial.audit(2)
+
+    def test_bad_signature_must_be_rejected_without_side_effects(self):
+        reason = "mode5 cryptographic verification rejected: public8288: invalid public input or proof"
+        bad = ValueError(dict(code=-32603, message=reason))
+        with self.assertRaisesRegex(ValueError, "accepted"):
+            self.trial.reject_invalid_signature()
+        self.trial.rpc.side_effect = [ValueError(dict(code=-32603, message="worker offline"))]
+        with self.assertRaisesRegex(ValueError, "worker offline"):
+            self.trial.reject_invalid_signature()
+        self.trial.rpc.side_effect = [bad, None, None, None, {}]
+        with self.assertRaisesRegex(ValueError, "transaction state"):
+            self.trial.reject_invalid_signature()
+        self.trial.rpc.side_effect = [bad] + [None]*4
+        self.assertEqual(self.trial.reject_invalid_signature()["tx"], self.ids[0])
+        self.assertEqual(self.trial.rpc.call_args_list[-5].args[-1], "0xaaba")

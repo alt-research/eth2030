@@ -7,6 +7,8 @@ import math
 from pathlib import Path
 import re
 
+from cuda_service import validate_capture
+
 
 def require(valid, message):
     if not valid:
@@ -79,9 +81,9 @@ def reconcile(root, expected, start, stop, coordinator=None):
         return [json.loads(line) for line in (root/name).read_text().splitlines()]
     meta = json.loads((root/"setup.json").read_text())
     pin = Path(__file__).resolve().parents[2]/"research/public8288/profile.json"
-    require(meta["sha256"]["profile.json"] == hashlib.sha256(pin.read_bytes()).hexdigest()
-            and meta["service"] == Path(__file__).with_name("silver-service.txt").read_text().strip(),
-            "profile or service mismatch")
+    validate_capture(meta)
+    require(meta["sha256"]["profile.json"] == hashlib.sha256(pin.read_bytes()).hexdigest(),
+            "profile mismatch")
     sends, blocks, checkpoints = map(rows, ("submissions", "canonical", "checkpoints"))
     require(0 < start < stop and len(sends) == expected and blocks and checkpoints, "incomplete capture")
     ids = [r["tx"] for r in sends]

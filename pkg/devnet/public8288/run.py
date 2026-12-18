@@ -12,6 +12,8 @@ import sys
 import tempfile
 import time
 from contextlib import ExitStack
+
+import cuda_service
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -31,6 +33,14 @@ if sessions not in ("", "pip3,liv3", "liv3,pip3"):
 revision = (Path("core/public8288/s3-service.txt").read_text().strip()
             if sessions else pin["service"])
 soak = int(os.environ.get("SILVER_8288_BATCHES", "0"))
+cuda = os.environ.get("SILVER_8288_CUDA_BUNDLE")
+artifacts = [
+    service / "services/target/release/leanvm-profiles",
+    service / "services/target/release/leanvm-sidecar",
+    service / "target/protocols/6/metal/profile-prover",
+]
+if cuda is not None:
+    artifacts = cuda_service.bundle_files(cuda, soak)
 if soak:
     if not sessions or soak < 2:
         raise ValueError("use both S3 session modes and at least two signed batches")
@@ -38,12 +48,17 @@ if soak:
     sockets = Path(os.environ["SILVER_8288_RELAYS"]).resolve()
     if not all((sockets / f"node{i}.sock").is_socket() for i in (1, 2)):
         raise ValueError("expected two local 8288 sidecars")
-if (
-    subprocess.check_output(
-        ["git", "-C", service, "rev-parse", "HEAD"], text=True
-    ).strip()
-    != revision
-):
+if cuda is not None:
+    revision = cuda_service.REVISION
+
+
+def source_id(ref):
+    # The demo branch and its merge commit have identical trees.
+    spec = ref + "^{tree}" if cuda is not None else ref
+    return subprocess.check_output(["git", "-C", service, "rev-parse", "--verify", spec], text=True).strip()
+
+
+if source_id("HEAD") != (source_id(revision) if cuda is not None else revision):
     raise ValueError("wrong service revision")
 subprocess.run(
     [
@@ -81,9 +96,7 @@ evidence = {
         for p in [
             base / "el",
             base / "workload",
-            service / "services/target/release/leanvm-profiles",
-            service / "services/target/release/leanvm-sidecar",
-            service / "target/protocols/6/metal/profile-prover",
+            *artifacts,
             cl / "lcli",
             cl / "lighthouse",
             corpus / "profile.json",
@@ -91,6 +104,9 @@ evidence = {
         ]
     },
 }
+if cuda is not None:
+    evidence["backend"] = "cuda"
+    cuda_service.validate_capture(evidence)
 sys.path.insert(0, str(service / "services/profiles"))
 start = runpy.run_path(str(service / "services/profiles/test.py"))["start"]
 
@@ -196,7 +212,7 @@ def el(i):
         sockets / f"node{i}.sock" if soak else (root / "second.sock" if sessions and i == 2 else sock),
         *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
         "--public8288.backend",
-        "metal",
+        evidence.get("backend", "metal"),
         "--public8288.generation",
         "1",
         "--public8288.region",

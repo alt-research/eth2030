@@ -1,0 +1,32 @@
+"""Dedicated remote Revision 3 deployment for signed devnets only."""
+from pathlib import Path
+
+REVISION = "9bcb4e2ccca202f56a4d10dac9a9a9447d6fd865"
+# These are copies of the deployed binaries and the device qualification
+# report. They describe this installation, not the protocol or remote attestation.
+HASHES = {
+    "leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
+    "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+}
+
+
+def bundle_files(path, batches):
+    if not path or batches < 2:
+        raise ValueError("CUDA requires a bundle and the signed two-relay workload")
+    return [Path(path) / name for name in HASHES]
+
+
+def validate_capture(meta):
+    backend = meta.get("backend", "metal")
+    if backend == "metal":
+        if meta["service"] != Path(__file__).with_name("silver-service.txt").read_text().strip():
+            raise ValueError("wrong Silver service")
+        return
+    if backend != "cuda" or meta["service"] != REVISION:
+        raise ValueError("unknown backend or CUDA service")
+    if meta["sessions"] not in (["liv3", "pip3"], ["pip3", "liv3"]):
+        raise ValueError("CUDA requires both session modes")
+    if any(meta["sha256"].get(k) != v for k, v in HASHES.items()):
+        raise ValueError("wrong deployed CUDA bundle")

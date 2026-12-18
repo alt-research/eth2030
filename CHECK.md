@@ -1346,3 +1346,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Validate pre-duty warmup and preserve the independent verifier.
 - [x] Run real Silver validators and signed P0 traffic with isolated mixed streams.
 - [x] Check every voting position, checkpoint, batch deadline and signer record.
+
+## Silver guest clock recovery and automatic synchronization
+
+- [ ] Align live slot and duty clocks while retaining admission, replay and signing rules.
+- [ ] Exercise forward steps, rollback, restart and conflicting duties.
+- [ ] Run three CUDA lanes from genesis with guest synchronization enabled.
+- [ ] Audit every duty, finalized tail, historical signing file and P0 deadline.

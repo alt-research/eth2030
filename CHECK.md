@@ -1360,3 +1360,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Exercise discontinuities, process restarts and signing history protections.
 - [x] Run 4096 Silver duties alongside signed P0 and four v6/v7 streams.
 - [x] Compare finality, clocks, positions, signer records and all six cadence series.
+
+## Signed CUDA reorg and recovery
+
+- [ ] Exercise signed P0 traffic during a live partition and EL/CL restart.
+- [ ] Verify retained displaced and canonical proofs against reconstructed claims.
+- [ ] Check post-restart multi-wrapper inclusion and four consecutive checkpoints.
+- [ ] Replay synchronized Silver and test live three-device recovery without resetting histories.

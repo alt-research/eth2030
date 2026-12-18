@@ -677,6 +677,8 @@ with ExitStack() as stack:
                 }
                 if not any(evidence["verified_selections"].values()):
                     raise RuntimeError("no live verification evidence")
+            if partition:
+                signed_reorg.check_trace(evidence)
             (root / "acceptance.json").write_text(json.dumps(evidence, indent=2) + "\n")
             print("finalized", a)
             break

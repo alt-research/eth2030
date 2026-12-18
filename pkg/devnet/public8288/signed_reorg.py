@@ -138,3 +138,44 @@ class SignedReorg:
             raise ValueError("canonical proof changed across restart")
         print("signed audit", batch, record["slot"], record["proof_sha256"], flush=True)
         return record
+
+
+def check_trace(report):
+    """Bind the requests, two competing payloads and restored history to actual selections."""
+    ids = [row["tx"] for row in report["submissions"]]
+    if len(ids) != 4 or len(set(ids)) != 4 or report["peer_admissions"] != 4:
+        raise ValueError("wrong signed trace size")
+    logs = report["verified_selections"]
+
+    def selected(block, nodes):
+        digest = block["proof_sha256"]
+        claims = 16 * len(block["transactions"])
+        if not re.fullmatch("[0-9a-f]{64}", digest) or not any(
+            f"claims={claims} proof_sha256={digest}" in line
+            for node in nodes for line in logs[str(node)]
+        ):
+            raise ValueError("unmatched builder selection")
+
+    first, winner, pair = report["transactions"]
+    if (first["transactions"] != ids[:1] or winner["transactions"] != ids[1:2]
+            or sorted(pair["transactions"]) != sorted(ids[2:])
+            or not (first["slot"] <= report["before_partition"]["slot"] < winner["slot"]
+                    <= report["convergence"]["slot"] < report["post_restart"]["slot"] < pair["slot"])):
+        raise ValueError("wrong signed inclusion sequence")
+    check_finality({int(k): v for k, v in report["finalized_epochs"].items()}, pair["slot"])
+    branches = report["signed_branches"]
+    if len(branches) != 2 or winner not in branches or branches[0]["block"] == branches[1]["block"]:
+        raise ValueError("winning proof not in fork")
+    for i, branch in enumerate(branches, 1):
+        if branch["transactions"] != ids[1:2] or branch["number"] != winner["number"]:
+            raise ValueError("invalid contested branch")
+        selected(branch, [i])
+    for block in (first, pair):
+        selected(block, [1, 2])
+    displaced = report["displaced"]
+    if len(displaced) != 1 or displaced != report["restored_side_bodies"]:
+        raise ValueError("lost side branch")
+    old = displaced[0]
+    if (old["node"] != 2 or old["old"] != branches[1]["block"] or old["new"] != winner["block"]
+            or old["proof_sha256"] != branches[1]["proof_sha256"]):
+        raise ValueError("wrong observer branch")

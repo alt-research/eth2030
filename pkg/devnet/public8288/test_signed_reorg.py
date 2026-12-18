@@ -82,3 +82,28 @@ class SignedPartitionTests(unittest.TestCase):
         self.trial.rpc.side_effect = [bad] + [None]*4
         self.assertEqual(self.trial.reject_invalid_signature()["tx"], self.ids[0])
         self.assertEqual(self.trial.rpc.call_args_list[-5].args[-1], "0xaaba")
+
+    def test_trace_requires_both_builders_and_same_restarted_side(self):
+        from copy import deepcopy
+        from signed_reorg import check_trace
+
+        def block(name, slot, txs):
+            return dict(block=name, slot=slot, transactions=txs, number=min(slot, 4), proof_sha256=name*64)
+
+        def selection(b):
+            return f'claims={16*len(b["transactions"])} proof_sha256={b["proof_sha256"]}'
+
+        a, b = block("a", 1, self.ids[:1]), block("b", 4, self.ids[1:2])
+        c, d = block("c", 5, self.ids[1:2]), block("d", 14, self.ids[2:])
+        old = [dict(node=2, old="c", new="b", proof_sha256="c"*64)]
+        report = dict(submissions=[dict(tx=x) for x in self.ids], peer_admissions=4,
+                      transactions=[a,b,d], signed_branches=[b,c], displaced=old,
+                      restored_side_bodies=deepcopy(old), before_partition=dict(slot=3),
+                      convergence=dict(slot=7), post_restart=dict(slot=12),
+                      finalized_epochs=dict(enumerate("abcd", 2)),
+                      verified_selections={"1":[selection(a),selection(b)], "2":[selection(c),selection(d)]})
+        check_trace(report)
+        for key, value in [("restored_side_bodies", []), ("post_restart", dict(slot=14)),
+                           ("verified_selections", {"1":[selection(a),selection(b)], "2":[selection(d)]})]:
+            with self.assertRaises(ValueError):
+                check_trace(dict(report, **{key:value}))

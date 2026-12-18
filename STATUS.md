@@ -1,3 +1,7 @@
+## 2026-12-18 · Dedicated CUDA deployment
+
+[Deployment and operations](docs/reviews/public8288-cuda.md) and [measurements](docs/reviews/public8288-cuda.json) cover three private GPU endpoints on leanVM-gpu `9bcb4e2cc`. The 32 signed P0 transactions finalized on both peers, with 512 signatures and no five second cadence breach. The second P40 completed 164 mixed EL calls. The 2080 Ti served 62 Silver fixture requests and six warm Rust recursion tests. Cold verification exceeded a one second budget. Live Silver endurance remains open. SDK022, historic 8288, the P0 profile, signing history and defaults remain unchanged.
+
 ## 2026-12-18 · Silver and signed public 8288 transactions
 
 [Review and evidence](docs/reviews/public8288-s5.md) cover TxPool admission, Builder aggregation, reorg recovery and cross-node import.

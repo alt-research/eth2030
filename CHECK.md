@@ -1336,6 +1336,6 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Revision 3 deployment on the dedicated CUDA hosts
 
-- [ ] Match the upstream service revision, guest identities and experimental client protocols.
-- [ ] Start isolated CUDA endpoints with private relays and check real proofs on each device.
-- [ ] Record measured compatibility and remaining acceptance limits without changing P0 or signer state.
+- [x] Match the upstream service revision, guest identities and experimental client protocols.
+- [x] Start isolated CUDA endpoints with private relays and check real proofs on each device.
+- [x] Record measured compatibility and remaining acceptance limits without changing P0 or signer state.

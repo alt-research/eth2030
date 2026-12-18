@@ -1333,3 +1333,9 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Test rejection, recovery and compatibility with old and pinned profiles.
 - [x] Run a longer mixed Metal network and cross check inclusion, deadlines, finality and signing state.
 - [ ] Demonstrate continuous finality, zero missed votes and all intervals below five seconds together under contention.
+
+## Revision 3 deployment on the dedicated CUDA hosts
+
+- [ ] Match the upstream service revision, guest identities and experimental client protocols.
+- [ ] Start isolated CUDA endpoints with private relays and check real proofs on each device.
+- [ ] Record measured compatibility and remaining acceptance limits without changing P0 or signer state.

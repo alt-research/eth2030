@@ -64,3 +64,16 @@ func TestSignedInput(t *testing.T) {
 		t.Fatal("partial wrapper")
 	}
 }
+
+func TestInterveningSlotForEachPublicNonce(t *testing.T) {
+	for i := uint64(250); i <= 258; i++ {
+		tx, err := candidate(testKeys(), i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		f := tx.Inner().(*types.FrameTx8141)
+		if f.Sender[19] != 2+byte(i%2) || f.Nonce != i/2 {
+			t.Fatalf("sender and nonce mismatch for batch %d", i)
+		}
+	}
+}

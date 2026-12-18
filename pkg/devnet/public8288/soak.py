@@ -94,6 +94,27 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier):
                 first += len(block["transactions"])
 
 
+def submit(rpc, raw, tx, deadline):
+    # Only a definitive pre-admission rejection can be retried. A lost
+    # response may hide a successful submission. Keep the original bytes.
+    retries = 0
+    while True:
+        try:
+            result = rpc(2, "eth_sendDependencyWrapper8288", raw)
+        except ValueError as exc:
+            error = exc.args[0] if exc.args else None
+            if (not isinstance(error, dict) or error.get("code") != -32603
+                    or error.get("message") != "mode5 wrapper not eligible on current pool state: Frame public nonce must match the current sender nonce"
+                    or retries >= 15 or time.monotonic() + .05 >= deadline):
+                raise
+            time.sleep(.05)
+            retries += 1
+            continue
+        if result != [tx]:
+            raise ValueError(("unexpected admission", result, tx))
+        return retries
+
+
 def exercise(base, root, genesis, producer, keys, rpc, bodies, get, head, evidence):
     evidence.update(public_keys=keys.hex())
     (root/"setup.json").write_text(json.dumps(evidence, indent=2))
@@ -104,21 +125,20 @@ def exercise(base, root, genesis, producer, keys, rpc, bodies, get, head, eviden
         with ThreadPoolExecutor(1) as pool, (root/"submissions").open("x") as log:
             audit = pool.submit(observe, root, keys, rows, rpc, bodies, get, head, done, abort, verifier)
             try:
-                for nonce, (tx, raw, h) in enumerate(producer):
+                for batch, (tx, raw, h) in enumerate(producer):
                     if audit.done():
                         audit.result()
                         raise ValueError("observer stopped before producer")
-                    planned = genesis + nonce*4 + 1
+                    planned = genesis + batch*4 + .65
                     while (left := planned - time.time()) > 0:
                         time.sleep(left)
                     start = time.time()
-                    result = rpc(2, "eth_sendDependencyWrapper8288", raw)
-                    if result != [tx]:
-                        raise ValueError(("unexpected admission", result, tx))
-                    row = dict(nonce=nonce, tx=tx, signing=h, sent=start, admitted=time.time())
+                    retries = submit(rpc, raw, tx, time.monotonic()+.8)
+                    row = dict(batch=batch, nonce=batch//2, sender=2+batch%2, retries=retries,
+                               tx=tx, signing=h, sent=start, admitted=time.time())
                     print(json.dumps(row), file=log, flush=True)
                     rows.append(row)
-                    print("admitted", nonce, start-genesis, tx, flush=True)
+                    print("admitted", batch, start-genesis, tx, flush=True)
                 done.set()
                 audit.result()
             finally:

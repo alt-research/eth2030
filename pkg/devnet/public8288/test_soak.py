@@ -56,3 +56,27 @@ class CadenceTests(unittest.TestCase):
                 return dict(receipt, **{field:value})
             with self.assertRaisesRegex(ValueError, "invalid receipt"):
                 check_block(block, 0, bytes(576), [dict(tx="a"),dict(tx="b")], rpc, None, None, None)
+
+
+class AdmissionTests(unittest.TestCase):
+    def test_retry_identical_bytes_only_for_definitive_nonce_rejection(self):
+        from unittest.mock import Mock, patch
+        from soak import submit
+        import time
+
+        nonce = ValueError({"code":-32603,"message":"mode5 wrapper not eligible on current pool state: Frame public nonce must match the current sender nonce"})
+        rpc = Mock(side_effect=[nonce, ["tx"]])
+        with patch("soak.time.sleep"):
+            self.assertEqual(submit(rpc, "wrapper", "tx", time.monotonic()+10), 1)
+        self.assertEqual(rpc.call_args_list[0], rpc.call_args_list[1])
+        for fault, end in ((nonce, 0), (TimeoutError(), 10), (ValueError("unavailable"), 10),
+                           (ValueError({"code":-32603,"message":"wrong signature"}), 10)):
+            rpc = Mock(side_effect=fault)
+            with self.assertRaises(type(fault)):
+                submit(rpc, "wrapper", "tx", time.monotonic()+end)
+            self.assertEqual(rpc.call_count, 1)
+        with patch("soak.time.sleep"):
+            rpc = Mock(side_effect=nonce)
+            with self.assertRaises(ValueError):
+                submit(rpc, "wrapper", "tx", time.monotonic()+10)
+            self.assertEqual(rpc.call_count, 16)

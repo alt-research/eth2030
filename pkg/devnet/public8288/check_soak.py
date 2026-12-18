@@ -46,7 +46,8 @@ def reconcile(root, expected, start, stop):
             selected.setdefault(digest, []).append((datetime.fromisoformat(stamp).timestamp(), node, int(claims)))
     accepted = [set(re.findall(r'engine_newPayload: accepted" blockNumber=\d+ blockHash=(0x[0-9a-f]{64})', log)) for log in logs]
     for i,s in enumerate(sends):
-        require(i == s["nonce"] and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
+        require(i == s["batch"] and i//2 == s["nonce"] and s["sender"] == 2+i%2
+                and 0 <= s["retries"] <= 15 and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
     times = []
     first = 0
     builders = [0,0]
@@ -67,6 +68,7 @@ def reconcile(root, expected, start, stop):
     for name, series in (("submission", sent), ("selection", times), ("inclusion", slots)):
         require(series[0] <= start and series[-1] >= stop, f"missing overlap {name}")
     return dict(network=meta, transactions=len(ids), signatures=16*len(ids), peer_admissions=len(admitted),
+                nonce_retries=sum(r["retries"] for r in sends),
                 blocks=len(blocks), builders=builders, first_epoch=epochs[0], last_epoch=epochs[-1],
                 last_finalized=checkpoints[-1]["finalized"], last_block=blocks[-1]["block"],
                 inside_silver=dict(submissions=sum(start<=t<stop for t in sent),

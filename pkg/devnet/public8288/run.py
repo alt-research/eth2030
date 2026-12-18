@@ -398,6 +398,8 @@ with ExitStack() as stack:
         "balance": "10000000000000000000",
         "code": wallet if soak else "0x60035f5faa",
     }
+    if soak:
+        g["alloc"]["0x" + "00" * 16 + "82880003"] = dict(g["alloc"]["0x" + "00" * 16 + "82880002"])
     (root / "genesis.json").write_text(json.dumps(g))
     el(1)
     follower = el(2)

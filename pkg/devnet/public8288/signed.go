@@ -12,7 +12,7 @@ import (
 
 // Each zero message resolves to the signing hash of this nonce. Sorting the
 // distinct keys also orders the signatures in the Mode 0 wrapper.
-func candidate(keys []byte, nonce uint64) (*types.Transaction, error) {
+func candidate(keys []byte, batch uint64) (*types.Transaction, error) {
 	if len(keys) != 16*36 {
 		return nil, fmt.Errorf("expected 16 public keys")
 	}
@@ -27,13 +27,18 @@ func candidate(keys []byte, nonce uint64) (*types.Transaction, error) {
 		copy(row[22:], key)
 		rows = append(rows, row[:]...)
 	}
-	return types.NewPublic8288Transaction(&types.FrameProof12714{Nonce: nonce, Sender: types.HexToAddress("0x82880002"), ChainID: big.NewInt(8288002), Frames: []types.Frame8141{
-		{Mode: 5, Data: rows, Limits: types.FrameGasLimits{Execution: 16 * types.DependencyExecutionGas8288}},
-		{Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 50000}},
-	}, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(1)}})
+	// Leave a full intervening slot for the previous transaction of each
+	// account to propagate. Never depend on future nonce admission.
+	sender := types.HexToAddress("0x82880002")
+	sender[19] += byte(batch % 2)
+	return types.NewPublic8288Transaction(&types.FrameProof12714{
+		Nonce: batch / 2, Sender: sender, ChainID: big.NewInt(8288002), Frames: []types.Frame8141{
+			{Mode: 5, Data: rows, Limits: types.FrameGasLimits{Execution: 16 * types.DependencyExecutionGas8288}},
+			{Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 50000}},
+		}, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(1)}})
 }
 
-// A local pipe to the devnet signer. No keys enter the node or the service.
+// A local pipe to the devnet signer. No private keys enter the node or the service.
 func stream(in io.Reader, out io.Writer, count uint64) error {
 	keys := make([]byte, 16*36)
 	if _, e := io.ReadFull(in, keys); e != nil {

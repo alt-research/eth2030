@@ -1367,3 +1367,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Verify retained displaced and canonical proofs against reconstructed claims.
 - [x] Check post-restart multi-wrapper inclusion and four consecutive checkpoints.
 - [x] Replay synchronized Silver and test live three-device recovery without resetting histories.
+
+## Silver mixed load after cache cleanup
+
+- [x] Verify both remote branch tips and keep prior runs intact.
+- [ ] Recheck the evidence archive and signing history before and after the run.
+- [ ] Exercise the reversed PIP3/LIV3 pair alongside Silver for 4,096 slots with automatic clock sync and two vote retries.
+- [ ] Compare canonical votes, finality, proof receipts and EL intervals and publish measurements.

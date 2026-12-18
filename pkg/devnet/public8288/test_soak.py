@@ -71,6 +71,18 @@ class CadenceTests(unittest.TestCase):
         self.assertEqual(cadence(times)["reached_limit_after"], [1])
 
 
+    def test_report_checkpoint_jumps_and_straddling_intervals(self):
+        from check_soak import checkpoint_gaps, window_cadence
+        def series(epochs):
+            return [dict(epoch=n, finalized=str(n)) for n in epochs]
+        self.assertEqual(checkpoint_gaps(series([2, 3, 5, 6])), [4])
+        self.assertEqual(checkpoint_gaps(series([3, 4])), [2])
+        for invalid in ([2, 4, 3], [2, 2], []):
+            with self.assertRaises(ValueError):
+                checkpoint_gaps(series(invalid))
+        result = window_cadence([0, 7, 12, 16, 22, 30], 10, 17)
+        self.assertEqual(result, dict(max_ms=6000, reached_limit_after=[2, 4]))
+
     def test_threshold_order_and_invalid_clock(self):
         from check_soak import cadence
         self.assertEqual(cadence([1, 5.999, 10.999, 16])["reached_limit_after"], [2, 3])

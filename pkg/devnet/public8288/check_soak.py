@@ -20,6 +20,23 @@ def cadence(values):
     return dict(max_ms=round(max(gaps)*1000, 3), reached_limit_after=[i+1 for i,g in enumerate(gaps) if g >= 5])
 
 
+def checkpoint_gaps(checkpoints):
+    epochs = [r["epoch"] for r in checkpoints]
+    require(epochs and epochs[0] >= 2 and epochs == sorted(set(epochs))
+            and len(set(r["finalized"] for r in checkpoints)) == len(epochs),
+            "finality regression or repeated checkpoint")
+    return sorted(set(range(2, epochs[-1]+1)).difference(epochs))
+
+
+def window_cadence(series, start, stop):
+    # Include both intervals that straddle a window edge.
+    lo = max(i for i, t in enumerate(series) if t <= start)
+    hi = next(i for i, t in enumerate(series) if t >= stop)
+    result = cadence(series[lo:hi+1])
+    result["reached_limit_after"] = [lo+i for i in result["reached_limit_after"]]
+    return result
+
+
 def accepted_times(log, blocks):
     # A duplicate newPayload after a retry cannot cover a slow import.
     observed = {}
@@ -75,8 +92,8 @@ def reconcile(root, expected, start, stop, coordinator=None):
     for b in blocks:
         require(b["batches"] == [positions[x] for x in b["transactions"]], "wrong signing batch")
     epochs = [r["epoch"] for r in checkpoints]
-    require(epochs == list(range(2,epochs[-1]+1)) and len(set(r["finalized"] for r in checkpoints)) == len(epochs)
-            and blocks[-1]["slot"] < epochs[-1]*8, "incomplete finality")
+    missing = checkpoint_gaps(checkpoints)
+    require(blocks[-1]["slot"] < epochs[-1]*8, "last transaction not finalized")
     logs = [(root/f"el{i}.log").read_text() for i in (1,2)]
     admitted = set(re.findall(r'p0dep wrapper admitted" transactions=\[(0x[0-9a-f]{64})\]', logs[0]))
     require(admitted == set(ids), "missing or foreign P2P transaction")
@@ -119,8 +136,10 @@ def reconcile(root, expected, start, stop, coordinator=None):
     return dict(network=meta, transactions=len(ids), signatures=16*len(ids), peer_admissions=len(admitted),
                 nonce_retries=sum(r["retries"] for r in sends),
                 blocks=len(blocks), builders=builders, recursive=recursive, first_epoch=epochs[0], last_epoch=epochs[-1],
+                missing_finalized_epochs=missing,
                 last_finalized=checkpoints[-1]["finalized"], last_block=blocks[-1]["block"],
-                inside_silver=dict(submissions=sum(start<=t<stop for t in sent),
+                inside_silver=dict(cadence={name: window_cadence(series, start, stop) for name, series in traces.items()},
+                                   submissions=sum(start<=t<stop for t in sent),
                                    selections=sum(start<=t<stop for t in times),
                                    canonical_slots=sum(start<=t<stop for t in slots)),
                 cadence={name: cadence(series) for name, series in traces.items()})
@@ -136,5 +155,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     summary = reconcile(args.root, args.batches, args.start, args.stop, args.coordinator)
     print(json.dumps(summary, indent=2))
-    if any(stat["reached_limit_after"] for stat in summary["cadence"].values()):
-        parser.exit(1, "P0 cadence reached five seconds\n")
+    failed = [name for name, stat in summary["cadence"].items() if stat["reached_limit_after"]]
+    if summary["missing_finalized_epochs"] or failed:
+        parser.exit(1, f"P0 missing finalized epochs {summary['missing_finalized_epochs']}, "
+                       f"cadence reached five seconds on {failed}\n")

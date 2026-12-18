@@ -108,7 +108,7 @@ def launch(name, *args):
             args,
             stdout=f,
             stderr=f,
-            env=dict(os.environ, RAYON_NUM_THREADS="4", RUST_MIN_STACK="33554432"),
+            env=dict(os.environ, RAYON_NUM_THREADS="2" if soak else "4", RUST_MIN_STACK="33554432"),
         )
     stack.callback(stop, proc)
     return proc

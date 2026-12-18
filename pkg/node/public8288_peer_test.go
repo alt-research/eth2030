@@ -1,12 +1,15 @@
 package node
 
 import (
+	"context"
+	"errors"
 	"strings"
 	"testing"
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/p2p"
+	"github.com/eth2030/eth2030/txpool"
 	"github.com/ethereum/go-ethereum/rlp"
 )
 
@@ -93,5 +96,44 @@ func TestPublic8288MissingAndEmptyHistory(t *testing.T) {
 		}
 		a.Close()
 		b.Close()
+	}
+}
+
+func TestPublic8288PeerAdmissionHeadRace(t *testing.T) {
+	stale := errors.Join(txpool.ErrDependencyAdmission, txpool.ErrDependencyHeadChanged)
+	for _, tc := range []struct {
+		first, second, want error
+		cancel              bool
+		calls               int
+	}{
+		{stale, nil, nil, false, 2},
+		{stale, stale, stale, false, 2},
+		{stale, dep.ErrRejected, dep.ErrRejected, false, 2},
+		{stale, nil, context.Canceled, true, 1},
+		{txpool.ErrDependencyAdmission, nil, txpool.ErrDependencyAdmission, false, 1},
+		{dep.ErrUnavailable, nil, dep.ErrUnavailable, false, 1},
+		{nil, nil, nil, false, 1},
+	} {
+		ctx, cancel := context.WithCancel(t.Context())
+		sealed := new(dep.VerifiedWrapper)
+		calls := 0
+		v, err := publicPeerAdmission(ctx, func() (*dep.VerifiedWrapper, error) {
+			calls++
+			if tc.cancel {
+				cancel()
+			}
+			e := tc.first
+			if calls > 1 {
+				e = tc.second
+			}
+			if e != nil {
+				return nil, e
+			}
+			return sealed, nil
+		})
+		cancel()
+		if !errors.Is(err, tc.want) || calls != tc.calls || (v == sealed) != (tc.want == nil) {
+			t.Fatalf("%+v got calls=%d err=%v", tc, calls, err)
+		}
 	}
 }

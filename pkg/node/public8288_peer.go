@@ -135,7 +135,9 @@ func (m *publicNetwork) run(id string, t p2p.Transport) error {
 			case <-ctx.Done():
 				return
 			case raw := <-incoming:
-				v, e := m.node.txPool.AdmitPeerDependencyWrapper(ctx, raw, m.node.dependency8288Runner)
+				v, e := publicPeerAdmission(ctx, func() (*dep.VerifiedWrapper, error) {
+					return m.node.txPool.AdmitPeerDependencyWrapper(ctx, raw, m.node.dependency8288Runner)
+				})
 				if e == nil {
 					select {
 					case p.received <- v.IDs():
@@ -198,6 +200,20 @@ func (m *publicNetwork) run(id string, t p2p.Transport) error {
 			return errors.New("unknown p0dep message")
 		}
 	}
+}
+
+// The sender suppresses duplicate announcements for 30 seconds. If a head
+// change invalidated the admission snapshot before installation, recheck the
+// original wire once against fresh rules and state. Never reuse the old seal.
+func publicPeerAdmission(ctx context.Context, admit func() (*dep.VerifiedWrapper, error)) (*dep.VerifiedWrapper, error) {
+	v, err := admit()
+	if !errors.Is(err, txpool.ErrDependencyHeadChanged) {
+		return v, err
+	}
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
+	return admit()
 }
 
 // Replay the live pool on connection and after journal restore. An original

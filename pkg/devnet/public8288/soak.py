@@ -104,7 +104,10 @@ def submit(rpc, raw, tx, deadline):
         except ValueError as exc:
             error = exc.args[0] if exc.args else None
             if (not isinstance(error, dict) or error.get("code") != -32603
-                    or error.get("message") != "mode5 wrapper not eligible on current pool state: Frame public nonce must match the current sender nonce"
+                    or error.get("message") not in (
+                        "mode5 wrapper not eligible on current pool state: Frame public nonce must match the current sender nonce",
+                        "mode5 wrapper not eligible on current pool state: mode5 wrapper head generation changed; retry",
+                    )
                     or retries >= 15 or time.monotonic() + .05 >= deadline):
                 raise
             time.sleep(.05)

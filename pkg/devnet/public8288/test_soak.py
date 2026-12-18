@@ -38,3 +38,21 @@ class CanonicalTests(unittest.TestCase):
         self.assertEqual(run("a")["size"], 2)
         with self.assertRaises(ValueError):
             run("a")
+
+
+class CadenceTests(unittest.TestCase):
+    def test_threshold_order_and_invalid_clock(self):
+        from check_soak import cadence
+        self.assertEqual(cadence([1, 5.999, 10.999, 16])["reached_limit_after"], [2, 3])
+        for values in ([], [1], [1, 1], [2, 1], [0, float("nan")], [1, float("inf")]):
+            with self.assertRaises(ValueError):
+                cadence(values)
+
+    def test_reject_inconsistent_receipt_in_shared_block(self):
+        block = dict(slot=7, block="A", transactions=["a","b"], deps="d", commitment="c")
+        receipt = dict(transactionHash="b", status="0x1", blockHash="A", transactionIndex="0x1")
+        for field, value in (("transactionHash","c"), ("status","0x0"), ("blockHash","B"), ("transactionIndex","0x0")):
+            def rpc(*args):
+                return dict(receipt, **{field:value})
+            with self.assertRaisesRegex(ValueError, "invalid receipt"):
+                check_block(block, 0, bytes(576), [dict(tx="a"),dict(tx="b")], rpc, None, None, None)

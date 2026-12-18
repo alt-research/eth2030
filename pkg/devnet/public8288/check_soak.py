@@ -1,0 +1,89 @@
+"""Reconcile the private P0 log directory against its exact Silver voting window."""
+import argparse
+from datetime import datetime
+import hashlib
+import json
+import math
+from pathlib import Path
+import re
+
+
+def require(valid, message):
+    if not valid:
+        raise ValueError(message)
+
+
+def cadence(values):
+    require(len(values) >= 2 and all(math.isfinite(v) for v in values), "missing timestamps")
+    gaps = [y-x for x,y in zip(values, values[1:])]
+    require(min(gaps) > 0, "reversed or duplicate timestamp")
+    return dict(max_ms=round(max(gaps)*1000, 3), reached_limit_after=[i+1 for i,g in enumerate(gaps) if g >= 5])
+
+
+def reconcile(root, expected, start, stop):
+    def rows(name):
+        return [json.loads(line) for line in (root/name).read_text().splitlines()]
+    meta = json.loads((root/"setup.json").read_text())
+    pin = Path(__file__).resolve().parents[2]/"research/public8288/profile.json"
+    require(meta["sha256"]["profile.json"] == hashlib.sha256(pin.read_bytes()).hexdigest()
+            and meta["service"] == Path(__file__).with_name("silver-service.txt").read_text().strip(),
+            "profile or service mismatch")
+    sends, blocks, checkpoints = map(rows, ("submissions", "canonical", "checkpoints"))
+    require(0 < start < stop and len(sends) == expected and blocks and checkpoints, "incomplete capture")
+    ids = [r["tx"] for r in sends]
+    require(len(set(ids)) == len(set(r["signing"] for r in sends)) == expected, "repeated claim")
+    require([x for b in blocks for x in b["transactions"]] == ids, "canonical transaction mismatch")
+    epochs = [r["epoch"] for r in checkpoints]
+    require(epochs == list(range(2,epochs[-1]+1)) and len(set(r["finalized"] for r in checkpoints)) == len(epochs)
+            and blocks[-1]["slot"] < epochs[-1]*8, "incomplete finality")
+    logs = [(root/f"el{i}.log").read_text() for i in (1,2)]
+    admitted = set(re.findall(r'p0dep wrapper admitted" transactions=\[(0x[0-9a-f]{64})\]', logs[0]))
+    require(admitted == set(ids), "missing or foreign P2P transaction")
+    selected = {}
+    for node, log in enumerate(logs, 1):
+        for stamp, claims, digest in re.findall(
+                r'time=(\S+) level=INFO msg="verified P0 sidecar selection" session=\w+ trees=\d+ claims=(\d+) proof_sha256=([0-9a-f]{64})', log):
+            selected.setdefault(digest, []).append((datetime.fromisoformat(stamp).timestamp(), node, int(claims)))
+    accepted = [set(re.findall(r'engine_newPayload: accepted" blockNumber=\d+ blockHash=(0x[0-9a-f]{64})', log)) for log in logs]
+    for i,s in enumerate(sends):
+        require(i == s["nonce"] and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
+    times = []
+    first = 0
+    builders = [0,0]
+    for b in blocks:
+        require(b["first"] == first and b["transactions"] and 0 < b["size"] <= 1048576
+                and all(b["block"] in node for node in accepted), f"missing import {first}")
+        candidates = selected.get(b["proof_sha256"], [])
+        require(candidates and all(n == len(b["transactions"])*16 for _,_,n in candidates), f"missing selection {first}")
+        t, builder, _ = min(candidates)
+        builders[builder-1] += 1
+        first += len(b["transactions"])
+        require(t >= sends[first-1]["sent"], "proof predates submission")
+        times.append(t)
+    for field in ("block", "proof_sha256", "commitment", "deps"):
+        require(len({b[field] for b in blocks}) == len(blocks), f"repeated {field}")
+    sent = [r["sent"] for r in sends]
+    slots = [meta["genesis_time"]+4*b["slot"] for b in blocks]
+    for name, series in (("submission", sent), ("selection", times), ("inclusion", slots)):
+        require(series[0] <= start and series[-1] >= stop, f"missing overlap {name}")
+    return dict(network=meta, transactions=len(ids), signatures=16*len(ids), peer_admissions=len(admitted),
+                blocks=len(blocks), builders=builders, first_epoch=epochs[0], last_epoch=epochs[-1],
+                last_finalized=checkpoints[-1]["finalized"], last_block=blocks[-1]["block"],
+                inside_silver=dict(submissions=sum(start<=t<stop for t in sent),
+                                   selections=sum(start<=t<stop for t in times),
+                                   canonical_slots=sum(start<=t<stop for t in slots)),
+                cadence=dict(submission=cadence(sent), admission=cadence([r["admitted"] for r in sends]),
+                             selection=cadence(times), inclusion=cadence(slots)))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("batches", type=int)
+    parser.add_argument("start", type=int)
+    parser.add_argument("stop", type=int)
+    args = parser.parse_args()
+    summary = reconcile(args.root, args.batches, args.start, args.stop)
+    print(json.dumps(summary, indent=2))
+    if any(stat["reached_limit_after"] for stat in summary["cadence"].values()):
+        parser.exit(1, "P0 cadence reached five seconds\n")

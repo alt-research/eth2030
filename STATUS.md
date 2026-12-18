@@ -1,3 +1,7 @@
+## 2026-12-18 · Three-device Silver and Builder acceptance
+
+[Trial report](docs/reviews/public8288-cuda-2048.md) and [measurements](docs/reviews/public8288-cuda-2048.json) cover 2,048 two-second Silver slots with a real VC. All 12,288 positions were present at first read and included on time. Three nodes agreed on finalized epochs 2 through 65. The separate P0 chain finalized 1,060 signed transactions and all six intervals stayed below five seconds. The four-stream v6/v7 load completed 1,364 batches. This result applies to the isolated devices and continuous guest clock used in this trial. The shared Metal gate remains open.
+
 ## 2026-12-18 · Dedicated CUDA deployment
 
 [Deployment and operations](docs/reviews/public8288-cuda.md) and [measurements](docs/reviews/public8288-cuda.json) cover three private GPU endpoints on leanVM-gpu `9bcb4e2cc`. The 32 signed P0 transactions finalized on both peers, with 512 signatures and no five second cadence breach. The second P40 completed 164 mixed EL calls. The 2080 Ti served 62 Silver fixture requests and six warm Rust recursion tests. Cold verification exceeded a one second budget. Live Silver endurance remains open. SDK022, historic 8288, the P0 profile, signing history and defaults remain unchanged.

@@ -12,6 +12,10 @@ Each endpoint runs a separate process with a single visible GPU and a separate m
 
 The service and protocol 9 worker were built on host 16. Existing pinned v6 and v7 CUDA artifacts passed fresh qualification on both P40 devices. The Silver worker targets compute 7.5 and runs on host 80. The retained proofs were independently checked on the Mac. The test verified matching artifacts on both hosts and captured local bundle hashes. The bundle check alone cannot attest a running remote process.
 
+## Live validation
+
+The [2,048-slot run](public8288-cuda-2048.md) adds the live VC, finalized tail and overlapping signed transactions to the original installation checks below.
+
 ## Deployment checks
 
 * The independent four second P0 network used two eth2030 nodes, two Lighthouse nodes and their validators. The sender delivered 32 signed wrappers only to EL2. All 32 reached EL1 through the pool protocol. The two Builders selected 26 and 6 blocks. The observers matched 512 signatures over 32 consecutive finalized blocks with no redelivery or nonce retries. Both peers agreed on epochs 2 through 5.
@@ -19,7 +23,7 @@ The service and protocol 9 worker were built on host 16. Existing pinned v6 and 
 * Four overlapping EL streams completed 41 rounds with 164 independently checked CUDA calls. The largest individual stream interval was 3010.205 ms and the slowest complete round took 946.395 ms. Remote proving used CUDA and the warm local workers used the Metal builds for verification.
 * The Silver workload replayed a public two-signature fixture 62 times at two second intervals. Maximum remote time was 133.436 ms. The slowest sample including local fixture generation and standalone verification took 1202.77 ms from the planned start. These repeated test vectors cannot establish live Silver vote coverage or finality.
 * A separate probe used the actual Silver Rust transport with a one second budget. A cold verifier subprocess timed out at 1029 ms. The cold in-process check also timed out at 1063 ms, including 183 ms of remote work. Calling `lean_vm::setup(2)` before timed requests moved approximately 848 ms of initialization out of the first duty. Six independent warm runs verified both one-vote leaves and a recursive merge using the two stream references. Maximum times including local verification were 180.344 ms for a leaf and 376.608 ms for the merge. This was a probe, with initialization in the probe process. The production VC startup path was unchanged.
-* The Go devnet and public8288 packages and 14 Python tests passed. The full Silver 1280-slot test with live validators and contention has not been repeated on these endpoints. Keep monitoring clock offset because Silver enforces both absolute and relative deadlines. The two remote clocks sampled about 185 ms ahead of the Mac.
+* The Go devnet and public8288 packages and 14 Python tests passed. At installation time the live Silver endurance test was still pending. Keep monitoring clock offset because Silver enforces both absolute and relative deadlines. The two remote clocks sampled about 185 ms ahead of the Mac.
 
 ## Operating the lab
 

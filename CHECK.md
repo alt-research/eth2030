@@ -1342,7 +1342,7 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 
 ## Dedicated CUDA run from Silver genesis through slot 2047
 
-- [ ] Check host space, GPU identities and signing history before launch.
-- [ ] Validate pre-duty warmup and preserve the independent verifier.
-- [ ] Run real Silver validators and signed P0 traffic with isolated mixed streams.
-- [ ] Check every voting position, checkpoint, batch deadline and signer record.
+- [x] Check host space, GPU identities and signing history before launch.
+- [x] Validate pre-duty warmup and preserve the independent verifier.
+- [x] Run real Silver validators and signed P0 traffic with isolated mixed streams.
+- [x] Check every voting position, checkpoint, batch deadline and signer record.

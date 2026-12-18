@@ -1339,3 +1339,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Match the upstream service revision, guest identities and experimental client protocols.
 - [x] Start isolated CUDA endpoints with private relays and check real proofs on each device.
 - [x] Record measured compatibility and remaining acceptance limits without changing P0 or signer state.
+
+## Dedicated CUDA run from Silver genesis through slot 2047
+
+- [ ] Check host space, GPU identities and signing history before launch.
+- [ ] Validate pre-duty warmup and preserve the independent verifier.
+- [ ] Run real Silver validators and signed P0 traffic with isolated mixed streams.
+- [ ] Check every voting position, checkpoint, batch deadline and signer record.

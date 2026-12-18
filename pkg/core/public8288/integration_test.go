@@ -389,3 +389,57 @@ func TestPipelineMetal(t *testing.T) {
 		t.Fatal("restore", st)
 	}
 }
+
+func TestSessionVerificationIsolation(t *testing.T) {
+	records, claims := corpus(t)
+	for _, mode := range []string{"", "pip3", "liv3"} {
+		cfg := liveConfig(t)
+		cfg.Session = mode
+		c := openClient(t, cfg)
+		ctx, cancel := context.WithTimeout(t.Context(), 12*time.Second)
+		defer cancel()
+		if err := c.Ready(ctx); err != nil {
+			t.Fatal(err)
+		}
+		if mode == "" {
+			if c.admission != nil || c.proofCheck != nil {
+				t.Fatal("changed default")
+			}
+			continue
+		}
+		func() {
+			c.local.worker.gate <- struct{}{}
+			defer func() { <-c.local.worker.gate }()
+			if err := c.VerifyRecords(ctx, records); err != nil {
+				t.Fatal(err)
+			}
+			c.admission.gate <- struct{}{}
+			defer func() { <-c.admission.gate }()
+			a := Artifact{claims, fixture(t, "v6.proof")}
+			if err := c.Verify(ctx, a); err != nil {
+				t.Fatal(err)
+			}
+			if err := c.Verify(ctx, Artifact{claims, fixture(t, "v7.proof")}); !errors.Is(err, ErrRejected) {
+				t.Fatal(err)
+			}
+			if err := c.proofCheck.cmd.Process.Kill(); err != nil {
+				t.Fatal(err)
+			}
+			if err := c.Verify(ctx, a); !errors.Is(err, ErrUnavailable) {
+				t.Fatal(err)
+			}
+			if err := c.Verify(ctx, a); err != nil {
+				t.Fatal(err)
+			}
+		}()
+		if err := c.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if err := c.VerifyRecords(ctx, records); !errors.Is(err, ErrUnavailable) {
+			t.Fatal(err)
+		}
+		if err := c.Verify(ctx, Artifact{claims, fixture(t, "v6.proof")}); !errors.Is(err, ErrUnavailable) {
+			t.Fatal(err)
+		}
+	}
+}

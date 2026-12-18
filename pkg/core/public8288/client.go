@@ -55,12 +55,15 @@ type Client struct {
 	finals   int
 	gate     chan struct{}
 	local    *Verifier
-	small    worker
-	conn     *session
-	checked  map[[32]byte]struct{}
-	closed   bool
-	once     sync.Once
-	closeErr error
+	// Session builds can cancel a native check when forkchoice changes.
+	// Keep that process and its queue away from admission and import.
+	admission, proofCheck *worker
+	small                 worker
+	conn                  *session
+	checked               map[[32]byte]struct{}
+	closed                bool
+	once                  sync.Once
+	closeErr              error
 }
 
 // Verifier needs only the pinned local package. It can run without a
@@ -114,7 +117,14 @@ func New(cfg Config) (*Client, error) {
 		return nil, err
 	}
 	small := worker{lib: local.worker.lib, python: local.worker.python, gate: make(chan struct{}, 1)}
-	return &Client{cfg: cfg, gate: make(chan struct{}, 1), local: local, small: small}, nil
+	c := &Client{cfg: cfg, gate: make(chan struct{}, 1), local: local, small: small}
+	if cfg.Session != "" {
+		lane := func() *worker {
+			return &worker{lib: local.worker.lib, python: local.worker.python, gate: make(chan struct{}, 1)}
+		}
+		c.admission, c.proofCheck = lane(), lane()
+	}
+	return c, nil
 }
 
 func (c *Client) Close() error {
@@ -124,6 +134,10 @@ func (c *Client) Close() error {
 		c.closed = true
 		c.disconnect()
 		c.small.close()
+		if c.admission != nil {
+			c.admission.close()
+			c.proofCheck.close()
+		}
 		c.closeErr = c.local.Close()
 	})
 	return c.closeErr
@@ -162,6 +176,10 @@ func canonical(claims []byte) bool {
 // Only completed cryptographic rejections or malformed inputs yield ErrRejected.
 // Prover capacity limits do not determine payload validity.
 func (c *Verifier) Verify(ctx context.Context, a Artifact) error {
+	return c.worker.verify(ctx, a)
+}
+
+func (w *worker) verify(ctx context.Context, a Artifact) error {
 	if len(a.Proof) == 0 || len(a.Proof) > maxProof || !canonical(a.Claims) {
 		return ErrRejected
 	}
@@ -170,7 +188,7 @@ func (c *Verifier) Verify(ctx context.Context, a Artifact) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
-	_, err := c.worker.call(ctx, 'V', a.Claims, a.Proof)
+	_, err := w.call(ctx, 'V', a.Claims, a.Proof)
 	return err
 }
 
@@ -412,11 +430,26 @@ func (c *Client) VerifyRecords(ctx context.Context, records []byte) error {
 			return ErrRejected
 		}
 	}
-	_, err := c.local.worker.call(ctx, 'C', nil, records)
+	w := c.admission
+	if w == nil {
+		w = &c.local.worker
+	}
+	_, err := w.call(ctx, 'C', nil, records)
 	return err
 }
-func (c *Client) Verify(ctx context.Context, a Artifact) error { return c.local.Verify(ctx, a) }
+func (c *Client) Verify(ctx context.Context, a Artifact) error {
+	if c.proofCheck != nil {
+		return c.proofCheck.verify(ctx, a)
+	}
+	return c.local.Verify(ctx, a)
+}
 func (c *Client) Ready(ctx context.Context) error {
-	_, err := c.local.worker.call(ctx, 'C', nil, nil)
-	return err
+	for _, w := range []*worker{&c.local.worker, c.admission, c.proofCheck} {
+		if w != nil {
+			if _, err := w.call(ctx, 'C', nil, nil); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
 }

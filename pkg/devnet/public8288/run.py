@@ -14,6 +14,7 @@ import time
 from contextlib import ExitStack
 
 import cuda_service
+import signed_reorg
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -34,6 +35,7 @@ revision = (Path("core/public8288/s3-service.txt").read_text().strip()
             if sessions else pin["service"])
 soak = int(os.environ.get("SILVER_8288_BATCHES", "0"))
 cuda = os.environ.get("SILVER_8288_CUDA_BUNDLE")
+partition = signed_reorg.enabled(os.environ.get("SILVER_8288_REORG", "0"), soak, cuda)
 artifacts = [
     service / "services/target/release/leanvm-profiles",
     service / "services/target/release/leanvm-sidecar",
@@ -262,6 +264,8 @@ def bn(i):
 
 
 def submit(n):
+    if partition:
+        return trial.send(n)
     raw = subprocess.check_output([base / "workload", str(n)], text=True)
     return rpc(2, "eth_sendDependencyWrapper8288", raw)[0]
 
@@ -341,6 +345,8 @@ def bodies(i, h):
 
 
 def audit(tx):
+    if partition:
+        return trial.audit(trial.ids.index(tx))
     records = []
     vector = json.loads((corpus / "fixtures/vectors.json").read_text())
     for i in (1, 2):
@@ -404,6 +410,8 @@ with ExitStack() as stack:
         producer = signed(base, soak)
         stack.callback(producer.close)
         wallet, keys = next(producer)
+        if partition:
+            trial = signed_reorg.SignedReorg(base, keys, producer, rpc, bodies, get)
     elif sessions:
         sock, _, _ = start(stack, root, "metal", second=True)
     else:
@@ -501,7 +509,7 @@ with ExitStack() as stack:
     )
     print("genesis time", t, "delta", t - time.time())
     wait(peers)
-    if soak:
+    if soak and not partition:
         from soak import exercise
         exercise(base, root, t, producer, keys, rpc, bodies, get, head, evidence)
         sys.exit(0)
@@ -535,6 +543,10 @@ with ExitStack() as stack:
             and a["block"] != b["block"]
         ):
             evidence.update(before_partition=split, branches=[a, b])
+            if partition:
+                evidence["signed_branches"] = [trial.branch(j, 1) for j in (1, 2)]
+                if len({x["block"] for x in evidence["signed_branches"]}) != 2:
+                    raise RuntimeError("signed transaction missing on competing branches")
             print("split", split, a, b)
             connect()
             merged = [a, b]
@@ -549,6 +561,9 @@ with ExitStack() as stack:
                 print("branch", j, x["block"], canonical)
                 if x["block"] != canonical:
                     displaced += 1
+                    if partition:
+                        evidence["displaced"].append(trial.displaced(j, evidence["signed_branches"][j-1]))
+                        continue
                     evidence["displaced"].append(
                         {"node": j, "old": x["block"], "new": canonical}
                     )
@@ -582,8 +597,16 @@ with ExitStack() as stack:
         if a == b and a["number"] > evidence["convergence"]["number"]:
             audit(tx)
             audit(contested)
+            if partition:
+                evidence["restored_side_bodies"] = [
+                    trial.displaced(x["node"], evidence["signed_branches"][x["node"]-1])
+                    for x in evidence["displaced"]]
+                if evidence["restored_side_bodies"] != evidence["displaced"]:
+                    raise RuntimeError("displaced history mismatch after restart")
             evidence.update(post_restart=a)
             second = submit(2)
+            if partition:
+                submit(3)
             print("submitted second", second)
             start_epoch = a["epoch"]
             break
@@ -616,9 +639,14 @@ with ExitStack() as stack:
                 head=a,
                 transactions=[audit(tx), audit(contested), result],
             )
+            if partition:
+                signed_reorg.check_finality(epochs, max(x["slot"] for x in evidence["transactions"]))
+                evidence.update(submissions=trial.submissions,
+                                peer_admissions=signed_reorg.admissions((root/"el1.log").read_text(), trial.ids))
             if sessions:
+                tls = sockets.parent / "builder" if partition else root / "tls"
                 evidence["distinct_client_certificates"] = len({
-                    sha(root / "tls" / role / "cert.pem") for role in ("client", "client2")
+                    sha(tls / role / "cert.pem") for role in ("client", "client2")
                 })
                 evidence["prepared"] = {}
                 for i, mode in enumerate(sessions.split(","), 1):

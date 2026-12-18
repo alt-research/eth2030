@@ -32,7 +32,32 @@ def accepted_times(log, blocks):
     return [observed[key] for key in keys]
 
 
-def reconcile(root, expected, start, stop):
+def recursive_selection(block, logs, coordinator):
+    # AGG3 replies have no LIV3 selection event. Require both the caller's
+    # authenticated GPU digest and the exact built payload on that same EL.
+    require(coordinator is not None, "missing coordinator evidence")
+    tags = [(coordinator/f"client{i}.tag").read_text().strip() for i in (3, 4)]
+    require(len(set(tags)) == 2 and all(re.fullmatch("[0-9a-f]{64}", t) for t in tags),
+            "invalid builder tags")
+    server = (coordinator/"server").read_text()
+    digest = block["proof_sha256"]
+    require(re.fullmatch("[0-9a-f]{64}", digest), "bad proof digest")
+    for node, (log, tag) in enumerate(zip(logs, tags), 1):
+        if not re.search(rf"^final seq=\d+ proof_sha256={digest} peer={tag}$", server, re.M):
+            continue
+        restored = [(datetime.fromisoformat(t).timestamp(), tx, old) for t, tx, old in re.findall(
+            r'time=(\S+) level=INFO msg="restored public P0 transaction" hash=(0x[0-9a-f]{64}) origin=(0x[0-9a-f]{64})', log)
+            if tx in block["transactions"] and old != block["block"]]
+        for stamp, number, h, count in re.findall(
+                r'time=(\S+) level=INFO msg="engine_forkchoiceUpdated: built payload" payloadID=\S+ blockNumber=(\d+) blockHash=(0x[0-9a-f]{64}) txCount=(\d+)\b', log):
+            t = datetime.fromisoformat(stamp).timestamp()
+            if (h == block["block"] and int(number) == block["number"]
+                    and int(count) == len(block["transactions"]) and any(r[0] <= t for r in restored)):
+                return t, node, 16 * len(block["transactions"])
+    raise ValueError("unbound recursive builder proof")
+
+
+def reconcile(root, expected, start, stop, coordinator=None):
     def rows(name):
         return [json.loads(line) for line in (root/name).read_text().splitlines()]
     meta = json.loads((root/"setup.json").read_text())
@@ -62,11 +87,16 @@ def reconcile(root, expected, start, stop):
                 and 0 <= s["retries"] <= 15 and s["sent"] <= s["admitted"] < s["sent"]+5, f"bad admission {i}")
     times = []
     first = 0
+    recursive = []
     builders = [0,0]
     for index, b in enumerate(blocks):
         require(b["first"] == first and b["transactions"] and 0 < b["size"] <= 1048576
                 and b["number"] > 0, f"invalid block {first}")
         candidates = selected.get(b["proof_sha256"], [])
+        if not candidates:
+            candidates = [recursive_selection(b, logs, coordinator)]
+            recursive.append(dict(slot=b["slot"], block=b["block"], proof_sha256=b["proof_sha256"],
+                                  builder=candidates[0][1], transactions=b["transactions"]))
         require(candidates and all(n == len(b["transactions"])*16 for _,_,n in candidates), f"missing selection {first}")
         t, builder, _ = min(candidates)
         builders[builder-1] += 1
@@ -84,7 +114,7 @@ def reconcile(root, expected, start, stop):
         require(series[0] <= start and series[-1] >= stop, f"missing overlap {name}")
     return dict(network=meta, transactions=len(ids), signatures=16*len(ids), peer_admissions=len(admitted),
                 nonce_retries=sum(r["retries"] for r in sends),
-                blocks=len(blocks), builders=builders, first_epoch=epochs[0], last_epoch=epochs[-1],
+                blocks=len(blocks), builders=builders, recursive=recursive, first_epoch=epochs[0], last_epoch=epochs[-1],
                 last_finalized=checkpoints[-1]["finalized"], last_block=blocks[-1]["block"],
                 inside_silver=dict(submissions=sum(start<=t<stop for t in sent),
                                    selections=sum(start<=t<stop for t in times),
@@ -98,8 +128,9 @@ if __name__ == "__main__":
     parser.add_argument("batches", type=int)
     parser.add_argument("start", type=int)
     parser.add_argument("stop", type=int)
+    parser.add_argument("--coordinator", type=Path)
     args = parser.parse_args()
-    summary = reconcile(args.root, args.batches, args.start, args.stop)
+    summary = reconcile(args.root, args.batches, args.start, args.stop, args.coordinator)
     print(json.dumps(summary, indent=2))
     if any(stat["reached_limit_after"] for stat in summary["cadence"].values()):
         parser.exit(1, "P0 cadence reached five seconds\n")

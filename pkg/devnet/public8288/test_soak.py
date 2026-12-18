@@ -98,3 +98,28 @@ class AdmissionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 submit(rpc, "wrapper", "tx", time.monotonic()+10)
             self.assertEqual(rpc.call_count, 16)
+
+
+class RecursiveTests(unittest.TestCase):
+    def test_orphan_requires_same_tenant_digest_recovery_and_payload(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from check_soak import recursive_selection
+        tag, other, proof = "1"*64, "2"*64, "3"*64
+        tx, old, h = ("0x"+n*64 for n in "abc")
+        block = dict(number=5, block=h, transactions=[tx, "second"], proof_sha256=proof)
+        prefix = "time=2026-01-01T00:00:01+00:00 level=INFO "
+        log = (prefix + f'msg="restored public P0 transaction" hash={tx} origin={old}\n'
+               + prefix + f'msg="engine_forkchoiceUpdated: built payload" payloadID=0x42 blockNumber=5 blockHash={h} txCount=2\n')
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for i, key in enumerate((tag, other), 3):
+                (root/f"client{i}.tag").write_text(key)
+            (root/"server").write_text(f"final seq=1 proof_sha256={proof} peer={tag}\n")
+            self.assertEqual(recursive_selection(block, [log, ""], root)[1:], (1, 32))
+            for bad in (log.replace(old, h), log.replace(tx, old), log.replace(h, old),
+                        log.replace("txCount=2", "txCount=1"), log.replace("Number=5", "Number=6")):
+                with self.assertRaises(ValueError):
+                    recursive_selection(block, [bad, log], root)
+            with self.assertRaises(ValueError):
+                recursive_selection(dict(block, proof_sha256="f"*64), [log, log], root)

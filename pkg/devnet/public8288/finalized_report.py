@@ -5,6 +5,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from publication import check_publication
+
 
 def records(lines, tag):
     return [dict(item.split("=", 1) for item in line.split() if "=" in item)
@@ -68,9 +70,15 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
 def report(root):
     def data(name):
         return [json.loads(x) for x in (root/name).read_text().splitlines()]
-    return reconcile(json.loads((root/"setup.json").read_text()), data("submissions"),
-                     data("canonical"), data("checkpoints"),
-                     [(root/f"el{i}.log").read_text().splitlines() for i in (1, 2)])
+    setup = json.loads((root/"setup.json").read_text())
+    engines = [(root/f"el{i}.log").read_text().splitlines() for i in (1, 2)]
+    result = reconcile(setup, data("submissions"), data("canonical"), data("checkpoints"), engines)
+    if setup.get("scheduled"):
+        beacons = [(root/f"bn{i}.log").read_text().splitlines() for i in (1, 2)]
+        delays = check_publication(result["blocks"], beacons, engines)
+        for block in result["blocks"]:
+            block["proposal_delay_ms"] = delays[block["slot"]]
+    return result
 
 
 if __name__ == "__main__":

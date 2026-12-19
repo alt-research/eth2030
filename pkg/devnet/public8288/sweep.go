@@ -31,14 +31,18 @@ func claims(txs []*types.Transaction) ([]byte, error) {
 	return v6.Project(types.PublicUnion(rows))
 }
 
-func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string, limit int, scheduled bool) error {
+func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string, limit int, scheduled, groupsOnly bool) error {
 	const unit = 36 + 5646
-	corpus, e := io.ReadAll(io.LimitReader(in, 1024*unit+1))
+	capacity := 1024
+	if groupsOnly {
+		capacity = maxUsers
+	}
+	corpus, e := io.ReadAll(io.LimitReader(in, int64(capacity*unit+1)))
 	if e != nil {
 		return e
 	}
 	count := len(corpus) / unit
-	if len(corpus)%unit != 0 || limit > count || limit < groupSize || limit&(limit-1) != 0 {
+	if len(corpus)%unit != 0 || limit > count || (groupsOnly && limit != count) || limit < groupSize || limit&(limit-1) != 0 {
 		return fmt.Errorf("invalid corpus or limit")
 	}
 	keys := corpus[:count*36]
@@ -110,6 +114,9 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 		if e = enc.Encode(map[string]any{"kind": "leaf", "first": start, "keys": keys[start*36:][:groupSize*36], "tx": verified.IDs(), "wrapper": child, "bytes": len(proof), "us": elapsed.Microseconds(), "mode0_bytes": len(raw)}); e != nil {
 			return e
 		}
+	}
+	if groupsOnly {
+		return nil
 	}
 	widths := []int{16, 32, 33, 34, 35, 36, 37, 38, 40, 48, 64, 128, 256, 512, 1024}
 	// A short independent run scans every width around the crossover.

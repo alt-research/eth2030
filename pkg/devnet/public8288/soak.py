@@ -71,9 +71,9 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, 
                 deadline = deadline or time.monotonic()+230
                 if time.monotonic() > deadline:
                     raise TimeoutError(("finality or inclusion", first, len(rows), epoch))
-            if first == len(rows):
-                if done.is_set():
-                    return
+            if first == len(rows) and done.is_set():
+                return
+            if first == len(rows) and not multi:
                 continue
             a, b = head(1), head(2)
             if (a["epoch"], a["finalized"]) != (b["epoch"], b["finalized"]):

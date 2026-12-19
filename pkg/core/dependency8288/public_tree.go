@@ -16,10 +16,11 @@ import (
 // The tree belongs to one runner (genesis, verifier and revision). Nodes
 // contain verified proof bytes, never authorizations or secret material.
 type publicTree struct {
-	mu     sync.Mutex
-	nodes  []v6.Artifact // most recent first
-	stop   context.CancelFunc
-	finals int
+	economy *economicState
+	mu      sync.Mutex
+	nodes   []v6.Artifact // most recent first
+	stop    context.CancelFunc
+	finals  int
 }
 
 const (
@@ -174,6 +175,11 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 			return stats, err
 		}
 		n := min(16, len(work))
+		if t.economy != nil && calls == 0 && len(raw) == 0 && len(work) > 16 {
+			// Pay the short merge first. Each later call replaces 16 inputs
+			// with one. E.g. 64 starts with 4 instead of 16, still five calls.
+			n = 2 + (len(work)-2)%15
+		}
 		var batch []byte
 		if len(raw) > 0 {
 			// Emit full direct chunks first, then merge their proofs with the prefix.
@@ -212,6 +218,9 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 		stats.Uploaded += s.Uploaded
 		stats.Restored += s.Restored
 		calls++
+		if t.economy != nil {
+			slog.Info("P2 verified subtree", "inputs", len(part), "claims", len(claims)/72, "proof_bytes", len(proof), "elapsed_us", time.Since(started).Microseconds(), "proof_sha256", fmtHash(proof))
+		}
 		work = append(work[n:], node)
 	}
 	slog.Info("P1 prepared recursive selection", "children", len(children), "calls", calls, "trees", stats.Trees, "elapsed_us", time.Since(started).Microseconds(), "proof_sha256", fmtHash(work[0].Proof))

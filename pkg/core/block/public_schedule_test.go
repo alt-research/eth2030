@@ -23,7 +23,7 @@ func TestScheduledAttempt(t *testing.T) {
 		calls := 0
 		skip := false
 		slot := time.Now().Add(tc.left)
-		_, _, err := scheduledBuild(context.Background(), slot, func(ctx context.Context, fallback bool) (*types.Block, *execution.ProcessResult, error) {
+		_, _, err := scheduledBuild(context.Background(), slot, time.Second, func(ctx context.Context, fallback bool) (*types.Block, *execution.ProcessResult, error) {
 			calls++
 			skip = fallback
 			if fallback {
@@ -49,11 +49,27 @@ func TestScheduledCancellation(t *testing.T) {
 		return nil, nil, c.Err()
 	}
 	for range 2 {
-		if _, _, err := scheduledBuild(ctx, time.Now().Add(time.Minute), build); !errors.Is(err, context.Canceled) {
+		if _, _, err := scheduledBuild(ctx, time.Now().Add(time.Minute), time.Second, build); !errors.Is(err, context.Canceled) {
 			t.Fatal(err)
 		}
 	}
 	if calls != 1 {
 		t.Fatal("retried stale FCU")
+	}
+}
+
+func TestScheduledShortExactWindow(t *testing.T) {
+	parent, cancel := context.WithDeadline(context.Background(), time.Now().Add(950*time.Millisecond))
+	defer cancel()
+	limit, _ := parent.Deadline()
+	_, _, err := scheduledBuild(parent, time.Now().Add(time.Minute), 250*time.Millisecond, func(ctx context.Context, skip bool) (*types.Block, *execution.ProcessResult, error) {
+		d, ok := ctx.Deadline()
+		if skip || !ok || !d.Equal(limit.Add(-200*time.Millisecond)) {
+			t.Fatal("unexpected cutoff", skip, d)
+		}
+		return nil, nil, nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

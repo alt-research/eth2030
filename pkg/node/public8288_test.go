@@ -60,6 +60,16 @@ func TestPublic8288GenesisGate(t *testing.T) {
 	if checkPublic8288(&scheduled, spec.Config, g) == nil || checkPublic8288(&Config{Public8288Scheduled: true}, config.TestConfigHogota, g) == nil {
 		t.Fatal("unguarded recursive scheduling")
 	}
+	economic := cfg
+	economic.Public8288Economic = true
+	economic.Public8288Session = "liv3"
+	if checkPublic8288(&economic, spec.Config, g) == nil || checkPublic8288(&Config{Public8288Economic: true}, config.TestConfigHogota, g) == nil {
+		t.Fatal("economic selection enabled without scheduling or genesis")
+	}
+	economic.Public8288Scheduled = true
+	if err := checkPublic8288(&economic, spec.Config, g); err != nil {
+		t.Fatal(err)
+	}
 	scheduled.Public8288Session = "liv3"
 	if err := checkPublic8288(&scheduled, spec.Config, g); err != nil {
 		t.Fatal(err)

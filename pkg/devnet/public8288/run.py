@@ -229,6 +229,7 @@ def el(i):
         root / "jwt",
         "--experimental.public8288",
         *(["--public8288.scheduled"] if scheduled == "1" else []),
+        *(["--public8288.economic"] if economic == "1" else []),
         "--public8288.package",
         base / "n.nupkg",
         "--public8288.socket",
@@ -431,6 +432,9 @@ batch_file = os.environ.get("S3_MODE1_GROUPS")
 scheduled = os.environ.get("S3_SCHEDULED", "0")
 if scheduled not in ("0", "1") or scheduled == "1" and not batch_file:
     raise ValueError("S3_SCHEDULED requires an isolated Mode 1 workload")
+economic = os.environ.get("S3_ECONOMIC", "0")
+if economic not in ("0", "1") or economic == "1" and scheduled != "1":
+    raise ValueError("economic selection requires P1 scheduling")
 preload = os.environ.get("S3_MODE1_PRELOAD", "0")
 if preload not in ("0", "1") or preload == "1" and (scheduled != "1" or lead < 150 or soak != 64):
     raise ValueError("preload requires P1, 64 groups and at least 150 seconds of lead")
@@ -446,7 +450,13 @@ with ExitStack() as stack:
     if batch_file is not None:
         import batches
         wave = batches.wave_size(os.environ.get("S3_MODE1_WAVE", "2"), soak)
-        keys, groups = batches.load_groups(Path(batch_file), soak)
+        if economic == "1":
+            evidence.update(economic=True)
+        if wave == 0:
+            if scheduled != "1" or preload == "1":
+                raise ValueError("mixed waves require a scheduled streaming chain")
+            evidence.update(mixed=True)
+        keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0)
         batches.check_groups(base, keys, groups)
         evidence["groups_sha256"] = sha(Path(batch_file))
     elif soak:

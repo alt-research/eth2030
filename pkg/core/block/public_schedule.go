@@ -20,7 +20,7 @@ type buildAttempt func(context.Context, bool) (*types.Block, *execution.ProcessR
 // Reserve the end of the lookahead for staging, CL retrieval and publication.
 // On a late request, skip optional proofs instead of extending the slot.
 // The first attempt rolls back its state snapshot before any fallback.
-func scheduledBuild(parent context.Context, slot time.Time, build buildAttempt) (*types.Block, *execution.ProcessResult, error) {
+func scheduledBuild(parent context.Context, slot time.Time, minimum time.Duration, build buildAttempt) (*types.Block, *execution.ProcessResult, error) {
 	if err := parent.Err(); err != nil {
 		return nil, nil, err
 	}
@@ -28,7 +28,7 @@ func scheduledBuild(parent context.Context, slot time.Time, build buildAttempt) 
 		slot = d
 	}
 	deadline := slot.Add(-200 * time.Millisecond)
-	if time.Until(deadline) < time.Second {
+	if time.Until(deadline) < minimum {
 		return build(parent, true)
 	}
 	ctx, cancel := context.WithDeadline(parent, deadline)
@@ -41,7 +41,7 @@ func scheduledBuild(parent context.Context, slot time.Time, build buildAttempt) 
 	return build(parent, true)
 }
 
-func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolReader, txs []*types.Transaction, skip bool) []*types.Transaction {
+func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolReader, txs []*types.Transaction, stamp uint64, skip bool) []*types.Transaction {
 	var ids []types.Hash
 	for _, tx := range txs {
 		if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
@@ -49,6 +49,9 @@ func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolR
 		}
 	}
 	if len(ids) == 0 {
+		if runner.EconomicPublic() {
+			runner.PlanPublic(nil, nil, stamp, time.Time{})
+		}
 		return txs
 	}
 	var keep map[types.Hash]bool
@@ -56,7 +59,11 @@ func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolR
 		if p, ok := pool.(publicInputPool); ok {
 			if w, err := p.Public8288Inputs(ids); err == nil {
 				deadline, _ := ctx.Deadline()
-				keep = runner.BudgetPublic(w, time.Until(deadline))
+				if runner.EconomicPublic() {
+					keep = runner.PlanPublic(w, txs, stamp, deadline)
+				} else {
+					keep = runner.BudgetPublic(w, time.Until(deadline))
+				}
 			}
 		}
 	}

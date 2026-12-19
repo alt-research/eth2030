@@ -24,9 +24,9 @@ def wait_peer(wait, peers, connect):
             connect()
 
 
-def load_groups(path, count):
-    if count < 2 or count > 64 or count & (count - 1):
-        raise ValueError("expected 2..64 groups, power of two")
+def load_groups(path, count, *, extended=False):
+    if count < 2 or count > (256 if extended else 64) or count & (count - 1):
+        raise ValueError("invalid group count or non-power of two")
     groups, keys, seen = [], [], set()
     with path.open("rb") as f:
         for i in range(count):
@@ -62,15 +62,26 @@ def scheduled_lookahead_ms(preload):
 
 
 def wave_size(value, count):
+    if value == "mixed" and count >= 16:
+        return 0
     if value not in ("2", "5") or int(value) > count:
         raise ValueError("expected two or five available Mode 1 groups per wave")
     return int(value)
 
 
+def release_offset(batch, wave):
+    if wave:
+        return 8*(batch//wave)+.65
+    # Every cycle includes a thin wave, a burst and two intermediate loads.
+    # Leave sufficient time for all four wrappers to reach the other peer.
+    cycle, pos = divmod(batch, 10)
+    return 8*(4*cycle+sum(pos >= end for end in (1, 5, 7)))+.25
+
+
 def allocate(genesis, keys, wave=2):
     # At 30k proof gas plus the frame floor per user this forces a split
     # across slots even when all groups arrive together.
-    genesis["gasLimit"] = hex({2: 1_400_000, 5: 2_060_000}[wave])
+    genesis["gasLimit"] = hex({0: 3_000_000, 2: 1_400_000, 5: 2_060_000}[wave])
     for i, key in enumerate(keys):
         address = f"0x{0xa0000000+i:040x}"
         if address in genesis["alloc"]:
@@ -118,7 +129,7 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
             audit = pool.submit(audit_chain)
             try:
                 for batch, (ids, raw) in enumerate(groups):
-                    target = genesis - 110 if evidence.get("preload") else genesis + 8*(batch//wave) + .65
+                    target = genesis - 110 if evidence.get("preload") else genesis + release_offset(batch, wave)
                     time.sleep(max(0, target-time.time()))
                     if audit.done():
                         audit.result()
@@ -143,6 +154,6 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
     combined = sum(len({owners[tx] for tx in b["transactions"]}) > 1 for b in blocks)
     split = sum(len({b["block"] for b in blocks if set(ids).intersection(b["transactions"])}) > 1
                 for ids, _ in groups)
-    if not combined or not split:
+    if not combined or (not split and wave):
         raise ValueError(("missing cross-group recursion or pruning", combined, split))
     print("finalized users", len(rows), "combined blocks", combined, "split groups", split, flush=True)

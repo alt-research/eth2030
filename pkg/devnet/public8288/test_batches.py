@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 
-from batches import allocate, load_groups, paced_reader, scheduled_lookahead_ms, wait_peer, wave_size
+from batches import release_offset, allocate, load_groups, paced_reader, scheduled_lookahead_ms, wait_peer, wave_size
 from soak import submit
 
 
@@ -28,6 +28,17 @@ class BatchTests(unittest.TestCase):
     def load(self):
         self.path.write_text("".join(json.dumps(row)+"\n" for row in self.rows))
         return load_groups(self.path, 2)
+
+    def test_mixed_release_and_limits(self):
+        self.assertEqual(wave_size("mixed", 64), 0)
+        self.assertEqual([release_offset(i, 0) for i in range(11)],
+                         [.25]+[8.25]*4+[16.25]*2+[24.25]*3+[32.25])
+        self.assertEqual(release_offset(4, 2), 16.65)
+        for count in (128, 256, 512):
+            with self.assertRaises(ValueError):
+                load_groups(self.path, count)
+        with self.assertRaises(ValueError):
+            load_groups(self.path, 512, extended=True)
 
     def test_alloc_and_exact_admission(self):
         keys, groups = self.load()

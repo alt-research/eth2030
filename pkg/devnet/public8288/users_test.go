@@ -12,8 +12,8 @@ import (
 )
 
 func TestIndependentUsers(t *testing.T) {
-	keys := make([]byte, 1024*36)
-	for i := 0; i < 1024; i++ {
+	keys := make([]byte, maxUsers*36)
+	for i := 0; i < maxUsers; i++ {
 		binary.BigEndian.PutUint32(keys[i*36:], uint32(i+1))
 	}
 	txs, e := users(keys)
@@ -37,7 +37,7 @@ func TestIndependentUsers(t *testing.T) {
 	if _, err := dep.EncodePublicWrapper(txs[:17], nil, []byte{1}); err == nil {
 		t.Fatal("exceeded wrapper bound")
 	}
-	b := retained{Multi: true, Keys: keys, Transactions: []types.Hash{txs[1000].Hash(), txs[2].Hash()}}
+	b := retained{Multi: true, Keys: keys, Transactions: []types.Hash{txs[maxUsers-1].Hash(), txs[2].Hash()}}
 	if rows, err := b.entries(); err != nil || len(rows) != 180 {
 		t.Fatal(err)
 	}

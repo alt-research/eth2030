@@ -19,12 +19,12 @@ func main() {
 		}
 		return
 	}
-	if len(os.Args) == 5 && (os.Args[1] == "sweep" || os.Args[1] == "sweep-p1") {
+	if len(os.Args) == 5 && (os.Args[1] == "sweep" || os.Args[1] == "sweep-p1" || os.Args[1] == "groups-p2") {
 		n, err := strconv.Atoi(os.Args[4])
 		if err != nil {
 			panic(err)
 		}
-		if err := sweep(context.Background(), os.Stdin, os.Stdout, os.Args[2], os.Args[3], n, os.Args[1] == "sweep-p1"); err != nil {
+		if err := sweep(context.Background(), os.Stdin, os.Stdout, os.Args[2], os.Args[3], n, os.Args[1] == "sweep-p1", os.Args[1] == "groups-p2"); err != nil {
 			panic(err)
 		}
 		return

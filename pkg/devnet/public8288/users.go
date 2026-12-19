@@ -15,8 +15,11 @@ import (
 
 const groupSize = 16
 
+// A long replay can stream four inventories without increasing live pool limits.
+const maxUsers = 4096
+
 func userCandidate(key []byte, index int) (*types.Transaction, error) {
-	if len(key) != 36 || bytes.Equal(key, make([]byte, 36)) || index < 0 || index >= 1024 {
+	if len(key) != 36 || bytes.Equal(key, make([]byte, 36)) || index < 0 || index >= maxUsers {
 		return nil, fmt.Errorf("invalid user %d", index)
 	}
 	var row types.PublicDependency
@@ -33,8 +36,8 @@ func userCandidate(key []byte, index int) (*types.Transaction, error) {
 // The signer sorts by public key, independently of the wrapper's tx hash order.
 func users(keys []byte) ([]*types.Transaction, error) {
 	n := len(keys) / 36
-	if n < groupSize || n > 1024 || n&(n-1) != 0 || n*36 != len(keys) {
-		return nil, fmt.Errorf("expected 16..1024 keys, power of two")
+	if n < groupSize || n > maxUsers || n&(n-1) != 0 || n*36 != len(keys) {
+		return nil, fmt.Errorf("expected 16..4096 keys, power of two")
 	}
 	txs := make([]*types.Transaction, n)
 	for i := range txs {
@@ -52,7 +55,7 @@ func users(keys []byte) ([]*types.Transaction, error) {
 }
 
 func hashes(in io.Reader, out io.Writer) error {
-	keys, err := io.ReadAll(io.LimitReader(in, 1024*36+1))
+	keys, err := io.ReadAll(io.LimitReader(in, maxUsers*36+1))
 	if err != nil {
 		return err
 	}

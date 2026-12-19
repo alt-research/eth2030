@@ -13,13 +13,16 @@ import (
 
 func checkPublic8288(cfg *Config, c *config.ChainConfig, g *types.Block) error {
 	if !c.IsPublic8288() {
-		if cfg.Public8288Scheduled || cfg.Public8288FreshPipeline || cfg.Public8288Session != "" || cfg.ExperimentalPublic8288 || cfg.Public8288Package != "" || cfg.Public8288Socket != "" || cfg.Public8288Backend != "" || cfg.Public8288Region != "" || cfg.Public8288Generation != 0 {
+		if cfg.Public8288Economic || cfg.Public8288Scheduled || cfg.Public8288FreshPipeline || cfg.Public8288Session != "" || cfg.ExperimentalPublic8288 || cfg.Public8288Package != "" || cfg.Public8288Socket != "" || cfg.Public8288Backend != "" || cfg.Public8288Region != "" || cfg.Public8288Generation != 0 {
 			return errors.New("public8288 flags require the independent P0 genesis")
 		}
 		return nil
 	}
 	if cfg.Public8288FreshPipeline && cfg.Public8288Session != "pip3" {
 		return errors.New("fresh pipeline control requires pip3")
+	}
+	if cfg.Public8288Economic && !cfg.Public8288Scheduled {
+		return errors.New("public8288.economic requires scheduled selection")
 	}
 	if cfg.Public8288Scheduled && cfg.Public8288Session == "" {
 		return errors.New("public8288.scheduled requires liv3 or pip3")
@@ -43,6 +46,9 @@ func openPublic8288(cfg *Config, g *types.Block) (*dependency8288.Runner, error)
 	newRunner := dependency8288.NewPublicRunner
 	if cfg.Public8288Scheduled {
 		newRunner = dependency8288.NewScheduledPublicRunner
+	}
+	if cfg.Public8288Economic {
+		newRunner = dependency8288.NewEconomicPublicRunner
 	}
 	return newRunner(v6.Config{FreshPipeline: cfg.Public8288FreshPipeline, Session: cfg.Public8288Session, Package: cfg.Public8288Package, Socket: cfg.Public8288Socket, Region: [32]byte(region), Generation: cfg.Public8288Generation, Backend: cfg.Public8288Backend, Scope: g.Hash(), CacheDir: cfg.ResolvePath("proof-cache")})
 }

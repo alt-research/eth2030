@@ -158,7 +158,11 @@ func (b *BlockBuilder) BuildBlockWithResult(parent *types.Header, attrs *BuildBl
 func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *types.Header, attrs *BuildBlockAttributes) (*types.Block, *execution.ProcessResult, error) {
 	// Never shorten mandatory inclusion processing or change the legacy path.
 	if attrs != nil && len(attrs.InclusionListTxs) == 0 && b.config != nil && b.config.IsPublic8288() && dependency8288.LocalXMSSRunner(b.dependency8288Runner).ScheduledPublic() {
-		return scheduledBuild(ctx, time.Unix(int64(attrs.Timestamp), 0), func(attempt context.Context, skip bool) (*types.Block, *execution.ProcessResult, error) {
+		minimum := time.Second
+		if dependency8288.LocalXMSSRunner(b.dependency8288Runner).EconomicPublic() {
+			minimum = 250 * time.Millisecond
+		}
+		return scheduledBuild(ctx, time.Unix(int64(attrs.Timestamp), 0), minimum, func(attempt context.Context, skip bool) (*types.Block, *execution.ProcessResult, error) {
 			return b.buildAttempt(attempt, parent, attrs, true, skip)
 		})
 	}
@@ -342,7 +346,7 @@ func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, a
 	allSorted := orderBuilderTransactions(append(regularTxs, validBlobTxs...), header.BaseFee, gas.BlobBaseFeeForHeader(b.config, header))
 
 	if scheduled {
-		allSorted = limitPublicCandidates(ctx, dependency8288.LocalXMSSRunner(b.dependency8288Runner), b.txPool, allSorted, skip)
+		allSorted = limitPublicCandidates(ctx, dependency8288.LocalXMSSRunner(b.dependency8288Runner), b.txPool, allSorted, header.Time, skip)
 	}
 
 	// Partition transactions into non-conflicting groups for parallel execution
@@ -1238,6 +1242,7 @@ func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header,
 			}
 			if len(proof) > 0 {
 				finished := time.Now()
+				dependency8288.LocalXMSSRunner(b.dependency8288Runner).ObservePublicBuild(body.Transactions, proof, ext)
 				slog.Info("P0 builder timing", "number", header.Number, "proof_sha256", fmt.Sprintf("%x", sha256.Sum256(proof)),
 					"inputs_us", selected.Sub(started).Microseconds(), "aggregate_us", aggregated.Sub(selected).Microseconds(),
 					"attach_us", attached.Sub(aggregated).Microseconds(), "block_verify_us", finished.Sub(attached).Microseconds(),

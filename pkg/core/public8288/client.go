@@ -432,12 +432,23 @@ func (c *Client) cached(claims []byte) []byte {
 		return nil
 	}
 	defer f.Close()
-	b, err := io.ReadAll(io.LimitReader(f, int64(len(id)+maxProof+1)))
-	if err != nil || len(b) <= len(id) || len(b) > len(id)+maxProof || !bytes.HasPrefix(b, id) {
+	return readCacheSlot(f, id)
+}
+
+// A direct-mapped collision is common on a fresh sequence of blocks. Read
+// only the scoped digest before spending the selection budget on proof I/O.
+func readCacheSlot(r io.Reader, id []byte) []byte {
+	var header [sha256.Size]byte
+	if _, err := io.ReadFull(r, header[:]); err != nil || !bytes.Equal(header[:], id) {
 		return nil
 	}
-	return b[len(id):]
+	b, err := io.ReadAll(io.LimitReader(r, maxProof+1))
+	if err != nil || len(b) == 0 || len(b) > maxProof {
+		return nil
+	}
+	return b
 }
+
 func (c *Client) store(claims, proof []byte) {
 	if c.cfg.CacheDir == "" {
 		return

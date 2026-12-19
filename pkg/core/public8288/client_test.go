@@ -255,3 +255,22 @@ func TestScopeAndBoundedCache(t *testing.T) {
 		t.Fatal("cross-scope cache hit")
 	}
 }
+
+func TestCacheCollisionSkipsProofBody(t *testing.T) {
+	id := bytes.Repeat([]byte{1}, 32)
+	body := bytes.Repeat([]byte{2}, maxProof)
+	reader := bytes.NewReader(append(bytes.Clone(id), body...))
+	wrong := bytes.Clone(id)
+	wrong[len(wrong)-1] ^= 1
+	if readCacheSlot(reader, wrong) != nil || reader.Len() != maxProof {
+		t.Fatal("cache collision consumed proof bytes")
+	}
+	for _, data := range [][]byte{id[:31], id, append(append(bytes.Clone(id), body...), 1)} {
+		if readCacheSlot(bytes.NewReader(data), id) != nil {
+			t.Fatal("accepted malformed cache slot", len(data))
+		}
+	}
+	if got := readCacheSlot(bytes.NewReader(append(bytes.Clone(id), body...)), id); !bytes.Equal(got, body) {
+		t.Fatal("rejected maximum-sized cached proof")
+	}
+}

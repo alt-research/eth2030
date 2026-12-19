@@ -1400,3 +1400,7 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 ### P0 recovery evidence
 
 - [x] Distinguish GET3 inventory reuse from a hit on SEL3 after a new PRE3 upload and join each timeout to its canonical block.
+
+### P0 cache collision review
+
+- [ ] Reject unrelated scoped cache headers before reading proof bodies. Exercise short reads, restart and size bounds.

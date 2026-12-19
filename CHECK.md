@@ -1428,3 +1428,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Compare the recorded P0 branches with the current 8288, 8141 and propagation drafts.
 - [x] Reconcile both signed captures and distinguish GPU preparation from selection, recursive traffic and Silver.
 - [x] Build a shareable offline evidence page and check that its figures match the closed captures.
+
+## Public8288 P0 multi-user batch sweep
+
+- [ ] Check the pinned dependency limits and existing Builder selection and relay behavior.
+- [ ] Add independent signed transactions, Mode 1 groups, recursive selection and pruning checks.
+- [ ] Exercise malformed input, changing candidates, gas and history boundaries.
+- [ ] Measure 16 through 1024 signatures with three GPUs and check finality, proof sizes and prior histories.

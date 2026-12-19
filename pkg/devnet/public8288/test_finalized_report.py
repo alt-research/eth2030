@@ -43,3 +43,20 @@ class FinalizedReportTests(unittest.TestCase):
         self.checkpoints.append(dict(epoch=4, finalized="gap"))
         with self.assertRaisesRegex(ValueError, "finality"):
             self.read()
+
+
+class PreloadTests(unittest.TestCase):
+    def test_full_preload_needs_two_independent_timely_roots(self):
+        from finalized_report import preload_roots
+        proof = "a"*64
+        ready = ("time=1970-01-01T00:00:01.500Z P1 prepared recursive selection "
+                 f"children=64 calls=2 trees=9 elapsed_us=1200000 proof_sha256={proof}")
+        trace = (f"P0 aggregation timing proof_sha256={proof} success=true "
+                 "ops=AGG3 uploaded=0 small_cpu=false trees=5")
+        good = [ready, trace]
+        self.assertEqual([x["ready_ms"] for x in preload_roots([good, good], 2)], [500]*2)
+        for bad in ([ready], [trace], [ready.replace("64 ", "63 "), trace],
+                    [ready.replace("01.500", "02.000"), trace],
+                    [ready, trace.replace("AGG3", "SEL3")], [ready, trace, trace]):
+            with self.assertRaises(ValueError):
+                preload_roots([good, bad], 2)

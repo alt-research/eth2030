@@ -3,6 +3,7 @@ import json
 import re
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from publication import check_publication
@@ -67,12 +68,44 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
                 proof_bytes=sum(b["size"] for b in blocks), blocks=samples)
 
 
+def preload_roots(engines, genesis):
+    """Require a locally checked 64-group root per EL before slot zero."""
+    roots = []
+    if len(engines) != 2:
+        raise ValueError("missing preload peer")
+    for logs in engines:
+        ready = []
+        for row in records(logs, "P1 prepared recursive selection"):
+            if row["children"] != "64":
+                continue
+            stamp = datetime.fromisoformat(row["time"].replace("Z", "+00:00"))
+            if stamp.tzinfo is None or stamp.timestamp() >= genesis:
+                continue
+            proof = row["proof_sha256"]
+            calls = [x for x in records(logs, "P0 aggregation timing")
+                     if x["proof_sha256"] == proof and x["success"] == "true"
+                     and x["ops"] == "AGG3" and x["uploaded"] == "0"
+                     and x["small_cpu"] == "false" and int(x["trees"]) > 0]
+            if len(calls) == 1 and re.fullmatch("[0-9a-f]{64}", proof):
+                ready.append(dict(sha256=proof, ready_ms=round((genesis-stamp.timestamp())*1000),
+                                  calls=int(row["calls"]), trees=int(row["trees"]),
+                                  elapsed_us=int(row["elapsed_us"])))
+        if not ready:
+            raise ValueError("unverified or late preload root")
+        roots.append(ready[0])
+    return roots
+
+
 def report(root):
     def data(name):
         return [json.loads(x) for x in (root/name).read_text().splitlines()]
     setup = json.loads((root/"setup.json").read_text())
     engines = [(root/f"el{i}.log").read_text().splitlines() for i in (1, 2)]
     result = reconcile(setup, data("submissions"), data("canonical"), data("checkpoints"), engines)
+    if setup.get("preload"):
+        if not setup.get("scheduled") or result["users"] != 1024:
+            raise ValueError("invalid preload setup")
+        result["preload_roots"] = preload_roots(engines, setup["genesis_time"])
     if setup.get("scheduled"):
         beacons = [(root/f"bn{i}.log").read_text().splitlines() for i in (1, 2)]
         delays = check_publication(result["blocks"], beacons, engines)

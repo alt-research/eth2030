@@ -1383,3 +1383,10 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 - [x] Bound contention on the final path and exercise cancellation, cache and session compatibility.
 - [x] Isolate the three CUDA services by physical core and compare LIV3, PIP3 and mixed sessions.
 - [x] Reconcile every interval against the strict five-second gate and retain the original archives.
+
+## P0 timeout review and 4,096-slot mixed run
+
+- [ ] Review late inventory recovery, switching and CPU masks and exercise regressions.
+- [ ] Start fresh Silver signers with preserved prior evidence and an independently signed P0 chain.
+- [ ] Reconcile all 4,096 duties, both EL imports, mixed CUDA streams and consecutive finality.
+- [ ] Archive the stopped chain, compare signing history and report any failed gates.

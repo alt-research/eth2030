@@ -8,11 +8,14 @@ import re
 import time
 
 
-def hold_until(genesis, now, *, expire=False):
+def hold_until(genesis, now, *, expire=False, publication_race=False):
     # The signed producer starts at +650 ms. Selection normally starts
     # at about +2700 ms. Never hold consecutive batches.
     batch, offset = divmod(now - genesis, 4)
     target = 3.20 if expire else 2.85
+    if publication_race:
+        # Alternate a late in-flight reply with a lost reply after cancellation.
+        target = 3.20 if batch % 8 == 3 else 3.60
     if batch >= 0 and batch % 4 == 3 and .65 <= offset < target:
         return int(batch), genesis + 4 * batch + target
     return None
@@ -26,7 +29,7 @@ async def frame(reader):
     return header + await reader.readexactly(size)
 
 
-async def relay(node, reader, writer, upstream, log, held, expire):
+async def relay(node, reader, writer, upstream, log, held, expire, publication_race):
     remote, out = await asyncio.open_unix_connection(upstream)
     pending = set()
 
@@ -46,7 +49,7 @@ async def relay(node, reader, writer, upstream, log, held, expire):
                 pending.remove(key)
                 match = re.search(r"^genesis time (\d+)", log.read_text(), re.M)
                 now = time.time()
-                delay = hold_until(int(match[1]), now, expire=expire) if match else None
+                delay = hold_until(int(match[1]), now, expire=expire, publication_race=publication_race) if match else None
                 if data[28:32] == bytes(4) and delay and delay[0] not in held:
                     batch, target = delay
                     held.add(batch)
@@ -70,7 +73,7 @@ async def relay(node, reader, writer, upstream, log, held, expire):
         out.close()
 
 
-async def serve(directory, upstream, log, expire=False):
+async def serve(directory, upstream, log, expire=False, publication_race=False):
     os.umask(0o077)
     directory.mkdir()
     servers = []
@@ -79,7 +82,7 @@ async def serve(directory, upstream, log, expire=False):
         name = f"node{i}.sock"
 
         async def accept(reader, writer, node=i, path=upstream/name):
-            await relay(node, reader, writer, path, log, batches[node], expire)
+            await relay(node, reader, writer, path, log, batches[node], expire, publication_race)
 
         servers.append(await asyncio.start_unix_server(accept, directory/name))
     await asyncio.gather(*(server.serve_forever() for server in servers))
@@ -89,5 +92,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("directory", "upstream", "log"):
         parser.add_argument(key, type=Path)
-    parser.add_argument("--expire", action="store_true", help="hold PRE3 past the final join budget")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--expire", action="store_true", help="hold PRE3 past the soft join budget")
+    mode.add_argument("--publication-race", action="store_true", help="alternate soft and hard expiry")
     asyncio.run(serve(**vars(parser.parse_args())))

@@ -131,6 +131,7 @@ type Blockchain struct {
 	// a mutable db), this copy is never mutated after construction and is
 	// safe to use as a re-execution base at any point in the chain's life.
 	execGenesisState *state.MemoryStateDB
+	indexedGenesis   bool
 
 	// gcMode is forwarded from the genesis statedb (archive or full) so that
 	// reorg() can materialise a MemoryStateDB back into a TrieStateDB.
@@ -310,6 +311,11 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 	}
 	if err == nil && existing != hash {
 		return nil, fmt.Errorf("%w: genesis mismatch: database=%x configured=%s", ErrInvalidChain, existing, hash)
+	}
+	if !overlayConfigured && opts.Dependency8288Runner.EconomicPublic() {
+		if err := bc.indexEconomicGenesis(); err != nil {
+			return nil, fmt.Errorf("index public8288 genesis: %w", err)
+		}
 	}
 	if errors.Is(err, rawdb.ErrNotFound) {
 		// Fresh start: persist genesis and set head pointers.
@@ -1345,6 +1351,41 @@ func (bc *Blockchain) StateAtRoot(root types.Hash) (state.StateDB, error) {
 	return result, err
 }
 
+// Pay the one-time cost of materializing thousands of funded P2 accounts
+// before the first proposal. Only immutable history is indexed here. Never
+// write a head pointer or mark a new block as execution validated.
+func (bc *Blockchain) indexEconomicGenesis() error {
+	root := bc.genesis.Root()
+	if bc.execGenesisState.GetRoot() != root {
+		return block.ErrInvalidStateRoot
+	}
+	available, err := state.HistoryStateAvailable(bc.db, root)
+	if err != nil {
+		return err
+	}
+	if !available {
+		batch := bc.db.NewBatch()
+		if err := state.StoreTrieHistory(bc.db, batch, root, bc.execGenesisState.Copy()); err != nil {
+			return err
+		}
+		if err := batch.Write(); err != nil {
+			return err
+		}
+	}
+	if _, err := state.OpenTrieHistory(context.Background(), bc.db, root); err != nil {
+		return err
+	}
+	bc.indexedGenesis = true
+	return nil
+}
+
+func (bc *Blockchain) executionGenesis(ctx context.Context) (state.StateDB, error) {
+	if bc.indexedGenesis {
+		return state.OpenTrieHistory(ctx, bc.db, bc.genesis.Root())
+	}
+	return bc.execGenesisState.Copy(), nil
+}
+
 // StateAtBlock returns the state after executing up to the given block.
 // This is public for use by external packages (e.g. core/block).
 // CanQuicklyGetState returns true if the state for the given block can be
@@ -1426,7 +1467,7 @@ func (bc *Blockchain) StateAtBlockContext(ctx context.Context, blk *types.Block)
 		return nil, ErrStateNotFound
 	}
 	if blk.Hash() == bc.genesis.Hash() {
-		return bc.execGenesisState.Copy(), nil
+		return bc.executionGenesis(ctx)
 	}
 	if !bc.HasValidatedBlock(blk.Hash()) {
 		return nil, fmt.Errorf("%w: block is not execution validated", ErrStateNotFound)
@@ -1457,7 +1498,7 @@ func (bc *Blockchain) replayStateContext(ctx context.Context, blk *types.Block, 
 		return nil, ErrStateNotFound
 	}
 	if blk.Hash() == bc.genesis.Hash() {
-		return bc.execGenesisState.Copy(), nil
+		return bc.executionGenesis(ctx)
 	}
 	if !startup && !bc.HasValidatedBlock(blk.Hash()) {
 		return nil, fmt.Errorf("%w: block is not execution validated", ErrStateNotFound)

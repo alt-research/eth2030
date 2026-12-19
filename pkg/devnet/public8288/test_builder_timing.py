@@ -22,6 +22,19 @@ class BuilderTimingTests(unittest.TestCase):
         self.assertEqual(result["duration_us"]["builder_total"]["max"], 112)
         self.assertEqual(result["duration_us"]["prepare_upload"]["max"], 20)
 
+    def test_timeout_selection_hit_can_follow_upload(self):
+        for ops, sent, restored in [("GET3", 0, 16), ("GET3,PRE3,SEL3", 16, 0),
+                                    ("GET3,SEL3", 1, 15)]:
+            final = self.final.replace("prepared=exact", "prepared=none").replace(
+                "decision=joined", f"decision=timeout uploaded={sent} restored={restored}").replace("ops=SEL3", "ops="+ops)
+            result = summarize(self.meta, self.blocks, [final+self.build, ""])
+            self.assertEqual(result["remote_hit"], {"true": 1})
+            self.assertEqual(result["timeout_recoveries"], [
+                dict(number=5, producer=1, configured="pip3", session="LIV3", ops=ops,
+                     uploaded=sent, restored=restored, wait_us=70, remote_us=10, upload_us=0, total_us=94)])
+            with self.assertRaises(ValueError):
+                summarize(self.meta, self.blocks, [final.replace("uploaded="+str(sent), "uploaded=-1")+self.build, ""])
+
     def test_transitions_use_receipt_times_and_count_exact_limit(self):
         def receipt(second, mode, digest):
             return (f'time=2026-12-19T12:00:{second:02}+00:00 level=INFO msg="verified P0 sidecar selection" '

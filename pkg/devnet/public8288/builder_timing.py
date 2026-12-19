@@ -74,7 +74,7 @@ def summarize(meta, blocks, logs):
                 prepared.add((node, row["snapshot"]))
             else:
                 finals.setdefault((node, row["proof_sha256"]), row)
-    samples = []
+    samples, recoveries = [], []
     for b in blocks:
         digest = b["proof_sha256"]
         nodes = [i for i in (0, 1) if (b["number"], digest, i) in builders]
@@ -87,6 +87,14 @@ def summarize(meta, blocks, logs):
             require((node, final["snapshot"]) in prepared, "missing local preparation")
         if meta.get("session_control"):
             require(final["session"] == meta["sessions"][node].upper(), "control changed mode")
+        if final["decision"] == "timeout":
+            # remote_hit refers to the final proof. SEL3 can hit a ticket
+            # created by an expensive re-upload in the very same selection.
+            counters = {key: int(final[key]) for key in
+                        ("uploaded", "restored", "wait_us", "remote_us", "upload_us", "total_us")}
+            require(min(counters.values()) >= 0, "invalid recovery counters")
+            recoveries.append(dict(number=b["number"], producer=node+1, configured=final["configured"],
+                                   session=final["session"], ops=final["ops"], **counters))
         samples.append((node, final, build))
     require(len(samples) > 0, "empty capture")
     timings = {}
@@ -99,7 +107,7 @@ def summarize(meta, blocks, logs):
         for key in "gate validate remote connect inventory upload total".split():
             timings["prepare_"+key] = quantiles(int(row[key+"_us"]) for row in preparations)
     routes = [(node, row["proof_sha256"], row["session"]) for node, row, _ in samples]
-    return dict(blocks=len(samples), failures=dict(failed), duration_us=timings,
+    return dict(blocks=len(samples), timeout_recoveries=recoveries, failures=dict(failed), duration_us=timings,
                 transitions=transitions(logs, routes) if len(routes) > 1 else {},
                 preparations=len(preparations),
                 actual_sessions=dict(Counter(f"el{node+1}/{row['session']}" for node, row, _ in samples)),

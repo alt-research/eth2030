@@ -1399,4 +1399,4 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 
 ### P0 recovery evidence
 
-- [ ] Distinguish GET3 inventory reuse from a hit on SEL3 after a new PRE3 upload and join each timeout to its canonical block.
+- [x] Distinguish GET3 inventory reuse from a hit on SEL3 after a new PRE3 upload and join each timeout to its canonical block.

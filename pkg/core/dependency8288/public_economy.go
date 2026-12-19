@@ -3,6 +3,7 @@ package dependency8288
 import (
 	"bytes"
 	"log/slog"
+	"slices"
 	"sync"
 	"time"
 
@@ -131,18 +132,47 @@ func (s *economicState) snapshot(live map[types.Hash][]types.PublicDependency, s
 	return s.sizes, aged
 }
 
-func (t *publicTree) estimate(children []v6.Artifact, raw []byte, selected map[types.PublicDependency]bool, sizes [6]int, n int) economicChoice {
-	// Use precisely the compaction paths available to the final prover.
-	var work []v6.Artifact
+// The estimator only needs record identifiers. Keep views over immutable
+// seals instead of copying the signatures for every alternative prefix.
+type economicRecords struct {
+	seen   map[[72]byte]bool
+	leaves []v6.Artifact
+}
+
+func (r *economicRecords) add(raw []byte) {
+	if len(raw) == 0 {
+		return
+	}
+	if r.seen == nil {
+		r.seen = make(map[[72]byte]bool)
+	}
+	for d := raw; len(d) > 0; d = d[5718:] {
+		k := [72]byte(d)
+		if !r.seen[k] {
+			r.seen[k] = true
+			r.leaves = append(r.leaves, v6.Artifact{Claims: d[:72:72]})
+		}
+	}
+}
+
+func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types.PublicDependency]bool, sizes [6]int, n int) economicChoice {
+	// Mirror compact and reuseRecords without materializing their raw output.
+	var work, raw []v6.Artifact
 	switch {
-	case len(raw) == 0:
+	case len(direct) == 0:
 		work = t.compact(children, true)
 	case len(children) == 0:
-		raw, work = t.reuseRecords(raw, true)
+		for _, a := range t.compact(direct, true) {
+			if len(a.Proof) == 0 {
+				raw = append(raw, a)
+			} else {
+				work = append(work, a)
+			}
+		}
 	default:
-		work = children
+		work, raw = children, direct
 	}
-	units := len(work) + (len(raw)/5718+15)/16
+	units := len(work) + (len(raw)+15)/16
 	count := len(selected)
 	c := economicChoice{origins: n, claims: count, work: units}
 	if units == 0 || units > maxColdChildren {
@@ -163,10 +193,10 @@ func (t *publicTree) estimate(children []v6.Artifact, raw []byte, selected map[t
 		}
 	}
 	c.covered = count
-	for d := raw; len(d) > 0; d = d[5718:] {
+	for _, a := range raw {
 		var row types.PublicDependency
 		row[18], row[19], row[20], row[21] = 0x81, 0xa3, 36, 32
-		copy(row[22:], d[:68])
+		copy(row[22:], a.Claims[:68])
 		if selected[row] {
 			c.covered--
 		}
@@ -182,20 +212,28 @@ func (t *publicTree) estimate(children []v6.Artifact, raw []byte, selected map[t
 
 // PlanPublic never takes IDs from a cached node. The original seals may
 // include mined transactions, so intersect them with the live IDs first.
-func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp uint64, deadline time.Time) map[types.Hash]bool {
+func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time) map[types.Hash]bool {
 	keep := make(map[types.Hash]bool)
 	if !r.EconomicPublic() {
 		return keep
 	}
 	start := time.Now()
 	live := make(map[types.Hash][]types.PublicDependency)
-	for _, tx := range txs {
+	gas := make(map[types.Hash]types.FrameGasBudget)
+	priority := make(map[types.Hash]int)
+	for pos, tx := range txs {
 		if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
 			rows, err := f.PublicDependencies()
 			if err != nil {
 				return keep
 			}
+			b, err := f.GasBudget()
+			if err != nil {
+				return keep
+			}
 			live[tx.Hash()] = rows
+			gas[tx.Hash()] = b
+			priority[tx.Hash()] = pos
 		}
 	}
 	if len(live) > MaxScheduledTransactions {
@@ -203,31 +241,58 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 	}
 	sizes, aged := r.tree.economy.snapshot(live, stamp)
 	selected := map[types.PublicDependency]bool{}
+	// An exact root cannot be priced as a cache hit when the block must
+	// trim its statement. Reserve each transaction's maximum first, then
+	// refund to the minimum execution charge as in frame processing. This
+	// is an optimistic frontier. Actual gas and non-dependency transactions
+	// are still accounted for by the normal Builder and final proof check.
+	gasLimitInitial := gasLimit
+	var admitted []types.Hash
+	var cuts []int
 	var options []economicChoice
 	var children []v6.Artifact
-	var raw []byte
-	for i, w := range wrappers[:min(64, len(wrappers))] {
+	var direct economicRecords
+	for _, w := range wrappers[:min(64, len(wrappers))] {
 		o := w.Origin()
 		if o == nil || o.public == nil {
 			return keep
 		}
-		for _, id := range o.ids {
+		before := len(admitted)
+		// An origin is sealed in hash order. Respect the Builder's ordering
+		// inside a gas-limited origin without mutating the seal.
+		ids := slices.Clone(o.ids)
+		slices.SortFunc(ids, func(a, b types.Hash) int { return priority[a] - priority[b] })
+		for _, id := range ids {
+			b, ok := gas[id]
+			if !ok || b.ExecutionReservation > gasLimit || b.StateReservation > gasLimitInitial {
+				continue
+			}
+			gasLimit -= max(b.Intrinsic, b.CalldataFloor)
+			admitted = append(admitted, id)
+			delete(gas, id)
 			for _, row := range live[id] {
 				selected[row] = true
 			}
 		}
+		if len(admitted) == before {
+			continue
+		}
+		cuts = append(cuts, len(admitted))
 		if time.Until(deadline) < 250*time.Millisecond || len(selected) > maxPreparedClaims {
 			break
 		}
 		if a := o.public.child; len(a.Proof) > 0 {
 			children = append(children, a)
 		}
-		raw = append(raw, o.public.records...)
+		direct.add(o.public.records)
 		if len(selected) == 0 {
 			continue
 		}
-		c := r.tree.estimate(children, raw, selected, sizes, i+1)
+		c := r.tree.estimate(children, direct.leaves, selected, sizes, len(cuts))
 		options = append(options, c)
+		if gasLimit < types.DependencyProofGas8288 {
+			break
+		}
 	}
 	remaining := time.Until(deadline)
 	cooling := r.tree.economy.cooling(time.Now())
@@ -236,13 +301,11 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 		budget = min(remaining, 300*time.Millisecond)
 	}
 	best := chooseEconomic(options, budget, aged)
-	for _, w := range wrappers[:best.origins] {
-		for _, id := range w.Origin().ids {
-			if _, ok := live[id]; ok {
-				keep[id] = true
-			}
+	if best.origins > 0 {
+		for _, id := range admitted[:cuts[best.origins-1]] {
+			keep[id] = true
 		}
 	}
-	slog.Info("P2 economic selection", "timestamp", stamp, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", remaining.Microseconds(), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
+	slog.Info("P2 economic selection", "timestamp", stamp, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep
 }

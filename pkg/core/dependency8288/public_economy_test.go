@@ -3,6 +3,7 @@ package dependency8288
 import (
 	"bytes"
 	"context"
+	"math/big"
 	"slices"
 	"testing"
 	"time"
@@ -90,12 +91,18 @@ func TestEconomicPreparedCoverage(t *testing.T) {
 		if direct {
 			branch, records = nil, raw
 		}
-		choice := tree.estimate(branch, records, selected, [6]int{}, 4)
+		var directSet economicRecords
+		directSet.add(records)
+		directSet.add(records)
+		if len(directSet.leaves) != len(records)/5718 {
+			t.Fatal("double charge")
+		}
+		choice := tree.estimate(branch, directSet.leaves, selected, [6]int{}, 4)
 		if choice.work != 1 || choice.proofBytes != len(root.Proof) || choice.covered != 64 || !choice.fits(250*time.Millisecond) || choice.fits(249*time.Millisecond) {
 			t.Fatal(choice)
 		}
 		delete(selected, rows[0])
-		if c := tree.estimate(branch, records, selected, [6]int{}, 4); c.fits(250*time.Millisecond) || c.claims != 63 {
+		if c := tree.estimate(branch, directSet.leaves, selected, [6]int{}, 4); c.fits(250*time.Millisecond) || c.claims != 63 {
 			t.Fatal("prune budget", c)
 		}
 		selected[rows[0]] = true
@@ -133,5 +140,80 @@ func TestEconomicColdAndRecovery(t *testing.T) {
 	cold := tree.estimate(treeFixture(5), nil, nil, [6]int{}, 5)
 	if cold.fits(2450*time.Millisecond) || !cold.fits(3200*time.Millisecond) {
 		t.Fatal(cold)
+	}
+}
+
+// Price a full root and a gas-forced prune of that same root separately.
+// Digests and frame budgets are real. Dummy proofs only exercise planning.
+func TestEconomicGasLimitedRoot(t *testing.T) {
+	tree := &publicTree{economy: new(economicState)}
+	runner := &Runner{tree: tree}
+	var ws []*VerifiedWrapper
+	var txs []*types.Transaction
+	var children []v6.Artifact
+	var floor, reservation uint64
+	for g := 0; g < 4; g++ {
+		w := &VerifiedWrapper{valid: true, public: &publicMaterial{}}
+		var rows []types.PublicDependency
+		for i := 0; i < 16; i++ {
+			id := byte(1 + len(txs))
+			row := types.PublicDependency{18: 0x81, 19: 0xa3, 20: 36, 21: 32, 22: id}
+			tx, err := types.NewPublic8288Transaction(&types.FrameProof12714{
+				Sender: types.Address{19: id}, ChainID: big.NewInt(8288002),
+				Frames: []types.Frame8141{
+					{Mode: 5, Data: row[:], Limits: types.FrameGasLimits{Execution: types.DependencyExecutionGas8288}},
+					{Mode: 1, Flags: 3, Limits: types.FrameGasLimits{Execution: 50000}}},
+				Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000), MaxPriorityFeePerGas: big.NewInt(1)}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			f := tx.Inner().(*types.FrameTx8141)
+			b, err := f.GasBudget()
+			if err != nil {
+				t.Fatal(err)
+			}
+			floor, reservation = max(b.Intrinsic, b.CalldataFloor), b.ExecutionReservation
+			deps, err := f.PublicDependencies()
+			if err != nil {
+				t.Fatal(err)
+			}
+			rows = append(rows, deps...)
+			txs = append(txs, tx)
+			w.ids = append(w.ids, tx.Hash())
+		}
+		claims, err := v6.Project(types.PublicUnion(rows))
+		if err != nil {
+			t.Fatal(err)
+		}
+		w.public.child = v6.Artifact{Claims: claims, Proof: make([]byte, 170000)}
+		ws = append(ws, w)
+		children = append(children, w.public.child)
+	}
+	slices.Reverse(ws[2].ids)
+	tree.nodes = []v6.Artifact{{Claims: publicUnion(children), Proof: make([]byte, 206000)}}
+	for _, tc := range []struct {
+		limit    uint64
+		ms, want int
+	}{
+		{63*floor + reservation, 600, 64},
+		{63*floor + reservation - 1, 600, 0},
+		{39*floor + reservation, 1600, 40},
+		{39*floor + reservation - 1, 1600, 39},
+		{31*floor + reservation, 2300, 0},
+		{reservation - 1, 2300, 0},
+	} {
+		selected := runner.PlanPublic(ws, txs, 100, tc.limit, time.Now().Add(time.Duration(tc.ms)*time.Millisecond))
+		if len(selected) != tc.want {
+			t.Fatal(tc, len(selected))
+		}
+		for j, tx := range txs {
+			if selected[tx.Hash()] != (j < tc.want) {
+				t.Fatal("wrong prefix", tc, j)
+			}
+		}
+	}
+	tree.nodes = nil
+	if got := runner.PlanPublic(ws, txs, 100, 39*floor+reservation, time.Now().Add(1600*time.Millisecond)); len(got) != 0 {
+		t.Fatal("priced uncached prune as prepared")
 	}
 }

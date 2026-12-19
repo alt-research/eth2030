@@ -346,7 +346,7 @@ func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, a
 	allSorted := orderBuilderTransactions(append(regularTxs, validBlobTxs...), header.BaseFee, gas.BlobBaseFeeForHeader(b.config, header))
 
 	if scheduled {
-		allSorted = limitPublicCandidates(ctx, dependency8288.LocalXMSSRunner(b.dependency8288Runner), b.txPool, allSorted, header.Time, skip)
+		allSorted = limitPublicCandidates(ctx, dependency8288.LocalXMSSRunner(b.dependency8288Runner), b.txPool, allSorted, header.Time, header.GasLimit, skip)
 	}
 
 	// Partition transactions into non-conflicting groups for parallel execution

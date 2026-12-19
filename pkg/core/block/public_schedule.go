@@ -41,7 +41,7 @@ func scheduledBuild(parent context.Context, slot time.Time, minimum time.Duratio
 	return build(parent, true)
 }
 
-func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolReader, txs []*types.Transaction, stamp uint64, skip bool) []*types.Transaction {
+func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolReader, txs []*types.Transaction, stamp, gasLimit uint64, skip bool) []*types.Transaction {
 	var ids []types.Hash
 	for _, tx := range txs {
 		if f, ok := tx.Inner().(*types.FrameTx8141); ok && f.HasDependencyFrames8288() {
@@ -50,7 +50,7 @@ func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolR
 	}
 	if len(ids) == 0 {
 		if runner.EconomicPublic() {
-			runner.PlanPublic(nil, nil, stamp, time.Time{})
+			runner.PlanPublic(nil, nil, stamp, gasLimit, time.Now())
 		}
 		return txs
 	}
@@ -60,7 +60,7 @@ func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolR
 			if w, err := p.Public8288Inputs(ids); err == nil {
 				deadline, _ := ctx.Deadline()
 				if runner.EconomicPublic() {
-					keep = runner.PlanPublic(w, txs, stamp, deadline)
+					keep = runner.PlanPublic(w, txs, stamp, gasLimit, deadline)
 				} else {
 					keep = runner.BudgetPublic(w, time.Until(deadline))
 				}

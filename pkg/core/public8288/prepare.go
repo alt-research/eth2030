@@ -69,7 +69,6 @@ func (c *Client) inventoryCall(ctx context.Context, s *session, id [32]byte, n i
 	if err != nil || trees != 0 || c.pendingLeaf == nil || *c.pendingLeaf != id {
 		return data, trees, err
 	}
-	c.pendingLeaf = nil
 	reply := data
 	if op == "GET3" {
 		if len(data) < 4 || string(data[:4]) != "MIS3" {
@@ -96,6 +95,15 @@ func (c *Client) inventoryCall(ctx context.Context, s *session, id [32]byte, n i
 		}
 	}
 	return data, trees, nil
+}
+
+// Consume the snapshot hint only once the inventory has been restored.
+// Cancellation during the probe or a lost second reply still leaves the
+// original PRE3 unresolved. A different snapshot cannot resolve it.
+func (c *Client) inventoryRestored(id [32]byte) {
+	if c.pendingLeaf != nil && *c.pendingLeaf == id {
+		c.pendingLeaf = nil
+	}
 }
 
 func validInventory(reply []byte, n int) bool {
@@ -155,6 +163,7 @@ func (c *Client) restore(ctx context.Context, s *session, id [32]byte, records [
 		t.tickets = append(t.tickets, ticket...)
 	}
 	s.table = t
+	c.inventoryRestored(id)
 	return nil
 }
 

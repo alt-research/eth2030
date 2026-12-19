@@ -330,3 +330,64 @@ func TestLostPRE3ReplyDoesNotRepeatLeaf(t *testing.T) {
 		t.Fatal(err, stats)
 	}
 }
+
+func TestInventoryProbeInterruptedTwice(t *testing.T) {
+	raw, _ := corpus(t)
+	for _, op := range []string{"INV3", "GET3"} {
+		for _, fault := range []string{"cancel", "lost second reply", "malformed"} {
+			t.Run(op+"/"+fault, func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					id := sha256.Sum256(raw)
+					c := &Client{cfg: Config{Session: "liv3", Backend: "cuda"}, pendingLeaf: &id}
+					ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+					defer cancel()
+					probes := 0
+					s := scripted(t, func(req []byte) []byte {
+						probes++
+						if probes == 2 {
+							return nil
+						}
+						miss := make([]byte, 18)
+						if op == "GET3" {
+							miss = append([]byte("MIS3"), miss...)
+						}
+						if fault == "malformed" {
+							miss = miss[:len(miss)-1]
+						}
+						return response(req, 0, 0, miss)
+					})
+					if fault == "cancel" {
+						time.AfterFunc(20*time.Millisecond, cancel)
+					}
+					_, _, err := c.inventoryCall(ctx, s, id, 16, op, nil)
+					if fault == "cancel" && !errors.Is(err, context.Canceled) ||
+						fault == "lost second reply" && !errors.Is(err, errDisconnected) {
+						t.Fatal(err)
+					}
+					if !c.recoverInventory(id) {
+						t.Fatal("incomplete inventory consumed PRE3 recovery")
+					}
+					count := 0
+					next := scripted(t, func(req []byte) []byte {
+						count++
+						if string(req[:4]) != "INV3" || count > 2 {
+							t.Error("unexpected duplicate upload")
+							return nil
+						}
+						inv := make([]byte, 18)
+						if count == 2 {
+							inv[16], inv[17] = 255, 255
+						}
+						return response(req, 0, 0, inv)
+					})
+					retry, stop := context.WithTimeout(t.Context(), time.Second)
+					defer stop()
+					var stats Stats
+					if err := c.fill(retry, next, id, raw, &stats); err != nil || stats.Uploaded != 0 || stats.Restored != 16 || c.pendingLeaf != nil {
+						t.Fatal(err, stats)
+					}
+				})
+			})
+		}
+	}
+}

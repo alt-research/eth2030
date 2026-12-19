@@ -201,5 +201,8 @@ func (c *Client) liveSelection(ctx context.Context, s *session, output, records 
 		}
 		return bytes.Clone(s.verified), nil
 	}
+	if s.table != nil && s.table.id == id {
+		c.inventoryRestored(id)
+	}
 	return data[24:], nil
 }

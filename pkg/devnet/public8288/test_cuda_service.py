@@ -4,7 +4,7 @@ import hashlib
 from signed import native_library, workload_seeds
 from pathlib import Path
 
-from cuda_service import HASHES, REVISION, bundle_files, local_workers, validate_capture
+from cuda_service import HASHES, REVISION, bundle_files, genesis_lead, local_workers, validate_capture
 
 
 class DeploymentTests(unittest.TestCase):
@@ -24,6 +24,16 @@ class DeploymentTests(unittest.TestCase):
         for os, arch in [("Linux", "i686"), ("Windows", "arm64")]:
             with self.assertRaises(ValueError):
                 native_library(os, arch)
+
+    def test_genesis_lead(self):
+        self.assertEqual(genesis_lead(None, None, 0, False), 40)
+        self.assertEqual(genesis_lead("120", "bundle", 12, False), 120)
+        for value in ["", "39", "301", "nan", "-1"]:
+            with self.assertRaises(ValueError):
+                genesis_lead(value, "bundle", 12, False)
+        for args in [(None, 12, False), ("bundle", 1, False), ("bundle", 12, True)]:
+            with self.assertRaises(ValueError):
+                genesis_lead("120", *args)
 
     def test_local_worker_bounds(self):
         self.assertEqual(local_workers(None, None, 0, False), {})

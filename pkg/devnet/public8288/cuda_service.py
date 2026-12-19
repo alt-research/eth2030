@@ -46,3 +46,15 @@ def validate_capture(meta):
     validate_sessions(meta["sessions"], meta.get("session_control"))
     if any(meta["sha256"].get(k) != v for k, v in HASHES.items()):
         raise ValueError("wrong deployed CUDA bundle")
+
+
+def genesis_lead(value, cuda, soak, partition):
+    """Allow key generation and VC unlock before the first scheduled batch."""
+    if value is None:
+        return 40
+    if not cuda or soak < 2 or partition or not value.isascii() or not value.isdecimal():
+        raise ValueError("custom genesis lead requires an isolated CUDA soak")
+    seconds = int(value)
+    if not 40 <= seconds <= 300:
+        raise ValueError("genesis lead outside 40..300 seconds")
+    return seconds

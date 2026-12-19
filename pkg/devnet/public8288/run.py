@@ -47,6 +47,7 @@ artifacts = [
 if cuda is not None:
     artifacts = cuda_service.bundle_files(cuda, soak)
 workers = cuda_service.local_workers(os.environ.get("S3_LOCAL_THREADS"), cuda, soak, partition)
+lead = cuda_service.genesis_lead(os.environ.get("P3_GENESIS_LEAD"), cuda, soak, partition)
 if workers:
     os.environ.update(workers)
 fresh_keys = os.environ.get("S3_FRESH_TEST_KEYS", "0")
@@ -118,6 +119,8 @@ evidence = {
     },
 }
 if cuda is not None:
+    if lead != 40:
+        evidence["genesis_lead_seconds"] = lead
     if workers:
         evidence["local_workers"] = workers
     if fresh_keys == "1":
@@ -477,7 +480,7 @@ with ExitStack() as stack:
     )
     (net / "deposit_contract_block.txt").write_text("0")
     (net / "boot_enr.yaml").write_text("[]\n")
-    t = int(time.time()) + 40
+    t = int(time.time()) + lead
     subprocess.run(
         [
             cl / "lcli",

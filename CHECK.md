@@ -1406,3 +1406,11 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 - [x] Reject unrelated scoped cache headers before reading proof bodies. Exercise short reads, restart and size bounds.
 
 Both full trials completed. The combined release gate remains open. See the [failure report](docs/reviews/public8288-silver-p0-4096.md).
+
+## P0 PRE3 in-flight recovery and Silver host isolation
+
+- [ ] Inspect timeout traces, enqueued work, first-read timing and resource contention.
+- [ ] Exercise the exact in-flight and cold-miss paths with bounded cancellation and fault tests.
+- [ ] Isolate the signed Builder network from Silver compute and memory and verify actual placement.
+- [ ] Start fresh signing histories, reconcile three GPUs, 4,096 slots and the finality tail.
+- [ ] Archive failed and successful evidence and compare all prior signing state.

@@ -3,8 +3,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.error import HTTPError
 
-from batches import allocate, load_groups, wait_peer, wave_size
+from batches import allocate, load_groups, paced_reader, wait_peer, wave_size
 from soak import submit
 
 
@@ -36,6 +37,36 @@ class BatchTests(unittest.TestCase):
         for wrong in (ids[::-1], ids[:-1], ids*2):
             with self.assertRaises(ValueError):
                 submit(lambda *args: wrong, raw, ids, 0)
+
+    def test_receipt_throttle_and_recovery(self):
+        calls = []
+        now = [0.]
+        def sleep(seconds):
+            now[0] += seconds
+
+        def rpc(node, method):
+            calls.append(now[0])
+            if len(calls) == 1:
+                raise HTTPError("local", 429, "limited", {}, None)
+            return node
+
+        read = paced_reader(rpc, lambda: now[0], sleep)
+        for i in (1, 1, 2):
+            self.assertEqual(read(i, "eth_getTransactionReceipt"), i)
+        self.assertEqual(calls, [0., .125, .14, .14])
+        with self.assertRaises(ValueError):
+            read(1, "eth_sendDependencyWrapper8288")
+
+    def test_persistent_read_failure(self):
+        calls = []
+        def rpc(node, method):
+            calls.append(node)
+            raise HTTPError("local", node, "failed", {}, None)
+        read = paced_reader(rpc, lambda: 0, lambda _: None)
+        for code in (429, 500):
+            with self.assertRaises(HTTPError):
+                read(code, "eth_getBlockByNumber")
+        self.assertEqual(calls, [429]*5+[500])
 
     def test_gas_windows(self):
         for value, size in (("5", 4), ("3", 16), ("05", 8)):

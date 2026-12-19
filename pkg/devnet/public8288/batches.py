@@ -6,6 +6,7 @@ import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Event
+from urllib.error import HTTPError
 
 from signed import wallet
 from soak import observe, submit
@@ -70,6 +71,29 @@ def allocate(genesis, keys, wave=2):
         genesis["alloc"][address] = dict(balance="10000000000000000000", code=wallet(key))
 
 
+def paced_reader(rpc, clock=time.monotonic, sleep=time.sleep):
+    # Finality releases many receipts at once. Keep each observer below
+    # the node's 100 RPC/s budget, with room for gossip and live submissions.
+    next_read = {}
+
+    def read(node, method, *args):
+        if method not in ("eth_getTransactionReceipt", "eth_getBlockByNumber"):
+            raise ValueError("observer only permits canonical reads")
+        for attempt in range(5):
+            delay = next_read.get(node, 0) - clock()
+            if delay > 0:
+                sleep(delay)
+            next_read[node] = clock()+.015
+            try:
+                return rpc(node, method, *args)
+            except HTTPError as exc:
+                if exc.code != 429 or attempt == 4:
+                    raise
+                exc.close()
+                sleep(.125*2**attempt)
+    return read
+
+
 def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence, wave=2):
     public = b"".join(keys)
     evidence.update(users=len(keys), public_keys=public.hex(), mode=1, wave=wave)
@@ -79,7 +103,7 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
     with subprocess.Popen([base/"workload", "verify", base/"n.nupkg"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as verifier:
         with ThreadPoolExecutor(1) as pool, (root/"submissions").open("x") as log:
-            audit = pool.submit(observe, root, public, rows, rpc, bodies, get, head, done, abort,
+            audit = pool.submit(observe, root, public, rows, paced_reader(rpc), bodies, get, head, done, abort,
                                 verifier, multi=True)
             try:
                 for batch, (ids, raw) in enumerate(groups):

@@ -1425,6 +1425,6 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## Public demonstration evidence review
 
-- [ ] Compare the recorded P0 branches with the current 8288, 8141 and propagation drafts.
-- [ ] Reconcile both signed captures and distinguish GPU preparation from selection, recursive traffic and Silver.
-- [ ] Build a shareable offline evidence page and check that its figures match the closed captures.
+- [x] Compare the recorded P0 branches with the current 8288, 8141 and propagation drafts.
+- [x] Reconcile both signed captures and distinguish GPU preparation from selection, recursive traffic and Silver.
+- [x] Build a shareable offline evidence page and check that its figures match the closed captures.

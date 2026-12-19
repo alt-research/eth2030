@@ -1,3 +1,7 @@
+## 2026-12-20 · Public demonstration review
+
+The [offline replay](docs/reviews/public8288-demo.html) illustrates four verified examples from the second isolated capture. The [scope review](docs/reviews/public8288-demo.md) distinguishes signed P0 Builder work from mixed traffic and Silver, records upstream differences and explains the 1.86× proof-to-signature byte ratio. Both closed runs reconciled again. Recorded demonstration only. No runtime, network, pin or signing changes.
+
 ## 2026-12-20 · Second isolated Silver and signed P0 pass
 
 [Review and repeat](docs/reviews/public8288-silver-repeat.md). Interrupted PRE3 hints survive a canceled or malformed inventory probe. Public8288 retains a deferred envelope for one retry on a full ready channel. Process identity checks supplement the live CPU and memory audit. Both injected PRE3 timeouts recovered 16 records each without a second upload.

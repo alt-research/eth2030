@@ -12,6 +12,11 @@ class DelayTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(hold_until(100, 114.86))
         self.assertIsNone(hold_until(100, 117))
 
+    def test_expired_reply(self):
+        self.assertEqual(hold_until(100, 115, expire=True), (3, 115.2))
+        self.assertIsNone(hold_until(100, 115.201, expire=True))
+        self.assertIsNone(hold_until(100, 118, expire=True))
+
     async def test_more_flag_preserved(self):
         stream = asyncio.StreamReader()
         data = bytes.fromhex("80000004") + b"UPL3"

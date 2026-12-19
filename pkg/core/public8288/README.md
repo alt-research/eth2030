@@ -187,7 +187,8 @@ directory, the real relay directory and the unbuffered run log, in that order.
 Use its two sockets for the signed EL clients only. The fixture holds the first
 successful PRE3 reply on each node for batches 3, 7, 11 and so on until 2.85 s
 into the four-second batch. Compare the recorded holds with the expected
-count. A fully restored inventory can bypass PRE3 entirely.
+count. Use `--expire` to hold these replies until 3.20 s and exercise
+cancellation past the join budget. A fully restored inventory can bypass PRE3 entirely.
 
 On the two dedicated eight-core SMT2 hosts, run
 `python3 - p40 --apply --persist < devnet/public8288/cpu_affinity.py` over SSH

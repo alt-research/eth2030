@@ -16,6 +16,8 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"github.com/eth2030/eth2030/research/public8288/fixtures"
 )
 
 const (
@@ -471,11 +473,26 @@ func (c *Client) Verify(ctx context.Context, a Artifact) error {
 	return c.local.Verify(ctx, a)
 }
 func (c *Client) Ready(ctx context.Context) error {
-	for _, w := range []*worker{&c.local.worker, c.admission, c.proofCheck} {
-		if w != nil {
-			if _, err := w.call(ctx, 'C', nil, nil); err != nil {
-				return err
+	if c.cfg.Session == "" {
+		_, err := c.local.worker.call(ctx, 'C', nil, nil)
+		return err
+	}
+	// An empty signature check only starts Python. Exercise the native
+	// aggregate verifier on both independent lanes before advertising readiness.
+	// No cache or admission state is populated by this self-test.
+	claims, proof, err := fixtures.V6()
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrUnavailable, err)
+	}
+	if _, err = c.admission.call(ctx, 'C', nil, nil); err != nil {
+		return err
+	}
+	for _, w := range []*worker{&c.local.worker, c.proofCheck} {
+		if err = w.verify(ctx, Artifact{claims, proof}); err != nil {
+			if errors.Is(err, ErrRejected) {
+				return fmt.Errorf("%w: local v6 readiness check rejected", ErrUnavailable)
 			}
+			return err
 		}
 	}
 	return nil

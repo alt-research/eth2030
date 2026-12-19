@@ -1,10 +1,13 @@
 package public8288
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"testing"
 	"time"
+
+	"github.com/eth2030/eth2030/research/public8288/fixtures"
 )
 
 func TestFinalWaitsOnlyForSignedSnapshot(t *testing.T) {
@@ -90,5 +93,13 @@ func TestPreparedSelectionTelemetry(t *testing.T) {
 				t.Fatal(tr, stats)
 			}
 		})
+	}
+}
+
+func TestVerifierReadinessVector(t *testing.T) {
+	_, want := corpus(t)
+	claims, proof, err := fixtures.V6()
+	if err != nil || !bytes.Equal(claims, want) || !bytes.Equal(proof, fixture(t, "v6.proof")) {
+		t.Fatal("readiness vector does not match the P0 corpus", err)
 	}
 }

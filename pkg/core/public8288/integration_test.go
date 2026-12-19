@@ -401,6 +401,9 @@ func TestSessionVerificationIsolation(t *testing.T) {
 		if err := c.Ready(ctx); err != nil {
 			t.Fatal(err)
 		}
+		if len(c.checked) != 0 || c.conn != nil || c.cached(claims) != nil {
+			t.Fatal("readiness primed admission, transport or proof cache")
+		}
 		if mode == "" {
 			if c.admission != nil || c.proofCheck != nil {
 				t.Fatal("changed default")

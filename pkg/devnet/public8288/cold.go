@@ -47,7 +47,7 @@ func readCold(in io.Reader) ([]coldGroup, []byte, error) {
 // Compare fresh local inventories on an already running service. The same
 // sealed public groups go through the real admission path on every pass.
 // Counterbalance order to expose any effect of a warm remote service.
-func coldComparison(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string) error {
+func coldComparison(ctx context.Context, in io.Reader, out io.Writer, pkg string, sockets []string) error {
 	groups, keys, err := readCold(in)
 	if err != nil {
 		return err
@@ -56,7 +56,7 @@ func coldComparison(ctx context.Context, in io.Reader, out io.Writer, pkg, socke
 	if err != nil {
 		return err
 	}
-	cfg := v6.Config{Package: pkg, Socket: socket, Backend: "cuda", Generation: 1, Session: "liv3", Scope: sha256.Sum256(keys)}
+	cfg := v6.Config{Package: pkg, Socket: sockets[0], Backend: "cuda", Generation: 1, Session: "liv3", Scope: sha256.Sum256(keys)}
 	for i := range cfg.Region {
 		cfg.Region[i] = byte(i)
 	}
@@ -66,6 +66,17 @@ func coldComparison(ctx context.Context, in io.Reader, out io.Writer, pkg, socke
 	}
 	defer check.Close()
 	enc := json.NewEncoder(out)
+	if len(sockets) == 2 {
+		if sockets[0] == sockets[1] {
+			return errors.New("expected distinct prover sockets")
+		}
+		for trial := 0; trial < 2; trial++ {
+			if err := coldPair(ctx, enc, cfg, sockets[1], check, groups, txs, trial); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	for trial, p2 := range []bool{false, true, true, false} {
 		if err := coldTrial(ctx, enc, cfg, check, trial, p2, groups, txs); err != nil {
 			return fmt.Errorf("trial %d: %w", trial, err)
@@ -84,21 +95,9 @@ func coldTrial(ctx context.Context, enc *json.Encoder, cfg v6.Config, check *v6.
 		return err
 	}
 	defer r.Close()
-	var inputs []*dep.VerifiedWrapper
-	for _, g := range groups {
-		w, err := dep.VerifyWrapper(ctx, g.Wrapper, extensions, nil, r)
-		if err != nil {
-			return err
-		}
-		if !slices.Equal(g.Tx, w.IDs()) {
-			return fmt.Errorf("wrong wrapper IDs at %d", g.First)
-		}
-		for _, tx := range txs[g.First : g.First+groupSize] {
-			if !slices.Contains(g.Tx, tx.Hash()) {
-				return fmt.Errorf("wrong user at %d", g.First)
-			}
-		}
-		inputs = append(inputs, w)
+	inputs, err := admitCold(ctx, r, groups, txs)
+	if err != nil {
+		return err
 	}
 	slog.Info("cold preparation", "trial", trial, "p2", p2)
 	start := time.Now()
@@ -138,4 +137,24 @@ func coldTrial(ctx context.Context, enc *json.Encoder, cfg v6.Config, check *v6.
 		}
 	}
 	return nil
+}
+
+func admitCold(ctx context.Context, r *dep.Runner, groups []coldGroup, txs []*types.Transaction) ([]*dep.VerifiedWrapper, error) {
+	var inputs []*dep.VerifiedWrapper
+	for _, g := range groups {
+		w, err := dep.VerifyWrapper(ctx, g.Wrapper, extensions, nil, r)
+		if err != nil {
+			return nil, err
+		}
+		if !slices.Equal(g.Tx, w.IDs()) {
+			return nil, fmt.Errorf("wrong wrapper IDs at %d", g.First)
+		}
+		for _, tx := range txs[g.First : g.First+groupSize] {
+			if !slices.Contains(g.Tx, tx.Hash()) {
+				return nil, fmt.Errorf("wrong user at %d", g.First)
+			}
+		}
+		inputs = append(inputs, w)
+	}
+	return inputs, nil
 }

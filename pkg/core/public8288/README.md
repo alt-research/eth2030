@@ -123,3 +123,76 @@ See [measured results](../../../docs/reviews/public8288-p1.md).
 For live, pipelined and restart coverage against the S3 service, run
 `python3 -B replay.py --s3 "$PACKAGE" "$S3_SERVICE"`. The original replay
 still requires the service revision in the P0 lock.
+
+## Measuring public Builder latency
+
+Only the explicitly selected LIV3 and PIP3 sessions run a local v6 known-answer
+verification during readiness on both the Builder and import lanes. This does
+not populate transaction or proof caches. A final direct selection can wait
+for the identical signed record snapshot, including every witness byte, for
+at most 400 ms or one quarter of its remaining deadline, whichever is shorter.
+A competing snapshot or recursive request still preempts preparation. A
+completion notification never authorizes an output. The existing selection
+mask, local proof verification and block verification still apply.
+
+Use the following commands from the Go module root with a completed native
+signed devnet capture. Run the timing join in addition to the cadence audit.
+
+```sh
+python3 -B devnet/public8288/check_soak.py "$RUN" "$COUNT" "$START" "$STOP"
+python3 -B devnet/public8288/builder_timing.py "$RUN"
+```
+
+The first command checks six series, including both client imports. It exits
+nonzero at an interval of five seconds or longer. The second joins timing
+events to the canonical block number, proof digest and producing node. The
+outer Builder total includes fetching inputs, aggregating, attaching the proof
+and verifying the block. Final selection records the wait, gate, validation,
+cache, remote and local verification costs. Connect, inventory, upload and
+selection frame times are components of remote time, not extra durations.
+All timing fields use microseconds. Logs contain snapshot and proof hashes.
+Keep the raw capture private.
+
+- `configured` is the client preference. `session` is the negotiated route.
+  Changed snapshots normally use LIV3 inventory even on a PIP3 client.
+- `decision=joined` means that an in-flight preparation finished while the
+  selection waited. Check `success` and `prepared` separately. `prepared`
+  describes selection coverage by the prepared table, including subset masks.
+- `remote_hit` is the selection receipt. FIN3 accounts for uploaded leaf
+  trees too. A positive tree count does not by itself establish a cache miss.
+  `local_hit` refers only to a verified local proof-cache entry.
+
+### Dedicated CUDA experiments
+
+Use the signed P0 CUDA harness with its pinned bundle and relay sockets.
+Set `S3_FRESH_TEST_KEYS=1` for distinct workloads on successive runs. This
+changes the test wallet and its isolated genesis. The deterministic replay
+fixture remains available without that variable. Preserve each run directory.
+
+| Experiment | S3_SESSIONS | S3_SESSION_CONTROL |
+| --- | --- | --- |
+| Normal mixed policy | pip3,liv3 or liv3,pip3 | unset |
+| LIV3 | liv3,liv3 | liv3 |
+| Fresh PIP3 pipeline on changed snapshots | pip3,pip3 | pip3 |
+
+The controls require the signed CUDA soak. Only the last row passes
+`--public8288.fresh-pipeline`. A recovery can still use live inventory.
+The timing join rejects a pure control with an unexpected final session.
+
+For the late-reply comparison, give `delay_prepare.py` a new private socket
+directory, the real relay directory and the unbuffered run log, in that order.
+Use its two sockets for the signed EL clients only. The fixture holds the first
+successful PRE3 reply on each node for batches 3, 7, 11 and so on until 2.85 s
+into the four-second batch. Compare the recorded holds with the expected
+count. A fully restored inventory can bypass PRE3 entirely.
+
+On the two dedicated eight-core SMT2 hosts, run
+`python3 - p40 --apply --persist < devnet/public8288/cpu_affinity.py` over SSH
+on the P40 host and use `silver` instead of `p40` on the other host. The
+script checks every thread in the named user units. Without flags it only
+checks affinity. `--apply` narrows existing masks. `--persist` installs the
+per-unit drop-in `60-public8288-cpu.conf` and checks the systemd readback.
+To undo, remove only these drop-ins, reload the user manager and restart
+the dedicated units outside a run. Affinity separates these services but
+cannot exclude arbitrary unrelated processes. On the tested topology use
+`taskset -c 0,1,8,9` for co-located builds.

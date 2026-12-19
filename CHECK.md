@@ -1379,7 +1379,7 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 
 ## P0 Builder latency and CPU isolation
 
-- [ ] Correlate precomputation, selection, local verification and block timing by proof and node.
-- [ ] Bound contention on the final path and exercise cancellation, cache and session compatibility.
-- [ ] Isolate the three CUDA services by physical core and compare LIV3, PIP3 and mixed sessions.
-- [ ] Reconcile every interval against the strict five-second gate and retain the original archives.
+- [x] Correlate precomputation, selection, local verification and block timing by proof and node.
+- [x] Bound contention on the final path and exercise cancellation, cache and session compatibility.
+- [x] Isolate the three CUDA services by physical core and compare LIV3, PIP3 and mixed sessions.
+- [x] Reconcile every interval against the strict five-second gate and retain the original archives.

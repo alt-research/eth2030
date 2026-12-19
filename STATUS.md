@@ -1,3 +1,7 @@
+## 2026-12-19 · Public 8288 Builder recovery on three GPUs
+
+The [control report](docs/reviews/public8288-builder-controls.md) and [measurements](docs/reviews/public8288-builder-controls.json) retain the 5.065 s failed selection and the corrected 48-block trial. All 12 forced expirations recovered the signed inventory with no uploads. The maximum selection interval was 4.562 s. Silver covered 1,504 slots and 8,996 scheduled PTC publications with consecutive finality from 2 to 48. Prior signing history and evidence matched. The longer mixed replay remains open.
+
 ## 2026-12-19 · Three-GPU replay interrupted
 
 The [report](docs/reviews/public8288-silver-mixed-replay.md) and [measurements](docs/reviews/public8288-silver-mixed-replay.json) record two failed attempts. The second run matched 12,249 PTC publications over 2,048 slots. Gossip gave way to RPC at block 1168. Full merges stopped at duty 1313, finality stalled at epoch 39 and both GPU hosts became unreachable. The 4,096-slot gate remains open. All previous leaf and evidence digests matched after archival.

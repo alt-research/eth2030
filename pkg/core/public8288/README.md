@@ -134,6 +134,9 @@ at most 400 ms or one quarter of its remaining deadline, whichever is shorter.
 A competing snapshot or recursive request still preempts preparation. A
 completion notification never authorizes an output. The existing selection
 mask, local proof verification and block verification still apply.
+On timeout a disconnected selection tries LIV3 GET3 with the complete record
+fingerprints. Only missing records are sent again. A timely PIP3 connection
+can still finish through FIN3. See the [three-GPU controls](../../../docs/reviews/public8288-builder-controls.md).
 
 Use the following commands from the Go module root with a completed native
 signed devnet capture. Run the timing join in addition to the cadence audit.

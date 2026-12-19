@@ -1416,3 +1416,9 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Archive failed and successful evidence and compare all prior signing state.
 
 [Joint acceptance](docs/reviews/public8288-silver-isolation.md) passed on the isolated repeat. The interrupted capture is retained.
+
+## Repeat the isolated three-GPU Public8288 run
+
+- [ ] Review PRE3 recovery, deferred envelope ordering and live resource checks.
+- [ ] Exercise identified edge cases and verify the exact source and build.
+- [ ] Reconcile 4,096 Silver slots from genesis, both P0 imports and prior signing history.

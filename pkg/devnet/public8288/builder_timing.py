@@ -1,6 +1,7 @@
 """Join canonical P0 proofs to their actual producer and local verification trace."""
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
+from datetime import datetime
 import json
 import math
 from pathlib import Path
@@ -25,8 +26,35 @@ def events(log):
             yield fields if m[1] == "aggregation" else dict(fields, stage="builder")
 
 
+def transitions(logs, canonical):
+    """Compare adjacent verified selections, keeping same-node changes distinct."""
+    observed = defaultdict(list)
+    for node, log in enumerate(logs):
+        for stamp, mode, digest in re.findall(
+                r'time=(\S+) level=INFO msg="verified P0 sidecar selection" session=(\w+) '
+                r'trees=\d+ claims=\d+ proof_sha256=([0-9a-f]{64})', log):
+            observed[node, digest].append((datetime.fromisoformat(stamp), mode))
+    counts = defaultdict(list)
+    prev = None
+    for node, digest, session in canonical:
+        matches = observed[node, digest]
+        require(len(matches) == 1 and matches[0][1] == session, "missing or ambiguous session receipt")
+        stamp, mode = matches[0]
+        if prev:
+            t, prior, producer = prev
+            gap = round((stamp-t).total_seconds()*1e6)
+            require(gap > 0, "reversed selection order")
+            counts[prior+"-"+mode].append((gap, producer == node))
+        prev = stamp, mode, node
+    return {k: dict(count=len(rows), same_node=sum(same for _, same in rows),
+                    gap_us=quantiles(gap for gap, _ in rows),
+                    reached_limit=sum(gap >= 5_000_000 for gap, _ in rows))
+            for k, rows in counts.items()}
+
+
 def summarize(meta, blocks, logs):
     prepared, finals, builders = set(), {}, {}
+    preparations = []
     failed = Counter()
     for node, log in enumerate(logs):
         for row in events(log):
@@ -42,6 +70,7 @@ def summarize(meta, blocks, logs):
                 continue
             require(row["success"] == "true", "ambiguous completion")
             if stage == "prepare":
+                preparations.append(row)
                 prepared.add((node, row["snapshot"]))
             else:
                 finals.setdefault((node, row["proof_sha256"]), row)
@@ -66,7 +95,13 @@ def summarize(meta, blocks, logs):
         for key in keys.split():
             timings[("final_" if index == 1 else "builder_")+key] = quantiles(
                 int(row[index][key+"_us"]) for row in samples)
+    if preparations:
+        for key in "gate validate remote connect inventory upload total".split():
+            timings["prepare_"+key] = quantiles(int(row[key+"_us"]) for row in preparations)
+    routes = [(node, row["proof_sha256"], row["session"]) for node, row, _ in samples]
     return dict(blocks=len(samples), failures=dict(failed), duration_us=timings,
+                transitions=transitions(logs, routes) if len(routes) > 1 else {},
+                preparations=len(preparations),
                 actual_sessions=dict(Counter(f"el{node+1}/{row['session']}" for node, row, _ in samples)),
                 **{key: dict(Counter(row[key] for _, row, _ in samples))
                    for key in ("decision", "prepared", "remote_hit", "local_hit", "ops", "trees")})

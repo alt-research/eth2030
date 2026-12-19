@@ -21,7 +21,7 @@ from urllib.request import Request, urlopen
 os.umask(0o077)
 offset = int(os.environ.get("P3_PORT_OFFSET", "0"))
 base, service = (Path(a).resolve() for a in sys.argv[1:])
-root = Path(tempfile.mkdtemp(prefix="public8288-", dir="/tmp"))
+root = Path(tempfile.mkdtemp(prefix="public8288-", dir=os.environ.get("P3_RUN_DIRECTORY", "/tmp")))
 print("work", root, flush=True)
 net = root / "network"
 net.mkdir()

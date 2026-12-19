@@ -2,6 +2,7 @@
 import ctypes as c
 import hashlib
 import os
+import platform
 import runpy
 import subprocess
 import tempfile
@@ -27,12 +28,21 @@ def workload_seeds(fresh):
             for i in range(16)]
 
 
+def native_library(system, machine):
+    if system == "Darwin" and machine in ("arm64", "x86_64"):
+        return "runtimes/osx/native/liblean_pq_native.dylib"
+    if system == "Linux" and machine in ("x86_64", "aarch64"):
+        arch = "x64" if machine == "x86_64" else "arm64"
+        return f"runtimes/linux-{arch}/native/liblean_pq_native.so"
+    raise ValueError("unsupported devnet signer platform")
+
+
 def signed(base, count, *, fresh=False):
     api = runpy.run_path("research/public8288/qualify.py")
     package = base / "n.nupkg"
     api["checked"](package, api["PIN"]["nuget_sha256"])
     with tempfile.TemporaryDirectory() as work, zipfile.ZipFile(package) as archive:
-        lib = c.CDLL(archive.extract("runtimes/osx/native/liblean_pq_native.dylib", work))
+        lib = c.CDLL(archive.extract(native_library(platform.system(), platform.machine()), work))
         read = api["read"]
         keys = []
         try:

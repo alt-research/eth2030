@@ -1,7 +1,7 @@
 import unittest
 import hashlib
 
-from signed import workload_seeds
+from signed import native_library, workload_seeds
 from pathlib import Path
 
 from cuda_service import HASHES, REVISION, bundle_files, local_workers, validate_capture
@@ -16,6 +16,14 @@ class DeploymentTests(unittest.TestCase):
         legacy = [hashlib.sha256(b"public8288-test-only"+bytes([i])).digest() for i in range(16)]
         self.assertEqual(workload_seeds(False), legacy)
         self.assertEqual(len(set(legacy + workload_seeds(True) + workload_seeds(True))), 48)
+
+    def test_pinned_native_library(self):
+        for cpu, path in [("x86_64", "x64"), ("aarch64", "arm64")]:
+            self.assertEqual(native_library("Linux", cpu), f"runtimes/linux-{path}/native/liblean_pq_native.so")
+        self.assertEqual(native_library("Darwin", "arm64"), "runtimes/osx/native/liblean_pq_native.dylib")
+        for os, arch in [("Linux", "i686"), ("Windows", "arm64")]:
+            with self.assertRaises(ValueError):
+                native_library(os, arch)
 
     def test_local_worker_bounds(self):
         self.assertEqual(local_workers(None, None, 0, False), {})

@@ -1,3 +1,4 @@
+import io
 import base64
 import json
 import tempfile
@@ -47,7 +48,7 @@ class BatchTests(unittest.TestCase):
         def rpc(node, method):
             calls.append(now[0])
             if len(calls) == 1:
-                raise HTTPError("local", 429, "limited", {}, None)
+                raise HTTPError("local", 429, "limited", {}, io.BytesIO())
             return node
 
         read = paced_reader(rpc, lambda: now[0], sleep)
@@ -61,7 +62,7 @@ class BatchTests(unittest.TestCase):
         calls = []
         def rpc(node, method):
             calls.append(node)
-            raise HTTPError("local", node, "failed", {}, None)
+            raise HTTPError("local", node, "failed", {}, io.BytesIO())
         read = paced_reader(rpc, lambda: 0, lambda _: None)
         for code in (429, 500):
             with self.assertRaises(HTTPError):

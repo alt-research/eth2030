@@ -1422,3 +1422,9 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Review PRE3 recovery, deferred envelope ordering and live resource checks.
 - [x] Exercise identified edge cases and verify the exact source and build.
 - [x] Reconcile 4,096 Silver slots from genesis, both P0 imports and prior signing history.
+
+## Public demonstration evidence review
+
+- [ ] Compare the recorded P0 branches with the current 8288, 8141 and propagation drafts.
+- [ ] Reconcile both signed captures and distinguish GPU preparation from selection, recursive traffic and Silver.
+- [ ] Build a shareable offline evidence page and check that its figures match the closed captures.

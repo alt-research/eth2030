@@ -6,7 +6,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
-from publication import check_publication
+from publication import check_publication, peer_publication
 
 
 def records(lines, tag):
@@ -109,8 +109,10 @@ def report(root):
     if setup.get("scheduled"):
         beacons = [(root/f"bn{i}.log").read_text().splitlines() for i in (1, 2)]
         delays = check_publication(result["blocks"], beacons, engines)
+        peer = peer_publication(result["blocks"], beacons, setup["genesis_time"])
         for block in result["blocks"]:
             block["proposal_delay_ms"] = delays[block["slot"]]
+            block.update(peer[block["slot"]])
     return result
 
 

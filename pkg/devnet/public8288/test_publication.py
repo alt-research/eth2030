@@ -22,3 +22,21 @@ class PublicationTests(unittest.TestCase):
             check_publication(self.block, [[], self.logs], [[], []])
         with self.assertRaises(ValueError):
             check_publication(self.block, [self.logs, []], [["fallback=true"], []])
+
+    def test_peer_gossip_and_import_must_match_same_slot_and_root(self):
+        from publication import peer_publication
+        root = "0x"+"a"*64
+        arrival = f"Dec 31 23:59:59.045 INFO New block received slot: 1, root: {root}"
+        envelope = ("Jan 01 00:00:00.200 INFO Execution payload envelope imported "
+                    f"block_root: {root}, slot: 1, source: gossip, envelope_source: gossip")
+
+        def measure(lines):
+            return peer_publication(self.block, [self.logs, lines], 31535995)[1]
+
+        result = measure([arrival, envelope])
+        self.assertEqual((result["peer_block_ms"], result["peer_envelope_import_ms"]), (45, 1200))
+        for bad in ([arrival], [envelope], [arrival.replace(root, "0x"+"b"*64), envelope],
+                    [arrival, envelope.replace("gossip", "http_api")],
+                    [arrival, envelope.replace("00:00:00.200", "00:00:03.000")]):
+            with self.assertRaises(ValueError):
+                measure(bad)

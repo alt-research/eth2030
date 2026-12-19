@@ -74,7 +74,6 @@ func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) st
 type traceKey struct{}
 type selectionTrace struct {
 	prep                                        *preparation
-	sentPRE3                                    bool
 	start                                       time.Time
 	wait, gate, validate, cache, remote, verify time.Duration
 	mode, decision, prepared, operations        string

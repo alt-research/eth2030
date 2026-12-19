@@ -3,6 +3,8 @@ package public8288
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
+	"time"
 )
 
 type table struct {
@@ -15,7 +17,7 @@ type table struct {
 }
 
 func (c *Client) recoverInventory(id [32]byte) bool {
-	return c.lastPreparation != nil && *c.lastPreparation == id
+	return c.lastPreparation != nil && *c.lastPreparation == id || c.pendingLeaf != nil && *c.pendingLeaf == id
 }
 
 // RSM3 inventory replies are hints, never verification results. Query each
@@ -48,7 +50,7 @@ func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []by
 		return nil
 	}
 	inv := inventory(fingerprint(records))
-	reply, trees, err := s.call(ctx, "INV3", inv)
+	reply, trees, err := c.inventoryCall(ctx, s, id, len(records)/recordSize, "INV3", inv)
 	if err != nil {
 		return err
 	}
@@ -57,6 +59,45 @@ func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []by
 	}
 	return c.restore(ctx, s, id, records, stats, reply)
 }
+
+// A transport failure may race publication even inside route's own
+// reconnect. A single valid partial inventory can be stale. Re-read it
+// once, before restoring tickets or dispatching more work. The second
+// reply goes through the same protocol and proof checks as the first.
+func (c *Client) inventoryCall(ctx context.Context, s *session, id [32]byte, n int, op string, request []byte) ([]byte, uint32, error) {
+	data, trees, err := s.call(ctx, op, request)
+	if err != nil || trees != 0 || c.pendingLeaf == nil || *c.pendingLeaf != id {
+		return data, trees, err
+	}
+	c.pendingLeaf = nil
+	reply := data
+	if op == "GET3" {
+		if len(data) < 4 || string(data[:4]) != "MIS3" {
+			return data, trees, nil
+		}
+		reply = data[4:]
+	}
+	const delay = 60 * time.Millisecond
+	end, ok := ctx.Deadline()
+	if !ok || time.Until(end) < 4*delay || !validInventory(reply, n) {
+		return data, trees, nil
+	}
+	for i := 0; i < n; i++ {
+		if reply[16+i/8]&(1<<(i%8)) != 0 {
+			continue
+		}
+		timer := time.NewTimer(delay)
+		defer timer.Stop()
+		select {
+		case <-ctx.Done():
+			return nil, 0, ctx.Err()
+		case <-timer.C:
+			return s.call(ctx, op, request)
+		}
+	}
+	return data, trees, nil
+}
+
 func validInventory(reply []byte, n int) bool {
 	return len(reply) == 16+(n+7)/8 && (n%8 == 0 || reply[len(reply)-1]>>(n%8) == 0)
 }
@@ -101,6 +142,9 @@ func (c *Client) restore(ctx context.Context, s *session, id [32]byte, records [
 		}
 		ticket, trees, err := s.call(ctx, "PRE3", raw)
 		if err != nil {
+			if c.cfg.Session != "" && (ctx.Err() != nil || errors.Is(err, errDisconnected)) {
+				c.pendingLeaf = &id
+			}
 			return err
 		}
 		if len(ticket) != 16 || c.cfg.Backend != "cpu" && trees == 0 {

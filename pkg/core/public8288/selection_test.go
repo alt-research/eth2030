@@ -278,7 +278,7 @@ func TestInterruptedLeafPublicationProbe(t *testing.T) {
 			if tc.other {
 				id[0] ^= 1
 			}
-			c := Client{cfg: Config{Session: "pip3", Backend: "cuda"}, conn: s, lastPreparation: &id, recheckPublication: true}
+			c := Client{cfg: Config{Session: "pip3", Backend: "cuda"}, conn: s, lastPreparation: &id, pendingLeaf: &id}
 			trace := new(selectionTrace)
 			ctx, stop := context.WithTimeout(context.WithValue(t.Context(), traceKey{}, trace), tc.limit)
 			defer stop()
@@ -291,5 +291,42 @@ func TestInterruptedLeafPublicationProbe(t *testing.T) {
 				t.Fatal(stats)
 			}
 		})
+	}
+}
+
+func TestLostPRE3ReplyDoesNotRepeatLeaf(t *testing.T) {
+	raw, _ := corpus(t)
+	id := sha256.Sum256(raw)
+	c := Client{cfg: Config{Session: "liv3", Backend: "cuda"}}
+	ctx, stop := context.WithTimeout(t.Context(), time.Second)
+	defer stop()
+	s := scripted(t, func(req []byte) []byte {
+		if string(req[:4]) != "PRE3" || !bytes.Equal(raw, req[28:]) {
+			t.Error("wrong dispatch")
+		}
+		return nil // the server accepted the entire input but lost its reply
+	})
+	if err := c.restore(ctx, s, id, raw, new(Stats), make([]byte, 18)); !errors.Is(err, errDisconnected) {
+		t.Fatal(err)
+	}
+	if !c.recoverInventory(id) {
+		t.Fatal("lost pending identity")
+	}
+	probes := 0
+	s = scripted(t, func(req []byte) []byte {
+		if string(req[:4]) != "INV3" {
+			t.Error("duplicate PRE3")
+			return nil
+		}
+		probes++
+		reply := make([]byte, 18)
+		if probes == 2 {
+			reply[16], reply[17] = 255, 255
+		}
+		return response(req, 0, 0, reply)
+	})
+	var stats Stats
+	if err := c.fill(ctx, s, id, raw, &stats); err != nil || stats.Uploaded != 0 || stats.Restored != 16 || c.pendingLeaf != nil {
+		t.Fatal(err, stats)
 	}
 }

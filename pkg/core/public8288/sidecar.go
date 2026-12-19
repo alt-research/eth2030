@@ -170,7 +170,6 @@ func (s *session) frame(ctx context.Context, op string, body []byte, more bool) 
 	req = be.AppendUint32(req, s.seq)
 	req = be.AppendUint32(req, uint32(min(ms, 240000)))
 	if t := traceFor(ctx); op == "PRE3" && t != nil && t.prep != nil {
-		t.sentPRE3 = true
 		t.prep.inPRE3.Store(true)
 		defer t.prep.inPRE3.Store(false)
 	}

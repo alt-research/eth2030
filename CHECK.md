@@ -1445,7 +1445,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P2 scheduled public 8288 economics
 
-- [ ] Review the P0 lock, P1 paths and cold selection measurements.
-- [ ] Add opt-in cold preparation and deadline, coverage and byte-aware selection.
-- [ ] Verify economic cutoffs, progress, pruning, failure, cancellation and compatibility.
-- [ ] Reconcile longer three-GPU mixed runs, finality, signed history and byte savings.
+- [x] Review the P0 lock, P1 paths and cold selection measurements.
+- [x] Add opt-in cold preparation and deadline, coverage and byte-aware selection.
+- [x] Verify economic cutoffs, progress, pruning, failure, cancellation and compatibility.
+- [x] Reconcile longer three-GPU mixed runs, finality, signed history and byte savings.

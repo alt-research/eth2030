@@ -13,6 +13,12 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 4 && os.Args[1] == "cold-p2" {
+		if err := coldComparison(context.Background(), os.Stdin, os.Stdout, os.Args[2], os.Args[3]); err != nil {
+			panic(err)
+		}
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "check-groups" {
 		if err := checkGroups(os.Stdin); err != nil {
 			panic(err)

@@ -246,6 +246,47 @@ func publicPeerAdmission(ctx context.Context, admit func() (*dep.VerifiedWrapper
 	return admit()
 }
 
+// scheduledRelay tracks only IDs sent to or received from this connection.
+// While the advertised backlog drains, an expiring announcement must not
+// start a second GPU job just to re-send a smaller subset to the same peer.
+// Forget removed IDs immediately (including for a later reorg). New peers
+// always start empty. A stalled backlog resumes retries after 30 seconds.
+type scheduledRelay struct {
+	delivered map[types.Hash]bool
+	pending   int
+	retry     time.Time
+}
+
+func (r *scheduledRelay) advance(now time.Time, groups map[*dep.VerifiedWrapper][]types.Hash) {
+	live := make(map[types.Hash]bool)
+	for _, ids := range groups {
+		for _, id := range ids {
+			live[id] = true
+		}
+	}
+	if len(live) < r.pending {
+		r.retry = now.Add(30 * time.Second)
+	}
+	r.pending = len(live)
+	for id := range r.delivered {
+		if !live[id] {
+			delete(r.delivered, id)
+		}
+	}
+}
+
+func (r *scheduledRelay) deferPrune(now time.Time, ids []types.Hash) bool {
+	if !now.Before(r.retry) {
+		return false
+	}
+	for _, id := range ids {
+		if !r.delivered[id] {
+			return false
+		}
+	}
+	return true
+}
+
 // Replay the live pool on connection and after journal restore. An original
 // aggregate may cover already mined transactions. Prove the exact subset
 // outside the pool lock before sending it to another peer.
@@ -253,7 +294,9 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 	// A P1 lookahead starts 1.35s into a four-second slot. Pace the
 	// existing single-wrapper relay without bursting into the peer inbox.
 	interval := 250 * time.Millisecond
+	var history *scheduledRelay
 	if m.node.dependency8288Runner.ScheduledPublic() {
+		history = &scheduledRelay{delivered: make(map[types.Hash]bool)}
 		interval = 100 * time.Millisecond
 	}
 	tick := time.NewTicker(interval)
@@ -266,6 +309,9 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 		case ids := <-p.received:
 			for _, id := range ids {
 				known[id] = time.Now().Add(30 * time.Second)
+				if history != nil {
+					history.delivered[id] = true
+				}
 			}
 		case now := <-tick.C:
 			for id, until := range known {
@@ -274,6 +320,9 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 				}
 			}
 			groups := m.node.txPool.PublicRelayGroups()
+			if history != nil {
+				history.advance(now, groups)
+			}
 			for origin, ids := range groups {
 				send := false
 				for _, id := range ids {
@@ -285,8 +334,12 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 				if !send {
 					continue
 				}
+				partial := len(ids) != len(origin.IDs())
+				if partial && history != nil && history.deferPrune(now, ids) {
+					continue
+				}
 				raw, err := origin.CompleteWire()
-				if len(ids) != len(origin.IDs()) {
+				if partial {
 					selected, e := origin.Select(ids)
 					if e != nil {
 						continue
@@ -310,6 +363,9 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 				}
 				for _, id := range ids {
 					known[id] = now.Add(30 * time.Second)
+					if history != nil {
+						history.delivered[id] = true
+					}
 				}
 				break
 			}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"strings"
 	"testing"
+	"time"
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -160,5 +161,32 @@ func TestPublicInboxScheduledBurst(t *testing.T) {
 		if !q.offer(wire) {
 			t.Fatalf("failed to recover %+v", c)
 		}
+	}
+}
+
+func TestPublicScheduledPruneWhileDraining(t *testing.T) {
+	a, b, c := types.Hash{1}, types.Hash{2}, types.Hash{3}
+	now := time.Unix(1000, 0)
+	r := &scheduledRelay{delivered: map[types.Hash]bool{a: true, b: true}}
+	live := func(ids ...types.Hash) map[*dep.VerifiedWrapper][]types.Hash {
+		return map[*dep.VerifiedWrapper][]types.Hash{nil: ids}
+	}
+	r.advance(now, live(a, b))
+	r.advance(now, live(b))
+	if !r.deferPrune(now, []types.Hash{b}) || r.deferPrune(now, []types.Hash{b, c}) {
+		t.Fatal("did not distinguish unseen subset")
+	}
+	next := &scheduledRelay{delivered: map[types.Hash]bool{}}
+	next.advance(now, live(a, b))
+	next.advance(now, live(b))
+	if next.deferPrune(now, []types.Hash{b}) {
+		t.Fatal("new peer missed initial subset")
+	}
+	r.advance(now.Add(time.Second), live(a, b))
+	if r.deferPrune(now.Add(time.Second), []types.Hash{a}) {
+		t.Fatal("skipped reorg")
+	}
+	if r.deferPrune(now.Add(30*time.Second), []types.Hash{b}) {
+		t.Fatal("stalled peer never retried")
 	}
 }

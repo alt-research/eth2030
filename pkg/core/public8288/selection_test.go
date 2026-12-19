@@ -1,0 +1,94 @@
+package public8288
+
+import (
+	"context"
+	"crypto/sha256"
+	"testing"
+	"time"
+)
+
+func TestFinalWaitsOnlyForSignedSnapshot(t *testing.T) {
+	raw, _ := corpus(t)
+	raw = raw[:gpuMin*recordSize]
+	for _, tc := range []struct {
+		name              string
+		change, recursive bool
+		want              string
+	}{
+		{"same", false, false, "joined"}, {"changed witness", true, false, "preempt"}, {"recursive", false, true, "preempt"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			prep, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			p := &preparation{id: sha256.Sum256(raw), cancel: cancel, done: make(chan struct{})}
+			c := &Client{preparing: p}
+			copyRaw := append([]byte{}, raw...)
+			if tc.change {
+				copyRaw[len(raw)-1] ^= 1
+			}
+			close(p.done)
+			if got := c.beginFinal(t.Context(), copyRaw, !tc.recursive); got != tc.want || (prep.Err() != nil) != (tc.want == "preempt") {
+				t.Fatal(got, prep.Err())
+			}
+		})
+	}
+}
+
+func TestFinalWaitBudgetAndCancellation(t *testing.T) {
+	raw, _ := corpus(t)
+	prep, stop := context.WithCancel(t.Context())
+	defer stop()
+	p := &preparation{id: sha256.Sum256(raw), cancel: stop, done: make(chan struct{})}
+	c := &Client{preparing: p}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if got := c.beginFinal(ctx, raw, true); got != "canceled" || prep.Err() != nil {
+		t.Fatal(got)
+	}
+	short, end := context.WithTimeout(t.Context(), 240*time.Millisecond)
+	defer end()
+	if got := c.beginFinal(short, raw, true); got != "timeout" || short.Err() != nil || prep.Err() == nil {
+		t.Fatal(got, short.Err(), prep.Err())
+	}
+}
+
+func TestPreparedSelectionTelemetry(t *testing.T) {
+	raw, claims := corpus(t)
+	for _, tc := range []struct {
+		name     string
+		limit    int
+		mode, op string
+	}{
+		{"exact", len(claims), "LIV3", "SEL3"}, {"subset", claimSize, "PIP3", "FIN3"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s := scripted(t, func(req []byte) []byte {
+				if string(req[:4]) != tc.op {
+					t.Errorf("operation %s", req[:4])
+					return nil
+				}
+				b := be.AppendUint32(make([]byte, 16), 1)
+				b = append(b, 0, 0, 0, 0, 42)
+				if tc.op == "FIN3" {
+					b = append(be.AppendUint32(nil, 1), append(make([]byte, 64), b...)...)
+				}
+				return response(req, 0, 0, b)
+			})
+			s.mode = tc.mode
+			s.seq = 1
+			s.finishing = tc.mode == "PIP3"
+			s.table = &table{id: sha256.Sum256(raw), ids: fingerprint(raw), tickets: make([]byte, 16), prepared: true}
+			c := Client{cfg: Config{Backend: "cuda", Session: "pip3"}, conn: s}
+			ctx, cancel := context.WithTimeout(t.Context(), time.Second)
+			defer cancel()
+			tr := new(selectionTrace)
+			var stats Stats
+			if _, err := c.selectProof(context.WithValue(ctx, traceKey{}, tr), claims[:tc.limit], raw, &stats); err != nil {
+				t.Fatal(err)
+			}
+			if tr.prepared != tc.name || tr.operations != tc.op || tr.mode != tc.mode || !stats.RemoteHit || stats.Trees != map[bool]int{true: 1}[tc.op == "FIN3"] {
+				t.Fatal(tr, stats)
+			}
+		})
+	}
+}

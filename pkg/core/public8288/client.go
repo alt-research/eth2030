@@ -38,6 +38,7 @@ type Config struct {
 	Package, Python string
 	Socket, Backend string
 	Session         string
+	FreshPipeline   bool // Isolated PIP3 devnet control, never enabled implicitly.
 	Generation      uint64
 	Region, Scope   [32]byte
 	CacheDir        string
@@ -49,12 +50,12 @@ type Stats struct {
 	LocalHit, RemoteHit, SmallCPU bool
 }
 type Client struct {
-	cfg      Config
-	prepMu   sync.Mutex
-	stopPrep context.CancelFunc
-	finals   int
-	gate     chan struct{}
-	local    *Verifier
+	cfg       Config
+	prepMu    sync.Mutex
+	preparing *preparation
+	finals    int
+	gate      chan struct{}
+	local     *Verifier
 	// Session builds can cancel a native check when forkchoice changes.
 	// Keep that process and its queue away from admission and import.
 	admission, proofCheck *worker
@@ -102,7 +103,7 @@ func ValidSession(mode string) bool {
 }
 
 func New(cfg Config) (*Client, error) {
-	if !ValidSession(cfg.Session) || cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
+	if cfg.FreshPipeline && cfg.Session != "pip3" || !ValidSession(cfg.Session) || cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
 		(cfg.Backend != "metal" && cfg.Backend != "cuda" && cfg.Backend != "cpu") {
 		return nil, fmt.Errorf("%w: incomplete v6 route", ErrUnavailable)
 	}
@@ -271,32 +272,48 @@ func (c *Client) checkRecords(ctx context.Context, records []byte) error {
 
 // Prepare admits a new snapshot and starts proof work before builder selection.
 // Sub-threshold snapshots are verified here and closed locally on Prove.
-func (c *Client) Prepare(ctx context.Context, records []byte) (Stats, error) {
+func (c *Client) Prepare(ctx context.Context, records []byte) (stats Stats, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
-	var stats Stats
+	t := &selectionTrace{start: time.Now()}
+	if c.cfg.Session != "" {
+		ctx = context.WithValue(ctx, traceKey{}, t)
+		defer func() { t.report("prepare", c.cfg.Session, records, nil, stats, err) }()
+	}
 	if err := c.acquire(ctx); err != nil {
 		return stats, err
 	}
 	defer c.release()
+	t.gate = time.Since(t.start)
 	if c.cfg.Session != "" {
+		if len(records) > maxRows*recordSize {
+			return stats, ErrBounds
+		}
+		p := &preparation{id: sha256.Sum256(records), cancel: cancel, done: make(chan struct{})}
 		c.prepMu.Lock()
 		if c.finals != 0 {
 			c.prepMu.Unlock()
 			return stats, context.Canceled
 		}
-		c.stopPrep = cancel
+		c.preparing = p
 		c.prepMu.Unlock()
-		defer func() { c.prepMu.Lock(); c.stopPrep = nil; c.prepMu.Unlock() }()
+		defer func() { c.prepMu.Lock(); c.preparing = nil; close(p.done); c.prepMu.Unlock() }()
 	}
-	if err := c.validate(ctx, nil, records, nil); err != nil {
+	start := time.Now()
+	err = c.validate(ctx, nil, records, nil)
+	t.validate = time.Since(start)
+	if err != nil {
 		return stats, err
 	}
 	if len(records) < gpuMin*recordSize {
 		return stats, nil
 	}
-	err := c.prepare(ctx, records, &stats)
+	start = time.Now()
+	err = c.prepare(ctx, records, &stats)
+	t.remote = time.Since(start)
 	if err == nil && c.cfg.Session != "" {
+		c.conn.table.prepared = true
+		t.mode = c.conn.mode
 		slog.Info("prepared P0 sidecar inventory", "session", c.conn.mode, "uploaded", stats.Uploaded, "restored", stats.Restored)
 	}
 	return stats, err
@@ -304,10 +321,14 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (Stats, error) {
 
 // Prove takes a caller-derived, strictly sorted, exact selection. Supersets
 // require recursion. A lost ticket is repaired from caller-owned input only.
-func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
+func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) (proof []byte, stats Stats, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
-	var stats Stats
+	t := &selectionTrace{start: time.Now(), prepared: "none"}
+	if c.cfg.Session != "" {
+		ctx = context.WithValue(ctx, traceKey{}, t)
+		defer func() { t.report("final", c.cfg.Session, records, proof, stats, err) }()
+	}
 	if len(output) == 0 {
 		return nil, stats, ErrRejected
 	}
@@ -315,25 +336,29 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 		return nil, stats, ctx.Err()
 	}
 	if c.cfg.Session != "" {
-		// Publish intent before waiting for the gate. A queued preparation
-		// that acquires it first must yield even if it has no cancel handle yet.
-		c.prepMu.Lock()
-		c.finals++
+		t.decision = c.beginFinal(ctx, records, len(children) == 0)
+		t.wait = time.Since(t.start)
 		defer func() { c.prepMu.Lock(); c.finals--; c.prepMu.Unlock() }()
-		if c.stopPrep != nil {
-			c.stopPrep()
-		}
-		c.prepMu.Unlock()
 	}
+	start := time.Now()
 	if err := c.acquire(ctx); err != nil {
 		return nil, stats, err
 	}
 	defer c.release()
-	if err := c.validate(ctx, output, records, children); err != nil {
+	t.gate = time.Since(start)
+	start = time.Now()
+	err = c.validate(ctx, output, records, children)
+	t.validate = time.Since(start)
+	if err != nil {
 		return nil, stats, err
 	}
-	if b := c.cached(output); b != nil {
+	start = time.Now()
+	cached := c.cached(output)
+	t.cache = time.Since(start)
+	if b := cached; b != nil {
+		start = time.Now()
 		err := c.local.Verify(ctx, Artifact{output, b})
+		t.verify += time.Since(start)
 		if err == nil {
 			stats.LocalHit = true
 			return b, stats, nil
@@ -348,8 +373,7 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 			return bytes.Clone(child.Proof), stats, nil
 		}
 	}
-	var proof []byte
-	var err error
+	start = time.Now()
 	switch {
 	case len(children) > 0:
 		proof, err = c.aggregate(ctx, output, records, children, &stats)
@@ -359,8 +383,11 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	default:
 		proof, err = c.selectProof(ctx, output, records, &stats)
 	}
+	t.remote = time.Since(start)
 	if err == nil {
+		start = time.Now()
 		err = c.local.Verify(ctx, Artifact{output, proof})
+		t.verify += time.Since(start)
 	}
 	if err != nil {
 		if errors.Is(err, ErrRejected) {

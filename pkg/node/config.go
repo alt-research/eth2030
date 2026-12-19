@@ -18,6 +18,7 @@ import (
 type Config struct {
 	ExperimentalPublic8288                                                   bool
 	Public8288Package, Public8288Socket, Public8288Region, Public8288Backend string
+	Public8288FreshPipeline                                                  bool
 	Public8288Session                                                        string
 	Public8288Generation                                                     uint64
 	Dependency8288Worker                                                     string

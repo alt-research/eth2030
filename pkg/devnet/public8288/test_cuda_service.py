@@ -27,6 +27,16 @@ class DeploymentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 bundle_files(path, n)
 
+    def test_explicit_control_only(self):
+        for mode in ("pip3", "liv3"):
+            validate_capture(dict(self.meta, sessions=[mode]*2, session_control=mode))
+            with self.assertRaises(ValueError):
+                validate_capture(dict(self.meta, sessions=[mode]*2))
+            with self.assertRaises(ValueError):
+                validate_capture(dict(self.meta, session_control=mode))
+        with self.assertRaises(ValueError):
+            validate_capture(dict(self.meta, sessions=["rsm3"]*2, session_control="rsm3"))
+
     def test_old_capture(self):
         old = Path(__file__).with_name("silver-service.txt").read_text().strip()
         validate_capture(dict(service=old))

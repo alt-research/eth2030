@@ -29,7 +29,10 @@ cl = base / "target/debug"
 corpus = Path("research/public8288")
 pin = json.loads((corpus / "profile.json").read_text())
 sessions = os.environ.get("S3_SESSIONS", "")
-if sessions not in ("", "pip3,liv3", "liv3,pip3"):
+control = os.environ.get("S3_SESSION_CONTROL")
+if control is not None:
+    cuda_service.validate_sessions(sessions.split(","), control)
+elif sessions not in ("", "pip3,liv3", "liv3,pip3"):
     raise ValueError("choose a mixed S3 session pair or leave S3_SESSIONS unset")
 revision = (Path("core/public8288/s3-service.txt").read_text().strip()
             if sessions else pin["service"])
@@ -43,6 +46,8 @@ artifacts = [
 ]
 if cuda is not None:
     artifacts = cuda_service.bundle_files(cuda, soak)
+if control is not None and (cuda is None or not soak or partition):
+    raise ValueError("session controls require a dedicated signed CUDA soak")
 if soak:
     if not sessions or soak < 2:
         raise ValueError("use both S3 session modes and at least two signed batches")
@@ -107,6 +112,8 @@ evidence = {
     },
 }
 if cuda is not None:
+    if control is not None:
+        evidence["session_control"] = control
     evidence["backend"] = "cuda"
     cuda_service.validate_capture(evidence)
 sys.path.insert(0, str(service / "services/profiles"))
@@ -213,6 +220,7 @@ def el(i):
         "--public8288.socket",
         sockets / f"node{i}.sock" if soak else (root / "second.sock" if sessions and i == 2 else sock),
         *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
+        *(["--public8288.fresh-pipeline"] if control == "pip3" else []),
         "--public8288.backend",
         evidence.get("backend", "metal"),
         "--public8288.generation",

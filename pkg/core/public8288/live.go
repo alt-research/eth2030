@@ -83,6 +83,16 @@ func inventory(ids [][32]byte) []byte {
 
 func (c *Client) liveSelection(ctx context.Context, s *session, output, records []byte, wanted map[[claimSize]byte]bool, stats *Stats) ([]byte, error) {
 	id := sha256.Sum256(records)
+	if tr := traceFor(ctx); tr != nil {
+		tr.mode = s.mode
+		tr.prepared = "none"
+		if s.table != nil && s.table.prepared && s.table.bitmap(records, wanted) != nil {
+			tr.prepared = "subset"
+			if s.table.id == id && len(wanted) == len(s.table.ids) {
+				tr.prepared = "exact"
+			}
+		}
+	}
 	target := sha256.Sum256(output)
 	var data []byte
 	var trees uint32

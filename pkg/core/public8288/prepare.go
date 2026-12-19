@@ -6,11 +6,12 @@ import (
 )
 
 type table struct {
-	ids     [][32]byte
-	id      [32]byte
-	tickets []byte
-	order   []int
-	tail    []byte
+	prepared bool
+	ids      [][32]byte
+	id       [32]byte
+	tickets  []byte
+	order    []int
+	tail     []byte
 }
 
 // RSM3 inventory replies are hints, never verification results. Query each
@@ -23,7 +24,7 @@ func (c *Client) prepare(ctx context.Context, records []byte, stats *Stats) erro
 	if c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
 		c.disconnect()
 	}
-	return c.route(ctx, cold || c.conn != nil && c.conn.finishing, func(s *session) error {
+	return c.route(ctx, c.cfg.FreshPipeline || cold || c.conn != nil && c.conn.finishing, func(s *session) error {
 		if s.mode == "PIP3" && s.seq == 0 {
 			return s.upload(ctx, id, records, stats)
 		}

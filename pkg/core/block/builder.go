@@ -2,10 +2,12 @@ package block
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"log/slog"
 	"math/big"
+	"time"
 
 	"github.com/eth2030/eth2030/bal"
 	"github.com/eth2030/eth2030/core/config"
@@ -1190,6 +1192,7 @@ func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header,
 			}
 		}
 		if b.config.IsPublic8288() {
+			started := time.Now()
 			var inputs []*dependency8288.VerifiedWrapper
 			if len(ids) > 0 {
 				provider, ok := b.txPool.(interface {
@@ -1205,16 +1208,26 @@ func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header,
 				}
 			}
 			ext := b.config.FrameExtensions(header.Time)
+			selected := time.Now()
 			proof, e := dependency8288.LocalXMSSRunner(b.dependency8288Runner).AggregatePublic(ctx, body.Transactions, ext, inputs)
 			if e != nil {
 				return nil, e
 			}
+			aggregated := time.Now()
 			result, e := dependency8288.AttachPayloadProof(types.NewBlock(header, body), proof, ext)
 			if e != nil {
 				return nil, e
 			}
+			attached := time.Now()
 			if _, e = dependency8288.VerifyBlock(ctx, b.dependency8288Runner, result, ext); e != nil {
 				return nil, e
+			}
+			if len(proof) > 0 {
+				finished := time.Now()
+				slog.Info("P0 builder timing", "number", header.Number, "proof_sha256", fmt.Sprintf("%x", sha256.Sum256(proof)),
+					"inputs_us", selected.Sub(started).Microseconds(), "aggregate_us", aggregated.Sub(selected).Microseconds(),
+					"attach_us", attached.Sub(aggregated).Microseconds(), "block_verify_us", finished.Sub(attached).Microseconds(),
+					"total_us", finished.Sub(started).Microseconds())
 			}
 			return result, nil
 		}

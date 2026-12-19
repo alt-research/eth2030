@@ -99,7 +99,7 @@ func TestBuilderPreemptsPreparation(t *testing.T) {
 	// Simulate a background request holding the connection, then a
 	// preparation arriving just as a final selection takes priority.
 	started, cancel := context.WithCancel(t.Context())
-	c := &Client{cfg: Config{Session: "pip3"}, gate: make(chan struct{}, 1), stopPrep: cancel}
+	c := &Client{cfg: Config{Session: "pip3"}, gate: make(chan struct{}, 1), preparing: &preparation{cancel: cancel}}
 	c.gate <- struct{}{}
 	done := make(chan error, 1)
 	go func() { _, _, err := c.Prove(t.Context(), []byte{1}, nil, nil); done <- err }()

@@ -70,6 +70,17 @@ func TestPublic8288GenesisGate(t *testing.T) {
 			t.Fatal("session flag on default chain")
 		}
 	}
+	cfg.Public8288FreshPipeline = true
+	for _, mode := range []string{"", "liv3", "pip3"} {
+		cfg.Public8288Session = mode
+		if ok := checkPublic8288(&cfg, spec.Config, g) == nil; ok != (mode == "pip3") {
+			t.Fatal(mode)
+		}
+	}
+	if checkPublic8288(&Config{Public8288FreshPipeline: true}, config.TestConfigHogota, g) == nil {
+		t.Fatal("control on legacy chain")
+	}
+	cfg.Public8288FreshPipeline = false
 	cfg.Public8288Session = ""
 	cfg.Dependency8288Worker = "sdk022"
 	if checkPublic8288(&cfg, spec.Config, g) == nil {

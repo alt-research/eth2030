@@ -151,6 +151,10 @@ func (s *session) call(ctx context.Context, op string, body []byte) ([]byte, uin
 }
 
 func (s *session) frame(ctx context.Context, op string, body []byte, more bool) ([]byte, uint32, error) {
+	if t := traceFor(ctx); t != nil {
+		start := time.Now()
+		defer func() { t.frame(op, s.mode, time.Since(start)) }()
+	}
 	if s.seq == ^uint32(0) {
 		return nil, 0, errDisconnected
 	}
@@ -234,7 +238,13 @@ func (c *Client) route(ctx context.Context, upload bool, do func(*session) error
 			if attempt == 0 && upload && c.cfg.Session == "pip3" {
 				mode = "PIP3"
 			}
+			start := time.Now()
 			err = c.connect(ctx, mode)
+			if t := traceFor(ctx); t != nil {
+				t.opens++
+				t.connect += time.Since(start)
+				t.mode = mode
+			}
 		}
 		if c.conn != nil {
 			err = do(c.conn)

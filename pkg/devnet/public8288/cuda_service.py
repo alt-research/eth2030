@@ -18,6 +18,14 @@ def bundle_files(path, batches):
     return [Path(path) / name for name in HASHES]
 
 
+def validate_sessions(sessions, control):
+    if control is None:
+        if sessions not in (["liv3", "pip3"], ["pip3", "liv3"]):
+            raise ValueError("CUDA requires both session modes")
+    elif control not in ("liv3", "pip3") or sessions != [control, control]:
+        raise ValueError("inconsistent isolated session control")
+
+
 def validate_capture(meta):
     backend = meta.get("backend", "metal")
     if backend == "metal":
@@ -26,7 +34,6 @@ def validate_capture(meta):
         return
     if backend != "cuda" or meta["service"] != REVISION:
         raise ValueError("unknown backend or CUDA service")
-    if meta["sessions"] not in (["liv3", "pip3"], ["pip3", "liv3"]):
-        raise ValueError("CUDA requires both session modes")
+    validate_sessions(meta["sessions"], meta.get("session_control"))
     if any(meta["sha256"].get(k) != v for k, v in HASHES.items()):
         raise ValueError("wrong deployed CUDA bundle")

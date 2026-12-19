@@ -3,6 +3,7 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -12,6 +13,28 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 2 && os.Args[1] == "check-groups" {
+		if err := checkGroups(os.Stdin); err != nil {
+			panic(err)
+		}
+		return
+	}
+	if len(os.Args) == 5 && os.Args[1] == "sweep" {
+		n, err := strconv.Atoi(os.Args[4])
+		if err != nil {
+			panic(err)
+		}
+		if err := sweep(context.Background(), os.Stdin, os.Stdout, os.Args[2], os.Args[3], n); err != nil {
+			panic(err)
+		}
+		return
+	}
+	if len(os.Args) == 2 && os.Args[1] == "users" {
+		if err := hashes(os.Stdin, os.Stdout); err != nil {
+			panic(err)
+		}
+		return
+	}
 	if len(os.Args) == 3 && os.Args[1] == "verify" {
 		if err := verify(os.Stdin, os.Stdout, os.Args[2]); err != nil {
 			panic(err)

@@ -1431,7 +1431,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## Public8288 P0 multi-user batch sweep
 
-- [ ] Check the pinned dependency limits and existing Builder selection and relay behavior.
-- [ ] Add independent signed transactions, Mode 1 groups, recursive selection and pruning checks.
-- [ ] Exercise malformed input, changing candidates, gas and history boundaries.
+- [x] Check the pinned dependency limits and existing Builder selection and relay behavior.
+- [x] Add independent signed transactions, Mode 1 groups, recursive selection and pruning checks.
+- [x] Exercise malformed input, changing candidates, gas and history boundaries.
 - [ ] Measure 16 through 1024 signatures with three GPUs and check finality, proof sizes and prior histories.

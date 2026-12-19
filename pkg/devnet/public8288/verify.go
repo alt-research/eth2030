@@ -14,6 +14,7 @@ import (
 )
 
 type retained struct {
+	Multi            bool
 	Keys             []byte
 	First            uint64
 	Batches          []uint64
@@ -31,15 +32,35 @@ func (b retained) entries() ([]byte, error) {
 	if b.Batches != nil && len(b.Batches) != len(b.Transactions) {
 		return nil, fmt.Errorf("inconsistent batch mapping")
 	}
+	var actors map[types.Hash]*types.Transaction
+	if b.Multi {
+		candidates, err := users(b.Keys)
+		if err != nil {
+			return nil, err
+		}
+		actors = make(map[types.Hash]*types.Transaction, len(candidates))
+		for _, tx := range candidates {
+			actors[tx.Hash()] = tx
+		}
+	}
 	var all []types.PublicDependency
 	for i, id := range b.Transactions {
 		batch := b.First + uint64(i)
 		if b.Batches != nil {
 			batch = b.Batches[i]
 		}
-		tx, e := candidate(b.Keys, batch)
-		if e != nil {
-			return nil, e
+		var tx *types.Transaction
+		if b.Multi {
+			tx = actors[id]
+			if tx == nil {
+				return nil, fmt.Errorf("unknown user at %d", i)
+			}
+		} else {
+			var e error
+			tx, e = candidate(b.Keys, batch)
+			if e != nil {
+				return nil, e
+			}
 		}
 		if tx.Hash() != id {
 			return nil, fmt.Errorf("unexpected transaction at %d", i)

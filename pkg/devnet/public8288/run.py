@@ -425,8 +425,16 @@ def vc(i):
     )
 
 
+batch_file = os.environ.get("S3_MODE1_GROUPS")
+if batch_file is not None and (fresh_keys != "1" or control is not None):
+    raise ValueError("Mode 1 groups require isolated CUDA user genesis")
 with ExitStack() as stack:
-    if soak:
+    if batch_file is not None:
+        import batches
+        keys, groups = batches.load_groups(Path(batch_file), soak)
+        batches.check_groups(base, keys, groups)
+        evidence["groups_sha256"] = sha(Path(batch_file))
+    elif soak:
         from signed import signed
         producer = signed(base, soak, fresh=fresh_keys == "1")
         stack.callback(producer.close)
@@ -439,16 +447,19 @@ with ExitStack() as stack:
         sock, _, _ = start(stack, root, "metal")
     (root / "jwt").write_text(os.urandom(32).hex())
     g = json.loads((corpus / "genesis.json").read_text())
-    g["alloc"]["0x" + "00" * 16 + "82880002"] = {
-        "balance": "10000000000000000000",
-        "code": wallet if soak else "0x60035f5faa",
-    }
-    if soak:
-        for index in range(1, 16):
-            address = f"0x{0x82880002+index:040x}"
-            if address in g["alloc"]:
-                raise ValueError("fixture wallet conflicts with genesis")
-            g["alloc"][address] = dict(g["alloc"]["0x" + "00" * 16 + "82880002"])
+    if batch_file is not None:
+        batches.allocate(g, keys)
+    else:
+        g["alloc"]["0x" + "00" * 16 + "82880002"] = {
+            "balance": "10000000000000000000",
+            "code": wallet if soak else "0x60035f5faa",
+        }
+        if soak:
+            for index in range(1, 16):
+                address = f"0x{0x82880002+index:040x}"
+                if address in g["alloc"]:
+                    raise ValueError("fixture wallet conflicts with genesis")
+                g["alloc"][address] = dict(g["alloc"]["0x" + "00" * 16 + "82880002"])
     (root / "genesis.json").write_text(json.dumps(g))
     el(1)
     follower = el(2)
@@ -463,7 +474,7 @@ with ExitStack() as stack:
         "logs_bloom": "0x" + "00" * 256,
         "prev_randao": "0x" + "00" * 32,
         "block_number": "0",
-        "gas_limit": "30000000",
+        "gas_limit": str(int(g["gasLimit"], 16)),
         "gas_used": "0",
         "timestamp": "0",
         "extra_data": g["extraData"],
@@ -530,6 +541,9 @@ with ExitStack() as stack:
     )
     print("genesis time", t, "delta", t - time.time())
     wait(peers)
+    if batch_file is not None:
+        batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence)
+        sys.exit(0)
     if soak and not partition:
         from soak import exercise
         exercise(base, root, t, producer, keys, rpc, bodies, get, head, evidence)

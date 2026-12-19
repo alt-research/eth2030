@@ -34,7 +34,7 @@ def retained(i, block, bodies, get):
     return bytes.fromhex(proof[2:])
 
 
-def check_block(block, first, keys, rows, rpc, bodies, get, verifier):
+def check_block(block, first, keys, rows, rpc, bodies, get, verifier, *, multi=False):
     ids = block["transactions"]
     by_id = {row["tx"]: i for i, row in enumerate(rows)}
     if not ids or len(set(ids)) != len(ids) or any(tx not in by_id for tx in ids):
@@ -52,7 +52,7 @@ def check_block(block, first, keys, rows, rpc, bodies, get, verifier):
     if proofs[0] != proofs[1]:
         raise ValueError("engine proof disagreement")
     proof = proofs[0]
-    request = dict(first=first, batches=batches, keys=base64.b64encode(keys).decode(), transactions=ids,
+    request = dict(multi=multi, first=first, batches=batches, keys=base64.b64encode(keys).decode(), transactions=ids,
                    proof=base64.b64encode(proof).decode(), deps=block["deps"], commitment=block["commitment"])
     verifier.stdin.write(json.dumps(request)+"\n")
     verifier.stdin.flush()
@@ -61,7 +61,7 @@ def check_block(block, first, keys, rows, rpc, bodies, get, verifier):
     return dict(block, first=first, batches=batches, size=len(proof), proof_sha256=hashlib.sha256(proof).hexdigest())
 
 
-def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier):
+def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, multi=False):
     first, epoch, previous = 0, 0, None
     height, included = 1, set()
     deadline = None
@@ -105,7 +105,7 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier):
                 if included.intersection(block["transactions"]):
                     raise ValueError("repeated canonical transaction")
                 included.update(block["transactions"])
-                checked = check_block(block, first, keys, rows, rpc, bodies, get, verifier)
+                checked = check_block(block, first, keys, rows, rpc, bodies, get, verifier, multi=multi)
                 print(json.dumps(checked), file=log, flush=True)
                 previous = block
                 first += len(block["transactions"])
@@ -130,7 +130,7 @@ def submit(rpc, raw, tx, deadline):
             time.sleep(.05)
             retries += 1
             continue
-        if result != [tx]:
+        if result != (tx if isinstance(tx, list) else [tx]):
             raise ValueError(("unexpected admission", result, tx))
         return retries
 

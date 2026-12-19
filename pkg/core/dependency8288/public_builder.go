@@ -77,6 +77,45 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 	if e != nil {
 		return nil, e
 	}
+	return aggregateSelection(ctx, output, records, children, r.public.Prove)
+}
+
+// A changed block candidate may remove complete origins as well as individual
+// transactions. Only sealed, already admitted inputs reach this function.
+// Keep the direct inventory intact for PRE3 reuse. For Mode 1, discard
+// redundant origins, never trim the statement of a retained proof in place.
+func aggregateSelection(ctx context.Context, output, records []byte, children []v6.Artifact,
+	prove func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error)) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	missing := make(map[[72]byte]bool, len(output)/72)
+	for d := output; len(d) > 0; d = d[72:] {
+		missing[[72]byte(d)] = true
+	}
+	for d := records; len(d) > 0; d = d[5718:] {
+		delete(missing, [72]byte(d))
+	}
+	var needed []v6.Artifact
+	for _, a := range children {
+		// An exact match already covers the whole candidate. Prove still
+		// performs local verification before returning its bytes.
+		if bytes.Equal(output, a.Claims) {
+			proof, _, err := prove(ctx, output, nil, []v6.Artifact{a})
+			return proof, publicError(err)
+		}
+		before := len(missing)
+		for d := a.Claims; len(d) > 0; d = d[72:] {
+			delete(missing, [72]byte(d))
+		}
+		if len(missing) < before {
+			needed = append(needed, a)
+		}
+	}
+	if len(missing) != 0 {
+		return nil, ErrUnavailable
+	}
+	children = needed
 	// Reduce oversized recursive requests in locally checked groups. Retain
 	// only the intersection of each group and the builder's final statement.
 	intersect := func(group []v6.Artifact, raw []byte) []byte {
@@ -98,6 +137,9 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 		return keep
 	}
 	for len(children) > 16 || len(children) > 0 && len(records) > 256*5718 {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
 		var group []v6.Artifact
 		var raw []byte
 		if len(records) > 256*5718 {
@@ -109,15 +151,12 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 		if len(keep) == 0 {
 			continue
 		}
-		proof, _, e := r.public.Prove(ctx, keep, raw, group)
+		proof, _, e := prove(ctx, keep, raw, group)
 		if e != nil {
 			return nil, publicError(e)
 		}
 		children = append(children, v6.Artifact{Claims: keep, Proof: proof})
 	}
-	if !bytes.Equal(intersect(children, records), output) {
-		return nil, ErrUnavailable
-	}
-	proof, _, e := r.public.Prove(ctx, output, records, children)
+	proof, _, e := prove(ctx, output, records, children)
 	return proof, publicError(e)
 }

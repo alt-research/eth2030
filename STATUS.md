@@ -1,3 +1,7 @@
+## 2026-12-20 · P0 user groups
+
+The opt-in signed workload now generates one independent wallet and transaction per claim. Mode 1 inputs retain their complete statements through recursive selection. The separate CUDA replay constrains the genesis gas limit to exercise gas-driven pruning. The GPU comparison and finalized block reconciliation are in progress.
+
 ## 2026-12-20 · Public demonstration review
 
 The [offline replay](docs/reviews/public8288-demo.html) illustrates four verified examples from the second isolated capture. The [scope review](docs/reviews/public8288-demo.md) distinguishes signed P0 Builder work from mixed traffic and Silver, records upstream differences and explains the 1.86× proof-to-signature byte ratio. Both closed runs reconciled again. Recorded demonstration only. No runtime, network, pin or signing changes.

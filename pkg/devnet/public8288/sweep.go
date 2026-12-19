@@ -1,0 +1,149 @@
+package main
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"time"
+
+	dep "github.com/eth2030/eth2030/core/dependency8288"
+	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/eth2030/eth2030/core/types"
+)
+
+var extensions = types.FrameExtensions{ProofClaimsRevision: types.Public8288Revision, Dependency8288: true, Proof12714: true, ProofClaims: true, ReservedNonceKeys8141: true}
+
+func claims(txs []*types.Transaction) ([]byte, error) {
+	var rows []types.PublicDependency
+	for _, tx := range txs {
+		d, e := tx.Inner().(*types.FrameTx8141).PublicDependencies()
+		if e != nil {
+			return nil, e
+		}
+		rows = append(rows, d...)
+	}
+	if len(rows) != len(txs) {
+		return nil, fmt.Errorf("one dependency per user required")
+	}
+	return v6.Project(types.PublicUnion(rows))
+}
+
+func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string, limit int) error {
+	const unit = 36 + 5646
+	corpus, e := io.ReadAll(io.LimitReader(in, 1024*unit+1))
+	if e != nil {
+		return e
+	}
+	count := len(corpus) / unit
+	if len(corpus)%unit != 0 || limit > count || limit < groupSize || limit&(limit-1) != 0 {
+		return fmt.Errorf("invalid corpus or limit")
+	}
+	keys := corpus[:count*36]
+	sigs := corpus[count*36:]
+	txs, e := users(keys)
+	if e != nil {
+		return e
+	}
+	cfg := v6.Config{Package: pkg, Socket: socket, Backend: "cuda", Generation: 1, Session: "liv3", Scope: sha256.Sum256(keys)}
+	for i := range cfg.Region {
+		cfg.Region[i] = byte(i)
+	}
+	runner, e := dep.NewPublicRunner(cfg)
+	if e != nil {
+		return e
+	}
+	defer runner.Close()
+	check, e := v6.OpenVerifier(pkg, "")
+	if e != nil {
+		return e
+	}
+	defer check.Close()
+	enc := json.NewEncoder(out)
+	var direct, children []*dep.VerifiedWrapper
+	for start := 0; start < limit; start += groupSize {
+		group := txs[start : start+groupSize]
+		signatures := make([][]byte, groupSize)
+		for i := range signatures {
+			signatures[i] = sigs[(i+start)*5646:][:5646]
+		}
+		raw, e := dep.EncodePublicWrapper(group, signatures, nil)
+		if e != nil {
+			return e
+		}
+		w, e := dep.VerifyWrapper(ctx, raw, extensions, nil, runner)
+		if e != nil {
+			return fmt.Errorf("admission %d: %w", start, e)
+		}
+		direct = append(direct, w)
+		begin := time.Now()
+		proof, e := runner.AggregatePublic(ctx, group, extensions, []*dep.VerifiedWrapper{w})
+		if e != nil {
+			return fmt.Errorf("leaf %d: %w", start, e)
+		}
+		elapsed := time.Since(begin)
+		child, e := dep.EncodePublicWrapper(group, nil, proof)
+		if e != nil {
+			return e
+		}
+		verified, e := dep.VerifyWrapper(ctx, child, extensions, nil, runner)
+		if e != nil {
+			return e
+		}
+		children = append(children, verified)
+		if e = enc.Encode(map[string]any{"kind": "leaf", "first": start, "keys": keys[start*36:][:groupSize*36], "tx": verified.IDs(), "wrapper": child, "bytes": len(proof), "us": elapsed.Microseconds(), "mode0_bytes": len(raw)}); e != nil {
+			return e
+		}
+	}
+	for _, n := range []int{16, 32, 33, 34, 35, 36, 37, 38, 40, 48, 64, 128, 256, 512, 1024} {
+		if n > limit {
+			break
+		}
+		groups := (n + groupSize - 1) / groupSize
+		kinds := []string{"direct", "recursive"}
+		if n&(n-1) == 0 {
+			kinds = append(kinds, "pruned")
+		}
+		full, err := claims(txs[:n])
+		if err != nil {
+			return err
+		}
+		for _, kind := range kinds {
+			selected := txs[:n]
+			inputs := children[:groups]
+			if kind == "direct" {
+				inputs = direct[:groups]
+			}
+			if kind == "pruned" {
+				selected = nil
+				for i, tx := range txs[:n] {
+					if i%4 != 3 {
+						selected = append(selected, tx)
+					}
+				}
+			}
+			want, e := claims(selected)
+			if e != nil {
+				return e
+			}
+			begin := time.Now()
+			proof, e := runner.AggregatePublic(ctx, selected, extensions, inputs)
+			elapsed := time.Since(begin)
+			if e != nil {
+				return fmt.Errorf("%s %d: %w", kind, n, e)
+			}
+			if e = check.Verify(ctx, v6.Artifact{Claims: want, Proof: proof}); e != nil {
+				return e
+			}
+			if kind == "pruned" && !errors.Is(check.Verify(ctx, v6.Artifact{Claims: full, Proof: proof}), v6.ErrRejected) {
+				return fmt.Errorf("wrong union was not rejected")
+			}
+			if e = enc.Encode(map[string]any{"kind": kind, "n": n, "selected": len(selected), "us": elapsed.Microseconds(), "bytes": len(proof), "proof": proof, "raw_bytes": 5646 * len(selected), "sha256": fmt.Sprintf("%x", sha256.Sum256(proof))}); e != nil {
+				return e
+			}
+		}
+	}
+	return nil
+}

@@ -1,0 +1,95 @@
+"""Replay proof-only user groups on an isolated, gas-constrained P0 chain."""
+import base64
+import hashlib
+import json
+import subprocess
+import time
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+
+from signed import wallet
+from soak import observe, submit
+
+
+def load_groups(path, count):
+    if count < 2 or count > 64 or count & (count - 1):
+        raise ValueError("expected 2..64 groups, power of two")
+    groups, keys, seen = [], [], set()
+    with path.open("rb") as f:
+        for i in range(count):
+            row = json.loads(f.readline(3 << 20))
+            raw = base64.b64decode(row["wrapper"], validate=True)
+            public = base64.b64decode(row["keys"], validate=True)
+            ids = row["tx"]
+            if (row["kind"] != "leaf" or row["first"] != 16*i or len(public) != 576
+                    or len(ids) != 16 or ids != sorted(set(ids)) or seen.intersection(ids)
+                    or any(len(x) != 66 or not x.startswith("0x") or len(bytes.fromhex(x[2:])) != 32 for x in ids)
+                    or not 0 < len(raw) <= 2 << 20):
+                raise ValueError("invalid leaf")
+            keys.extend(public[j:j+36] for j in range(0, 576, 36))
+            groups.append((ids, "0x"+raw.hex()))
+            seen.update(ids)
+    if keys != sorted(set(keys)) or not any(keys[0]):
+        raise ValueError("duplicate, unordered or zero user")
+    return keys, groups
+
+
+def check_groups(base, keys, groups):
+    manifest = dict(keys=base64.b64encode(b"".join(keys)).decode(), groups=[
+        dict(ids=ids, wrapper=base64.b64encode(bytes.fromhex(raw[2:])).decode())
+        for ids, raw in groups])
+    subprocess.run([base/"workload", "check-groups"], input=json.dumps(manifest).encode(), check=True)
+
+
+def allocate(genesis, keys):
+    # At 30k proof gas plus the frame floor per user this forces a split
+    # across slots even when both groups arrive together.
+    genesis["gasLimit"] = hex(1_400_000)
+    for i, key in enumerate(keys):
+        address = f"0x{0xa0000000+i:040x}"
+        if address in genesis["alloc"]:
+            raise ValueError("user conflicts with genesis")
+        genesis["alloc"][address] = dict(balance="10000000000000000000", code=wallet(key))
+
+
+def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence):
+    public = b"".join(keys)
+    evidence.update(users=len(keys), public_keys=public.hex(), mode=1)
+    (root/"setup.json").write_text(json.dumps(evidence, indent=2))
+    done, abort = Event(), Event()
+    rows = []
+    with subprocess.Popen([base/"workload", "verify", base/"n.nupkg"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as verifier:
+        with ThreadPoolExecutor(1) as pool, (root/"submissions").open("x") as log:
+            audit = pool.submit(observe, root, public, rows, rpc, bodies, get, head, done, abort,
+                                verifier, multi=True)
+            try:
+                for batch, (ids, raw) in enumerate(groups):
+                    target = genesis + 8*(batch//2) + .65
+                    time.sleep(max(0, target-time.time()))
+                    if audit.done():
+                        audit.result()
+                        raise ValueError("observer stopped before producer")
+                    sent = time.time()
+                    retries = submit(rpc, raw, ids, time.monotonic()+.8)
+                    admitted = time.time()
+                    print(json.dumps(dict(batch=batch, tx=ids, sent=sent, admitted=admitted,
+                                          retries=retries, sha256=hashlib.sha256(bytes.fromhex(raw[2:])).hexdigest())),
+                          file=log, flush=True)
+                    rows.extend(dict(tx=tx, batch=batch) for tx in ids)
+                    print("admitted group", batch, admitted-genesis, flush=True)
+                done.set()
+                audit.result()
+            finally:
+                abort.set()
+        verifier.stdin.close()
+        if verifier.wait(timeout=10):
+            raise ValueError("independent verifier exited")
+    blocks = [json.loads(x) for x in (root/"canonical").read_text().splitlines()]
+    owners = {row["tx"]: row["batch"] for row in rows}
+    combined = sum(len({owners[tx] for tx in b["transactions"]}) > 1 for b in blocks)
+    split = sum(len({b["block"] for b in blocks if set(ids).intersection(b["transactions"])}) > 1
+                for ids, _ in groups)
+    if not combined or not split:
+        raise ValueError(("missing cross-group recursion or pruning", combined, split))
+    print("finalized users", len(rows), "combined blocks", combined, "split groups", split, flush=True)

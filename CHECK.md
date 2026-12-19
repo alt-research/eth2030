@@ -1390,3 +1390,9 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 - [ ] Start fresh Silver signers with preserved prior evidence and an independently signed P0 chain.
 - [ ] Reconcile all 4,096 duties, both EL imports, mixed CUDA streams and consecutive finality.
 - [ ] Archive the stopped chain, compare signing history and report any failed gates.
+
+### P0 first acceptance follow-up
+
+- [ ] Preserve the first failed interval series and identify the late consumer by block hash.
+- [ ] Trace public import, execution, dependency verification and persistence separately.
+- [ ] Repeat with fresh signers and local concurrency bounds without changing the cadence limit.

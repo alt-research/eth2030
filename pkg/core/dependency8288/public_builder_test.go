@@ -85,3 +85,37 @@ func TestRecursiveSelectionFailsClosed(t *testing.T) {
 		t.Fatal(err, calls)
 	}
 }
+
+func TestPublicMixedPruneKeepsPreparedInventory(t *testing.T) {
+	// Preserve the exact PRE3 record inventory, including one displaced claim.
+	// Only selected rows may appear in the resulting intermediate artifact.
+	records := make([]byte, 257*5718)
+	for i := 0; i < 257; i++ {
+		copy(records[i*5718:], testStatement(i, i+1))
+	}
+	first := v6.Artifact{Claims: testStatement(257, 260), Proof: []byte{1}}
+	second := v6.Artifact{Claims: testStatement(258, 261), Proof: []byte{2}}
+	redundant := v6.Artifact{Claims: testStatement(1, 7), Proof: []byte{3}}
+	target := testStatement(1, 261)
+	calls := 0
+	prove := func(ctx context.Context, out, raw []byte, children []v6.Artifact) ([]byte, v6.Stats, error) {
+		calls++
+		switch calls {
+		case 1:
+			if !bytes.Equal(raw, records) || len(children) != 0 || !bytes.Equal(out, testStatement(1, 257)) {
+				t.Fatal("lost prepared snapshot or selected an evicted claim")
+			}
+		case 2:
+			if len(raw) != 0 || len(children) != 3 || !bytes.Equal(out, target) || !bytes.Equal(children[2].Claims, testStatement(1, 257)) || !bytes.Equal(children[0].Claims, first.Claims) || !bytes.Equal(children[1].Claims, second.Claims) {
+				t.Fatal("incorrect recursive statement")
+			}
+		default:
+			t.Fatal("redundant work")
+		}
+		return []byte{4}, v6.Stats{}, nil
+	}
+	_, err := aggregateSelection(context.Background(), target, records, []v6.Artifact{redundant, first, second}, prove)
+	if err != nil || calls != 2 {
+		t.Fatal(err, calls)
+	}
+}

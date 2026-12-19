@@ -1,0 +1,77 @@
+"""Match a closed Mode 1 replay to actual CUDA work on both ELs."""
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def records(lines, tag):
+    return [dict(item.split("=", 1) for item in line.split() if "=" in item)
+            for line in lines if tag in line]
+
+
+def reconcile(setup, rows, blocks, checkpoints, logs):
+    if setup["mode"] != 1 or len(logs) != 2 or not blocks or not rows:
+        raise ValueError("missing Mode 1 replay")
+    epochs = [c["epoch"] for c in checkpoints]
+    if (not epochs or epochs != list(range(2, epochs[-1]+1))
+            or len({c["finalized"] for c in checkpoints}) != len(epochs)
+            or epochs[-1]*8 <= blocks[-1]["slot"]):
+        raise ValueError("incomplete finality")
+    owners = {tx: r["batch"] for r in rows for tx in r["tx"]}
+    if (any(r["batch"] != i or len(r["tx"]) != 16 for i, r in enumerate(rows))
+            or len(owners) != len(rows)*16 or len(owners) != setup["users"]
+            or Counter(t for b in blocks for t in b["transactions"]) != Counter(owners.keys())):
+        raise ValueError("wrong finalized user set")
+    peer = {tuple(m[1].split()) for line in logs[0] if "p0dep wrapper admitted" in line
+            if (m := re.search(r'transactions="\[([^]]+)\]"', line))}
+    if not all(tuple(r["tx"]) in peer for r in rows):
+        raise ValueError("missing peer admission")
+    builders = [records(log, "P0 builder timing") for log in logs]
+    traces = [records(log, "P0 aggregation timing") for log in logs]
+    accepted = [{r["blockHash"] for r in records(log, "engine_newPayload: accepted")} for log in logs]
+    samples = []
+    locations = [set() for _ in rows]
+    for b in blocks:
+        if (not all(b["block"] in seen for seen in accepted)
+                or samples and b["slot"] <= samples[-1]["slot"]):
+            raise ValueError("inconsistent block import")
+        k = b["proof_sha256"]
+        match = [(i, r) for i, items in enumerate(builders) for r in items
+                 if r["proof_sha256"] == k and int(r["number"]) == b["number"]]
+        if len(match) != 1:
+            raise ValueError("ambiguous builder")
+        i, timing = match[0]
+        calls = [a for a in traces[i] if a["proof_sha256"] == k and a["success"] == "true"]
+        if (len(calls) != 1 or calls[0]["ops"] != "AGG3" or int(calls[0]["trees"]) <= 0
+                or calls[0]["small_cpu"] != "false" or int(calls[0]["uploaded"]) != 0):
+            raise ValueError("expected proof-only CUDA recursion")
+        origins = {owners[t] for t in b["transactions"]}
+        for j in origins:
+            locations[j].add(b["block"])
+        n = len(b["transactions"])
+        samples.append(dict(height=b["number"], slot=b["slot"], block=b["block"], producer=i+1,
+                            sha256=k, signatures=n, groups=len(origins), size=b["size"],
+                            saved=n*5646-b["size"], trees=int(calls[0]["trees"]),
+                            builder_us=int(timing["total_us"]), aggregate_us=int(timing["aggregate_us"])))
+    split = sum(len(group) > 1 for group in locations)
+    combined = sum(x["groups"] > 1 for x in samples)
+    if not split or not combined:
+        raise ValueError("expected cross-group selection and pruning")
+    return dict(genesis=setup["genesis"], genesis_time=setup["genesis_time"], wave=setup["wave"],
+                users=len(owners), epochs=epochs, finalized=checkpoints[-1]["finalized"],
+                split_groups=split, combined_blocks=combined, raw_bytes=len(owners)*5646,
+                proof_bytes=sum(b["size"] for b in blocks), blocks=samples)
+
+
+def report(root):
+    def data(name):
+        return [json.loads(x) for x in (root/name).read_text().splitlines()]
+    return reconcile(json.loads((root/"setup.json").read_text()), data("submissions"),
+                     data("canonical"), data("checkpoints"),
+                     [(root/f"el{i}.log").read_text().splitlines() for i in (1, 2)])
+
+
+if __name__ == "__main__":
+    print(json.dumps(report(Path(sys.argv[1])), indent=2))

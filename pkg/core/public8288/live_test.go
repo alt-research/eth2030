@@ -66,7 +66,7 @@ func TestCorruptLiveResponses(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), time.Second)
 			defer cancel()
 			c := Client{cfg: Config{Backend: "metal", Session: "pip3"}, conn: s}
-			if _, err := c.selectProof(ctx, claims, rows, &Stats{}); !errors.Is(err, errProtocol) || c.conn != nil {
+			if _, err := c.selectProof(ctx, claims, rows, &Stats{}, true); !errors.Is(err, errProtocol) || c.conn != nil {
 				t.Fatal(err)
 			}
 		})

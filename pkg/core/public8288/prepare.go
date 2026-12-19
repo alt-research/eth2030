@@ -101,7 +101,7 @@ func (c *Client) restore(ctx context.Context, s *session, id [32]byte, records [
 	return nil
 }
 
-func (c *Client) selectProof(ctx context.Context, output, records []byte, stats *Stats) (proof []byte, err error) {
+func (c *Client) selectProof(ctx context.Context, output, records []byte, stats *Stats, allowPipeline bool) (proof []byte, err error) {
 	id := sha256.Sum256(records)
 	if c.cfg.Session == "" && c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
 		c.disconnect()
@@ -110,7 +110,10 @@ func (c *Client) selectProof(ctx context.Context, output, records []byte, stats 
 	for i := 0; i < len(output); i += claimSize {
 		wanted[[claimSize]byte(output[i:])] = true
 	}
-	err = c.route(ctx, true, func(s *session) error {
+	// A late PRE3 can already have populated the remote inventory. After
+	// cancellation, reconnect with LIV3 GET3 and restore only missing
+	// records. Keep a valid connection if preparation won the timer race.
+	err = c.route(ctx, allowPipeline || c.conn != nil, func(s *session) error {
 		if c.cfg.Session != "" {
 			var e error
 			proof, e = c.liveSelection(ctx, s, output, records, wanted, stats)

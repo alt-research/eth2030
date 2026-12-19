@@ -337,8 +337,11 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	if ctx.Err() != nil {
 		return nil, stats, ctx.Err()
 	}
+	allowPipeline := true
 	if c.cfg.Session != "" {
-		t.decision = c.beginFinal(ctx, records, len(children) == 0)
+		decision := c.beginFinal(ctx, records, len(children) == 0)
+		allowPipeline = decision != prepTimedOut
+		t.decision = decision
 		t.wait = time.Since(t.start)
 		defer func() { c.prepMu.Lock(); c.finals--; c.prepMu.Unlock() }()
 	}
@@ -383,7 +386,7 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 		stats.SmallCPU = true
 		proof, err = c.small.call(ctx, 'P', output, records)
 	default:
-		proof, err = c.selectProof(ctx, output, records, &stats)
+		proof, err = c.selectProof(ctx, output, records, &stats, allowPipeline)
 	}
 	t.remote = time.Since(start)
 	if err == nil {

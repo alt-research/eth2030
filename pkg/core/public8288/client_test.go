@@ -233,7 +233,7 @@ func TestInventoryAndSelectionFaults(t *testing.T) {
 			ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
 			defer cancel()
 			more := append(bytes.Clone(raw), raw[:recordSize]...)
-			if _, e := c.selectProof(ctx, claims, more, new(Stats)); !errors.Is(e, errProtocol) || c.conn != nil {
+			if _, e := c.selectProof(ctx, claims, more, new(Stats), true); !errors.Is(e, errProtocol) || c.conn != nil {
 				t.Fatal(e)
 			}
 		})

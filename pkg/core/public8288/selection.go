@@ -16,6 +16,7 @@ type preparation struct {
 	done   chan struct{}
 }
 
+const prepTimedOut = "timeout"
 const preparationGrace = 400 * time.Millisecond
 
 func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) string {
@@ -43,7 +44,7 @@ func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) st
 		return "canceled"
 	case <-timer.C:
 		p.cancel()
-		return "timeout"
+		return prepTimedOut
 	}
 }
 

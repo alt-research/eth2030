@@ -11,6 +11,18 @@ from signed import wallet
 from soak import observe, submit
 
 
+def wait_peer(wait, peers, connect):
+    # An accepted add_peer only queues the dial. Discovery is disabled, so
+    # reissue it on the same two nodes if the first dial never connects.
+    for attempt in range(3):
+        try:
+            return wait(peers, seconds=10)
+        except TimeoutError as exc:
+            if attempt == 2:
+                raise TimeoutError("no connected Mode 1 beacon peer") from exc
+            connect()
+
+
 def load_groups(path, count):
     if count < 2 or count > 64 or count & (count - 1):
         raise ValueError("expected 2..64 groups, power of two")
@@ -41,10 +53,16 @@ def check_groups(base, keys, groups):
     subprocess.run([base/"workload", "check-groups"], input=json.dumps(manifest).encode(), check=True)
 
 
-def allocate(genesis, keys):
+def wave_size(value, count):
+    if value not in ("2", "5") or int(value) > count:
+        raise ValueError("expected two or five available Mode 1 groups per wave")
+    return int(value)
+
+
+def allocate(genesis, keys, wave=2):
     # At 30k proof gas plus the frame floor per user this forces a split
-    # across slots even when both groups arrive together.
-    genesis["gasLimit"] = hex(1_400_000)
+    # across slots even when all groups arrive together.
+    genesis["gasLimit"] = hex({2: 1_400_000, 5: 2_060_000}[wave])
     for i, key in enumerate(keys):
         address = f"0x{0xa0000000+i:040x}"
         if address in genesis["alloc"]:
@@ -52,9 +70,9 @@ def allocate(genesis, keys):
         genesis["alloc"][address] = dict(balance="10000000000000000000", code=wallet(key))
 
 
-def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence):
+def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence, wave=2):
     public = b"".join(keys)
-    evidence.update(users=len(keys), public_keys=public.hex(), mode=1)
+    evidence.update(users=len(keys), public_keys=public.hex(), mode=1, wave=wave)
     (root/"setup.json").write_text(json.dumps(evidence, indent=2))
     done, abort = Event(), Event()
     rows = []
@@ -65,7 +83,7 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
                                 verifier, multi=True)
             try:
                 for batch, (ids, raw) in enumerate(groups):
-                    target = genesis + 8*(batch//2) + .65
+                    target = genesis + 8*(batch//wave) + .65
                     time.sleep(max(0, target-time.time()))
                     if audit.done():
                         audit.result()

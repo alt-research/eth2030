@@ -426,11 +426,14 @@ def vc(i):
 
 
 batch_file = os.environ.get("S3_MODE1_GROUPS")
+if batch_file is None and "S3_MODE1_WAVE" in os.environ:
+    raise ValueError("group cadence requires Mode 1 input")
 if batch_file is not None and (fresh_keys != "1" or control is not None):
     raise ValueError("Mode 1 groups require isolated CUDA user genesis")
 with ExitStack() as stack:
     if batch_file is not None:
         import batches
+        wave = batches.wave_size(os.environ.get("S3_MODE1_WAVE", "2"), soak)
         keys, groups = batches.load_groups(Path(batch_file), soak)
         batches.check_groups(base, keys, groups)
         evidence["groups_sha256"] = sha(Path(batch_file))
@@ -448,7 +451,7 @@ with ExitStack() as stack:
     (root / "jwt").write_text(os.urandom(32).hex())
     g = json.loads((corpus / "genesis.json").read_text())
     if batch_file is not None:
-        batches.allocate(g, keys)
+        batches.allocate(g, keys, wave)
     else:
         g["alloc"]["0x" + "00" * 16 + "82880002"] = {
             "balance": "10000000000000000000",
@@ -540,10 +543,11 @@ with ExitStack() as stack:
         }
     )
     print("genesis time", t, "delta", t - time.time())
-    wait(peers)
     if batch_file is not None:
-        batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence)
+        batches.wait_peer(wait, peers, connect)
+        batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
         sys.exit(0)
+    wait(peers)
     if soak and not partition:
         from soak import exercise
         exercise(base, root, t, producer, keys, rpc, bodies, get, head, evidence)

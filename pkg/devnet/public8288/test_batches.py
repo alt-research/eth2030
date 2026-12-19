@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from batches import allocate, load_groups
+from batches import allocate, load_groups, wait_peer, wave_size
 from soak import submit
 
 
@@ -36,6 +36,28 @@ class BatchTests(unittest.TestCase):
         for wrong in (ids[::-1], ids[:-1], ids*2):
             with self.assertRaises(ValueError):
                 submit(lambda *args: wrong, raw, ids, 0)
+
+    def test_gas_windows(self):
+        for value, size in (("5", 4), ("3", 16), ("05", 8)):
+            with self.assertRaises(ValueError):
+                wave_size(value, size)
+        g = dict(alloc={})
+        allocate(g, self.load()[0], wave_size("5", 64))
+        self.assertTrue(40*49296 < int(g["gasLimit"], 16) < 42*49296)
+
+    def test_accepted_dial_is_not_a_connection(self):
+        attempts = []
+        def wait(peers, seconds):
+            self.assertEqual(seconds, 10)
+            if not peers():
+                raise TimeoutError()
+            return True
+
+        self.assertTrue(wait_peer(wait, lambda: len(attempts), lambda: attempts.append(1)))
+        self.assertEqual(len(attempts), 1)
+        with self.assertRaisesRegex(TimeoutError, "no connected"):
+            wait_peer(wait, lambda: 0, lambda: attempts.append(1))
+        self.assertEqual(len(attempts), 3)
 
     def test_reject_ambiguous_group(self):
         old = self.rows[1]

@@ -97,7 +97,16 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 			return e
 		}
 	}
-	for _, n := range []int{16, 32, 33, 34, 35, 36, 37, 38, 40, 48, 64, 128, 256, 512, 1024} {
+	widths := []int{16, 32, 33, 34, 35, 36, 37, 38, 40, 48, 64, 128, 256, 512, 1024}
+	// A short independent run scans every width around the crossover.
+	if limit == 64 {
+		widths = nil
+		for n := 16; n <= 40; n++ {
+			widths = append(widths, n)
+		}
+		widths = append(widths, 48, 64)
+	}
+	for _, n := range widths {
 		if n > limit {
 			break
 		}

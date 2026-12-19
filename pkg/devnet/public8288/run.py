@@ -225,7 +225,7 @@ def el(i):
         "--public8288.socket",
         sockets / f"node{i}.sock" if soak else (root / "second.sock" if sessions and i == 2 else sock),
         *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
-        *(["--public8288.fresh-pipeline"] if control == "pip3" else []),
+        *(["--public8288.fresh-pipeline"] if control in ("pip3", "paired") and sessions.split(",")[i - 1] == "pip3" else []),
         "--public8288.backend",
         evidence.get("backend", "metal"),
         "--public8288.generation",

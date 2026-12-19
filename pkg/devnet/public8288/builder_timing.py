@@ -57,7 +57,7 @@ def summarize(meta, blocks, logs):
         if final["prepared"] == "exact":
             require((node, final["snapshot"]) in prepared, "missing local preparation")
         if meta.get("session_control"):
-            require(final["session"] == meta["session_control"].upper(), "control changed mode")
+            require(final["session"] == meta["sessions"][node].upper(), "control changed mode")
         samples.append((node, final, build))
     require(len(samples) > 0, "empty capture")
     timings = {}

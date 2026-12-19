@@ -20,6 +20,14 @@ class BuilderTimingTests(unittest.TestCase):
         self.assertEqual(result["duration_us"]["final_wait"]["max"], 70)
         self.assertEqual(result["duration_us"]["builder_total"]["max"], 112)
 
+    def test_paired_control_checks_the_producing_node(self):
+        logs = [self.prepare+self.final+self.build, ""]
+        meta = dict(self.meta, session_control="paired")
+        with self.assertRaises(ValueError):
+            summarize(meta, self.blocks, logs)
+        logs[0] = logs[0].replace("session=LIV3", "session=PIP3").replace("ops=SEL3", "ops=FIN3")
+        self.assertEqual(summarize(meta, self.blocks, logs)["actual_sessions"], {"el1/PIP3": 1})
+
     def test_missing_and_wrong_node(self):
         for logs in [[self.final+self.build, ""], [self.prepare+self.build, ""],
                      [self.prepare+self.final, self.build], [self.prepare+self.final+self.build, self.build]]:

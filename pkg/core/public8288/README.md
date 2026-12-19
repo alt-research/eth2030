@@ -172,12 +172,15 @@ fixture remains available without that variable. Preserve each run directory.
 | Experiment | S3_SESSIONS | S3_SESSION_CONTROL |
 | --- | --- | --- |
 | Normal mixed policy | pip3,liv3 or liv3,pip3 | unset |
+| One actual route per producer | pip3,liv3 or liv3,pip3 | paired |
 | LIV3 | liv3,liv3 | liv3 |
 | Fresh PIP3 pipeline on changed snapshots | pip3,pip3 | pip3 |
 
-The controls require the signed CUDA soak. Only the last row passes
-`--public8288.fresh-pipeline`. A recovery can still use live inventory.
-The timing join rejects a pure control with an unexpected final session.
+The controls require the signed CUDA soak. The paired and PIP3 controls
+pass `--public8288.fresh-pipeline` only to PIP3 clients. A recovery can
+still use live inventory. For explicit controls the timing join checks the
+actual session against the producing node's configured route. Count changes
+from consecutive verified selections, since the same node can win again.
 
 For the late-reply comparison, give `delay_prepare.py` a new private socket
 directory, the real relay directory and the unbuffered run log, in that order.

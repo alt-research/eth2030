@@ -19,7 +19,7 @@ def bundle_files(path, batches):
 
 
 def validate_sessions(sessions, control):
-    if control is None:
+    if control is None or control == "paired":
         if sessions not in (["liv3", "pip3"], ["pip3", "liv3"]):
             raise ValueError("CUDA requires both session modes")
     elif control not in ("liv3", "pip3") or sessions != [control, control]:

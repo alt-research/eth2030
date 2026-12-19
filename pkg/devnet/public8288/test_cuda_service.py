@@ -45,6 +45,12 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_capture(dict(self.meta, sessions=["rsm3"]*2, session_control="rsm3"))
 
+    def test_paired_control_requires_distinct_routes(self):
+        for pair in [self.meta["sessions"], self.meta["sessions"][::-1]]:
+            validate_capture(dict(self.meta, sessions=pair, session_control="paired"))
+        with self.assertRaises(ValueError):
+            validate_capture(dict(self.meta, sessions=["pip3"]*2, session_control="paired"))
+
     def test_old_capture(self):
         old = Path(__file__).with_name("silver-service.txt").read_text().strip()
         validate_capture(dict(service=old))

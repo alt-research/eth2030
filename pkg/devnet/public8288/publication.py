@@ -11,8 +11,10 @@ def check_publication(blocks, beacons, engines):
         raise ValueError("missing peer")
     samples = {}
     for i, (bn, el) in enumerate(zip(beacons, engines), 1):
-        if any("P1 optional proof unavailable" in line or "fallback=true" in line for line in el):
+        if any("P1 optional proof unavailable" in line and "deadline exceeded" in line for line in el):
             raise ValueError("optional proof deadline missed")
+        if any("P1 optional proof unavailable" in line or "fallback=true" in line for line in el):
+            raise ValueError("optional proof fallback")
         if any("Block was broadcast too late" in line or "Block broadcast was delayed" in line
                for line in bn):
             raise ValueError("Lighthouse reported delayed publication")

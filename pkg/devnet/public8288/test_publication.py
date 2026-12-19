@@ -20,8 +20,11 @@ class PublicationTests(unittest.TestCase):
                 check_publication(self.block, [logs, []], [[], []])
         with self.assertRaises(ValueError):
             check_publication(self.block, [[], self.logs], [[], []])
-        with self.assertRaises(ValueError):
-            check_publication(self.block, [self.logs, []], [["fallback=true"], []])
+        for message, cause in (("fallback=true", "fallback"),
+                               ("P1 optional proof unavailable err=unavailable", "fallback"),
+                               ("P1 optional proof unavailable err=context deadline exceeded", "deadline")):
+            with self.assertRaisesRegex(ValueError, cause):
+                check_publication(self.block, [self.logs, []], [[message], []])
 
     def test_peer_gossip_and_import_must_match_same_slot_and_root(self):
         from publication import peer_publication

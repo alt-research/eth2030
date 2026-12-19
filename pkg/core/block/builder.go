@@ -156,6 +156,16 @@ func (b *BlockBuilder) BuildBlockWithResult(parent *types.Header, attrs *BuildBl
 }
 
 func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *types.Header, attrs *BuildBlockAttributes) (*types.Block, *execution.ProcessResult, error) {
+	// Never shorten mandatory inclusion processing or change the legacy path.
+	if attrs != nil && len(attrs.InclusionListTxs) == 0 && b.config != nil && b.config.IsPublic8288() && dependency8288.LocalXMSSRunner(b.dependency8288Runner).ScheduledPublic() {
+		return scheduledBuild(ctx, time.Unix(int64(attrs.Timestamp), 0), func(attempt context.Context, skip bool) (*types.Block, *execution.ProcessResult, error) {
+			return b.buildAttempt(attempt, parent, attrs, true, skip)
+		})
+	}
+	return b.buildAttempt(ctx, parent, attrs, false, false)
+}
+
+func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, attrs *BuildBlockAttributes, scheduled, skip bool) (*types.Block, *execution.ProcessResult, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, nil, err
 	}
@@ -330,6 +340,10 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		}
 	}
 	allSorted := orderBuilderTransactions(append(regularTxs, validBlobTxs...), header.BaseFee, gas.BlobBaseFeeForHeader(b.config, header))
+
+	if scheduled {
+		allSorted = limitPublicCandidates(ctx, dependency8288.LocalXMSSRunner(b.dependency8288Runner), b.txPool, allSorted, skip)
+	}
 
 	// Partition transactions into non-conflicting groups for parallel execution
 	// observability (gigagas parallel path, M+ roadmap). The groups are not yet

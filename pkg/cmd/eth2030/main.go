@@ -170,6 +170,7 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.BoolVar(&cfg.ExperimentalPublic8288, "experimental.public8288", false, "enable only the independent P0 8141/8288 genesis")
 	fs.StringVar(&cfg.Public8288Package, "public8288.package", "", "pinned v6 LeanPq .nupkg")
 	fs.BoolVar(&cfg.Public8288FreshPipeline, "public8288.fresh-pipeline", false, "P0 devnet control only: start each changed snapshot on PIP3")
+	fs.BoolVar(&cfg.Public8288Scheduled, "public8288.scheduled", false, "experimental P1 recursive preparation and slot-aware selection (requires a public8288 session)")
 	fs.StringVar(&cfg.Public8288Session, "public8288.session", "", "experimental v6 sidecar session (liv3 or pip3, default RSM3)")
 	fs.StringVar(&cfg.Public8288Socket, "public8288.socket", "", "Revision 3 sidecar Unix socket")
 	fs.StringVar(&cfg.Public8288Region, "public8288.region", "", "32-byte region ID in hex")

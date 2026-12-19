@@ -31,7 +31,7 @@ func claims(txs []*types.Transaction) ([]byte, error) {
 	return v6.Project(types.PublicUnion(rows))
 }
 
-func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string, limit int) error {
+func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string, limit int, scheduled bool) error {
 	const unit = 36 + 5646
 	corpus, e := io.ReadAll(io.LimitReader(in, 1024*unit+1))
 	if e != nil {
@@ -56,6 +56,20 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 		return e
 	}
 	defer runner.Close()
+	directRunner, recursiveRunner := runner, runner
+	if scheduled {
+		// Distinct inventories keep the Mode 0 and Mode 1 controls independent.
+		directRunner, e = dep.NewScheduledPublicRunner(cfg)
+		if e != nil {
+			return e
+		}
+		defer directRunner.Close()
+		recursiveRunner, e = dep.NewScheduledPublicRunner(cfg)
+		if e != nil {
+			return e
+		}
+		defer recursiveRunner.Close()
+	}
 	check, e := v6.OpenVerifier(pkg, "")
 	if e != nil {
 		return e
@@ -137,8 +151,27 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 			if e != nil {
 				return e
 			}
+			active := recursiveRunner
+			if kind == "direct" {
+				active = directRunner
+			}
+			var prep time.Duration
+			var stats v6.Stats
+			if scheduled && kind != "pruned" {
+				before := time.Now()
+				stats, e = active.PreparePublic(ctx, inputs)
+				prep = time.Since(before)
+				if e != nil {
+					return fmt.Errorf("prepare %s %d: %w", kind, n, e)
+				}
+			}
+			final, cancel := ctx, func() {}
+			if scheduled {
+				final, cancel = context.WithTimeout(ctx, 2400*time.Millisecond)
+			}
 			begin := time.Now()
-			proof, e := runner.AggregatePublic(ctx, selected, extensions, inputs)
+			proof, e := active.AggregatePublic(final, selected, extensions, inputs)
+			cancel()
 			elapsed := time.Since(begin)
 			if e != nil {
 				return fmt.Errorf("%s %d: %w", kind, n, e)
@@ -149,7 +182,13 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 			if kind == "pruned" && !errors.Is(check.Verify(ctx, v6.Artifact{Claims: full, Proof: proof}), v6.ErrRejected) {
 				return fmt.Errorf("wrong union was not rejected")
 			}
-			if e = enc.Encode(map[string]any{"kind": kind, "n": n, "selected": len(selected), "us": elapsed.Microseconds(), "bytes": len(proof), "proof": proof, "raw_bytes": 5646 * len(selected), "sha256": fmt.Sprintf("%x", sha256.Sum256(proof))}); e != nil {
+			row := map[string]any{"kind": kind, "n": n, "selected": len(selected), "us": elapsed.Microseconds(), "bytes": len(proof), "proof": proof, "raw_bytes": 5646 * len(selected), "sha256": fmt.Sprintf("%x", sha256.Sum256(proof))}
+			if scheduled {
+				row["prepare_us"] = prep.Microseconds()
+				row["prepare_trees"] = stats.Trees
+				row["budget_us"] = 2400000
+			}
+			if e = enc.Encode(row); e != nil {
 				return e
 			}
 		}

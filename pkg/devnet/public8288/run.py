@@ -228,6 +228,7 @@ def el(i):
         "--authrpc.jwtsecret",
         root / "jwt",
         "--experimental.public8288",
+        *(["--public8288.scheduled"] if scheduled == "1" else []),
         "--public8288.package",
         base / "n.nupkg",
         "--public8288.socket",
@@ -278,6 +279,7 @@ def bn(i):
         url(offset + 28550 + i),
         "--execution-jwt",
         root / "jwt",
+        *(["--prepare-payload-lookahead", str(evidence["lookahead_ms"])] if scheduled == "1" else []),
         "--execution-timeout-multiplier",
         "4",
         *extra,
@@ -426,6 +428,15 @@ def vc(i):
 
 
 batch_file = os.environ.get("S3_MODE1_GROUPS")
+scheduled = os.environ.get("S3_SCHEDULED", "0")
+if scheduled not in ("0", "1") or scheduled == "1" and not batch_file:
+    raise ValueError("S3_SCHEDULED requires an isolated Mode 1 workload")
+preload = os.environ.get("S3_MODE1_PRELOAD", "0")
+if preload not in ("0", "1") or preload == "1" and (scheduled != "1" or lead < 150 or soak != 64):
+    raise ValueError("preload requires P1, 64 groups and at least 150 seconds of lead")
+if scheduled == "1":
+    evidence.update(preload=preload == "1")
+    evidence.update(scheduled=True, lookahead_ms=2650)
 if batch_file is None and "S3_MODE1_WAVE" in os.environ:
     raise ValueError("group cadence requires Mode 1 input")
 if batch_file is not None and (fresh_keys != "1" or control is not None):

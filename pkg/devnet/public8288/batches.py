@@ -103,11 +103,15 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
     with subprocess.Popen([base/"workload", "verify", base/"n.nupkg"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as verifier:
         with ThreadPoolExecutor(1) as pool, (root/"submissions").open("x") as log:
-            audit = pool.submit(observe, root, public, rows, paced_reader(rpc), bodies, get, head, done, abort,
-                                verifier, multi=True)
+            def audit_chain():
+                if abort.wait(max(0, genesis-time.time())):
+                    return
+                observe(root, public, rows, paced_reader(rpc), bodies, get, head, done, abort,
+                        verifier, multi=True)
+            audit = pool.submit(audit_chain)
             try:
                 for batch, (ids, raw) in enumerate(groups):
-                    target = genesis + 8*(batch//wave) + .65
+                    target = genesis - 110 if evidence.get("preload") else genesis + 8*(batch//wave) + .65
                     time.sleep(max(0, target-time.time()))
                     if audit.done():
                         audit.result()

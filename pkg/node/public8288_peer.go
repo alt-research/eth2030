@@ -220,7 +220,13 @@ func publicPeerAdmission(ctx context.Context, admit func() (*dep.VerifiedWrapper
 // aggregate may cover already mined transactions. Prove the exact subset
 // outside the pool lock before sending it to another peer.
 func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
-	tick := time.NewTicker(250 * time.Millisecond)
+	// A P1 lookahead starts 1.35s into a four-second slot. Pace the
+	// existing single-wrapper relay without bursting into the peer inbox.
+	interval := 250 * time.Millisecond
+	if m.node.dependency8288Runner.ScheduledPublic() {
+		interval = 100 * time.Millisecond
+	}
+	tick := time.NewTicker(interval)
 	defer tick.Stop()
 	known := map[types.Hash]time.Time{}
 	for {

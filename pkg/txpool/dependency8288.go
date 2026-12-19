@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"sort"
+	"time"
 
 	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -300,6 +301,13 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		case <-ctx.Done():
 			return
 		case <-pool.publicWake:
+			if pool.publicRunner.ScheduledPublic() {
+				// Coalesce a burst before taking the immutable snapshot. A continuous
+				// stream must still make progress, and a final build never waits here.
+				if !settlePublic(ctx, pool.publicWake, 350*time.Millisecond, 4*time.Second) {
+					return
+				}
+			}
 			pool.mu.RLock()
 			ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
 			for id := range pool.lookup.mode5Wrappers {
@@ -353,4 +361,22 @@ func (pool *TxPool) PublicRelayGroups() map[*dependency8288.VerifiedWrapper][]ty
 		}
 	}
 	return groups
+}
+
+func settlePublic(ctx context.Context, wake <-chan struct{}, quiet, maxWait time.Duration) bool {
+	idle, limit := time.NewTimer(quiet), time.NewTimer(maxWait)
+	defer idle.Stop()
+	defer limit.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-idle.C:
+			return true
+		case <-limit.C:
+			return true
+		case <-wake:
+			idle.Reset(quiet)
+		}
+	}
 }

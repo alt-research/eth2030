@@ -47,7 +47,10 @@ func (r *Runner) PreparePublic(ctx context.Context, wrappers []*VerifiedWrapper)
 	if !r.IsPublic() {
 		return stats, ErrUnavailable
 	}
-	records, _, e := publicInputs(wrappers)
+	records, children, e := publicInputs(wrappers)
+	if e == nil && r.tree != nil && (len(records) == 0 || len(children) == 0 && len(records) > maxColdChildren*16*5718 && len(records) <= maxPreparedClaims*5718) {
+		return r.tree.prepare(ctx, records, children, r.public.Prove)
+	}
 	if e != nil || len(records) == 0 {
 		return stats, e
 	}
@@ -77,7 +80,10 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 	if e != nil {
 		return nil, e
 	}
-	return aggregateSelection(ctx, output, records, children, r.public.Prove)
+	if r.tree != nil {
+		defer r.tree.foreground()()
+	}
+	return aggregateWithTree(ctx, output, records, children, r.public.Prove, r.tree)
 }
 
 // A changed block candidate may remove complete origins as well as individual
@@ -85,7 +91,10 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 // Keep the direct inventory intact for PRE3 reuse. For Mode 1, discard
 // redundant origins, never trim the statement of a retained proof in place.
 func aggregateSelection(ctx context.Context, output, records []byte, children []v6.Artifact,
-	prove func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error)) ([]byte, error) {
+	prove publicProve) ([]byte, error) {
+	return aggregateWithTree(ctx, output, records, children, prove, nil)
+}
+func aggregateWithTree(ctx context.Context, output, records []byte, children []v6.Artifact, prove publicProve, tree *publicTree) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -116,6 +125,11 @@ func aggregateSelection(ctx context.Context, output, records []byte, children []
 		return nil, ErrUnavailable
 	}
 	children = needed
+	if tree != nil && len(records) == 0 {
+		children = tree.compact(children, true)
+	} else if tree != nil && len(children) == 0 && len(records) <= maxPreparedClaims*5718 {
+		records, children = tree.reuseRecords(records, true)
+	}
 	// Reduce oversized recursive requests in locally checked groups. Retain
 	// only the intersection of each group and the builder's final statement.
 	intersect := func(group []v6.Artifact, raw []byte) []byte {

@@ -55,6 +55,16 @@ func TestPublic8288GenesisGate(t *testing.T) {
 		t.Fatal("missing flag accepted")
 	}
 	cfg.ExperimentalPublic8288 = true
+	scheduled := cfg
+	scheduled.Public8288Scheduled = true
+	if checkPublic8288(&scheduled, spec.Config, g) == nil || checkPublic8288(&Config{Public8288Scheduled: true}, config.TestConfigHogota, g) == nil {
+		t.Fatal("unguarded recursive scheduling")
+	}
+	scheduled.Public8288Session = "liv3"
+	if err := checkPublic8288(&scheduled, spec.Config, g); err != nil {
+		t.Fatal(err)
+	}
+
 	if err = checkPublic8288(&cfg, spec.Config, g); err != nil {
 		t.Fatal(err)
 	}

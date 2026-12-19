@@ -137,6 +137,7 @@ func Claims(deps []types.FrameDependency8288) ([]Claim, error) {
 }
 
 type Runner struct {
+	tree                *publicTree
 	public              *public8288.Client
 	binary, directory   string
 	workerSHA256        string

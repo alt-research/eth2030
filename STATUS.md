@@ -1,3 +1,7 @@
+## 2026-12-20 · P1 scheduled public 8288
+
+The opt-in [P1 review and CUDA captures](docs/reviews/public8288-p1-scheduled.md) cover verified subtree reuse, bounded speculative work, Builder deadlines, relay retries and Lighthouse publication. Both final preloads included 1,024 signed transactions over 26 consecutive proof blocks each. No fallback or delayed broadcast occurred. Proof bytes fell 23.08–23.09% versus raw signatures. A full 1,024-user tree still takes multiple slots to prepare. The review preserves three rejected trials, sparse-batch overhead and the scheduled journal downgrade limit. SDK022, legacy 8288, the P0 lock and defaults are unchanged.
+
 ## 2026-12-20 · P0 user groups
 
 The opt-in signed workload now generates one independent wallet and transaction per claim. Mode 1 inputs retain their complete statements through recursive selection. The separate CUDA replay constrains the genesis gas limit to exercise gas-driven pruning. The [three-GPU comparison and finalized replay](docs/reviews/public8288-user-sweep.md) verified two sets of 1,024 inclusions across 64 and 26 blocks. The dense run saved 12.98% of signature bytes. The sparse run used 2.02 times the raw bytes. Individual 1,024-user proof selections still exceed a slot. Five Lighthouse publication delays are recorded.

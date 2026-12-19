@@ -1438,7 +1438,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P1 recursive preparation and publication
 
-- [ ] Reconstruct P0 selection and Lighthouse timing, including delayed blocks.
-- [ ] Bound speculative work, reuse verified subtrees and enforce final selection deadlines.
-- [ ] Test changing candidates, failures, cancellation, recovery and legacy isolation.
-- [ ] Repeat both CUDA sweeps and finalized replays alongside Silver and check prior histories.
+- [x] Reconstruct P0 selection and Lighthouse timing, including delayed blocks.
+- [x] Bound speculative work, reuse verified subtrees and enforce final selection deadlines.
+- [x] Test changing candidates, failures, cancellation, recovery and legacy isolation.
+- [x] Repeat both CUDA sweeps and finalized replays alongside Silver and check prior histories.

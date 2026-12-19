@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+from economic_report import operation, schedule
 from publication import check_publication, peer_publication
 
 
@@ -47,7 +48,10 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
             raise ValueError("ambiguous builder")
         i, timing = match[0]
         calls = [a for a in traces[i] if a["proof_sha256"] == k and a["success"] == "true"]
-        if (len(calls) != 1 or calls[0]["ops"] != "AGG3" or int(calls[0]["trees"]) <= 0
+        kind = "aggregate"
+        if setup.get("mixed") or setup.get("economic"):
+            kind = operation(calls, b, rows)
+        elif (len(calls) != 1 or calls[0]["ops"] != "AGG3" or int(calls[0]["trees"]) <= 0
                 or calls[0]["small_cpu"] != "false" or int(calls[0]["uploaded"]) != 0):
             raise ValueError("expected proof-only CUDA recursion")
         origins = {owners[t] for t in b["transactions"]}
@@ -58,9 +62,11 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
                             sha256=k, signatures=n, groups=len(origins), size=b["size"],
                             saved=n*5646-b["size"], trees=int(calls[0]["trees"]),
                             builder_us=int(timing["total_us"]), aggregate_us=int(timing["aggregate_us"])))
+        if setup.get("mixed") or setup.get("economic"):
+            samples[-1]["operation"] = kind
     split = sum(len(group) > 1 for group in locations)
     combined = sum(x["groups"] > 1 for x in samples)
-    if not split or not combined:
+    if (not split and not setup.get("mixed")) or not combined:
         raise ValueError("expected cross-group selection and pruning")
     return dict(genesis=setup["genesis"], genesis_time=setup["genesis_time"], wave=setup["wave"],
                 users=len(owners), epochs=epochs, finalized=checkpoints[-1]["finalized"],
@@ -108,9 +114,13 @@ def report(root):
         result["preload_roots"] = preload_roots(engines, setup["genesis_time"])
     if setup.get("scheduled"):
         beacons = [(root/f"bn{i}.log").read_text().splitlines() for i in (1, 2)]
-        delays = check_publication(result["blocks"], beacons, engines)
-        peer = peer_publication(result["blocks"], beacons, setup["genesis_time"])
-        for block in result["blocks"]:
+        interval = result["blocks"]
+        if setup.get("mixed") or setup.get("economic"):
+            interval = schedule(setup, data("heights"), result["blocks"], engines)
+            result["empty"] = [b for b in interval if "signatures" not in b]
+        delays = check_publication(interval, beacons, engines)
+        peer = peer_publication(interval, beacons, setup["genesis_time"])
+        for block in interval:
             block["proposal_delay_ms"] = delays[block["slot"]]
             block.update(peer[block["slot"]])
     return result

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"slices"
+	"time"
 
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -83,7 +84,11 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 	if r.tree != nil {
 		defer r.tree.foreground()()
 	}
-	return aggregateWithTree(ctx, output, records, children, r.public.Prove, r.tree)
+	proof, err := aggregateWithTree(ctx, output, records, children, r.public.Prove, r.tree)
+	if r.EconomicPublic() && err != nil && ctx.Err() == context.DeadlineExceeded {
+		r.tree.economy.backoff(time.Now())
+	}
+	return proof, err
 }
 
 // A changed block candidate may remove complete origins as well as individual

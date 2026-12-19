@@ -65,7 +65,7 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, 
     first, epoch, previous = 0, 0, None
     height, included = 1, set()
     deadline = None
-    with (root/"canonical").open("x") as log, (root/"checkpoints").open("x") as checkpoints:
+    with (root/"canonical").open("x") as log, (root/"checkpoints").open("x") as checkpoints, (root/"heights").open("x") as heights:
         while not abort.wait(2):
             if done.is_set():
                 deadline = deadline or time.monotonic()+230
@@ -93,6 +93,12 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, 
                 if (int(b["number"], 16) != height or not other or any(
                         b[key] != other[key] for key in ("hash", "number", "slotNumber", "transactions"))):
                     raise ValueError(("finalized height disagreement", height))
+                if multi:
+                    if other["parentHash"] != b["parentHash"]:
+                        raise ValueError("parent mismatch")
+                    print(json.dumps(dict(height=height, slot=int(b["slotNumber"], 16),
+                                          parent=b["parentHash"], block=b["hash"],
+                                          count=len(b["transactions"]))), file=heights, flush=True)
                 height += 1
                 if not b["transactions"]:
                     continue

@@ -320,6 +320,27 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			pool.mu.RUnlock()
 			sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
 			snapshot, e := pool.Public8288Inputs(ids)
+			if e == nil && pool.publicRunner.EconomicPublic() && len(snapshot) > 5 {
+				// Both peers may share an accelerator. On a moving head
+				// coalesce speculative work and re-snapshot after the wait.
+				pool.mu.RLock()
+				wait := idlePreparationDelay(pool.frameNumber, pool.frameTime, time.Now())
+				pool.mu.RUnlock()
+				if wait > 0 {
+					timer := time.NewTimer(wait)
+					select {
+					case <-ctx.Done():
+						timer.Stop()
+						return
+					case <-timer.C:
+					}
+					select {
+					case pool.publicWake <- struct{}{}:
+					default:
+					}
+					continue
+				}
+			}
 			if e == nil {
 				if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil && !errors.Is(err, context.Canceled) {
 					slog.Warn("P0 preparation failed, builder will retry", "error", err)
@@ -383,4 +404,11 @@ func settlePublic(ctx context.Context, wake <-chan struct{}, quiet, maxWait time
 			idle.Reset(quiet)
 		}
 	}
+}
+
+func idlePreparationDelay(height, stamp uint64, now time.Time) time.Duration {
+	if height == 0 {
+		return 0
+	}
+	return min(6*time.Second, max(time.Duration(0), time.Unix(int64(stamp), 0).Add(6*time.Second).Sub(now)))
 }

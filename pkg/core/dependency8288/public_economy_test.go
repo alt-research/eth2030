@@ -122,3 +122,16 @@ func TestEconomicColdFanIn(t *testing.T) {
 		}
 	}
 }
+
+func TestEconomicColdAndRecovery(t *testing.T) {
+	tree := &publicTree{economy: new(economicState)}
+	now := time.Unix(100, 0)
+	tree.economy.backoff(now)
+	if !tree.economy.cooling(now.Add(7*time.Second)) || tree.economy.cooling(now.Add(8*time.Second)) {
+		t.Fatal("cooldown boundary")
+	}
+	cold := tree.estimate(treeFixture(5), nil, nil, [6]int{}, 5)
+	if cold.fits(2450*time.Millisecond) || !cold.fits(3200*time.Millisecond) {
+		t.Fatal(cold)
+	}
+}

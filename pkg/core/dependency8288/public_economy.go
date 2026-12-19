@@ -18,9 +18,10 @@ const (
 )
 
 type economicState struct {
-	mu    sync.Mutex
-	first map[types.Hash]uint64
-	sizes [6]int
+	mu        sync.Mutex
+	first     map[types.Hash]uint64
+	sizes     [6]int
+	slowUntil time.Time
 }
 
 func NewEconomicPublicRunner(cfg v6.Config) (*Runner, error) {
@@ -40,6 +41,20 @@ func sizeBucket(n int) int {
 	}
 	return 5
 }
+
+// A canceled remote selection can leave the accelerator busy even after
+// the gate is released. Do not immediately resend the same cold batch.
+func (s *economicState) backoff(now time.Time) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.slowUntil = now.Add(8 * time.Second)
+}
+func (s *economicState) cooling(now time.Time) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return now.Before(s.slowUntil)
+}
+
 func (s *economicState) observe(count, size int) {
 	if count <= 0 || size <= 0 || size > MaxProofBytes {
 		return
@@ -156,7 +171,7 @@ func (t *publicTree) estimate(children []v6.Artifact, raw []byte, selected map[t
 			c.covered--
 		}
 	}
-	c.cost = time.Duration([...]int{0, 1150, 1550, 1820, 2050, 2200}[units]) * time.Millisecond
+	c.cost = time.Duration([...]int{0, 1250, 1700, 2080, 2650, 3200}[units]) * time.Millisecond
 	bucket := sizeBucket(count)
 	c.proofBytes = sizes[bucket]
 	if c.proofBytes == 0 {
@@ -215,7 +230,12 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 		options = append(options, c)
 	}
 	remaining := time.Until(deadline)
-	best := chooseEconomic(options, remaining, aged)
+	cooling := r.tree.economy.cooling(time.Now())
+	budget := remaining
+	if cooling {
+		budget = min(remaining, 300*time.Millisecond)
+	}
+	best := chooseEconomic(options, budget, aged)
 	for _, w := range wrappers[:best.origins] {
 		for _, id := range w.Origin().ids {
 			if _, ok := live[id]; ok {
@@ -223,6 +243,6 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 			}
 		}
 	}
-	slog.Info("P2 economic selection", "timestamp", stamp, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "remaining_us", remaining.Microseconds(), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
+	slog.Info("P2 economic selection", "timestamp", stamp, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", remaining.Microseconds(), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep
 }

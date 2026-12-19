@@ -24,7 +24,7 @@ def wait_peer(wait, peers, connect):
             connect()
 
 
-def load_groups(path, count, *, extended=False):
+def load_groups(path, count, *, extended=False, leaves=None):
     if count < 2 or count > (256 if extended else 64) or count & (count - 1):
         raise ValueError("invalid group count or non-power of two")
     groups, keys, seen = [], [], set()
@@ -32,6 +32,11 @@ def load_groups(path, count, *, extended=False):
         for i in range(count):
             row = json.loads(f.readline(3 << 20))
             raw = base64.b64decode(row["wrapper"], validate=True)
+            if leaves is not None:
+                size = row["bytes"]
+                if type(size) is not int or not 0 < size < len(raw):
+                    raise ValueError("invalid proof length")
+                leaves.append(hashlib.sha256(raw[-size:]).hexdigest())
             public = base64.b64decode(row["keys"], validate=True)
             ids = row["tx"]
             if (row["kind"] != "leaf" or row["first"] != 16*i or len(public) != 576
@@ -137,7 +142,10 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
                     sent = time.time()
                     retries = submit(rpc, raw, ids, time.monotonic()+.8)
                     admitted = time.time()
-                    print(json.dumps(dict(batch=batch, tx=ids, sent=sent, admitted=admitted,
+                    # Mode 1 carries its verified proof as the last RLP string.
+                    # Bind it to the exact submitted bytes for zero-work reuse.
+                    leaf = evidence.get("leaves", [None]*len(groups))[batch]
+                    print(json.dumps(dict(batch=batch, tx=ids, sent=sent, admitted=admitted, leaf=leaf,
                                           retries=retries, sha256=hashlib.sha256(bytes.fromhex(raw[2:])).hexdigest())),
                           file=log, flush=True)
                     rows.extend(dict(tx=tx, batch=batch) for tx in ids)

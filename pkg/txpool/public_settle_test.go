@@ -21,3 +21,15 @@ func TestSettlePublic(t *testing.T) {
 		t.Fatal("shutdown ignored")
 	}
 }
+
+func TestEconomicIdleDelay(t *testing.T) {
+	now := time.Unix(100, 0)
+	for _, tc := range []struct {
+		height, stamp uint64
+		seconds       int
+	}{{0, 100, 0}, {1, 98, 4}, {2, 100, 6}, {3, 103, 6}, {1, 94, 0}} {
+		if got := idlePreparationDelay(tc.height, tc.stamp, now); got != time.Duration(tc.seconds)*time.Second {
+			t.Fatal(tc, got)
+		}
+	}
+}

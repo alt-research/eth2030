@@ -38,11 +38,11 @@ def parse_cl(log):
         if not match:
             continue
         stamp, msg = match.groups()
-        arrival = re.match(r'(New envelope received|Publishing signed execution payload envelope to network)'
+        arrival = re.match(r'(New envelope received|Deferred P0 envelope received|Publishing signed execution payload envelope to network)'
                            r' +slot: (\d+), (?:beacon_block_)?root: (' + HASH + r')\b', msg)
         if arrival:
             kind, slot, root = arrival.groups()
-            source = "gossip" if kind.startswith("New") else "http_api"
+            source = "http_api" if kind.startswith("Publishing") else "gossip"
             arrivals.setdefault((int(slot), root, source), stamp)
         imported = re.match(r'Execution payload envelope imported +block_root: (' + HASH +
                             r'), slot: (\d+), source: (\w+)', msg)

@@ -39,6 +39,16 @@ class ImportTimingTests(unittest.TestCase):
         self.assertEqual(arrival_delta(datetime.fromisoformat("2026-01-01T00:00:00+08:00"),
                                        "Dec 31 23:59:59.980"), 20)
 
+    def test_deferred_gossip_requires_matching_import(self):
+        deferred = self.cl.replace("New envelope received", "Deferred P0 envelope received")
+        data = summarize(self.blocks, [self.log]*2, [self.cl, deferred])
+        self.assertEqual(data["el2"]["sources"], {"gossip": 2})
+        for bad in [deferred.replace("source: gossip", "source: http_api"),
+                    deferred.replace("Execution payload envelope imported", "skipped"),
+                    deferred.replace("root: 0x"+"1"*64, "root: 0x"+"a"*64, 1)]:
+            with self.assertRaises(ValueError):
+                summarize(self.blocks, [self.log]*2, [self.cl, bad])
+
     def test_capture_inconsistency(self):
         for cl in [self.cl.replace("1"*64, "d"*64), self.cl.replace("source: gossip", "source: http_api"),
                    self.cl.replace("New envelope received", "other")]:

@@ -65,11 +65,12 @@ type Client struct {
 	conn                  *session
 	// Gate-protected routing hint only. No tickets or verification results
 	// survive disconnect. The last attempted inventory may still exist.
-	lastPreparation *[32]byte
-	checked         map[[32]byte]struct{}
-	closed          bool
-	once            sync.Once
-	closeErr        error
+	lastPreparation    *[32]byte
+	recheckPublication bool
+	checked            map[[32]byte]struct{}
+	closed             bool
+	once               sync.Once
+	closeErr           error
 }
 
 // Verifier needs only the pinned local package. It can run without a
@@ -301,6 +302,7 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (stats Stats, err 
 			return stats, context.Canceled
 		}
 		c.preparing = p
+		t.prep = p
 		c.prepMu.Unlock()
 		defer func() { c.prepMu.Lock(); c.preparing = nil; close(p.done); c.prepMu.Unlock() }()
 	}
@@ -315,6 +317,9 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (stats Stats, err 
 	}
 	start = time.Now()
 	err = c.prepare(ctx, records, &stats)
+	if c.cfg.Session != "" {
+		c.recheckPublication = err != nil && t.sentPRE3
+	}
 	t.remote = time.Since(start)
 	if err == nil && c.cfg.Session != "" {
 		c.conn.table.prepared = true

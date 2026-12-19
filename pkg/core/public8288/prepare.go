@@ -57,9 +57,13 @@ func (c *Client) fill(ctx context.Context, s *session, id [32]byte, records []by
 	}
 	return c.restore(ctx, s, id, records, stats, reply)
 }
+func validInventory(reply []byte, n int) bool {
+	return len(reply) == 16+(n+7)/8 && (n%8 == 0 || reply[len(reply)-1]>>(n%8) == 0)
+}
+
 func (c *Client) restore(ctx context.Context, s *session, id [32]byte, records []byte, stats *Stats, reply []byte) error {
 	n := len(records) / recordSize
-	if len(reply) != 16+(n+7)/8 || (n%8 != 0 && reply[len(reply)-1]>>(n%8) != 0) {
+	if !validInventory(reply, n) {
 		return errProtocol
 	}
 	t := &table{id: id}

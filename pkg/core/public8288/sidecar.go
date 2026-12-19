@@ -169,6 +169,11 @@ func (s *session) frame(ctx context.Context, op string, body []byte, more bool) 
 	req = append(req, s.token[:]...)
 	req = be.AppendUint32(req, s.seq)
 	req = be.AppendUint32(req, uint32(min(ms, 240000)))
+	if t := traceFor(ctx); op == "PRE3" && t != nil && t.prep != nil {
+		t.sentPRE3 = true
+		t.prep.inPRE3.Store(true)
+		defer t.prep.inPRE3.Store(false)
+	}
 	reply, err := s.transfer(ctx, append(req, body...), more)
 	if err != nil && ctx.Err() != nil && s.cancelCall != nil && op != "CAN3" {
 		go s.cancelCall(s.token, s.seq)

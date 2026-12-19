@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/eth2030/eth2030/research/public8288/fixtures"
@@ -193,5 +195,101 @@ func TestInterruptedInventorySurvivesOtherWaiter(t *testing.T) {
 		if err == nil || tr.opens != 1 || tr.mode != tc.want {
 			t.Fatal(tr, err)
 		}
+	}
+}
+
+func TestExactPublicationWindow(t *testing.T) {
+	raw, _ := corpus(t)
+	for _, tc := range []struct {
+		name, decision                string
+		active                        bool
+		publish, cancel, budget, want time.Duration
+	}{
+		{"active leaf finishes late", "joined_late", true, 550, 0, 4000, 550},
+		{"no dispatch", "timeout", false, 550, 0, 4000, 400},
+		{"never finishes", "timeout", true, 0, 0, 4000, 650},
+		{"deadline reserve", "timeout", true, 550, 0, 1800, 450},
+		{"cancel during late join", "canceled", true, 0, 490, 4000, 490},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				ctx, stop := context.WithTimeout(t.Context(), tc.budget*time.Millisecond)
+				defer stop()
+				prep, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				p := &preparation{id: sha256.Sum256(raw), done: make(chan struct{}), cancel: cancel}
+				p.inPRE3.Store(tc.active)
+				if tc.publish != 0 {
+					time.AfterFunc(tc.publish*time.Millisecond, func() { close(p.done) })
+				}
+				if tc.cancel != 0 {
+					time.AfterFunc(tc.cancel*time.Millisecond, stop)
+				}
+				start := time.Now()
+				got := (&Client{preparing: p}).beginFinal(ctx, raw, true)
+				if got != tc.decision || time.Since(start) != tc.want*time.Millisecond || (prep.Err() != nil) != (got == "timeout") {
+					t.Fatal(got, time.Since(start), prep.Err())
+				}
+			})
+		})
+	}
+}
+
+func TestInterruptedLeafPublicationProbe(t *testing.T) {
+	raw, claims := corpus(t)
+	for _, tc := range []struct {
+		name, ops             string
+		hit, malformed, other bool
+		limit                 time.Duration
+	}{
+		{"published after miss", "GET3,GET3", true, false, false, time.Second},
+		{"unpublished", "GET3,GET3,PRE3,SEL3", false, false, false, time.Second},
+		{"invalid inventory", "GET3", false, true, false, time.Second},
+		{"different witness", "GET3,PRE3,SEL3", false, false, true, time.Second},
+		{"preserve deadline", "GET3,PRE3,SEL3", false, false, false, 200 * time.Millisecond},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			probes := 0
+			s := scripted(t, func(req []byte) []byte {
+				body := append(be.AppendUint32(make([]byte, 16), 1), 0, 0, 0, 0, 42)
+				switch string(req[:4]) {
+				case "GET3":
+					probes++
+					if tc.malformed {
+						return response(req, 0, 0, append([]byte("MIS3"), make([]byte, 17)...))
+					}
+					if probes == 2 && tc.hit {
+						return response(req, 0, 0, append(append([]byte("OKS3"), make([]byte, 16)...), body...))
+					}
+					return response(req, 0, 0, append([]byte("MIS3"), make([]byte, 18)...))
+				case "PRE3":
+					if tc.hit || !bytes.Equal(req[28:], raw) {
+						t.Error("duplicate or wrong PRE3")
+					}
+					return response(req, 0, 1, make([]byte, 16))
+				case "SEL3":
+					return response(req, 0, 0, body)
+				}
+				t.Errorf("unexpected frame %s", req[:4])
+				return nil
+			})
+			s.mode = "LIV3"
+			id := sha256.Sum256(raw)
+			if tc.other {
+				id[0] ^= 1
+			}
+			c := Client{cfg: Config{Session: "pip3", Backend: "cuda"}, conn: s, lastPreparation: &id, recheckPublication: true}
+			trace := new(selectionTrace)
+			ctx, stop := context.WithTimeout(context.WithValue(t.Context(), traceKey{}, trace), tc.limit)
+			defer stop()
+			var stats Stats
+			_, err := c.selectProof(ctx, claims, raw, &stats, false)
+			if trace.operations != tc.ops || tc.malformed != (err != nil) || tc.malformed && !errors.Is(err, errProtocol) {
+				t.Fatal(trace.operations, err)
+			}
+			if tc.hit && (stats.Restored != 16 || stats.Uploaded != 0) {
+				t.Fatal(stats)
+			}
+		})
 	}
 }

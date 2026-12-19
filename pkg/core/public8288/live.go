@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"time"
 )
 
 // The table is in ticket order. Track complete signed records so changes
@@ -127,7 +128,27 @@ func (c *Client) liveSelection(ctx context.Context, s *session, output, records 
 			ids := fingerprint(records)
 			mask = (&table{ids: ids}).bitmap(records, wanted)
 			body := blob(blob(blob(nil, nil), inventory(ids)), nil)
-			data, trees, err = s.call(ctx, "GET3", append(body, mask...))
+			request := append(body, mask...)
+			data, trees, err = s.call(ctx, "GET3", request)
+			// An interrupted PRE3 may still publish after the first probe.
+			// Re-read once on the same authenticated session before uploading
+			// any misses. Never retry malformed responses or explicit errors.
+			if c.recheckPublication && c.recoverInventory(id) {
+				c.recheckPublication = false
+				if err == nil && trees == 0 && bytes.HasPrefix(data, []byte("MIS3")) && validInventory(data[4:], len(ids)) {
+					const delay = 60 * time.Millisecond
+					if end, ok := ctx.Deadline(); ok && time.Until(end) >= 4*delay {
+						timer := time.NewTimer(delay)
+						select {
+						case <-ctx.Done():
+							timer.Stop()
+							return nil, ctx.Err()
+						case <-timer.C:
+						}
+						data, trees, err = s.call(ctx, "GET3", request)
+					}
+				}
+			}
 			if err != nil {
 				return nil, err
 			}

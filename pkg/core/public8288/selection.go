@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"fmt"
 	"log/slog"
+	"sync/atomic"
 	"time"
 )
 
@@ -14,10 +15,15 @@ type preparation struct {
 	id     [32]byte
 	cancel context.CancelFunc
 	done   chan struct{}
+	inPRE3 atomic.Bool
 }
 
 const prepTimedOut = "timeout"
 const preparationGrace = 400 * time.Millisecond
+
+// An already dispatched exact leaf can be just short of publication. Bound
+// the extra join by the same caller reserve as the original soft timeout.
+const publicationGrace = 250 * time.Millisecond
 
 func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) string {
 	c.prepMu.Lock()
@@ -31,11 +37,12 @@ func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) st
 		p.cancel()
 		return "preempt"
 	}
-	budget := preparationGrace
+	budget := preparationGrace + publicationGrace
 	if end, ok := ctx.Deadline(); ok {
 		budget = min(budget, time.Until(end)/4)
 	}
-	timer := time.NewTimer(budget)
+	until := time.Now().Add(budget)
+	timer := time.NewTimer(min(budget, preparationGrace))
 	defer timer.Stop()
 	select {
 	case <-p.done:
@@ -43,6 +50,22 @@ func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) st
 	case <-ctx.Done():
 		return "canceled"
 	case <-timer.C:
+		// CAN3 before the coordinator publishes a completed leaf can
+		// turn a cheap selection into another full PRE3. Only wait when
+		// this very snapshot has one leaf actually being prepared.
+		if len(records) <= 256*recordSize && p.inPRE3.Load() && time.Until(until) > 0 {
+			timer.Reset(time.Until(until))
+			select {
+			case <-p.done:
+				return "joined_late"
+			case <-ctx.Done():
+				return "canceled"
+			case <-timer.C:
+			}
+		}
+		if ctx.Err() != nil {
+			return "canceled"
+		}
 		p.cancel()
 		return prepTimedOut
 	}
@@ -50,6 +73,8 @@ func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) st
 
 type traceKey struct{}
 type selectionTrace struct {
+	prep                                        *preparation
+	sentPRE3                                    bool
 	start                                       time.Time
 	wait, gate, validate, cache, remote, verify time.Duration
 	mode, decision, prepared, operations        string

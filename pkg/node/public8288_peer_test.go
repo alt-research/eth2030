@@ -137,3 +137,28 @@ func TestPublic8288PeerAdmissionHeadRace(t *testing.T) {
 		}
 	}
 }
+
+func TestPublicInboxScheduledBurst(t *testing.T) {
+	for _, c := range []struct {
+		scheduled   bool
+		size, limit int
+	}{
+		{false, 170000, 4}, {true, 170000, 4 * dep.PublicWrapperBytes / 170000}, {true, 4096, 64}, {true, dep.PublicWrapperBytes, 4},
+	} {
+		q := newPublicInbox(c.scheduled)
+		wire := make([]byte, c.size)
+		for i := 0; i < c.limit; i++ {
+			if !q.offer(wire) {
+				t.Fatalf("early cutoff at %d for %+v", i, c)
+			}
+		}
+		if q.offer(wire) || q.queued.Load() != int64(c.limit*c.size) {
+			t.Fatalf("unbounded or leaked reservation %+v", c)
+		}
+		raw := <-q.messages
+		q.queued.Add(-int64(len(raw)))
+		if !q.offer(wire) {
+			t.Fatalf("failed to recover %+v", c)
+		}
+	}
+}

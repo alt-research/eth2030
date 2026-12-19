@@ -5,6 +5,7 @@ import (
 	"errors"
 	"log/slog"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
@@ -30,6 +31,35 @@ type publicPeer struct {
 	// Single admission worker feeds the relay. Avoid echoing accepted input.
 	received chan []types.Hash
 }
+
+// A burst of compact Mode 1 groups can outpace journal persistence. Keep
+// the original byte ceiling and never block proof responses behind admission.
+type publicInbox struct {
+	messages chan []byte
+	queued   atomic.Int64
+}
+
+func newPublicInbox(scheduled bool) *publicInbox {
+	count := 4
+	if scheduled {
+		count = 64
+	}
+	return &publicInbox{messages: make(chan []byte, count)}
+}
+
+func (q *publicInbox) offer(raw []byte) bool {
+	size := int64(len(raw))
+	if q.queued.Add(size) <= 4*dep.PublicWrapperBytes {
+		select {
+		case q.messages <- raw:
+			return true
+		default:
+		}
+	}
+	q.queued.Add(-size)
+	return false
+}
+
 type proofWaiter struct {
 	hash  types.Hash
 	reply chan publicProof
@@ -124,7 +154,7 @@ func (m *publicNetwork) run(id string, t p2p.Transport) error {
 	defer func() { m.mu.Lock(); delete(m.peers, id); m.mu.Unlock() }()
 	slog.Info("p0dep/1 connected", "peer", id)
 	// Never block historical sync on a prover job or pool verification.
-	incoming := make(chan []byte, 4)
+	incoming := newPublicInbox(m.node.dependency8288Runner.ScheduledPublic())
 	var wg sync.WaitGroup
 	wg.Add(2)
 	go func() { defer wg.Done(); m.relay(ctx, p); _ = t.Close() }()
@@ -134,7 +164,8 @@ func (m *publicNetwork) run(id string, t p2p.Transport) error {
 			select {
 			case <-ctx.Done():
 				return
-			case raw := <-incoming:
+			case raw := <-incoming.messages:
+				incoming.queued.Add(-int64(len(raw)))
 				v, e := publicPeerAdmission(ctx, func() (*dep.VerifiedWrapper, error) {
 					return m.node.txPool.AdmitPeerDependencyWrapper(ctx, raw, m.node.dependency8288Runner)
 				})
@@ -171,9 +202,8 @@ func (m *publicNetwork) run(id string, t p2p.Transport) error {
 			if rlp.DecodeBytes(msg.Payload, &raw) != nil || len(raw) == 0 || len(raw) > dep.PublicWrapperBytes {
 				return errors.New("invalid p0dep wrapper")
 			}
-			select {
-			case incoming <- raw:
-			default:
+			if !incoming.offer(raw) {
+				slog.Warn("p0dep admission backlog", "queued", len(incoming.messages), "bytes", incoming.queued.Load())
 				return dep.ErrBusy
 			}
 		case 2:

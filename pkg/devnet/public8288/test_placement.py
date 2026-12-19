@@ -33,3 +33,35 @@ class PlacementTests(unittest.TestCase):
         for i in range(len(rows)):
             with self.assertRaises(ValueError):
                 coverage(rows[:i]+rows[i+1:], 1, 79)
+
+    def test_restart_and_partial_capture(self):
+        from copy import deepcopy
+        from placement import SILVER_ROLES
+        rows = []
+        for t in (0, 40, 80):
+            rows += [dict(role="silver", time=t, vc=list(VC), nodes=list(NODES), available_kib=1,
+                          threads=dict.fromkeys(SILVER_ROLES, 1),
+                          identities={key: [[i, 42]] for i, key in enumerate(SILVER_ROLES, 1)}),
+                     dict(role="builder", time=t, cpus=list(BUILDER), memory=self.memory, events=self.events,
+                          processes=dict(el=2, lighthouse=4), threads=6,
+                          identities={"el": [[1, 32], [2, 32]], "lighthouse": [[i, 32] for i in range(3, 7)]})]
+        coverage(rows, 1, 79, require_identities=True)
+        for side, role in [(2, "vc"), (3, "lighthouse")]:
+            for field in (0, 1):
+                changed = deepcopy(rows)
+                changed[side]["identities"][role][0][field] += 100
+                with self.assertRaisesRegex(ValueError, "identity"):
+                    coverage(changed, 1, 79)
+            partial = deepcopy(rows)
+            del partial[side]["identities"]
+            with self.assertRaises(ValueError):
+                coverage(partial, 1, 79)
+        for row in rows[::2]:
+            row["identities"]["bn2"] = row["identities"]["bn3"]
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            coverage(rows, 1, 79)
+        for row in rows:
+            del row["identities"]
+        coverage(rows, 1, 79)
+        with self.assertRaises(ValueError):
+            coverage(rows, 1, 79, require_identities=True)

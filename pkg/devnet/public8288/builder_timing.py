@@ -1,14 +1,13 @@
 """Join canonical P0 proofs to their actual producer and local verification trace."""
 import argparse
 from collections import Counter, defaultdict
-from datetime import datetime
 import json
 import math
 from pathlib import Path
 import re
 import shlex
 
-from check_soak import require
+from check_soak import timestamp, require
 
 
 def quantiles(samples):
@@ -33,7 +32,7 @@ def transitions(logs, canonical):
         for stamp, mode, digest in re.findall(
                 r'time=(\S+) level=INFO msg="verified P0 sidecar selection" session=(\w+) '
                 r'trees=\d+ claims=\d+ proof_sha256=([0-9a-f]{64})', log):
-            observed[node, digest].append((datetime.fromisoformat(stamp), mode))
+            observed[node, digest].append((timestamp(stamp), mode))
     counts = defaultdict(list)
     prev = None
     for node, digest, session in canonical:

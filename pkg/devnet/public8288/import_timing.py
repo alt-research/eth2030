@@ -7,7 +7,7 @@ from pathlib import Path
 import re
 
 from builder_timing import quantiles
-from check_soak import accepted_times, cadence, require
+from check_soak import timestamp, accepted_times, cadence, require
 
 HASH = r"0x[0-9a-f]{64}"
 RECEIPTS = {
@@ -27,7 +27,7 @@ def parse_el(log):
         key = (int(height), digest, name)
         if key not in first:
             fields = dict(re.findall(r'\b(\w+_us)=(\d+)\b', suffix))
-            first[key] = (datetime.fromisoformat(stamp), fields)
+            first[key] = (timestamp(stamp), fields)
     return first
 
 

@@ -23,6 +23,12 @@ class ImportTimingTests(unittest.TestCase):
                         f"Jan 01 00:00:0{second}.055 INFO  Execution payload envelope imported  "
                         f"block_root: {root}, slot: {n+8}, source: gossip\n")
 
+    def test_remote_utc_receipts(self):
+        log = self.log.replace("+08:00", "Z")
+        result = summarize(self.blocks, [log]*2, [self.cl]*2)
+        self.assertEqual(result["el1"]["worst"]["arrival_to_accept_ms"], 30)
+        self.assertEqual(result["el2"]["cadence"]["reached_limit_after"], [1])
+
     def test_first_receipt_and_stage_counts(self):
         log = self.log+self.log.replace("insert_us=2", "insert_us=1")
         data = summarize(self.blocks, [log]*2, [self.cl]*2)

@@ -15,6 +15,11 @@ def require(valid, message):
         raise ValueError(message)
 
 
+def timestamp(stamp):
+    # Go emits Z on UTC Linux hosts. Older Python versions require an offset.
+    return datetime.fromisoformat(stamp.removesuffix("Z")+"+00:00" if stamp.endswith("Z") else stamp)
+
+
 def cadence(values):
     require(len(values) >= 2 and all(math.isfinite(v) for v in values), "missing timestamps")
     gaps = [y-x for x,y in zip(values, values[1:])]
@@ -45,7 +50,7 @@ def accepted_times(log, blocks):
     for stamp, number, digest in re.findall(
             r'time=(\S+) level=INFO msg="engine_newPayload: accepted" blockNumber=(\d+) blockHash=(0x[0-9a-f]{64})\b', log):
         key = (int(number), digest)
-        observed.setdefault(key, datetime.fromisoformat(stamp).timestamp())
+        observed.setdefault(key, timestamp(stamp).timestamp())
     keys = [(b["number"], b["block"]) for b in blocks]
     require(all(key in observed for key in keys), "missing canonical newPayload acceptance")
     return [observed[key] for key in keys]
@@ -64,12 +69,12 @@ def recursive_selection(block, logs, coordinator):
     for node, (log, tag) in enumerate(zip(logs, tags), 1):
         if not re.search(rf"^final seq=\d+ proof_sha256={digest} peer={tag}$", server, re.M):
             continue
-        restored = [(datetime.fromisoformat(t).timestamp(), tx, old) for t, tx, old in re.findall(
+        restored = [(timestamp(t).timestamp(), tx, old) for t, tx, old in re.findall(
             r'time=(\S+) level=INFO msg="restored public P0 transaction" hash=(0x[0-9a-f]{64}) origin=(0x[0-9a-f]{64})', log)
             if tx in block["transactions"] and old != block["block"]]
         for stamp, number, h, count in re.findall(
                 r'time=(\S+) level=INFO msg="engine_forkchoiceUpdated: built payload" payloadID=\S+ blockNumber=(\d+) blockHash=(0x[0-9a-f]{64}) txCount=(\d+)\b', log):
-            t = datetime.fromisoformat(stamp).timestamp()
+            t = timestamp(stamp).timestamp()
             if (h == block["block"] and int(number) == block["number"]
                     and int(count) == len(block["transactions"]) and any(r[0] <= t for r in restored)):
                 return t, node, 16 * len(block["transactions"])
@@ -103,7 +108,7 @@ def reconcile(root, expected, start, stop, coordinator=None):
     for node, log in enumerate(logs, 1):
         for stamp, claims, digest in re.findall(
                 r'time=(\S+) level=INFO msg="verified P0 sidecar selection" session=\w+ trees=\d+ claims=(\d+) proof_sha256=([0-9a-f]{64})', log):
-            selected.setdefault(digest, []).append((datetime.fromisoformat(stamp).timestamp(), node, int(claims)))
+            selected.setdefault(digest, []).append((timestamp(stamp).timestamp(), node, int(claims)))
     imports = {f"el{i}_accept": accepted_times(log, blocks) for i, log in enumerate(logs, 1)}
     for i,s in enumerate(sends):
         require(s.get("redelivered") is None or i >= 8 and s["redelivered"] == ids[i-8],

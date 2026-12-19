@@ -23,6 +23,9 @@ func (n *Node) initDependency8288Journal() error {
 	name, newJournal := "dependency8288.json", dependency8288.NewJournal
 	if bc.Config().IsPublic8288() {
 		name, newJournal = "public8288-v6.json", dependency8288.NewPublicJournal
+		if n.dependency8288Runner.ScheduledPublic() {
+			newJournal = dependency8288.NewScheduledPublicJournal
+		}
 	}
 	journal, err := newJournal(n.config.ResolvePath(name), bc.Genesis().Hash())
 	if err != nil {

@@ -129,7 +129,11 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	if added == 0 && pool.publicRunner != nil && verified.IsPeerInput() {
 		return verified.IDs(), nil
 	}
-	if len(staged.lookup.mode5Wrappers) > dependency8288.MaxWrapperTransactions {
+	limit := dependency8288.MaxWrapperTransactions
+	if pool.publicRunner.ScheduledPublic() {
+		limit = dependency8288.MaxScheduledTransactions
+	}
+	if len(staged.lookup.mode5Wrappers) > limit {
 		return nil, ErrDependencyCapacity
 	}
 	// Retained objects are a bounded standby queue, not one wrapper. Every

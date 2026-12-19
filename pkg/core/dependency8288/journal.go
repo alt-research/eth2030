@@ -36,11 +36,16 @@ type journalEnvelope struct {
 	Payload journalPayload
 	SHA256  string
 }
+
+// MaxScheduledTransactions is local inventory capacity, never a wire limit.
+const MaxScheduledTransactions = 1024
+
 type Journal struct {
-	public  bool
-	path    string
-	genesis types.Hash
-	mu      sync.Mutex
+	scheduled bool
+	public    bool
+	path      string
+	genesis   types.Hash
+	mu        sync.Mutex
 }
 
 func NewJournal(path string, genesis types.Hash) (*Journal, error) {
@@ -56,6 +61,17 @@ func NewPublicJournal(path string, genesis types.Hash) (*Journal, error) {
 	}
 	return j, err
 }
+
+// The on-disk schema, per-wrapper limits and signature checks are unchanged.
+// A legacy reader fails closed on larger inventories without rewriting them.
+func NewScheduledPublicJournal(path string, genesis types.Hash) (*Journal, error) {
+	j, err := NewPublicJournal(path, genesis)
+	if err == nil {
+		j.scheduled = true
+	}
+	return j, err
+}
+
 func (j *Journal) payload(records []StoredWrapper) journalPayload {
 	if j.public {
 		return journalPayload{Version: 1, Profile: PublicProfile, Genesis: j.genesis, SDKRevision: PublicSDK, ProofProtocol: 6, VerifyingKey: types.HexToHash(PublicVK), Records: records}
@@ -64,7 +80,11 @@ func (j *Journal) payload(records []StoredWrapper) journalPayload {
 }
 
 func (j *Journal) canonicalRecords(input []StoredWrapper) ([]StoredWrapper, error) {
-	if len(input) > MaxWrapperTransactions {
+	limit := MaxWrapperTransactions
+	if j.scheduled {
+		limit = MaxScheduledTransactions
+	}
+	if len(input) > limit {
 		return nil, errors.New("journal record budget")
 	}
 	records := make([]StoredWrapper, len(input))
@@ -103,7 +123,7 @@ func (j *Journal) canonicalRecords(input []StoredWrapper) ([]StoredWrapper, erro
 			}
 			seen[id] = struct{}{}
 		}
-		if len(seen) > MaxWrapperTransactions {
+		if len(seen) > limit {
 			return nil, errors.New("journal active transaction budget")
 		}
 		records[i] = StoredWrapper{Wrapper: bytes.Clone(record.Wrapper), ActiveIDs: ids}

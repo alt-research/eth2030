@@ -102,3 +102,54 @@ func TestModeOneManifestBinding(t *testing.T) {
 		t.Fatal("wrong hash")
 	}
 }
+
+func TestScheduledInventoryJournal(t *testing.T) {
+	keys := make([]byte, 1024*36)
+	for i := 0; i < 1024; i++ {
+		binary.BigEndian.PutUint32(keys[i*36:], uint32(i+1))
+	}
+	txs, e := users(keys)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var groups []dep.StoredWrapper
+	for i := 0; i < len(txs); i += 16 {
+		raw, e := dep.EncodePublicWrapper(txs[i:i+16], nil, []byte{1})
+		if e != nil {
+			t.Fatal(e)
+		}
+		group := dep.StoredWrapper{Wrapper: raw}
+		for _, tx := range txs[i : i+16] {
+			group.ActiveIDs = append(group.ActiveIDs, tx.Hash())
+		}
+		groups = append(groups, group)
+	}
+	file := t.TempDir() + "/public.json"
+	legacy, e := dep.NewPublicJournal(file, types.Hash{1})
+	if e != nil {
+		t.Fatal(e)
+	}
+	scheduled, e := dep.NewScheduledPublicJournal(file, types.Hash{1})
+	if e != nil {
+		t.Fatal(e)
+	}
+	if e = legacy.Commit(groups[:16]); e != nil {
+		t.Fatal(e)
+	}
+	if got, e := scheduled.Load(); e != nil || len(got) != 16 {
+		t.Fatal("legacy recovery", e)
+	}
+	if e = scheduled.Commit(groups); e != nil {
+		t.Fatal(e)
+	}
+	if _, e := legacy.Load(); e == nil {
+		t.Fatal("legacy budget changed")
+	}
+	extra := dep.StoredWrapper{Wrapper: groups[0].Wrapper, ActiveIDs: []types.Hash{{1}}}
+	if e = scheduled.Commit(append(groups, extra)); e == nil {
+		t.Fatal("oversized inventory")
+	}
+	if got, e := scheduled.Load(); e != nil || len(got) != 64 {
+		t.Fatal("failed recovery", e)
+	}
+}

@@ -1442,3 +1442,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Bound speculative work, reuse verified subtrees and enforce final selection deadlines.
 - [x] Test changing candidates, failures, cancellation, recovery and legacy isolation.
 - [x] Repeat both CUDA sweeps and finalized replays alongside Silver and check prior histories.
+
+## P2 scheduled public 8288 economics
+
+- [ ] Review the P0 lock, P1 paths and cold selection measurements.
+- [ ] Add opt-in cold preparation and deadline, coverage and byte-aware selection.
+- [ ] Verify economic cutoffs, progress, pruning, failure, cancellation and compatibility.
+- [ ] Reconcile longer three-GPU mixed runs, finality, signed history and byte savings.

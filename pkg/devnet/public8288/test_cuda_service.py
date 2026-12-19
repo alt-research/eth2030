@@ -1,4 +1,7 @@
 import unittest
+import hashlib
+
+from signed import workload_seeds
 from pathlib import Path
 
 from cuda_service import HASHES, REVISION, bundle_files, validate_capture
@@ -8,6 +11,11 @@ class DeploymentTests(unittest.TestCase):
     def setUp(self):
         self.meta = dict(backend="cuda", service=REVISION,
                          sessions=["liv3", "pip3"], sha256=HASHES.copy())
+
+    def test_independent_test_keys(self):
+        legacy = [hashlib.sha256(b"public8288-test-only"+bytes([i])).digest() for i in range(16)]
+        self.assertEqual(workload_seeds(False), legacy)
+        self.assertEqual(len(set(legacy + workload_seeds(True) + workload_seeds(True))), 48)
 
     def test_both_orders(self):
         validate_capture(self.meta)

@@ -1,6 +1,7 @@
 """Isolated public test keys. These are never validator accounts."""
 import ctypes as c
 import hashlib
+import os
 import runpy
 import subprocess
 import tempfile
@@ -18,7 +19,15 @@ def wallet(key):
     return "0x" + (code + bytes([36,32]) + key).hex()
 
 
-def signed(base, count):
+def workload_seeds(fresh):
+    # One private salt per isolated workload. Never persist it or pass it
+    # to the network. Historical replay uses the original public fixture.
+    salt = os.urandom(32) if fresh else b""
+    return [hashlib.sha256(b"public8288-test-only" + salt + bytes([i])).digest()
+            for i in range(16)]
+
+
+def signed(base, count, *, fresh=False):
     api = runpy.run_path("research/public8288/qualify.py")
     package = base / "n.nupkg"
     api["checked"](package, api["PIN"]["nuget_sha256"])
@@ -27,9 +36,8 @@ def signed(base, count):
         read = api["read"]
         keys = []
         try:
-            for i in range(16):
+            for seed in workload_seeds(fresh):
                 handle = c.c_void_p()
-                seed = hashlib.sha256(b"public8288-test-only" + bytes([i])).digest()
                 if lib.lpq_sphincs_secret_key_from_seed(seed, c.c_size_t(32), c.byref(handle)):
                     raise ValueError("devnet key")
                 keys.append((read(lib, lib.lpq_sphincs_secret_key_public_key, handle), handle))

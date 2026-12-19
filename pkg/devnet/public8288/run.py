@@ -46,7 +46,10 @@ artifacts = [
 ]
 if cuda is not None:
     artifacts = cuda_service.bundle_files(cuda, soak)
-if control is not None and (cuda is None or not soak or partition):
+fresh_keys = os.environ.get("S3_FRESH_TEST_KEYS", "0")
+if fresh_keys not in ("0", "1"):
+    raise ValueError("invalid test key control")
+if (control is not None or fresh_keys == "1") and (cuda is None or not soak or partition):
     raise ValueError("session controls require a dedicated signed CUDA soak")
 if soak:
     if not sessions or soak < 2:
@@ -112,6 +115,8 @@ evidence = {
     },
 }
 if cuda is not None:
+    if fresh_keys == "1":
+        evidence["fresh_test_keys"] = True
     if control is not None:
         evidence["session_control"] = control
     evidence["backend"] = "cuda"
@@ -415,7 +420,7 @@ def vc(i):
 with ExitStack() as stack:
     if soak:
         from signed import signed
-        producer = signed(base, soak)
+        producer = signed(base, soak, fresh=fresh_keys == "1")
         stack.callback(producer.close)
         wallet, keys = next(producer)
         if partition:

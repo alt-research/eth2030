@@ -1435,3 +1435,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Add independent signed transactions, Mode 1 groups, recursive selection and pruning checks.
 - [x] Exercise malformed input, changing candidates, gas and history boundaries.
 - [x] Measure 16 through 1024 signatures with three GPUs and check finality, proof sizes and prior histories.
+
+## P1 recursive preparation and publication
+
+- [ ] Reconstruct P0 selection and Lighthouse timing, including delayed blocks.
+- [ ] Bound speculative work, reuse verified subtrees and enforce final selection deadlines.
+- [ ] Test changing candidates, failures, cancellation, recovery and legacy isolation.
+- [ ] Repeat both CUDA sweeps and finalized replays alongside Silver and check prior histories.

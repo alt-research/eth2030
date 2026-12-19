@@ -1376,3 +1376,10 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Compare canonical votes, finality, proof receipts and EL intervals and publish measurements.
 
 Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver-mixed-replay.md) for the open 4,096-slot gate.
+
+## P0 Builder latency and CPU isolation
+
+- [ ] Correlate precomputation, selection, local verification and block timing by proof and node.
+- [ ] Bound contention on the final path and exercise cancellation, cache and session compatibility.
+- [ ] Isolate the three CUDA services by physical core and compare LIV3, PIP3 and mixed sessions.
+- [ ] Reconcile every interval against the strict five-second gate and retain the original archives.

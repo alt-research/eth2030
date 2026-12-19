@@ -1396,3 +1396,7 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 - [ ] Preserve the first failed interval series and identify the late consumer by block hash.
 - [ ] Trace public import, execution, dependency verification and persistence separately.
 - [ ] Repeat with fresh signers and local concurrency bounds without changing the cadence limit.
+
+### P0 recovery evidence
+
+- [ ] Distinguish GET3 inventory reuse from a hit on SEL3 after a new PRE3 upload and join each timeout to its canonical block.

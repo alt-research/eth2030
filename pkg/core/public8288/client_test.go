@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"testing"
+	"testing/iotest"
 	"time"
 )
 
@@ -250,6 +251,10 @@ func TestScopeAndBoundedCache(t *testing.T) {
 	if err != nil || len(files) > 32 || !bytes.Equal(c.cached([]byte{99}), []byte{99}) {
 		t.Fatal(len(files), err)
 	}
+	reopened := Client{cfg: cfg}
+	if !bytes.Equal(reopened.cached([]byte{99}), []byte{99}) {
+		t.Fatal("missing disk proof on reopen")
+	}
 	c.cfg.Scope[0] = 1
 	if c.cached([]byte{99}) != nil {
 		t.Fatal("cross-scope cache hit")
@@ -258,6 +263,10 @@ func TestScopeAndBoundedCache(t *testing.T) {
 
 func TestCacheCollisionSkipsProofBody(t *testing.T) {
 	id := bytes.Repeat([]byte{1}, 32)
+	fragmented := iotest.OneByteReader(bytes.NewReader(append(bytes.Clone(id), 7)))
+	if !bytes.Equal(readCacheSlot(fragmented, id), []byte{7}) {
+		t.Fatal("short read lost cached proof")
+	}
 	body := bytes.Repeat([]byte{2}, maxProof)
 	reader := bytes.NewReader(append(bytes.Clone(id), body...))
 	wrong := bytes.Clone(id)

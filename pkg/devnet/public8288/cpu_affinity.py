@@ -1,4 +1,4 @@
-"""Explicit, process-lifetime affinity for the dedicated CUDA devnet services."""
+"""Explicit CPU affinity for the dedicated CUDA devnet services."""
 import argparse
 import json
 import os
@@ -27,8 +27,12 @@ def topology():
     return cores
 
 
+def unit_name(role):
+    return "pq-cuda-9bcb4e2cc-" + role + ".service"
+
+
 def threads(role):
-    unit = "pq-cuda-9bcb4e2cc-" + role + ".service"
+    unit = unit_name(role)
     cg = subprocess.check_output(["systemctl", "--user", "show", unit,
                                   "--property=ControlGroup", "--value"], text=True).strip()
     if not cg.endswith("/app.slice/" + unit):
@@ -76,9 +80,61 @@ def set_masks(roles, apply):
         raise
 
 
+def install(roles, root):
+    # Keep sibling services and pre-existing user overrides untouched.
+    added = []
+    try:
+        for role, cpus in roles.items():
+            unit = unit_name(role)
+            if not (root/unit).is_file():
+                raise RuntimeError("missing dedicated user unit")
+            folder = root/(unit+".d")
+            if folder.is_symlink():
+                raise RuntimeError("unexpected drop-in symlink")
+            folder.mkdir(exist_ok=True)
+            target = folder/"60-public8288-cpu.conf"
+            text = "[Service]\nCPUAffinity=" + " ".join(map(str, sorted(cpus))) + "\n"
+            if target.exists():
+                if target.is_symlink() or target.read_text() != text:
+                    raise RuntimeError("conflicting affinity override")
+                continue
+            with target.open("x") as f:
+                added.append(target)
+                f.write(text)
+        reload_units()
+        for role, cpus in roles.items():
+            actual = subprocess.check_output(["systemctl", "--user", "show", unit_name(role),
+                                              "-p", "CPUAffinity", "--value"], text=True)
+            if expand(actual) != cpus:
+                raise RuntimeError("systemd did not load the requested mask")
+    except BaseException:
+        for path in added:
+            path.unlink()
+        if added:
+            reload_units()
+        raise
+
+
+def reload_units():
+    subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
+
+
+def expand(mask):
+    cpus = set()
+    for field in mask.replace(",", " ").split():
+        parts = field.split("-")
+        cpus.update(range(int(parts[0]), int(parts[-1])+1))
+    return cpus
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("host", choices=["p40", "silver"])
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--persist", action="store_true", help="install per-unit systemd user drop-ins")
     args = parser.parse_args()
-    print(json.dumps(set_masks(layout(topology(), args.host), args.apply)))
+    roles = layout(topology(), args.host)
+    report = set_masks(roles, args.apply)
+    if args.persist:
+        install(roles, Path.home()/".config/systemd/user")
+    print(json.dumps(report))

@@ -1,8 +1,9 @@
 import unittest
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from pathlib import Path
 
-from cpu_affinity import layout, set_masks
+from cpu_affinity import install, layout, set_masks, unit_name
 
 
 class AffinityTests(unittest.TestCase):
@@ -32,3 +33,25 @@ class AffinityTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 set_masks({"builder": {1}}, True)
         self.assertEqual(pin.call_args_list[-1].args, (1, {1, 2}))
+
+    @patch("cpu_affinity.reload_units")
+    @patch("cpu_affinity.subprocess.check_output")
+    def test_persist_only_managed_units(self, show, reload):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            name = unit_name("builder")
+            (root/name).touch()
+            target = root/(name+".d")/"60-public8288-cpu.conf"
+            roles = {"builder": {2, 3, 10, 11}}
+            show.return_value = "0-15"
+            with self.assertRaises(RuntimeError):
+                install(roles, root)
+            self.assertFalse(target.exists())
+            show.return_value = "2-3,10-11"
+            install(roles, root)
+            install(roles, root)
+            self.assertIn("CPUAffinity=2 3 10 11", target.read_text())
+            target.write_text("external")
+            with self.assertRaises(RuntimeError):
+                install(roles, root)
+            self.assertEqual(target.read_text(), "external")

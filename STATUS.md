@@ -1,3 +1,9 @@
+## 2026-12-20 · Second isolated Silver and signed P0 pass
+
+[Review and repeat](docs/reviews/public8288-silver-repeat.md). Interrupted PRE3 hints survive a canceled or malformed inventory probe. Public8288 retains a deferred envelope for one retry on a full ready channel. Process identity checks supplement the live CPU and memory audit. Both injected PRE3 timeouts recovered 16 records each without a second upload.
+
+From Silver genesis all 24,576 positions and 24,512 scheduled PTC publication counts passed across 4,096 two-second slots. Silver finalized epochs 2–129 consecutively. The P0 peers finalized all 2,084 signed transactions with a maximum interval of 4,569 ms across six series. All 6,528 prior signing files and 2,730 earlier evidence files matched by hash. SDK022, historical 8288, P0 pins and defaults are unchanged.
+
 ## 2026-12-20 · Isolated Silver and signed P0 repeat passed
 
 [Trial report and evidence](docs/reviews/public8288-silver-isolation.md). EL 83ed629a bounds exact PRE3 joins and rechecks late inventory after interruption. Two injected hard timeouts recovered all 16 records each without another upload. The first isolated trial exposed a deferred envelope stall. Lighthouse ae08f7636 closes the registration race. Both attempts are preserved.

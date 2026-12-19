@@ -203,3 +203,22 @@ To undo, remove only these drop-ins, reload the user manager and restart
 the dedicated units outside a run. Affinity separates these services but
 cannot exclude arbitrary unrelated processes. On the tested topology use
 `taskset -c 0,1,8,9` for co-located builds.
+
+### Auditing a mixed signed run
+
+For a signed CUDA soak only, set `S3_LOCAL_THREADS` to 1 through 4 to bound
+GOMAXPROCS, RAYON_NUM_THREADS and TOKIO_WORKER_THREADS per local child.
+Leave it unset for the existing worker settings. This option does not
+pin the host or allocate exclusive cores.
+
+From pkg, run `python3 -B devnet/public8288/import_timing.py RUN_DIRECTORY`
+on the closed signed capture. It joins the first canonical Engine receipt
+on each EL to the matching Lighthouse envelope, source and slot. Both
+Lighthouse nodes must agree on the root. Use `--legacy` only for older logs
+without stage receipts. Durations can overlap. Staged work may precede
+the final Engine call for a locally produced block.
+
+Read `timeout_recoveries` in the builder timing report alongside the actual
+session transitions. A remote selection hit can follow a new upload.
+GET3 with restored records and zero uploads measures inventory reuse.
+See the [two full trials](../../../docs/reviews/public8288-silver-p0-4096.md).

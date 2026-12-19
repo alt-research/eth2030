@@ -1,3 +1,7 @@
+## 2026-12-19 · P0 timeout review and two 4,096-slot mixed trials
+
+[Both captures](docs/reviews/public8288-silver-p0-4096.md) reached consecutive Silver finality through epoch 129 and finalized all 2,084 P0 transactions each. **The combined gate failed.** The first run had two slow peer imports. The repeat had five slow LIV3 selection intervals and one late committee position at duty 1,856. Per-slot PTC counts matched in both runs. The cache header fix has local coverage only. Prior signing histories and evidence matched. Defaults and pins are unchanged.
+
 ## 2026-12-19 · Public 8288 Builder recovery on three GPUs
 
 The [control report](docs/reviews/public8288-builder-controls.md) and [measurements](docs/reviews/public8288-builder-controls.json) retain the 5.065 s failed selection and the corrected 48-block trial. All 12 forced expirations recovered the signed inventory with no uploads. The maximum selection interval was 4.562 s. Silver covered 1,504 slots and 8,996 scheduled PTC publications with consecutive finality from 2 to 48. Prior signing history and evidence matched. The longer mixed replay remains open.

@@ -1386,16 +1386,16 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 
 ## P0 timeout review and 4,096-slot mixed run
 
-- [ ] Review late inventory recovery, switching and CPU masks and exercise regressions.
-- [ ] Start fresh Silver signers with preserved prior evidence and an independently signed P0 chain.
-- [ ] Reconcile all 4,096 duties, both EL imports, mixed CUDA streams and consecutive finality.
-- [ ] Archive the stopped chain, compare signing history and report any failed gates.
+- [x] Review late inventory recovery, switching and CPU masks and exercise regressions.
+- [x] Start fresh Silver signers with preserved prior evidence and an independently signed P0 chain.
+- [x] Reconcile all 4,096 duties, both EL imports, mixed CUDA streams and consecutive finality.
+- [x] Archive the stopped chain, compare signing history and report any failed gates.
 
 ### P0 first acceptance follow-up
 
-- [ ] Preserve the first failed interval series and identify the late consumer by block hash.
-- [ ] Trace public import, execution, dependency verification and persistence separately.
-- [ ] Repeat with fresh signers and local concurrency bounds without changing the cadence limit.
+- [x] Preserve the first failed interval series and identify the late consumer by block hash.
+- [x] Trace public import, execution, dependency verification and persistence separately.
+- [x] Repeat with fresh signers and local concurrency bounds without changing the cadence limit.
 
 ### P0 recovery evidence
 
@@ -1403,4 +1403,6 @@ Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver
 
 ### P0 cache collision review
 
-- [ ] Reject unrelated scoped cache headers before reading proof bodies. Exercise short reads, restart and size bounds.
+- [x] Reject unrelated scoped cache headers before reading proof bodies. Exercise short reads, restart and size bounds.
+
+Both full trials completed. The combined release gate remains open. See the [failure report](docs/reviews/public8288-silver-p0-4096.md).

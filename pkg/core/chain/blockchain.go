@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math/big"
 	"sync"
 	"time"
@@ -589,6 +590,11 @@ func (bc *Blockchain) collectAncestorsLocked(target *types.Block) ([]*types.Bloc
 
 // insertBlock is the internal three-phase insert. Caller must hold bc.insertMu.
 func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.ProcessResult, staged bool) error {
+	tracePublic := staged && bc.config.IsPublic8288()
+	var entered, executed, persisting time.Time
+	if tracePublic {
+		entered = time.Now()
+	}
 	bc.config.BindProofBlock(blk)
 	hash := blk.Hash()
 	num := blk.NumberU64()
@@ -695,6 +701,9 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 	// Execute the target block.
 	blockStart := time.Now()
 	statedb, result, err := bc.executeState(blk, statedb, bc.BranchHashFn(parent.Header()))
+	if tracePublic {
+		executed = time.Now()
+	}
 	metrics.BlockProcessTime.Observe(float64(time.Since(blockStart).Milliseconds()))
 	if err != nil {
 		blockchainLog.Error("block_exec_fail",
@@ -856,6 +865,9 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 		}
 	}
 
+	if tracePublic {
+		persisting = time.Now()
+	}
 	// ── Phase 2b: persist results outside bc.mu to minimise lock hold time ─
 	// insertMu guarantees only one goroutine is here at a time, so headNum
 	// captured in Phase 1 is still valid for the canonical check below.
@@ -944,6 +956,13 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 			}
 			statedb = view
 		}
+	}
+	if tracePublic {
+		// A producer can stage its block during forkchoiceUpdated before
+		// newPayload. Log by full block hash, outside the head lock.
+		slog.Info("P0 staged block timing", "blockNumber", num, "blockHash", hash,
+			"parent_us", blockStart.Sub(entered).Microseconds(), "execute_us", executed.Sub(blockStart).Microseconds(),
+			"checks_us", persisting.Sub(executed).Microseconds(), "persist_us", time.Since(persisting).Microseconds())
 	}
 	bc.sc.put(hash, num, statedb)
 	bc.memSC.put(hash, num, statedb)

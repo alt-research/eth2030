@@ -46,6 +46,9 @@ artifacts = [
 ]
 if cuda is not None:
     artifacts = cuda_service.bundle_files(cuda, soak)
+workers = cuda_service.local_workers(os.environ.get("S3_LOCAL_THREADS"), cuda, soak, partition)
+if workers:
+    os.environ.update(workers)
 fresh_keys = os.environ.get("S3_FRESH_TEST_KEYS", "0")
 if fresh_keys not in ("0", "1"):
     raise ValueError("invalid test key control")
@@ -115,6 +118,8 @@ evidence = {
     },
 }
 if cuda is not None:
+    if workers:
+        evidence["local_workers"] = workers
     if fresh_keys == "1":
         evidence["fresh_test_keys"] = True
     if control is not None:
@@ -138,7 +143,7 @@ def launch(name, *args):
             args,
             stdout=f,
             stderr=f,
-            env=dict(os.environ, RAYON_NUM_THREADS="4", RUST_MIN_STACK="33554432"),
+            env=dict(os.environ, RAYON_NUM_THREADS=workers.get("RAYON_NUM_THREADS", "4"), RUST_MIN_STACK="33554432"),
         )
     stack.callback(stop, proc)
     return proc

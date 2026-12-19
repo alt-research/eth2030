@@ -4,7 +4,7 @@ import hashlib
 from signed import workload_seeds
 from pathlib import Path
 
-from cuda_service import HASHES, REVISION, bundle_files, validate_capture
+from cuda_service import HASHES, REVISION, bundle_files, local_workers, validate_capture
 
 
 class DeploymentTests(unittest.TestCase):
@@ -16,6 +16,16 @@ class DeploymentTests(unittest.TestCase):
         legacy = [hashlib.sha256(b"public8288-test-only"+bytes([i])).digest() for i in range(16)]
         self.assertEqual(workload_seeds(False), legacy)
         self.assertEqual(len(set(legacy + workload_seeds(True) + workload_seeds(True))), 48)
+
+    def test_local_worker_bounds(self):
+        self.assertEqual(local_workers(None, None, 0, False), {})
+        self.assertEqual(local_workers("2", "bundle", 2084, False),
+                         dict(RAYON_NUM_THREADS="2", TOKIO_WORKER_THREADS="2", GOMAXPROCS="2"))
+        for args in [("2", None, 32, False), ("2", "bundle", 32, True),
+                     ("2", "bundle", 0, False), ("0", "bundle", 32, False),
+                     ("5", "bundle", 32, False)]:
+            with self.assertRaises(ValueError):
+                local_workers(*args)
 
     def test_both_orders(self):
         validate_capture(self.meta)

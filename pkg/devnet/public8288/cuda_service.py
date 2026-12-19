@@ -18,6 +18,15 @@ def bundle_files(path, batches):
     return [Path(path) / name for name in HASHES]
 
 
+def local_workers(threads, cuda, soak, partition):
+    # Limit host worker pools separately from remote CPU affinity.
+    if threads is None:
+        return {}
+    if not cuda or soak < 2 or partition or threads not in ("1", "2", "3", "4"):
+        raise ValueError("local worker limits require a signed CUDA soak and 1..4 threads")
+    return dict(RAYON_NUM_THREADS=threads, TOKIO_WORKER_THREADS=threads, GOMAXPROCS=threads)
+
+
 def validate_sessions(sessions, control):
     if control is None or control == "paired":
         if sessions not in (["liv3", "pip3"], ["pip3", "liv3"]):

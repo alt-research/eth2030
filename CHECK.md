@@ -1409,8 +1409,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P0 PRE3 in-flight recovery and Silver host isolation
 
-- [ ] Inspect timeout traces, enqueued work, first-read timing and resource contention.
-- [ ] Exercise the exact in-flight and cold-miss paths with bounded cancellation and fault tests.
-- [ ] Isolate the signed Builder network from Silver compute and memory and verify actual placement.
-- [ ] Start fresh signing histories, reconcile three GPUs, 4,096 slots and the finality tail.
-- [ ] Archive failed and successful evidence and compare all prior signing state.
+- [x] Inspect timeout traces, enqueued work, first-read timing and resource contention.
+- [x] Exercise the exact in-flight and cold-miss paths with bounded cancellation and fault tests.
+- [x] Isolate the signed Builder network from Silver compute and memory and verify actual placement.
+- [x] Start fresh signing histories, reconcile three GPUs, 4,096 slots and the finality tail.
+- [x] Archive failed and successful evidence and compare all prior signing state.
+
+[Joint acceptance](docs/reviews/public8288-silver-isolation.md) passed on the isolated repeat. The interrupted capture is retained.

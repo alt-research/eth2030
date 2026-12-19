@@ -1,0 +1,93 @@
+{
+  "trial": "cuda4096-isolated1",
+  "passed": false,
+  "interrupted": true,
+  "reason": "P0 peer import exceeded the limit and slot 70 was displaced",
+  "silver_192": {
+    "genesis": 1797687225,
+    "slots": 192,
+    "positions": 1152,
+    "blocks": 194,
+    "cuda": {
+      "replies": 200,
+      "trees": 224,
+      "reconnect_slots": [],
+      "slowest_ms": 275.199,
+      "minimum_margin_ms": 138.601,
+      "adjustment_ms": [
+        626,
+        897
+      ]
+    },
+    "duties": {
+      "genesis_complete_us": 831392,
+      "latest_complete_us": 831392,
+      "max_preferences_per_slot": 2,
+      "aggregate_headers": 768,
+      "payload_publications": 1148
+    },
+    "latest_ack_us": {
+      "Attestations": 628976,
+      "AggregateHeaders": 1584317,
+      "PayloadAttestations": 1595696
+    }
+  },
+  "p0_submissions": 136,
+  "canonical_blocks": 110,
+  "slots": [
+    68,
+    69,
+    71,
+    72
+  ],
+  "old_leaves": 6144,
+  "archived_leaves": 6336,
+  "commits": [
+    "83ed629abb09619713ed91d45b302d9be43d6247",
+    "3fd2bc6e77a3bddc8a03015d9e565e72c3d68dee",
+    "b9caf5a4f017438ee6f32a02843c26f1bb0108c7"
+  ],
+  "sha256": {
+    "p0-history": "5175725ce6c69ddccc399e3f235c256721e30d8cdc5a698a54eddcba27aa9243",
+    "qualified.sha": "9f648097c1ed2536433607c15cdb983db6944e6a3685364f6004bd8cdc880afd",
+    "final-guards": "108cd46e73a31514fbef124a270773dc35a2c76505794de2725d395ac240c282",
+    "stopped-guards": "108cd46e73a31514fbef124a270773dc35a2c76505794de2725d395ac240c282",
+    "prior-after": "a1951c935b672656745236e39325857879f6e705ed896c716e9f6a7cb0a8a692",
+    "prior-before": "a1951c935b672656745236e39325857879f6e705ed896c716e9f6a7cb0a8a692",
+    "before-reset": "dd3bbc49c0440141db9724d62829ebada10925d2d4c0229a54f4407278fb7209",
+    "old-after": "e8db5b5f149ce4b529df5dc4a4aff405e5d66e578cecab3785c0c6325e53c588",
+    "old-before": "e8db5b5f149ce4b529df5dc4a4aff405e5d66e578cecab3785c0c6325e53c588",
+    "silver-192.json": "063d8342683d1538a927000a2d72be71e43c5d986e31eda50763061b9ac0e765",
+    "control-history": "ccc7c472f0e2532fe86afca83543a431edefc6de6dadf2d8cecb8b9e2cf81f0c",
+    "control.json": "2e1c512be8882204ab76fdf838bf4a16b53bbcbf730bb84b465c85d327cec61f",
+    "bn1.log": "0bcbf50e382fd929e8523f29bdcb01ae69ed409e2c7f9fb786b4741074056888",
+    "bn2.log": "3b5f537b6165f80e78bef56c0a4512ea962cd7b3794d68aa1305b5ed0bd4fc6d",
+    "el1.log": "9e798f5d09e950ada2e71effea87da7d2f68fc440405156d5f78226af3c8404b",
+    "el2.log": "43a8203bf2b57afe81f8510a47b0e0ed04054698a24da462d1adb2791ab6729f",
+    "submissions": "ea5cbcc518398efd92c9616dc1674aaab041fb814250687d886154d26aaeef8a",
+    "checkpoints": "6967912272d7445bce765d0e00a778f6dfaa87595273e395976038d2666688ae",
+    "canonical": "6e72a7f7e40722958ce7069a5f78668ff9754907e2e6b8d01e7f8f858da5c4d5",
+    "setup.json": "0b2013cacf654442210a6e5abeadee597fa12490e3c2c1dcf2d873d792e1644d",
+    "ledger191": "fa73b856ff01dce84b1a42549fe72e471ec5b5815e6d1a5d463a026ff8e16a6a",
+    "receipts": "73cf8691094f8465fe11550e3026b1ae1440b78158e3e527c5fac434be170425",
+    "placement": "ba6f1d2c6968d8d8c08ff161d1d34a41c2e016bd9b2e09f8ff0bb0c3aa21ea07",
+    "host-stats": "62f135d4f20d74b9b88d6b4f4a5abf1c1ce409195a2cedcb42d79fdedc688897",
+    "rounds": "fc87ea68f234692e2534a8a0ff827daa66b9799fd80c0ba192a56581c9d56495",
+    "watch": "1812411bfdc33ff180b4e3e77a791b066842122685facc0eea703b8709bcd3bc",
+    "ptc.json": "3ecbbbbf427eef9a2e08ffd98bbc0bf6302d6ed9d71e87e5d449d0fcdf13aade"
+  },
+  "accept": [
+    {
+      "max_ms": 8367.0,
+      "reached_limit_after": [
+        69
+      ]
+    },
+    {
+      "max_ms": 8018.0,
+      "reached_limit_after": [
+        68
+      ]
+    }
+  ]
+}

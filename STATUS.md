@@ -1,3 +1,9 @@
+## 2026-12-20 · Isolated Silver and signed P0 repeat passed
+
+[Trial report and evidence](docs/reviews/public8288-silver-isolation.md). EL 83ed629a bounds exact PRE3 joins and rechecks late inventory after interruption. Two injected hard timeouts recovered all 16 records each without another upload. The first isolated trial exposed a deferred envelope stall. Lighthouse ae08f7636 closes the registration race. Both attempts are preserved.
+
+The full repeat passed 24,576 timely positions, 24,490 scheduled PTC publication counts and consecutive Silver finality through epoch 129. Both EL peers accepted all 2,084 finalized signed transactions. The largest of six cadence maxima was 4,580 ms. Four mixed streams passed 2,727 batches. Prior signing files and evidence matched by hash. SDK022, legacy 8288, the P0 version lock and defaults are unchanged.
+
 ## 2026-12-19 · P0 timeout review and two 4,096-slot mixed trials
 
 [Both captures](docs/reviews/public8288-silver-p0-4096.md) reached consecutive Silver finality through epoch 129 and finalized all 2,084 P0 transactions each. **The combined gate failed.** The first run had two slow peer imports. The repeat had five slow LIV3 selection intervals and one late committee position at duty 1,856. Per-slot PTC counts matched in both runs. The cache header fix has local coverage only. Prior signing histories and evidence matched. Defaults and pins are unchanged.

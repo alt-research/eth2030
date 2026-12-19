@@ -1434,4 +1434,4 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Check the pinned dependency limits and existing Builder selection and relay behavior.
 - [x] Add independent signed transactions, Mode 1 groups, recursive selection and pruning checks.
 - [x] Exercise malformed input, changing candidates, gas and history boundaries.
-- [ ] Measure 16 through 1024 signatures with three GPUs and check finality, proof sizes and prior histories.
+- [x] Measure 16 through 1024 signatures with three GPUs and check finality, proof sizes and prior histories.

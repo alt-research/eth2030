@@ -1,6 +1,6 @@
 ## 2026-12-20 · P0 user groups
 
-The opt-in signed workload now generates one independent wallet and transaction per claim. Mode 1 inputs retain their complete statements through recursive selection. The separate CUDA replay constrains the genesis gas limit to exercise gas-driven pruning. The GPU comparison and finalized block reconciliation are in progress.
+The opt-in signed workload now generates one independent wallet and transaction per claim. Mode 1 inputs retain their complete statements through recursive selection. The separate CUDA replay constrains the genesis gas limit to exercise gas-driven pruning. The [three-GPU comparison and finalized replay](docs/reviews/public8288-user-sweep.md) verified two sets of 1,024 inclusions across 64 and 26 blocks. The dense run saved 12.98% of signature bytes. The sparse run used 2.02 times the raw bytes. Individual 1,024-user proof selections still exceed a slot. Five Lighthouse publication delays are recorded.
 
 ## 2026-12-20 · Public demonstration review
 

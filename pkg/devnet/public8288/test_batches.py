@@ -6,11 +6,15 @@ import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 
-from batches import allocate, load_groups, paced_reader, wait_peer, wave_size
+from batches import allocate, load_groups, paced_reader, scheduled_lookahead_ms, wait_peer, wave_size
 from soak import submit
 
 
 class BatchTests(unittest.TestCase):
+    def test_prepared_tree_reserves_more_time_for_previous_envelope(self):
+        self.assertEqual(4000-scheduled_lookahead_ms(True), 1800)
+        self.assertGreaterEqual(scheduled_lookahead_ms(False)-200, 2200)
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

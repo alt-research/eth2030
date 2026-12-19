@@ -54,6 +54,13 @@ def check_groups(base, keys, groups):
     subprocess.run([base/"workload", "check-groups"], input=json.dumps(manifest).encode(), check=True)
 
 
+def scheduled_lookahead_ms(preload):
+    # With a full tree the final request is a single prune. Leave 1.8 s
+    # for the previous gossip envelope, cold persistence and head update.
+    # Waves still need room for five unprepared origins.
+    return 2200 if preload else 2650
+
+
 def wave_size(value, count):
     if value not in ("2", "5") or int(value) > count:
         raise ValueError("expected two or five available Mode 1 groups per wave")

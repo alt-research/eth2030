@@ -34,6 +34,23 @@ class AffinityTests(unittest.TestCase):
                 set_masks({"builder": {1}}, True)
         self.assertEqual(pin.call_args_list[-1].args, (1, {1, 2}))
 
+    @patch("cpu_affinity.install", side_effect=RuntimeError("conflicting override"))
+    @patch("cpu_affinity.os.sched_setaffinity", create=True)
+    @patch("cpu_affinity.threads")
+    def test_install_failure_restores_both_live_services(self, tasks, pin, install):
+        roles = {"builder": {1}, "mixed": {2}}
+        with TemporaryDirectory() as root:
+            paths = [Path(root)/str(i) for i in (1, 2)]
+            for p in paths:
+                p.touch()
+            tasks.side_effect = [{paths[0]: {1, 3}}, {paths[1]: {2, 4}},
+                                 {paths[0]: {1}}, {paths[1]: {2}}]
+            with self.assertRaisesRegex(RuntimeError, "conflicting override"):
+                set_masks(roles, True, persist_root=Path(root))
+            install.assert_called_once_with(roles, Path(root))
+            self.assertEqual([c.args for c in pin.call_args_list],
+                             [(1, {1}), (2, {2}), (1, {1, 3}), (2, {2, 4})])
+
     @patch("cpu_affinity.reload_units")
     @patch("cpu_affinity.subprocess.check_output")
     def test_persist_only_managed_units(self, show, reload):

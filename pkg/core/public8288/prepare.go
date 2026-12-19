@@ -14,13 +14,22 @@ type table struct {
 	tail     []byte
 }
 
+func (c *Client) recoverInventory(id [32]byte) bool {
+	return c.lastPreparation != nil && *c.lastPreparation == id
+}
+
 // RSM3 inventory replies are hints, never verification results. Query each
 // complete record (including its witness), then upload just the misses.
 func (c *Client) prepare(ctx context.Context, records []byte, stats *Stats) error {
 	id := sha256.Sum256(records)
 	// A changed snapshot should query inventory instead of uploading every
 	// signature again. A new pipeline is only useful on a cold connection.
-	cold := c.conn == nil
+	cold := c.conn == nil && !c.recoverInventory(id)
+	if c.cfg.Session != "" {
+		// Publish before I/O. The server may commit the inventory even if
+		// a caller cancellation prevents us from receiving the ticket.
+		c.lastPreparation = &id
+	}
 	if c.conn != nil && c.conn.table != nil && c.conn.table.id != id {
 		c.disconnect()
 	}
@@ -113,7 +122,9 @@ func (c *Client) selectProof(ctx context.Context, output, records []byte, stats 
 	// A late PRE3 can already have populated the remote inventory. After
 	// cancellation, reconnect with LIV3 GET3 and restore only missing
 	// records. Keep a valid connection if preparation won the timer race.
-	err = c.route(ctx, allowPipeline || c.conn != nil, func(s *session) error {
+	// Another waiter or a parent deadline can cancel the preparation
+	// first. A joined or idle decision alone cannot establish a cold start.
+	err = c.route(ctx, c.conn != nil || allowPipeline && !c.recoverInventory(id), func(s *session) error {
 		if c.cfg.Session != "" {
 			var e error
 			proof, e = c.liveSelection(ctx, s, output, records, wanted, stats)

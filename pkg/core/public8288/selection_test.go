@@ -160,3 +160,38 @@ func TestExpiredPreparationRestoresInventory(t *testing.T) {
 		}
 	}
 }
+
+func TestInterruptedInventorySurvivesOtherWaiter(t *testing.T) {
+	raw, claims := corpus(t)
+	c := Client{cfg: Config{Session: "pip3", Backend: "cuda", Socket: t.TempDir() + "/missing"}}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if err := c.prepare(ctx, raw, new(Stats)); err != context.Canceled {
+		t.Fatal(err)
+	}
+	changed := bytes.Clone(raw)
+	changed[len(changed)-1] ^= 1
+	for _, tc := range []struct {
+		input   []byte
+		prepare bool
+		want    string
+	}{
+		{raw, false, "LIV3"}, // request that did not observe the timeout
+		{raw, true, "LIV3"},  // retry also queries inventory
+		{changed, false, "PIP3"},
+		{changed, true, "PIP3"},
+		{raw, false, "PIP3"}, // previous hint was replaced
+	} {
+		tr := new(selectionTrace)
+		retry := context.WithValue(t.Context(), traceKey{}, tr)
+		var err error
+		if tc.prepare {
+			err = c.prepare(retry, tc.input, new(Stats))
+		} else {
+			_, err = c.selectProof(retry, claims, tc.input, new(Stats), true)
+		}
+		if err == nil || tr.opens != 1 || tr.mode != tc.want {
+			t.Fatal(tr, err)
+		}
+	}
+}

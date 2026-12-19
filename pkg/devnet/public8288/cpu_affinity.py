@@ -52,7 +52,7 @@ def threads(role):
     return result
 
 
-def set_masks(roles, apply):
+def set_masks(roles, apply, *, persist_root=None):
     before = {role: threads(role) for role in roles}
     changed = {}
     try:
@@ -72,6 +72,9 @@ def set_masks(roles, apply):
             if any(actual != cpus for actual in tasks.values()):
                 raise RuntimeError("affinity mismatch, repeat after service startup")
             report[role] = dict(cpus=sorted(cpus), threads=len(tasks))
+        if persist_root is not None:
+            # Keep live affinity and managed startup settings in one rollback scope.
+            install(roles, persist_root)
         return report
     except BaseException:
         for task, mask in changed.items():
@@ -134,7 +137,6 @@ if __name__ == "__main__":
     parser.add_argument("--persist", action="store_true", help="install per-unit systemd user drop-ins")
     args = parser.parse_args()
     roles = layout(topology(), args.host)
-    report = set_masks(roles, args.apply)
-    if args.persist:
-        install(roles, Path.home()/".config/systemd/user")
+    root = Path.home()/".config/systemd/user" if args.persist else None
+    report = set_masks(roles, args.apply, persist_root=root)
     print(json.dumps(report))

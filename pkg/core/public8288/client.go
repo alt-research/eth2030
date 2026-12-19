@@ -63,10 +63,13 @@ type Client struct {
 	admission, proofCheck *worker
 	small                 worker
 	conn                  *session
-	checked               map[[32]byte]struct{}
-	closed                bool
-	once                  sync.Once
-	closeErr              error
+	// Gate-protected routing hint only. No tickets or verification results
+	// survive disconnect. The last attempted inventory may still exist.
+	lastPreparation *[32]byte
+	checked         map[[32]byte]struct{}
+	closed          bool
+	once            sync.Once
+	closeErr        error
 }
 
 // Verifier needs only the pinned local package. It can run without a

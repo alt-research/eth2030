@@ -130,12 +130,17 @@ Only the explicitly selected LIV3 and PIP3 sessions run a local v6 known-answer
 verification during readiness on both the Builder and import lanes. This does
 not populate transaction or proof caches. A final direct selection can wait
 for the identical signed record snapshot, including every witness byte, for
-at most 400 ms or one quarter of its remaining deadline, whichever is shorter.
+400 ms. At this soft limit only a single leaf (up to 256 records) still
+inside PRE3 can extend the total wait to 650 ms. A caller deadline caps
+the total at one quarter of the remaining time measured at entry.
 A competing snapshot or recursive request still preempts preparation. A
 completion notification never authorizes an output. The existing selection
 mask, local proof verification and block verification still apply.
 On timeout a disconnected selection tries LIV3 GET3 with the complete record
-fingerprints. Only missing records are sent again. A timely PIP3 connection
+fingerprints. After a PRE3 transport interruption the same snapshot can
+recheck one valid, incomplete INV3 or GET3 inventory after 60 ms if at least
+240 ms remain. A cold inventory still requires uploading missing records.
+A timely PIP3 connection
 can still finish through FIN3. See the [three-GPU controls](../../../docs/reviews/public8288-builder-controls.md).
 
 Use the following commands from the Go module root with a completed native
@@ -159,7 +164,8 @@ Keep the raw capture private.
 - `configured` is the client preference. `session` is the negotiated route.
   Changed snapshots normally use LIV3 inventory even on a PIP3 client.
 - `decision=joined` means that an in-flight preparation finished while the
-  selection waited. Check `success` and `prepared` separately. `prepared`
+  selection waited. `joined_late` records completion during the extension.
+  Check `success` and `prepared` separately. `prepared`
   describes selection coverage by the prepared table, including subset masks.
 - `remote_hit` is the selection receipt. FIN3 accounts for uploaded leaf
   trees too. A positive tree count does not by itself establish a cache miss.
@@ -191,7 +197,9 @@ Use its two sockets for the signed EL clients only. The fixture holds the first
 successful PRE3 reply on each node for batches 3, 7, 11 and so on until 2.85 s
 into the four-second batch. Compare the recorded holds with the expected
 count. Use `--expire` to hold these replies until 3.20 s and exercise
-cancellation past the join budget. A fully restored inventory can bypass PRE3 entirely.
+soft expiry. Use `--publication-race` for alternating 3.20 s and 3.60 s
+holds. Confirm the actual decisions in the timing join. A fully restored
+inventory can bypass PRE3 entirely.
 
 On the two dedicated eight-core SMT2 hosts, run
 `python3 - p40 --apply --persist < devnet/public8288/cpu_affinity.py` over SSH
@@ -210,6 +218,27 @@ For a signed CUDA soak only, set `S3_LOCAL_THREADS` to 1 through 4 to bound
 GOMAXPROCS, RAYON_NUM_THREADS and TOKIO_WORKER_THREADS per local child.
 Leave it unset for the existing worker settings. This option does not
 pin the host or allocate exclusive cores.
+
+For an isolated Linux signed CUDA soak, `P3_GENESIS_LEAD=120` gives the
+minimal Lighthouse build time to create keys and unlock validators.
+The accepted range is 40 to 300 seconds and the default remains 40.
+Use `P3_RUN_DIRECTORY` to choose an existing private parent directory for
+each fresh capture. The Linux signer uses the pinned native package.
+
+For the isolated layout, start the two EL, two BN and two VC processes in
+one user service with CPUs 0,1,8,9, MemoryHigh=14G, MemoryMax=16G and
+MemorySwapMax=0. In the separate 12 GiB Silver VM, disable swap, assign
+vCPUs 0–2 to the six nodes and 3–7 to the VC. Sample the following on
+the respective hosts before genesis through the end of the window.
+
+```sh
+python3 -B devnet/public8288/placement.py builder p0fixed.service
+python3 -B devnet/public8288/placement.py silver "$SILVER_PID_DIRECTORY"
+```
+
+These commands inspect live threads and memory. Preserve the JSON lines
+and fail on any sampling error. Pass the combined rows and the window's
+Unix timestamps to `placement.coverage` to reject gaps over 60 seconds.
 
 From pkg, run `python3 -B devnet/public8288/import_timing.py RUN_DIRECTORY`
 on the closed signed capture. It joins the first canonical Engine receipt

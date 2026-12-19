@@ -26,6 +26,9 @@ def summarize(capture, timing):
                 or hashlib.sha256(wrapper[-leaf["bytes"]:]).hexdigest() != calls.pop(0)["proof_sha256"]):
             raise ValueError("leaf proof mismatch")
     result = []
+    scheduled = any("budget_us" in row for row in rows)
+    prepared = [dict(pair.split("=", 1) for pair in line.split() if "=" in pair)
+                for line in timing.read_text().splitlines() if "P1 prepared recursive selection" in line]
     for row in rows[len(leaves):]:
         kind, n, count = row["kind"], row["n"], row["selected"]
         if kind not in ("direct", "recursive", "pruned") or not 16 <= n <= size:
@@ -37,10 +40,38 @@ def summarize(capture, timing):
             raise ValueError("proof mismatch")
         groups = (n+15)//16
         steps = 1 if kind == "direct" else max(1, (groups+13)//15)
+        warm = scheduled and groups > 5 and kind != "pruned"
+        if scheduled:
+            steps = 1
+            if row.get("budget_us") != 2400000 or not 0 < row["us"] <= row["budget_us"]:
+                raise ValueError("final selection exceeded P1 deadline")
+            if warm:
+                if not prepared:
+                    raise ValueError("missing P1 preparation")
+                plan = prepared.pop(0)
+                k = int(plan["calls"])
+                if (not 1 <= k <= 5 or len(calls) < k or plan["proof_sha256"] != row["sha256"]
+                        or calls[k-1]["proof_sha256"] != row["sha256"]
+                        or int(plan["children"]) != (groups if kind == "recursive" else 0)
+                        or not 0 < int(plan["elapsed_us"]) <= row["prepare_us"]
+                        or sum(int(c["trees"]) for c in calls[:k]) != row["prepare_trees"]
+                        or int(plan["trees"]) != row["prepare_trees"]):
+                    raise ValueError("wrong prepared root or timing")
+                if kind == "recursive" and not all(c["ops"] == "AGG3" and int(c["trees"]) > 0
+                                                   and c["uploaded"] == "0" for c in calls[:k]):
+                    raise ValueError("missing proof-only preparation")
+                row["prepare_calls"] = k
+                calls = calls[k:]
+            elif kind == "direct":
+                if not calls or calls[0]["stage"] != "prepare" or int(calls[0]["trees"]) != row["prepare_trees"]:
+                    raise ValueError("missing direct inventory")
+                calls.pop(0)
         trace, calls = calls[:steps], calls[steps:]
         if len(trace) != steps or trace[-1]["proof_sha256"] != row["sha256"]:
             raise ValueError("missing matching final proof")
-        recursive = kind == "pruned" or kind == "recursive" and n > 16
+        if warm and (trace[0]["ops"] != '""' or trace[0]["trees"] != "0"):
+            raise ValueError("prepared selection was recomputed")
+        recursive = kind == "pruned" or kind == "recursive" and n > 16 and not warm
         if recursive and any(c["ops"] != "AGG3" or int(c["trees"]) <= 0 for c in trace):
             raise ValueError("missing recursive CUDA work")
         result.append(dict(row, saved=count*5646-len(proof), trees=sum(int(c["trees"]) for c in trace),
@@ -50,7 +81,7 @@ def summarize(capture, timing):
         widths = list(range(16, 41))+[48, 64]
     expected = [(n, k) for n in widths if n <= size for k in ("direct", "recursive", "pruned")
                 if k != "pruned" or not n & (n-1)]
-    if calls or [(r["n"], r["kind"]) for r in result] != expected:
+    if prepared or calls or [(r["n"], r["kind"]) for r in result] != expected:
         raise ValueError("missing or extra comparisons")
     return dict(capture=hashlib.sha256(capture.read_bytes()).hexdigest(),
                 timing=hashlib.sha256(timing.read_bytes()).hexdigest(),

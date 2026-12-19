@@ -34,6 +34,19 @@ class SweepReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "recursive"):
             self.read()
 
+    def test_p1_budget_and_inventory(self):
+        for row in self.rows[1:]:
+            row.update(prepare_us=1, prepare_trees=0, budget_us=2400000)
+        self.calls.insert(1, self.calls[1]+" stage=prepare")
+        self.assertEqual(len(self.read()["results"]), 3)
+        self.rows[1]["us"] = 2400001
+        with self.assertRaisesRegex(ValueError, "deadline"):
+            self.read()
+        self.rows[1]["us"] = 1
+        self.rows[1]["prepare_trees"] = 1
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            self.read()
+
     def test_mismatch_or_truncation(self):
         self.rows[-1]["proof"] = "YQ=="
         with self.assertRaisesRegex(ValueError, "proof mismatch"):

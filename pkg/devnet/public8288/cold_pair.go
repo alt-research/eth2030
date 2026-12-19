@@ -13,8 +13,9 @@ import (
 	"github.com/eth2030/eth2030/core/types"
 )
 
-// Four independent subtrees fit in ordinary 256-transaction Mode 1
-// wrappers. Each worker has a dedicated client. A failure cancels the
+// Four independent subtrees stay local as v6 artifacts. A wire wrapper
+// allows only 16 distinct dependencies, even though it can carry 256
+// transactions. Each worker has a dedicated client. A failure cancels the
 // sibling and both must drain before the caller may close either client.
 func coldBranches(ctx context.Context, run func(context.Context, int, int) error) error {
 	ctx, cancel := context.WithCancelCause(ctx)
@@ -37,7 +38,7 @@ func coldBranches(ctx context.Context, run func(context.Context, int, int) error
 }
 
 // A devnet-only comparison using two explicitly supplied GPU routes. The
-// collector re-admits every subtree, including those it generated itself.
+// collector checks every subtree, including those it generated itself.
 func coldPair(ctx context.Context, enc *json.Encoder, cfg v6.Config, second string, check *v6.Verifier, groups []coldGroup, txs []*types.Transaction, trial int) error {
 	var clients [2]*dep.Runner
 	var inputs [2][]*dep.VerifiedWrapper
@@ -56,17 +57,23 @@ func coldPair(ctx context.Context, enc *json.Encoder, cfg v6.Config, second stri
 			return err
 		}
 	}
-	var wrappers [4][]byte
+	collector, err := v6.New(cfg)
+	if err != nil {
+		return err
+	}
+	defer collector.Close()
+	var children [4]v6.Artifact
 	var times [4]int64
 	start := time.Now()
-	err := coldBranches(ctx, func(ctx context.Context, lane, index int) error {
+	err = coldBranches(ctx, func(ctx context.Context, lane, index int) error {
 		mark := time.Now()
 		part := txs[index*256:][:256]
 		proof, err := clients[lane].AggregatePublic(ctx, part, extensions, inputs[lane][index*16:][:16])
 		if err != nil {
 			return err
 		}
-		wrappers[index], err = dep.EncodePublicWrapper(part, nil, proof)
+		statement, err := claims(part)
+		children[index] = v6.Artifact{Claims: statement, Proof: proof}
 		times[index] = time.Since(mark).Microseconds()
 		return err
 	})
@@ -74,21 +81,17 @@ func coldPair(ctx context.Context, enc *json.Encoder, cfg v6.Config, second stri
 		return err
 	}
 	parallel := time.Since(start)
-	collector := clients[1]
-	var children []*dep.VerifiedWrapper
-	for _, raw := range wrappers {
-		w, err := dep.VerifyWrapper(ctx, raw, extensions, nil, collector)
-		if err != nil {
+	for _, child := range children {
+		if err = check.Verify(ctx, child); err != nil {
 			return err
 		}
-		children = append(children, w)
 	}
-	proof, err := collector.AggregatePublic(ctx, txs, extensions, children)
-	elapsed := time.Since(start)
+	want, err := claims(txs)
 	if err != nil {
 		return err
 	}
-	want, err := claims(txs)
+	proof, _, err := collector.Prove(ctx, want, nil, children[:])
+	elapsed := time.Since(start)
 	if err != nil {
 		return err
 	}

@@ -37,6 +37,14 @@ func TestIndependentUsers(t *testing.T) {
 	if _, err := dep.EncodePublicWrapper(txs[:17], nil, []byte{1}); err == nil {
 		t.Fatal("exceeded wrapper bound")
 	}
+	// Paired cold workers must exchange these as local artifacts. The
+	// wire dependency cap is independent of the transaction count cap.
+	if _, err := dep.EncodePublicWrapper(txs[:256], nil, []byte{1}); err == nil {
+		t.Fatal("accepted 256 independent dependencies on the wire")
+	}
+	if projected, err := claims(txs[:256]); err != nil || len(projected) != 256*72 {
+		t.Fatal("local subtree projection", err)
+	}
 	b := retained{Multi: true, Keys: keys, Transactions: []types.Hash{txs[maxUsers-1].Hash(), txs[2].Hash()}}
 	if rows, err := b.entries(); err != nil || len(rows) != 180 {
 		t.Fatal(err)

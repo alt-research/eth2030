@@ -1463,3 +1463,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Bound voluntary deferral under reduced capacity and test overload behavior.
 - [x] Exercise worker recovery, contention, cancellation, branch and restart boundaries.
 - [x] Verify longer real mixed GPU runs, finality, proof size, wait distribution and retained histories.
+
+## P5 paired gas and proof scheduling
+
+- [ ] Review P4 gas reservations, proof costs, reduced-capacity tails and locked inputs.
+- [ ] Couple paired selection to gas capacity, verified coverage and available time.
+- [ ] Test awkward residuals, deadline pressure, reduced capacity, recovery and compatibility.
+- [ ] Measure three-GPU mixed streams, finality, vote counts and signing-state retention.

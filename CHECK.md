@@ -1466,7 +1466,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P5 paired gas and proof scheduling
 
-- [ ] Review P4 gas reservations, proof costs, reduced-capacity tails and locked inputs.
-- [ ] Couple paired selection to gas capacity, verified coverage and available time.
-- [ ] Test awkward residuals, deadline pressure, reduced capacity, recovery and compatibility.
-- [ ] Measure three-GPU mixed streams, finality, vote counts and signing-state retention.
+- [x] Review P4 gas reservations, proof costs, reduced-capacity tails and locked inputs.
+- [x] Couple paired selection to gas capacity, verified coverage and available time.
+- [x] Test awkward residuals, deadline pressure, reduced capacity, recovery and compatibility.
+- [x] Measure three-GPU mixed streams, finality, vote counts and signing-state retention.

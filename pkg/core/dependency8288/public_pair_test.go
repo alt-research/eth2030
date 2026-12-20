@@ -315,3 +315,97 @@ func TestPublicPairCrashLease(t *testing.T) {
 		t.Fatal("stale lease", stats, err)
 	}
 }
+
+func TestPublicPairSlowRouteLimit(t *testing.T) {
+	p := testPairTree(t).pair
+	now := time.Now()
+	p.observeFinal(now, 1650*time.Millisecond, 1800*time.Millisecond, false)
+	p.observeFinal(now, 1900*time.Millisecond, 2400*time.Millisecond, false)
+	if p.limit(now) != maxColdChildren {
+		t.Fatal("healthy route capped")
+	}
+	p.observeFinal(now, 2050*time.Millisecond, 2400*time.Millisecond, false)
+	if p.limit(now) != 2 || p.limit(now.Add(90*time.Second)) != maxColdChildren {
+		t.Fatal("headroom or recovery")
+	}
+	now = now.Add(time.Hour)
+	p.observeFinal(now, 0, 0, true)
+	if p.limit(now) != 2 {
+		t.Fatal("missed timeout")
+	}
+}
+
+func TestPublicPairProbeLifetime(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	r := &Runner{ctx: ctx, tree: testPairTree(t)}
+	nodes := treeFixture(4)
+	var probes atomic.Int32
+	ready := make(chan struct{})
+	probe := func(job context.Context, out []byte, part []v6.Artifact) (v6.Stats, error) {
+		if probes.Add(1) != 1 {
+			t.Error("duplicate")
+			return v6.Stats{}, v6.ErrUnavailable
+		}
+		end, ok := job.Deadline()
+		if !ok || time.Until(end) > 15*time.Second || time.Until(end) < 10*time.Second || len(part) != 2 || !bytes.Equal(out, publicUnion(nodes[:2])) {
+			t.Error("unbounded or wrong recovery selection")
+		}
+		close(ready)
+		<-job.Done()
+		return v6.Stats{}, job.Err()
+	}
+	r.recoverPublicPair(nodes[:1], probe)
+	r.recoverPublicPair(nodes, probe)
+	select {
+	case <-ready:
+	case <-time.After(2 * time.Second):
+		t.Fatal("probe stalled")
+	}
+	if r.tree.pair.limit(time.Now()) != 0 {
+		t.Fatal("cold worker received foreground work")
+	}
+	r.recoverPublicPair(nodes, probe)
+	cancel()
+	r.jobs.Wait()
+	r.recoverPublicPair(nodes, probe)
+	r.jobs.Wait()
+	if r.tree.pair.limit(time.Now()) != maxColdChildren || probes.Load() != 1 || len(r.tree.nodes) != 0 {
+		t.Fatal("probe escaped shutdown")
+	}
+}
+
+func TestPublicPairProbeBudget(t *testing.T) {
+	r := &Runner{ctx: context.Background(), tree: testPairTree(t)}
+	p := r.tree.pair
+	lease := flock.New(p.lease)
+	if ok, err := lease.TryLock(); !ok || err != nil {
+		t.Fatal(err)
+	}
+	defer lease.Close()
+	var count atomic.Int32
+	probe := func(context.Context, []byte, []v6.Artifact) (v6.Stats, error) {
+		count.Add(1)
+		return v6.Stats{}, v6.ErrUnavailable
+	}
+	run := func() { r.recoverPublicPair(treeFixture(3), probe); r.jobs.Wait() }
+	run()
+	if count.Load() != 0 {
+		t.Fatal("ignored tenant lease")
+	}
+	if err := lease.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	p.nextProbe = time.Time{}
+	run()
+	run()
+	if count.Load() != 1 || len(r.tree.nodes) != 0 {
+		t.Fatal("immediate retry or published failed probe")
+	}
+	p.nextProbe = time.Time{}
+	r.closed = true
+	run()
+	if count.Load() != 1 {
+		t.Fatal("probe after close")
+	}
+}

@@ -60,12 +60,12 @@ class PairReportTests(unittest.TestCase):
                 check([l.replace(source, bad) for l in failure])
 
     def test_age_exception_requires_selected_due_work(self):
-        plan = dict(pool=32, aged=True, estimated_saved=-100)
+        plan = dict(pool=32, units=2, aged=True, estimated_saved=-100)
         block = dict(plan=plan, slot=1, producer=2, signatures=16)
         log = "P3 wait policy timestamp=104 kept=16 due_selected=1 oldest_due_ms=8000"
         plans([block], [[], [log]], 100)
         self.assertEqual(plan["due_selected"], 1)
-        for logs in ([], [log, log], [log.replace("=1 ", "=0 ")], [log.replace("8000", "7999")],
+        for logs in ([], [log, log], [log+" unit_limit=0"], [log+" unit_limit=3"], [log.replace("=1 ", "=0 ")], [log.replace("8000", "7999")],
                      [log.replace("=16", "=15")], [log.replace("104", "105")]):
             with self.assertRaises(ValueError):
                 plans([block], [[], logs], 100)

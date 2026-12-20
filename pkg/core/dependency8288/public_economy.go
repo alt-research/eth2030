@@ -355,6 +355,11 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 	if cooling {
 		budget = min(remaining, 300*time.Millisecond)
 	}
+	limit := maxColdChildren
+	if r.PairedPublic() {
+		limit = r.tree.pair.limit(time.Now())
+		options = slices.DeleteFunc(options, func(c economicChoice) bool { return c.work > limit })
+	}
 	best := chooseEconomic(options, budget, aged)
 	if best.origins > 0 {
 		for _, id := range admitted[:cuts[best.origins-1]] {
@@ -362,7 +367,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 		}
 	}
 	if timed {
-		slog.Info("P3 wait policy", "timestamp", stamp, "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
+		slog.Info("P3 wait policy", "timestamp", stamp, "unit_limit", limit, "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
 	}
 	slog.Info("P2 economic selection", "timestamp", stamp, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep

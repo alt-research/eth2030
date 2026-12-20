@@ -331,13 +331,32 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (stats Stats, err 
 
 // Prove takes a caller-derived, strictly sorted, exact selection. Supersets
 // require recursion. A lost ticket is repaired from caller-owned input only.
-func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) (proof []byte, stats Stats, err error) {
+func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
+	return c.prove(ctx, output, records, children, false)
+}
+
+// RecoverPair exercises the actual CUDA worker after a missed deadline.
+// A cache hit or a forwarded child would leave a retired worker cold.
+// Never upload signatures or publish the probe as a final selection.
+func (c *Client) RecoverPair(ctx context.Context, output []byte, children []Artifact) (Stats, error) {
+	if c.cfg.Backend != "cuda" || c.cfg.Session == "" || len(children) != 2 {
+		return Stats{}, ErrRejected
+	}
+	_, stats, err := c.prove(ctx, output, nil, children, true)
+	return stats, err
+}
+
+func (c *Client) prove(ctx context.Context, output, records []byte, children []Artifact, recovery bool) (proof []byte, stats Stats, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
 	t := &selectionTrace{start: time.Now(), prepared: "none"}
 	if c.cfg.Session != "" {
 		ctx = context.WithValue(ctx, traceKey{}, t)
-		defer func() { t.report("final", c.cfg.Session, records, proof, stats, err) }()
+		stage := "final"
+		if recovery {
+			stage = "recovery"
+		}
+		defer func() { t.report(stage, c.cfg.Session, records, proof, stats, err) }()
 	}
 	if len(output) == 0 {
 		return nil, stats, ErrRejected
@@ -365,25 +384,27 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	if err != nil {
 		return nil, stats, err
 	}
-	start = time.Now()
-	cached := c.cached(output)
-	t.cache = time.Since(start)
-	if b := cached; b != nil {
+	if !recovery {
 		start = time.Now()
-		err := c.local.Verify(ctx, Artifact{output, b})
-		t.verify += time.Since(start)
-		if err == nil {
-			stats.LocalHit = true
-			return b, stats, nil
+		cached := c.cached(output)
+		t.cache = time.Since(start)
+		if b := cached; b != nil {
+			start = time.Now()
+			err := c.local.Verify(ctx, Artifact{output, b})
+			t.verify += time.Since(start)
+			if err == nil {
+				stats.LocalHit = true
+				return b, stats, nil
+			}
+			if !errors.Is(err, ErrRejected) {
+				return nil, stats, err
+			}
 		}
-		if !errors.Is(err, ErrRejected) {
-			return nil, stats, err
-		}
-	}
-	for _, child := range children {
-		if bytes.Equal(output, child.Claims) {
-			c.store(output, child.Proof)
-			return bytes.Clone(child.Proof), stats, nil
+		for _, child := range children {
+			if bytes.Equal(output, child.Claims) {
+				c.store(output, child.Proof)
+				return bytes.Clone(child.Proof), stats, nil
+			}
 		}
 	}
 	start = time.Now()
@@ -413,7 +434,9 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 		c.conn.verified = bytes.Clone(proof)
 		slog.Info("verified P0 sidecar selection", "session", c.conn.mode, "trees", stats.Trees, "claims", len(output)/claimSize, "proof_sha256", fmt.Sprintf("%x", sha256.Sum256(proof)))
 	}
-	c.store(output, proof)
+	if !recovery {
+		c.store(output, proof)
+	}
 	return proof, stats, nil
 }
 

@@ -103,6 +103,11 @@ def plans(interval, engines, genesis):
         if len(opts) != 1:
             raise ValueError("missing or duplicate wait policy")
         kept, due, oldest = (int(opts[0][k]) for k in ("kept", "due_selected", "oldest_due_ms"))
+        limit = int(opts[0].get("unit_limit", "5"))
+        if limit not in (0, 2, 5) or not 0 <= plan.get("units", 0) <= limit:
+            raise ValueError("unbounded recovery selection")
+        if "unit_limit" in opts[0]:
+            plan.update(unit_limit=limit)
         if (not 0 <= due <= kept <= plan["pool"] or kept < b.get("signatures", 0)
                 or (oldest != 0 and oldest < 8000) or plan["aged"] != (oldest >= 8000)
                 or due and not plan["aged"] or kept and not due and plan["estimated_saved"] <= 0):

@@ -1,0 +1,159 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"errors"
+	"log/slog"
+	"net"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+
+	dep "github.com/eth2030/eth2030/core/dependency8288"
+	v6 "github.com/eth2030/eth2030/core/public8288"
+)
+
+type recoveryLog struct {
+	slog.Handler
+	done chan bool
+}
+
+func (h recoveryLog) Handle(ctx context.Context, record slog.Record) error {
+	if record.Message == "P3 worker recovery" {
+		var success bool
+		record.Attrs(func(a slog.Attr) bool {
+			if a.Key == "success" {
+				success = a.Value.Bool()
+			}
+			return true
+		})
+		select {
+		case h.done <- success:
+		default:
+		}
+	}
+	return h.Handler.Handle(ctx, record)
+}
+
+// Exercise a lost first connection without stopping or modifying a shared
+// service. Only a private temporary socket is redirected. Both subsequent
+// aggregations must use the real service and local pinned verifier.
+func TestPublicPairLiveRecovery(t *testing.T) {
+	path := os.Getenv("P3_RECOVERY_GROUPS")
+	if path == "" {
+		t.Skip("requires an isolated CUDA test route and 64 public groups")
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	groups, keys, err := readCold(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	txs, err := users(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir, err := os.MkdirTemp("", "p3-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	socket := filepath.Join(dir, "test")
+	bad, err := net.ListenUnix("unix", &net.UnixAddr{Name: socket, Net: "unix"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer bad.Close()
+	bad.SetUnlinkOnClose(false)
+	route := os.Getenv("P3_RECOVERY_SOCKET")
+	info, err := os.Stat(route)
+	if err != nil || !filepath.IsAbs(route) || info.Mode()&os.ModeSocket == 0 {
+		t.Fatal("expected primary CUDA socket")
+	}
+	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: socket, Backend: "cuda", Generation: 1, Session: "pip3", Scope: sha256.Sum256(keys)}
+	for i := range cfg.Region {
+		cfg.Region[i] = byte(i)
+	}
+	runner, err := dep.NewPairedPublicRunner(cfg, filepath.Join(dir, "offline"), dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer runner.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
+	defer cancel()
+	if err := runner.Ready(ctx); err != nil {
+		t.Fatal(err)
+	}
+	seals, err := admitCold(ctx, runner, groups[:3], txs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	logs := recoveryLog{slog.NewTextHandler(os.Stderr, nil), make(chan bool, 1)}
+	old := slog.Default()
+	slog.SetDefault(slog.New(logs))
+	defer slog.SetDefault(old)
+	type result struct {
+		proof []byte
+		err   error
+	}
+	timed := make(chan result, 1)
+	go func() {
+		first, stop := context.WithTimeout(ctx, time.Second)
+		defer stop()
+		b, err := runner.AggregatePublic(first, txs[:48], extensions, seals)
+		timed <- result{b, err}
+	}()
+	if err := bad.SetDeadline(time.Now().Add(4 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	conn, err := bad.Accept()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if err := bad.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(socket); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(route, socket); err != nil {
+		t.Fatal(err)
+	}
+	first := <-timed
+	if len(first.proof) > 0 || !errors.Is(first.err, dep.ErrUnavailable) {
+		t.Fatal("unexpected initial proof", first.err)
+	}
+	select {
+	case ok := <-logs.done:
+		if !ok {
+			t.Fatal("unverified recovery")
+		}
+	case <-time.After(18 * time.Second):
+		t.Fatal("no bounded CUDA recovery")
+	}
+	// Use exactly the two probe children. The recovery cannot populate a
+	// cache which would allow this check to pass without a second GPU call.
+	proof, err := runner.AggregatePublic(ctx, txs[:32], extensions, seals[:2])
+	if err != nil || len(proof) == 0 {
+		t.Fatal("final", err)
+	}
+	want, err := claims(txs[:32])
+	if err != nil {
+		t.Fatal(err)
+	}
+	check, err := v6.OpenVerifier(cfg.Package, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer check.Close()
+	if err = check.Verify(ctx, v6.Artifact{Claims: want, Proof: bytes.Clone(proof)}); err != nil {
+		t.Fatal(err)
+	}
+}

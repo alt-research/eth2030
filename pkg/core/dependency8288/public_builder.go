@@ -99,7 +99,22 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 	if r.tree != nil {
 		defer r.tree.foreground()()
 	}
+	start := time.Now()
 	proof, err := aggregateWithTree(ctx, output, records, children, r.public.Prove, r.tree)
+	if r.PairedPublic() && len(records) == 0 && len(children) >= 2 {
+		now := time.Now()
+		if end, ok := ctx.Deadline(); ok && end.After(start) {
+			// A socket deadline can race the context timer. A canceled
+			// branch or already-expired candidate must not create work.
+			timedOut := err != nil && !now.Before(end) && ctx.Err() != context.Canceled && RetryPublicPair(err)
+			if err == nil || timedOut {
+				r.tree.pair.observeFinal(now, now.Sub(start), end.Sub(start), timedOut)
+			}
+			if timedOut {
+				r.recoverPublicPair(children, r.public.RecoverPair)
+			}
+		}
+	}
 	if r.EconomicPublic() && err != nil && ctx.Err() == context.DeadlineExceeded {
 		r.tree.economy.backoff(time.Now())
 	}

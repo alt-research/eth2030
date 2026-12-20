@@ -283,3 +283,17 @@ func TestCacheCollisionSkipsProofBody(t *testing.T) {
 		t.Fatal("rejected maximum-sized cached proof")
 	}
 }
+
+func TestPublicRecoveryRequiresCUDAAndPair(t *testing.T) {
+	for _, cfg := range []Config{{Backend: "cpu", Session: "liv3"}, {Backend: "cuda"}, {Backend: "cuda", Session: "liv3"}} {
+		for _, n := range []int{0, 1, 2, 3} {
+			if n == 2 && cfg.Backend == "cuda" && cfg.Session != "" {
+				continue
+			}
+			client := &Client{cfg: cfg}
+			if _, err := client.RecoverPair(context.Background(), nil, make([]Artifact, n)); !errors.Is(err, ErrRejected) {
+				t.Fatal(cfg, n, err)
+			}
+		}
+	}
+}

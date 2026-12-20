@@ -48,7 +48,8 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
         if len(match) != 1:
             raise ValueError("ambiguous builder")
         i, timing = match[0]
-        calls = [a for a in traces[i] if a["proof_sha256"] == k and a["success"] == "true"]
+        calls = [a for a in traces[i] if a["proof_sha256"] == k and a["success"] == "true"
+                 and a.get("stage") != "recovery"]
         kind = "aggregate"
         if setup.get("mixed") or setup.get("economic"):
             kind = operation(calls, b, rows)

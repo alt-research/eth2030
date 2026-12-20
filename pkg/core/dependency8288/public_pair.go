@@ -24,6 +24,11 @@ type publicPair struct {
 	secondary publicProve
 	verify    func(context.Context, v6.Artifact) error
 	lease     string
+
+	health       sync.Mutex
+	limitedUntil time.Time
+	nextProbe    time.Time
+	probing      bool
 	// Protected by the tree's single preparer reservation.
 	unavailable [2]time.Time
 }
@@ -220,4 +225,72 @@ func RetryPublicPair(err error) bool {
 	}
 	return !errors.Is(err, context.Canceled) && !errors.Is(err, v6.ErrRejected) && !errors.Is(err, ErrRejected) &&
 		(errors.Is(err, v6.ErrUnavailable) || errors.Is(err, v6.ErrBounds) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrUnavailable))
+}
+
+// A retired prover needs more than one proposal budget to start. Size
+// down after a near miss and allow a single background CUDA call on an
+// independent deadline after a timeout. Never replay the expired selection
+// into the Builder, hold an Engine request open, or touch the signer.
+func (p *publicPair) observeFinal(now time.Time, elapsed, budget time.Duration, timedOut bool) {
+	if !timedOut && (budget <= 0 || elapsed < 1700*time.Millisecond || elapsed < budget-budget/6) {
+		return
+	}
+	p.health.Lock()
+	defer p.health.Unlock()
+	p.limitedUntil = now.Add(90 * time.Second)
+}
+
+func (p *publicPair) limit(now time.Time) int {
+	p.health.Lock()
+	defer p.health.Unlock()
+	if p.probing {
+		return 0
+	}
+	if now.Before(p.limitedUntil) {
+		return 2
+	}
+	return maxColdChildren
+}
+
+type pairProbe func(context.Context, []byte, []v6.Artifact) (v6.Stats, error)
+
+func (r *Runner) recoverPublicPair(children []v6.Artifact, probe pairProbe) {
+	if len(children) < 2 {
+		return
+	}
+	p := r.tree.pair
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed || r.ctx.Err() != nil {
+		return
+	}
+	p.health.Lock()
+	defer p.health.Unlock()
+	if p.probing || time.Now().Before(p.nextProbe) {
+		return
+	}
+	// Admission artifacts are immutable. Copy only the two descriptors.
+	part := slices.Clone(children[:2])
+	p.probing = true
+	r.jobs.Add(1)
+	go func() {
+		defer r.jobs.Done()
+		defer func() {
+			p.health.Lock()
+			p.probing = false
+			p.nextProbe = time.Now().Add(30 * time.Second)
+			p.health.Unlock()
+		}()
+		lease := flock.New(p.lease)
+		defer lease.Close()
+		if ok, err := lease.TryLock(); !ok || err != nil {
+			slog.Info("P3 recovery skipped", "error", err)
+			return
+		}
+		ctx, cancel := context.WithTimeout(r.ctx, 15*time.Second)
+		defer cancel()
+		start := time.Now()
+		s, err := probe(ctx, publicUnion(part), part)
+		slog.Info("P3 worker recovery", "elapsed_us", time.Since(start).Microseconds(), "trees", s.Trees, "success", err == nil && ctx.Err() == nil && s.Trees > 0 && !s.LocalHit && !s.SmallCPU, "error", err)
+	}()
 }

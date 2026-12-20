@@ -1,3 +1,7 @@
+## 2026-12-20 · P4 paired public 8288 latency and worker recovery
+
+The [P4 review](docs/reviews/public8288-p4-wait.md) and [capture digests](docs/reviews/public8288-p4-wait.json) cover ten fresh Lighthouse devnets, two P40s serving Revision 3 and a concurrent Silver chain on an RTX 2080 Ti. The matched 16,384-user streams went from 32 waits above 12 seconds to zero with an 11.994 s maximum. Savings fell from 23.252% to 12.650%. The continuously capped control lost 3.822% in bytes. The independent coordinator built from leanVM-gpu `020d0412c` recovered a retired v6 worker. The P13 benchmark does not apply to this guest. Silver delivered 36,864/36,864 positions across 6,144 slots and finalized through epoch 193. The review records three historical PTC duty sets reconstructed from matching finalized states, the gas controls, latency margin and retained histories. SDK022, legacy 8288, the P0 lock and normal launch defaults are unchanged.
+
 ## 2026-12-20 · P3 paired public 8288 preparation
 
 The [controlled P3 policy and review](docs/reviews/public8288-p3-paired.md) and [measurement digests](docs/reviews/public8288-p3-paired.json) cover two CUDA routes, host admission, local transaction age, slow-route limits, transport recovery and clean shutdown. Activation requires the independent P0 genesis, P2 economic scheduling and both explicit pair flags. All defaults, SDK022, historical 8288 semantics and P0 pins remain unchanged.

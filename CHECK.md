@@ -1462,4 +1462,4 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Reconstruct the P3 tail and review timing, tenant admission and recovery.
 - [x] Bound voluntary deferral under reduced capacity and test overload behavior.
 - [x] Exercise worker recovery, contention, cancellation, branch and restart boundaries.
-- [ ] Verify longer real mixed GPU runs, finality, proof size, wait distribution and retained histories.
+- [x] Verify longer real mixed GPU runs, finality, proof size, wait distribution and retained histories.

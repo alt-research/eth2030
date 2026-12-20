@@ -31,7 +31,7 @@ func TestP5WaveGas(t *testing.T) {
 		t.Fatal("missed large wave")
 	}
 	pool.lookup.markPublicAdmission(ids[9:10], now)
-	if !pool.pairedWaveFits(ids, now.Add(4*time.Second-time.Nanosecond)) || pool.pairedWaveFits(ids, now.Add(4*time.Second)) {
+	if !pool.pairedWaveFits(ids, now.Add(3*time.Second-time.Nanosecond)) || pool.pairedWaveFits(ids, now.Add(3*time.Second)) {
 		t.Fatal("stale tail race")
 	}
 	delete(pool.lookup.all, ids[9])

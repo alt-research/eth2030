@@ -116,6 +116,15 @@ class PairReportTests(unittest.TestCase):
                   [dict(block=3, transactions=ids)])
 
         verify()
+        # At slot 683 the slow admission left only 3.8 seconds of
+        # local age at the preceding FCU. Check the P6 projection and
+        # reject a shortened target under either historical reserve.
+        projected = log.replace("4600", "3350").replace("4900", "3800")
+        verify(projected+" reserve_ms=2000", sent=97.5)
+        for invalid in (projected, projected+" reserve_ms=1250",
+                        projected+" reserve_ms=1700", projected.replace("3350", "3000")+" reserve_ms=2000"):
+            with self.assertRaises(ValueError):
+                verify(invalid)
         for bad in (log.replace("4600", "4000"), log.replace("4900", "4599"),
                     log.replace("41.350", "42.350")):
             with self.assertRaises(ValueError):

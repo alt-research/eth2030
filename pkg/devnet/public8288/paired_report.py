@@ -142,10 +142,11 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
             lead = int(opts[0]["timestamp"])*1000 - micros(opts[0])/1000
             delay = plan["planning_us"]/1000
             reserve = int(opts[0].get("reserve_ms", "750"))
-            if reserve not in (750, 1250):
+            if reserve not in (750, 1250, 2000):
                 raise ValueError("unrecognized wait reserve")
-            if not 4000 <= target <= 8000 or not 0 < lead <= 4000 or not (
-                    max(4000, 8000-reserve-lead-delay)-3 <= target <= max(4000, 8000-reserve-lead)+3):
+            floor = 3000 if reserve == 2000 else 4000
+            if not floor <= target <= 8000 or not 0 < lead <= 4000 or not (
+                    max(floor, 8000-reserve-lead-delay)-3 <= target <= max(floor, 8000-reserve-lead)+3):
                 raise ValueError("inconsistent projected wait")
             if due:
                 included = payloads[b["block"]]

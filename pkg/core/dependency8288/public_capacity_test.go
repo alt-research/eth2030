@@ -282,8 +282,8 @@ func TestPublicPairCancelQueuedRecovery(t *testing.T) {
 func TestPublicPairProjectedWait(t *testing.T) {
 	start := time.Unix(101, 350*int64(time.Millisecond))
 	for stamp, want := range map[uint64]time.Duration{
-		0: publicWaitTarget, 101: publicWaitTarget, 104: 4100 * time.Millisecond,
-		105: pairedLeadAge, 106: publicWaitTarget, ^uint64(0): publicWaitTarget,
+		0: publicWaitTarget, 101: publicWaitTarget, 104: 3350 * time.Millisecond,
+		105: PublicPairMinAge, 106: publicWaitTarget, ^uint64(0): publicWaitTarget,
 	} {
 		if got := pairedWaitTarget(start, stamp); got != want {
 			t.Fatal(stamp, got, want)
@@ -308,7 +308,7 @@ func TestPublicPairProjectedWait(t *testing.T) {
 		t.Fatal("avoidable extra slot")
 	}
 	for _, id := range w[0].ids {
-		ages[id] = pairedLeadAge - time.Nanosecond
+		ages[id] = PublicPairMinAge - time.Nanosecond
 	}
 	if pick(2400*time.Millisecond, stamp) != 0 {
 		t.Fatal("fresh loss")

@@ -1477,3 +1477,4 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [ ] Protect the isolated devnet clock and test forward and backward steps without changing deadlines.
 - [ ] Reduce small-proof losses within the paired transaction wait budget and test recovery.
 - [ ] Repeat 32,768 users with three GPUs and verify inclusion, bytes, votes, finality and retained histories.
+- [ ] Reproduce the sparse control admission stall at slot 683 and repeat the complete stream after correcting the projected wait.

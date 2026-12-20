@@ -96,3 +96,33 @@ func TestP6ThinRecovery(t *testing.T) {
 		t.Fatal("ignored cooldown")
 	}
 }
+
+// A busy parent delayed admission past the first FCU. Do not let the
+// second FCU defer the same exact proof for another four seconds.
+func TestP6SlowAdmission(t *testing.T) {
+	ws, txs, _, _, _ := economicGasFixture(t)
+	tree := testPairTree(t)
+	tree.pair.lowCapacity = true
+	r := &Runner{tree: tree}
+	start := time.Unix(1001, 6*int64(time.Millisecond))
+	if got := pairedWaitTarget(start, 1004); got != 3006*time.Millisecond {
+		t.Fatal(got)
+	}
+	ages := map[types.Hash]time.Duration{}
+	for _, id := range ws[3].ids {
+		ages[id] = 3800 * time.Millisecond
+	}
+	stamp := uint64(time.Now().Unix() + 4)
+	pick := func(stamp uint64, ms int) map[types.Hash]bool {
+		return r.PlanPublicTimed(ws, txs, stamp, 3300000, time.Now().Add(time.Duration(ms)*time.Millisecond), ages)
+	}
+	// No precomputed pair, so the two-input cap binds. The due leaf must
+	// still outrank the fresh prefix even below the early-promotion age.
+	got := pick(stamp, 1000)
+	if len(got) != 16 || !got[ws[3].ids[0]] {
+		t.Fatal("lost due leaf", len(got))
+	}
+	if len(pick(stamp, 249)) != 0 || len(pick(700, 1000)) != 0 {
+		t.Fatal("deadline or stale branch bypass")
+	}
+}

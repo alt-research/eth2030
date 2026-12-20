@@ -513,7 +513,7 @@ func (pool *TxPool) pairedWaveFits(ids []types.Hash, now time.Time) bool {
 	for _, id := range ids {
 		// An old remainder already has foreground priority. Starting
 		// another speculative merge with the new wave races that proposal.
-		if t, ok := pool.lookup.publicSince[id]; ok && now.Sub(t) >= 4*time.Second {
+		if t, ok := pool.lookup.publicSince[id]; ok && now.Sub(t) >= dependency8288.PublicPairMinAge {
 			return false
 		}
 		tx := pool.lookup.Get(id)

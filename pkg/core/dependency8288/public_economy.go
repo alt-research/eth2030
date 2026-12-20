@@ -248,20 +248,25 @@ const (
 	pairedLeadAge        = 4 * time.Second
 	reducedUnits         = 2
 	pairWorkEstimate     = 1700 * time.Millisecond
-	pairedTransitReserve = 1250 * time.Millisecond
+	pairedTransitReserve = 2 * time.Second
+	// PublicPairMinAge is the earliest due time on a live four-second
+	// proposal. Never start speculative work on a potentially due tail.
+	PublicPairMinAge = 3 * time.Second
 )
 
 // Local pool age starts after submission and is sampled before the
 // target payload timestamp. On the four-second experimental stream,
 // waiting one more proposal costs both the current lookahead and another
-// four seconds. Reserve 1250 ms for ingress, peer transit and import.
+// four seconds. A slow parent import can block admission past the first
+// proposal. Budget two seconds for ingress and peer import together and
+// keep a three-second floor so a fresh pair can still attract another leaf.
 // Stale/replayed and out-of-window timestamps cannot grant an exception.
 func pairedWaitTarget(start time.Time, stamp uint64) time.Duration {
 	if stamp <= uint64(start.Unix()) || stamp > uint64(start.Unix())+4 {
 		return publicWaitTarget
 	}
 	lead := time.Unix(int64(stamp), 0).Sub(start)
-	return max(pairedLeadAge, publicWaitTarget-lead-pairedTransitReserve)
+	return max(PublicPairMinAge, publicWaitTarget-lead-pairedTransitReserve)
 }
 
 func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
@@ -304,7 +309,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 	}
 	promote := target
 	if timed && limit == reducedUnits {
-		promote = pairedLeadAge
+		promote = min(target, pairedLeadAge)
 	}
 	if timed {
 		wait := make(map[*VerifiedWrapper]time.Duration, len(wrappers))

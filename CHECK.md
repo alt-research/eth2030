@@ -1452,7 +1452,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P3 controlled dual-GPU preaggregation
 
-- [ ] Review P2, the locked statement, timing, wait and recovery boundaries.
-- [ ] Gate parallel preparation, resource admission and deadline scheduling.
-- [ ] Check partial failure, cancellation, independent verification, restart and isolation.
-- [ ] Run concurrent three-GPU Silver and Lighthouse tests and reconcile retention.
+- [x] Review P2, the locked statement, timing, wait and recovery boundaries.
+- [x] Gate parallel preparation, resource admission and deadline scheduling.
+- [x] Check partial failure, cancellation, independent verification, restart and isolation.
+- [x] Run concurrent three-GPU Silver and Lighthouse tests and reconcile retention.

@@ -3,6 +3,7 @@ package dependency8288
 import (
 	"bytes"
 	"context"
+	"errors"
 	"slices"
 	"time"
 
@@ -124,11 +125,12 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 		if end, ok := ctx.Deadline(); ok && end.After(start) {
 			// A socket deadline can race the context timer. A canceled
 			// branch or already-expired candidate must not create work.
-			timedOut := err != nil && !now.Before(end) && ctx.Err() != context.Canceled && RetryPublicPair(err)
-			if err == nil || timedOut {
-				r.tree.pair.observeFinal(now, now.Sub(start), end.Sub(start), timedOut)
+			recoverable := err != nil && ctx.Err() != context.Canceled && RetryPublicPair(err) &&
+				(!now.Before(end) || errors.Is(err, v6.ErrAggregateUnavailable))
+			if err == nil || recoverable {
+				r.tree.pair.observeFinal(now, now.Sub(start), end.Sub(start), recoverable)
 			}
-			if timedOut {
+			if recoverable {
 				r.recoverPublicPair(children, r.public.RecoverPair)
 			}
 		}

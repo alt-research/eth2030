@@ -20,6 +20,11 @@ const (
 )
 
 var be = binary.BigEndian
+
+// ErrAggregateUnavailable identifies only a validated AGG3 status 3.
+// A worker may have retired before the caller's deadline.
+var ErrAggregateUnavailable = fmt.Errorf("%w: AGG3 status 3", ErrUnavailable)
+
 var errProtocol = fmt.Errorf("%w: revision 3 response", ErrUnavailable)
 var errDisconnected = errors.New("sidecar disconnected")
 
@@ -194,6 +199,9 @@ func (s *session) frame(ctx context.Context, op string, body []byte, more bool) 
 		// The remote service has no authority to invalidate a local input.
 		if status == 6 {
 			return nil, 0, errDisconnected
+		}
+		if status == 3 && op == "AGG3" {
+			return nil, 0, ErrAggregateUnavailable
 		}
 		return nil, 0, fmt.Errorf("%w: %s status %d", ErrUnavailable, op, status)
 	}

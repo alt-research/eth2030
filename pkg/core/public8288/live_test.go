@@ -242,3 +242,21 @@ func TestSessionHandshakeNoDowngrade(t *testing.T) {
 		})
 	}
 }
+
+func TestPublicUnavailableAggregationStatus(t *testing.T) {
+	for _, tc := range []struct {
+		op            string
+		status, trees uint32
+		want          bool
+	}{
+		{"AGG3", 3, 0, true}, {"FIN3", 3, 0, false}, {"AGG3", 2, 0, false}, {"AGG3", 4, 0, false}, {"AGG3", 3, 1, false}, {"AGG3", 8, 0, false},
+	} {
+		s := scripted(t, func(req []byte) []byte { return response(req, tc.status, tc.trees, nil) })
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		_, _, err := s.call(ctx, tc.op, nil)
+		cancel()
+		if !errors.Is(err, ErrUnavailable) || errors.Is(err, ErrAggregateUnavailable) != tc.want {
+			t.Fatal(tc, err)
+		}
+	}
+}

@@ -77,6 +77,12 @@ func TestPublicPairLiveRecovery(t *testing.T) {
 	if err != nil || !filepath.IsAbs(route) || info.Mode()&os.ModeSocket == 0 {
 		t.Fatal("expected primary CUDA socket")
 	}
+	// An external test harness can retire a private test worker before
+	// invoking this test. In that case require the real AGG3 status.
+	retired := os.Getenv("P4_RETIRED_WORKER") == "1"
+	if retired {
+		socket = route
+	}
 	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: socket, Backend: "cuda", Generation: 1, Session: "pip3", Scope: sha256.Sum256(keys)}
 	for i := range cfg.Region {
 		cfg.Region[i] = byte(i)
@@ -110,29 +116,38 @@ func TestPublicPairLiveRecovery(t *testing.T) {
 	}
 	timed := make(chan result, 1)
 	go func() {
-		first, stop := context.WithTimeout(ctx, time.Second)
+		timeout := time.Second
+		if retired {
+			timeout = 5 * time.Second
+		}
+		first, stop := context.WithTimeout(ctx, timeout)
 		defer stop()
 		b, err := runner.AggregatePublic(first, txs[:48], extensions, seals)
 		timed <- result{b, err}
 	}()
-	if err := bad.SetDeadline(time.Now().Add(4 * time.Second)); err != nil {
-		t.Fatal(err)
-	}
-	conn, err := bad.Accept()
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer conn.Close()
-	if err := bad.Close(); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Remove(socket); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Symlink(route, socket); err != nil {
-		t.Fatal(err)
+	if !retired {
+		if err := bad.SetDeadline(time.Now().Add(4 * time.Second)); err != nil {
+			t.Fatal(err)
+		}
+		conn, err := bad.Accept()
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer conn.Close()
+		if err := bad.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Remove(socket); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(route, socket); err != nil {
+			t.Fatal(err)
+		}
 	}
 	first := <-timed
+	if retired && !errors.Is(first.err, v6.ErrAggregateUnavailable) {
+		t.Fatal("missing provider failure", first.err)
+	}
 	if len(first.proof) > 0 || !errors.Is(first.err, dep.ErrUnavailable) {
 		t.Fatal("unexpected initial proof", first.err)
 	}

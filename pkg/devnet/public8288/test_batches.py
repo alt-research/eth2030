@@ -38,7 +38,15 @@ class BatchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_groups(self.path, count)
         with self.assertRaises(ValueError):
-            load_groups(self.path, 512, extended=True)
+            load_groups(self.path, 1024, extended=True)
+        self.rows = [dict(kind="leaf", first=i,
+                          keys=base64.b64encode(b"".join(j.to_bytes(36, "big")
+                                                       for j in range(i+1, i+17))).decode(),
+                          tx=[f"0x{j:064x}" for j in range(i+1, i+17)], wrapper="AQ==")
+                     for i in range(0,8192,16)]
+        self.path.write_text("".join(json.dumps(row)+"\n" for row in self.rows))
+        keys, groups = load_groups(self.path, 512, extended=True)
+        self.assertEqual((len(keys),len(groups)), (8192,512))
 
     def test_alloc_and_exact_admission(self):
         keys, groups = self.load()

@@ -15,8 +15,8 @@ import (
 
 const groupSize = 16
 
-// A long replay can stream four inventories without increasing live pool limits.
-const maxUsers = 4096
+// A long replay can stream eight inventories without increasing live pool limits.
+const maxUsers = 8192
 
 func userCandidate(key []byte, index int) (*types.Transaction, error) {
 	if len(key) != 36 || bytes.Equal(key, make([]byte, 36)) || index < 0 || index >= maxUsers {
@@ -37,7 +37,7 @@ func userCandidate(key []byte, index int) (*types.Transaction, error) {
 func users(keys []byte) ([]*types.Transaction, error) {
 	n := len(keys) / 36
 	if n < groupSize || n > maxUsers || n&(n-1) != 0 || n*36 != len(keys) {
-		return nil, fmt.Errorf("expected 16..4096 keys, power of two")
+		return nil, fmt.Errorf("expected 16..8192 keys, power of two")
 	}
 	txs := make([]*types.Transaction, n)
 	for i := range txs {

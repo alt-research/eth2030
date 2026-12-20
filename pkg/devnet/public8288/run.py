@@ -62,8 +62,8 @@ if soak:
     sockets = Path(os.environ["SILVER_8288_RELAYS"]).resolve()
     if not all((sockets / f"node{i}.sock").is_socket() for i in (1, 2)):
         raise ValueError("expected two local 8288 sidecars")
-if cuda is not None:
-    revision = cuda_service.REVISION
+if cuda is not None or "S3_CUDA_REVISION" in os.environ:
+    revision = cuda_service.service_revision(os.environ.get("S3_CUDA_REVISION"), cuda)
 
 
 def source_id(ref):

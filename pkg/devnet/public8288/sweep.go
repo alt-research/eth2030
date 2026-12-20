@@ -32,22 +32,7 @@ func claims(txs []*types.Transaction) ([]byte, error) {
 }
 
 func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string, limit int, scheduled, groupsOnly bool) error {
-	const unit = 36 + 5646
-	capacity := 1024
-	if groupsOnly {
-		capacity = maxUsers
-	}
-	corpus, e := io.ReadAll(io.LimitReader(in, int64(capacity*unit+1)))
-	if e != nil {
-		return e
-	}
-	count := len(corpus) / unit
-	if len(corpus)%unit != 0 || limit > count || (groupsOnly && limit != count) || limit < groupSize || limit&(limit-1) != 0 {
-		return fmt.Errorf("invalid corpus or limit")
-	}
-	keys := corpus[:count*36]
-	sigs := corpus[count*36:]
-	txs, e := users(keys)
+	keys, sigs, txs, e := readUsers(in, limit, groupsOnly)
 	if e != nil {
 		return e
 	}
@@ -82,37 +67,14 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 	enc := json.NewEncoder(out)
 	var direct, children []*dep.VerifiedWrapper
 	for start := 0; start < limit; start += groupSize {
-		group := txs[start : start+groupSize]
-		signatures := make([][]byte, groupSize)
-		for i := range signatures {
-			signatures[i] = sigs[(i+start)*5646:][:5646]
-		}
-		raw, e := dep.EncodePublicWrapper(group, signatures, nil)
-		if e != nil {
-			return e
-		}
-		w, e := dep.VerifyWrapper(ctx, raw, extensions, nil, runner)
-		if e != nil {
-			return fmt.Errorf("admission %d: %w", start, e)
+		row, w, verified, err := buildLeaf(ctx, runner, keys, sigs, txs, start)
+		if err != nil {
+			return err
 		}
 		direct = append(direct, w)
-		begin := time.Now()
-		proof, e := runner.AggregatePublic(ctx, group, extensions, []*dep.VerifiedWrapper{w})
-		if e != nil {
-			return fmt.Errorf("leaf %d: %w", start, e)
-		}
-		elapsed := time.Since(begin)
-		child, e := dep.EncodePublicWrapper(group, nil, proof)
-		if e != nil {
-			return e
-		}
-		verified, e := dep.VerifyWrapper(ctx, child, extensions, nil, runner)
-		if e != nil {
-			return e
-		}
 		children = append(children, verified)
-		if e = enc.Encode(map[string]any{"kind": "leaf", "first": start, "keys": keys[start*36:][:groupSize*36], "tx": verified.IDs(), "wrapper": child, "bytes": len(proof), "us": elapsed.Microseconds(), "mode0_bytes": len(raw)}); e != nil {
-			return e
+		if err := enc.Encode(row); err != nil {
+			return err
 		}
 	}
 	if groupsOnly {
@@ -201,4 +163,59 @@ func sweep(ctx context.Context, in io.Reader, out io.Writer, pkg, socket string,
 		}
 	}
 	return nil
+}
+
+func readUsers(in io.Reader, limit int, groupsOnly bool) ([]byte, []byte, []*types.Transaction, error) {
+	const unit = 36 + 5646
+	capacity := 1024
+	if groupsOnly {
+		capacity = maxUsers
+	}
+	corpus, e := io.ReadAll(io.LimitReader(in, int64(capacity*unit+1)))
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	count := len(corpus) / unit
+	if len(corpus)%unit != 0 || limit > count || (groupsOnly && limit != count) || limit < groupSize || limit&(limit-1) != 0 {
+		return nil, nil, nil, fmt.Errorf("invalid corpus or limit")
+	}
+	keys := corpus[:count*36]
+	sigs := corpus[count*36:]
+	txs, e := users(keys)
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	return keys, sigs, txs, nil
+}
+func buildLeaf(ctx context.Context, runner *dep.Runner, keys, sigs []byte, txs []*types.Transaction, start int) (map[string]any, *dep.VerifiedWrapper, *dep.VerifiedWrapper, error) {
+	group := txs[start : start+groupSize]
+	signatures := make([][]byte, groupSize)
+	for i := range signatures {
+		signatures[i] = sigs[(i+start)*5646:][:5646]
+	}
+	raw, e := dep.EncodePublicWrapper(group, signatures, nil)
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	w, e := dep.VerifyWrapper(ctx, raw, extensions, nil, runner)
+	if e != nil {
+		return nil, nil, nil, fmt.Errorf("admission %d: %w", start, e)
+	}
+
+	begin := time.Now()
+	proof, e := runner.AggregatePublic(ctx, group, extensions, []*dep.VerifiedWrapper{w})
+	if e != nil {
+		return nil, nil, nil, fmt.Errorf("leaf %d: %w", start, e)
+	}
+	elapsed := time.Since(begin)
+	child, e := dep.EncodePublicWrapper(group, nil, proof)
+	if e != nil {
+		return nil, nil, nil, e
+	}
+	verified, e := dep.VerifyWrapper(ctx, child, extensions, nil, runner)
+	if e != nil {
+		return nil, nil, nil, e
+	}
+
+	return map[string]any{"kind": "leaf", "first": start, "keys": keys[start*36:][:groupSize*36], "tx": verified.IDs(), "wrapper": child, "bytes": len(proof), "us": elapsed.Microseconds(), "mode0_bytes": len(raw)}, w, verified, nil
 }

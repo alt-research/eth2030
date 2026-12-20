@@ -13,6 +13,16 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 6 && os.Args[1] == "groups-p4" {
+		n, err := strconv.Atoi(os.Args[5])
+		if err != nil {
+			panic(err)
+		}
+		if err := pairedGroups(context.Background(), os.Stdin, os.Stdout, os.Args[2], [2]string{os.Args[3], os.Args[4]}, n); err != nil {
+			panic(err)
+		}
+		return
+	}
 	if len(os.Args) == 4 && os.Args[1] == "cold-p2" || len(os.Args) == 5 && os.Args[1] == "cold-pair-p2" {
 		if err := coldComparison(context.Background(), os.Stdin, os.Stdout, os.Args[2], os.Args[3:]); err != nil {
 			panic(err)

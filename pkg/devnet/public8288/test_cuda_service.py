@@ -4,6 +4,7 @@ import hashlib
 from signed import native_library, workload_seeds
 from pathlib import Path
 
+from cuda_service import AGGREGATE_SPEED, SPEED_HASHES, service_revision
 from cuda_service import HASHES, REVISION, bundle_files, genesis_lead, local_workers, validate_capture
 
 
@@ -44,6 +45,19 @@ class DeploymentTests(unittest.TestCase):
                      ("5", "bundle", 32, False)]:
             with self.assertRaises(ValueError):
                 local_workers(*args)
+
+    def test_opt_in_aggregate_speed(self):
+        self.assertEqual(service_revision(None, "cuda"), REVISION)
+        self.assertEqual(service_revision(AGGREGATE_SPEED, "cuda"), AGGREGATE_SPEED)
+        validate_capture(dict(self.meta, service=AGGREGATE_SPEED, sha256=SPEED_HASHES))
+        for bad in ("", "020d0412c", "0"*40, "HEAD"):
+            with self.assertRaises(ValueError):
+                service_revision(bad, "cuda")
+        with self.assertRaises(ValueError):
+            service_revision(AGGREGATE_SPEED, None)
+        for revision, hashes in [(AGGREGATE_SPEED, HASHES), (REVISION, SPEED_HASHES)]:
+            with self.assertRaises(ValueError):
+                validate_capture(dict(self.meta, service=revision, sha256=hashes))
 
     def test_both_orders(self):
         validate_capture(self.meta)

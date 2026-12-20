@@ -2,14 +2,32 @@
 from pathlib import Path
 
 REVISION = "9bcb4e2ccca202f56a4d10dac9a9a9447d6fd865"
-# These are copies of the deployed binaries and the device qualification
-# report. They describe this installation, not the protocol or remote attestation.
+# Hardware-specific capture bundles. A source checkout and local hashes
+# are checked independently of the service's guest and worker registry.
+AGGREGATE_SPEED = "020d0412c51e32bd374d0659f29e8b89d0728979"
 HASHES = {
     "leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
     "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
     "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
     "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
 }
+
+
+# The CUDA worker, sidecar and qualification manifest are identical.
+# The cluster harness for P13 cannot replace the P0 v6 statement.
+SPEED_HASHES = {
+    **HASHES,
+    "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+}
+BUNDLES = {REVISION: HASHES, AGGREGATE_SPEED: SPEED_HASHES}
+
+
+def service_revision(value, cuda):
+    if value is None:
+        return REVISION
+    if not cuda or value not in BUNDLES:
+        raise ValueError("unknown Revision 3 CUDA deployment")
+    return value
 
 
 def bundle_files(path, batches):
@@ -41,10 +59,10 @@ def validate_capture(meta):
         if meta["service"] != Path(__file__).with_name("silver-service.txt").read_text().strip():
             raise ValueError("wrong Silver service")
         return
-    if backend != "cuda" or meta["service"] != REVISION:
+    if backend != "cuda" or meta["service"] not in BUNDLES:
         raise ValueError("unknown backend or CUDA service")
     validate_sessions(meta["sessions"], meta.get("session_control"))
-    if any(meta["sha256"].get(k) != v for k, v in HASHES.items()):
+    if any(meta["sha256"].get(k) != v for k, v in BUNDLES[meta["service"]].items()):
         raise ValueError("wrong deployed CUDA bundle")
 
 

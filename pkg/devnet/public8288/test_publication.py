@@ -43,3 +43,24 @@ class PublicationTests(unittest.TestCase):
                     [arrival, envelope.replace("00:00:00.200", "00:00:03.000")]):
             with self.assertRaises(ValueError):
                 measure(bad)
+
+
+class ClockTraceTests(unittest.TestCase):
+    def test_forward_backward_and_slow_reads(self):
+        from clock_trace import step_bounds
+        prev = (0, 1000, 2)
+        for ns in (489751000, 585872000, -585872000):
+            self.assertEqual(step_bounds(prev, (100, 1100+ns, 102)), (ns-2, ns+2))
+        self.assertEqual(step_bounds(prev, (100, 501100, 1000100)), (-500000, 500002))
+        self.assertEqual(step_bounds(prev, (1000000000, 1000001000, 1000000002)), (-2, 2))
+        for sample in [(1, 1001, 2), (4, 1004, 3)]:
+            with self.assertRaises(ValueError):
+                step_bounds(prev, sample)
+
+    def test_never_credit_a_clock_step_against_deadline(self):
+        for delay in ("501.160ms", "596.878ms"):
+            with self.assertRaisesRegex(ValueError, "late local proposal"):
+                check_publication([dict(slot=1, producer=1)], [[
+                    f"Valid block from HTTP API block_delay: {delay}, root: 0x{'a'*64}, slot: 1",
+                    f"Execution payload envelope imported block_root: 0x{'a'*64}, slot: 1"
+                ], []], [[], []])

@@ -88,6 +88,25 @@ class PairReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(log.replace(a, b))
 
+    def test_projection_bound_to_log_and_submission(self):
+        plan = dict(pool=16, units=1, aged=True, estimated_saved=-100, planning_us=500)
+        block = dict(plan=plan, slot=1, block=3, producer=1, signatures=16)
+        log = ("time=1970-01-01T00:01:41.350Z P3 wait policy timestamp=104 kept=16 "
+               "due_selected=16 oldest_due_ms=4900 unit_limit=5 wait_target_ms=4600")
+
+        def verify(line=log, sent=96.4):
+            ids = list(range(16))
+            plans([block], [[line]], 100, [dict(batch=1, tx=ids, sent=sent)],
+                  [dict(block=3, transactions=ids)])
+
+        verify()
+        for bad in (log.replace("4600", "4000"), log.replace("4900", "4599"),
+                    log.replace("41.350", "42.350")):
+            with self.assertRaises(ValueError):
+                verify(bad)
+        with self.assertRaises(ValueError):
+            verify(sent=97.)
+
     def test_probe_allows_only_exact_import(self):
         plan = dict(pool=32, units=1, aged=True, estimated_saved=-100)
         block = dict(plan=plan, slot=1, producer=1, signatures=16, operation="verified_leaf")

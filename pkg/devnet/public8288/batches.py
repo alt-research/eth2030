@@ -89,7 +89,11 @@ def check_groups(base, keys, groups):
     subprocess.run([base/"workload", "check-groups"], input=json.dumps(manifest).encode(), check=True)
 
 
-def scheduled_lookahead_ms(preload):
+def scheduled_lookahead_ms(preload, *, paired_stream=False):
+    # Leave one second for ingress, then reserve staging time after a
+    # four-child merge. Keep single-route and preloaded controls unchanged.
+    if paired_stream and not preload:
+        return 3000
     # With a full tree the final request is a single prune. Leave 1.8 s
     # for the previous gossip envelope, cold persistence and head update.
     # Waves still need room for five unprepared origins.

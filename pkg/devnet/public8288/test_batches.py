@@ -39,6 +39,9 @@ class BatchTests(unittest.TestCase):
 
     def test_prepared_tree_reserves_more_time_for_previous_envelope(self):
         self.assertEqual(4000-scheduled_lookahead_ms(True), 1800)
+        self.assertEqual(scheduled_lookahead_ms(True, paired_stream=True), 2200)
+        self.assertEqual(scheduled_lookahead_ms(False, paired_stream=True), 3000)
+        self.assertEqual(scheduled_lookahead_ms(False), 2650)
         self.assertGreaterEqual(scheduled_lookahead_ms(False)-200, 2200)
 
     def setUp(self):

@@ -469,6 +469,8 @@ with ExitStack() as stack:
             if scheduled != "1" or preload == "1":
                 raise ValueError("mixed waves require a scheduled streaming chain")
             evidence.update(mixed=True)
+            if paired:
+                evidence["lookahead_ms"] = batches.scheduled_lookahead_ms(False, paired_stream=True)
         leaves = [] if wave == 0 or economic == "1" else None
         keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
         if leaves is not None:

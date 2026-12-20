@@ -106,6 +106,21 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
             raise ValueError("missing or duplicate wait policy")
         kept, due, oldest = (int(opts[0][k]) for k in ("kept", "due_selected", "oldest_due_ms"))
         limit = int(opts[0].get("unit_limit", "5"))
+        target = int(opts[0].get("wait_target_ms", "8000"))
+        if "wait_target_ms" in opts[0]:
+            # The Go timer starts before scanning the pool. Bound its start
+            # by the observed selection duration and log quantization.
+            lead = int(opts[0]["timestamp"])*1000 - micros(opts[0])/1000
+            delay = plan["planning_us"]/1000
+            if not 4000 <= target <= 8000 or not 0 < lead <= 4000 or not (
+                    max(4000, 7250-lead-delay)-3 <= target <= max(4000, 7250-lead)+3):
+                raise ValueError("inconsistent projected wait")
+            if due:
+                included = payloads[b["block"]]
+                eligible = sum(arrivals[tx][1] <= micros(opts[0])/1e6-target/1000+.001 for tx in included)
+                if due > eligible:
+                    raise ValueError("too few due transactions in payload")
+            plan.update(wait_target_ms=target)
         early = int(opts[0].get("early_origins", "0"))
         youngest = int(opts[0].get("youngest_early_ms", "0"))
         if (early != plan.get("early_origins", 0) or not early and youngest
@@ -113,7 +128,7 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
             raise ValueError("inconsistent tenant policy")
         if early:
             if (early < 2 or due or early > kept or limit != 2 or plan.get("units") != 2
-                    or not 4000 <= youngest < 8000):
+                    or not 4000 <= youngest < target + int("wait_target_ms" in opts[0])):
                 raise ValueError("invalid early promotion")
             # No local admission can precede its submitted RPC. Use actual
             # included origins and allow for millisecond log quantization.
@@ -130,7 +145,7 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
         if "unit_limit" in opts[0]:
             plan.update(unit_limit=limit)
         if (not 0 <= due <= kept <= plan["pool"] or kept < b.get("signatures", 0)
-                or (oldest != 0 and oldest < 8000) or plan["aged"] != (oldest >= 8000)
+                or (oldest != 0 and oldest < target) or plan["aged"] != (oldest >= target)
                 or due and not plan["aged"] or kept and not due and not early and plan["estimated_saved"] <= 0):
             raise ValueError("invalid age exception")
         plan.update(kept=kept, due_selected=due, oldest_due_ms=oldest)

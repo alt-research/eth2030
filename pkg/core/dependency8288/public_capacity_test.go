@@ -275,3 +275,42 @@ func TestPublicPairCancelQueuedRecovery(t *testing.T) {
 		t.Fatal("unrelated tenant blocked", err)
 	}
 }
+
+// At the P0 four-second cadence the first FCU arrives well before
+// publication. Slot 281 imported at +253 ms with an ID sent at +251 ms
+// three proposals earlier. It must be selectable one proposal earlier.
+func TestPublicPairProjectedWait(t *testing.T) {
+	start := time.Unix(101, 350*int64(time.Millisecond))
+	for stamp, want := range map[uint64]time.Duration{
+		0: publicWaitTarget, 101: publicWaitTarget, 104: 4600 * time.Millisecond,
+		105: pairedLeadAge, 106: publicWaitTarget, ^uint64(0): publicWaitTarget,
+	} {
+		if got := pairedWaitTarget(start, stamp); got != want {
+			t.Fatal(stamp, got, want)
+		}
+	}
+	w, txs, _, _, _ := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	ages := map[types.Hash]time.Duration{}
+	for _, id := range w[0].ids {
+		ages[id] = 5 * time.Second
+	}
+	pick := func(d time.Duration, stamp uint64) int {
+		return len(r.PlanPublicTimed(w[:1], txs[:16], stamp, 3000000, time.Now().Add(d), ages))
+	}
+	now := time.Now()
+	// Choose a timestamp 3..4 seconds ahead even across a second rollover.
+	stamp := uint64(now.Unix() + 4)
+	if pick(249*time.Millisecond, stamp) != 0 || pick(2400*time.Millisecond, uint64(now.Unix()-1)) != 0 {
+		t.Fatal("missed budget or stale branch granted exception")
+	}
+	if pick(2400*time.Millisecond, stamp) != 16 {
+		t.Fatal("avoidable extra slot")
+	}
+	for _, id := range w[0].ids {
+		ages[id] = pairedLeadAge - time.Nanosecond
+	}
+	if pick(2400*time.Millisecond, stamp) != 0 {
+		t.Fatal("fresh loss")
+	}
+}

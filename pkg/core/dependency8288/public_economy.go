@@ -238,6 +238,19 @@ const (
 	reducedUnits  = 2
 )
 
+// Local pool age starts after submission and is sampled before the
+// target payload timestamp. On the four-second experimental stream,
+// waiting one more proposal costs both the current lookahead and another
+// four seconds. Reserve 750 ms for ingress, peer transit and import.
+// Stale/replayed and out-of-window timestamps cannot grant an exception.
+func pairedWaitTarget(start time.Time, stamp uint64) time.Duration {
+	if stamp <= uint64(start.Unix()) || stamp > uint64(start.Unix())+4 {
+		return publicWaitTarget
+	}
+	lead := time.Unix(int64(stamp), 0).Sub(start)
+	return max(pairedLeadAge, publicWaitTarget-lead-750*time.Millisecond)
+}
+
 func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
 	keep := make(map[types.Hash]bool)
 	if !r.EconomicPublic() {
@@ -272,7 +285,11 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 		limit = r.tree.pair.limit(start)
 	}
 	timed := r.PairedPublic() && ages != nil
-	promote := publicWaitTarget
+	target := publicWaitTarget
+	if timed {
+		target = pairedWaitTarget(start, stamp)
+	}
+	promote := target
 	if timed && limit == reducedUnits {
 		promote = pairedLeadAge
 	}
@@ -290,7 +307,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 				}
 			}
 		}
-		aged = oldest >= publicWaitTarget
+		aged = oldest >= target
 		if !aged {
 			oldest = 0
 		}
@@ -335,7 +352,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 				continue
 			}
 			gasLimit -= max(b.Intrinsic, b.CalldataFloor)
-			if timed && ages[id] >= publicWaitTarget {
+			if timed && ages[id] >= target {
 				due++
 			} else if timed && limit == reducedUnits && ages[id] >= pairedLeadAge && len(o.public.child.Proof) > 0 {
 				earlyAge = max(earlyAge, ages[id])
@@ -409,7 +426,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 		}
 	}
 	if timed {
-		slog.Info("P3 wait policy", "timestamp", stamp, "unit_limit", limit, "exact", best.exact, "early_origins", best.earlyOrigins, "youngest_early_ms", best.earlyAge.Milliseconds(), "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
+		slog.Info("P3 wait policy", "timestamp", stamp, "wait_target_ms", target.Milliseconds(), "unit_limit", limit, "exact", best.exact, "early_origins", best.earlyOrigins, "youngest_early_ms", best.earlyAge.Milliseconds(), "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
 	}
 	slog.Info("P2 economic selection", "timestamp", stamp, "early_origins", best.earlyOrigins, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep

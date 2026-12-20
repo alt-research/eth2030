@@ -1459,7 +1459,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P4 paired Builder latency and recovery
 
-- [ ] Reconstruct the P3 tail and review timing, tenant admission and recovery.
-- [ ] Bound voluntary deferral under reduced capacity and test overload behavior.
-- [ ] Exercise worker recovery, contention, cancellation, branch and restart boundaries.
+- [x] Reconstruct the P3 tail and review timing, tenant admission and recovery.
+- [x] Bound voluntary deferral under reduced capacity and test overload behavior.
+- [x] Exercise worker recovery, contention, cancellation, branch and restart boundaries.
 - [ ] Verify longer real mixed GPU runs, finality, proof size, wait distribution and retained histories.

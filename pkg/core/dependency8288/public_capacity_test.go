@@ -219,3 +219,59 @@ func TestPublicPairRecoveryAdmission(t *testing.T) {
 		t.Fatal(err, attempts.Load())
 	}
 }
+
+// Shutting down a tenant waiting on another process must remove the
+// priority marker even though that other process keeps its inventory.
+func TestPublicPairCancelQueuedRecovery(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	r := &Runner{ctx: ctx, tree: testPairTree(t)}
+	p := r.tree.pair
+	owner := flock.New(p.lease)
+	defer owner.Close()
+	if ok, err := owner.TryLock(); err != nil || !ok {
+		t.Fatal("owner", err)
+	}
+	gate := flock.New(p.lease + ".priority")
+	defer gate.Close()
+	var attempted atomic.Bool
+	r.recoverPublicPair(treeFixture(3), func(context.Context, []byte, []v6.Artifact) (v6.Stats, error) {
+		attempted.Store(true)
+		return v6.Stats{}, v6.ErrUnavailable
+	})
+	end := time.Now().Add(2 * time.Second)
+	for {
+		ok, err := gate.TryLock()
+		if err != nil || time.Now().After(end) {
+			t.Fatal("never queued", err)
+		}
+		if !ok {
+			break
+		}
+		if err := gate.Unlock(); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(time.Millisecond)
+	}
+	cancel()
+	r.jobs.Wait()
+	if attempted.Load() || p.probing || p.limit(time.Now()) != maxColdChildren {
+		t.Fatal("canceled recovery reached worker or left tenant blocked")
+	}
+	if ok, err := gate.TryLock(); err != nil || !ok {
+		t.Fatal("stale priority gate", err)
+	}
+	if err := gate.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	if err := owner.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	tenant := flock.New(p.lease)
+	defer tenant.Close()
+	next, stop := context.WithTimeout(context.Background(), time.Second)
+	defer stop()
+	if ok, err := p.admit(next, tenant, false); err != nil || !ok {
+		t.Fatal("unrelated tenant blocked", err)
+	}
+}

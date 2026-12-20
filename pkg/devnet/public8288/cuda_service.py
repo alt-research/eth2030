@@ -84,3 +84,17 @@ def genesis_lead(value, cuda, soak, partition):
     if not 40 <= seconds <= 300:
         raise ValueError("genesis lead outside 40..300 seconds")
     return seconds
+
+
+def split_cpus(value, allowed, *, paired, mixed):
+    """Reserve CL CPUs inside a dedicated Linux replay's inherited mask."""
+    if value is None:
+        return None
+    fields = value.split(",")
+    if (not paired or not mixed or not allowed
+            or not all(k.isascii() and k.isdecimal() for k in fields)):
+        raise ValueError("CL CPU list requires a paired mixed Linux replay")
+    cl = set(map(int, fields))
+    if len(cl) != len(fields) or not cl < set(allowed):
+        raise ValueError("expected distinct CL CPUs and a nonempty execution complement")
+    return dict(consensus=sorted(cl), execution=sorted(set(allowed)-cl))

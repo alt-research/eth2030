@@ -169,3 +169,30 @@ func TestScheduledInventoryJournal(t *testing.T) {
 		t.Fatal("failed recovery", e)
 	}
 }
+
+func TestP5ReplayIndex(t *testing.T) {
+	keys := testKeys()
+	txs, err := users(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var index replayIndex
+	b := retained{Keys: keys, Multi: true, Transactions: []types.Hash{txs[1].Hash()}}
+	first, err := b.indexedEntries(&index)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b.Transactions[0] = txs[2].Hash()
+	if second, err := b.indexedEntries(&index); err != nil || bytes.Equal(first, second) {
+		t.Fatal("reused wrong union", err)
+	}
+	copy(keys[:36], keys[36:72])
+	if _, err := b.indexedEntries(&index); err == nil {
+		t.Fatal("changed corpus passed")
+	}
+	b.Keys = bytes.Clone(index.keys)
+	b.Transactions = append(b.Transactions, b.Transactions[0])
+	if _, err := b.indexedEntries(&index); err == nil {
+		t.Fatal("cached duplicate passed")
+	}
+}

@@ -26,22 +26,34 @@ type retained struct {
 // Rebuild the exact signed candidate union without trusting either EL's
 // projection, the coordinator or its caches.
 func (b retained) entries() ([]byte, error) {
+	return b.indexedEntries(&replayIndex{})
+}
+
+// A long replay sends the same ordered public corpus for every block.
+// Reuse only reconstructed transactions. Always derive the live union
+// and independently check the proof and both commitments for each block.
+type replayIndex struct {
+	keys   []byte
+	actors map[types.Hash]*types.Transaction
+}
+
+func (b retained) indexedEntries(index *replayIndex) ([]byte, error) {
 	if len(b.Transactions) == 0 || len(b.Transactions) > 512 {
 		return nil, fmt.Errorf("unexpected candidate count")
 	}
 	if b.Batches != nil && len(b.Batches) != len(b.Transactions) {
 		return nil, fmt.Errorf("inconsistent batch mapping")
 	}
-	var actors map[types.Hash]*types.Transaction
-	if b.Multi {
+	if b.Multi && (index.actors == nil || !bytes.Equal(index.keys, b.Keys)) {
 		candidates, err := users(b.Keys)
 		if err != nil {
 			return nil, err
 		}
-		actors = make(map[types.Hash]*types.Transaction, len(candidates))
+		actors := make(map[types.Hash]*types.Transaction, len(candidates))
 		for _, tx := range candidates {
 			actors[tx.Hash()] = tx
 		}
+		index.keys, index.actors = bytes.Clone(b.Keys), actors
 	}
 	var all []types.PublicDependency
 	for i, id := range b.Transactions {
@@ -51,7 +63,7 @@ func (b retained) entries() ([]byte, error) {
 		}
 		var tx *types.Transaction
 		if b.Multi {
-			tx = actors[id]
+			tx = index.actors[id]
 			if tx == nil {
 				return nil, fmt.Errorf("unknown user at %d", i)
 			}
@@ -89,6 +101,7 @@ func verify(in io.Reader, out io.Writer, archive string) error {
 	}
 	defer v.Close()
 	d := json.NewDecoder(in)
+	var index replayIndex
 	for {
 		var b retained
 		if e := d.Decode(&b); e != nil {
@@ -97,7 +110,7 @@ func verify(in io.Reader, out io.Writer, archive string) error {
 			}
 			return e
 		}
-		entries, e := b.entries()
+		entries, e := b.indexedEntries(&index)
 		if e != nil {
 			return e
 		}

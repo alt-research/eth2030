@@ -1,4 +1,5 @@
 import unittest
+from cuda_service import split_cpus
 import hashlib
 
 from signed import native_library, workload_seeds
@@ -12,6 +13,18 @@ class DeploymentTests(unittest.TestCase):
     def setUp(self):
         self.meta = dict(backend="cuda", service=REVISION,
                          sessions=["liv3", "pip3"], sha256=HASHES.copy())
+
+    def test_cpu_split(self):
+        default = dict(paired=True, mixed=True)
+        self.assertIsNone(split_cpus(None, [], paired=False, mixed=False))
+        self.assertEqual(split_cpus("8,0", [0, 1, 8, 9], **default),
+                         dict(consensus=[0, 8], execution=[1, 9]))
+        for invalid in ("", "0,", "0,0", "0,1", "2", "-1", "0-1", "0, 1"):
+            with self.assertRaises(ValueError):
+                split_cpus(invalid, [0, 1], **default)
+        for paired, mixed in [(False, True), (True, False)]:
+            with self.assertRaises(ValueError):
+                split_cpus("0", [0, 1], paired=paired, mixed=mixed)
 
     def test_independent_test_keys(self):
         legacy = [hashlib.sha256(b"public8288-test-only"+bytes([i])).digest() for i in range(16)]

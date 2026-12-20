@@ -141,6 +141,9 @@ def stop(proc):
 
 def launch(name, *args):
     print("starting", name, flush=True)
+    consensus = name.startswith(("bn", "vc"))
+    if cpu_split and consensus:
+        args = ("taskset", "-c", ",".join(map(str, cpu_split["consensus"])), *args)
     with (root / name).open("a") as f:
         proc = subprocess.Popen(
             args,
@@ -149,6 +152,17 @@ def launch(name, *args):
             env=dict(os.environ, RAYON_NUM_THREADS=workers.get("RAYON_NUM_THREADS", "4"), RUST_MIN_STACK="33554432"),
         )
     stack.callback(stop, proc)
+    if cpu_split:
+        expected = set(cpu_split["consensus" if consensus else "execution"])
+        for _ in range(100):
+            if proc.poll() is not None:
+                raise RuntimeError(f"exited before CPU binding: {name}")
+            if os.sched_getaffinity(proc.pid) == expected:
+                print("verified affinity", name, sorted(expected), flush=True)
+                break
+            time.sleep(.02)
+        else:
+            raise RuntimeError(f"wrong CPU binding: {name}")
     return proc
 
 
@@ -459,6 +473,16 @@ if batch_file is None and "S3_MODE1_WAVE" in os.environ:
     raise ValueError("group cadence requires Mode 1 input")
 if batch_file is not None and (fresh_keys != "1" or control is not None):
     raise ValueError("Mode 1 groups require isolated CUDA user genesis")
+cl_cpus = os.environ.get("S3_CL_CPUS")
+cpu_split = cuda_service.split_cpus(
+    cl_cpus, os.sched_getaffinity(0) if cl_cpus is not None and hasattr(os, "sched_getaffinity") else (),
+    paired=paired, mixed=batch_file is not None and os.environ.get("S3_MODE1_WAVE") == "mixed")
+if cpu_split:
+    # The observer and its independent verifier inherit the execution set.
+    os.sched_setaffinity(0, cpu_split["execution"])
+    if os.sched_getaffinity(0) != set(cpu_split["execution"]):
+        raise RuntimeError("incomplete execution CPU binding")
+    evidence["cpu_split"] = cpu_split
 with ExitStack() as stack:
     if batch_file is not None:
         import batches

@@ -1456,3 +1456,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Gate parallel preparation, resource admission and deadline scheduling.
 - [x] Check partial failure, cancellation, independent verification, restart and isolation.
 - [x] Run concurrent three-GPU Silver and Lighthouse tests and reconcile retention.
+
+## P4 paired Builder latency and recovery
+
+- [ ] Reconstruct the P3 tail and review timing, tenant admission and recovery.
+- [ ] Bound voluntary deferral under reduced capacity and test overload behavior.
+- [ ] Exercise worker recovery, contention, cancellation, branch and restart boundaries.
+- [ ] Verify longer real mixed GPU runs, finality, proof size, wait distribution and retained histories.

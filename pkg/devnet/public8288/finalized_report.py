@@ -131,7 +131,8 @@ def report(root):
         if setup.get("economic"):
             result["transaction_ms"] = paired_report.delays(setup["genesis_time"], submissions, canonical, interval)
         if setup.get("paired"):
-            paired_report.plans(interval, engines, setup["genesis_time"])
+            paired_report.plans(interval, engines, setup["genesis_time"], submissions, canonical,
+                                setup.get("reduced_tenants", ()))
             if setup.get("preload"):
                 result["pair"] = paired_report.cold_pair(engines, result["preload_roots"])
     return result

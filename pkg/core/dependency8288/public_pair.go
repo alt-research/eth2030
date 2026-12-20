@@ -20,10 +20,11 @@ import (
 // The two clients have separate transport gates and worker lifetimes. Only
 // immutable, locally verified Mode 1 artifacts may cross the second route.
 type publicPair struct {
-	client    *v6.Client
-	secondary publicProve
-	verify    func(context.Context, v6.Artifact) error
-	lease     string
+	lowCapacity bool
+	client      *v6.Client
+	secondary   publicProve
+	verify      func(context.Context, v6.Artifact) error
+	lease       string
 
 	health       sync.Mutex
 	limitedUntil time.Time
@@ -53,6 +54,12 @@ func CheckPublicPair(backend, primary, secondary, dir string) error {
 }
 
 func NewPairedPublicRunner(cfg v6.Config, secondary, dir string) (*Runner, error) {
+	return NewPairedPublicRunnerWithCapacity(cfg, secondary, dir, false)
+}
+
+// NewPairedPublicRunnerWithCapacity optionally applies the reduced planning
+// ceiling to this tenant for the lifetime of the runner.
+func NewPairedPublicRunnerWithCapacity(cfg v6.Config, secondary, dir string, lowCapacity bool) (*Runner, error) {
 	if cfg.Session == "" {
 		return nil, errors.New("paired preparation requires a v6 session")
 	}
@@ -71,8 +78,43 @@ func NewPairedPublicRunner(cfg v6.Config, secondary, dir string) (*Runner, error
 		r.Close()
 		return nil, err
 	}
-	r.tree.pair = &publicPair{client: client, secondary: client.Prove, verify: r.public.Verify, lease: filepath.Join(dir, "public8288-preparation.lock")}
+	r.tree.pair = &publicPair{lowCapacity: lowCapacity, client: client, secondary: client.Prove, verify: r.public.Verify, lease: filepath.Join(dir, "public8288-preparation.lock")}
 	return r, nil
+}
+
+// A pending worker restart gets the next free lease ahead of another
+// speculative inventory. Announce it with a shared kernel lock. Ordinary
+// preparers check the exclusive gate only for one nonblocking attempt and
+// release it before sleeping. Neither file contains tenant or chain data.
+func (p *publicPair) admit(ctx context.Context, lease *flock.Flock, recovery bool) (bool, error) {
+	const poll = 50 * time.Millisecond
+	gate := flock.New(p.lease + ".priority")
+	defer gate.Close()
+	if recovery {
+		ok, err := gate.TryRLockContext(ctx, poll)
+		if !ok || err != nil {
+			return false, err
+		}
+		return lease.TryLockContext(ctx, poll)
+	}
+	for {
+		ok, err := gate.TryLockContext(ctx, poll)
+		if !ok || err != nil {
+			return false, err
+		}
+		ok, err = lease.TryLock()
+		if ok || err != nil {
+			return ok, err
+		}
+		if err := gate.Unlock(); err != nil {
+			return false, err
+		}
+		select {
+		case <-ctx.Done():
+			return false, ctx.Err()
+		case <-time.After(2 * poll):
+		}
+	}
 }
 
 // A host-local lease limits cooperating ELs to a single cold inventory.
@@ -84,7 +126,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 	lease := flock.New(t.pair.lease)
 	defer lease.Close()
 	waiting := time.Now()
-	ok, err := lease.TryLockContext(ctx, 100*time.Millisecond)
+	ok, err := t.pair.admit(ctx, lease, false)
 	if err != nil || !ok {
 		if err == nil {
 			err = ErrUnavailable
@@ -246,8 +288,8 @@ func (p *publicPair) limit(now time.Time) int {
 	if p.probing {
 		return 0
 	}
-	if now.Before(p.limitedUntil) {
-		return 2
+	if p.lowCapacity || now.Before(p.limitedUntil) {
+		return reducedUnits
 	}
 	return maxColdChildren
 }
@@ -275,22 +317,32 @@ func (r *Runner) recoverPublicPair(children []v6.Artifact, probe pairProbe) {
 	r.jobs.Add(1)
 	go func() {
 		defer r.jobs.Done()
+		// No worker was touched if admission expired. Do not penalize
+		// that tenant with the full probe cooldown.
+		cooldown := time.Second
 		defer func() {
 			p.health.Lock()
 			p.probing = false
-			p.nextProbe = time.Now().Add(30 * time.Second)
+			p.nextProbe = time.Now().Add(cooldown)
 			p.health.Unlock()
 		}()
 		lease := flock.New(p.lease)
 		defer lease.Close()
-		if ok, err := lease.TryLock(); !ok || err != nil {
-			slog.Info("P3 recovery skipped", "error", err)
+		waiting := time.Now()
+		// Queue only within the first half of the timeout cooldown.
+		queue, stop := context.WithTimeout(r.ctx, 4*time.Second)
+		ok, err := p.admit(queue, lease, true)
+		stop()
+		waited := time.Since(waiting)
+		if !ok || err != nil || r.ctx.Err() != nil {
+			slog.Info("P3 recovery skipped", "wait_us", waited.Microseconds(), "error", err)
 			return
 		}
+		cooldown = 30 * time.Second
 		ctx, cancel := context.WithTimeout(r.ctx, 15*time.Second)
 		defer cancel()
 		start := time.Now()
 		s, err := probe(ctx, publicUnion(part), part)
-		slog.Info("P3 worker recovery", "elapsed_us", time.Since(start).Microseconds(), "trees", s.Trees, "success", err == nil && ctx.Err() == nil && s.Trees > 0 && !s.LocalHit && !s.SmallCPU, "error", err)
+		slog.Info("P3 worker recovery", "wait_us", waited.Microseconds(), "elapsed_us", time.Since(start).Microseconds(), "trees", s.Trees, "success", err == nil && ctx.Err() == nil && s.Trees > 0 && !s.LocalHit && !s.SmallCPU, "error", err)
 	}()
 }

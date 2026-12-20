@@ -390,8 +390,8 @@ func TestPublicPairProbeBudget(t *testing.T) {
 	}
 	run := func() { r.recoverPublicPair(treeFixture(3), probe); r.jobs.Wait() }
 	run()
-	if count.Load() != 0 {
-		t.Fatal("ignored tenant lease")
+	if wait := time.Until(p.nextProbe); count.Load() != 0 || wait <= 0 || wait > time.Second || p.probing {
+		t.Fatal("ignored tenant lease or wrong cooldown", wait)
 	}
 	if err := lease.Unlock(); err != nil {
 		t.Fatal(err)
@@ -399,7 +399,7 @@ func TestPublicPairProbeBudget(t *testing.T) {
 	p.nextProbe = time.Time{}
 	run()
 	run()
-	if count.Load() != 1 || len(r.tree.nodes) != 0 {
+	if count.Load() != 1 || len(r.tree.nodes) != 0 || time.Until(p.nextProbe) < 29*time.Second || p.probing {
 		t.Fatal("immediate retry or published failed probe")
 	}
 	p.nextProbe = time.Time{}

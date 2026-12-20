@@ -70,6 +70,36 @@ class PairReportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 plans([block], [[], logs], 100)
 
+    def test_reduced_capacity_requires_two_eligible_included_origins(self):
+        plan = dict(pool=32, units=2, aged=False, estimated_saved=-100, early_origins=2)
+        block = dict(plan=plan, block=3, slot=1, producer=1, signatures=32)
+        log = ("time=1970-01-01T00:01:44Z P3 wait policy timestamp=104 kept=32 due_selected=0 "
+               "oldest_due_ms=0 unit_limit=2 early_origins=2 youngest_early_ms=4000")
+        def verify(row=log, batch=2, sent=100):
+            submissions = [dict(batch=1, tx=["a"], sent=99), dict(batch=batch, tx=["b"], sent=sent)]
+            plans([block], [[row]], 100, submissions, [dict(block=3, transactions=["a", "b"])], [1])
+
+        verify()
+        for bad in (dict(batch=1), dict(sent=100.01)):
+            with self.assertRaises(ValueError):
+                verify(**bad)
+        for a, b in (("4000", "3999"), ("4000", "8000"), ("limit=2", "limit=5"),
+                     ("origins=2", "origins=1"), ("selected=0", "selected=1")):
+            with self.assertRaises(ValueError):
+                verify(log.replace(a, b))
+
+    def test_probe_allows_only_exact_import(self):
+        plan = dict(pool=32, units=1, aged=True, estimated_saved=-100)
+        block = dict(plan=plan, slot=1, producer=1, signatures=16, operation="verified_leaf")
+        log = ("P3 wait policy timestamp=104 kept=16 due_selected=16 oldest_due_ms=8000 "
+               "unit_limit=0 exact=true")
+        plans([block], [[log]], 100)
+        for bad in (log.replace("true", "false"), log.replace("kept=16", "kept=32")):
+            with self.assertRaises(ValueError):
+                plans([block], [[bad]], 100)
+        with self.assertRaises(ValueError):
+            plans([dict(block, operation="AGG3")], [[log]], 100)
+
     def test_split_and_preload_wait(self):
         inputs = [dict(sent=95, admitted=96, tx=["a", "b"])]
         entries = [dict(block=i, transactions=[tx]) for i, tx in enumerate("ab")]

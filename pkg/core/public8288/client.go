@@ -342,7 +342,19 @@ func (c *Client) RecoverPair(ctx context.Context, output []byte, children []Arti
 	if c.cfg.Backend != "cuda" || c.cfg.Session == "" || len(children) != 2 {
 		return Stats{}, ErrRejected
 	}
-	_, stats, err := c.prove(ctx, output, nil, children, true)
+	// Isolate the recovery transport and local worker. A cold CUDA
+	// startup cannot hold the gate for a verified exact-leaf selection.
+	if err := ctx.Err(); err != nil {
+		return Stats{}, err
+	}
+	cfg := c.cfg
+	cfg.CacheDir = ""
+	probe, err := New(cfg)
+	if err != nil {
+		return Stats{}, err
+	}
+	defer probe.Close()
+	_, stats, err := probe.prove(ctx, output, nil, children, true)
 	return stats, err
 }
 

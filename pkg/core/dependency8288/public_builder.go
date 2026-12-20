@@ -74,6 +74,20 @@ func (r *Runner) PreparePublic(ctx context.Context, wrappers []*VerifiedWrapper)
 	return stats, publicError(e)
 }
 
+// Execution may have reduced a planned exact selection to a strict
+// subset. While the worker is recovering allow only a local exact hit.
+// The normal client still revalidates the child and its statement.
+func (p *publicPair) foregroundProof(prove publicProve) publicProve {
+	return func(ctx context.Context, output, raw []byte, children []v6.Artifact) ([]byte, v6.Stats, error) {
+		if p.limit(time.Now()) == 0 {
+			if len(raw) != 0 || len(children) != 1 || !bytes.Equal(output, children[0].Claims) {
+				return nil, v6.Stats{}, ErrUnavailable
+			}
+		}
+		return prove(ctx, output, raw, children)
+	}
+}
+
 func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, ext types.FrameExtensions, wrappers []*VerifiedWrapper) ([]byte, error) {
 	if !ext.Dependency8288 || ext.ProofClaimsRevision != types.Public8288Revision {
 		return nil, ErrRejected
@@ -99,8 +113,12 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 	if r.tree != nil {
 		defer r.tree.foreground()()
 	}
+	prove := r.public.Prove
+	if r.PairedPublic() {
+		prove = r.tree.pair.foregroundProof(prove)
+	}
 	start := time.Now()
-	proof, err := aggregateWithTree(ctx, output, records, children, r.public.Prove, r.tree)
+	proof, err := aggregateWithTree(ctx, output, records, children, prove, r.tree)
 	if r.PairedPublic() && len(records) == 0 && len(children) >= 2 {
 		now := time.Now()
 		if end, ok := ctx.Deadline(); ok && end.After(start) {

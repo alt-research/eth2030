@@ -73,6 +73,17 @@ class DeploymentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_capture(dict(self.meta, sessions=["rsm3"]*2, session_control="rsm3"))
 
+    def test_reduced_tenants(self):
+        from cuda_service import reduced_tenants
+        self.assertEqual(reduced_tenants(None, False), [])
+        self.assertEqual(reduced_tenants("1", True), [1])
+        self.assertEqual(reduced_tenants("1,2", True), [1, 2])
+        for invalid in ("0", "", "1,1", "2,1", "1, 2", "both"):
+            with self.assertRaises(ValueError):
+                reduced_tenants(invalid, True)
+        with self.assertRaises(ValueError):
+            reduced_tenants("2", False)
+
     def test_paired_control_requires_distinct_routes(self):
         for pair in [self.meta["sessions"], self.meta["sessions"][::-1]]:
             validate_capture(dict(self.meta, sessions=pair, session_control="paired"))

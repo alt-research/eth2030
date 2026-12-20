@@ -93,7 +93,9 @@ def cold_pair(engines, roots):
     return lanes
 
 
-def plans(interval, engines, genesis):
+def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
+    arrivals = {tx: (r["batch"], r["sent"]) for r in submissions for tx in r["tx"]}
+    payloads = {b["block"]: b["transactions"] for b in canonical}
     logs = [rows(lines, "P3 wait policy") for lines in engines]
     for b in interval:
         plan = b["plan"]
@@ -104,13 +106,32 @@ def plans(interval, engines, genesis):
             raise ValueError("missing or duplicate wait policy")
         kept, due, oldest = (int(opts[0][k]) for k in ("kept", "due_selected", "oldest_due_ms"))
         limit = int(opts[0].get("unit_limit", "5"))
-        if limit not in (0, 2, 5) or not 0 <= plan.get("units", 0) <= limit:
+        early = int(opts[0].get("early_origins", "0"))
+        youngest = int(opts[0].get("youngest_early_ms", "0"))
+        if (early != plan.get("early_origins", 0) or not early and youngest
+                or b["producer"] in reduced and limit > 2):
+            raise ValueError("inconsistent tenant policy")
+        if early:
+            if (early < 2 or due or early > kept or limit != 2 or plan.get("units") != 2
+                    or not 4000 <= youngest < 8000):
+                raise ValueError("invalid early promotion")
+            # No local admission can precede its submitted RPC. Use actual
+            # included origins and allow for millisecond log quantization.
+            when = micros(opts[0])/1e6
+            groups = {arrivals[tx][0] for tx in payloads[b["block"]]
+                      if arrivals[tx][1] <= when - youngest/1000 + .001}
+            if len(groups) < early:
+                raise ValueError("early selection lacks independent origins")
+            plan.update(youngest_early_ms=youngest)
+        exact = (opts[0].get("exact") == "true" and b.get("operation") == "verified_leaf"
+                 and plan.get("units") == 1 and kept == b.get("signatures"))
+        if limit not in (0, 2, 5) or not 0 <= plan.get("units", 0) <= limit and not exact:
             raise ValueError("unbounded recovery selection")
         if "unit_limit" in opts[0]:
             plan.update(unit_limit=limit)
         if (not 0 <= due <= kept <= plan["pool"] or kept < b.get("signatures", 0)
                 or (oldest != 0 and oldest < 8000) or plan["aged"] != (oldest >= 8000)
-                or due and not plan["aged"] or kept and not due and plan["estimated_saved"] <= 0):
+                or due and not plan["aged"] or kept and not due and not early and plan["estimated_saved"] <= 0):
             raise ValueError("invalid age exception")
         plan.update(kept=kept, due_selected=due, oldest_due_ms=oldest)
 

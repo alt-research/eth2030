@@ -14,6 +14,7 @@ import (
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/gofrs/flock"
 )
 
 type recoveryLog struct {
@@ -102,6 +103,11 @@ func TestPublicPairLiveRecovery(t *testing.T) {
 		proof []byte
 		err   error
 	}
+	busy := flock.New(filepath.Join(dir, "public8288-preparation.lock"))
+	defer busy.Close()
+	if ok, err := busy.TryLock(); err != nil || !ok {
+		t.Fatal("lease", err)
+	}
 	timed := make(chan result, 1)
 	go func() {
 		first, stop := context.WithTimeout(ctx, time.Second)
@@ -129,6 +135,16 @@ func TestPublicPairLiveRecovery(t *testing.T) {
 	first := <-timed
 	if len(first.proof) > 0 || !errors.Is(first.err, dep.ErrUnavailable) {
 		t.Fatal("unexpected initial proof", first.err)
+	}
+	// A locally verified leaf can still be selected while the probe
+	// waits behind another tenant. A dropped probe cannot pass this test.
+	exact, err := runner.AggregatePublic(ctx, txs[:16], extensions, seals[:1])
+	if err != nil || len(exact) == 0 {
+		t.Fatal("exact", err)
+	}
+	time.Sleep(150 * time.Millisecond)
+	if err := busy.Unlock(); err != nil {
+		t.Fatal(err)
 	}
 	select {
 	case ok := <-logs.done:

@@ -16,6 +16,7 @@ import (
 
 // Config holds all configuration for an ETH2030 node.
 type Config struct {
+	Public8288PairLowCapacity                                                bool
 	Public8288PairSocket, Public8288PairDir                                  string
 	Public8288Economic                                                       bool
 	Public8288Scheduled                                                      bool

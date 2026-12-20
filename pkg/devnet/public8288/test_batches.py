@@ -60,19 +60,19 @@ class BatchTests(unittest.TestCase):
         self.assertEqual([release_offset(i, 0) for i in range(11)],
                          [.25]+[8.25]*4+[16.25]*2+[24.25]*3+[32.25])
         self.assertEqual(release_offset(4, 2), 16.65)
-        for count in (128, 256, 512):
+        for count in (128, 256, 512, 1024):
             with self.assertRaises(ValueError):
                 load_groups(self.path, count)
         with self.assertRaises(ValueError):
-            load_groups(self.path, 1024, extended=True)
+            load_groups(self.path, 2048, extended=True)
         self.rows = [dict(kind="leaf", first=i,
                           keys=base64.b64encode(b"".join(j.to_bytes(36, "big")
                                                        for j in range(i+1, i+17))).decode(),
                           tx=[f"0x{j:064x}" for j in range(i+1, i+17)], wrapper="AQ==")
-                     for i in range(0,8192,16)]
+                     for i in range(0,16384,16)]
         self.path.write_text("".join(json.dumps(row)+"\n" for row in self.rows))
-        keys, groups = load_groups(self.path, 512, extended=True)
-        self.assertEqual((len(keys),len(groups)), (8192,512))
+        keys, groups = load_groups(self.path, 1024, extended=True)
+        self.assertEqual((len(keys),len(groups)), (16384,1024))
 
     def test_alloc_and_exact_admission(self):
         keys, groups = self.load()

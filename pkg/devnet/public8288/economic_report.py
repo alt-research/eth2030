@@ -61,6 +61,12 @@ def schedule(setup, heights, blocks, logs):
                 "pool", "origins", "claims", "covered", "units", "estimated_saved",
                 "remaining_us", "budget_us", "planning_us")}
             plan["aged"] = options[-1]["aged"] == "true"
+            early = int(options[-1].get("early_origins", "0"))
+            if early:
+                if (not setup.get("paired") or not 2 <= early <= plan["origins"]
+                        or plan["units"] != 2 or early > h["count"]):
+                    raise ValueError("invalid reduced-capacity selection")
+                plan["early_origins"] = early
             if not (0 <= plan["covered"] <= plan["claims"] <= plan["pool"] <= 1024):
                 raise ValueError("invalid plan coverage")
             if h["count"]:
@@ -71,7 +77,7 @@ def schedule(setup, heights, blocks, logs):
                     raise ValueError("missing economic measurement")
                 if (plan["claims"] < h["count"] or not 1 <= plan["units"] <= 5
                         or plan["budget_us"] > plan["remaining_us"]
-                        or plan["estimated_saved"] <= 0 and not plan["aged"]):
+                        or plan["estimated_saved"] <= 0 and not plan["aged"] and not early):
                     raise ValueError("invalid economic selection")
             elif plan["origins"]:
                 raise ValueError("selected origins missing from payload")

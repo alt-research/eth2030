@@ -1,0 +1,221 @@
+package dependency8288
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/eth2030/eth2030/core/types"
+	"github.com/gofrs/flock"
+)
+
+func TestPublicPairEarlyFrontier(t *testing.T) {
+	w, txs, _, _, reservation := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	ages := map[types.Hash]time.Duration{}
+	pick := func(in []*VerifiedWrapper, gas uint64, ms int) map[types.Hash]bool {
+		return r.PlanPublicTimed(in, txs, 700, gas, time.Now().Add(time.Duration(ms)*time.Millisecond), ages)
+	}
+	// An eligible group at the back must be selected before fresh groups.
+	setAge := func(g int, d time.Duration) {
+		for _, id := range w[g].ids {
+			ages[id] = d
+		}
+	}
+	setAge(3, 5*time.Second)
+	setAge(2, pairedLeadAge-time.Nanosecond)
+	r.tree.pair.limitedUntil = time.Now().Add(time.Minute)
+	if got := pick(w, 3000000, 2400); len(got) != 0 {
+		t.Fatal("one early group authorized loss", len(got))
+	}
+	setAge(2, pairedLeadAge)
+	for _, tc := range []struct {
+		in  []*VerifiedWrapper
+		gas uint64
+		ms  int
+	}{
+		{w, 3000000, 1650}, {w, reservation, 2400}, {[]*VerifiedWrapper{w[3], w[3]}, 3000000, 2400},
+	} {
+		if got := pick(tc.in, tc.gas, tc.ms); len(got) != 0 {
+			t.Fatal("unfunded early exception", len(got))
+		}
+	}
+	got := pick(w, 3000000, 2400)
+	if len(got) != 32 {
+		t.Fatal("did not use both reduced units", len(got))
+	}
+	for i, tx := range txs {
+		if got[tx.Hash()] != (i >= 32) {
+			t.Fatal("wrong cohort", i)
+		}
+	}
+	// A tenured origin wins even when a second early group has higher fees.
+	setAge(1, publicWaitTarget)
+	got = pick(w, 3000000, 2400)
+	if len(got) != 32 || !got[txs[16].Hash()] || !got[txs[48].Hash()] {
+		t.Fatal("displaced due group")
+	}
+	r.tree.pair.limitedUntil = time.Time{}
+	setAge(1, 0)
+	if got := pick(w[2:], 3000000, 2400); len(got) != 0 {
+		t.Fatal("healthy policy changed")
+	}
+	if got := pick(w, 3000000, 2400); len(got) != 48 {
+		t.Fatal("healthy capacity", len(got))
+	}
+}
+
+// Both P3 misses began with three eligible 16-user groups, then another
+// wave two slots later. Replay every permutation of the first three origins.
+func TestPublicPairReducedTail(t *testing.T) {
+	w, txs, _, _, _ := economicGasFixture(t)
+	for _, order := range [][]int{{0, 1, 2}, {0, 2, 1}, {1, 0, 2}, {1, 2, 0}, {2, 0, 1}, {2, 1, 0}} {
+		r := &Runner{tree: testPairTree(t)}
+		r.tree.pair.limitedUntil = time.Now().Add(time.Minute)
+		in := []*VerifiedWrapper{w[order[0]], w[order[1]], w[order[2]]}
+		pool := slices.Clone(txs[:48])
+		ages := map[types.Hash]time.Duration{}
+		for step := 0; step < 3; step++ {
+			if step == 2 {
+				pool = append(pool, txs[48:]...)
+				in = append(in, w[3])
+			}
+			for _, tx := range pool {
+				if _, ok := ages[tx.Hash()]; ok {
+					ages[tx.Hash()] += 4 * time.Second
+				} else {
+					ages[tx.Hash()] = time.Second
+				}
+			}
+			got := r.PlanPublicTimed(in, pool, uint64(300+step*4), 3000000, time.Now().Add(2400*time.Millisecond), ages)
+			if len(got) != []int{0, 32, 32}[step] {
+				t.Fatal(order, step, len(got))
+			}
+			pool = slices.DeleteFunc(pool, func(tx *types.Transaction) bool { return got[tx.Hash()] })
+		}
+		if len(pool) > 0 {
+			t.Fatal("waited a fourth slot")
+		}
+	}
+}
+
+func TestPublicPairProbeOnlyAllowsExact(t *testing.T) {
+	w, txs, children, _, reservation := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	r.tree.pair.probing = true
+	ages := map[types.Hash]time.Duration{}
+	for _, tx := range txs {
+		ages[tx.Hash()] = 9 * time.Second
+	}
+	for _, tc := range []struct {
+		gas  uint64
+		want int
+	}{{reservation, 0}, {3000000, 16}} {
+		got := r.PlanPublicTimed(w, txs, 300, tc.gas, time.Now().Add(2400*time.Millisecond), ages)
+		if len(got) != tc.want {
+			t.Fatal("non-local probe candidate", len(got))
+		}
+	}
+	calls := 0
+	prove := r.tree.pair.foregroundProof(func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error) {
+		calls++
+		return []byte{3}, v6.Stats{}, nil
+	})
+	ctx := context.Background()
+	if _, _, err := prove(ctx, children[0].Claims, nil, children[:1]); err != nil || calls != 1 {
+		t.Fatal("skipped exact check", err)
+	}
+	for _, input := range []struct {
+		output, raw []byte
+		parts       []v6.Artifact
+	}{
+		{children[0].Claims[:72], nil, children[:1]},
+		{children[0].Claims, []byte{1}, children[:1]},
+		{publicUnion(children[:2]), nil, children[:2]},
+	} {
+		if _, _, err := prove(ctx, input.output, input.raw, input.parts); !errors.Is(err, ErrUnavailable) || calls != 1 {
+			t.Fatal("cold GPU reached", err)
+		}
+	}
+}
+
+func TestPublicPairRecoveryAdmission(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	r := &Runner{ctx: ctx, tree: testPairTree(t)}
+	p := r.tree.pair
+	owner := flock.New(p.lease)
+	defer owner.Close()
+	if ok, err := owner.TryLock(); !ok || err != nil {
+		t.Fatal(err)
+	}
+	started := make(chan struct{})
+	release := make(chan struct{})
+	var attempts atomic.Int32
+	probe := func(ctx context.Context, _ []byte, _ []v6.Artifact) (v6.Stats, error) {
+		if attempts.Add(1) == 1 {
+			close(started)
+		}
+		select {
+		case <-ctx.Done():
+			return v6.Stats{}, ctx.Err()
+		case <-release:
+			return v6.Stats{Trees: 1}, nil
+		}
+	}
+	r.recoverPublicPair(treeFixture(4), probe)
+	// Observe the shared wait marker before racing a second inventory.
+	gate := flock.New(p.lease + ".priority")
+	defer gate.Close()
+	for {
+		if ctx.Err() != nil {
+			t.Fatal("probe never queued")
+		}
+		ok, err := gate.TryLock()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !ok {
+			break
+		}
+		if err = gate.Unlock(); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(time.Millisecond)
+	}
+	r.recoverPublicPair(treeFixture(4), probe)
+	tenant := flock.New(p.lease)
+	defer tenant.Close()
+	admitted := make(chan error, 1)
+	go func() {
+		ok, err := p.admit(ctx, tenant, false)
+		if !ok && err == nil {
+			err = ErrUnavailable
+		}
+		admitted <- err
+	}()
+	if err := owner.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-started:
+	case err := <-admitted:
+		t.Fatal("speculation overtook recovery", err)
+	case <-ctx.Done():
+		t.Fatal("recovery never acquired lease")
+	}
+	select {
+	case err := <-admitted:
+		t.Fatal("overlapping leases", err)
+	default:
+	}
+	close(release)
+	r.jobs.Wait()
+	if err := <-admitted; err != nil || attempts.Load() != 1 {
+		t.Fatal(err, attempts.Load())
+	}
+}

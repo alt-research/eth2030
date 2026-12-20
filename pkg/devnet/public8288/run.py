@@ -232,6 +232,7 @@ def el(i):
         *(["--public8288.economic"] if economic == "1" else []),
         *(["--public8288.pair-socket", sockets / f"pair{i}.sock",
            "--public8288.pair-dir", pair_dir] if paired else []),
+        *(["--public8288.pair-low-capacity"] if i in reduced_tenants else []),
         "--public8288.package",
         base / "n.nupkg",
         "--public8288.socket",
@@ -439,6 +440,9 @@ if economic not in ("0", "1") or economic == "1" and scheduled != "1":
     raise ValueError("economic selection requires P1 scheduling")
 pair_dir = os.environ.get("S3_PAIR_DIR")
 paired = pair_dir is not None
+reduced_tenants = cuda_service.reduced_tenants(os.environ.get("S3_PAIR_LOW_CAPACITY"), paired)
+if reduced_tenants:
+    evidence["reduced_tenants"] = reduced_tenants
 if paired:
     if (economic != "1" or cuda is None or not soak or not Path(pair_dir).is_absolute()
             or not Path(pair_dir).is_dir()):
@@ -502,7 +506,7 @@ with ExitStack() as stack:
         batches.check_ports(offset)
     leader = el(1)
     follower = el(2)
-    genesis = wait(lambda: rpc(1, "eth_getBlockByNumber", "0x0", False))
+    genesis = wait(lambda: rpc(1, "eth_getBlockByNumber", "0x0", False), seconds=90 if soak > 512 else 30)
     if batch_file is not None:
         peer_genesis = wait(lambda: rpc(2, "eth_getBlockByNumber", "0x0", False))
         batches.require_running(leader, follower)

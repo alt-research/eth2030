@@ -78,6 +78,14 @@ func TestPublic8288GenesisGate(t *testing.T) {
 	if err := checkPublic8288(&paired, spec.Config, g); err != nil {
 		t.Fatal(err)
 	}
+	paired.Public8288PairLowCapacity = true
+	if err := checkPublic8288(&paired, spec.Config, g); err != nil {
+		t.Fatal(err)
+	}
+	economic.Public8288PairLowCapacity = true
+	if checkPublic8288(&economic, spec.Config, g) == nil || checkPublic8288(&Config{Public8288PairLowCapacity: true}, config.TestConfigHogota, g) == nil {
+		t.Fatal("tenant cap without independent paired runner")
+	}
 	for n := 0; n < 6; n++ {
 		bad := paired
 		switch n {

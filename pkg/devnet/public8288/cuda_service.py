@@ -48,6 +48,14 @@ def validate_capture(meta):
         raise ValueError("wrong deployed CUDA bundle")
 
 
+def reduced_tenants(value, paired):
+    if value is None:
+        return []
+    if not paired or value not in ("1", "2", "1,2"):
+        raise ValueError("S3_PAIR_LOW_CAPACITY requires paired EL indices")
+    return [int(item) for item in value.split(",")]
+
+
 def genesis_lead(value, cuda, soak, partition):
     """Allow key generation and VC unlock before the first scheduled batch."""
     if value is None:

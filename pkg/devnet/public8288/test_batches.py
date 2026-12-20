@@ -177,3 +177,34 @@ class BatchTests(unittest.TestCase):
             self.rows[1] = dict(old, **{field: value})
             with self.assertRaises(ValueError):
                 self.load()
+
+
+class StaggeredTests(unittest.TestCase):
+    def test_complete_mixed_stream(self):
+        from batches import staggered_offset, staggered_stream
+        self.assertFalse(staggered_stream(None, True, "mixed", 64))
+        self.assertTrue(staggered_stream("1", True, "mixed", 2048))
+        for args in (("0", True, "mixed", 2048), ("1", False, "mixed", 2048),
+                     ("1", True, "2", 2048), ("1", True, "mixed", 64)):
+            with self.assertRaises(ValueError):
+                staggered_stream(*args)
+        offsets = [staggered_offset(i, 2048) for i in range(2048)]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertEqual(offsets[:11], [.25]*2+[4.25]+[12.25]*4+[20.25]*3+[32.25])
+        self.assertEqual(offsets[-8:], [6528.25]*4+[6540.25]*4)
+        for i in (-1, 2048):
+            with self.assertRaises(ValueError):
+                staggered_offset(i, 2048)
+
+    def test_staggered_cannot_hide_one_loss_or_late_ingress(self):
+        from batches import staggered_offset
+        from finalized_report import check_staggered
+        setup = dict(paired=True, mixed=True, staggered=True, genesis_time=1234)
+        rows = [dict(batch=i, sent=1234+staggered_offset(i, 18), tx=list(range(16))) for i in range(18)]
+        check_staggered(setup, rows, [dict(saved=1)])
+        for loss in (-1, 0):
+            with self.assertRaises(ValueError):
+                check_staggered(setup, rows, [dict(saved=1000000), dict(saved=loss)])
+        for shift in (-.01, .75):
+            with self.assertRaises(ValueError):
+                check_staggered(setup, [dict(rows[0], sent=rows[0]["sent"]+shift)]+rows[1:], [dict(saved=1)])

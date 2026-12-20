@@ -117,6 +117,20 @@ def check_gas(setup, raw):
         raise ValueError("unbound gas control")
 
 
+def check_staggered(setup, submissions, blocks):
+    from batches import staggered_offset
+    count = len(submissions)
+    if (not setup.get("paired") or not setup.get("mixed") or setup.get("preload")
+            or setup.get("staggered") is not True or not blocks or not count):
+        raise ValueError("invalid staggered replay")
+    for i, row in enumerate(submissions):
+        offset = row["sent"]-setup["genesis_time"]-staggered_offset(i, count)
+        if row["batch"] != i or len(row["tx"]) != 16 or not 0 <= offset < .75:
+            raise ValueError("wrong staggered arrival")
+    if any(b["saved"] <= 0 for b in blocks):
+        raise ValueError("non-positive staggered proof savings")
+
+
 def report(root):
     def data(name):
         return [json.loads(x) for x in (root/name).read_text().splitlines()]
@@ -128,6 +142,8 @@ def report(root):
         raise ValueError("missing paired prerequisites")
     submissions, canonical = data("submissions"), data("canonical")
     result = reconcile(setup, submissions, canonical, data("checkpoints"), engines)
+    if "staggered" in setup:
+        check_staggered(setup, submissions, result["blocks"])
     if setup.get("preload"):
         if not setup.get("scheduled") or result["users"] != 1024:
             raise ValueError("invalid preload setup")

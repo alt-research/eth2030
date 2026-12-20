@@ -469,6 +469,10 @@ if scheduled == "1":
     import batches
     evidence.update(preload=preload == "1", scheduled=True,
                     lookahead_ms=batches.scheduled_lookahead_ms(preload == "1"))
+if "S3_STAGGERED" in os.environ:
+    import batches
+    evidence["staggered"] = batches.staggered_stream(
+        os.environ["S3_STAGGERED"], paired, os.environ.get("S3_MODE1_WAVE"), soak)
 if batch_file is None and "S3_MODE1_WAVE" in os.environ:
     raise ValueError("group cadence requires Mode 1 input")
 if batch_file is not None and (fresh_keys != "1" or control is not None):

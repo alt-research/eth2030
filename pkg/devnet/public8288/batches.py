@@ -117,6 +117,31 @@ def release_offset(batch, wave):
     return 8*(4*cycle+sum(pos >= end for end in (1, 5, 7)))+.25
 
 
+def staggered_offset(batch, count):
+    """One narrow pair followed by a single, then the two wider waves.
+
+    Keep all ten real leaves and the 32 s cycle. An eight-leaf tail is
+    two full waves. Never silently drop or pad a short terminal wave.
+    """
+    if count < 10 or count % 10 not in (0, 8) or not 0 <= batch < count:
+        raise ValueError("expected complete mixed cycles with an optional eight-leaf tail")
+    cycle, pos = divmod(batch, 10)
+    if cycle == count // 10:
+        delta = 0 if pos < 4 else 12
+    else:
+        delta = (0, 4, 12, 20)[sum(pos >= end for end in (2, 3, 7))]
+    return 32*cycle+delta+.25
+
+
+def staggered_stream(value, paired, wave, count):
+    if value is None:
+        return False
+    if value != "1" or not paired or wave != "mixed":
+        raise ValueError("staggered arrivals require an explicit paired mixed replay")
+    staggered_offset(0, count)
+    return True
+
+
 def mixed_gas(value, *, paired, mixed):
     if value is None:
         return None
@@ -178,7 +203,10 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
             audit = pool.submit(audit_chain)
             try:
                 for batch, (ids, raw) in enumerate(groups):
-                    target = genesis - 110 if evidence.get("preload") else genesis + release_offset(batch, wave)
+                    if evidence.get("staggered"):
+                        target = genesis + staggered_offset(batch, len(groups))
+                    else:
+                        target = genesis - 110 if evidence.get("preload") else genesis + release_offset(batch, wave)
                     time.sleep(max(0, target-time.time()))
                     if audit.done():
                         audit.result()

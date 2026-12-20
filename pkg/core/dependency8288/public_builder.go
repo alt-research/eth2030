@@ -80,7 +80,13 @@ func (r *Runner) PreparePublic(ctx context.Context, wrappers []*VerifiedWrapper)
 // The normal client still revalidates the child and its statement.
 func (p *publicPair) foregroundProof(prove publicProve) publicProve {
 	return func(ctx context.Context, output, raw []byte, children []v6.Artifact) ([]byte, v6.Stats, error) {
-		if p.limit(time.Now()) == 0 {
+		// Recheck after execution and compaction. Capacity or the set of
+		// usable subtrees can change between planning and submission.
+		limit := p.limit(time.Now())
+		if limit == reducedUnits && len(children)+(len(raw)/5718+15)/16 > limit {
+			return nil, v6.Stats{}, ErrUnavailable
+		}
+		if limit == 0 {
 			if len(raw) != 0 || len(children) != 1 || !bytes.Equal(output, children[0].Claims) {
 				return nil, v6.Stats{}, ErrUnavailable
 			}

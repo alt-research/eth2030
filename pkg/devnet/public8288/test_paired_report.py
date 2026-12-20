@@ -107,6 +107,26 @@ class PairReportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(sent=97.)
 
+    def test_gas_split_requires_two_live_leaves_and_shortfall(self):
+        log = ("time=1970-01-01T00:01:41.350Z P3 wait policy timestamp=104 kept=32 "
+               "due_selected=0 oldest_due_ms=0 unit_limit=2 wait_target_ms=4100 reserve_ms=1250 "
+               "gas_split=true gas_limit=3000000 gas_required=3202018")
+
+        def verify(line, count=32):
+            plan = dict(pool=64, units=2, aged=False, gas_split=True,
+                        estimated_saved=-2100, planning_us=500)
+            block = dict(plan=plan, slot=1, block=3, producer=1, signatures=32)
+            rows = [dict(batch=i, tx=list(range(16*i, 16*i+16)), sent=100.) for i in range(4)]
+            plans([block], [[line]], 100, rows, [dict(block=3, transactions=list(range(count)))])
+
+        verify(log)
+        for old, new in [("3000000", "3202018"), ("1250", "750"), ("1250", "1300"),
+                         ("true", "false"), ("limit=2 ", "limit=5 ")]:
+            with self.assertRaises(ValueError):
+                verify(log.replace(old, new))
+        with self.assertRaises(ValueError):
+            verify(log, 31)
+
     def test_probe_allows_only_exact_import(self):
         plan = dict(pool=32, units=1, aged=True, estimated_saved=-100)
         block = dict(plan=plan, slot=1, producer=1, signatures=16, operation="verified_leaf")

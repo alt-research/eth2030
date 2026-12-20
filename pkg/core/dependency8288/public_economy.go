@@ -89,6 +89,7 @@ func (r *Runner) ObservePublicBuild(txs []*types.Transaction, proof []byte, ext 
 type economicChoice struct {
 	origins, claims, covered, work, proofBytes, due int
 	earlyOrigins                                    int
+	gasSplit                                        bool
 	earlyAge                                        time.Duration
 	exact                                           bool
 	cost                                            time.Duration
@@ -105,7 +106,7 @@ func (c economicChoice) fits(remaining time.Duration) bool {
 func chooseEconomic(options []economicChoice, remaining time.Duration, aged bool) economicChoice {
 	var best economicChoice
 	for _, c := range options {
-		if !c.fits(remaining) || (!aged && c.earlyOrigins < reducedUnits && c.saved() <= 0) {
+		if !c.fits(remaining) || (!aged && !c.gasSplit && c.earlyOrigins < reducedUnits && c.saved() <= 0) {
 			continue
 		}
 		if c.due != best.due {
@@ -213,12 +214,22 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 		}
 	}
 	c.cost = time.Duration([...]int{0, 1250, 1700, 2080, 2650, 3200}[units]) * time.Millisecond
-	bucket := sizeBucket(count)
-	c.proofBytes = sizes[bucket]
-	if c.proofBytes == 0 {
-		c.proofBytes = [...]int{170000, 183000, 193000, 210000, 217000, 224000}[bucket]
-	}
+	c.proofBytes = projectedBytes(sizes, count)
 	return c
+}
+
+func projectedBytes(sizes [6]int, count int) int {
+	bucket := sizeBucket(count)
+	if sizes[bucket] > 0 {
+		return sizes[bucket]
+	}
+	return [...]int{170000, 183000, 193000, 210000, 217000, 224000}[bucket]
+}
+
+func (s *economicState) price(count int) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return projectedBytes(s.sizes, count)
 }
 
 // PlanPublic never takes IDs from a cached node. The original seals may
@@ -241,14 +252,14 @@ const (
 // Local pool age starts after submission and is sampled before the
 // target payload timestamp. On the four-second experimental stream,
 // waiting one more proposal costs both the current lookahead and another
-// four seconds. Reserve 750 ms for ingress, peer transit and import.
+// four seconds. Reserve 1250 ms for ingress, peer transit and import.
 // Stale/replayed and out-of-window timestamps cannot grant an exception.
 func pairedWaitTarget(start time.Time, stamp uint64) time.Duration {
 	if stamp <= uint64(start.Unix()) || stamp > uint64(start.Unix())+4 {
 		return publicWaitTarget
 	}
 	lead := time.Unix(int64(stamp), 0).Sub(start)
-	return max(pairedLeadAge, publicWaitTarget-lead-750*time.Millisecond)
+	return max(pairedLeadAge, publicWaitTarget-lead-1250*time.Millisecond)
 }
 
 func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
@@ -330,6 +341,13 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 	var options []economicChoice
 	var children []v6.Artifact
 	var direct economicRecords
+	// Count a forced split only on a complete inventory of distinct,
+	// disjoint proof origins. Validate the tail against its own fresh
+	// gas pool, including the final reservation, before advancing work.
+	var split gasPartition
+	if timed && !aged && target < publicWaitTarget {
+		split = pairSplit(wrappers, live, gas, gasLimitInitial)
+	}
 	for _, w := range wrappers[:min(64, len(wrappers))] {
 		o := w.Origin()
 		if o == nil || o.public == nil {
@@ -386,6 +404,12 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 		c := r.tree.estimate(children, direct.leaves, selected, sizes, len(cuts))
 		if timed {
 			c.due = due
+			// Spend at most one signature's worth of extra bytes to
+			// start a necessary second payload one proposal earlier.
+			if split.required > 0 && c.claims == split.first && c.origins == reducedUnits &&
+				limit == reducedUnits && c.work == reducedUnits && c.saved() >= -rawSignatureBytes && early == 0 {
+				c.gasSplit = true
+			}
 			// Count only distinct origins that actually supplied a live,
 			// gas-feasible ID. No displaced or raw record can grant a loss.
 			if due == 0 && early >= reducedUnits && c.work == reducedUnits && len(direct.leaves) == 0 {
@@ -393,7 +417,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 			}
 			// A different, unfittable old origin cannot grant an exception
 			// to an unrelated unprofitable prefix.
-			if due == 0 && c.earlyOrigins == 0 && c.saved() <= 0 {
+			if due == 0 && !c.gasSplit && c.earlyOrigins == 0 && c.saved() <= 0 {
 				continue
 			}
 		}
@@ -420,14 +444,79 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 		})
 	}
 	best := chooseEconomic(options, budget, aged)
+	if split.required > 0 && best.claims > split.prefix {
+		// Both alternatives need a second payload. A cut through the last
+		// leaf forces two prunes. Leaving it intact needs no second GPU job.
+		for _, c := range options {
+			if c.claims == split.prefix && c.fits(budget) && c.due == best.due &&
+				c.proofBytes+split.lastProof <= best.proofBytes+projectedBytes(sizes, len(live)-best.claims) {
+				best = c
+			}
+		}
+	}
 	if best.origins > 0 {
 		for _, id := range admitted[:cuts[best.origins-1]] {
 			keep[id] = true
 		}
 	}
 	if timed {
-		slog.Info("P3 wait policy", "timestamp", stamp, "wait_target_ms", target.Milliseconds(), "unit_limit", limit, "exact", best.exact, "early_origins", best.earlyOrigins, "youngest_early_ms", best.earlyAge.Milliseconds(), "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
+		slog.Info("P3 wait policy", "timestamp", stamp, "reserve_ms", 1250, "wait_target_ms", target.Milliseconds(), "gas_limit", gasLimitInitial, "gas_required", split.required, "gas_split", best.gasSplit, "unit_limit", limit, "exact", best.exact, "early_origins", best.earlyOrigins, "youngest_early_ms", best.earlyAge.Milliseconds(), "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
 	}
-	slog.Info("P2 economic selection", "timestamp", stamp, "early_origins", best.earlyOrigins, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
+	slog.Info("P2 economic selection", "timestamp", stamp, "gas_split", best.gasSplit, "early_origins", best.earlyOrigins, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep
+}
+
+type gasPartition struct {
+	first, prefix, lastProof int
+	required                 uint64
+}
+
+// Require a full inventory of independent Mode 1 leaves. Sum floors
+// plus the smallest final reservation gap to prove a single block is
+// impossible in any order. For each side of the split, use the largest
+// gap instead. Actual execution and the block gas pool remain authoritative.
+func pairSplit(ws []*VerifiedWrapper, live map[types.Hash][]types.PublicDependency, gas map[types.Hash]types.FrameGasBudget, limit uint64) gasPartition {
+	var none, split gasPartition
+	if len(ws) <= reducedUnits || len(ws) > 2*reducedUnits || len(live) > 16*len(ws) {
+		return none
+	}
+	seen := make(map[types.Hash]bool)
+	claims := make(map[types.PublicDependency]bool)
+	var all, total, excess uint64
+	minExtra := ^uint64(0)
+	for i, w := range ws {
+		o := w.Origin()
+		if o == nil || o.public == nil || len(o.public.records) != 0 || len(o.public.child.Proof) == 0 ||
+			len(o.ids) == 0 || len(o.ids) > 16 || len(o.public.child.Claims) != len(o.ids)*72 {
+			return none
+		}
+		if i == reducedUnits {
+			split.first = len(seen)
+			total, excess = 0, 0
+		}
+		split.prefix, split.lastProof = len(seen), len(o.public.child.Proof)
+		var rows []types.PublicDependency
+		for _, id := range o.ids {
+			b, ok := gas[id]
+			if !ok || seen[id] || len(live[id]) != 1 || claims[live[id][0]] || b.StateReservation != 0 {
+				return none
+			}
+			seen[id], claims[live[id][0]] = true, true
+			rows = append(rows, live[id][0])
+			floor := max(b.Intrinsic, b.CalldataFloor)
+			all += floor
+			total += floor
+			minExtra = min(minExtra, b.ExecutionReservation-floor)
+			excess = max(excess, b.ExecutionReservation-floor)
+		}
+		want, err := v6.Project(types.PublicUnion(rows))
+		if err != nil || !bytes.Equal(want, o.public.child.Claims) || total+excess > limit {
+			return none
+		}
+	}
+	if len(seen) != len(live) || all+minExtra <= limit {
+		return none
+	}
+	split.required = all + minExtra
+	return split
 }

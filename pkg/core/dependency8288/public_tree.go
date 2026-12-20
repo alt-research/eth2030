@@ -143,7 +143,10 @@ func (t *publicTree) reuseRecords(raw []byte, final bool) ([]byte, []v6.Artifact
 }
 
 func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.Artifact, prove publicProve) (stats v6.Stats, err error) {
-	if len(raw) == 0 && len(children) <= maxColdChildren || len(children) > 64 || len(raw) > maxPreparedClaims*5718 {
+	// A reduced foreground can still consume two verified pairs. Spend
+	// at most one speculative round, only on profitable small Mode 1 waves.
+	small := len(raw) == 0 && len(children) <= maxColdChildren
+	if small && !t.warmPairs(children, time.Now()) || len(children) > 64 || len(raw) > maxPreparedClaims*5718 {
 		return stats, nil
 	}
 	t.mu.Lock()
@@ -160,7 +163,7 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 	if len(raw) > 0 {
 		raw, work = t.reuseRecords(raw, false)
 	}
-	if len(work) == 1 && len(raw) == 0 {
+	if len(work) == 1 && len(raw) == 0 || small && len(work) <= reducedUnits {
 		return stats, nil
 	}
 	// Stable grouping across pool iteration order. Use a previously completed

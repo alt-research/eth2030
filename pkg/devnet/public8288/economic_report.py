@@ -61,6 +61,13 @@ def schedule(setup, heights, blocks, logs):
                 "pool", "origins", "claims", "covered", "units", "estimated_saved",
                 "remaining_us", "budget_us", "planning_us")}
             plan["aged"] = options[-1]["aged"] == "true"
+            split = options[-1].get("gas_split") == "true"
+            if split:
+                if (not setup.get("paired") or plan["origins"] != 2 or plan["units"] != 2
+                        or plan["aged"] or plan["estimated_saved"] < -5646
+                        or not 0 < h["count"] == plan["claims"] < plan["pool"]):
+                    raise ValueError("invalid forced split")
+                plan["gas_split"] = True
             early = int(options[-1].get("early_origins", "0"))
             if early:
                 if (not setup.get("paired") or not 2 <= early <= plan["origins"]
@@ -77,7 +84,7 @@ def schedule(setup, heights, blocks, logs):
                     raise ValueError("missing economic measurement")
                 if (plan["claims"] < h["count"] or not 1 <= plan["units"] <= 5
                         or plan["budget_us"] > plan["remaining_us"]
-                        or plan["estimated_saved"] <= 0 and not plan["aged"] and not early):
+                        or plan["estimated_saved"] <= 0 and not plan["aged"] and not early and not split):
                     raise ValueError("invalid economic selection")
             elif plan["origins"]:
                 raise ValueError("selected origins missing from payload")

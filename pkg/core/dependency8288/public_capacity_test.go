@@ -282,7 +282,7 @@ func TestPublicPairCancelQueuedRecovery(t *testing.T) {
 func TestPublicPairProjectedWait(t *testing.T) {
 	start := time.Unix(101, 350*int64(time.Millisecond))
 	for stamp, want := range map[uint64]time.Duration{
-		0: publicWaitTarget, 101: publicWaitTarget, 104: 4600 * time.Millisecond,
+		0: publicWaitTarget, 101: publicWaitTarget, 104: 4100 * time.Millisecond,
 		105: pairedLeadAge, 106: publicWaitTarget, ^uint64(0): publicWaitTarget,
 	} {
 		if got := pairedWaitTarget(start, stamp); got != want {

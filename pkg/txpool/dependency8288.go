@@ -360,6 +360,10 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		pool.mu.RUnlock()
 		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
 		snapshot, e := pool.Public8288Inputs(ids)
+		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 3 && len(snapshot) <= 4 &&
+			!pool.pairedWaveFits(ids) {
+			continue
+		}
 		if e == nil && pool.publicRunner.EconomicPublic() && len(snapshot) > 5 {
 			// Both peers may share an accelerator. On a moving head
 			// coalesce speculative work and re-snapshot after the wait.
@@ -493,4 +497,35 @@ func idlePreparationDelay(height, stamp uint64, now time.Time) time.Duration {
 		return 0
 	}
 	return min(6*time.Second, max(time.Duration(0), time.Unix(int64(stamp), 0).Add(6*time.Second).Sub(now)))
+}
+
+// Skip speculative pair preparation when even the optimistic next gas
+// limit cannot hold the wave. Never delay foreground execution or import.
+func (pool *TxPool) pairedWaveFits(ids []types.Hash) bool {
+	if len(ids) == 0 || len(ids) > 64 {
+		return false
+	}
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	limit := pool.config.BlockGasLimit
+	limit += limit / 1024
+	gap := ^uint64(0)
+	for _, id := range ids {
+		tx := pool.lookup.Get(id)
+		if tx == nil {
+			return false
+		}
+		f, ok := tx.Inner().(*types.FrameTx8141)
+		if !ok {
+			return false
+		}
+		b, err := f.GasBudget()
+		floor := max(b.Intrinsic, b.CalldataFloor)
+		if err != nil || floor > limit {
+			return false
+		}
+		limit -= floor
+		gap = min(gap, b.ExecutionReservation-floor)
+	}
+	return limit >= gap
 }

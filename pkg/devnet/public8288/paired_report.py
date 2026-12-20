@@ -112,8 +112,11 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
             # by the observed selection duration and log quantization.
             lead = int(opts[0]["timestamp"])*1000 - micros(opts[0])/1000
             delay = plan["planning_us"]/1000
+            reserve = int(opts[0].get("reserve_ms", "750"))
+            if reserve not in (750, 1250):
+                raise ValueError("unrecognized wait reserve")
             if not 4000 <= target <= 8000 or not 0 < lead <= 4000 or not (
-                    max(4000, 7250-lead-delay)-3 <= target <= max(4000, 7250-lead)+3):
+                    max(4000, 8000-reserve-lead-delay)-3 <= target <= max(4000, 8000-reserve-lead)+3):
                 raise ValueError("inconsistent projected wait")
             if due:
                 included = payloads[b["block"]]
@@ -126,6 +129,19 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
         if (early != plan.get("early_origins", 0) or not early and youngest
                 or b["producer"] in reduced and limit > 2):
             raise ValueError("inconsistent tenant policy")
+        split = opts[0].get("gas_split") == "true"
+        if split != plan.get("gas_split", False):
+            raise ValueError("split policy mismatch")
+        if split:
+            required = int(opts[0]["gas_required"])
+            gas = int(opts[0]["gas_limit"])
+            included = payloads[b["block"]]
+            groups = {arrivals[tx][0] for tx in included}
+            if (limit != 2 or due or early or target >= 8000 or not 0 < gas < required
+                    or plan["units"] != 2 or plan["pool"] < 48 or plan["pool"] > 64
+                    or len(groups) != 2 or len(included) != kept or kept != 32):
+                raise ValueError("unjustified gas split")
+            plan.update(gas_limit=gas, gas_required=required)
         if early:
             if (early < 2 or due or early > kept or limit != 2 or plan.get("units") != 2
                     or not 4000 <= youngest < target + int("wait_target_ms" in opts[0])):
@@ -146,7 +162,7 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
             plan.update(unit_limit=limit)
         if (not 0 <= due <= kept <= plan["pool"] or kept < b.get("signatures", 0)
                 or (oldest != 0 and oldest < target) or plan["aged"] != (oldest >= target)
-                or due and not plan["aged"] or kept and not due and not early and plan["estimated_saved"] <= 0):
+                or due and not plan["aged"] or kept and not due and not early and not split and plan["estimated_saved"] <= 0):
             raise ValueError("invalid age exception")
         plan.update(kept=kept, due_selected=due, oldest_due_ms=oldest)
 

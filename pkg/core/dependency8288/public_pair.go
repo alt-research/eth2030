@@ -117,11 +117,37 @@ func (p *publicPair) admit(ctx context.Context, lease *flock.Flock, recovery boo
 	}
 }
 
+// Bound speculative work by both distinct claims and real proof inputs.
+// A fresh snapshot may have grown after a partial success. Keep a completed
+// pair and combine only the two outstanding leaves on the next wake.
+func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
+	if t.pair == nil || t.economy == nil || len(parts) <= reducedUnits || len(parts) > 2*reducedUnits ||
+		t.pair.limit(now) != reducedUnits || t.economy.cooling(now) {
+		return false
+	}
+	total := 0
+	for _, a := range parts {
+		if len(a.Proof) == 0 || len(a.Claims) == 0 || len(a.Claims)%72 != 0 || len(a.Claims) > 16*72 {
+			return false
+		}
+		total += len(a.Claims)
+	}
+	claims := len(publicUnion(parts)) / 72
+	return claims*72 == total && claims*rawSignatureBytes > t.economy.price(claims)
+}
+
 // A host-local lease limits cooperating ELs to a single cold inventory.
 // It never guards admission, import, or a foreground selection. Process exit
 // releases the kernel lock. No data or authorizations live in the lock file.
 func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, primary publicProve, original int) (stats v6.Stats, err error) {
-	ctx, cancel := context.WithTimeout(parent, 75*time.Second)
+	small := original <= maxColdChildren
+	timeout := 75 * time.Second
+	if small {
+		// Includes host lease contention. Never retry on another lane or
+		// join in the background on this four-second proposal cadence.
+		timeout = 3500 * time.Millisecond
+	}
+	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
 	lease := flock.New(t.pair.lease)
 	defer lease.Close()
@@ -132,6 +158,9 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 			err = ErrUnavailable
 		}
 		return stats, publicError(err)
+	}
+	if small && (t.pair.limit(time.Now()) != reducedUnits || t.economy.cooling(time.Now())) {
+		return stats, nil
 	}
 	start := time.Now()
 	var calls int
@@ -189,12 +218,18 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 	// into the root whenever it fits. Put larger, already-merged nodes
 	// last so recovery of two missing groups needs two calls plus a join.
 	slices.SortStableFunc(work, func(a, b v6.Artifact) int { return cmp.Compare(len(a.Claims), len(b.Claims)) })
-	count := (len(work) - 2) / 15
+	count, stride := (len(work)-2)/15, 16
+	if small {
+		count, stride = len(work)/2, 2
+	}
 	parts := make([]v6.Artifact, count)
 	var failures [2]error
 	var group sync.WaitGroup
 	now := time.Now()
 	for lane := 0; lane < 2; lane++ {
+		if small && lane >= count {
+			break
+		}
 		if now.Before(t.pair.unavailable[lane]) {
 			failures[lane] = v6.ErrUnavailable
 			continue
@@ -203,7 +238,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		go func() {
 			defer group.Done()
 			for i := lane; i < count; i += 2 {
-				parts[i], failures[lane] = merge(lane, i, work[i*16:min((i+1)*16, len(work))])
+				parts[i], failures[lane] = merge(lane, i, work[i*stride:(i+1)*stride])
 				if failures[lane] != nil {
 					break
 				}
@@ -213,6 +248,14 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 	group.Wait()
 	if err := ctx.Err(); err != nil {
 		return stats, err
+	}
+	if small {
+		for _, failure := range failures {
+			if failure != nil {
+				return stats, publicError(failure)
+			}
+		}
+		return stats, nil
 	}
 	collector := 0
 	for lane, e := range failures {
@@ -236,7 +279,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 			if len(a.Proof) != 0 {
 				continue
 			}
-			parts[i], err = merge(collector, i, work[i*16:min((i+1)*16, len(work))])
+			parts[i], err = merge(collector, i, work[i*stride:(i+1)*stride])
 			if err != nil {
 				return stats, publicError(err)
 			}

@@ -2,9 +2,10 @@ package txpool
 
 import (
 	"context"
-	"github.com/eth2030/eth2030/core/types"
 	"testing"
 	"time"
+
+	"github.com/eth2030/eth2030/core/types"
 )
 
 func TestSettlePublic(t *testing.T) {
@@ -52,5 +53,24 @@ func TestPublicWaitLifetime(t *testing.T) {
 	next.lookup.markPublicAdmission([]types.Hash{id}, start.Add(time.Hour))
 	if !next.lookup.publicSince[id].Equal(start.Add(time.Hour)) {
 		t.Fatal("stale reinsert")
+	}
+}
+
+func TestPublicPairRecoveryWake(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	wake := make(chan struct{}, 1)
+	if fresh, ok := waitPublicPreparation(ctx, wake, time.Millisecond); !ok || fresh {
+		t.Fatal("timer must not grant another retry")
+	}
+	for _, delay := range []time.Duration{0, time.Hour} {
+		wake <- struct{}{}
+		if fresh, ok := waitPublicPreparation(ctx, wake, delay); !ok || !fresh {
+			t.Fatal("lost inventory change")
+		}
+	}
+	cancel()
+	if _, ok := waitPublicPreparation(ctx, wake, time.Hour); ok {
+		t.Fatal("recovery blocked shutdown")
 	}
 }

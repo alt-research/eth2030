@@ -172,7 +172,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		if e == nil {
 			continue
 		}
-		if !retryPair(e) {
+		if !RetryPublicPair(e) {
 			return stats, publicError(e)
 		}
 		if !now.Before(t.pair.unavailable[lane]) {
@@ -197,7 +197,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		join = append(parts, work[min(count*16, len(work)):]...)
 	}
 	root, err := merge(collector, -1, join)
-	if err != nil && ctx.Err() == nil && retryPair(err) && failures[1-collector] == nil {
+	if err != nil && ctx.Err() == nil && RetryPublicPair(err) && failures[1-collector] == nil {
 		t.pair.unavailable[collector] = time.Now().Add(30 * time.Second)
 		root, err = merge(1-collector, -1, join)
 	}
@@ -211,7 +211,13 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 	return stats, nil
 }
 
-func retryPair(err error) bool {
+// RetryPublicPair classifies recoverable preparation failures. A provider
+// returning an invalid result is unavailable to its caller, but that request
+// must never be redirected to a second lane or retried in the background.
+func RetryPublicPair(err error) bool {
+	if errors.Is(err, v6.ErrInvalidOutput) {
+		return false
+	}
 	return !errors.Is(err, context.Canceled) && !errors.Is(err, v6.ErrRejected) && !errors.Is(err, ErrRejected) &&
 		(errors.Is(err, v6.ErrUnavailable) || errors.Is(err, v6.ErrBounds) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrUnavailable))
 }

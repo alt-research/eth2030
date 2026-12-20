@@ -32,6 +32,9 @@ var (
 	ErrRejected    = errors.New("public8288: invalid public input or proof")
 	ErrUnavailable = errors.New("public8288: provider or verifier unavailable")
 	ErrBounds      = errors.New("public8288: service capacity exceeded")
+	// Keep provider faults distinct from invalid caller inputs. A preparer
+	// must also distinguish a rejected result from a lost transport.
+	ErrInvalidOutput = fmt.Errorf("%w: produced proof failed local verification", ErrUnavailable)
 )
 
 // Config is explicit. Scope is the chain/fork identity chosen by the caller.
@@ -402,7 +405,7 @@ func (c *Client) Prove(ctx context.Context, output, records []byte, children []A
 	if err != nil {
 		if errors.Is(err, ErrRejected) {
 			c.disconnect()
-			return nil, stats, fmt.Errorf("%w: produced proof failed local verification", ErrUnavailable)
+			return nil, stats, ErrInvalidOutput
 		}
 		return nil, stats, err
 	}

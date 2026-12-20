@@ -306,61 +306,91 @@ func (pool *TxPool) ConfigurePublic8288(r *dependency8288.Runner) {
 		pool.publicWake = make(chan struct{}, 1)
 	}
 }
+
+// waitPublicPreparation allows one delayed retry per admission burst.
+// A new wake takes precedence. Always re-snapshot after the wait, so a
+// removed transaction or a different branch never inherits a queued job.
+func waitPublicPreparation(ctx context.Context, wake <-chan struct{}, retry time.Duration) (fresh, ok bool) {
+	var expired <-chan time.Time
+	if retry > 0 {
+		timer := time.NewTimer(retry)
+		defer timer.Stop()
+		expired = timer.C
+	}
+	select {
+	case <-ctx.Done():
+		return false, false
+	case <-wake:
+		return true, true
+	case <-expired:
+		return false, true
+	}
+}
+
 func (pool *TxPool) RunPublic8288(ctx context.Context) {
+	var retry time.Duration
 	for {
-		select {
-		case <-ctx.Done():
+		fresh, ok := waitPublicPreparation(ctx, pool.publicWake, retry)
+		if !ok {
 			return
-		case <-pool.publicWake:
-			if pool.publicRunner.ScheduledPublic() {
-				// Coalesce a burst before taking the immutable snapshot. A continuous
-				// stream must still make progress, and a final build never waits here.
-				quiet, limit := 350*time.Millisecond, 4*time.Second
-				if pool.publicRunner.PairedPublic() {
-					pool.mu.RLock()
-					if pool.frameNumber == 0 {
-						// Let initial RPC and gossip bursts settle together. This
-						// only delays speculative work, never a foreground proof.
-						quiet, limit = 1200*time.Millisecond, 15*time.Second
-					}
-					pool.mu.RUnlock()
-				}
-				if !settlePublic(ctx, pool.publicWake, quiet, limit) {
-					return
-				}
-			}
-			pool.mu.RLock()
-			ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
-			for id := range pool.lookup.mode5Wrappers {
-				ids = append(ids, id)
-			}
-			pool.mu.RUnlock()
-			sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
-			snapshot, e := pool.Public8288Inputs(ids)
-			if e == nil && pool.publicRunner.EconomicPublic() && len(snapshot) > 5 {
-				// Both peers may share an accelerator. On a moving head
-				// coalesce speculative work and re-snapshot after the wait.
+		}
+		retry = 0
+		if pool.publicRunner.ScheduledPublic() {
+			// Coalesce a burst before taking the immutable snapshot. A continuous
+			// stream must still make progress, and a final build never waits here.
+			quiet, limit := 350*time.Millisecond, 4*time.Second
+			if pool.publicRunner.PairedPublic() {
 				pool.mu.RLock()
-				wait := idlePreparationDelay(pool.frameNumber, pool.frameTime, time.Now())
+				if pool.frameNumber == 0 {
+					// Let initial RPC and gossip bursts settle together. This
+					// only delays speculative work, never a foreground proof.
+					quiet, limit = 1200*time.Millisecond, 15*time.Second
+				}
 				pool.mu.RUnlock()
-				if wait > 0 {
-					timer := time.NewTimer(wait)
-					select {
-					case <-ctx.Done():
-						timer.Stop()
-						return
-					case <-timer.C:
-					}
-					select {
-					case pool.publicWake <- struct{}{}:
-					default:
-					}
+			}
+			if !settlePublic(ctx, pool.publicWake, quiet, limit) {
+				return
+			}
+		}
+		pool.mu.RLock()
+		ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
+		for id := range pool.lookup.mode5Wrappers {
+			ids = append(ids, id)
+		}
+		pool.mu.RUnlock()
+		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
+		snapshot, e := pool.Public8288Inputs(ids)
+		if e == nil && pool.publicRunner.EconomicPublic() && len(snapshot) > 5 {
+			// Both peers may share an accelerator. On a moving head
+			// coalesce speculative work and re-snapshot after the wait.
+			pool.mu.RLock()
+			wait := idlePreparationDelay(pool.frameNumber, pool.frameTime, time.Now())
+			pool.mu.RUnlock()
+			if wait > 0 {
+				// A recovery timer must not grant itself another retry on
+				// a moving head. Leave the next wake to fresh admissions.
+				if !fresh {
 					continue
 				}
+				timer := time.NewTimer(wait)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return
+				case <-timer.C:
+				}
+				select {
+				case pool.publicWake <- struct{}{}:
+				default:
+				}
+				continue
 			}
-			if e == nil {
-				if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil && !errors.Is(err, context.Canceled) {
-					slog.Warn("P0 preparation failed, builder will retry", "error", err)
+		}
+		if e == nil {
+			if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("P0 preparation failed, builder will retry", "error", err)
+				if fresh && pool.publicRunner.PairedPublic() && len(snapshot) > 5 && dependency8288.RetryPublicPair(err) {
+					retry = 30 * time.Second
 				}
 			}
 		}

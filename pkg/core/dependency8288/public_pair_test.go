@@ -202,3 +202,56 @@ func TestPublicPairAge(t *testing.T) {
 		t.Fatal("changed authorization order")
 	}
 }
+
+func TestPublicPairBothOfflineAndRestart(t *testing.T) {
+	tree := testPairTree(t)
+	leaves := treeFixture(64)
+	var attempts atomic.Int32
+	offline := func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error) {
+		attempts.Add(1)
+		return nil, v6.Stats{}, v6.ErrUnavailable
+	}
+	tree.pair.secondary = offline
+	for range 2 {
+		if _, err := tree.prepare(context.Background(), nil, leaves, offline); !RetryPublicPair(err) || attempts.Load() != 2 || len(tree.nodes) != 0 {
+			t.Fatal("both offline or cooldown", err, attempts.Load())
+		}
+	}
+	// A restarted tenant uses the same lease but no process-local artifacts.
+	restarted := testPairTree(t)
+	restarted.pair.lease = tree.pair.lease
+	ctx, stop := context.WithTimeout(context.Background(), time.Second)
+	defer stop()
+	if stats, err := restarted.prepare(ctx, nil, leaves, pairProof); err != nil || stats.Trees != 5 {
+		t.Fatal("restart", stats, err)
+	}
+	tree.pair.unavailable = [2]time.Time{}
+	tree.pair.secondary = pairProof
+	if stats, err := tree.prepare(ctx, nil, leaves, pairProof); err != nil || stats.Trees != 5 {
+		t.Fatal("repair or cross-tenant hit", stats, err)
+	}
+}
+
+func TestPublicPairCollectorFailure(t *testing.T) {
+	for _, fault := range []error{v6.ErrInvalidOutput, v6.ErrRejected, context.Canceled, context.DeadlineExceeded, v6.ErrUnavailable} {
+		tree := testPairTree(t)
+		leaves := treeFixture(64)
+		primary := func(ctx context.Context, out, raw []byte, in []v6.Artifact) ([]byte, v6.Stats, error) {
+			if len(in) == 4 {
+				return nil, v6.Stats{}, fault
+			}
+			return pairProof(ctx, out, raw, in)
+		}
+		stats, err := tree.prepare(context.Background(), nil, leaves, primary)
+		switch fault {
+		case context.DeadlineExceeded, v6.ErrUnavailable:
+			if err != nil || stats.Trees != 5 || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) {
+				t.Fatal("lost join", err, stats)
+			}
+		default:
+			if !errors.Is(err, fault) || RetryPublicPair(err) || stats.Trees != 4 || len(tree.nodes) != 4 {
+				t.Fatal("redirected failed verification or cancellation", fault, err, stats)
+			}
+		}
+	}
+}

@@ -1449,3 +1449,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Add opt-in cold preparation and deadline, coverage and byte-aware selection.
 - [x] Verify economic cutoffs, progress, pruning, failure, cancellation and compatibility.
 - [x] Reconcile longer three-GPU mixed runs, finality, signed history and byte savings.
+
+## P3 controlled dual-GPU preaggregation
+
+- [ ] Review P2, the locked statement, timing, wait and recovery boundaries.
+- [ ] Gate parallel preparation, resource admission and deadline scheduling.
+- [ ] Check partial failure, cancellation, independent verification, restart and isolation.
+- [ ] Run concurrent three-GPU Silver and Lighthouse tests and reconcile retention.

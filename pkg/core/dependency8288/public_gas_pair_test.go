@@ -177,3 +177,15 @@ func TestP5WaveAdmission(t *testing.T) {
 		t.Fatal("cold job overlapped", err)
 	}
 }
+
+// Replay slot 732. The old 3.5 s budget abandoned the second pair with
+// 1594472 us left, pushing 16 transactions into a third proposal.
+func TestP5PairWaveBudget(t *testing.T) {
+	first := 1905475 * time.Microsecond
+	if !canStartPair(pairWaveBudget-first) || pairWaveBudget > 3800*time.Millisecond {
+		t.Fatal("lost next-slot margin")
+	}
+	if canStartPair(1700*time.Millisecond-time.Nanosecond) || !canStartPair(1700*time.Millisecond) {
+		t.Fatal("partial RPC budget")
+	}
+}

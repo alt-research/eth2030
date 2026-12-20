@@ -213,7 +213,7 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 			c.covered--
 		}
 	}
-	c.cost = time.Duration([...]int{0, 1250, 1700, 2080, 2650, 3200}[units]) * time.Millisecond
+	c.cost = [...]time.Duration{0, 1250 * time.Millisecond, pairWorkEstimate, 2080 * time.Millisecond, 2650 * time.Millisecond, 3200 * time.Millisecond}[units]
 	c.proofBytes = projectedBytes(sizes, count)
 	return c
 }
@@ -245,8 +245,10 @@ const (
 	publicWaitTarget = 8 * time.Second
 	// One proposal earlier on the four-second P0 stream. Do not
 	// spend a scarce pair slot on a speculative singleton at a loss.
-	pairedLeadAge = 4 * time.Second
-	reducedUnits  = 2
+	pairedLeadAge        = 4 * time.Second
+	reducedUnits         = 2
+	pairWorkEstimate     = 1700 * time.Millisecond
+	pairedTransitReserve = 1250 * time.Millisecond
 )
 
 // Local pool age starts after submission and is sampled before the
@@ -259,7 +261,7 @@ func pairedWaitTarget(start time.Time, stamp uint64) time.Duration {
 		return publicWaitTarget
 	}
 	lead := time.Unix(int64(stamp), 0).Sub(start)
-	return max(pairedLeadAge, publicWaitTarget-lead-1250*time.Millisecond)
+	return max(pairedLeadAge, publicWaitTarget-lead-pairedTransitReserve)
 }
 
 func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
@@ -460,7 +462,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 		}
 	}
 	if timed {
-		slog.Info("P3 wait policy", "timestamp", stamp, "reserve_ms", 1250, "wait_target_ms", target.Milliseconds(), "gas_limit", gasLimitInitial, "gas_required", split.required, "gas_split", best.gasSplit, "unit_limit", limit, "exact", best.exact, "early_origins", best.earlyOrigins, "youngest_early_ms", best.earlyAge.Milliseconds(), "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
+		slog.Info("P3 wait policy", "timestamp", stamp, "reserve_ms", pairedTransitReserve.Milliseconds(), "wait_target_ms", target.Milliseconds(), "gas_limit", gasLimitInitial, "gas_required", split.required, "gas_split", best.gasSplit, "unit_limit", limit, "exact", best.exact, "early_origins", best.earlyOrigins, "youngest_early_ms", best.earlyAge.Milliseconds(), "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
 	}
 	slog.Info("P2 economic selection", "timestamp", stamp, "gas_split", best.gasSplit, "early_origins", best.earlyOrigins, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep

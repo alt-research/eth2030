@@ -4,6 +4,7 @@ import (
 	"github.com/eth2030/eth2030/core/types"
 	"math/big"
 	"testing"
+	"time"
 )
 
 func TestP5WaveGas(t *testing.T) {
@@ -21,15 +22,20 @@ func TestP5WaveGas(t *testing.T) {
 		pool.lookup.Add(tx)
 		ids = append(ids, tx.Hash())
 	}
-	if pool.pairedWaveFits(ids) || !pool.pairedWaveFits(ids[:48]) {
+	now := time.Now()
+	if pool.pairedWaveFits(ids, now) || !pool.pairedWaveFits(ids[:48], now) {
 		t.Fatal("wrong capacity")
 	}
 	pool.config.BlockGasLimit = 3300000
-	if !pool.pairedWaveFits(ids) {
+	if !pool.pairedWaveFits(ids, now) {
 		t.Fatal("missed large wave")
 	}
+	pool.lookup.markPublicAdmission(ids[9:10], now)
+	if !pool.pairedWaveFits(ids, now.Add(4*time.Second-time.Nanosecond)) || pool.pairedWaveFits(ids, now.Add(4*time.Second)) {
+		t.Fatal("stale tail race")
+	}
 	delete(pool.lookup.all, ids[9])
-	if pool.pairedWaveFits(ids) {
+	if pool.pairedWaveFits(ids, now) {
 		t.Fatal("displaced")
 	}
 }

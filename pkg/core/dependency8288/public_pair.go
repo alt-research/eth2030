@@ -136,6 +136,15 @@ func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
 	return claims*72 == total && claims*rawSignatureBytes > t.economy.price(claims)
 }
 
+// Leave 200 ms of the four-second interval unallocated. A 1.9 s
+// first pair still has room for the complete second-pair estimate.
+// Earlier caller deadlines and foreground cancellation always win.
+const pairWaveBudget = pairedLeadAge - 200*time.Millisecond
+
+func canStartPair(remaining time.Duration) bool {
+	return remaining >= pairWorkEstimate
+}
+
 // Share the inventory lease only for one-lane work. Two tenants may
 // each use their assigned primary, without acquiring the other tenant's
 // GPU or starting a cold partner verifier on the critical path. Ordinary
@@ -173,7 +182,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 	if small {
 		// Includes host lease contention. Never retry on another lane or
 		// join in the background on this four-second proposal cadence.
-		timeout = 3500 * time.Millisecond
+		timeout = pairWaveBudget
 	}
 	ctx, cancel := context.WithTimeout(parent, timeout)
 	defer cancel()
@@ -255,7 +264,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		for i := 0; i+1 < len(work); i += 2 {
 			now := time.Now()
 			if t.pair.limit(now) != reducedUnits || now.Before(t.pair.unavailable[0]) ||
-				t.economy.cooling(now) || deadline.Sub(now) < 1700*time.Millisecond {
+				t.economy.cooling(now) || !canStartPair(deadline.Sub(now)) {
 				slog.Info("P5 pair deferred", "completed", calls, "remaining_us", deadline.Sub(now).Microseconds())
 				return stats, nil
 			}
@@ -350,7 +359,7 @@ func RetryPublicPair(err error) bool {
 // independent deadline after a timeout. Never replay the expired selection
 // into the Builder, hold an Engine request open, or touch the signer.
 func (p *publicPair) observeFinal(now time.Time, elapsed, budget time.Duration, timedOut bool) {
-	if !timedOut && (budget <= 0 || elapsed < 1700*time.Millisecond || elapsed < budget-budget/6) {
+	if !timedOut && (budget <= 0 || elapsed < pairWorkEstimate || elapsed < budget-budget/6) {
 		return
 	}
 	p.health.Lock()

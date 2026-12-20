@@ -361,7 +361,7 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
 		snapshot, e := pool.Public8288Inputs(ids)
 		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 3 && len(snapshot) <= 4 &&
-			!pool.pairedWaveFits(ids) {
+			!pool.pairedWaveFits(ids, time.Now()) {
 			continue
 		}
 		if e == nil && pool.publicRunner.EconomicPublic() && len(snapshot) > 5 {
@@ -501,7 +501,7 @@ func idlePreparationDelay(height, stamp uint64, now time.Time) time.Duration {
 
 // Skip speculative pair preparation when even the optimistic next gas
 // limit cannot hold the wave. Never delay foreground execution or import.
-func (pool *TxPool) pairedWaveFits(ids []types.Hash) bool {
+func (pool *TxPool) pairedWaveFits(ids []types.Hash, now time.Time) bool {
 	if len(ids) == 0 || len(ids) > 64 {
 		return false
 	}
@@ -511,6 +511,11 @@ func (pool *TxPool) pairedWaveFits(ids []types.Hash) bool {
 	limit += limit / 1024
 	gap := ^uint64(0)
 	for _, id := range ids {
+		// An old remainder already has foreground priority. Starting
+		// another speculative merge with the new wave races that proposal.
+		if t, ok := pool.lookup.publicSince[id]; ok && now.Sub(t) >= 4*time.Second {
+			return false
+		}
 		tx := pool.lookup.Get(id)
 		if tx == nil {
 			return false

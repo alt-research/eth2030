@@ -77,6 +77,33 @@ class BatchTests(unittest.TestCase):
         keys, groups = load_groups(self.path, 1024, extended=True)
         self.assertEqual((len(keys),len(groups)), (16384,1024))
 
+    def test_report_requires_genesis_gas_binding(self):
+        import hashlib
+        from finalized_report import check_gas
+        raw = json.dumps(dict(gasLimit=hex(3300000))).encode()
+        meta = dict(paired=True, mixed=True, mixed_gas=3300000,
+                    sha256={"genesis.json": hashlib.sha256(raw).hexdigest()})
+        check_gas(meta, raw)
+        for new in [dict(mixed_gas=3000000), dict(paired=False), dict(mixed=False)]:
+            with self.assertRaises(ValueError):
+                check_gas(dict(meta, **new), raw)
+        with self.assertRaises(ValueError):
+            check_gas(meta, raw+b" ")
+
+    def test_matched_genesis_gas(self):
+        from batches import mixed_gas
+        keys, _ = self.load()
+        a, b = dict(alloc={}), dict(alloc={})
+        allocate(a, keys, 0)
+        allocate(b, keys, 0, gas=mixed_gas("3300000", paired=True, mixed=True))
+        self.assertEqual(a["alloc"], b["alloc"])
+        self.assertEqual((a["gasLimit"], b["gasLimit"]), (hex(3000000), hex(3300000)))
+        for p, m, v in [(False, True, "3300000"), (True, False, "3300000"), (True, True, "3300001")]:
+            with self.assertRaises(ValueError):
+                mixed_gas(v, paired=p, mixed=m)
+        with self.assertRaises(ValueError):
+            allocate(dict(alloc={}), keys, 5, gas=3300000)
+
     def test_alloc_and_exact_admission(self):
         keys, groups = self.load()
         genesis = dict(alloc={})

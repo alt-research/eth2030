@@ -117,10 +117,20 @@ def release_offset(batch, wave):
     return 8*(4*cycle+sum(pos >= end for end in (1, 5, 7)))+.25
 
 
-def allocate(genesis, keys, wave=2):
+def mixed_gas(value, *, paired, mixed):
+    if value is None:
+        return None
+    if not paired or not mixed or value not in ("3000000", "3300000"):
+        raise ValueError("gas control requires a paired mixed stream and a known gas limit")
+    return int(value)
+
+
+def allocate(genesis, keys, wave=2, *, gas=None):
     # At 30k proof gas plus the frame floor per user this forces a split
     # across slots even when all groups arrive together.
-    genesis["gasLimit"] = hex({0: 3_000_000, 2: 1_400_000, 5: 2_060_000}[wave])
+    if gas is not None and (wave != 0 or gas not in (3_000_000, 3_300_000)):
+        raise ValueError("unexpected gas control")
+    genesis["gasLimit"] = hex({0: gas or 3_000_000, 2: 1_400_000, 5: 2_060_000}[wave])
     for i, key in enumerate(keys):
         address = f"0x{0xa0000000+i:040x}"
         if address in genesis["alloc"]:

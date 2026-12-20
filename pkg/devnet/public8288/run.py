@@ -490,8 +490,12 @@ with ExitStack() as stack:
         sock, _, _ = start(stack, root, "metal")
     (root / "jwt").write_text(os.urandom(32).hex())
     g = json.loads((corpus / "genesis.json").read_text())
+    if "S3_MIXED_GAS" in os.environ:
+        import batches
+        evidence["mixed_gas"] = batches.mixed_gas(os.environ["S3_MIXED_GAS"], paired=paired,
+                                                  mixed=evidence.get("mixed", False))
     if batch_file is not None:
-        batches.allocate(g, keys, wave)
+        batches.allocate(g, keys, wave, gas=evidence.get("mixed_gas"))
     else:
         g["alloc"]["0x" + "00" * 16 + "82880002"] = {
             "balance": "10000000000000000000",

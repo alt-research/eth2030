@@ -1,5 +1,6 @@
 """Match a closed Mode 1 replay to actual CUDA work on both ELs."""
 import json
+import hashlib
 import re
 import sys
 from collections import Counter
@@ -104,10 +105,20 @@ def preload_roots(engines, genesis):
     return roots
 
 
+def check_gas(setup, raw):
+    gas = setup["mixed_gas"]
+    if (not setup.get("paired") or not setup.get("mixed") or gas not in (3000000, 3300000)
+            or hashlib.sha256(raw).hexdigest() != setup["sha256"]["genesis.json"]
+            or int(json.loads(raw)["gasLimit"], 16) != gas):
+        raise ValueError("unbound gas control")
+
+
 def report(root):
     def data(name):
         return [json.loads(x) for x in (root/name).read_text().splitlines()]
     setup = json.loads((root/"setup.json").read_text())
+    if "mixed_gas" in setup:
+        check_gas(setup, (root/"genesis.json").read_bytes())
     engines = [(root/f"el{i}.log").read_text().splitlines() for i in (1, 2)]
     if setup.get("paired") and not (setup.get("scheduled") and setup.get("economic")):
         raise ValueError("missing paired prerequisites")

@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"io"
 	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
@@ -253,5 +255,63 @@ func TestPublicPairCollectorFailure(t *testing.T) {
 				t.Fatal("redirected failed verification or cancellation", fault, err, stats)
 			}
 		}
+	}
+}
+
+// An abrupt tenant exit must not strand the next preparer behind a stale
+// lease file. Keep the file in place and let the kernel release ownership.
+func TestPublicPairCrashLease(t *testing.T) {
+	const flag = "ETH2030_TEST_PAIR_LEASE"
+	if path := os.Getenv(flag); path != "" {
+		lease := flock.New(path)
+		if ok, err := lease.TryLock(); err != nil || !ok {
+			t.Fatal("child failed to lock", err)
+		}
+		defer lease.Close()
+		if _, err := os.Stdout.Write([]byte{1}); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(30 * time.Second)
+		t.Fatal("parent never stopped child")
+	}
+	tree := testPairTree(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+	child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestPublicPairCrashLease$")
+	child.Env = append(os.Environ(), flag+"="+tree.pair.lease)
+	stdout, err := child.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = child.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		if child.ProcessState == nil {
+			_ = child.Process.Kill()
+			_ = child.Wait()
+		}
+	}()
+	var ready [1]byte
+	if _, err = io.ReadFull(stdout, ready[:]); err != nil || ready[0] != 1 {
+		t.Fatal("tenant readiness", err)
+	}
+	leaves := treeFixture(64)
+	attempt, stop := context.WithTimeout(ctx, 30*time.Millisecond)
+	defer stop()
+	if _, err = tree.prepare(attempt, nil, leaves, pairProof); !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatal("concurrent tenant entered", err)
+	}
+	if err = child.Process.Kill(); err != nil {
+		t.Fatal(err)
+	}
+	if err = child.Wait(); err == nil {
+		t.Fatal("expected interrupted tenant")
+	}
+	if _, err = os.Stat(tree.pair.lease); err != nil {
+		t.Fatal(err)
+	}
+	if stats, err := tree.prepare(ctx, nil, leaves, pairProof); err != nil || stats.Trees != 5 {
+		t.Fatal("stale lease", stats, err)
 	}
 }

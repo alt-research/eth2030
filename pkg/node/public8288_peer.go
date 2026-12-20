@@ -166,7 +166,11 @@ func (m *publicNetwork) run(id string, t p2p.Transport) error {
 				return
 			case raw := <-incoming.messages:
 				incoming.queued.Add(-int64(len(raw)))
-				v, e := publicPeerAdmission(ctx, func() (*dep.VerifiedWrapper, error) {
+				admission := publicPeerAdmission
+				if m.node.dependency8288Runner.PairedPublic() {
+					admission = pairedPeerAdmission
+				}
+				v, e := admission(ctx, func() (*dep.VerifiedWrapper, error) {
 					return m.node.txPool.AdmitPeerDependencyWrapper(ctx, raw, m.node.dependency8288Runner)
 				})
 				if e == nil {
@@ -244,6 +248,44 @@ func publicPeerAdmission(ctx context.Context, admit func() (*dep.VerifiedWrapper
 		return nil, err
 	}
 	return admit()
+}
+
+// Admission is serialized on this connection. The sender cannot tell that
+// a transient local refusal occurred and suppresses duplicates for 30 s.
+// Keep one raw message and re-verify it on the same worker, without reusing
+// the seal, looping on invalid proofs or replaying a journal error.
+func pairedPeerAdmission(ctx context.Context, admit func() (*dep.VerifiedWrapper, error)) (*dep.VerifiedWrapper, error) {
+	started := time.Now()
+	for attempt := 0; ; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		v, err := admit()
+		if err == nil {
+			return v, nil
+		}
+		stateRace := errors.Is(err, txpool.ErrDependencyHeadChanged) || errors.Is(err, txpool.ErrFramePublicNonce)
+		busy := !errors.Is(err, txpool.ErrDependencyAdmission) && (errors.Is(err, dep.ErrBusy) || errors.Is(err, dep.ErrUnavailable))
+		if !stateRace && !busy || errors.Is(err, dep.ErrRejected) {
+			return nil, err
+		}
+		delay := 50 * time.Millisecond
+		if attempt == 0 && errors.Is(err, txpool.ErrDependencyHeadChanged) {
+			delay = 0
+		}
+		if attempt >= 2 || time.Since(started)+delay >= 750*time.Millisecond {
+			slog.Warn("p0dep admission retry exhausted", "attempts", attempt+1, "error", err)
+			return nil, err
+		}
+		slog.Info("p0dep retrying admission", "attempt", attempt+1, "error", err)
+		if delay > 0 {
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(delay):
+			}
+		}
+	}
 }
 
 // scheduledRelay tracks only IDs sent to or received from this connection.

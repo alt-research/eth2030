@@ -190,3 +190,47 @@ func TestPublicScheduledPruneWhileDraining(t *testing.T) {
 		t.Fatal("stalled peer never retried")
 	}
 }
+
+func TestPublic8288PairedPeerRevalidation(t *testing.T) {
+	nonce := errors.Join(txpool.ErrDependencyAdmission, txpool.ErrFramePublicNonce)
+	stale := errors.Join(txpool.ErrDependencyAdmission, txpool.ErrDependencyHeadChanged)
+	journal := errors.Join(txpool.ErrDependencyAdmission, dep.ErrUnavailable)
+	for _, tc := range []struct {
+		first, second, third, want error
+		calls                      int
+	}{
+		{stale, nonce, nil, nil, 3},
+		{nonce, nil, nil, nil, 2},
+		{dep.ErrBusy, nil, nil, nil, 2},
+		{dep.ErrUnavailable, dep.ErrBusy, nil, nil, 3},
+		{nonce, nonce, nonce, nonce, 3},
+		{journal, nil, nil, journal, 1},
+		{dep.ErrRejected, nil, nil, dep.ErrRejected, 1},
+		{txpool.ErrDependencyAdmission, nil, nil, txpool.ErrDependencyAdmission, 1},
+		{dep.ErrBusy, dep.ErrRejected, nil, dep.ErrRejected, 2},
+	} {
+		calls := 0
+		sealed := new(dep.VerifiedWrapper)
+		v, err := pairedPeerAdmission(t.Context(), func() (*dep.VerifiedWrapper, error) {
+			e := []error{tc.first, tc.second, tc.third}[calls]
+			calls++
+			if e != nil {
+				return nil, e
+			}
+			return sealed, nil
+		})
+		if calls != tc.calls || !errors.Is(err, tc.want) || (v == sealed) != (tc.want == nil) {
+			t.Fatalf("%+v calls=%d err=%v", tc, calls, err)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	calls := 0
+	_, err := pairedPeerAdmission(ctx, func() (*dep.VerifiedWrapper, error) {
+		calls++
+		cancel()
+		return nil, dep.ErrBusy
+	})
+	if calls != 1 || !errors.Is(err, context.Canceled) {
+		t.Fatal(calls, err)
+	}
+}

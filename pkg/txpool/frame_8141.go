@@ -20,6 +20,9 @@ import (
 	"github.com/eth2030/eth2030/crypto/bls"
 )
 
+// ErrFramePublicNonce rejects the entire staged wrapper before persistence.
+var ErrFramePublicNonce = errors.New("Frame public nonce must match the current sender nonce")
+
 func frameFeeBumped(old, next *big.Int) bool { return frameFeeBumpedPercent(old, next, PriceBump) }
 func frameFeeBumpedPercent(old, next *big.Int, percent uint64) bool {
 	if old == nil {
@@ -108,7 +111,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 		return nil, errors.New("Frame validation requires a snapshot-capable StateDB")
 	}
 	if !frame.HasKeyedNonces() && frame.Nonce != db.GetNonce(frame.Sender) {
-		return nil, errors.New("Frame public nonce must match the current sender nonce")
+		return nil, ErrFramePublicNonce
 	}
 	budget, err := frame.GasBudget()
 	if err != nil {

@@ -88,7 +88,15 @@ func TestModeOneManifestBinding(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
+		if len(b)*(maxUsers/groupSize) > manifestLimit {
+			t.Fatal("scaled Mode 1 manifest would truncate")
+		}
 		return checkGroups(bytes.NewReader(b))
+	}
+	// A real-sized v6 leaf must fit even at maximum stream length.
+	large, err := dep.EncodePublicWrapper(txs, nil, make([]byte, 170000))
+	if err != nil || check(large) != nil {
+		t.Fatal("large Mode 1 manifest", err)
 	}
 	raw, e := dep.EncodePublicWrapper(txs, nil, []byte{1})
 	if e != nil || check(raw) != nil {

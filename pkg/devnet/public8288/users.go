@@ -18,6 +18,10 @@ const groupSize = 16
 // A long replay can stream 32 inventories without increasing live pool limits.
 const maxUsers = 32768
 
+// Preserve the P4 offline JSON allowance per leaf, including base64,
+// group IDs and public keys. The P0 wire limit still applies per wrapper.
+const manifestLimit = (maxUsers / groupSize) * (360 << 10)
+
 func userCandidate(key []byte, index int) (*types.Transaction, error) {
 	if len(key) != 36 || bytes.Equal(key, make([]byte, 36)) || index < 0 || index >= maxUsers {
 		return nil, fmt.Errorf("invalid user %d", index)
@@ -82,7 +86,7 @@ func checkGroups(in io.Reader) error {
 			Wrapper []byte
 		}
 	}
-	if err := json.NewDecoder(io.LimitReader(in, 360<<20)).Decode(&manifest); err != nil {
+	if err := json.NewDecoder(io.LimitReader(in, manifestLimit)).Decode(&manifest); err != nil {
 		return err
 	}
 	txs, err := users(manifest.Keys)

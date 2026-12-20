@@ -121,7 +121,7 @@ func (p *publicPair) admit(ctx context.Context, lease *flock.Flock, recovery boo
 // A fresh snapshot may have grown after a partial success. Keep a completed
 // pair and combine only the two outstanding leaves on the next wake.
 func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
-	if t.pair == nil || t.economy == nil || len(parts) <= reducedUnits || len(parts) > 2*reducedUnits ||
+	if t.pair == nil || t.economy == nil || len(parts) < reducedUnits || len(parts) > 2*reducedUnits ||
 		t.pair.limit(now) != reducedUnits || t.economy.cooling(now) {
 		return false
 	}
@@ -133,7 +133,18 @@ func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
 		total += len(a.Claims)
 	}
 	claims := len(publicUnion(parts)) / 72
-	return claims*72 == total && claims*rawSignatureBytes > t.economy.price(claims)
+	if claims*72 != total {
+		return false
+	}
+	price := t.economy.price(claims)
+	if len(parts) == reducedUnits {
+		// At the two-input ceiling a third leaf cannot join a cold pair.
+		// Precompute a complete, near-break-even pair once. This is useful
+		// even if no third leaf arrives: the due payload can reuse it.
+		// Do not grant the pair an early or unprofitable inclusion.
+		return claims == 32 && price <= (claims+1)*rawSignatureBytes
+	}
+	return claims*rawSignatureBytes > price
 }
 
 // Leave 200 ms of the four-second interval unallocated. A 1.9 s

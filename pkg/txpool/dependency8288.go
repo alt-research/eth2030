@@ -360,7 +360,7 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		pool.mu.RUnlock()
 		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
 		snapshot, e := pool.Public8288Inputs(ids)
-		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 3 && len(snapshot) <= 4 &&
+		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 2 && len(snapshot) <= 4 &&
 			!pool.pairedWaveFits(ids, time.Now()) {
 			continue
 		}

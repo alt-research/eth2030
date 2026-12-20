@@ -163,7 +163,9 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 	if len(raw) > 0 {
 		raw, work = t.reuseRecords(raw, false)
 	}
-	if len(work) == 1 && len(raw) == 0 || small && len(work) <= reducedUnits {
+	// Two original leaves may be worth staging for a later arrival.
+	// Never fold an already compacted two-input frontier again here.
+	if len(work) == 1 && len(raw) == 0 || small && len(children) > reducedUnits && len(work) <= reducedUnits {
 		return stats, nil
 	}
 	// Stable grouping across pool iteration order. Use a previously completed

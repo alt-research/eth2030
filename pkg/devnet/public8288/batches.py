@@ -55,7 +55,7 @@ def wait_peer(wait, peers, connect):
 
 
 def load_groups(path, count, *, extended=False, leaves=None):
-    if count < 2 or count > (1024 if extended else 64) or count & (count - 1):
+    if count < 2 or count > (2048 if extended else 64) or count & (count - 1):
         raise ValueError("invalid group count or non-power of two")
     groups, keys, seen = [], [], set()
     with path.open("rb") as f:

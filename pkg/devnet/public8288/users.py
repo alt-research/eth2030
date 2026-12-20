@@ -13,8 +13,8 @@ from signed import native_library
 
 
 def generate(base, count, target):
-    if not 16 <= count <= 16384 or count & (count-1):
-        raise ValueError("expected 16..16384 users, power of two")
+    if not 16 <= count <= 32768 or count & (count-1):
+        raise ValueError("expected 16..32768 users, power of two")
     api = runpy.run_path("research/public8288/qualify.py")
     package = base / "n.nupkg"
     api["checked"](package, api["PIN"]["nuget_sha256"])

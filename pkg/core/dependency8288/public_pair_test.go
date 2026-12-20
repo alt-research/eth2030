@@ -78,11 +78,11 @@ func TestPublicPairLaneRecovery(t *testing.T) {
 		lanes := [2]publicProve{pairProof, pairProof}
 		lanes[failed] = unavailable
 		tree.pair.secondary = lanes[1]
-		for _, n := range []int{64, 32} {
+		for _, n := range []int{64, 32, 47, 62, 63} {
 			tree.nodes = nil
 			leaves := treeFixture(n)
 			s, err := tree.prepare(context.Background(), nil, leaves, lanes[0])
-			if err != nil || s.Trees != n/16+1 || tries.Load() != 1 || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) {
+			if err != nil || s.Trees != (n-2)/15+1 || tries.Load() != 1 || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) {
 				t.Fatal(failed, err, s, tries.Load())
 			}
 		}

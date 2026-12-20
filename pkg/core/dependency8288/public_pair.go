@@ -238,7 +238,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		go func() {
 			defer group.Done()
 			for i := lane; i < count; i += 2 {
-				parts[i], failures[lane] = merge(lane, i, work[i*stride:(i+1)*stride])
+				parts[i], failures[lane] = merge(lane, i, work[i*stride:min((i+1)*stride, len(work))])
 				if failures[lane] != nil {
 					break
 				}
@@ -279,12 +279,12 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 			if len(a.Proof) != 0 {
 				continue
 			}
-			parts[i], err = merge(collector, i, work[i*stride:(i+1)*stride])
+			parts[i], err = merge(collector, i, work[i*stride:min((i+1)*stride, len(work))])
 			if err != nil {
 				return stats, publicError(err)
 			}
 		}
-		join = append(parts, work[min(count*16, len(work)):]...)
+		join = append(parts, work[min(count*stride, len(work)):]...)
 	}
 	root, err := merge(collector, -1, join)
 	if err != nil && ctx.Err() == nil && RetryPublicPair(err) && failures[1-collector] == nil {

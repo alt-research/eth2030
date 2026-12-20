@@ -44,6 +44,21 @@ class PairReportTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     check([l.replace(key, value) for l in second])
 
+    def test_two_route_outage(self):
+        first, root = self.fixture(40, True)
+        second, _ = self.fixture(46, True)
+        failure = ["time=2026-12-20T00:00:05Z P3 subtree failed lane=0 index=0",
+                   "time=2026-12-20T00:00:05Z P3 subtree failed lane=1 index=1",
+                   "time=2026-12-20T00:00:06Z P3 preparation elapsed_us=1000000 calls=2 wait_us=1 "
+                   "success=false children=64 compacted=64 trees=0"]
+        def check(extra):
+            return cold_pair([extra+first, second], [root, root])
+        self.assertGreater(check(failure)[0]["retry_delay_us"], 30000000)
+        for source, bad in [("06Z", "13Z"), ("trees=0", "trees=5"), ("calls=2", "calls=1"),
+                            ("lane=0", "lane=1"), ("success=false", "success=true")]:
+            with self.assertRaises(ValueError):
+                check([l.replace(source, bad) for l in failure])
+
     def test_age_exception_requires_selected_due_work(self):
         plan = dict(pool=32, aged=True, estimated_saved=-100)
         block = dict(plan=plan, slot=1, producer=2, signatures=16)

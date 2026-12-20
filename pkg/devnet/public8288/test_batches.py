@@ -1,16 +1,42 @@
 import io
 import base64
 import json
+import socket
 import tempfile
 import unittest
 from pathlib import Path
 from urllib.error import HTTPError
 
+from batches import check_identity, check_ports, require_running
+from unittest.mock import Mock
 from batches import release_offset, allocate, load_groups, paced_reader, scheduled_lookahead_ms, wait_peer, wave_size
 from soak import submit
 
 
 class BatchTests(unittest.TestCase):
+    def test_reject_stale_chain_before_signing(self):
+        with socket.socket() as live:
+            live.bind(("127.0.0.1", 0))
+            live.listen(1)
+            with self.assertRaises(OSError):
+                check_ports(live.getsockname()[1]-28541)
+        child = Mock(pid=123)
+        child.poll.return_value = None
+        require_running(child)
+        child.poll.return_value = 0
+        with self.assertRaises(RuntimeError):
+            require_running(child)
+        prefix = (123).to_bytes(8, "little")+bytes(range(32))
+        self.path.write_bytes(prefix+b"remainder")
+        good = dict(genesis_time="123", genesis_validators_root="0x"+prefix[8:].hex())
+        check_identity(self.path, 123, [good, good])
+        for bad in (dict(good, genesis_time="122"), dict(good, genesis_validators_root="0xff")):
+            with self.assertRaises(ValueError):
+                check_identity(self.path, 123, [good, bad])
+        self.path.write_bytes(prefix[:-1])
+        with self.assertRaises(ValueError):
+            check_identity(self.path, 123, [good, good])
+
     def test_prepared_tree_reserves_more_time_for_previous_envelope(self):
         self.assertEqual(4000-scheduled_lookahead_ms(True), 1800)
         self.assertGreaterEqual(scheduled_lookahead_ms(False)-200, 2200)

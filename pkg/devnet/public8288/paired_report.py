@@ -22,6 +22,21 @@ def cold_pair(engines, roots):
         prep = rows(lines, "P3 preparation")
         nodes = rows(lines, "P3 verified subtree")
         failures = rows(lines, "P3 subtree failed")
+        recovery = None
+        if len(prep) == 2:
+            # Deliberate two-route outage. Both lanes must fail without
+            # producing any work, then one fresh snapshot may be retried.
+            failed, prep = prep[0], prep[1:]
+            lost, failures = failures[:2], failures[2:]
+            recovery = (micros(prep[0])-int(prep[0]["elapsed_us"])
+                        -int(prep[0]["wait_us"])-micros(failed))
+            if (failed["success"] != "false" or failed["children"] != "64"
+                    or failed["compacted"] != "64" or failed["trees"] != "0"
+                    or failed["calls"] != "2" or recovery < 29999000
+                    or {(x["lane"], x["index"]) for x in lost} != {("0", "0"), ("1", "1")}
+                    or any(micros(x) > micros(failed) for x in lost)):
+                raise ValueError("invalid two-route outage recovery")
+            bounds.append((micros(failed)-int(failed["elapsed_us"]), micros(failed)))
         if len(prep) != 1 or len(nodes) != 5:
             raise ValueError("incomplete cold trial")
         p = prep[0]
@@ -70,8 +85,10 @@ def cold_pair(engines, roots):
             raise ValueError("missing two-lane execution")
         lanes.append(dict(wait_us=wait, elapsed_us=elapsed, overlap_us=overlap,
                           repairs=len(failures), root_lane=collector))
-    first, second = sorted(bounds)
-    if first[1] > second[0]+1000:
+        if recovery is not None:
+            lanes[-1]["retry_delay_us"] = recovery
+    ordered = sorted(bounds)
+    if any(a[1] > b[0]+1000 for a, b in zip(ordered, ordered[1:])):
         raise ValueError("overlapping host leases")
     return lanes
 

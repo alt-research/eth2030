@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import json
+import socket
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +11,35 @@ from urllib.error import HTTPError
 
 from signed import wallet
 from soak import observe, submit
+
+
+def check_ports(offset):
+    # A prior run can still be closing its checkpoint interval. Never use
+    # its HTTP responses as readiness signals for the new processes.
+    for i in (1, 2):
+        for port in (28540+i, 28550+i, 30340+i, 25050+i, 29100+10*i):
+            with socket.socket() as probe:
+                probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                probe.bind(("127.0.0.1", offset+port))
+
+
+def require_running(*processes):
+    for proc in processes:
+        if proc.poll() is not None:
+            raise RuntimeError(f"devnet child exited during startup: pid={proc.pid}")
+
+
+def check_identity(genesis_file, genesis_time, beacons):
+    # The first two BeaconState fields are fixed-width in the pinned
+    # Gloas SSZ container. Anchor both beacon APIs to our local genesis.
+    with genesis_file.open("rb") as f:
+        prefix = f.read(40)
+    if len(prefix) != 40 or int.from_bytes(prefix[:8], "little") != genesis_time:
+        raise ValueError("invalid local beacon genesis")
+    root = "0x"+prefix[8:].hex()
+    if len(beacons) != 2 or any(int(b["genesis_time"]) != genesis_time or
+                                b["genesis_validators_root"] != root for b in beacons):
+        raise ValueError("wrong beacon genesis")
 
 
 def wait_peer(wait, peers, connect):

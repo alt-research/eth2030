@@ -498,9 +498,16 @@ with ExitStack() as stack:
                     raise ValueError("fixture wallet conflicts with genesis")
                 g["alloc"][address] = dict(g["alloc"]["0x" + "00" * 16 + "82880002"])
     (root / "genesis.json").write_text(json.dumps(g))
-    el(1)
+    if batch_file is not None:
+        batches.check_ports(offset)
+    leader = el(1)
     follower = el(2)
     genesis = wait(lambda: rpc(1, "eth_getBlockByNumber", "0x0", False))
+    if batch_file is not None:
+        peer_genesis = wait(lambda: rpc(2, "eth_getBlockByNumber", "0x0", False))
+        batches.require_running(leader, follower)
+        if peer_genesis["hash"] != genesis["hash"]:
+            raise ValueError("different execution genesis")
     print("genesis", genesis["hash"], flush=True)
     link()
     header = {
@@ -558,13 +565,16 @@ with ExitStack() as stack:
         dest = root / ("vc1" if idx < 23 else "vc2")
         folder.rename(dest / "validators" / folder.name)
         (root / "vc/secrets" / folder.name).rename(dest / "secrets" / folder.name)
-    bn(1)
+    primary_bn = bn(1)
     observer = bn(2)
     wait(lambda: get(1, "node/identity"))
     wait(lambda: get(2, "node/identity"))
+    if batch_file is not None:
+        batches.require_running(leader, follower, primary_bn, observer)
+        batches.check_identity(net / "genesis.ssz", t, [get(i, "beacon/genesis") for i in (1, 2)])
     connect()
-    vc(1)
-    vc(2)
+    first_vc = vc(1)
+    second_vc = vc(2)
     evidence.update(
         genesis=genesis["hash"],
         genesis_time=t,
@@ -579,6 +589,7 @@ with ExitStack() as stack:
     print("genesis time", t, "delta", t - time.time())
     if batch_file is not None:
         batches.wait_peer(wait, peers, connect)
+        batches.require_running(leader, follower, primary_bn, observer, first_vc, second_vc)
         batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
         sys.exit(0)
     wait(peers)

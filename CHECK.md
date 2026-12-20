@@ -1470,3 +1470,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Couple paired selection to gas capacity, verified coverage and available time.
 - [x] Test awkward residuals, deadline pressure, reduced capacity, recovery and compatibility.
 - [x] Measure three-GPU mixed streams, finality, vote counts and signing-state retention.
+
+## P6 clock steps and small proofs
+
+- [ ] Reconcile host clock changes with the P5 proposer, peer and workload timelines.
+- [ ] Protect the isolated devnet clock and test forward and backward steps without changing deadlines.
+- [ ] Reduce small-proof losses within the paired transaction wait budget and test recovery.
+- [ ] Repeat 32,768 users with three GPUs and verify inclusion, bytes, votes, finality and retained histories.

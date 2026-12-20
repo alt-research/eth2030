@@ -1,0 +1,125 @@
+"""Cross-check P3 background work, foreground plans and transaction latency."""
+import math
+import re
+from datetime import datetime
+
+from economic_report import rows
+
+
+def micros(row):
+    stamp = datetime.fromisoformat(row["time"].replace("Z", "+00:00"))
+    if stamp.tzinfo is None:
+        raise ValueError("missing time zone")
+    return round(stamp.timestamp()*1e6)
+
+
+def cold_pair(engines, roots):
+    """Strict 64-leaf cold trial. Degraded repairs are a separate outcome."""
+    if len(engines) != 2 or len(roots) != 2:
+        raise ValueError("need both cold preparations")
+    bounds, lanes = [], []
+    for lines, root in zip(engines, roots):
+        prep = rows(lines, "P3 preparation")
+        nodes = rows(lines, "P3 verified subtree")
+        failures = rows(lines, "P3 subtree failed")
+        if len(prep) != 1 or len(nodes) != 5:
+            raise ValueError("incomplete cold trial")
+        p = prep[0]
+        elapsed, wait = int(p["elapsed_us"]), int(p["wait_us"])
+        start, end = micros(p)-elapsed, micros(p)
+        bounds.append((start, end))
+        if (p["success"] != "true" or p["children"] != "64" or p["compacted"] != "64"
+                or int(p["calls"]) != root["calls"] or root["calls"] != 5+len(failures)
+                or not 0 < root["elapsed_us"] <= elapsed or wait < 0
+                or root["trees"] != int(p["trees"]) or int(p["trees"]) != sum(int(n["trees"]) for n in nodes)):
+            raise ValueError("inconsistent cold counters")
+        by_index = {int(n["index"]): n for n in nodes}
+        if set(by_index) != set(range(-1, 4)) or by_index[-1]["proof_sha256"] != root["sha256"]:
+            raise ValueError("missing subtree or wrong join")
+        traces = rows(lines, "P0 aggregation timing")
+        spans = []
+        if len({n["proof_sha256"] for n in nodes}) != 5:
+            raise ValueError("duplicate cold proof")
+        for i in range(-1, 4):
+            node = by_index[i]
+            lane, digest = int(node["lane"]), node["proof_sha256"]
+            finish = micros(node)
+            begin = finish-int(node["elapsed_us"])
+            calls = [c for c in traces if c["proof_sha256"] == digest and c["success"] == "true"
+                     and c["ops"] == "AGG3" and c["uploaded"] == "0" and c["small_cpu"] == "false"
+                     and c["trees"] == node["trees"] and begin-1000 <= micros(c) <= finish+1000]
+            if (lane not in (0, 1) or len(calls) != 1 or node["cached"] != "false"
+                    or not re.fullmatch("[0-9a-f]{64}", digest) or int(node["trees"]) <= 0
+                    or (int(node["inputs"]), int(node["claims"])) != ((16, 256) if i >= 0 else (4, 1024))
+                    or not start-1000 <= begin < finish <= end):
+                raise ValueError("unbound CUDA result")
+            if i == -1:
+                join, collector = begin, lane
+            else:
+                spans.append((lane, begin, finish))
+        # Millisecond log timestamps have +/- 1 ms quantization.
+        if max(b for _, _, b in spans) > join+1000:
+            raise ValueError("early join")
+        overlap = sum(max(0, min(b, d)-max(a, c)) for l, a, b in spans if l == 0
+                      for m, c, d in spans if m == 1)
+        if failures:
+            if (len(failures) != 1 or failures[0]["lane"] != "1" or failures[0]["index"] != "1"
+                    or any(l for l, _, _ in spans) or lane):
+                raise ValueError("unexpected degraded route")
+        elif not overlap or any(int(by_index[j]["lane"]) != j % 2 for j in range(4)) or collector:
+            raise ValueError("missing two-lane execution")
+        lanes.append(dict(wait_us=wait, elapsed_us=elapsed, overlap_us=overlap,
+                          repairs=len(failures), root_lane=collector))
+    first, second = sorted(bounds)
+    if first[1] > second[0]+1000:
+        raise ValueError("overlapping host leases")
+    return lanes
+
+
+def plans(interval, engines, genesis):
+    logs = [rows(lines, "P3 wait policy") for lines in engines]
+    for b in interval:
+        plan = b["plan"]
+        if not plan["pool"]:
+            continue
+        opts = [x for x in logs[b["producer"]-1] if int(x["timestamp"]) == genesis+4*b["slot"]]
+        if len(opts) != 1:
+            raise ValueError("missing or duplicate wait policy")
+        kept, due, oldest = (int(opts[0][k]) for k in ("kept", "due_selected", "oldest_due_ms"))
+        if (not 0 <= due <= kept <= plan["pool"] or kept < b.get("signatures", 0)
+                or (oldest != 0 and oldest < 8000) or plan["aged"] != (oldest >= 8000)
+                or due and not plan["aged"] or kept and not due and plan["estimated_saved"] <= 0):
+            raise ValueError("invalid age exception")
+        plan.update(kept=kept, due_selected=due, oldest_due_ms=oldest)
+
+
+def delays(genesis, submitted, canonical, interval):
+    """Measure individual transactions through actual peer envelope import."""
+    stamps = {}
+    for row in submitted:
+        sent, admitted = row["sent"], row["admitted"]
+        if not (math.isfinite(sent) and math.isfinite(admitted) and 0 < sent <= admitted):
+            raise ValueError("invalid submission timestamps")
+        for tx in row["tx"]:
+            stamps[tx] = sent, admitted
+    blocks = {b["block"]: b for b in interval}
+    samples = []
+    for entry in canonical:
+        b = blocks[entry["block"]]
+        slot = genesis+4*b["slot"]
+        for tx in entry["transactions"]:
+            sent, admitted = stamps.pop(tx)
+            if admitted > slot:
+                raise ValueError("admission after target slot")
+            samples.append([(admitted-sent)*1000, (slot-admitted)*1000,
+                            (slot-sent)*1000+b["peer_envelope_import_ms"],
+                            (slot-max(admitted, genesis))*1000+b["peer_envelope_import_ms"]])
+    if stamps or not samples:
+        raise ValueError("missing transaction latency")
+    result = {}
+    for key, values in zip(("rpc", "admission_to_slot", "sent_to_peer", "active_to_peer"), zip(*samples)):
+        data = sorted(values)
+        result[key] = dict(count=len(data), p50=round(data[(len(data)-1)//2], 3),
+                           p95=round(data[math.ceil(len(data)*.95)-1], 3), max=round(data[-1], 3),
+                           over_8s=sum(v > 8000 for v in data), over_12s=sum(v > 12000 for v in data))
+    return result

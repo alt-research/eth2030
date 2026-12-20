@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+import paired_report
 from economic_report import operation, schedule
 from publication import check_publication, peer_publication
 
@@ -107,7 +108,10 @@ def report(root):
         return [json.loads(x) for x in (root/name).read_text().splitlines()]
     setup = json.loads((root/"setup.json").read_text())
     engines = [(root/f"el{i}.log").read_text().splitlines() for i in (1, 2)]
-    result = reconcile(setup, data("submissions"), data("canonical"), data("checkpoints"), engines)
+    if setup.get("paired") and not (setup.get("scheduled") and setup.get("economic")):
+        raise ValueError("missing paired prerequisites")
+    submissions, canonical = data("submissions"), data("canonical")
+    result = reconcile(setup, submissions, canonical, data("checkpoints"), engines)
     if setup.get("preload"):
         if not setup.get("scheduled") or result["users"] != 1024:
             raise ValueError("invalid preload setup")
@@ -123,6 +127,12 @@ def report(root):
         for block in interval:
             block["proposal_delay_ms"] = delays[block["slot"]]
             block.update(peer[block["slot"]])
+        if setup.get("economic"):
+            result["transaction_ms"] = paired_report.delays(setup["genesis_time"], submissions, canonical, interval)
+        if setup.get("paired"):
+            paired_report.plans(interval, engines, setup["genesis_time"])
+            if setup.get("preload"):
+                result["pair"] = paired_report.cold_pair(engines, result["preload_roots"])
     return result
 
 

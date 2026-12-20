@@ -5,6 +5,7 @@ import (
 	"errors"
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
+	"github.com/gofrs/flock"
 	"testing"
 	"time"
 )
@@ -105,13 +106,21 @@ func TestP5WarmPairFailure(t *testing.T) {
 	_, _, children, _, _ := economicGasFixture(t)
 	tree := testPairTree(t)
 	tree.pair.lowCapacity = true
+	calls := 0
+	fail := func(ctx context.Context, claims, raw []byte, in []v6.Artifact) ([]byte, v6.Stats, error) {
+		calls++
+		if calls == 2 {
+			return nil, v6.Stats{}, v6.ErrInvalidOutput
+		}
+		return pairProof(ctx, claims, raw, in)
+	}
 	tree.pair.secondary = func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error) {
-		return []byte{9}, v6.Stats{}, nil
+		t.Fatal("short wave touched the partner")
+		return nil, v6.Stats{}, v6.ErrUnavailable
 	}
-	if _, err := tree.prepare(context.Background(), nil, children, pairProof); err == nil || len(tree.nodes) != 1 {
-		t.Fatal("partner rejection", err)
+	if _, err := tree.prepare(context.Background(), nil, children, fail); err == nil || calls != 2 || len(tree.nodes) != 1 {
+		t.Fatal("partial failure", err, calls)
 	}
-	tree.pair.secondary = pairProof
 	s, err := tree.prepare(context.Background(), nil, children, pairProof)
 	if err != nil || s.Trees != 1 || len(tree.compact(children, true)) != 2 {
 		t.Fatal("partial retry", err)
@@ -125,5 +134,46 @@ func TestP5WarmPairFailure(t *testing.T) {
 	tree.economy.backoff(time.Now())
 	if tree.warmPairs(children, time.Now()) {
 		t.Fatal("cooldown")
+	}
+}
+
+func TestP5WaveAdmission(t *testing.T) {
+	tree := testPairTree(t)
+	p := tree.pair
+	p.lowCapacity = true
+	_, _, leaves, _, _ := economicGasFixture(t)
+	short, stop := context.WithTimeout(context.Background(), 1100*time.Millisecond)
+	defer stop()
+	checkSkip := func(ctx context.Context) {
+		t.Helper()
+		if _, err := tree.prepare(ctx, nil, leaves, pairProof); err != nil || len(tree.nodes) != 0 {
+			t.Fatal("unfunded work", err)
+		}
+	}
+	checkSkip(short)
+	ctx := context.Background()
+	priority := flock.New(p.lease + ".priority")
+	defer priority.Close()
+	if ok, err := priority.TryRLock(); !ok || err != nil {
+		t.Fatal(err)
+	}
+	checkSkip(ctx)
+	if err := priority.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		lease := flock.New(p.lease)
+		defer lease.Close()
+		slot, err := p.waveSlot(lease)
+		if err != nil || slot == nil {
+			t.Fatal("two lanes not available", err)
+		}
+		defer slot.Close()
+	}
+	checkSkip(ctx)
+	cold := flock.New(p.lease)
+	defer cold.Close()
+	if ok, err := cold.TryLock(); ok || err != nil {
+		t.Fatal("cold job overlapped", err)
 	}
 }

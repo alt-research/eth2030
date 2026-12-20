@@ -70,6 +70,37 @@ func TestPublic8288GenesisGate(t *testing.T) {
 	if err := checkPublic8288(&economic, spec.Config, g); err != nil {
 		t.Fatal(err)
 	}
+	paired := economic
+	paired.Public8288Backend = "cuda"
+	paired.Public8288Socket = "/tmp/primary"
+	paired.Public8288PairSocket = "/tmp/secondary"
+	paired.Public8288PairDir = t.TempDir()
+	if err := checkPublic8288(&paired, spec.Config, g); err != nil {
+		t.Fatal(err)
+	}
+	for n := 0; n < 6; n++ {
+		bad := paired
+		switch n {
+		case 0:
+			bad.Public8288Economic = false
+		case 1:
+			bad.Public8288PairSocket = ""
+		case 2:
+			bad.Public8288PairDir = ""
+		case 3:
+			bad.Public8288Backend = "cpu"
+		case 4:
+			bad.Public8288PairSocket = "/tmp/x/../primary"
+		case 5:
+			bad.Public8288Session = ""
+		}
+		if checkPublic8288(&bad, spec.Config, g) == nil {
+			t.Fatal("unguarded paired preparation", n)
+		}
+	}
+	if checkPublic8288(&Config{Public8288PairDir: t.TempDir()}, config.TestConfigHogota, g) == nil {
+		t.Fatal("pair on default chain")
+	}
 	scheduled.Public8288Session = "liv3"
 	if err := checkPublic8288(&scheduled, spec.Config, g); err != nil {
 		t.Fatal(err)

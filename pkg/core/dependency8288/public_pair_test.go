@@ -1,0 +1,204 @@
+package dependency8288
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"net"
+	"os"
+	"path/filepath"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/eth2030/eth2030/core/types"
+	"github.com/gofrs/flock"
+)
+
+func pairProof(ctx context.Context, want, raw []byte, in []v6.Artifact) ([]byte, v6.Stats, error) {
+	if len(raw) != 0 || len(in) < 2 || len(in) > 16 || !bytes.Equal(want, publicUnion(in)) {
+		return nil, v6.Stats{}, v6.ErrRejected
+	}
+	return []byte{42}, v6.Stats{Trees: 1}, ctx.Err()
+}
+func testPairTree(t *testing.T) *publicTree {
+	return &publicTree{economy: new(economicState), pair: &publicPair{
+		lease: filepath.Join(t.TempDir(), "lease"), secondary: pairProof,
+		verify: func(_ context.Context, a v6.Artifact) error {
+			if !bytes.Equal(a.Proof, []byte{42}) {
+				return v6.ErrRejected
+			}
+			return nil
+		},
+	}}
+}
+func TestPublicPairOverlapAndReuse(t *testing.T) {
+	tree := testPairTree(t)
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	var n atomic.Int32
+	barrier := make(chan struct{})
+	prove := func(ctx context.Context, out, raw []byte, in []v6.Artifact) ([]byte, v6.Stats, error) {
+		if n.Add(1) == 2 {
+			close(barrier)
+		}
+		select {
+		case <-ctx.Done():
+			return nil, v6.Stats{}, ctx.Err()
+		case <-barrier:
+		}
+		return pairProof(ctx, out, raw, in)
+	}
+	tree.pair.secondary = prove
+	leaves := treeFixture(64)
+	for i := 0; i < 2; i++ {
+		stats, err := tree.prepare(ctx, nil, leaves, prove)
+		if err != nil || n.Load() != 5 || len(tree.nodes) != 5 || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) || stats.Trees != 5*(1-i) {
+			t.Fatal(i, stats, err, n.Load())
+		}
+	}
+	// A competing branch contains one unseen leaf. No stale statement is a hit.
+	leaves[63] = treeFixture(65)[64]
+	if _, err := tree.prepare(ctx, nil, leaves, prove); err != nil || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) {
+		t.Fatal("reorg", err)
+	}
+}
+
+func TestPublicPairLaneRecovery(t *testing.T) {
+	for failed := range 2 {
+		tree := testPairTree(t)
+		var tries atomic.Int32
+		unavailable := func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error) {
+			tries.Add(1)
+			return nil, v6.Stats{}, v6.ErrUnavailable
+		}
+		lanes := [2]publicProve{pairProof, pairProof}
+		lanes[failed] = unavailable
+		tree.pair.secondary = lanes[1]
+		for _, n := range []int{64, 32} {
+			tree.nodes = nil
+			leaves := treeFixture(n)
+			s, err := tree.prepare(context.Background(), nil, leaves, lanes[0])
+			if err != nil || s.Trees != n/16+1 || tries.Load() != 1 || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) {
+				t.Fatal(failed, err, s, tries.Load())
+			}
+		}
+		tree.pair.unavailable[failed] = time.Time{}
+		tree.nodes = nil
+		tree.pair.secondary = pairProof
+		if _, err := tree.prepare(context.Background(), nil, treeFixture(64), pairProof); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func TestPublicPairRejectAndResume(t *testing.T) {
+	tree := testPairTree(t)
+	leaves := treeFixture(64)
+	tree.pair.secondary = func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error) {
+		return []byte{13}, v6.Stats{}, nil
+	}
+	_, err := tree.prepare(context.Background(), nil, leaves, pairProof)
+	if !errors.Is(err, ErrRejected) || len(tree.nodes) != 2 {
+		t.Fatal("invalid subtree", err, len(tree.nodes))
+	}
+	for _, n := range tree.nodes {
+		if !bytes.Equal(n.Proof, []byte{42}) || len(n.Claims) != 256*72 {
+			t.Fatal("published rejected subtree")
+		}
+	}
+	tree.pair.secondary = pairProof
+	s, err := tree.prepare(context.Background(), nil, leaves, pairProof)
+	if err != nil || s.Trees != 3 || !bytes.Equal(tree.nodes[0].Claims, publicUnion(leaves)) {
+		t.Fatal("failed resume", s, err)
+	}
+}
+
+func TestPublicPairForegroundAndBudget(t *testing.T) {
+	tree := testPairTree(t)
+	lease := flock.New(tree.pair.lease)
+	if ok, err := lease.TryLock(); err != nil || !ok {
+		t.Fatal(err)
+	}
+	defer lease.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 25*time.Millisecond)
+	defer cancel()
+	if _, err := tree.prepare(ctx, nil, treeFixture(64), pairProof); !errors.Is(err, context.DeadlineExceeded) || len(tree.nodes) != 0 {
+		t.Fatal(err)
+	}
+	if err := lease.Unlock(); err != nil {
+		t.Fatal(err)
+	}
+	entered := make(chan struct{}, 2)
+	block := func(ctx context.Context, _, _ []byte, _ []v6.Artifact) ([]byte, v6.Stats, error) {
+		entered <- struct{}{}
+		<-ctx.Done()
+		return []byte{42}, v6.Stats{}, nil
+	}
+	tree.pair.secondary = block
+	done := make(chan error, 1)
+	go func() { _, err := tree.prepare(context.Background(), nil, treeFixture(64), block); done <- err }()
+	for range 2 {
+		select {
+		case <-entered:
+		case <-time.After(time.Second):
+			t.Fatal("missing lane")
+		}
+	}
+	finish := tree.foreground()
+	defer finish()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) || len(tree.nodes) != 0 {
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("failed to drain")
+	}
+	if ok, err := lease.TryLock(); err != nil || !ok {
+		t.Fatal("leaked lease", err)
+	}
+}
+func TestPublicPairSocketAlias(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "a")
+	l, err := net.Listen("unix", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+	alias := filepath.Join(dir, "b")
+	if err := os.Symlink(path, alias); err != nil {
+		t.Fatal(err)
+	}
+	if CheckPublicPair("cuda", path, alias, dir) == nil {
+		t.Fatal("alias permitted")
+	}
+	if err := CheckPublicPair("cuda", path, filepath.Join(dir, "restarting"), dir); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPublicPairAge(t *testing.T) {
+	w, txs, _, _, gas := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	id := txs[63].Hash()
+	ages := map[types.Hash]time.Duration{id: publicWaitTarget - time.Nanosecond}
+	pick := func(ms int) map[types.Hash]bool {
+		return r.PlanPublicTimed(w, txs, 900, gas, time.Now().Add(time.Duration(ms)*time.Millisecond), ages)
+	}
+	if len(pick(1700)) != 0 {
+		t.Fatal("early loss")
+	}
+	ages[id] = publicWaitTarget
+	if got := pick(1650); len(got) != 1 || !got[id] {
+		t.Fatal("oldest promotion", len(got))
+	}
+	if len(pick(500)) != 0 {
+		t.Fatal("aged strict subset skipped prune cost")
+	}
+	if w[0].ids[0] != txs[0].Hash() || w[3].ids[15] != id {
+		t.Fatal("changed authorization order")
+	}
+}

@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"maps"
 	"sort"
 	"time"
 
@@ -161,6 +162,9 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 			return nil, err
 		}
 	}
+	if pool.publicRunner.PairedPublic() {
+		staged.lookup.markPublicAdmission(verified.IDs(), time.Now())
+	}
 	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
 	if pool.publicWake != nil {
 		select {
@@ -241,6 +245,9 @@ func (pool *TxPool) stageMode5Locked() *TxPool {
 	for id, owned := range pool.lookup.mode5Wrappers {
 		staged.lookup.mode5Wrappers[id] = owned
 	}
+	if pool.lookup.publicSince != nil {
+		staged.lookup.publicSince = maps.Clone(pool.lookup.publicSince)
+	}
 	for address, list := range pool.pending {
 		staged.pending[address] = &txSortedList{items: append([]*types.Transaction(nil), list.items...)}
 	}
@@ -308,7 +315,17 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			if pool.publicRunner.ScheduledPublic() {
 				// Coalesce a burst before taking the immutable snapshot. A continuous
 				// stream must still make progress, and a final build never waits here.
-				if !settlePublic(ctx, pool.publicWake, 350*time.Millisecond, 4*time.Second) {
+				quiet, limit := 350*time.Millisecond, 4*time.Second
+				if pool.publicRunner.PairedPublic() {
+					pool.mu.RLock()
+					if pool.frameNumber == 0 {
+						// Let initial RPC and gossip bursts settle together. This
+						// only delays speculative work, never a foreground proof.
+						quiet, limit = 1200*time.Millisecond, 15*time.Second
+					}
+					pool.mu.RUnlock()
+				}
+				if !settlePublic(ctx, pool.publicWake, quiet, limit) {
 					return
 				}
 			}
@@ -349,9 +366,44 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		}
 	}
 }
+
+// Admission time is local monotonic policy state. Never accept it from a
+// peer or serialize it into a journal or a statement. Replay starts a new wait.
+func (l *txLookup) markPublicAdmission(ids []types.Hash, now time.Time) {
+	if l.publicSince == nil {
+		l.publicSince = make(map[types.Hash]time.Time)
+	}
+	for _, id := range ids {
+		if _, ok := l.publicSince[id]; !ok {
+			l.publicSince[id] = now
+		}
+	}
+}
+
+func (pool *TxPool) Public8288TimedInputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, map[types.Hash]time.Duration, error) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	w, err := pool.publicInputsLocked(ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	ages := make(map[types.Hash]time.Duration, len(ids))
+	now := time.Now()
+	for _, id := range ids {
+		if t, ok := pool.lookup.publicSince[id]; ok {
+			ages[id] = max(0, now.Sub(t))
+		}
+	}
+	return w, ages, nil
+}
+
 func (pool *TxPool) Public8288Inputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
 	pool.mu.RLock()
 	defer pool.mu.RUnlock()
+	return pool.publicInputsLocked(ids)
+}
+
+func (pool *TxPool) publicInputsLocked(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
 	var out []*dependency8288.VerifiedWrapper
 	seen := map[*dependency8288.VerifiedWrapper]bool{}
 	for _, id := range ids {

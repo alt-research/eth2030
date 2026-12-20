@@ -145,9 +145,7 @@ func TestEconomicColdAndRecovery(t *testing.T) {
 
 // Price a full root and a gas-forced prune of that same root separately.
 // Digests and frame budgets are real. Dummy proofs only exercise planning.
-func TestEconomicGasLimitedRoot(t *testing.T) {
-	tree := &publicTree{economy: new(economicState)}
-	runner := &Runner{tree: tree}
+func economicGasFixture(t *testing.T) ([]*VerifiedWrapper, []*types.Transaction, []v6.Artifact, uint64, uint64) {
 	var ws []*VerifiedWrapper
 	var txs []*types.Transaction
 	var children []v6.Artifact
@@ -189,6 +187,13 @@ func TestEconomicGasLimitedRoot(t *testing.T) {
 		ws = append(ws, w)
 		children = append(children, w.public.child)
 	}
+	return ws, txs, children, floor, reservation
+}
+
+func TestEconomicGasLimitedRoot(t *testing.T) {
+	tree := &publicTree{economy: new(economicState)}
+	runner := &Runner{tree: tree}
+	ws, txs, children, floor, reservation := economicGasFixture(t)
 	slices.Reverse(ws[2].ids)
 	tree.nodes = []v6.Artifact{{Claims: publicUnion(children), Proof: make([]byte, 206000)}}
 	for _, tc := range []struct {

@@ -2,6 +2,7 @@ package dependency8288
 
 import (
 	"bytes"
+	"cmp"
 	"log/slog"
 	"slices"
 	"sync"
@@ -86,8 +87,8 @@ func (r *Runner) ObservePublicBuild(txs []*types.Transaction, proof []byte, ext 
 }
 
 type economicChoice struct {
-	origins, claims, covered, work, proofBytes int
-	cost                                       time.Duration
+	origins, claims, covered, work, proofBytes, due int
+	cost                                            time.Duration
 }
 
 func (c economicChoice) saved() int { return c.claims*rawSignatureBytes - c.proofBytes }
@@ -102,6 +103,12 @@ func chooseEconomic(options []economicChoice, remaining time.Duration, aged bool
 	var best economicChoice
 	for _, c := range options {
 		if !c.fits(remaining) || (!aged && c.saved() <= 0) {
+			continue
+		}
+		if c.due != best.due {
+			if c.due > best.due {
+				best = c
+			}
 			continue
 		}
 		if best.origins == 0 || c.saved() > best.saved() || (c.saved() == best.saved() && (c.cost < best.cost || c.cost == best.cost && c.origins > best.origins)) {
@@ -213,6 +220,15 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 // PlanPublic never takes IDs from a cached node. The original seals may
 // include mined transactions, so intersect them with the live IDs first.
 func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time) map[types.Hash]bool {
+	return r.PlanPublicTimed(wrappers, txs, stamp, gasLimit, deadline, nil)
+}
+
+// P3 targets a maximum 8 s of voluntary waiting. Reserve the next
+// opportunity for the oldest eligible origins, then use P2 economics.
+// No timing hint authorizes a transaction or overrides a proposal deadline.
+const publicWaitTarget = 8 * time.Second
+
+func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
 	keep := make(map[types.Hash]bool)
 	if !r.EconomicPublic() {
 		return keep
@@ -240,6 +256,29 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 		return keep
 	}
 	sizes, aged := r.tree.economy.snapshot(live, stamp)
+	var oldest time.Duration
+	timed := r.PairedPublic() && ages != nil
+	if timed {
+		wait := make(map[*VerifiedWrapper]time.Duration, len(wrappers))
+		for _, w := range wrappers {
+			o := w.Origin()
+			if o == nil {
+				return keep
+			}
+			for _, id := range o.ids {
+				if _, ok := live[id]; ok && ages[id] >= publicWaitTarget {
+					wait[w] = max(wait[w], ages[id])
+					oldest = max(oldest, ages[id])
+				}
+			}
+		}
+		aged = oldest >= publicWaitTarget
+		if aged {
+			wrappers = slices.Clone(wrappers)
+			slices.SortStableFunc(wrappers, func(a, b *VerifiedWrapper) int { return cmp.Compare(wait[b], wait[a]) })
+		}
+	}
+	due := 0
 	selected := map[types.PublicDependency]bool{}
 	// An exact root cannot be priced as a cache hit when the block must
 	// trim its statement. Reserve each transaction's maximum first, then
@@ -261,13 +300,21 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 		// An origin is sealed in hash order. Respect the Builder's ordering
 		// inside a gas-limited origin without mutating the seal.
 		ids := slices.Clone(o.ids)
-		slices.SortFunc(ids, func(a, b types.Hash) int { return priority[a] - priority[b] })
+		slices.SortFunc(ids, func(a, b types.Hash) int {
+			if timed && ages[a] != ages[b] && max(ages[a], ages[b]) >= publicWaitTarget {
+				return cmp.Compare(ages[b], ages[a])
+			}
+			return priority[a] - priority[b]
+		})
 		for _, id := range ids {
 			b, ok := gas[id]
 			if !ok || b.ExecutionReservation > gasLimit || b.StateReservation > gasLimitInitial {
 				continue
 			}
 			gasLimit -= max(b.Intrinsic, b.CalldataFloor)
+			if timed && ages[id] >= publicWaitTarget {
+				due++
+			}
 			admitted = append(admitted, id)
 			delete(gas, id)
 			for _, row := range live[id] {
@@ -289,6 +336,14 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 			continue
 		}
 		c := r.tree.estimate(children, direct.leaves, selected, sizes, len(cuts))
+		if timed {
+			c.due = due
+			// A different, unfittable old origin cannot grant an exception
+			// to an unrelated unprofitable prefix.
+			if due == 0 && c.saved() <= 0 {
+				continue
+			}
+		}
 		options = append(options, c)
 		if gasLimit < types.DependencyProofGas8288 {
 			break
@@ -305,6 +360,9 @@ func (r *Runner) PlanPublic(wrappers []*VerifiedWrapper, txs []*types.Transactio
 		for _, id := range admitted[:cuts[best.origins-1]] {
 			keep[id] = true
 		}
+	}
+	if timed {
+		slog.Info("P3 wait policy", "timestamp", stamp, "due_selected", best.due, "oldest_due_ms", oldest.Milliseconds(), "kept", len(keep))
 	}
 	slog.Info("P2 economic selection", "timestamp", stamp, "pool", len(live), "origins", best.origins, "claims", best.claims, "covered", best.covered, "units", best.work, "estimated_saved", best.saved(), "aged", aged, "cooling", cooling, "remaining_us", max(0, remaining.Microseconds()), "budget_us", best.cost.Microseconds(), "planning_us", time.Since(start).Microseconds())
 	return keep

@@ -1,0 +1,217 @@
+package dependency8288
+
+import (
+	"bytes"
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"slices"
+	"sync"
+	"time"
+
+	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/gofrs/flock"
+)
+
+// The two clients have separate transport gates and worker lifetimes. Only
+// immutable, locally verified Mode 1 artifacts may cross the second route.
+type publicPair struct {
+	client    *v6.Client
+	secondary publicProve
+	verify    func(context.Context, v6.Artifact) error
+	lease     string
+	// Protected by the tree's single preparer reservation.
+	unavailable [2]time.Time
+}
+
+func (r *Runner) PairedPublic() bool { return r.EconomicPublic() && r.tree.pair != nil }
+
+func CheckPublicPair(backend, primary, secondary, dir string) error {
+	if backend != "cuda" || !filepath.IsAbs(primary) || !filepath.IsAbs(secondary) || filepath.Clean(primary) == filepath.Clean(secondary) || !filepath.IsAbs(dir) {
+		return errors.New("public8288 pair requires two distinct absolute CUDA socket paths and a shared absolute directory")
+	}
+	info, err := os.Stat(dir)
+	if err != nil || !info.IsDir() {
+		return errors.New("public8288 pair admission directory unavailable")
+	}
+	a, e1 := os.Stat(primary)
+	b, e2 := os.Stat(secondary)
+	// Either sidecar may be restarting. Never require a live provider to import.
+	if e1 == nil && a.Mode()&os.ModeSocket == 0 || e2 == nil && b.Mode()&os.ModeSocket == 0 || e1 == nil && e2 == nil && os.SameFile(a, b) {
+		return errors.New("invalid or aliased public8288 pair sockets")
+	}
+	return nil
+}
+
+func NewPairedPublicRunner(cfg v6.Config, secondary, dir string) (*Runner, error) {
+	if cfg.Session == "" {
+		return nil, errors.New("paired preparation requires a v6 session")
+	}
+	if err := CheckPublicPair(cfg.Backend, cfg.Socket, secondary, dir); err != nil {
+		return nil, err
+	}
+	r, err := NewEconomicPublicRunner(cfg)
+	if err != nil {
+		return nil, err
+	}
+	cfg.Socket = secondary
+	// The secondary does not own or evict the primary's persistent cache.
+	cfg.CacheDir = ""
+	client, err := v6.New(cfg)
+	if err != nil {
+		r.Close()
+		return nil, err
+	}
+	r.tree.pair = &publicPair{client: client, secondary: client.Prove, verify: r.public.Verify, lease: filepath.Join(dir, "public8288-preparation.lock")}
+	return r, nil
+}
+
+// A host-local lease limits cooperating ELs to a single cold inventory.
+// It never guards admission, import, or a foreground selection. Process exit
+// releases the kernel lock. No data or authorizations live in the lock file.
+func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, primary publicProve, original int) (stats v6.Stats, err error) {
+	ctx, cancel := context.WithTimeout(parent, 75*time.Second)
+	defer cancel()
+	lease := flock.New(t.pair.lease)
+	defer lease.Close()
+	waiting := time.Now()
+	ok, err := lease.TryLockContext(ctx, 100*time.Millisecond)
+	if err != nil || !ok {
+		if err == nil {
+			err = ErrUnavailable
+		}
+		return stats, publicError(err)
+	}
+	start := time.Now()
+	var calls int
+	defer func() {
+		slog.Info("P3 preparation", "children", original, "compacted", len(work), "wait_us", start.Sub(waiting).Microseconds(), "elapsed_us", time.Since(start).Microseconds(), "calls", calls, "trees", stats.Trees, "success", err == nil)
+	}()
+	lanes := [2]publicProve{primary, t.pair.secondary}
+	var mu sync.Mutex
+	// Max fan-in is 16. Keep each verified child as soon as its call
+	// completes. A later cancellation only discards unfinished work.
+	merge := func(lane, index int, part []v6.Artifact) (v6.Artifact, error) {
+		if len(part) == 1 {
+			return part[0], nil
+		}
+		if err := ctx.Err(); err != nil {
+			return v6.Artifact{}, err
+		}
+		claims := publicUnion(part)
+		mark := time.Now()
+		attempt, end := context.WithTimeout(ctx, 15*time.Second)
+		proof, s, e := lanes[lane](attempt, claims, nil, part)
+		node := v6.Artifact{Claims: claims, Proof: bytes.Clone(proof)}
+		if e == nil && (len(proof) == 0 || len(proof) > MaxProofBytes) {
+			e = v6.ErrRejected
+		}
+		// Prove verifies the proof on its own client. Check partner results
+		// against the collector's independently derived statement as well.
+		if e == nil && lane == 1 {
+			e = t.pair.verify(attempt, node)
+		}
+		if e == nil {
+			e = attempt.Err()
+		}
+		end()
+		mu.Lock()
+		defer mu.Unlock()
+		calls++
+		stats.Trees += s.Trees
+		if e != nil {
+			slog.Warn("P3 subtree failed", "lane", lane, "index", index, "error", e)
+			return v6.Artifact{}, e
+		}
+		t.mu.Lock()
+		defer t.mu.Unlock()
+		if err := ctx.Err(); err != nil {
+			return v6.Artifact{}, err
+		}
+		t.nodes = append([]v6.Artifact{node}, t.nodes[:min(len(t.nodes), maxPreparedNodes-1)]...)
+		slog.Info("P3 verified subtree", "lane", lane, "index", index, "inputs", len(part), "claims", len(claims)/72, "trees", s.Trees, "cached", s.LocalHit, "proof_sha256", fmtHash(proof), "elapsed_us", time.Since(mark).Microseconds())
+		return node, nil
+	}
+	// Each lane runs serially. On transport loss drain both, then repair
+	// only unfinished groups on the surviving lane. Never retry a rejection.
+	// Each merge removes up to 15 inputs. Pass a short tail directly
+	// into the root whenever it fits. Put larger, already-merged nodes
+	// last so recovery of two missing groups needs two calls plus a join.
+	slices.SortStableFunc(work, func(a, b v6.Artifact) int { return cmp.Compare(len(a.Claims), len(b.Claims)) })
+	count := (len(work) - 2) / 15
+	parts := make([]v6.Artifact, count)
+	var failures [2]error
+	var group sync.WaitGroup
+	now := time.Now()
+	for lane := 0; lane < 2; lane++ {
+		if now.Before(t.pair.unavailable[lane]) {
+			failures[lane] = v6.ErrUnavailable
+			continue
+		}
+		group.Add(1)
+		go func() {
+			defer group.Done()
+			for i := lane; i < count; i += 2 {
+				parts[i], failures[lane] = merge(lane, i, work[i*16:min((i+1)*16, len(work))])
+				if failures[lane] != nil {
+					break
+				}
+			}
+		}()
+	}
+	group.Wait()
+	if err := ctx.Err(); err != nil {
+		return stats, err
+	}
+	collector := 0
+	for lane, e := range failures {
+		if e == nil {
+			continue
+		}
+		if !retryPair(e) {
+			return stats, publicError(e)
+		}
+		if !now.Before(t.pair.unavailable[lane]) {
+			t.pair.unavailable[lane] = time.Now().Add(30 * time.Second)
+		}
+		collector = 1 - lane
+	}
+	if failures[collector] != nil {
+		return stats, ErrUnavailable
+	}
+	join := work
+	if count > 0 {
+		for i, a := range parts {
+			if len(a.Proof) != 0 {
+				continue
+			}
+			parts[i], err = merge(collector, i, work[i*16:min((i+1)*16, len(work))])
+			if err != nil {
+				return stats, publicError(err)
+			}
+		}
+		join = append(parts, work[min(count*16, len(work)):]...)
+	}
+	root, err := merge(collector, -1, join)
+	if err != nil && ctx.Err() == nil && retryPair(err) && failures[1-collector] == nil {
+		t.pair.unavailable[collector] = time.Now().Add(30 * time.Second)
+		root, err = merge(1-collector, -1, join)
+	}
+	if err != nil {
+		return stats, publicError(err)
+	}
+	if !bytes.Equal(root.Claims, publicUnion(work)) {
+		return stats, fmt.Errorf("%w: paired statement mismatch", ErrRejected)
+	}
+	slog.Info("P1 prepared recursive selection", "children", original, "calls", calls, "trees", stats.Trees, "elapsed_us", time.Since(start).Microseconds(), "proof_sha256", fmtHash(root.Proof))
+	return stats, nil
+}
+
+func retryPair(err error) bool {
+	return !errors.Is(err, context.Canceled) && !errors.Is(err, v6.ErrRejected) && !errors.Is(err, ErrRejected) &&
+		(errors.Is(err, v6.ErrUnavailable) || errors.Is(err, v6.ErrBounds) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, ErrUnavailable))
+}

@@ -170,6 +170,8 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.BoolVar(&cfg.ExperimentalPublic8288, "experimental.public8288", false, "enable only the independent P0 8141/8288 genesis")
 	fs.StringVar(&cfg.Public8288Package, "public8288.package", "", "pinned v6 LeanPq .nupkg")
 	fs.BoolVar(&cfg.Public8288FreshPipeline, "public8288.fresh-pipeline", false, "P0 devnet control only: start each changed snapshot on PIP3")
+	fs.StringVar(&cfg.Public8288PairSocket, "public8288.pair-socket", "", "experimental second v6 CUDA route for verified Mode 1 preparation")
+	fs.StringVar(&cfg.Public8288PairDir, "public8288.pair-dir", "", "shared local admission directory for tenants of the same CUDA pair")
 	fs.BoolVar(&cfg.Public8288Economic, "public8288.economic", false, "experimental P2 byte-aware selection (requires --public8288.scheduled)")
 	fs.BoolVar(&cfg.Public8288Scheduled, "public8288.scheduled", false, "experimental P1 recursive preparation and slot-aware selection (requires a public8288 session)")
 	fs.StringVar(&cfg.Public8288Session, "public8288.session", "", "experimental v6 sidecar session (liv3 or pip3, default RSM3)")

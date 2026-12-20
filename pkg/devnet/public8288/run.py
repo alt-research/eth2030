@@ -230,6 +230,8 @@ def el(i):
         "--experimental.public8288",
         *(["--public8288.scheduled"] if scheduled == "1" else []),
         *(["--public8288.economic"] if economic == "1" else []),
+        *(["--public8288.pair-socket", sockets / f"pair{i}.sock",
+           "--public8288.pair-dir", pair_dir] if paired else []),
         "--public8288.package",
         base / "n.nupkg",
         "--public8288.socket",
@@ -435,6 +437,13 @@ if scheduled not in ("0", "1") or scheduled == "1" and not batch_file:
 economic = os.environ.get("S3_ECONOMIC", "0")
 if economic not in ("0", "1") or economic == "1" and scheduled != "1":
     raise ValueError("economic selection requires P1 scheduling")
+pair_dir = os.environ.get("S3_PAIR_DIR")
+paired = pair_dir is not None
+if paired:
+    if (economic != "1" or cuda is None or not soak or not Path(pair_dir).is_absolute()
+            or not Path(pair_dir).is_dir()):
+        raise ValueError("S3_PAIR_DIR requires an existing absolute directory and economic CUDA replay")
+    evidence["paired"] = True
 preload = os.environ.get("S3_MODE1_PRELOAD", "0")
 if preload not in ("0", "1") or preload == "1" and (scheduled != "1" or lead < 150 or soak != 64):
     raise ValueError("preload requires P1, 64 groups and at least 150 seconds of lead")

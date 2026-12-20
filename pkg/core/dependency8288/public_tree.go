@@ -16,6 +16,7 @@ import (
 // The tree belongs to one runner (genesis, verifier and revision). Nodes
 // contain verified proof bytes, never authorizations or secret material.
 type publicTree struct {
+	pair    *publicPair
 	economy *economicState
 	mu      sync.Mutex
 	nodes   []v6.Artifact // most recent first
@@ -168,6 +169,9 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 	slices.SortFunc(work, func(a, b v6.Artifact) int { return bytes.Compare(a.Claims, b.Claims) })
 	if len(publicUnion(work)) > maxPreparedClaims*72 {
 		return stats, nil
+	}
+	if t.pair != nil && len(raw) == 0 && len(children) > 0 {
+		return t.preparePaired(ctx, work, prove, len(children))
 	}
 	calls := 0
 	for len(work) > 1 || len(raw) > 0 {

@@ -242,6 +242,9 @@ func (r *Runner) Close() {
 		r.mu.Unlock()
 		r.jobs.Wait()
 		if r.IsPublic() {
+			if r.PairedPublic() {
+				r.tree.pair.client.Close()
+			}
 			r.public.Close()
 			return
 		}

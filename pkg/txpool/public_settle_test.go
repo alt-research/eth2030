@@ -2,6 +2,7 @@ package txpool
 
 import (
 	"context"
+	"github.com/eth2030/eth2030/core/types"
 	"testing"
 	"time"
 )
@@ -31,5 +32,25 @@ func TestEconomicIdleDelay(t *testing.T) {
 		if got := idlePreparationDelay(tc.height, tc.stamp, now); got != time.Duration(tc.seconds)*time.Second {
 			t.Fatal(tc, got)
 		}
+	}
+}
+
+func TestPublicWaitLifetime(t *testing.T) {
+	id := types.Hash{1}
+	p := &TxPool{lookup: newTxLookup()}
+	start := time.Now()
+	p.lookup.markPublicAdmission([]types.Hash{id}, start)
+	next := p.stageMode5Locked()
+	next.lookup.markPublicAdmission([]types.Hash{id}, start.Add(time.Minute))
+	if !next.lookup.publicSince[id].Equal(start) {
+		t.Fatal("duplicate erased age")
+	}
+	next.lookup.Remove(id)
+	if len(next.lookup.publicSince) != 0 || !p.lookup.publicSince[id].Equal(start) {
+		t.Fatal("staged cleanup leaked")
+	}
+	next.lookup.markPublicAdmission([]types.Hash{id}, start.Add(time.Hour))
+	if !next.lookup.publicSince[id].Equal(start.Add(time.Hour)) {
+		t.Fatal("stale reinsert")
 	}
 }

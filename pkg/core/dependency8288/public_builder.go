@@ -48,6 +48,21 @@ func (r *Runner) PreparePublic(ctx context.Context, wrappers []*VerifiedWrapper)
 	if !r.IsPublic() {
 		return stats, ErrUnavailable
 	}
+	if r.PairedPublic() {
+		r.mu.Lock()
+		if r.closed {
+			r.mu.Unlock()
+			return stats, context.Canceled
+		}
+		r.jobs.Add(1)
+		r.mu.Unlock()
+		defer r.jobs.Done()
+		job, cancel := context.WithCancel(ctx)
+		defer cancel()
+		stop := context.AfterFunc(r.ctx, cancel)
+		defer stop()
+		ctx = job
+	}
 	records, children, e := publicInputs(wrappers)
 	if e == nil && r.tree != nil && (len(records) == 0 || len(children) == 0 && len(records) > maxColdChildren*16*5718 && len(records) <= maxPreparedClaims*5718) {
 		return r.tree.prepare(ctx, records, children, r.public.Prove)

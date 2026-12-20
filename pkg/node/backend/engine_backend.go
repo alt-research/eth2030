@@ -664,3 +664,7 @@ func ptrString(s string) *string { return &s }
 func (r *txPoolReader) Public8288Inputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
 	return r.pool.Public8288Inputs(ids)
 }
+
+func (r *txPoolReader) Public8288TimedInputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, map[types.Hash]time.Duration, error) {
+	return r.pool.Public8288TimedInputs(ids)
+}

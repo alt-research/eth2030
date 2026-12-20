@@ -15,6 +15,10 @@ type publicInputPool interface {
 	Public8288Inputs([]types.Hash) ([]*dep.VerifiedWrapper, error)
 }
 
+type publicTimedInputPool interface {
+	Public8288TimedInputs([]types.Hash) ([]*dep.VerifiedWrapper, map[types.Hash]time.Duration, error)
+}
+
 type buildAttempt func(context.Context, bool) (*types.Block, *execution.ProcessResult, error)
 
 // Reserve the end of the lookahead for staging, CL retrieval and publication.
@@ -56,7 +60,12 @@ func limitPublicCandidates(ctx context.Context, runner *dep.Runner, pool TxPoolR
 	}
 	var keep map[types.Hash]bool
 	if !skip {
-		if p, ok := pool.(publicInputPool); ok {
+		if p, ok := pool.(publicTimedInputPool); ok && runner.PairedPublic() {
+			if w, ages, err := p.Public8288TimedInputs(ids); err == nil {
+				deadline, _ := ctx.Deadline()
+				keep = runner.PlanPublicTimed(w, txs, stamp, gasLimit, deadline, ages)
+			}
+		} else if p, ok := pool.(publicInputPool); ok {
 			if w, err := p.Public8288Inputs(ids); err == nil {
 				deadline, _ := ctx.Deadline()
 				if runner.EconomicPublic() {

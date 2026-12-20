@@ -1,0 +1,967 @@
+{
+  "baseline": "0294d3d2dd1b457ed85d978544dc8df2a2b02462",
+  "source": "c076b042796f600355c0a17b627cc9db05393e4a",
+  "lighthouse": "9f57dcd9546bf27775a37c8f61adf0775094a5c1",
+  "compiled": {
+    "target/debug/lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+    "target/debug/lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+    "cl/validator_client/validator_services/src/duties_service.rs": "331a75b15570ee55b334cda32a030427a828a173ce1c9aaf62825a447fb894ae",
+    "clock.py": "cdeef48b477066a700e1e930fdfa6d74ca23cb36e09b68cb9d12d4a3b1ba8cc0"
+  },
+  "locked_sha256": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+  "cuda_revision": "020d0412c51e32bd374d0659f29e8b89d0728979",
+  "bundle": {
+    "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+    "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+    "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb"
+  },
+  "clock": {
+    "samples_retained": 1499,
+    "max_between_retained_ms": 10010.584,
+    "largest_poll_gap_ms": 0,
+    "steps": [],
+    "trace_sha256": "da2a85b1e4aa048496cc6d18c30dfc924a5ded097334fca845e87815a329bd40",
+    "start": 1797778135.5430503,
+    "end": 1797793123.2304285
+  },
+  "tests": {
+    "go-final": "33ebd29c4e549e7c1e6ec17ab03ced0d3057db1833fdbeddf5d66e60a56ab1db",
+    "race": "bc2075fb7afb6bc38bb23b5af7a9faee8296db181c7142bf45c80e10a85d58b5",
+    "vet": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unit-final": "b3ca5c0c80623c1291b3fa1a34668d15e75848ca8db912753ad41dc6aacfec4e",
+    "check.log": "2c9403313cad6d3c06ef55f2ec06c2fa2a1ac97c7179531c0b3732d0193ba68a",
+    "test.log": "ce4079ad0a647809f3a327a2c5b0c2f17287c8c730f7f6d3ec7b753db81dd4b7",
+    "build.log": "e04d83ddab6f4d35fb4bbde209d0e3a3ce02e74ad0d1b0d5d8ce7f2a467a4f4b",
+    "release-go-final": "602fb1d101015b86198127ae68ce1a0c36a0695d5c39032b031fc268bb81ee32",
+    "release-race": "1b74b319086b173ac2077a0ebfa7ae10ed152f172112c8c62b3a26e4c30683c4",
+    "release-unit-final": "7415f4915b014bd713cefd176abafe00ccc7411aa72533d043a15135cca81319",
+    "release-vet": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "release-repeated": "7c71a6e0b8025fd421ef8a721faf57e11713291ae5200506daa889c6a270a47b"
+  },
+  "cases": [
+    {
+      "capture": "p6thin",
+      "gpu": "020d0412c reduced",
+      "peer_groups": 128,
+      "fallback_attempts": 0,
+      "optional_rebuilds": 0,
+      "timeouts": 0,
+      "late_broadcasts": 0,
+      "first_persist_us": [
+        6654,
+        9470
+      ],
+      "signed_history": [
+        "p6thin 1 1 22 28",
+        "p6thin 2 1 10 12"
+      ],
+      "archive_manifest_sha256": "ff880fe5b005beddac653030021ce31d753796aa416f195b3db42fa65d5df0c6",
+      "verified_files": 12,
+      "epochs": [
+        2,
+        13
+      ],
+      "local_genesis_root": "0x2b4e9b6bf0a430659f1bc0485f509c6416342b72b22117d099c944f9531bb088",
+      "chain_file_manifest_sha256": "6d24d4c092822d84aa3b4baed05ed1e6cb6ba91fad1ace66543b0cba239c7d10",
+      "el_revision": "c756d2f4771cf06127415ec322547edb8b05b591",
+      "metrics": {
+        "aggregate_us": {
+          "count": 38,
+          "p50": 1266467,
+          "p95": 1622854,
+          "max": 1683656
+        },
+        "builder_us": {
+          "count": 38,
+          "p50": 1289286,
+          "p95": 1646815,
+          "max": 1706555
+        },
+        "proposal_delay_ms": {
+          "count": 101,
+          "p50": 21.98311,
+          "p95": 36.521115,
+          "max": 48.114344
+        },
+        "peer_block_ms": {
+          "count": 101,
+          "p50": 33,
+          "p95": 56,
+          "max": 69
+        },
+        "peer_envelope_import_ms": {
+          "count": 101,
+          "p50": 74,
+          "p95": 239,
+          "max": 304
+        },
+        "proof_blocks": 38,
+        "last_slot": 101,
+        "positive": 38,
+        "raw_bytes": 11563008,
+        "proof_bytes": 6948944,
+        "saved_bytes": 4614064,
+        "saved_pct": 39.904,
+        "split_groups": 0,
+        "combined_blocks": 38,
+        "widths": {
+          "48": 24,
+          "64": 14
+        },
+        "aggregate_only_us": {
+          "count": 38,
+          "p50": 1266467,
+          "p95": 1622854,
+          "max": 1683656
+        },
+        "aged_losses": 0,
+        "deferred": 38,
+        "planning_us": {
+          "count": 101,
+          "p50": 309,
+          "p95": 590,
+          "max": 756
+        },
+        "residual_bytes": {
+          "count": 38,
+          "p50": 566,
+          "p95": 26504,
+          "max": 26920
+        },
+        "transaction_ms": {
+          "rpc": {
+            "count": 2048,
+            "p50": 30.828,
+            "p95": 46.625,
+            "max": 62.782,
+            "over_8s": 0,
+            "over_12s": 0
+          },
+          "admission_to_slot": {
+            "count": 2048,
+            "p50": 7686.859,
+            "p95": 7723.31,
+            "max": 7723.472,
+            "over_8s": 0,
+            "over_12s": 0
+          },
+          "sent_to_peer": {
+            "count": 2048,
+            "p50": 7912.555,
+            "p95": 7988.915,
+            "max": 8053.902,
+            "over_8s": 64,
+            "over_12s": 0
+          },
+          "active_to_peer": {
+            "count": 2048,
+            "p50": 7881.295,
+            "p95": 7954.878,
+            "max": 8014.291,
+            "over_8s": 16,
+            "over_12s": 0
+          }
+        },
+        "due": 1856,
+        "aged_blocks": 38,
+        "exact_reuse": 0,
+        "preparation_failures": 0,
+        "lane_failures": 0,
+        "retries": 0,
+        "promoted_blocks": 0,
+        "promoted_users": 0,
+        "reduced_slots": 76,
+        "probe_slots": 0,
+        "oldest_due_ms": 4736,
+        "latency_by_limit": {
+          "2": {
+            "count": 2048,
+            "max_ms": 8053.902,
+            "worst_slot": 45,
+            "over_12s": 0,
+            "within_50ms": 0
+          }
+        },
+        "max_payload_slot_wait_ms": 7749.933,
+        "gas_splits": 0,
+        "compacted_blocks": 38,
+        "constrained_savings": 4614064,
+        "sizes": [
+          [
+            48,
+            24
+          ],
+          [
+            64,
+            14
+          ]
+        ],
+        "pair_rounds": {
+          "count": 76,
+          "p50": 1243470,
+          "p95": 2612992,
+          "max": 2972730
+        },
+        "sampled_gas": {
+          "sha256": "0a0c7bf72fddfeb71c09138f05c96b7ed3118f832ee3eac218b35594fc441f35",
+          "genesis": 3300000,
+          "last": 3641744,
+          "height": 101,
+          "first_64": 5
+        },
+        "cpu_masks_checked": 6
+      },
+      "finalized": "0x9a2efd0b5dc16833fe297c33b41a12e3836a0d02e263bcdf48d91de58b74a808",
+      "last_block": "0xfb5889ff2fb5ae290a0fa40df58b5d8dc230188abab7810fe176b95f5e7c0be6",
+      "last_proof": "e5562109e1a5eadfeb00909b297645692863e40681f9745383e1e65831aa5a0c",
+      "report_sha256": "37ad255be58cf142ab156ac93c68466292cb94ae7baf15bb2063e05ab08b1b3c",
+      "accepted": true,
+      "role": "pilot with previously built Lighthouse",
+      "setup": {
+        "el_commit": "c756d2f4771cf06127415ec322547edb8b05b591",
+        "sha256": {
+          "el": "e5c26384acdb14851d37b81363eb60a8cf323468bd86a362898b9f0d8d059d9f",
+          "workload": "26ca392e75b9bab8b19ea7d04f36ce8ffb3630ad2c56ed79c68c7b4e60ed97e8",
+          "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+          "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+          "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+          "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+          "lcli": "f7f37e38da0803f1826d1fc714dd282b5dbee043c59932400504487f7171379b",
+          "lighthouse": "85e5b4c558a1d5112dcb2880ba7c5649c25412c50b37b2abe80e0087e1bde7c0",
+          "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+          "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+          "genesis.ssz": "9ff52aaa7b9ffcdabec9ce65b6607ffc4e5438b66cf34852a6bcb1ace8df35db",
+          "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+          "genesis.json": "03d086d9e8ce7518f6aef75ebc97eb7c9b54d4cc43e1bb5dd6021d2588d9eebb"
+        },
+        "service": "020d0412c51e32bd374d0659f29e8b89d0728979",
+        "groups_sha256": "97221188c971b07f48d092a730d036e915180e35368012786ac49cb13364920b",
+        "genesis": "0x184d1f1622c00edd4d998cb6eb515d0e897b75c8e1dd07647f76e0bab8070986",
+        "genesis_time": 1797778269,
+        "genesis_validators_root": "0x2b4e9b6bf0a430659f1bc0485f509c6416342b72b22117d099c944f9531bb088",
+        "mixed_gas": 3300000,
+        "reduced_tenants": [
+          1,
+          2
+        ],
+        "cpu_split": {
+          "consensus": [
+            0,
+            1,
+            8,
+            9
+          ],
+          "execution": [
+            2,
+            3,
+            4,
+            5,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        "staggered": true,
+        "users": 2048
+      },
+      "digests": {
+        "p6thin-history": "b37b5297c4c21fb869656ea20e0cfb7a33847b01e9e416b174ff1ae77b5a0b89",
+        "p6thin-gas": "0a0c7bf72fddfeb71c09138f05c96b7ed3118f832ee3eac218b35594fc441f35",
+        "p6thin-chain-files": "6d24d4c092822d84aa3b4baed05ed1e6cb6ba91fad1ace66543b0cba239c7d10",
+        "p6thin-remote": "ff880fe5b005beddac653030021ce31d753796aa416f195b3db42fa65d5df0c6",
+        "p6thin-genesis": "4bbded1b1b46128bb334add2c8aa4fe3bfd426553540d185678e288a4637ced5",
+        "result": "37ad255be58cf142ab156ac93c68466292cb94ae7baf15bb2063e05ab08b1b3c"
+      },
+      "gas_samples": 102
+    },
+    {
+      "capture": "p6staged",
+      "gpu": "020d0412c reduced",
+      "peer_groups": 2048,
+      "fallback_attempts": 0,
+      "optional_rebuilds": 0,
+      "timeouts": 0,
+      "late_broadcasts": 0,
+      "first_persist_us": [
+        7324,
+        7390
+      ],
+      "signed_history": [
+        "p6staged 1 1 25 33",
+        "p6staged 2 1 9 11"
+      ],
+      "archive_manifest_sha256": "8f32e040e992e8a2986afc8a09bc1929e2821f90d8015ea7f681cee69b56c078",
+      "verified_files": 12,
+      "epochs": [
+        2,
+        205
+      ],
+      "local_genesis_root": "0xcdf4efc9bdb688e85eb2ac1b8ba202618ef524c36e0225e8225db100c8da6faf",
+      "chain_file_manifest_sha256": "c96f07bf655db0e1bb7c58a49b97687c0f5f809f821c1fc36565d70b08a3828a",
+      "el_revision": "c756d2f4771cf06127415ec322547edb8b05b591",
+      "metrics": {
+        "aggregate_us": {
+          "count": 614,
+          "p50": 1069464,
+          "p95": 1411997,
+          "max": 1639632
+        },
+        "builder_us": {
+          "count": 614,
+          "p50": 1092623,
+          "p95": 1436236,
+          "max": 1662842
+        },
+        "proposal_delay_ms": {
+          "count": 1637,
+          "p50": 17.247487,
+          "p95": 25.868922,
+          "max": 92.013354
+        },
+        "peer_block_ms": {
+          "count": 1637,
+          "p50": 29,
+          "p95": 37,
+          "max": 101
+        },
+        "peer_envelope_import_ms": {
+          "count": 1637,
+          "p50": 64,
+          "p95": 237,
+          "max": 307
+        },
+        "proof_blocks": 614,
+        "last_slot": 1637,
+        "positive": 614,
+        "raw_bytes": 185008128,
+        "proof_bytes": 112226496,
+        "saved_bytes": 72781632,
+        "saved_pct": 39.34,
+        "split_groups": 0,
+        "combined_blocks": 614,
+        "widths": {
+          "48": 408,
+          "64": 206
+        },
+        "aggregate_only_us": {
+          "count": 614,
+          "p50": 1069464,
+          "p95": 1411997,
+          "max": 1639632
+        },
+        "aged_losses": 0,
+        "deferred": 614,
+        "planning_us": {
+          "count": 1637,
+          "p50": 277,
+          "p95": 578,
+          "max": 3110
+        },
+        "residual_bytes": {
+          "count": 614,
+          "p50": 436,
+          "p95": 1220,
+          "max": 27528
+        },
+        "transaction_ms": {
+          "rpc": {
+            "count": 32768,
+            "p50": 29.789,
+            "p95": 43.802,
+            "max": 144.622,
+            "over_8s": 0,
+            "over_12s": 0
+          },
+          "admission_to_slot": {
+            "count": 32768,
+            "p50": 7691.22,
+            "p95": 7722.142,
+            "max": 7723.103,
+            "over_8s": 0,
+            "over_12s": 0
+          },
+          "sent_to_peer": {
+            "count": 32768,
+            "p50": 7930.42,
+            "p95": 7984.927,
+            "max": 8056.928,
+            "over_8s": 208,
+            "over_12s": 0
+          },
+          "active_to_peer": {
+            "count": 32768,
+            "p50": 7899.112,
+            "p95": 7957.054,
+            "max": 8015.897,
+            "over_8s": 16,
+            "over_12s": 0
+          }
+        },
+        "due": 29504,
+        "aged_blocks": 614,
+        "exact_reuse": 0,
+        "preparation_failures": 0,
+        "lane_failures": 0,
+        "retries": 30,
+        "promoted_blocks": 0,
+        "promoted_users": 0,
+        "reduced_slots": 1228,
+        "probe_slots": 0,
+        "oldest_due_ms": 4738,
+        "latency_by_limit": {
+          "2": {
+            "count": 32768,
+            "max_ms": 8056.928,
+            "worst_slot": 1511,
+            "over_12s": 0,
+            "within_50ms": 0
+          }
+        },
+        "max_payload_slot_wait_ms": 7749.952,
+        "gas_splits": 0,
+        "compacted_blocks": 614,
+        "constrained_savings": 72781632,
+        "sizes": [
+          [
+            48,
+            408
+          ],
+          [
+            64,
+            206
+          ]
+        ],
+        "pair_rounds": {
+          "count": 1228,
+          "p50": 1063072,
+          "p95": 2254538,
+          "max": 2763252
+        },
+        "sampled_gas": {
+          "sha256": "076654c29d5dce90b35acf18ae704e10cf98e70d02444e2bb617d3346bfca6d9",
+          "genesis": 3300000,
+          "last": 16303861,
+          "height": 1637,
+          "first_64": 5
+        },
+        "cpu_masks_checked": 6
+      },
+      "finalized": "0xf4062cff17c322f0971111f5df8a523bfc62bb7b992d92a5cbc6ebf2650b242a",
+      "last_block": "0xa5571851bc43d11df17a1115440c1d23a6ad519f31498521dfd92c76325749fb",
+      "last_proof": "b9e4e700fdd28d560ba99c22ff901f7bcb60cdce7d2bfbc6f2db7b91b55ad2c6",
+      "report_sha256": "cc020d22dd77791d45665ee3aef7b842866e718f620b7552a48494dc5b5eddfb",
+      "accepted": true,
+      "role": "staggered",
+      "setup": {
+        "el_commit": "c756d2f4771cf06127415ec322547edb8b05b591",
+        "sha256": {
+          "el": "e5c26384acdb14851d37b81363eb60a8cf323468bd86a362898b9f0d8d059d9f",
+          "workload": "26ca392e75b9bab8b19ea7d04f36ce8ffb3630ad2c56ed79c68c7b4e60ed97e8",
+          "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+          "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+          "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+          "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+          "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+          "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+          "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+          "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+          "genesis.ssz": "5467dcb57aecd4d93062936a8b959469776dbae43bb8d1d4675ceccdd9e94d95",
+          "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+          "genesis.json": "fda1c859a97536f641cb7267a353e99c2938c6fce89c656b433f97a0dbf59b07"
+        },
+        "service": "020d0412c51e32bd374d0659f29e8b89d0728979",
+        "groups_sha256": "69cf2177f1825d54f0884e4c1b6e6cc248023367ba45cc77de505733864e3e39",
+        "genesis": "0xe032b55af5b858b38ad5a28fc8329757c21d89f9ebd001238fda14525d8bef46",
+        "genesis_time": 1797778984,
+        "genesis_validators_root": "0xcdf4efc9bdb688e85eb2ac1b8ba202618ef524c36e0225e8225db100c8da6faf",
+        "mixed_gas": 3300000,
+        "reduced_tenants": [
+          1,
+          2
+        ],
+        "cpu_split": {
+          "consensus": [
+            0,
+            1,
+            8,
+            9
+          ],
+          "execution": [
+            2,
+            3,
+            4,
+            5,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        "staggered": true,
+        "users": 32768
+      },
+      "digests": {
+        "p6staged-history": "11a5e3b263a97fe0f381458f3006d5f76a0287b91a395d07c561661dd3a4b631",
+        "p6staged-gas": "076654c29d5dce90b35acf18ae704e10cf98e70d02444e2bb617d3346bfca6d9",
+        "p6staged-chain-files": "c96f07bf655db0e1bb7c58a49b97687c0f5f809f821c1fc36565d70b08a3828a",
+        "p6staged-remote": "8f32e040e992e8a2986afc8a09bc1929e2821f90d8015ea7f681cee69b56c078",
+        "p6staged-genesis": "cfe4d95a70d71ada021c08dc2b436b58807c9cfcf102935146e2fd13afcc172b",
+        "result": "cc020d22dd77791d45665ee3aef7b842866e718f620b7552a48494dc5b5eddfb"
+      },
+      "gas_samples": 1638
+    },
+    {
+      "accepted": false,
+      "reason": "missing peer admission",
+      "missing": [
+        1106
+      ],
+      "admitted_groups": 2047,
+      "slots": 1640,
+      "proofs": 838,
+      "positive": 391,
+      "proof_bytes": 150109680,
+      "users": 32768,
+      "epochs": [
+        2,
+        206
+      ],
+      "last_root": "0x8019cea9d5e5fa03edfb4decb840004a34feb80219949ca70e8dfa40c9608d15",
+      "max_proposal_ms": 339.367624,
+      "transaction_ms": {
+        "rpc": {
+          "count": 32768,
+          "p50": 32.129,
+          "p95": 276.7,
+          "max": 1030.765,
+          "over_8s": 0,
+          "over_12s": 0
+        },
+        "admission_to_slot": {
+          "count": 32768,
+          "p50": 7681.236,
+          "p95": 7722.336,
+          "max": 11668.241,
+          "over_8s": 304,
+          "over_12s": 0
+        },
+        "sent_to_peer": {
+          "count": 32768,
+          "p50": 7929.773,
+          "p95": 8117.922,
+          "max": 12086.906,
+          "over_8s": 3776,
+          "over_12s": 176
+        },
+        "active_to_peer": {
+          "count": 32768,
+          "p50": 7885.972,
+          "p95": 7982.964,
+          "max": 11992.241,
+          "over_8s": 1456,
+          "over_12s": 0
+        }
+      },
+      "late_batch_slot_ms_rpc_ms": {
+        "710": [
+          571,
+          12050.926,
+          892.84
+        ],
+        "760": [
+          611,
+          12065.937,
+          505.026
+        ],
+        "762": [
+          613,
+          12035.693,
+          43.452
+        ],
+        "850": [
+          683,
+          12086.906,
+          921.685
+        ],
+        "870": [
+          699,
+          12082.912,
+          762.86
+        ],
+        "940": [
+          755,
+          12049.929,
+          892.439
+        ],
+        "960": [
+          771,
+          12062.928,
+          1030.765
+        ],
+        "990": [
+          795,
+          12029.951,
+          824.393
+        ],
+        "1050": [
+          843,
+          12064.924,
+          891.385
+        ],
+        "1106": [
+          887,
+          12015.454,
+          130.44
+        ],
+        "1140": [
+          915,
+          12071.915,
+          790.735
+        ]
+      },
+      "capture": "p6control",
+      "role": "original cadence and gas",
+      "signed_history": [
+        "p6control 1 1 24 31",
+        "p6control 2 1 12 18"
+      ],
+      "setup": {
+        "el_commit": "c756d2f4771cf06127415ec322547edb8b05b591",
+        "sha256": {
+          "el": "e5c26384acdb14851d37b81363eb60a8cf323468bd86a362898b9f0d8d059d9f",
+          "workload": "26ca392e75b9bab8b19ea7d04f36ce8ffb3630ad2c56ed79c68c7b4e60ed97e8",
+          "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+          "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+          "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+          "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+          "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+          "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+          "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+          "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+          "genesis.ssz": "1c5c28dc207c14abb27c167e98ac0b152d3836e301eeee65be2d535c6ffd4137",
+          "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+          "genesis.json": "494c9b987f8c2f5e2968a4ff3e0c6963693b250262d8b93cd34e4e1c7938c94d"
+        },
+        "service": "020d0412c51e32bd374d0659f29e8b89d0728979",
+        "groups_sha256": "69cf2177f1825d54f0884e4c1b6e6cc248023367ba45cc77de505733864e3e39",
+        "genesis": "0x09d6b5e3e1793762714817f2ac8db2532fab68bb36306221db5732b0e18a4379",
+        "genesis_time": 1797785846,
+        "genesis_validators_root": "0xbc5184e1185450b8ba5c6886ac49e153a54ea305f11efd30a3cc0e0b27f523f4",
+        "mixed_gas": 3000000,
+        "reduced_tenants": [
+          1,
+          2
+        ],
+        "cpu_split": {
+          "consensus": [
+            0,
+            1,
+            8,
+            9
+          ],
+          "execution": [
+            2,
+            3,
+            4,
+            5,
+            10,
+            11,
+            12,
+            13
+          ]
+        },
+        "users": 32768
+      },
+      "digests": {
+        "p6control-history": "c9be50fc75710126367109c81e6ebfc28e07c6c17237e29ae19099ba3bad464b",
+        "p6control-gas": "e338fb572a931c699e9d550f94212853a92b0270fc5f09456d0eeef276809fde",
+        "p6control-chain-files": "b0be0d77d5d2b3897faa0b0e295143a5411600f47c408e2103e6f6586d44852b",
+        "p6control-remote": "dc81be4a30e0c6a0537917dda001be4bc23a0589c36339be306fe182d7707368",
+        "p6control-genesis": "9128475a1b9de38097c39719b2b21026105fed245cb3848ff06b72ef295f307e",
+        "result": "1b62ae539b8a46ea62a95a8665a67283afc0d3a6bbf2f1ebe67cafafd4f1d002"
+      },
+      "gas_samples": 1641
+    },
+    {
+      "capture": "p6repeat",
+      "accepted": false,
+      "reason": "Both remote SSH sessions closed. No closed chain or publication audit.",
+      "role": "original cadence after fixes",
+      "source": "c076b042796f600355c0a17b627cc9db05393e4a",
+      "binaries": {
+        "el": "906a3e09edd29bae801f0084f8b28055efd489ccdd20b73f0dea47ace3e54fde",
+        "workload": "bedd4d0a3964989dc0dd94a4aa0e3f5fc15e80caf481de20cacc7986f8bc23c9"
+      },
+      "genesis": "0x09d6b5e3e1793762714817f2ac8db2532fab68bb36306221db5732b0e18a4379",
+      "gas": 3000000,
+      "last_height": 1212,
+      "last_hash": "0xde86979b837325c937c0d054257aba3a255ff49a5fc7ab3444d80f19bdeddcaa",
+      "transactions_observed": 24112,
+      "gas_samples_sha256": "bf0f0e00257e6280a77ca843dcc869654826d439caa38ed5d4d00fc5396a3b96",
+      "groups_sha256": "69cf2177f1825d54f0884e4c1b6e6cc248023367ba45cc77de505733864e3e39"
+    }
+  ],
+  "silver": [
+    {
+      "genesis": 1797778454,
+      "slots": 7168,
+      "positions": 43008,
+      "blocks": 7170,
+      "cuda": {
+        "replies": 7339,
+        "trees": 7852,
+        "reconnect_slots": [],
+        "slowest_ms": 301.811,
+        "minimum_margin_ms": 108.253,
+        "adjustment_ms": [
+          -74,
+          461
+        ]
+      },
+      "duties": {
+        "genesis_complete_us": 868533,
+        "latest_complete_us": 868533,
+        "max_preferences_per_slot": 2,
+        "aggregate_headers": 28672,
+        "payload_publications": 42873
+      },
+      "latest_ack_us": {
+        "Attestations": 606938,
+        "AggregateHeaders": 1721290,
+        "PayloadAttestations": 1608628
+      },
+      "capture": "cuda-p6-clock1",
+      "checkpoints": [
+        2,
+        225
+      ],
+      "guards": {
+        "keys": 192,
+        "records": 1344,
+        "snapshots": [
+          34,
+          7330
+        ]
+      },
+      "checks": [
+        34,
+        68,
+        259,
+        516,
+        1028,
+        1539,
+        2051,
+        2563,
+        3076,
+        3588,
+        4100,
+        4611,
+        5123,
+        5636,
+        6148,
+        6659,
+        7171,
+        7330
+      ],
+      "finality_tail": {
+        "last_epoch": 225,
+        "root": "0x7c78f29892beb6dd52a7daea75ca39dd8141749d4ae6863d284f8c76e1d5dbc4",
+        "checkpoint_slot": 7200,
+        "matching_slots": 7201,
+        "total_consecutive_epochs": 224
+      },
+      "stopped_transition": {
+        "preference_slots": [
+          7330,
+          7333
+        ],
+        "checked": 1344,
+        "increased": 45
+      },
+      "devices": {
+        "Tesla P40 #0": {
+          "samples": 7489,
+          "active": 710,
+          "first": "2026/12/20 22:49:02.191",
+          "peak": 76,
+          "trace_sha256": "2abf02c7852c0317c49eced00f027449090a6f210dc793878fb3c1aac32087f8",
+          "last": "2026/12/21 02:58:48.578"
+        },
+        "Tesla P40 #1": {
+          "samples": 7489,
+          "active": 476,
+          "first": "2026/12/20 22:49:02.191",
+          "peak": 23,
+          "trace_sha256": "2abf02c7852c0317c49eced00f027449090a6f210dc793878fb3c1aac32087f8",
+          "last": "2026/12/21 02:58:48.578"
+        },
+        "NVIDIA GeForce RTX 2080 Ti #0": {
+          "samples": 7489,
+          "active": 3809,
+          "first": "2026/12/20 22:49:02.162",
+          "peak": 12,
+          "trace_sha256": "667541f82fbd8d4036a49b7c2986e7a7a63731bbcb6236a86984ed9c0be624c0",
+          "last": "2026/12/21 02:58:49.614"
+        }
+      },
+      "stopped_slot": 7333,
+      "evidence": {
+        "complete.json": "2802b72faaae337375d080e2f67a907129ef168c89b67e67c9cca5b62f5ab707",
+        "guest-files": "d34f099cdfa17aae29eec5dade03eb669d7b02c79ab5a12456a8dda140bf3c6f",
+        "opt-start": "905bbd490563592f46c701b811ba74e73c5de8f2489deab136cfa2b35db74958",
+        "silver-7168.json": "e827171b87ae125638390c97e053a07f5c77d6e5d8f7eb423c67d9e8ae9e7784"
+      },
+      "trace": {
+        "final-ledger": "e05c650cb041f80450d0b4b261e35efddb94c97c03aa1a10b60473699466a03e",
+        "watch": "adb65f04a39f584bc9cf8464245adb662ba2476a4c2e18503414f938abcd70a5",
+        "receipts": "f6b723ffd882777a004bc404905fac408da0b31f751ab9d689bb8d92b5e1ae7c",
+        "ledger7167": "6777b1ea540f9f5d02d95b07d2fb183b73c5f48ac08ef35bfec9528c98449485"
+      },
+      "binaries": {
+        "silver": "dce2330533bbc42ff29ef53815b8de5c4339831d323c8bb249363041d819e3d0",
+        "silver-vc": "caa2e04e15aca5ed029b8f222fdc4cf1ba4741b393e4e06a2675aa2517ace971",
+        "silver-peer": "c6988ddcfcbd6515ffda9ff663bf45088dc0f39f85159d6d31bb4c2c48c9a3ea"
+      },
+      "retention": {
+        "prior-before": [
+          "7872",
+          "192889fa1fda357d8084f72255c1d59e91848bd0a955ef5f36224b04d5a64996  -"
+        ],
+        "before-reset": [
+          "8064",
+          "ed437a8309062a7e6de021bfbd1419f3aa1866004b52d44675e14249534c817a  -"
+        ],
+        "old-after": [
+          "3517 38c2bcead52b93e77f8a048a57302c7a1abf4f6d5d88cd3ce86269a2da116ff1"
+        ]
+      }
+    },
+    {
+      "genesis": 1797793268,
+      "slots": 2400,
+      "positions": 14400,
+      "blocks": 2402,
+      "cuda": {
+        "replies": 2461,
+        "trees": 2644,
+        "reconnect_slots": [],
+        "slowest_ms": 269.654,
+        "minimum_margin_ms": 173.032,
+        "adjustment_ms": [
+          35,
+          152
+        ]
+      },
+      "duties": {
+        "genesis_complete_us": 799747,
+        "latest_complete_us": 799747,
+        "max_preferences_per_slot": 2,
+        "aggregate_headers": 9600,
+        "payload_publications": 14354
+      },
+      "latest_ack_us": {
+        "Attestations": 589511,
+        "AggregateHeaders": 1599549,
+        "PayloadAttestations": 1592779
+      },
+      "capture": "cuda-p6-clock2",
+      "checkpoints": [
+        2,
+        76
+      ],
+      "guards": {
+        "keys": 192,
+        "records": 1344,
+        "snapshots": [
+          35,
+          2543
+        ]
+      },
+      "checks": [
+        35,
+        68,
+        260,
+        515,
+        1028,
+        1540,
+        2052,
+        2543
+      ],
+      "finality_tail": {
+        "last_epoch": 76,
+        "root": "0xaa2e4b4b2bca3d3a2529a0c83c6bc021795c95504e791b66112e921c8c7ba88d",
+        "checkpoint_slot": 2432,
+        "matching_slots": 2433,
+        "total_consecutive_epochs": 75
+      },
+      "stopped_transition": {
+        "preference_slots": [
+          2543,
+          2565
+        ],
+        "checked": 1344,
+        "increased": 114
+      },
+      "devices": {
+        "Tesla P40 #0": {
+          "samples": 2537,
+          "active": 224,
+          "first": "2026/12/21 02:59:55.205",
+          "peak": 76,
+          "trace_sha256": "44881c931cbd85b3814f69810462c2efd01a4901f30cdabd1dd06e0b433488a9",
+          "last": "2026/12/21 04:24:30.586"
+        },
+        "Tesla P40 #1": {
+          "samples": 2537,
+          "active": 141,
+          "first": "2026/12/21 02:59:55.205",
+          "peak": 23,
+          "trace_sha256": "44881c931cbd85b3814f69810462c2efd01a4901f30cdabd1dd06e0b433488a9",
+          "last": "2026/12/21 04:24:30.586"
+        },
+        "NVIDIA GeForce RTX 2080 Ti #0": {
+          "samples": 2549,
+          "active": 1229,
+          "first": "2026/12/21 02:59:55.220",
+          "peak": 12,
+          "trace_sha256": "f6992bef5f905e27a31ea3afdeda6455c8a15cdd4f3a6f5dc9f057d09c976881",
+          "last": "2026/12/21 04:24:54.502"
+        }
+      },
+      "stopped_slot": 2565,
+      "evidence": {
+        "complete.json": "24bdbff9aa6d37746798f8e4e35148267e10ed4d316a2e7d7ae7ae4aeb0d4460",
+        "guest-files": "ab6717bd1d8f02e81d3355ee5d5f8c79647fab95a4a06e63beaa58a22bafa944",
+        "opt-start": "905bbd490563592f46c701b811ba74e73c5de8f2489deab136cfa2b35db74958",
+        "silver-2400.json": "ed929f5397ca52dac1e8fe97f2ff4a3cd9ce421b84a0b56db7b25f8df03ca479"
+      },
+      "trace": {
+        "final-ledger": "5e166ca45d112e3a97c87bc647537f8789e28fc5686cdae34b7421225108be98",
+        "watch": "5debed409b233490db863f5f7d5b73b1059451e4f02fae7f1c931e440ee499b3",
+        "receipts": "0915858723aac99a213bba758256b00c16925b574aae3c80a74c09241c32959b",
+        "ledger2399": "119b9f626c4bdeb08f9d8f9e6f0557cafe0fac2c995ae86d1495938e3c1b55d3"
+      },
+      "binaries": {
+        "silver": "dce2330533bbc42ff29ef53815b8de5c4339831d323c8bb249363041d819e3d0",
+        "silver-vc": "caa2e04e15aca5ed029b8f222fdc4cf1ba4741b393e4e06a2675aa2517ace971",
+        "silver-peer": "c6988ddcfcbd6515ffda9ff663bf45088dc0f39f85159d6d31bb4c2c48c9a3ea"
+      },
+      "retention": {
+        "prior-before": [
+          "8064",
+          "ed437a8309062a7e6de021bfbd1419f3aa1866004b52d44675e14249534c817a  -"
+        ],
+        "before-reset": [
+          "8256",
+          "cd4c3c49eeea20b6855855a57981223e1716b069081718d0032a3d8292b663ef  -"
+        ],
+        "old-after": [
+          "3612 153cb1fcb769dd65cda55aaea8f5ad13f624f082fabad2e7dfd2d501c24d4dd7"
+        ]
+      },
+      "partial": true
+    }
+  ]
+}

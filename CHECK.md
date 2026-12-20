@@ -1473,9 +1473,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## P6 clock steps and small proofs
 
-- [ ] Reconcile host clock changes with the P5 proposer, peer and workload timelines.
-- [ ] Protect the isolated devnet clock and test forward and backward steps without changing deadlines.
-- [ ] Reduce small-proof losses within the paired transaction wait budget and test recovery.
-- [ ] Repeat 32,768 users with three GPUs and verify inclusion, bytes, votes, finality and retained histories.
-- [ ] Reproduce the sparse control admission stall at slot 683 and repeat the complete stream after correcting the projected wait.
-- [ ] Check the missing peer admission for group 1106 and test bounded revalidation during head changes and verifier contention.
+- [x] Reconcile host clock changes with the P5 proposer, peer and workload timelines.
+- [x] Protect the isolated devnet clock and test forward and backward steps without changing deadlines.
+- [x] Reduce small-proof losses within the paired transaction wait budget and test recovery.
+- [x] Repeat 32,768 users with three GPUs and verify inclusion, bytes, votes, finality and retained histories.
+- [x] Reproduce the slot 683 admission stall and correct the projected wait.
+- [ ] Complete both 32,768-user streams on c076b042 after fleet recovery. The interrupted control reached height 1,212.
+- [x] Check the missing peer admission for group 1106 and test bounded revalidation during head changes and verifier contention.

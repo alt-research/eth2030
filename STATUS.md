@@ -1,3 +1,9 @@
+## 2026-12-21 · P6 Public8288 timing and small proofs
+
+The [P6 review](docs/reviews/public8288-p6-clock.md) and [capture digests](docs/reviews/public8288-p6-clock.json) distinguish the completed staggered run from the failed sparse control and interrupted repeat. On c756d2f4 with Lighthouse 9f57dcd95, the staggered 32,768-user run saved 39.340% with 614 profitable proofs, 1.412 s foreground p95 and an 8.057 s maximum peer wait. The sparse control finalized all transactions but missed one peer admission and had 176 waits over 12 s. Its small blocks can still expand. Silver recorded 43,008/43,008 positions with consecutive finality through epoch 225. Neither complete run observed a 5 ms host step. The forward steps were tested with a manual clock.
+
+Qualification of c076b042 remains open. The repeat lost both GPU hosts at EL height 1,212 after the age and bounded peer revalidation fixes. The second Silver network has an audited 2,400-slot prefix. Local signing and chain snapshots were preserved, with 8,256 leaf histories retained. Retrieve remote records after reconnection and repeat both full streams before release. SDK022, legacy 8288, P0 pins and defaults remain unchanged.
+
 ## 2026-12-20 · P5 paired gas and proof scheduling
 
 The [P5 review](docs/reviews/public8288-p5-gas.md) and [capture digests](docs/reviews/public8288-p5-gas.json) cover gas-aware paired selection, early preparation, aged tails and worker recovery. Two fresh 8,192-user streams on `87419a2a` saved 17.122% and 16.973% in aggregate signature bytes. Every transaction reached the peer within 8 s. Small deadline-driven proofs can still expand. Silver recorded all 47,616 vote positions over 7,936 slots and finalized through epoch 249. Earlier 16,384 and 32,768-user trials each failed one publication limit near a host clock step. The final revision still needs a full-size repeat across a clock step. Prior histories, SDK022, legacy 8288, P0 and the default route remain unchanged.

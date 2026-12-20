@@ -36,6 +36,7 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
         raise ValueError("missing peer admission")
     builders = [records(log, "P0 builder timing") for log in logs]
     traces = [records(log, "P0 aggregation timing") for log in logs]
+    subtrees = [records(log, "P3 verified subtree") for log in logs]
     accepted = [{r["blockHash"] for r in records(log, "engine_newPayload: accepted")} for log in logs]
     samples = []
     locations = [set() for _ in rows]
@@ -52,7 +53,10 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
         calls = [a for a in traces[i] if a["proof_sha256"] == k and a["success"] == "true"
                  and a.get("stage") != "recovery"]
         kind = "aggregate"
-        if setup.get("mixed") or setup.get("economic"):
+        if setup.get("paired") and setup.get("mixed") and len(calls) == 2:
+            call, kind = paired_report.paired_trace(calls, subtrees[i], timing, len(b["transactions"]))
+            calls = [call]
+        elif setup.get("mixed") or setup.get("economic"):
             kind = operation(calls, b, rows)
         elif (len(calls) != 1 or calls[0]["ops"] != "AGG3" or int(calls[0]["trees"]) <= 0
                 or calls[0]["small_cpu"] != "false" or int(calls[0]["uploaded"]) != 0):

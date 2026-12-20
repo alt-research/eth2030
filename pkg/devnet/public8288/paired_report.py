@@ -13,6 +13,35 @@ def micros(row):
     return round(stamp.timestamp()*1e6)
 
 
+def paired_trace(calls, subtrees, timing, count):
+    """Bind one prepared pair and one foreground call to a single proof."""
+    if len(calls) != 2:
+        raise ValueError("ambiguous paired trace")
+    key = timing["proof_sha256"]
+    nodes = [n for n in subtrees if n["proof_sha256"] == key]
+    if (len(nodes) != 1 or int(nodes[0]["inputs"]) != 2 or int(nodes[0]["claims"]) != count
+            or count != 32 or any(x["proof_sha256"] != key or x["small_cpu"] != "false"
+                                  or x["uploaded"] != "0" for x in calls)):
+        raise ValueError("unbound prepared pair")
+    node = nodes[0]
+    first, last = calls
+    if (first["ops"] != "AGG3" or int(first["trees"]) <= 0
+            or last["ops"] != '""' or int(last["trees"]) != 0
+            or micros(first) >= micros(last)):
+        raise ValueError("expected one CUDA aggregation and one reuse")
+    # The tree may consume a result already produced in the foreground.
+    # Never attribute such a later cache hit to the earlier build.
+    if node["cached"] == "true":
+        if (last.get("local_hit") != "true" or node["trees"] != "0"
+                or not micros(first) <= micros(timing) < micros(last) <= micros(node)):
+            raise ValueError("invalid post-build cache hit")
+        return first, "aggregate"
+    if (node["cached"] != "false" or node["trees"] != first["trees"]
+            or not micros(first) <= micros(node) < micros(last) <= micros(timing)):
+        raise ValueError("invalid verified subtree reuse")
+    return last, "verified_subtree"
+
+
 def cold_pair(engines, roots):
     """Strict 64-leaf cold trial. Degraded repairs are a separate outcome."""
     if len(engines) != 2 or len(roots) != 2:
@@ -154,7 +183,7 @@ def plans(interval, engines, genesis, submissions=(), canonical=(), reduced=()):
             if len(groups) < early:
                 raise ValueError("early selection lacks independent origins")
             plan.update(youngest_early_ms=youngest)
-        exact = (opts[0].get("exact") == "true" and b.get("operation") == "verified_leaf"
+        exact = (opts[0].get("exact") == "true" and b.get("operation") in ("verified_leaf", "verified_subtree")
                  and plan.get("units") == 1 and kept == b.get("signatures"))
         if limit not in (0, 2, 5) or not 0 <= plan.get("units", 0) <= limit and not exact:
             raise ValueError("unbounded recovery selection")

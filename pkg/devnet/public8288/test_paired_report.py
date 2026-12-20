@@ -1,9 +1,25 @@
 import unittest
 
-from paired_report import cold_pair, delays, plans
+from paired_report import cold_pair, delays, paired_trace, plans
 
 
 class PairReportTests(unittest.TestCase):
+    def test_paired_trace_order_and_binding(self):
+        def row(n, **kw):
+            return dict(time=f"2026-12-20T00:00:0{n}Z", proof_sha256="a"*64, **kw)
+
+        first = row(1, trees="3", small_cpu="false", uploaded="0", ops="AGG3")
+        last = row(4, trees="0", small_cpu="false", uploaded="0", ops='""', local_hit="true")
+        node = row(2, inputs="2", claims="32", trees="3", cached="false")
+        check = lambda nodes, end=5: paired_trace([first, last], nodes, row(end), 32)
+        self.assertEqual(check([node]), (last, "verified_subtree"))
+        after = row(6, inputs="2", claims="32", trees="0", cached="true")
+        self.assertEqual(check([after], 3), (first, "aggregate"))
+        for bad in ([], [node, node], [dict(node, proof_sha256="b"*64)],
+                    [dict(node, claims="31")], [dict(node, trees="4")], [after]):
+            with self.assertRaises(ValueError):
+                check(bad)
+
     def fixture(self, offset, degraded=False):
         def clock(s):
             return f"time=2026-12-20T00:00:{s+offset:02d}Z"

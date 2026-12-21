@@ -1480,3 +1480,11 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Reproduce the slot 683 admission stall and correct the projected wait.
 - [ ] Complete both 32,768-user streams on c076b042 after fleet recovery. The interrupted control reached height 1,212.
 - [x] Check the missing peer admission for group 1106 and test bounded revalidation during head changes and verifier contention.
+
+## Public8288 offline development before joint qualification
+
+- [ ] Enforce the full-stream wait bound and bind both controls to recorded arrivals.
+- [ ] Review paired scheduling for sparse and burst workloads, gas-limited tails and outages.
+- [ ] Add a reproducible irregular arrival stream and fault tests for paired worker recovery.
+- [ ] Package reproducible interoperability, service and public demonstration checks for the joint run.
+- [ ] Run local regression checks and record remaining hardware-dependent gates.

@@ -52,3 +52,10 @@
 - [x] Verify the Linux policy bundle, tenant bindings, service recovery and prior histories.
 - [ ] Run 32,768-user sparse, staggered and irregular streams with independent Silver 2 s duties.
 - [ ] Reconcile finality, duties, peer deadlines, EL limits, proof savings and retained histories.
+
+### Short stress check requested in place of full qualification
+
+- [x] Check one 1,024-transaction block, both peer views, independent proof replay and finality.
+- [x] Submit 1,024 more transactions live and measure the cold backlog against the 12 s target.
+- [x] Reconcile 384 Silver slots and compare prior signing histories after shutdown.
+- [ ] Resolve cold burst waits before claiming full qualification.

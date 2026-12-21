@@ -27,7 +27,12 @@ struct Facts {
 }
 fn field<'a>(v: Rlp<'a>) -> Option<&'a [u8]> {
     v.is_data().then_some(())?;
-    v.data().ok()
+    let data = v.data().ok()?;
+    // rlp::Rlp::data returns the payload even for a needless short-string prefix.
+    if data.len() == 1 && data[0] < 0x80 && v.as_raw().len() != 1 {
+        return None;
+    }
+    Some(data)
 }
 fn integer(v: Rlp<'_>) -> Option<()> {
     let b = field(v)?;
@@ -262,4 +267,11 @@ fn interop() {
     for (name, wire) in v["reject"].as_object().unwrap() {
         assert!(inspect(&bytes(wire)).is_none(), "{name}");
     }
+}
+
+#[test]
+fn reject_noncanonical_byte_fields() {
+    assert_eq!(field(Rlp::new(&[1])), Some(&[1][..]));
+    assert_eq!(field(Rlp::new(&[0x81, 128])), Some(&[128][..]));
+    assert_eq!(field(Rlp::new(&[0x81, 1])), None);
 }

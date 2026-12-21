@@ -192,7 +192,8 @@ func TestP2Native(t *testing.T) {
 	}
 }
 
-func testPayloads(t *testing.T, ext types.FrameExtensions, r *dep.Runner, txs []*types.Transaction) {
+func testPayloads(t *testing.T, ext types.FrameExtensions, r *dep.Runner, txs []*types.Transaction) map[string]string {
+	observed := map[string]string{}
 	var cases [][7]string
 	if e := json.Unmarshal(read(t, "payloads.json"), &cases); e != nil {
 		t.Fatal(e)
@@ -229,11 +230,13 @@ func testPayloads(t *testing.T, ext types.FrameExtensions, r *dep.Runner, txs []
 			case err != nil:
 				t.Fatal(err)
 			}
+			observed["payload/"+tc[0]] = verdict
 			if verdict != tc[6] {
 				t.Fatal("payload classification", verdict, tc[6], err)
 			}
 		})
 	}
+	return observed
 }
 
 // Distinct isolated test accounts exercise atomic pool admission independently
@@ -335,7 +338,24 @@ func TestInteropNativeOffline(t *testing.T) {
 		txs = append(txs, decode(t, c, unhex(row.Wire)))
 	}
 	ext := c.FrameExtensions(0)
-	testPayloads(t, ext, r, txs)
+	verdicts := testPayloads(t, ext, r, txs)
+	if out := os.Getenv("P9_OBSERVATIONS"); out != "" {
+		observed := observeInterop(t)
+		for k, v := range verdicts {
+			observed[k] = v
+		}
+		if t.Failed() || len(observed) != 84 {
+			t.Fatal("incomplete interoperability replay")
+		}
+		f, err := os.OpenFile(out, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		if err = json.NewEncoder(f).Encode(observed); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if dir := os.Getenv("P10_RESULTS"); dir != "" {
 		for _, name := range []string{"0.proof", "1.proof"} {
 			proof, err := os.ReadFile(filepath.Join(dir, name))

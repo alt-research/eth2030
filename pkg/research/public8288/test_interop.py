@@ -13,6 +13,11 @@ class Exchange(unittest.TestCase):
             identifier = api.export(a)
             api.export(b)
             self.assertEqual(a.read_bytes(), b.read_bytes())
+            self.assertEqual(api.check_archive(a), api.MANIFEST)
+            with zipfile.ZipFile(b, "a") as archive:
+                archive.writestr("unlisted", b"")
+            with self.assertRaises(ValueError):
+                api.check_archive(b)
             with self.assertRaises(FileExistsError):
                 api.export(a)
             with zipfile.ZipFile(a) as archive:
@@ -27,6 +32,9 @@ class Exchange(unittest.TestCase):
         result = dict(api.expected(), client="reader", revision="a" * 40)
         self.assertEqual(api.compare(api.canonical(result)), 84)
         for bad in (
+            [],
+            {},
+            dict(result, observed=[]),
             dict(result, manifest="x"),
             dict(result, revision="main"),
             dict(result, extra=1),

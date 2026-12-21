@@ -1483,7 +1483,7 @@ Both full trials completed. The combined release gate remains open. See the [fai
 
 ## Public8288 offline development before joint qualification
 
-- [ ] Enforce the full-stream wait bound and bind both controls to recorded arrivals.
+- [x] Enforce the full-stream wait bound and bind both controls to recorded arrivals.
 - [ ] Review paired scheduling for sparse and burst workloads, gas-limited tails and outages.
 - [ ] Add a reproducible irregular arrival stream and fault tests for paired worker recovery.
 - [ ] Package reproducible interoperability, service and public demonstration checks for the joint run.

@@ -142,6 +142,33 @@ def staggered_stream(value, paired, wave, count):
     return True
 
 
+def irregular_offsets(seed, count):
+    """Independent millisecond arrivals within the original mean load window."""
+    if (not isinstance(seed, str) or not seed.isascii() or not seed.isdecimal()
+            or len(seed) > 10 or not 0 < int(seed) < 2**32 or str(int(seed)) != seed
+            or type(count) != int or not 16 <= count <= 2048 or count & (count-1)):
+        raise ValueError("invalid irregular arrival seed or group count")
+    # Fix all release times before the first submission. Slot phase, Builder
+    # backlog and GPU speed cannot influence the next arrival.
+    def offset(i):
+        digest = hashlib.sha256(f"public8288/arrival/v1/{seed}/{i}".encode()).digest()
+        return .25+(int.from_bytes(digest[:8], "big") % (3200*count))/1000
+    return sorted(offset(i) for i in range(count))
+
+
+def stream_offsets(setup, count, wave):
+    if "arrival_seed" in setup:
+        if (wave or not setup.get("paired") or not setup.get("mixed")
+                or setup.get("preload") or "staggered" in setup):
+            raise ValueError("irregular arrivals require a separate paired mixed run")
+        return irregular_offsets(setup["arrival_seed"], count)
+    if setup.get("staggered"):
+        return [staggered_offset(i, count) for i in range(count)]
+    if setup.get("preload"):
+        return [-110]*count
+    return [release_offset(i, wave) for i in range(count)]
+
+
 def mixed_gas(value, *, paired, mixed):
     if value is None:
         return None
@@ -187,6 +214,7 @@ def paced_reader(rpc, clock=time.monotonic, sleep=time.sleep):
 
 
 def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence, wave=2):
+    offsets = stream_offsets(evidence, len(groups), wave)
     public = b"".join(keys)
     evidence.update(users=len(keys), public_keys=public.hex(), mode=1, wave=wave)
     (root/"setup.json").write_text(json.dumps(evidence, indent=2))
@@ -203,11 +231,9 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
             audit = pool.submit(audit_chain)
             try:
                 for batch, (ids, raw) in enumerate(groups):
-                    if evidence.get("staggered"):
-                        target = genesis + staggered_offset(batch, len(groups))
-                    else:
-                        target = genesis - 110 if evidence.get("preload") else genesis + release_offset(batch, wave)
-                    time.sleep(max(0, target-time.time()))
+                    target = genesis + offsets[batch]
+                    while (remaining := target-time.time()) > 0:
+                        time.sleep(min(.05, remaining))
                     if audit.done():
                         audit.result()
                         raise ValueError("observer stopped before producer")

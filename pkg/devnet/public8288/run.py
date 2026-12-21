@@ -473,6 +473,12 @@ if "S3_STAGGERED" in os.environ:
     import batches
     evidence["staggered"] = batches.staggered_stream(
         os.environ["S3_STAGGERED"], paired, os.environ.get("S3_MODE1_WAVE"), soak)
+if "S3_ARRIVAL_SEED" in os.environ:
+    import batches
+    if not paired or os.environ.get("S3_MODE1_WAVE") != "mixed":
+        raise ValueError("S3_ARRIVAL_SEED requires paired mixed Mode 1 input")
+    evidence["arrival_seed"] = os.environ["S3_ARRIVAL_SEED"]
+    batches.stream_offsets(dict(evidence, mixed=True), soak, 0)
 if batch_file is None and "S3_MODE1_WAVE" in os.environ:
     raise ValueError("group cadence requires Mode 1 input")
 if batch_file is not None and (fresh_keys != "1" or control is not None):

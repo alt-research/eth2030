@@ -208,3 +208,40 @@ class StaggeredTests(unittest.TestCase):
         for shift in (-.01, .75):
             with self.assertRaises(ValueError):
                 check_staggered(setup, [dict(rows[0], sent=rows[0]["sent"]+shift)]+rows[1:], [dict(saved=1)])
+
+
+class MixedStreamTests(unittest.TestCase):
+    def test_irregular_arrivals(self):
+        from batches import irregular_offsets, stream_offsets
+        a = irregular_offsets("8288", 2048)
+        self.assertEqual(a, sorted(a))
+        self.assertEqual(len(a), 2048)
+        self.assertLess(a[-1], 6553.85)
+        self.assertGreater(len({round(x % 4, 2) for x in a}), 350)
+        self.assertNotEqual(a, irregular_offsets("8289", 2048))
+        setup = dict(paired=True, mixed=True, arrival_seed="8288")
+        self.assertEqual(a, stream_offsets(setup, 2048, 0))
+        for seed in ("0", "+1", " 1", 1, "١", "01", str(2**32), None):
+            with self.assertRaises(ValueError):
+                irregular_offsets(seed, 2048)
+        for invalid in (dict(paired=False), dict(mixed=False), dict(staggered=True), dict(preload=True)):
+            with self.assertRaises(ValueError):
+                stream_offsets(dict(setup, **invalid), 2048, 0)
+
+    def test_wait_limit_applies_to_every_stream_even_when_rounded(self):
+        from batches import stream_offsets
+        from finalized_report import check_stream
+        for mode in ({}, dict(staggered=True), dict(arrival_seed="23")):
+            setup = dict(paired=True, mixed=True, genesis_time=1700000000, wave=0, users=2048, **mode)
+            rows = [dict(batch=i, sent=setup["genesis_time"]+delta, tx=list(range(16)))
+                    for i, delta in enumerate(stream_offsets(setup, 128, 0))]
+            stats = dict(count=2048, over_12s=0, max=12000)
+            result = dict(blocks=[dict(saved=1)], transaction_ms=dict(sent_to_peer=stats))
+            check_stream(setup, rows, result)
+            for key, value in (("count", 2047), ("over_12s", 1), ("max", 12001)):
+                with self.assertRaisesRegex(ValueError, "peer wait"):
+                    check_stream(setup, rows, dict(result, transaction_ms=dict(
+                        sent_to_peer=dict(stats, **{key: value}))))
+            rows[-1]["sent"] += .75
+            with self.assertRaisesRegex(ValueError, "arrival"):
+                check_stream(setup, rows, result)

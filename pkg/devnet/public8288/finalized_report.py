@@ -131,6 +131,23 @@ def check_staggered(setup, submissions, blocks):
         raise ValueError("non-positive staggered proof savings")
 
 
+def check_stream(setup, submissions, result):
+    from batches import stream_offsets
+    if not setup.get("paired") or not setup.get("mixed") or setup.get("preload") or setup["wave"] != 0:
+        raise ValueError("invalid paired stream")
+    if "staggered" in setup:
+        check_staggered(setup, submissions, result["blocks"])
+    offsets = stream_offsets(setup, len(submissions), 0)
+    for i, (row, offset) in enumerate(zip(submissions, offsets)):
+        # Check the original send, including RPC retries and admission stalls.
+        lag = row["sent"]-(setup["genesis_time"]+offset)
+        if row["batch"] != i or not 0 <= lag < .75:
+            raise ValueError(f"wrong arrival at group {i}")
+    latency = result["transaction_ms"]["sent_to_peer"]
+    if latency["count"] != setup["users"] or latency["over_12s"] or latency["max"] > 12000:
+        raise ValueError(f"peer wait limit exceeded or incomplete sample: {latency}")
+
+
 def report(root):
     def data(name):
         return [json.loads(x) for x in (root/name).read_text().splitlines()]
@@ -142,8 +159,8 @@ def report(root):
         raise ValueError("missing paired prerequisites")
     submissions, canonical = data("submissions"), data("canonical")
     result = reconcile(setup, submissions, canonical, data("checkpoints"), engines)
-    if "staggered" in setup:
-        check_staggered(setup, submissions, result["blocks"])
+    if ("staggered" in setup or "arrival_seed" in setup) and not (setup.get("mixed") and setup.get("paired")):
+        raise ValueError("missing paired stream prerequisites")
     if setup.get("preload"):
         if not setup.get("scheduled") or result["users"] != 1024:
             raise ValueError("invalid preload setup")
@@ -162,6 +179,8 @@ def report(root):
         if setup.get("economic"):
             result["transaction_ms"] = paired_report.delays(setup["genesis_time"], submissions, canonical, interval)
         if setup.get("paired"):
+            if setup.get("mixed"):
+                check_stream(setup, submissions, result)
             paired_report.plans(interval, engines, setup["genesis_time"], submissions, canonical,
                                 setup.get("reduced_tenants", ()))
             if setup.get("preload"):

@@ -55,10 +55,19 @@ if fresh_keys not in ("0", "1"):
     raise ValueError("invalid test key control")
 if (control is not None or fresh_keys == "1") and (cuda is None or not soak or partition):
     raise ValueError("session controls require a dedicated signed CUDA soak")
+tenant_plan = os.environ.get("S3_TENANT_PLAN")
+tenant_tls = os.environ.get("S3_TENANT_TLS")
+if (tenant_plan is None) != (tenant_tls is None):
+    raise ValueError("set both S3_TENANT_PLAN and S3_TENANT_TLS")
+if tenant_plan is not None and (not tenant_plan or not tenant_tls or not soak or not cuda or partition
+                                or control is not None or "SILVER_8288_RELAYS" in os.environ
+                                or "S3_PAIR_DIR" in os.environ):
+    raise ValueError("tenant plan requires a dedicated paired CUDA replay without relay overrides")
 if soak:
     if not sessions or soak < 2:
         raise ValueError("use both S3 session modes and at least two signed batches")
     revision = Path(__file__).with_name("silver-service.txt").read_text().strip()
+if soak and tenant_plan is None:
     sockets = Path(os.environ["SILVER_8288_RELAYS"]).resolve()
     if not all((sockets / f"node{i}.sock").is_socket() for i in (1, 2)):
         raise ValueError("expected two local 8288 sidecars")
@@ -241,24 +250,25 @@ def el(i):
         str(offset + 28550 + i),
         "--authrpc.jwtsecret",
         root / "jwt",
-        "--experimental.public8288",
-        *(["--public8288.scheduled"] if scheduled == "1" else []),
-        *(["--public8288.economic"] if economic == "1" else []),
-        *(["--public8288.pair-socket", sockets / f"pair{i}.sock",
-           "--public8288.pair-dir", pair_dir] if paired else []),
-        *(["--public8288.pair-low-capacity"] if i in reduced_tenants else []),
-        "--public8288.package",
-        base / "n.nupkg",
-        "--public8288.socket",
-        sockets / f"node{i}.sock" if soak else (root / "second.sock" if sessions and i == 2 else sock),
-        *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
-        *(["--public8288.fresh-pipeline"] if control in ("pip3", "paired") and sessions.split(",")[i - 1] == "pip3" else []),
-        "--public8288.backend",
-        evidence.get("backend", "metal"),
-        "--public8288.generation",
-        "1",
-        "--public8288.region",
-        bytes(range(32)).hex(),
+        "--public8288.package", base / "n.nupkg",
+        *(tenant_flags[i-1] if tenant_flags else [
+            "--experimental.public8288",
+            *(["--public8288.scheduled"] if scheduled == "1" else []),
+            *(["--public8288.economic"] if economic == "1" else []),
+            *(["--public8288.pair-socket", sockets / f"pair{i}.sock",
+               "--public8288.pair-dir", pair_dir] if paired else []),
+            *(["--public8288.pair-low-capacity"] if i in reduced_tenants else []),
+            "--public8288.socket",
+            sockets / f"node{i}.sock" if soak else (root / "second.sock" if sessions and i == 2 else sock),
+            *(["--public8288.session", sessions.split(",")[i - 1]] if sessions else []),
+            *(["--public8288.fresh-pipeline"] if control in ("pip3", "paired") and sessions.split(",")[i - 1] == "pip3" else []),
+            "--public8288.backend",
+            evidence.get("backend", "metal"),
+            "--public8288.generation",
+            "1",
+            "--public8288.region",
+            bytes(range(32)).hex(),
+        ]),
     )
 
 
@@ -452,7 +462,16 @@ if scheduled not in ("0", "1") or scheduled == "1" and not batch_file:
 economic = os.environ.get("S3_ECONOMIC", "0")
 if economic not in ("0", "1") or economic == "1" and scheduled != "1":
     raise ValueError("economic selection requires P1 scheduling")
+tenant_flags = None
 pair_dir = os.environ.get("S3_PAIR_DIR")
+if tenant_plan is not None:
+    from tenant_binding import bind
+    if (revision != cuda_service.AGGREGATE_SPEED or economic != "1"
+            or os.environ.get("S3_PAIR_LOW_CAPACITY") != "1,2"
+            or os.environ.get("S3_MODE1_WAVE") != "mixed" or fresh_keys != "1"):
+        raise ValueError("incompatible tenant trial controls")
+    tenant_flags, evidence["tenant_binding"] = bind(Path(tenant_plan), Path(tenant_tls), evidence["sessions"])
+    pair_dir = tenant_flags[0][tenant_flags[0].index("--public8288.pair-dir") + 1]
 paired = pair_dir is not None
 reduced_tenants = cuda_service.reduced_tenants(os.environ.get("S3_PAIR_LOW_CAPACITY"), paired)
 if reduced_tenants:

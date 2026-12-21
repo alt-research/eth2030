@@ -13,6 +13,7 @@ from copy import deepcopy
 from pathlib import Path
 from threading import Barrier
 
+from tenant_binding import bind, check_binding
 from tenant_ops import AGGREGATE_SPEED, emit, load, require
 
 HERE = Path(__file__).resolve().parent
@@ -59,20 +60,29 @@ def run(service, protocols, package):
 
         def launch(version, prior=None, suffix=""):
             directory = root / (str(version["revision"]) + suffix)
-            emit(version, prior, directory, tls)
+            runtime = root / ("s" + directory.name)
+            (runtime / "admission").mkdir(parents=True)
+            emit(version, prior, directory, tls, runtime)
             limits = version["limits"]
             routing = ["--routes", directory / "routes.json"]
             for key in ("peer_jobs", "peer_rate", "peer_burst"):
                 routing.extend(["--" + key.replace("_", "-"), str(limits[key])])
-            address, workers, _ = coordinator(
-                stack, tls, protocols, "metal", ["6"], routing, limits["upload_credits"]
-            )
-            require(set(workers) == {"6"}, "v6 worker unavailable")
-            return [
-                relay(stack, tls / name, directory / (name + ".sock"), address)
-                for name in ("alpha", "beta", "client3", "old")
-                if (tls / name).exists()
-            ]
+            for name in ("alpha", "beta"):
+                (runtime / name).mkdir()
+            for lane in range(2):
+                address, workers, _ = coordinator(
+                    stack, tls, protocols, "metal", ["6"], routing, limits["upload_credits"]
+                )
+                require(set(workers) == {"6"}, "v6 worker unavailable")
+                for name in ("alpha", "beta"):
+                    relay(stack, tls / name, runtime / name / f"{lane}.sock", address)
+            flags, binding = bind(directory, tls, ["pip3", "liv3"], "metal")
+            check_binding(binding)
+            print("Verified four tenant relays and two distinct coordinator instances.", flush=True)
+            paths = [Path(f[f.index("--public8288.socket") + 1]) for f in flags]
+            extra = "old" if (tls / "old").exists() else "client3"
+            paths.append(relay(stack, tls / extra, directory / "other.sock", address))
+            return paths
 
         sockets = launch(policy)
 
@@ -114,7 +124,7 @@ def run(service, protocols, package):
         require(statement.hex() == load(fixtures / "vectors.json")["claims"], "wrong P0 records")
 
         def prove(index, tenant, barrier):
-            s = Session(sockets[index])
+            s = Session(sockets[index].with_name("0.sock"))
             with closing(s.socket):
                 s.socket.settimeout(45)
                 s.open(

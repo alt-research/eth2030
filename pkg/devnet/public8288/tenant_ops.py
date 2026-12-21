@@ -84,7 +84,7 @@ def validate(policy):
             type(name) is str
             and re.fullmatch("[a-z][a-z0-9-]{0,23}", name)
             and name not in names
-            and name != "server",
+            and name not in ("server", "admission"),
             "invalid or duplicate tenant",
         )
         names.add(name)
@@ -133,8 +133,17 @@ def transition(policy, prior):
         )
 
 
-def plan(policy, prior=None, cert_dir=None):
+DEFAULT_RUNTIME = Path("/run/public8288")
+
+
+def plan(policy, prior=None, cert_dir=None, runtime=DEFAULT_RUNTIME):
     transition(policy, prior)
+    return deployment(policy, cert_dir, runtime)
+
+
+def deployment(policy, cert_dir, runtime):
+    validate(policy)
+    require(runtime.is_absolute() and ".." not in runtime.parts, "invalid runtime directory")
     routes, tenants, builders = [], [], {}
     limits = policy["limits"]
     sessions = limits["sessions_per_client"]
@@ -152,7 +161,8 @@ def plan(policy, prior=None, cert_dir=None):
                 and hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest() == t["certificates"][0],
                 "active client certificate mismatch",
             )
-        sockets = [f"/run/public8288/{name}/{j}.sock" for j in range(2)]
+        sockets = [str(runtime / name / f"{j}.sock") for j in range(2)]
+        require(all(len(s.encode()) <= 103 for s in sockets), "Unix socket path too long")
         relays = [
             [
                 "leanvm-sidecar",
@@ -190,7 +200,7 @@ def plan(policy, prior=None, cert_dir=None):
                 "--public8288.pair-socket",
                 sockets[1 - primary],
                 "--public8288.pair-dir",
-                "/run/public8288/admission",
+                str(runtime / "admission"),
             ],
         }
     services = []
@@ -219,6 +229,7 @@ def plan(policy, prior=None, cert_dir=None):
         services.append({"CUDA_VISIBLE_DEVICES": str(gpu), "argv": args})
     return {"routes": routes, "tenants": tenants}, {
         "revision": policy["revision"],
+        "runtime_dir": str(runtime),
         "service": AGGREGATE_SPEED,
         "binaries": SPEED_HASHES,
         "certificates_checked": cert_dir is not None,
@@ -227,8 +238,8 @@ def plan(policy, prior=None, cert_dir=None):
     }
 
 
-def emit(policy, prior, path, cert_dir):
-    registry, deployment = plan(policy, prior, cert_dir)
+def emit(policy, prior, path, cert_dir, runtime=DEFAULT_RUNTIME):
+    registry, deployment = plan(policy, prior, cert_dir, runtime)
     path.mkdir(mode=0o700, exist_ok=False)
     for name, data in (("routes", registry), ("plan", deployment), ("policy", policy)):
         (path / (name + ".json")).write_text(json.dumps(data, indent=2) + "\n")
@@ -311,15 +322,22 @@ if __name__ == "__main__":
     cli.add_argument("policy", type=Path)
     cli.add_argument("--prior", type=Path)
     cli.add_argument("--cert-dir", type=Path)
+    cli.add_argument("--runtime-dir", type=Path)
     action = cli.add_mutually_exclusive_group(required=True)
     action.add_argument("--out", type=Path)
     action.add_argument("--log", action="append", metavar="TENANT=FILE")
     args = cli.parse_args()
     policy = load(args.policy)
     if args.out:
-        emit(policy, load(args.prior) if args.prior else None, args.out, args.cert_dir)
+        emit(
+            policy,
+            load(args.prior) if args.prior else None,
+            args.out,
+            args.cert_dir,
+            args.runtime_dir or DEFAULT_RUNTIME,
+        )
     else:
-        require(not args.prior and not args.cert_dir, "plan options used with logs")
+        require(not args.prior and not args.cert_dir and not args.runtime_dir, "plan options used with logs")
         result = report(policy, {k: Path(v) for k, v in unique([s.split("=", 1) for s in args.log]).items()})
         print(json.dumps(result, indent=2))
         raise SystemExit(0 if result["healthy"] else 2)

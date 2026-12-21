@@ -74,6 +74,6 @@
 
 ## Post-trial deployment blockers
 
-- [ ] Audit full bundle admission, head races, cold worker readiness and the two-Builder schedule.
-- [ ] Exercise both witness modes with real GPU workers, check receipts, peer delay and shared finality.
-- [ ] Automate evidence checks, run regression suites and align the English operator guide with the measured scope.
+- [x] Audit full bundle admission, head races, cold worker readiness and the two-Builder schedule.
+- [x] Exercise both witness modes with real GPU workers, check receipts, peer delay and shared finality.
+- [x] Automate evidence checks, run regression suites and align the English operator guide with the measured scope.

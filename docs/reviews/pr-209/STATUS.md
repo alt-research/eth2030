@@ -1,5 +1,20 @@
 # Public8288 master alignment
 
+## Full inventories on 21 December 2026 UTC
+
+The [deployment guide](../../operations/public8288-devnet.en.md#four-consecutive-full-blocks) and [closed-run records](full-inventories.json) supersede the single-producer result for the short test. Use EL and workload `07ca60cd`, offline checks `c5874f93`, Lighthouse `61e72a58`, coordinator `020d0412` and CUDA worker `2554692b`. Both trials used two P40s and one RTX 2080 Ti on the first tenant, two EL/BN pairs, 16 validators per VC, fresh registries and no Silver workload.
+
+| Input | Slots | Max offer to proof | Max Builder final call | Max dual EL wait | Max peer envelope wait | Proof savings | Finalized epochs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Mode 0 | 6–9 | 3.093 s | 35.214 ms | 11.048 s | 10.833 s | 96.69% | 2 → 3 |
+| Mode 1 | 12–15 | 5.340 s | 29.107 ms | 11.044 s | 10.801 s | 96.68% | 2 → 3 |
+
+- The initial recursive trial missed the first target. Serial wrapper checks followed the GPU work. Overlapping those checks alone still produced slots 6, 7, 9 and 10. Peer persistence for block 7 took 1.554 s. The slowest dual wait was 15.243 s. Both failed runs remain separate from the two accepted captures.
+- Split Mode 1 framing overlaps verification with remote proving. Each local ingress now allows one following inventory to verify while the previous request waits to install. Ordered admission rechecks the head and fork settings and persists the complete group. No new public wire mode or activation default was introduced.
+- Each accepted trial had 3 fresh probes and 20 workload AGG3 calls with no CPU fallback or cache hits. Both producers used full candidates. Seven peer admission retries across both trials recovered without exhaustion. The admission margin in Mode 1 was only 135 ms. The two-node network still emits low-peer warnings and a pre-genesis timer warning.
+- Eight Go package suites, targeted node tests, five targeted race suites and 148 Python tests passed. Both Linux amd64 binaries were built locally. Closed, checkpointed VC archives matched all 64 distinct validator identities across the two runs. The checks do not count all Silver duties or qualify the long mixed workload. SDK022, legacy 8288, the P0 lock and pre-existing signing histories remain unchanged.
+
+
 The draft incorporates master `3208ac8a` after [PR 210](https://github.com/alt-research/eth2030/pull/210). Commit `3b5077df` preserved both histories in the two root trackers. The only package changes relative to the previous PR 209 head `12a0d813` are the finality pipeline and its tests in `f9f33156`. The P0 profile, SDK022, older network configuration, activation defaults and signing histories are unchanged.
 
 ## Concurrent finality

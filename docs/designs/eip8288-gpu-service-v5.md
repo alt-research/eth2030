@@ -2,7 +2,13 @@
 
 The optional `v5` prover transport connects public dependency arrival to early leaf proofs, recursive parent preparation and exact selected-set closure. It preserves the private genesis profile `eip8288-7188434f-leanvm022-v1`, SDK verification key, proof protocol 5 and every local verification requirement. CPU, HTTP v3 and HTTP v4 remain explicitly selectable. Existing networks do not switch transports automatically.
 
-The normative dependency rules remain the frozen [EIP-8288](https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md): complete dependency coverage, exact block dependency commitments, independent aggregate verification and separate wrapper limits. The service's work units, cache policy, quotas and queue deadlines are implementation choices rather than consensus rules. The [service protocol](https://github.com/alt-research/leanVM-gpu/blob/codex/gpu-service-pipeline/crates/prover_service/SERVICE-V5.md) specifies the wire contract.
+The normative dependency rules remain the frozen [EIP-8288](https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md): complete dependency coverage, exact block dependency commitments, independent aggregate verification and separate wrapper limits. The service's work units, cache policy, quotas and queue deadlines are implementation choices rather than consensus rules. The [service protocol](https://github.com/alt-research/leanVM-gpu/blob/c553bb3eb8e48202378506d893de6b06bcb264f2/crates/prover_service/SERVICE-V5.md) specifies the wire contract.
+
+## Companion service compatibility
+
+The measured HTTP v5 adapter is pinned to leanVM-gpu commit `c553bb3eb8e48202378506d893de6b06bcb264f2`. Its [companion PR](https://github.com/alt-research/leanVM-gpu/pull/8) closed without merging. Provision that reviewed snapshot or verify a compatible replacement before selecting v5. Verify the deployed worker and configuration separately. The historical run does not qualify another build.
+
+The adapter exposes `/v5/readyz`, `/v5/materials`, `/v5/materials/resolve`, `/v5/jobs` and per-job polling and cancellation. The separate [Revision 3 Sidecar](https://github.com/alt-research/leanVM-gpu/blob/020d0412c51e32bd374d0659f29e8b89d0728979/services/profiles/README.md) serves different proof profiles. Do not point this SDK022 HTTP client at a Public8288 v6 lane. Keep existing CPU or legacy HTTP deployments on their selected transport until a matching adapter is available.
 
 ## Operator selection
 

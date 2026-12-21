@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
-  "date": "2026-12-10",
+  "date": "2026-12-21",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "65511f1703c82edef959b27accda6aa25e91d8b6",
+  "tested_worktree_base": "61f61df1fb4aa840b51c1b6ed6279e66963938e1",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -30,7 +30,7 @@
   },
   "run": {
     "named": {
-      "pass": 50592,
+      "pass": 50608,
       "skip": 240
     },
     "packages": {
@@ -39,15 +39,15 @@
     },
     "completed_packages": 512,
     "logs": [
-      "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef",
-      "c7ddbf34fcb6589edb26e51eb52718793e1a6fcd8ea13719ccf555371f34ecb4"
+      "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
+      "b8c6de7b940eaca4acf0a378fcf64b88a866aa4d0ca030e4f2379bd6a6457c7f"
     ]
   },
   "runs": [
     {
-      "log_sha256": "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef",
+      "log_sha256": "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
       "named": {
-        "pass": 25296,
+        "pass": 25304,
         "skip": 120
       },
       "packages": {
@@ -57,14 +57,14 @@
       "completed_packages": 256
     },
     {
-      "log_sha256": "c7ddbf34fcb6589edb26e51eb52718793e1a6fcd8ea13719ccf555371f34ecb4",
+      "log_sha256": "b8c6de7b940eaca4acf0a378fcf64b88a866aa4d0ca030e4f2379bd6a6457c7f",
       "named": {
-        "pass": 25296,
+        "pass": 25304,
         "skip": 120
       },
       "packages": {
-        "pass": 235,
-        "skip": 21
+        "skip": 21,
+        "pass": 235
       },
       "completed_packages": 256
     }
@@ -136,10 +136,10 @@
     "pkg/cmd/eth2030/binary_migrate_test.go": "a368470737f5b641644ada2c2dbfa362ad9d416d1f9afb26f63b5a2d029c35c2",
     "pkg/cmd/eth2030/config_loader.go": "385bae57716cd2fe42ad2c50d29145fec5bcb646942027e7de465642da90d598",
     "pkg/cmd/eth2030/config_loader_test.go": "d0e77080034e76d17f6d6406fde2eabbeefdb1534d396322dbc56dd5eb19ce43",
-    "pkg/cmd/eth2030/dependency8288_prover_flags_test.go": "efa4f0dffa515784493650bb9ce32e2dffca585399fdd91ccb6a6a6f3195612d",
+    "pkg/cmd/eth2030/dependency8288_prover_flags_test.go": "9e668e890c36678a12acd6b6114071434b67808450804d291ad988b59dd7560f",
     "pkg/cmd/eth2030/engine_timeout_test.go": "7c0122389f62394fdfdb69d355dffa6c8b5d45b60464df38a7ea6c1c0652867c",
     "pkg/cmd/eth2030/flags.go": "3d8bcc67138d52b5c59e971b2dfc8186aeb957ac4041c3ba07f76f48ba75f065",
-    "pkg/cmd/eth2030/main.go": "8b85a4c5584846b335ad299900aabc8b49223c3de6083d6a77d529e8d9adf077",
+    "pkg/cmd/eth2030/main.go": "cf85b302e73b2f31af21aa5d6678e051ab41fb18204c8108390a8237689b76a5",
     "pkg/cmd/eth2030/main_test.go": "6b5d49bc412a9783614f07cf3d2edae9306685cb2114d7a32b3502147784f09f",
     "pkg/cmd/eth2030/pq8288_prover_flags_test.go": "ebd547efdcd95f2a2c6d62a855cfda1c05c9c07d66a89415e5737e8a022478ea",
     "pkg/cmd/eth2030/precompiles.go": "f1f03c65ee849c3199f6ba3e4a8809935ede0e2905693eca75da379eb2ee62dd",
@@ -555,22 +555,30 @@
     "pkg/core/config/tx_type_gate_test.go": "f460acb53a7cf7d312a0c2b0aa4081acfb2d98fa19dce72887281438cdae996c",
     "pkg/core/dependency8288/block.go": "22d8f9130c90057b1a5c3efecf25e9f12fa93c4bb684e143d7937423b53483a4",
     "pkg/core/dependency8288/block_test.go": "bff4c3b767a49c2eb0dab13fcecd372c743205b7a6142c4827a22c9bc024fb97",
-    "pkg/core/dependency8288/builder.go": "15a57af17eb6df16bebabe3b56bdbf0ae16becdbd11796451e60cf6c4ad43558",
+    "pkg/core/dependency8288/builder.go": "2c3e79162a11dd2126b0727cb19ac32e676864b2f47c6fb41b2a2c6684b4ccd3",
     "pkg/core/dependency8288/inclusion.go": "12a45cb654b5899776bf2cbb762adb62158c8a37cbfbb40805ed7444fbc6b8dd",
     "pkg/core/dependency8288/inclusion_materials.go": "35da969b7556486c99dc1678ecb0e8c48c24144d597427f9ead09edf23de8cd4",
     "pkg/core/dependency8288/inclusion_materials_test.go": "6c079d0feca351415fcecb544e0ddbecb3213f1fbf535dec6a59a32e441b8721",
     "pkg/core/dependency8288/inclusion_test.go": "57977eb44f66f648ffdea1a1ec03f192bbf4595fee19ef18aae93ffdb8efff94",
     "pkg/core/dependency8288/inclusion_wire.go": "078942d3b63f222d8dfcba2a889e4a7a98c6199de03ac70c703a6a6e20c8e242",
     "pkg/core/dependency8288/inclusion_wire_test.go": "746b41bd0b3512505674f1200833e58b32f0c3b72fa214f0c0d09af718b27900",
-    "pkg/core/dependency8288/independent_prover_native_test.go": "b970ccaa8b25829de70dd13281850a07954cfb4a6d7d6a4e750003d9995890b1",
+    "pkg/core/dependency8288/incremental_prover_native_test.go": "9abce63f1dacbff3cf07095d74c40d9f7357423359881f37b59eeb70df0e93c5",
+    "pkg/core/dependency8288/independent_prover_native_test.go": "026dbe938f4b50aa02b6f65aa1163aa3e35569ec142ed91578477acd386c71de",
     "pkg/core/dependency8288/independent_prover_test.go": "353ff8fd2b2ad520b817407cad9d0bfec0d0c434630bce1cd31fd064833dbf64",
     "pkg/core/dependency8288/journal.go": "94603a869853c5b3e713ab0adf8c9713419739a6cd16cc13eb71ebf6f87c941b",
     "pkg/core/dependency8288/journal_test.go": "a9430d47e070d5b60863a631ff1ddf81c495051691df266c93c1643b6af13ce5",
     "pkg/core/dependency8288/native_integration_test.go": "b8f38b82ce609806aad45c7da5dffd7b333ba35aa03f00981c181d2b21e5c236",
-    "pkg/core/dependency8288/prover_client.go": "a8d2e55ae11a5170ebda87fca83c1273b171e909399998fe1a823d83a2ee177c",
+    "pkg/core/dependency8288/preparation.go": "deacf210daa80584ef2ea08a36fa81c69adb17e57a25fe07cb282c43497e4c01",
+    "pkg/core/dependency8288/prover_client.go": "ca5d8b050c8035019f4e32326202d4a9cb8a39748a70221a663c071992729ab3",
+    "pkg/core/dependency8288/prover_release.go": "1bc40d41e0b6cb4d61d0017d16718f5497424e84b8d78f5a1149cb25e70cb8ba",
+    "pkg/core/dependency8288/prover_release_test.go": "04c2c7e8817ffcb1a1152038b3f5a3c3257cf7c287c22a1de9a370bf5290569a",
     "pkg/core/dependency8288/prover_request.go": "731e909e04ec3ba25462513fbd1b8b940e2a0ae4dea1177e1e4e996a9c5aa024",
     "pkg/core/dependency8288/prover_service.go": "ed057f3481677d9ea31468e4f2b3498412b60986c2e2795b30c917f659088ea4",
     "pkg/core/dependency8288/prover_service_test.go": "acf3c953df11d7976b8bf6052b4c94bae76e28eb953422c4426ee1ce39142d1a",
+    "pkg/core/dependency8288/prover_tree.go": "8fb6fc6e2603725a81c5f302d1f375ad7a707fa50e0ad60a824d381b55b5cbbd",
+    "pkg/core/dependency8288/prover_v5.go": "27cb977641b8510b0f6b5efdd16c6b3aae3b7b329445ed604a7b807b0a367935",
+    "pkg/core/dependency8288/prover_v5_test.go": "5cee6e1dfc6e06e7c3b7d3b62044d37c561e75e04058f04aee40502155032747",
+    "pkg/core/dependency8288/prover_v5_wire.go": "39ed8e19827911376236a80a1735f1f97c603c290e4639b6a5e9c692758b264c",
     "pkg/core/dependency8288/round.go": "f4110d460ed502ba2b6c305e9a486e2ca4c07310468888e2772fd18ba7c4c31d",
     "pkg/core/dependency8288/round_inputs.go": "3be6a0b774084c24ae6238f0ec80024b5290730d249ac4998267c72a11b83fc8",
     "pkg/core/dependency8288/round_inputs_test.go": "b6beed3dd885173f47c6c3b2696377699d8412438cff0d4b2e76b9a1969a231d",
@@ -578,7 +586,7 @@
     "pkg/core/dependency8288/verifier_admission.go": "137d6c251044d7ed7691215a4222420c400b773da0fc2c861bcdf7b33c2cf439",
     "pkg/core/dependency8288/verifier_admission_native_test.go": "78b7dde26232747f6945a5eaefa7df3db4cdd1f23b4b757d1fec435f4922b186",
     "pkg/core/dependency8288/verifier_admission_test.go": "97dd2e4d8cda24d309894475df528712a79120df449592f38bf94371c0e5cf07",
-    "pkg/core/dependency8288/worker.go": "5bc71e20eea74213b180ebf02de506a24bdfbe922cdf60dca29dbf29656835d0",
+    "pkg/core/dependency8288/worker.go": "6b693be705f5b0b5e5e7d9e93e12c9d0e58ff1d009ca2fe02db9368432684260",
     "pkg/core/dependency8288/worker_session.go": "236bfd7fc3beb42de86b6c55c0f5e266e5b61f8263eb50206674f734b906dfc6",
     "pkg/core/dependency8288/worker_session_native_test.go": "a09ec5ff11082843814fda8acddc46e73754927c19ce1cba22b8b511a008aaa2",
     "pkg/core/dependency8288/worker_session_test.go": "fddcf78968a1d26b2218416d7a4bdd6e5e42c2d8eec1054c9d042a51482e3a2e",
@@ -2279,7 +2287,7 @@
     "pkg/node/bogota_deferred_integration_test.go": "c4c86920c5bb73407b4b71fa4e130e5b889945bea267aec0d323d92caef59ab4",
     "pkg/node/canonical_proof_real_integration_test.go": "4be3ce1cf71ac99d9d83f84d4c127587c2b064ff2cde549ab7a071d27db9d447",
     "pkg/node/canonical_proof_rpc_test.go": "fbd5ecc24d4a4610b3485e231874e12b5b460275a810d8a7a07cda3522ba9f33",
-    "pkg/node/config.go": "f3125f5eb59f2e3a052f00635612dd399a793834a80207eaa4e24cba2f702efa",
+    "pkg/node/config.go": "466cc0d8d1a04210a1086e5aef890a8afacf4eee4633027b5ee8a129b56e69a7",
     "pkg/node/config_bind_test.go": "28daf5cf8b299c3f825a5bffd8a4a44dab375fbb6be6917f206e21b68f947e45",
     "pkg/node/config_loader.go": "35f6a7df8a705523af9fca270800ee5eff2e86a9e0f3c52e7357d9713000ad1e",
     "pkg/node/config_loader_test.go": "2b6a1ce7524f93b08c758608fee9137b1df4a67cdae06ab4778ac9eed9714b78",
@@ -2287,10 +2295,12 @@
     "pkg/node/config_manager_test.go": "86e85831dce21d38062d5a6c81a3e2b59beccf1d51663c12d2b5305347b6c485",
     "pkg/node/config_security_test.go": "a327778d9526ca8dfaf37d48a815836f65e470d040da899a53d1d0d4e34940d9",
     "pkg/node/dependency8288_genesis_test.go": "e3270080e13e2183b986b916f0b079650a82f1f45e626c26c155997f7b0b46d3",
+    "pkg/node/dependency8288_incremental_native_test.go": "d0462ebffeccb88512e55deb0c02d299a0e981e76267f0027c4eaa11a9f3a9f9",
     "pkg/node/dependency8288_journal.go": "5588bca64da5dc248451b5f3045d02071c509d0b8d0bcd3035064e13b2924330",
     "pkg/node/dependency8288_native_test.go": "9f7824c7592836b76f48c6ec5290c81c60cf9ff6e90e9e7696110e8a90410d0f",
-    "pkg/node/dependency8288_peer.go": "464d68c67fe15d42a5d42a3b8966ff6077ae71df864bf135e5baedfee15b3639",
+    "pkg/node/dependency8288_peer.go": "2ec4e143384866551a338f8d150d0c04972b9dd045581540ec631f41db747eea",
     "pkg/node/dependency8288_peer_test.go": "850bfc2a47037f3a8e9a7ed638628d824529199ce7b78761a6f562b30fdf8c66",
+    "pkg/node/dependency8288_prepare.go": "04158a7713e1602cc435b56e49e39bef3450f39f11d513325f366fcb8b4de1d5",
     "pkg/node/dependency8288_worker_transport_test.go": "93865aedcee1b976abc6557e68b474a161b8d0a96bbb628949e132ef87605690",
     "pkg/node/dependency_8504_integration_test.go": "2b2189647ef5cdb1adb78ee89ea5ba50ca8ac49aa930041a1fbff543d37270ba",
     "pkg/node/engine_timeout_test.go": "fbc97d3a0341a98b6a40b2a4f2c45e0dc5cb7090e7b9ed318b9ff9820b9aef46",
@@ -2336,7 +2346,7 @@
     "pkg/node/native_import_replay_test.go": "ab28fb002ccbd2d27b313fbc5b8f449071389350299796780bb26e6e916a18a6",
     "pkg/node/nested_trace_integration_test.go": "9871194484dbea400feac2a1dd666e31207c36c464dacbe13656a7ddf2cc36d4",
     "pkg/node/nested_trace_sdk_test.go": "a106b7e1fc1c247285312c18691be6f6eea7a19bb65a4a072ceaabc2afe4523b",
-    "pkg/node/node.go": "caff8fb74e199cd63d987c2b30f63c469d40ebac378f6d9e08597ffe3043de96",
+    "pkg/node/node.go": "276dd2def578bee8c376f07909e9227e83a35c71a9a4ab7d36e7e20f93a47b80",
     "pkg/node/node_integration_test.go": "f78b487a22f9218eeb52ea3e07196c682fca04c7275a21c92ca83648464349ec",
     "pkg/node/node_key.go": "6a46f0175494eaa1bbca550a92d2e9008a7194e4dd4c14ebd9449be111cab4de",
     "pkg/node/node_key_review_test.go": "62fd902c49f62ce92376a86b1071a241e091df5730d95f8caa62e7cdb7b5c1aa",
@@ -3086,6 +3096,8 @@
     "pkg/txpool/blobpool/testhelpers_test.go": "06e2734ba222a02736d631207b1c4495248773ba0e79699e66bcb059a5e16efd",
     "pkg/txpool/dependency8288.go": "e113a24055b0942ea78f038137f98061da4622ec53a71df48450abb3e78b0215",
     "pkg/txpool/dependency8288_frontier_test.go": "225cb64f791fbeccf797e8f47e797d53ac2682e036594993f1e1a67c4da412a1",
+    "pkg/txpool/dependency8288_prepare.go": "21517c2379bb8198dca98da02cabbeb7a76d521471818fb9a46df9d276cd8210",
+    "pkg/txpool/dependency8288_prepare_test.go": "ba0f6ef7fb592c21ab41046a17a1040327e0653320d70ca0aa2028a024f6acce",
     "pkg/txpool/dependency8288_round.go": "4e53ec11d84601ff6606b960066b057f470105b0120a195a4878b181bd46e7c8",
     "pkg/txpool/dependency8288_test.go": "8aa288fe08e5f2d8a6a5842a4cd8093e0a6465f8c01a2c14b1c934cd305ca4f0",
     "pkg/txpool/dependency_8504.go": "de738d3e49f6adc108a38d4ffa72e92aad7da225382242c8ce1d7cef45be42cf",
@@ -3328,7 +3340,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "2b6e36a6f85a0647466e385129570dc1913ed8d7d7bb7804e78d2921b6ff8318",
+  "source_fingerprint": "6fdd91bb2edddfe43d48872c48a3ceb291a9690b03726de6f42599796284f8f7",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

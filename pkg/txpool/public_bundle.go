@@ -8,13 +8,15 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 )
 
-// A private, explicitly enabled ingress for a co-located Builder. One
-// in-flight bundle per process. Backpressure stays outside the live pool.
+// A private, explicitly enabled ingress for a co-located Builder. Allow one
+// following inventory to verify while its predecessor waits for a head
+// change. Installation and journal writes remain in acceptance order.
 func (pool *TxPool) publicIngress(ctx context.Context, path string) {
 	info, err := os.Stat(filepath.Dir(path))
 	if err != nil || !filepath.IsAbs(path) || !info.IsDir() || info.Mode().Perm()&0077 != 0 {
@@ -29,34 +31,56 @@ func (pool *TxPool) publicIngress(ctx context.Context, path string) {
 	defer ln.Close()
 	stop := context.AfterFunc(ctx, func() { ln.Close() })
 	defer stop()
-	for ctx.Err() == nil {
+	var pending sync.WaitGroup
+	defer pending.Wait()
+	slots := make(chan struct{}, 2)
+	previous := make(chan struct{})
+	close(previous)
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case slots <- struct{}{}:
+		}
 		conn, err := ln.Accept()
 		if err != nil {
 			return
 		}
-		// Keep time to return a definite failure after the admission deadline.
-		conn.SetDeadline(time.Now().Add(8 * time.Second))
-		closeOnCancel := context.AfterFunc(ctx, func() { conn.Close() })
 		start := time.Now()
-		job, cancel := context.WithDeadline(ctx, start.Add(7500*time.Millisecond))
-		err = pool.admitPublicBundle(job, conn)
-		cancel()
-		reply := "ok"
-		if err != nil {
-			reply = err.Error()
-		}
-		slog.Info("public bundle admission", "elapsed_us", time.Since(start).Microseconds(), "result", reply)
-		io.WriteString(conn, reply)
-		closeOnCancel()
-		conn.Close()
+		prev, done := previous, make(chan struct{})
+		pending.Go(func() {
+			defer func() { <-slots }()
+			defer close(done)
+			defer conn.Close()
+			stop := context.AfterFunc(ctx, func() { conn.Close() })
+			defer stop()
+			conn.SetDeadline(start.Add(7500 * time.Millisecond))
+			job, cancel := context.WithDeadline(ctx, start.Add(7500*time.Millisecond))
+			defer cancel()
+			err := pool.admitPublicBundle(job, conn, prev)
+			reply := "ok"
+			if err != nil {
+				reply = err.Error()
+			}
+			slog.Info("public bundle admission", "elapsed_us", time.Since(start).Microseconds(), "result", reply)
+			conn.SetWriteDeadline(start.Add(8 * time.Second))
+			io.WriteString(conn, reply)
+		})
+		previous = done
 	}
 }
 
-func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader) error {
+func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader, previous <-chan struct{}) error {
 	pool.mu.RLock()
 	ext := pool.frameConfig.FrameExtensions(pool.frameTime)
 	pool.mu.RUnlock()
+	start := time.Now()
 	group, err := pool.publicRunner.ReadPublicBundle(ctx, data, ext)
+	verified := time.Now()
+	// Even an invalid or timed-out second request must not let a third
+	// overtake the first. All predecessors have earlier read deadlines.
+	<-previous
+	slog.Info("public bundle verification", "read_verify_us", verified.Sub(start).Microseconds(), "fifo_us", time.Since(verified).Microseconds())
 	if err != nil {
 		return err
 	}

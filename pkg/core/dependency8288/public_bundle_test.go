@@ -91,3 +91,26 @@ func TestRecursiveBundleScopeAndReuse(t *testing.T) {
 		t.Fatal("mixed origins")
 	}
 }
+
+func TestRecursiveOriginsFraming(t *testing.T) {
+	frame := func(mode uint8, material any) []byte {
+		raw, err := rlp.EncodeToBytes([]any{[][]byte{{1}}, mode, []any{[]types.PublicDependency{{}}, material}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return append(binary.BigEndian.AppendUint32(nil, uint32(len(raw))), raw...)
+	}
+	item := frame(1, []byte{1})
+	all := bytes.Repeat(item, 64)
+	r := bytes.NewReader(append(bytes.Clone(all), 42))
+	got, err := readRecursiveOrigins(r)
+	if err != nil || r.Len() != 1 || !bytes.Equal(got[63], item[4:]) {
+		t.Fatal("lost proof boundary", err)
+	}
+	for _, bad := range [][]byte{all[:len(all)-1], make([]byte, 4), binary.BigEndian.AppendUint32(nil, PublicWrapperBytes+1),
+		append(frame(0, [][]byte{{1}}), all...), bytes.Repeat(frame(1, make([]byte, PublicBundleLimit/64)), 64)} {
+		if _, err := readRecursiveOrigins(bytes.NewReader(bad)); !errors.Is(err, ErrRejected) {
+			t.Fatal("accepted invalid inventory framing", err)
+		}
+	}
+}

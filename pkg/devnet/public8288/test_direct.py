@@ -1,5 +1,5 @@
 import unittest
-from direct import validate, choose_window
+from direct import validate, choose_window, prefix
 
 
 class FullBlockTest(unittest.TestCase):
@@ -19,3 +19,9 @@ class FullBlockTest(unittest.TestCase):
         for sequence in ("aaaaaa", "abxb", "aba"):
             with self.assertRaises(ValueError):
                 choose_window(dict(enumerate(sequence, 4)), owners)
+
+    def test_origin_stream_boundaries(self):
+        self.assertEqual(prefix([b"x"]*64), b"PB01"+b"\0\0\0\1x"*64)
+        for group in ([b"x"]*63, [b""]*64, [bytes((2 << 20)+1)]*64, [bytes(1 << 18)]*64):
+            with self.assertRaises(ValueError):
+                prefix(group)

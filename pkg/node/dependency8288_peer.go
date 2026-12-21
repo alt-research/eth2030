@@ -264,14 +264,23 @@ func (m *mode5Network) runPeer(id string, transport p2p.Transport) error {
 				}
 				pending = types.Hash{}
 			} else {
-				// Bound native admission per peer independently of global slots.
-				if !lastIncoming.IsZero() && time.Since(lastIncoming) < mode5Interval/2 {
-					return errors.New("dep5 wrapper rate exceeded")
-				}
-				lastIncoming = time.Now()
 				if pending != (types.Hash{}) && time.Now().Before(pendingUntil) {
 					continue
 				}
+				// Bound native admission per peer independently of global slots.
+				// Native verification can queue correctly paced announcements in
+				// the transport. Apply backpressure to work, not a disconnect based
+				// on the time those queued packets are processed.
+				if delay := mode5Interval/2 - time.Since(lastIncoming); delay > 0 {
+					timer := time.NewTimer(delay)
+					select {
+					case <-ctx.Done():
+						timer.Stop()
+						return ctx.Err()
+					case <-timer.C:
+					}
+				}
+				lastIncoming = time.Now()
 			}
 			full, expandErr := m.expand(ctx, packet.Raw)
 			if errors.Is(expandErr, dependency8288.ErrReferenceUnavailable) && msg.Code == 1 {

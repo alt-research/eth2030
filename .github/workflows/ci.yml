@@ -20,7 +20,6 @@ on:
       - 'docs/plans/hegota-d/**'
       - 'docs/plans/hegota-e/**'
   pull_request:
-    branches: [master]
     paths:
       - 'pkg/**'
       - 'tools/consensus-replay/**'

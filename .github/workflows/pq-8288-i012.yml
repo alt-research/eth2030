@@ -23,7 +23,9 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    # Both complete native SDK campaigns include release compilation and
+    # cryptographic tests; keep their per-test assertions and deadlines intact.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5

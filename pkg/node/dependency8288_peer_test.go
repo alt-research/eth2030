@@ -37,6 +37,65 @@ func (r *mode5WriteRecorder) WriteMsg(msg p2p.Msg) error {
 }
 func (*mode5WriteRecorder) Close() error { return nil }
 
+type mode5QueuedReader struct {
+	mode5WriteRecorder
+	input []p2p.Msg
+}
+
+func (r *mode5QueuedReader) ReadMsg() (p2p.Msg, error) {
+	if len(r.input) == 0 {
+		return p2p.Msg{}, io.EOF
+	}
+	message := r.input[0]
+	r.input = r.input[1:]
+	return message, nil
+}
+
+func TestMode5QueuedReferencesKeepCorrelatedRecoveryAlive(t *testing.T) {
+	// Exercise wire/admission state only. The existing native RLPx campaign
+	// independently requires real proof verification and full-wrapper recovery.
+	cfg := makeTestConfig(t)
+	node := newTestNode(t, &cfg)
+	network := &mode5Network{node: node, peers: make(map[string]*mode5Peer)}
+	round := wireRound(t, 1)
+	wrapper, err := dependency8288.DecodeWrapper(round.raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := round.verified.IDs()[0]
+	wrapper.Transactions[0] = append([]byte(nil), id[:]...)
+	wire, err := dependency8288.EncodeWrapper(wrapper)
+	if err != nil {
+		t.Fatal(err)
+	}
+	status, err := rlp.EncodeToBytes(network.status())
+	if err != nil {
+		t.Fatal(err)
+	}
+	packet, err := rlp.EncodeToBytes(mode5Packet{ID: round.id, Raw: wire})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := &mode5QueuedReader{input: []p2p.Msg{{Code: 0, Size: uint32(len(status)), Payload: status}}}
+	// A slow verifier can leave several correctly paced announcements queued
+	// in the transport. Reading them together must not cancel pending recovery.
+	for range 32 {
+		reader.input = append(reader.input, p2p.Msg{Code: 1, Size: uint32(len(packet)), Payload: packet})
+	}
+	if err := network.runPeer("queued-references", reader); !errors.Is(err, io.EOF) {
+		t.Fatal("queued announcements disconnected the recovering peer", err)
+	}
+	requests := 0
+	for _, message := range reader.messages {
+		if message.Code == 2 {
+			requests++
+		}
+	}
+	if requests != 1 || node.txPool.Count() != 0 {
+		t.Fatal("pending recovery was amplified or unauthenticated material was admitted", requests)
+	}
+}
+
 func wireRound(t *testing.T, count int) *mode5Round {
 	t.Helper()
 	_, cfg, sender := mode5GenesisJSON(t)

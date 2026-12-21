@@ -1,0 +1,335 @@
+{
+  "date": "2026-12-10",
+  "scope": "Private SDK022 independent-prover acceptance; whole-devnet acceptance failed at retained CL recovery",
+  "whole_devnet_accepted": false,
+  "ci_wait_waived_by_user": true,
+  "merge_performed": false,
+  "sources": {
+    "el_shipping_commit": "ead38f373f41262ad372b10cea61fa7fc4330313",
+    "el_image": "sha256:16a134b9d0f630d5512e24f8205cb61a4f9372723ba55c156b9ea56c8e8a7cac",
+    "cl": {
+      "id": "sha256:649bc5e75eda5576de90b4ff916f7cfd4b61bceb78ec92d0028f40eb54e83a3e",
+      "source": "a959681bc999fb2223941ff5678266d1ddd868e1"
+    },
+    "dora": {
+      "id": "sha256:28e38ae4cd2579009b85307ec4dc25f8081356cc1c8a2c01d7d83bd6fbe8870f",
+      "source": "85ab9f5c7b89c6e22fb5ec7c08a2e13f5cee9aa1"
+    },
+    "gpu_frontend_commit": "3ff69d05a7a2b148eb661f1f1d26dd56ba2e88ef",
+    "gpu_worker_commit": "0b76058d9bbb24df521cdad4d62ae810af4b53ee",
+    "gpu_worker_sha256": "b2d689686d8a1fb9e5498d2cd62089118d81d5128377ec479d54642583dc2f3c",
+    "local_arm_verifier_sha256": "e9c21477872916115df9cb5e250317632aebb613e558d0d19b9d772fa00ce975"
+  },
+  "protocol": {
+    "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+    "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+    "genesis_validators_root": "0x22f362af816a93df386e303a4f701d1bba258dbba07af6341f8c5452bff159c4",
+    "http_versions_tested": [
+      3,
+      4
+    ],
+    "local_verifier_ipc": 3,
+    "proof_protocol": 5
+  },
+  "ci": {
+    "el_shipping_head": "ead38f373f41262ad372b10cea61fa7fc4330313",
+    "el_passed_checks": 15,
+    "gpu_full_leanvm": "failed: hosted runner disk exhaustion after approximately three hours; not qualified",
+    "gpu_full_sphincs_and_axioms": "passed",
+    "lean_jobs_and_expected_roots_retained": true
+  },
+  "fresh_cpu_baseline": {
+    "positive_cases": 11,
+    "rejection_controls": 11,
+    "multi_dependency_cases": 3,
+    "passed": true
+  },
+  "gpu": {
+    "device": "RTX 2080 Ti",
+    "cuda": "12.5.82",
+    "compute_capability": "7.5",
+    "raw_16_claim_batch": {
+      "transactions": 16,
+      "claims": 16,
+      "proof_bytes": 163456,
+      "reported_gpu_trees": 2,
+      "service_seconds": 0.2646878748200834,
+      "local_arm_exact_claims_verified": true,
+      "local_arm_header_verified": true,
+      "changed_statement_rejected": true,
+      "corrupt_proof_rejected": true,
+      "submitted_to_nodes": false
+    },
+    "incremental_job": {
+      "seconds": 0.2911421249154955,
+      "gpu_trees": 2,
+      "input_sha256": "0f8b882d437986167c8fc9a637865adffc7934c80ab71c7e12ffffefbbc8cf5d"
+    },
+    "incremental_proof_bytes": 169224,
+    "two_sender_canonical_transactions": [
+      {
+        "id": "0x365e77e759d0f355c199423cdbb8beeb8ef72da19526191e941351e0035df780",
+        "sender": "0x00c21b36f753a043c3713dcd6f724d353693a3c8",
+        "nonce_key": "0x8288d100",
+        "mode5_claims": 8
+      },
+      {
+        "id": "0x6f23d15edc44dd549bb3864e6bebcc54a7d1325aef5afd3283af655f766ebbb3",
+        "sender": "0xb4e6c103de565b965b045a6364e072647c5bed17",
+        "nonce_key": "0x8288d101",
+        "mode5_claims": 8
+      }
+    ],
+    "two_sender_canonical_blocks": [
+      {
+        "execution_block": "0x8528b13264daea6532915adaf406ed4ae641fda6f47240c229f47f40563d51b2",
+        "number": 51,
+        "claim_count": 16,
+        "proof_bytes": 169224,
+        "proof_hash": "0x1b5dad3518ad56da19a4a9dbad7ab2c67d31e01a3c8845fb14d3f1dd710c62cb",
+        "dependencies_hash": "0x735aad4abef5ab9afad364c6f3cfd497dedaef54acd0023d1a399caa8192a21f"
+      }
+    ],
+    "new_signature_count_in_incremental_job": 1,
+    "retained_old_claims": 15,
+    "pruned_old_claims": 1,
+    "mode0_node_originated_jobs_completed": 1,
+    "cold_restart_node_originated_jobs_completed": 1,
+    "producer_outage": {
+      "id": "0x74b00c50d5a2ce733739cc454a1a9d2f95d7393905efdc764505b6f8f85f69f6",
+      "block": {
+        "execution_block": "0xe09723587881cd3b152366dba42b1cc9b1ffba8da8c99cceaadf8b4cfb4cee69",
+        "number": 58,
+        "claim_count": 1,
+        "proof_bytes": 164320,
+        "proof_hash": "0x00e9475b6f91a9f2b4c37aba17b25b59e862f120c506e29e3cf9ee494c3904fb",
+        "dependencies_hash": "0x2cfdd5624704dd6251b8cab6430711fa4d80d876d1d890489913749f61fe8acf"
+      },
+      "corruption_rejected_by_both_nodes": true,
+      "exact_proof_included_without_fresh_proving": true
+    },
+    "observation": {
+      "samples": 20710,
+      "interval_ms": 200,
+      "sha256": "226bd74c22ebdd56b7852ced81260d5d35a218c0c902777bc7ba67bcd3049d83",
+      "peaks": {
+        "utilization.gpu [%]": 8.0,
+        "utilization.memory [%]": 1.0,
+        "memory.used [MiB]": 1266.0,
+        "power.draw [W]": 75.81,
+        "clocks.current.sm [MHz]": 1350.0
+      },
+      "stopped_gateway_pid": 244628,
+      "stopped_monitor_pid": 242017
+    },
+    "service_and_monitor_stopped": true,
+    "final_observed_utilization_percent": 0,
+    "final_observed_memory_mib": 17,
+    "final_observed_compute_processes": 0
+  },
+  "dora": {
+    "baseline_blocks_matched": 14,
+    "additional_gpu_and_builder_blocks_matched": 3,
+    "surface_requests": 221,
+    "transport_errors": [],
+    "invalid_json": [],
+    "template_errors": [],
+    "non_200_responses": [
+      {
+        "path": "/api/v1/validator_names",
+        "status": 400
+      },
+      {
+        "path": "/api/v1/validators/status",
+        "status": 400
+      },
+      {
+        "path": "/builders/submit_deposit",
+        "status": 404
+      },
+      {
+        "path": "/builders/submit_exit",
+        "status": 404
+      },
+      {
+        "path": "/epoch/0/attesters",
+        "status": 404
+      },
+      {
+        "path": "/epoch/0/attesters/node",
+        "status": 404
+      },
+      {
+        "path": "/pqc?before=bad",
+        "status": 400
+      },
+      {
+        "path": "/slot/0x404bf748bc263d33f19eba9f2edd5868f56747fd43c1e6b81c10c77b73b0a067/blob/0",
+        "status": 400
+      },
+      {
+        "path": "/slot/6/arrival",
+        "status": 404
+      },
+      {
+        "path": "/slot/6/attesters",
+        "status": 404
+      },
+      {
+        "path": "/slot/6/attesters/node",
+        "status": 404
+      },
+      {
+        "path": "/slot/6/proofs/slots/0",
+        "status": 400
+      },
+      {
+        "path": "/slot/6/tracoor",
+        "status": 404
+      },
+      {
+        "path": "/slot/6/waves",
+        "status": 404
+      },
+      {
+        "path": "/validators/deposits/submit",
+        "status": 404
+      },
+      {
+        "path": "/validators/submit_consolidations",
+        "status": 404
+      },
+      {
+        "path": "/validators/submit_withdrawals",
+        "status": 404
+      },
+      {
+        "path": "/validators/summary",
+        "status": 404
+      },
+      {
+        "path": "/validators/summary?json",
+        "status": 404
+      }
+    ],
+    "parameterized_validator_apis_passed": true,
+    "all_routes_claimed_successful": false
+  },
+  "recovery": {
+    "pre_stop_el_headers_per_peer": [
+      61,
+      61
+    ],
+    "pre_stop_receipts_per_peer": 22,
+    "pre_stop_cl_head_slots": [
+      62,
+      62
+    ],
+    "pre_stop_finalized_epochs": [
+      5,
+      5
+    ],
+    "snapshot_entries": 4763,
+    "snapshot_independently_verified": true,
+    "empty_path_restore_bytes_permissions_links_passed": true,
+    "post_restore_initial_cl_head_slots": [
+      62,
+      56
+    ],
+    "later_cl_head_slots": [
+      62,
+      67
+    ],
+    "original_canonical_history_acceptance": "failed: EL2 did not retain all previously observed canonical heights",
+    "post_restore_execution_and_finality_acceptance": "not passed",
+    "persisted_forkchoice_raw_inventory": {
+      "1": {
+        "bytes": 49362,
+        "sha256": "642bfc117350105d38e657a7d6dc93db2f114114a39bc0b03d5d49d172b95595",
+        "first_offsets": [
+          12,
+          49094,
+          49362
+        ],
+        "contains_known_roots": {
+          "54c8ea918951183389a04970aed639a3628cf9691e07b57ee3e4db7608789532": 3,
+          "a556f011323873e429f8949e7516f9a143203cf981a0dfddfc5a44d02d0a93e3": 13
+        }
+      },
+      "2": {
+        "bytes": 44814,
+        "sha256": "7aaa62a4089e784bcab6487a867040a6ad679d8488524ce47fd19e25f075dbf3",
+        "first_offsets": [
+          12,
+          44546,
+          44814
+        ],
+        "contains_known_roots": {
+          "54c8ea918951183389a04970aed639a3628cf9691e07b57ee3e4db7608789532": 0,
+          "a556f011323873e429f8949e7516f9a143203cf981a0dfddfc5a44d02d0a93e3": 4
+        }
+      }
+    },
+    "used_fence_summary": {
+      "snapshot": {
+        "fences": 17,
+        "advanced_since_snapshot": 0,
+        "high_water_sum": 620
+      },
+      "restored": {
+        "fences": 17,
+        "advanced_since_snapshot": 11,
+        "high_water_sum": 641
+      },
+      "preserved": {
+        "fences": 17,
+        "advanced_since_snapshot": 0,
+        "high_water_sum": 620
+      }
+    },
+    "current_network_phase": "stopped",
+    "all_nine_services_stopped_cleanly": true,
+    "no_stale_snapshot_reapplied": true
+  },
+  "remaining_gates": [
+    "Diagnose and regress the CL shutdown/persisted fork-choice recovery gap before another complete runtime recovery acceptance",
+    "Complete live signed IL omission/EMPTY and genuine cold package-fetch campaigns",
+    "Complete builder fault/recovery campaign",
+    "Physical Tesla T4, WAN/deadline performance and production-scale saturation",
+    "Streaming uploads and concurrent leaf scheduling are not implemented by HTTP v4"
+  ],
+  "evidence_sha256": {
+    "lean-cache-cleanup-inventory.json": "3ac1123756a187fa41bfb887327f80660eb1d8b2ad0f3a67d2594a9fa2d4b180",
+    "el-ci-qualified-ead38f37.json": "9b254a6c39074f6c33efd359b98297e1d84264f5108e8d94e33949564583ca62",
+    "lean-vm-failed-job.json": "eb0bf727ad7f4444fe845f2676dc40720dc9f5649081bfdcbc226b8b2a3e0859",
+    "lean-vm-failed-annotations.json": "ffa41b6deff9a0ea3c623611cf3747761c4565e72daa00ed7cd879d19b69cabe",
+    "gpu-live-batch-verification.json": "f8d66aade5bc9aa5b32ebae2d482f12438df7bdcdb2c6942240dd008a403d2df",
+    "gpu-two-sender-incremental-artifact-job.json": "6335c5bae36e70a0eef43ddd06ec19103acbcfcd41ca50262f2ff26192ef4004",
+    "gpu-two-sender-inclusion.json": "73c2c5c18afbe2f5ade1b222a943374917fff9568fad67dee4ea56e5dd04c896",
+    "gpu-node-mode0-report.json": "18c1948670f4c4d09405dbf83896d767f18ffcfcbbdc04a264bf71006c8b1347",
+    "gpu-node-cold-report.json": "ad1306d362aa12322156a00a72056c905eb5f35f20a247b9894cc3952e541b49",
+    "gpu-outage-inclusion.json": "0dea00ad02e6f24075ffdda9d5d85c7597d8d1c89bfe2050a00a6786181be606",
+    "gpu-observation-summary.json": "708ad20ca46807141e3abd3e9823482833540270a2059fca901eddbd3ba6167b",
+    "pre-restore-canonical.json": "40d9b5cd4b779934813fcff967836ffe8d132c905583c756f2f83ed668456941",
+    "fresh-snapshot.json": "6ee2d39116db7a6ea1bc7a337b8b8ea3ee89e1396563176bbd7a17276e72cd77",
+    "fresh-restore.json": "3a46ae463c7d05049333d956b5343bbceb50e389ecaa21cca79a33b97a9511b3",
+    "restore-fork-observation.json": "b29add5f3531c5c68beb4fb557f5bdb3d3a49b590cd1ed822b577f5cda225ed4",
+    "restore-fc-raw-inventory.json": "2e7579070903c35346931126b3ea0e3a6ab877ef71211f7e865c5f2b450c7f63",
+    "restore-investigation-stop.json": "423e46a81f95bf6d46d84499862f56ae319faba9e56897fe4190d17d6886b70f",
+    "post-restore-acceptance.log": "68e81b5bb8aa2322f9d016f10e47cd18ee84770ce00cbb06021f9ac7ecf6a679",
+    "fresh-dora-materials/report.json": "409f43088683e41be8fb493dc44be7a538f304b22fa85d8950b185f9b0ea8f25",
+    "fresh-dora-gpu-and-builder-materials/report.json": "bf181f362985d8ec367e029bf02dde72bcb8a7515901a8bf5c2b847ce4938800",
+    "fresh-dora-surfaces/surface-report.json": "c5cec18255e1bec95e1a18ad5e9fd9ddcb7aae2d8d808ade269936abd06a3ebd",
+    "dora-parameterized-api.json": "e48a7cd1f09cc1acd162bd5343cae10f547092957e7bc9057f34212d10fe5733",
+    "ptc-sdk-slot6-a/report.json": "8439c5571bb008d6d4b1a3cb2ead04c6e79142c30f587138824ac9021b4f5f0a",
+    "final-stopped-service-identities.json": "d5bc1acdcf011cc227809c25fcc0961e6ee7236264f9dd00183e92d3a1f7cbf7",
+    "restore-used-fence-inventory.json": "e60af2547a71fd660216e139ab872947dc6713b7710bbc1049aaa7a2c5219e96"
+  },
+  "ptc": {
+    "slot": 6,
+    "committee_positions": 8,
+    "distinct_verified_messages": 2,
+    "payload_present_positions": 8,
+    "original_sdk_and_negative_controls_passed": true
+  }
+}

@@ -3,6 +3,7 @@
 package node
 
 import (
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"net"
@@ -21,6 +22,8 @@ type Config struct {
 	Dependency8288WorkerTransport string // empty/serve-one preserves retained workers; framed-v1 opts into warm sessions
 	Dependency8288ProverURL       string
 	Dependency8288ProverToken     string
+	Dependency8288ProverAPI       string
+	Dependency8288ProverSHA256    string
 	// Private PQ8288 uses an explicitly pinned disposable leanVM helper.
 	PQ8288Worker       string
 	PQ8288WorkerSHA256 string
@@ -371,6 +374,18 @@ func (c *Config) Validate() error {
 	}
 	if (c.Dependency8288ProverURL == "") != (c.Dependency8288ProverToken == "") {
 		return errors.New("mode5 proof service requires both URL and token file")
+	}
+	if c.Dependency8288ProverAPI != "" && c.Dependency8288ProverAPI != "v3" && c.Dependency8288ProverAPI != "v4" {
+		return errors.New("mode5 proof service API must be v3 or v4")
+	}
+	if c.Dependency8288ProverURL == "" && (c.Dependency8288ProverAPI != "" || c.Dependency8288ProverSHA256 != "") {
+		return errors.New("mode5 prover API and receipt require a proof service URL")
+	}
+	if c.Dependency8288ProverSHA256 != "" {
+		digest, err := hex.DecodeString(c.Dependency8288ProverSHA256)
+		if err != nil || len(digest) != 32 {
+			return errors.New("mode5 prover receipt must be a SHA-256 hex digest")
+		}
 	}
 	if (c.PQ8288ProverURL == "") != (c.PQ8288ProverToken == "") {
 		return errors.New("PQ8288 proof service requires both URL and token file")

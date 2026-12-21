@@ -1,3 +1,7 @@
+## 2026-12-21 · P7/P8 second review
+
+[Review and joint procedure](docs/reviews/public8288-joint.md). EL changes through `fed624c4` prioritize exact cached unions, price residual proofs, recheck deadlines and prevent automatic replay after ambiguous paired AGG3 loss. Standby verification is isolated from import and shutdown cancels active paired jobs. The joint gate checks handoff ordering, trial identity, byte totals and overlapping Silver duty coverage. Local builds, 11 Go packages, seven targeted race suites, eight vet targets, pinned Go/Rust vectors, two native v6 readiness runs and 97 Python tests passed. Both GPU hosts remained off. Live recovery, handoff, all three full mixed runs and fresh sample verification remain open. No SDK022, legacy 8288, P0 lock, default activation or signing history changes.
+
 ## 2026-12-21 · Public8288 offline preparation for joint testing
 
 The [joint test procedure](docs/reviews/public8288-joint.md) covers the enforced 12 s wait bound, irregular arrivals, verified nonadjacent pairs, bounded CUDA partner handoff and public proof replay. EL changes through `1bd6b35e` passed local build, package, race, vet and P0 vector checks. The 94 Python tests passed. Existing Silver and paired captures were rechecked. The P6 sparse failure remains a failure. Both hosts are powered off. Hardware handoff, all three new full trials and the newly captured public proof replay remain unqualified. The P0 lock, default route, historical signing data, SDK022 and legacy 8288 are unchanged.

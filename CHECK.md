@@ -1495,4 +1495,4 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Audit economic alternatives for age, gas, expiry, reorg, and head-of-line starvation.
 - [x] Audit standby admission, cancellation, retry classification, startup and same-deadline verification.
 - [x] Exercise joint qualification and evidence binding with fault cases and retained captures.
-- [ ] Run local regression checks, record limitations and verify the pushed revision.
+- [x] Run local regression checks, record limitations and verify the pushed revision.

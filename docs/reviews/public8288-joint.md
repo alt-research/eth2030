@@ -26,19 +26,58 @@ signature format, signer storage, SDK022 route or default network has changed.
   after matching both EL and CL copies and checking the exact commitment locally.
   Its public keys, transactions and proof are sufficient for offline replay.
 
+## P7 and P8 review on 21 December
+
+P7 now checks exact verified unions before considering supersets for small
+paired selections. Previously a newer, larger root could hide an exact
+two-leaf proof when the worker was unavailable. The planner compares residual
+costs even when the first eligible triple already fits. It evaluates each
+alternative against the due IDs in the original plan, rechecks time and
+capacity after planning and falls back to a feasible prefix if necessary.
+Partial or overlapping inventories cannot grant additional coverage.
+
+P8 distinguishes a failed length prefix from a lost AGG3 reply. The former can
+reconnect because the body was never sent. On a missing reply the paired client
+discards the connection and suppresses same-call resubmission, standby handoff
+and automatic subtree repair for the ambiguous result. The next new selection
+can open a fresh connection. An uncertain result may therefore cost a proposal.
+Existing nonpaired transport policy and explicit worker timeout probes remain
+separate. AGG3 status 3 means unavailable and does not establish worker retirement.
+
+Only the local proof worker starts for a proof-only partner. Collector checks
+use the Builder worker, keeping the import worker independent. Paired shutdown
+cancels active foreground and background work before closing either client.
+The handoff check requires a single matching CUDA result on the configured
+tenant, positive tree count, no cache hit or raw upload, sufficient budget,
+a matching Builder invocation in order and the same finalized payload.
+The joint report additionally checks the fixed irregular seed, both tenant
+totals, byte savings, time window, PTC count and finalized Silver tail.
+GPU telemetry shows device activity. It cannot independently attribute a
+particular proof to a physical GPU.
+
 ## Local checks
 
 On 21 December 2026 the EL and workload built locally. Eleven Go package tests,
 seven targeted race packages, eight vet targets, the Go profile tests, both locked
-offline Rust vector tests and 94 Python tests passed. Ten repetitions of the new
-frontier, handoff and dial classification tests passed. The live CUDA tests are
-environment gated. The two lab hosts were powered off and no new hardware trial ran.
+offline Rust vector tests and 97 Python tests passed. The second review ran targeted paired regressions
+five times with the race detector. Two further race-enabled runs of the pinned
+native v6 verifier exercised proof-only startup, a busy import lane and a
+partner worker restart. Reproduce the latter from `pkg` with the P0 NuGet file.
+
+```sh
+P1_PACKAGE="$NUPKG" go test -race -count=2 -tags public8288_native ./core/public8288 -run '^TestPublicPairedOfflineReadiness$'
+```
+
+The live CUDA tests are environment gated. The two lab hosts were powered off and no new hardware trial ran.
 
 The [P6 archive](public8288-p6-clock.md) was used to check both 32,768-user
 corpora, clock coverage, device telemetry on the staggered window and independent
 signer sets across three completed captures. The staggered report reproduced
 byte for byte. The sparse report still failed on missing peer admission. The
-Silver raw logs and final ledger reproduced 43,008 positions and epoch 225.
+Silver raw logs and final ledger reproduced 43,008 positions, 42,873 distinct
+PTC publications and epoch 225. The two archived corpus checks completed in
+3.76 s with about 42.4 MiB maximum resident memory on the review host.
+This measurement covers the offline input check only.
 Old captures lack the new sample and cannot qualify the new binaries.
 
 ## Run order after power-on
@@ -86,7 +125,9 @@ step is reported separately. Absence of a step cannot establish real step recove
    numbered guard and ledger snapshots, final ledger, watch, receipts, PTC and VC
    logs, stopped guards and before/after signing manifests. GPU files follow the
    P6 CSV layout with host timestamps in UTC+8. Use trusted local builds and the
-   matching service audit module. Run once per completed trial from `pkg`.
+   matching service audit module. Use a host that can execute the exact workload
+binary from the capture. Keep both the workload and NuGet package hashes bound
+to the trial. Run once per completed trial from `pkg`.
 
 ```sh
 PYTHONPATH="$SILVER_SOURCE/gpu/silver" python3 -B devnet/public8288/qualification.py \

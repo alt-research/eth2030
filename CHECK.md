@@ -1504,3 +1504,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] P10 validate Builder tenant isolation and service operations from local records.
 - [x] P11 build a shareable offline demonstration with explicit evidence limits.
 - [x] Run local regressions and document remaining live qualification.
+
+## Public8288 P9–P11 second review
+
+- [ ] Check the public kit against the pinned EL, Lighthouse and proof fixtures.
+- [ ] Audit Builder tenant deployment, rotation, telemetry and offline service behavior.
+- [ ] Trace qualification data to the public output and exercise failure cases.
+- [ ] Run local regressions, update launch gaps and confirm remote branch state.

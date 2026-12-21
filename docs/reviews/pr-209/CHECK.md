@@ -71,3 +71,9 @@
 - [x] Check the 1,024-transaction target against admission, GPU work and the proposal clock.
 - [x] Implement the bounded opt-in path and test validation and deadline handling.
 - [x] Run a short three-device trial and verify canonical inclusion, peer waits and Lighthouse finality.
+
+## Post-trial deployment blockers
+
+- [ ] Audit full bundle admission, head races, cold worker readiness and the two-Builder schedule.
+- [ ] Exercise both witness modes with real GPU workers, check receipts, peer delay and shared finality.
+- [ ] Automate evidence checks, run regression suites and align the English operator guide with the measured scope.

@@ -1,3 +1,7 @@
+## 2026-12-21 · Public8288 offline preparation for joint testing
+
+The [joint test procedure](docs/reviews/public8288-joint.md) covers the enforced 12 s wait bound, irregular arrivals, verified nonadjacent pairs, bounded CUDA partner handoff and public proof replay. EL changes through `1bd6b35e` passed local build, package, race, vet and P0 vector checks. The 94 Python tests passed. Existing Silver and paired captures were rechecked. The P6 sparse failure remains a failure. Both hosts are powered off. Hardware handoff, all three new full trials and the newly captured public proof replay remain unqualified. The P0 lock, default route, historical signing data, SDK022 and legacy 8288 are unchanged.
+
 ## 2026-12-21 · P6 Public8288 timing and small proofs
 
 The [P6 review](docs/reviews/public8288-p6-clock.md) and [capture digests](docs/reviews/public8288-p6-clock.json) distinguish the completed staggered run from the failed sparse control and interrupted repeat. On c756d2f4 with Lighthouse 9f57dcd95, the staggered 32,768-user run saved 39.340% with 614 profitable proofs, 1.412 s foreground p95 and an 8.057 s maximum peer wait. The sparse control finalized all transactions but missed one peer admission and had 176 waits over 12 s. Its small blocks can still expand. Silver recorded 43,008/43,008 positions with consecutive finality through epoch 225. Neither complete run observed a 5 ms host step. The forward steps were tested with a manual clock.

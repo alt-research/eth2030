@@ -1486,5 +1486,6 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Enforce the full-stream wait bound and bind both controls to recorded arrivals.
 - [x] Review paired scheduling for sparse and burst workloads, gas-limited tails and outages.
 - [x] Add a reproducible irregular arrival stream and fault tests for paired worker recovery.
-- [ ] Package reproducible interoperability, service and public demonstration checks for the joint run.
-- [ ] Run local regression checks and record remaining hardware-dependent gates.
+- [x] Package reproducible interoperability, service and public demonstration checks for the joint run.
+- [x] Run local regression checks and record remaining hardware-dependent gates.
+- [ ] After power-on, preserve interrupted P6 data and run both live checks and all three joint trials on the final build.

@@ -9,6 +9,7 @@ import (
 	"slices"
 	"time"
 
+	dep "github.com/eth2030/eth2030/core/dependency8288"
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
 )
@@ -38,7 +39,12 @@ type replayIndex struct {
 }
 
 func (b retained) indexedEntries(index *replayIndex) ([]byte, error) {
-	if len(b.Transactions) == 0 || len(b.Transactions) > 512 {
+	limit := 512
+	if b.Multi {
+		// A scheduled payload may include many individually bounded wrappers.
+		limit = dep.MaxScheduledTransactions
+	}
+	if len(b.Transactions) == 0 || len(b.Transactions) > limit {
 		return nil, fmt.Errorf("unexpected candidate count")
 	}
 	if b.Batches != nil && len(b.Batches) != len(b.Transactions) {

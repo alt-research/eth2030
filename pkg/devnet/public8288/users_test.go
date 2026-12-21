@@ -11,6 +11,29 @@ import (
 	"github.com/eth2030/eth2030/core/types"
 )
 
+func TestFullInventoryVerification(t *testing.T) {
+	const n = dep.MaxScheduledTransactions
+	keys := make([]byte, 2*n*36)
+	for i := 0; i < 2*n; i++ {
+		binary.BigEndian.PutUint32(keys[i*36:], uint32(i+1))
+	}
+	txs, err := users(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b := retained{Multi: true, Keys: keys}
+	for _, tx := range txs[:n] {
+		b.Transactions = append(b.Transactions, tx.Hash())
+	}
+	if entries, err := b.entries(); err != nil || len(entries) != 90*n {
+		t.Fatal(len(entries), err)
+	}
+	b.Transactions = append(b.Transactions, txs[n].Hash())
+	if _, err := b.entries(); err == nil {
+		t.Fatal("oversized inventory")
+	}
+}
+
 func TestIndependentUsers(t *testing.T) {
 	keys := make([]byte, maxUsers*36)
 	for i := 0; i < maxUsers; i++ {

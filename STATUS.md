@@ -1,3 +1,9 @@
+## 2026-12-21 · Public8288 three-GPU qualification in progress
+
+[Joint procedure](docs/reviews/public8288-joint.md) · EL `02a6983c`, Lighthouse `61e72a58`, CUDA service `020d0412c`. Both P40 lanes passed the registered two-tenant binding checks, live recovery and handoff. The four Linux relays ran a locked build from the matching Sidecar source (SHA-256 `5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75`). The reference bundle still describes the macOS relay. Keep the deployment record alongside the bundle.
+
+The initial sparse checkpoint at finalized epoch 12 covered 1,872 transactions in 55 proof-bearing blocks. The longest first-send to peer envelope import was 7.990 s, with 690,896 bytes saved against raw signatures. An independent local replay matched the finalized 48-user sample commitment. Both tenants used LIV3 for remote final calls in this window. Silver on the separate 2080 Ti reconciled positions 1,536/1,536 and PTC publications 1,530/1,530 from slot 0 through 255. The local API watcher initially received 503s and resumed on loopback before the first finalized epoch. The complete three-pattern result and stopped signing-history checks are pending. This checkpoint does not qualify a public launch.
+
 ## 2026-12-21 · P9–P11 second review
 
 [Operator procedure and open gates](docs/reviews/public8288-p9-p11.md) · [Measured client receipt](docs/reviews/public8288-eth2030-receipt.json).

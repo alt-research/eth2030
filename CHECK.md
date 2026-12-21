@@ -1511,3 +1511,11 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Audit Builder tenant deployment, rotation, telemetry and offline service behavior.
 - [x] Trace qualification data to the public output and exercise failure cases.
 - [x] Run local regressions, update launch gaps and confirm remote branch state.
+
+## Public8288 P9–P11 live qualification
+
+- [x] Confirm three GPU placements, fresh chain and signer directories, and independent tenant sockets.
+- [x] Verify the live recovery and handoff checks against the registered policy.
+- [x] Reconcile Silver from genesis and replay a finalized multi-user proof.
+- [ ] Validate the closed sparse, staggered and irregular captures with both signing archives and the joint report.
+- [x] Compare the deployed Linux relay source and record its separate executable hash.

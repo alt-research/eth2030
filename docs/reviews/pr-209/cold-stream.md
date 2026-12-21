@@ -29,3 +29,9 @@ Inspection found the Builder taking live pool locks for policy validation, polic
 With the execution view alone (3668e95d), the next 496-transaction selection started with 1.787 s left. It reached the prover after 526 ms. Input validation took 176 ms and the remote call exhausted the remaining 1.085 s. Subsequent pressure protection reduced capacity, and the pool filled before the second wave completed. This was a failed run. The original estimator priced five proofs at 1.695 s regardless of the transaction count.
 
 The following version (420e4fda) prices a non-exact selection in milliseconds as `900 + 165 * max(2, proof_inputs) + 1.3 * claims`. A one-claim-per-transaction stream of 496 claims and five children now requires 2.370 s, while 272 claims and three children require 1.749 s. Exact proofs keep a separate local verification path. The coefficient is a scheduling estimate for this deployment. It does not change the slot, admission limits, proof validity, canonical transaction order, or peer wait threshold.
+
+## Relay ordering
+
+At 420e4fda, eight consecutive nonempty slots delivered 96, 272, 592, 64, 112, 192, 592 and 128 transactions respectively. All 2,048 receipts succeeded. Two groups (32 transactions) exceeded 12 s. Their slowest peer imports took 12,085.863 ms and 12,003.501 ms. Timing is checked before rounding. The first wave included zero-based group 31 in slot 4 and older group 10 only in slot 5. The relay selected one unknown origin per tick by iterating a Go map. Local arrival priority at the receiver could not reconstruct the original ordering.
+
+The next build (31b10a2f) uses the oldest locally admitted still-live ID per origin at the sending peer. It sends one wrapper per 50 ms tick for the opt-in stream. The 64-entry scheduled inbox and byte ceiling are unchanged. Scheduling hints stay local. There is no new peer timestamp, wire format or priority claim.

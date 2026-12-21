@@ -530,6 +530,11 @@ with ExitStack() as stack:
             evidence.update(mixed=True)
             if paired:
                 evidence["lookahead_ms"] = batches.scheduled_lookahead_ms(False, paired_stream=True)
+        if "S3_BLOCK_STRESS" in os.environ:
+            if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or lead < 75 or "S3_MIXED_GAS" in os.environ:
+                raise ValueError("block stress requires fresh tenant genesis with dedicated gas and lead")
+            evidence["block_stress"] = True
+            batches.stream_offsets(evidence, soak, wave)
         leaves = [] if wave == 0 or economic == "1" else None
         keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
         if leaves is not None:
@@ -555,6 +560,8 @@ with ExitStack() as stack:
                                                   mixed=evidence.get("mixed", False))
     if batch_file is not None:
         batches.allocate(g, keys, wave, gas=evidence.get("mixed_gas"))
+        if evidence.get("block_stress"):
+            g["gasLimit"] = hex(batches.STRESS_GAS)
     else:
         g["alloc"]["0x" + "00" * 16 + "82880002"] = {
             "balance": "10000000000000000000",

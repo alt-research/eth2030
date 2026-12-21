@@ -40,13 +40,14 @@ var (
 // Config is explicit. Scope is the chain/fork identity chosen by the caller.
 // A cache directory is optional and must be local to this node.
 type Config struct {
-	Package, Python string
-	Socket, Backend string
-	Session         string
-	FreshPipeline   bool // Isolated PIP3 devnet control, never enabled implicitly.
-	Generation      uint64
-	Region, Scope   [32]byte
-	CacheDir        string
+	Package, Python   string
+	Socket, Backend   string
+	Session           string
+	FreshPipeline     bool // Isolated PIP3 devnet control, never enabled implicitly.
+	SingleAttemptAGG3 bool // Paired proofs with an uncertain outcome cannot be replayed.
+	Generation        uint64
+	Region, Scope     [32]byte
+	CacheDir          string
 }
 
 type Artifact struct{ Claims, Proof []byte }
@@ -529,6 +530,19 @@ func (c *Client) Verify(ctx context.Context, a Artifact) error {
 	}
 	return c.local.Verify(ctx, a)
 }
+
+// VerifyPrepared uses the Builder worker for a partner proof. A canceled
+// proposal must not queue behind, or restart, the independent import worker.
+func (c *Client) VerifyPrepared(ctx context.Context, a Artifact) error {
+	return c.local.Verify(ctx, a)
+}
+
+// ReadyForAggregation warms only the local worker used by a proof-only
+// partner. It does not start admission and block verification processes.
+func (c *Client) ReadyForAggregation(ctx context.Context) error {
+	return readyWorkers(ctx, &c.local.worker)
+}
+
 func (c *Client) Ready(ctx context.Context) error {
 	if c.cfg.Session == "" {
 		_, err := c.local.worker.call(ctx, 'C', nil, nil)
@@ -537,14 +551,18 @@ func (c *Client) Ready(ctx context.Context) error {
 	// An empty signature check only starts Python. Exercise the native
 	// aggregate verifier on both independent lanes before advertising readiness.
 	// No cache or admission state is populated by this self-test.
+	if _, err := c.admission.call(ctx, 'C', nil, nil); err != nil {
+		return err
+	}
+	return readyWorkers(ctx, &c.local.worker, c.proofCheck)
+}
+
+func readyWorkers(ctx context.Context, workers ...*worker) error {
 	claims, proof, err := fixtures.V6()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
-	if _, err = c.admission.call(ctx, 'C', nil, nil); err != nil {
-		return err
-	}
-	for _, w := range []*worker{&c.local.worker, c.proofCheck} {
+	for _, w := range workers {
 		if err = w.verify(ctx, Artifact{claims, proof}); err != nil {
 			if errors.Is(err, ErrRejected) {
 				return fmt.Errorf("%w: local v6 readiness check rejected", ErrUnavailable)

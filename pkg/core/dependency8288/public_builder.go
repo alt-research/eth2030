@@ -44,24 +44,35 @@ func publicInputs(wrappers []*VerifiedWrapper) ([]byte, []v6.Artifact, error) {
 	}
 	return records, children, nil
 }
+
+// Track both foreground and background paired work. Runner shutdown must
+// cancel a blocked partner before waiting for either client's transport.
+func (r *Runner) pairedJob(parent context.Context) (context.Context, func(), error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if err := parent.Err(); err != nil {
+		return nil, nil, err
+	}
+	if r.closed || r.ctx.Err() != nil {
+		return nil, nil, context.Canceled
+	}
+	r.jobs.Add(1)
+	job, cancel := context.WithCancel(parent)
+	stop := context.AfterFunc(r.ctx, cancel)
+	return job, func() { stop(); cancel(); r.jobs.Done() }, nil
+}
+
 func (r *Runner) PreparePublic(ctx context.Context, wrappers []*VerifiedWrapper) (v6.Stats, error) {
 	var stats v6.Stats
 	if !r.IsPublic() {
 		return stats, ErrUnavailable
 	}
 	if r.PairedPublic() {
-		r.mu.Lock()
-		if r.closed {
-			r.mu.Unlock()
-			return stats, context.Canceled
+		job, finish, err := r.pairedJob(ctx)
+		if err != nil {
+			return stats, err
 		}
-		r.jobs.Add(1)
-		r.mu.Unlock()
-		defer r.jobs.Done()
-		job, cancel := context.WithCancel(ctx)
-		defer cancel()
-		stop := context.AfterFunc(r.ctx, cancel)
-		defer stop()
+		defer finish()
 		ctx = job
 	}
 	records, children, e := publicInputs(wrappers)
@@ -112,6 +123,14 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 	}
 	if !r.IsPublic() {
 		return nil, ErrUnavailable
+	}
+	if r.PairedPublic() {
+		job, finish, err := r.pairedJob(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer finish()
+		ctx = job
 	}
 	output, e := v6.Project(entries)
 	if e != nil {

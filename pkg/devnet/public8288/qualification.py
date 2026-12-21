@@ -249,7 +249,7 @@ def qualify(root, concurrent, workload, package, groups, clock, source):
     for i in (1, 2):
         events = records((root/f"el{i}.log").read_text().splitlines(), "P8 paired handoff")
         for event in events:
-            require(event["success"] == "true" and event["reason"] in ("dial", "retired")
+            require(event["success"] == "true" and event["reason"] in ("dial", "unavailable")
                     and 0 < int(event["elapsed_us"]) < int(event["remaining_us"])
                     and int(event["trees"]) > 0 and any(b["sha256"] == event["proof_sha256"]
                     and b["producer"] == i and b["operation"] == "aggregate" for b in result["blocks"]),

@@ -391,7 +391,7 @@ func (r *Runner) VerifierReady(ctx context.Context) error {
 		if r.PairedPublic() {
 			// Warm the independent local verifier before a timed handoff.
 			// Ready never dials either remote endpoint.
-			return publicError(r.tree.pair.client.Ready(ctx))
+			return publicError(r.tree.pair.client.ReadyForAggregation(ctx))
 		}
 		return nil
 	}

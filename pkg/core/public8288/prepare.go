@@ -225,6 +225,11 @@ func (c *Client) aggregate(ctx context.Context, output, records []byte, children
 	}
 	err = c.remote(ctx, func(s *session) error {
 		data, trees, e := s.call(ctx, "AGG3", body)
+		if c.cfg.SingleAttemptAGG3 && errors.Is(e, errDisconnected) && !errors.Is(e, errFrameNotSent) {
+			// AGG3 carries inline children, no session tickets. A missing
+			// reply is not permission to run the same merge again.
+			return ErrAggregateUnconfirmed
+		}
 		if e != nil {
 			return e
 		}

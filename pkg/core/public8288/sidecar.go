@@ -29,8 +29,13 @@ var ErrAggregateUnavailable = fmt.Errorf("%w: AGG3 status 3", ErrUnavailable)
 // reconnect after sending a request cannot establish that no work started.
 var ErrRouteNotStarted = fmt.Errorf("%w: initial dial", ErrUnavailable)
 
+// ErrAggregateUnconfirmed indicates an AGG3 transfer with no definitive
+// response. Neither immediate reconnect nor paired repair can reuse it.
+var ErrAggregateUnconfirmed = fmt.Errorf("%w: no AGG3 confirmation", ErrUnavailable)
+
 var errProtocol = fmt.Errorf("%w: revision 3 response", ErrUnavailable)
 var errDisconnected = errors.New("sidecar disconnected")
+var errFrameNotSent = fmt.Errorf("%w: no frame body sent", errDisconnected)
 
 func send(w io.Writer, parts ...[]byte) error {
 	for _, p := range parts {
@@ -92,7 +97,7 @@ func (s *session) transfer(ctx context.Context, data []byte, more bool) ([]byte,
 	}
 	deadline, _ := ctx.Deadline()
 	if err := s.SetDeadline(deadline); err != nil {
-		return nil, errDisconnected
+		return nil, errFrameNotSent
 	}
 	stop := context.AfterFunc(ctx, func() { s.Close() })
 	defer stop()
@@ -100,7 +105,15 @@ func (s *session) transfer(ctx context.Context, data []byte, more bool) ([]byte,
 	if more {
 		size |= 1 << 31
 	}
-	err := send(s, be.AppendUint32(nil, size), data)
+	// A stale idle socket may fail on the length prefix. No payload
+	// could have reached the service, so a reconnect is safe.
+	if err := send(s, be.AppendUint32(nil, size)); err != nil {
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		return nil, fmt.Errorf("%w: %v", errFrameNotSent, err)
+	}
+	err := send(s, data)
 	var b []byte
 	if err == nil && !more {
 		b, err = receive(s, replyLimit)
@@ -165,7 +178,7 @@ func (s *session) frame(ctx context.Context, op string, body []byte, more bool) 
 		defer func() { t.frame(op, s.mode, time.Since(start)) }()
 	}
 	if s.seq == ^uint32(0) {
-		return nil, 0, errDisconnected
+		return nil, 0, errFrameNotSent
 	}
 	deadline, _ := ctx.Deadline()
 	ms := time.Until(deadline).Milliseconds()

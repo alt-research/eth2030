@@ -66,6 +66,7 @@ func NewPairedPublicRunnerWithCapacity(cfg v6.Config, secondary, dir string, low
 	if err := CheckPublicPair(cfg.Backend, cfg.Socket, secondary, dir); err != nil {
 		return nil, err
 	}
+	cfg.SingleAttemptAGG3 = true
 	r, err := NewEconomicPublicRunner(cfg)
 	if err != nil {
 		return nil, err
@@ -78,7 +79,7 @@ func NewPairedPublicRunnerWithCapacity(cfg v6.Config, secondary, dir string, low
 		r.Close()
 		return nil, err
 	}
-	r.tree.pair = &publicPair{lowCapacity: lowCapacity, client: client, secondary: client.Prove, verify: r.public.Verify, lease: filepath.Join(dir, "public8288-preparation.lock")}
+	r.tree.pair = &publicPair{lowCapacity: lowCapacity, client: client, secondary: client.Prove, verify: r.public.VerifyPrepared, lease: filepath.Join(dir, "public8288-preparation.lock")}
 	return r, nil
 }
 
@@ -358,7 +359,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 // returning an invalid result is unavailable to its caller, but that request
 // must never be redirected to a second lane or retried in the background.
 func RetryPublicPair(err error) bool {
-	if errors.Is(err, v6.ErrInvalidOutput) {
+	if errors.Is(err, v6.ErrInvalidOutput) || errors.Is(err, v6.ErrAggregateUnconfirmed) {
 		return false
 	}
 	return !errors.Is(err, context.Canceled) && !errors.Is(err, v6.ErrRejected) && !errors.Is(err, ErrRejected) &&
@@ -450,13 +451,13 @@ func (p *publicPair) handoff(ctx context.Context, output []byte, children []v6.A
 	deadline, timed := ctx.Deadline()
 	reason := "dial"
 	if errors.Is(cause, v6.ErrAggregateUnavailable) {
-		reason = "retired"
+		reason = "unavailable"
 	} else if !errors.Is(cause, v6.ErrRouteNotStarted) {
 		return nil, stats, cause
 	}
 	const minimum = pairWorkEstimate + 250*time.Millisecond
 	if !timed || ctx.Err() != nil || time.Until(deadline) < minimum || !RetryPublicPair(cause) ||
-		stats.Trees != 0 || stats.Uploaded != 0 || p.secondary == nil || p.verify == nil {
+		stats != (v6.Stats{}) || p.secondary == nil || p.verify == nil {
 		return nil, stats, cause
 	}
 	gate := flock.New(p.lease + ".priority")
@@ -475,24 +476,33 @@ func (p *publicPair) handoff(ctx context.Context, output []byte, children []v6.A
 	}
 	proof, alt, err := p.secondary(ctx, output, nil, children)
 	if err == nil {
-		if len(proof) == 0 || len(proof) > MaxProofBytes || alt.SmallCPU || alt.Uploaded != 0 || alt.Trees <= 0 {
+		err = ctx.Err()
+	}
+	if err == nil {
+		if len(proof) == 0 || len(proof) > MaxProofBytes || alt.SmallCPU || alt.Uploaded != 0 || alt.Restored != 0 || alt.LocalHit || alt.RemoteHit || alt.Trees <= 0 {
 			err = v6.ErrInvalidOutput
 		} else if err = p.verify(ctx, v6.Artifact{Claims: output, Proof: proof}); errors.Is(err, v6.ErrRejected) {
 			err = v6.ErrInvalidOutput
 		}
 	}
-	if err == nil {
-		err = ctx.Err()
-	}
-	if err == nil && !time.Now().Before(deadline) {
-		err = context.DeadlineExceeded
-	}
 	digest := ""
 	if err == nil {
 		digest = fmtHash(proof)
 	}
-	slog.Info("P8 paired handoff", "reason", reason, "success", err == nil, "proof_sha256", digest, "trees", alt.Trees, "remaining_us", deadline.Sub(start).Microseconds(), "elapsed_us", time.Since(start).Microseconds(), "error", err)
+	finished := time.Now()
+	if ctx.Err() != nil {
+		err = ctx.Err()
+	} else if !finished.Before(deadline) {
+		err = context.DeadlineExceeded
+	}
 	if err != nil {
+		digest = ""
+	}
+	slog.Info("P8 paired handoff", "reason", reason, "success", err == nil, "proof_sha256", digest, "trees", alt.Trees, "remaining_us", deadline.Sub(start).Microseconds(), "elapsed_us", finished.Sub(start).Microseconds(), "error", err)
+	if err != nil {
+		if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+			return nil, alt, err
+		}
 		if RetryPublicPair(err) {
 			return nil, alt, cause
 		}

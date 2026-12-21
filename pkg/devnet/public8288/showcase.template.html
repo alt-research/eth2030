@@ -78,6 +78,7 @@ footer{font-size:14px;color:var(--muted)}
 </div>
 <details class="panel"><summary>How to read this evidence</summary>
 <p>Mode 1 combined transactions from different users using Revision 3 and the P0 v6 profile. Builders checked the returned proof locally. The peer reconstructed the dependencies from transactions. Both nodes used the same EL and CL implementations.</p>
+<p>The two Builders were configured for PIP3 and LIV3. All 614 final aggregation calls used LIV3. These measurements cannot establish PIP3 throughput.</p>
 <p>The graph excludes 1,023 payloads without aggregate proofs. Each marker represents a proof-bearing block, equally spaced. Aggregation time is the foreground call. Builder time includes additional block work. Neither measures the transaction’s full wait.</p>
 <p>The archived report contains digests. Re-verifying proof bytes, independent client interoperability and sustained service under tenant failures remain open for the current build.</p>
 <div id="sources"></div></details>

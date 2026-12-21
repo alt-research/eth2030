@@ -38,6 +38,9 @@ P1_PACKAGE="$NUPKG" go test -mod=readonly -count=1 -race -tags public8288_native
   python3 -B -m unittest test_interop
   python3 -B interop.py --lighthouse "$LIGHTHOUSE"
   python3 -B interop.py --export "$OUT/public8288-interop-1.zip"
+  python3 -B interop.py --check-archive "$OUT/public8288-interop-1.zip"
+  P1_PACKAGE="$NUPKG" python3 -B interop.py --receipt "$OUT/eth2030.json"
+  python3 -B interop.py --compare "$OUT/eth2030.json"
 )
 # After receiving an independently generated receipt
 python3 -B research/public8288/interop.py --compare "$RECEIPT"
@@ -46,7 +49,12 @@ python3 -B research/public8288/interop.py --compare "$RECEIPT"
 The ZIP allowlist includes public test inputs, expected results and the
 [wire instructions](../../pkg/research/public8288/INTEROP.md). Compare the
 manifest SHA-256 `d315d64489421ac29cc50e41b92bcbbafb5c2539d1c27d05c3f11bac8d3354a2`.
-A receipt has 84 observations. Seven positive cases, a dependency-free
+The [measured eth2030 receipt](public8288-eth2030-receipt.json) records the
+client revision and the 84 observations from a clean Go module. The receipt
+writer replays the corpus against the native verifier, SSZ library and Engine
+code, then checks every field before it writes a new file. Use an output
+directory outside the checkout. The ZIP checker compares the exact bytes of a
+fresh deterministic export without unpacking the supplied archive. Seven positive cases, a dependency-free
 control, 39 rejected wires, 21 proof shapes, 12 EL classifications and four
 commitments cover distinct layers. Presence is tested for empty and nonempty
 transaction lists with no dependencies, and for the full union. JSON null
@@ -84,7 +92,7 @@ python3 -B tenant_ops.py "$ACTIVE/policy.json" --log alpha="$EL1_LOG" --log beta
 - SERVICE points to leanVM-gpu `020d0412c51e32bd374d0659f29e8b89d0728979`.
   METAL_PROTOCOLS contains the qualified local v6 Metal build and its snapshot.
   NUPKG is the pinned P0 verifier. The smoke test creates a disposable CA,
-  loopback coordinator and Unix relays, then removes them. It never uses live
+  two loopback coordinators and private Unix relays, then removes them. It never uses live
   validator identities. Do not reuse test certificates for deployment.
 - The plan writes a new directory with policy.json, routes.json and plan.json.
   Keep it private. The two coordinator argument lists use the same registry.
@@ -114,6 +122,42 @@ python3 -B tenant_ops.py "$ACTIVE/policy.json" --log alpha="$EL1_LOG" --log beta
   five seconds. Check actual session modes, p95, peak, gate wait, verification,
   handoffs and recoveries. This is a call-level report. Batch gaps and end-to-end
   transaction wait require the chain replay.
+
+### Bind the isolated CUDA trials to the current registry
+
+Set up a single private runtime directory for the pair. Create separate
+subdirectories for the two Builder names and a shared admission directory.
+Use absolute paths and the same policy revision and session order for the
+three comparisons. Generate the plan once and keep it with the private trial
+records. For revisions after the first, also pass --prior with the active
+policy. The dry-run example has no valid certificate.
+
+```sh
+# From pkg/devnet/public8288 on the isolated Builder host
+export S3_TENANT_PLAN="$OUT/active" S3_TENANT_TLS="$TLS"
+python3 -B tenant_ops.py "$POLICY" --cert-dir "$TLS" --runtime-dir "$RUNTIME" --out "$S3_TENANT_PLAN"
+# Start the two coordinators and four relays using the private plan.
+# Keep the same profile, service bundle and independent verifier on both lanes.
+unset SILVER_8288_RELAYS S3_PAIR_DIR S3_SESSION_CONTROL
+export S3_CUDA_REVISION=020d0412c51e32bd374d0659f29e8b89d0728979
+export S3_SESSIONS=pip3,liv3 S3_PAIR_LOW_CAPACITY=1,2
+export S3_FRESH_TEST_KEYS=1 S3_SCHEDULED=1 S3_ECONOMIC=1 S3_MODE1_WAVE=mixed
+python3 -B tenant_recovery.py "$S3_TENANT_PLAN" "$TLS" "$RECOVERY_GROUPS" "$NUPKG" > "$S3_TENANT_PLAN/recovery.json"
+```
+
+RECOVERY_GROUPS must contain exactly 64 isolated public groups. The recovery
+runner selects the configured PIP3 tenant, passes its actual region, generation
+and two sockets, and requires explicit passes from both live Go tests. A skip
+or a stale plan/source fails qualification. Retain recovery.json with policy.json,
+plan.json and routes.json. Archive certificates and validator material separately.
+See [the joint procedure](public8288-joint.md) for the remaining trial controls.
+
+The optional plan path in run.py checks the policy, active certificate digests,
+four socket identities, distinct coordinator instances, each permitted handshake,
+cross-tenant rejection and generation mismatch before creating a validator.
+A coordinator identity covers one process. GPU telemetry and a deployment
+check must still establish physical placement. Legacy launch arguments remain
+available for unrelated local trials. They cannot qualify a registered service.
 
 ## P11 — what can be shown
 
@@ -148,9 +192,9 @@ underlying captures before publishing. Do not distribute private trial reports.
   engine/payload, core/public8288, core/dependency8288 and devnet/public8288.
   Filtered 8141/8288, Mode 5 and peer tests passed in engine, node, core/types,
   txpool and cmd/eth2030. Both native offline tests passed under the race detector.
-- Three independent Rust tests and the extracted Lighthouse test passed.
+- Four independent Rust tests and the extracted Lighthouse test passed.
   The coordinator passed 38 upstream tests and two added route and CLI tests.
-  Python passed 107 devnet tests and two exchange tests.
+  Python passed 119 devnet tests and two exchange tests.
 - Two local tenants submitted the same 16 real P0 records concurrently through
   PIP3 and LIV3 before and after a certificate and generation change. All four
   results passed independent EL block verification. Wrong grants, unknown
@@ -159,10 +203,19 @@ underlying captures before publishing. Do not distribute private trial reports.
 - Replaying the retained logs counted 1,270 and 984 final attempts. Their
   maxima were 1.877 s and 1.397 s. Both used LIV3 for these final calls,
   including the tenant configured for PIP3. These logs cannot measure PIP3
-  throughput in isolation.
+  throughput in isolation. Matching the same logs to the finalized payloads
+  produced 450 and 164 foreground calls, all LIV3. Both public output formats
+  distinguish configured and effective sessions. The joint exporter now
+  reconstructs nested measurements from allowed fields, checks comparable
+  tenant plans, and rejects out-of-order proof and Builder events.
 - The regenerated P6 report matched SHA-256
   `cc020d22dd77791d45665ee3aef7b842866e718f620b7552a48494dc5b5eddfb`.
   Desktop and 390-pixel Chrome checks covered both filters, next-block navigation,
   page width and absence of subresource requests or console errors.
-- No remote host was contacted. The three-GPU trials, live failover, independent
+- The Silver ledger, guard and committee replay reconfirmed 43,008 positions,
+  42,873 distinct PTC publications and epoch 225. The sparse control still
+  failed peer admission. The archived P6 genesis prefix is only 40 bytes.
+  The new minimal Gloas registry and database checks used synthetic closed
+  fixtures and require full genesis.ssz in the next captures.
+- No remote GPU host was contacted. The three-GPU trials, live failover, independent
   client trial and current-build finality are pending.

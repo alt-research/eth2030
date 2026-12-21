@@ -89,14 +89,10 @@ Old captures lack the new sample and cannot qualify the new binaries.
    [P6 controls](public8288-p6-clock.md). Use the existing qualified v6 service
    at `020d0412c51e32bd374d0659f29e8b89d0728979` and Lighthouse
    `61e72a585211ebd75ed4d1596380ffa41f8412e9`.
-2. Before the mixed trials, run the two isolated live checks from `pkg` with
-   `P3_RECOVERY_GROUPS` pointing to exactly 64 real groups, `P3_RECOVERY_PACKAGE`
-   pointing to the pinned package and both `P3_RECOVERY_SOCKET` and
-   `P8_HANDOFF_SOCKET` pointing to distinct live CUDA routes. Require both to run.
-
-```sh
-go test -count=1 -v ./devnet/public8288 -run '^TestPublicPairLive(Recovery|Handoff)$'
-```
+2. [Bind the deployed tenant plan and run both live checks](public8288-p9-p11.md#bind-the-isolated-cuda-trials-to-the-current-registry).
+   Keep the resulting recovery.json in the private plan directory. The
+   recovery and handoff tests must both pass on the same source revision.
+   Check the four sockets and active certificates before each replay.
 
 3. Use a fresh working directory and fresh validator keys for each chain. Use the
    same signed public corpus, EL and CL builds for all trials. Keep paired mixed
@@ -119,9 +115,10 @@ payload slots, no optional proof fallback, no publication warning, all Silver
 positions and distinct PTC publications, and a finalized Silver tail. A clock
 step is reported separately. Absence of a step cannot establish real step recovery.
 
-4. Preserve `network/genesis.ssz`, `sample.json`, setup, canonical records, logs,
+4. Preserve the complete `network/genesis.ssz`, `network/config.yaml`, `sample.json`, setup, canonical records, logs,
    checkpoints and stopped VC databases. Only use closed, checkpointed SQLite
-   archives for the read-only history check. Retain the original Silver guards,
+   archives for the read-only history check. The registry must match the 23/9
+   partition assigned at genesis and each validator must have attested. Retain the original Silver guards,
    numbered guard and ledger snapshots, final ledger, watch, receipts, PTC and VC
    logs, stopped guards and before/after signing manifests. GPU files follow the
    P6 CSV layout with host timestamps in UTC+8. Use trusted local builds and the
@@ -132,8 +129,10 @@ to the trial. Run once per completed trial from `pkg`.
 ```sh
 PYTHONPATH="$SILVER_SOURCE/gpu/silver" python3 -B devnet/public8288/qualification.py \
   "$SILVER_RUN" "$SILVER_LAB" "$EVIDENCE" "$WORKLOAD" "$NUPKG" "$GROUPS_FILE" \
-  "$CLOCK_TRACE" "$CHAIN" --slots "$SILVER_SLOTS" --source "$EL_COMMIT" > "$TRIAL_REPORT"
+  "$CLOCK_TRACE" "$CHAIN" --slots "$SILVER_SLOTS" --source "$EL_COMMIT" \
+  --tenant-plan "$S3_TENANT_PLAN" > "$TRIAL_REPORT"
 python3 -B devnet/public8288/joint_report.py sparse.json staggered.json irregular.json > joint.json
+python3 -B devnet/public8288/public_results.py sparse.json staggered.json irregular.json > results.md
 "$WORKLOAD" verify "$NUPKG" < "$CHAIN/sample.json"
 ```
 

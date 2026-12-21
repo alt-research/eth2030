@@ -1,3 +1,8 @@
+## 2026-12-21 · P9–P11 second review
+
+[Operator procedure and open gates](docs/reviews/public8288-p9-p11.md) · [Measured client receipt](docs/reviews/public8288-eth2030-receipt.json).
+Through `fcc1b7ed`, the registered devnet uses verified routes across two coordinators and four relays. Local Metal passed concurrent PIP3/LIV3 verification before and after rotation. The offline checks cover all 84 P0 observations, active grants, skipped recovery checks, validator partitions, effective sessions and redacted public exports. Archived P6 final calls all used LIV3. The three CUDA trials, full-genesis archive verification and independent client exercise remain open. Existing protocol defaults, locks and signing stores remain unchanged.
+
 ## 2026-12-21 · Public8288 P9–P11 offline readiness
 
 [Release gaps and commands](docs/reviews/public8288-p9-p11.md) · [Historical Mode 1 replay](docs/reviews/public8288-mode1.html). Offline changes through `33d0dee5` cover 84 interoperability observations, the pinned Lighthouse parser, native EL verdicts, paired tenant planning, concurrent Metal PIP3/LIV3 proofs across certificate rotation and public evidence export. The P0 lock, SDK022, old 8288 and signing history remain unchanged. Public launch awaits the three-GPU replay, an independent client and public network operations.

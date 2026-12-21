@@ -1,3 +1,7 @@
+## 2026-12-21 · Public8288 P9–P11 offline readiness
+
+[Release gaps and commands](docs/reviews/public8288-p9-p11.md) · [Historical Mode 1 replay](docs/reviews/public8288-mode1.html). Offline changes through `33d0dee5` cover 84 interoperability observations, the pinned Lighthouse parser, native EL verdicts, paired tenant planning, concurrent Metal PIP3/LIV3 proofs across certificate rotation and public evidence export. The P0 lock, SDK022, old 8288 and signing history remain unchanged. Public launch awaits the three-GPU replay, an independent client and public network operations.
+
 ## 2026-12-21 · P7/P8 second review
 
 [Review and joint procedure](docs/reviews/public8288-joint.md). EL changes through `fed624c4` prioritize exact cached unions, price residual proofs, recheck deadlines and prevent automatic replay after ambiguous paired AGG3 loss. Standby verification is isolated from import and shutdown cancels active paired jobs. The joint gate checks handoff ordering, trial identity, byte totals and overlapping Silver duty coverage. Local builds, 11 Go packages, seven targeted race suites, eight vet targets, pinned Go/Rust vectors, two native v6 readiness runs and 97 Python tests passed. Both GPU hosts remained off. Live recovery, handoff, all three full mixed runs and fresh sample verification remain open. No SDK022, legacy 8288, P0 lock, default activation or signing history changes.

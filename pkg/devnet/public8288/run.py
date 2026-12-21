@@ -152,6 +152,9 @@ def stop(proc):
         proc.wait(timeout=40)
 
 
+third = os.environ.get("S3_DIRECT_SOCKET")
+
+
 def launch(name, *args):
     print("starting", name, flush=True)
     consensus = name.startswith(("bn", "vc"))
@@ -162,7 +165,9 @@ def launch(name, *args):
             args,
             stdout=f,
             stderr=f,
-            env=dict(os.environ, RAYON_NUM_THREADS=workers.get("RAYON_NUM_THREADS", "4"), RUST_MIN_STACK="33554432"),
+            env=dict(os.environ, **({"ETH2030_PUBLIC8288_BUNDLE_SOCKET": str(root/f"direct-{name[2]}.sock")}
+                                    if third and name in ("el1.log", "el2.log") else {}),
+                     RAYON_NUM_THREADS=workers.get("RAYON_NUM_THREADS", "4"), RUST_MIN_STACK="33554432"),
         )
     stack.callback(stop, proc)
     if cpu_split:
@@ -541,12 +546,28 @@ with ExitStack() as stack:
                 exchange.mkdir(mode=0o700)
                 os.environ["ETH2030_PUBLIC8288_STREAM_DIR"] = str(exchange)
                 evidence["stream"] = True
-            batches.stream_offsets(evidence, soak, wave)
-        leaves = [] if wave == 0 or economic == "1" else None
-        keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
-        if leaves is not None:
-            evidence["leaves"] = leaves
-        batches.check_groups(base, keys, groups)
+            if not third:
+                batches.stream_offsets(evidence, soak, wave)
+        if third:
+            import direct
+            if not evidence.get("stream") or wave or soak != 256 or not Path(third).is_socket():
+                raise ValueError("direct mode requires four full live inventories and a third relay")
+            from tenant_binding import handshake
+            tenant = json.loads((Path(tenant_plan)/"policy.json").read_text())["tenants"][0]
+            if tenant["session"] != "pip3" or tenant["generation"] != 1:
+                raise ValueError("direct test requires the first tenant on PIP3 generation 1")
+            instance = hashlib.sha256(handshake(Path(third), tenant, "cuda", True)).hexdigest()
+            if instance in evidence["tenant_binding"]["instances"]:
+                raise ValueError("third prover aliases a paired service")
+            evidence["third_instance"] = instance
+            evidence["lookahead_ms"] = 1650
+            keys = direct.read_keys(Path(batch_file))
+        else:
+            leaves = [] if wave == 0 or economic == "1" else None
+            keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
+            if leaves is not None:
+                evidence["leaves"] = leaves
+            batches.check_groups(base, keys, groups)
         evidence["groups_sha256"] = sha(Path(batch_file))
     elif soak:
         from signed import signed
@@ -673,7 +694,11 @@ with ExitStack() as stack:
     if batch_file is not None:
         batches.wait_peer(wait, peers, connect)
         batches.require_running(leader, follower, primary_bn, observer, first_vc, second_vc)
-        batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
+        if third:
+            direct.exercise(base, root, t, keys, rpc, bodies, get, head, evidence,
+                            Path(batch_file), tenant_flags[0], third)
+        else:
+            batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
         sys.exit(0)
     wait(peers)
     if soak and not partition:

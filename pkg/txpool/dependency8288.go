@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"os"
 	"sort"
 	"time"
 
@@ -93,9 +94,28 @@ func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, nati
 }
 
 func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
-	transactions, err := verified.Transactions()
-	if err != nil {
-		return nil, err
+	return pool.installVerifiedGroup(ctx, []*dependency8288.VerifiedWrapper{verified}, generation, persist)
+}
+
+// Stage all origins against a single head and persist once. No reader can
+// observe a partial group, including when a late transaction conflicts.
+func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
+	var transactions []*types.Transaction
+	var ids []types.Hash
+	var origins []*dependency8288.VerifiedWrapper
+	for _, w := range group {
+		batch, err := w.Transactions()
+		if err != nil {
+			return nil, err
+		}
+		transactions = append(transactions, batch...)
+		ids = append(ids, w.IDs()...)
+		for range batch {
+			origins = append(origins, w)
+		}
+	}
+	if len(ids) == 0 {
+		return nil, dependency8288.ErrRejected
 	}
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
@@ -107,7 +127,8 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	}
 	staged := pool.stageMode5Locked()
 	added := 0
-	for _, tx := range transactions {
+	for i, tx := range transactions {
+		verified := origins[i]
 		// A duplicate P0 announcement must not replace local proving
 		// material or downgrade its scheduling provenance.
 		if pool.publicRunner != nil && verified.IsPeerInput() && staged.lookup.Get(tx.Hash()) != nil && staged.lookup.mode5Wrappers[tx.Hash()] != nil {
@@ -117,18 +138,18 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		if staged.lookup.Get(tx.Hash()) != nil {
 			continue
 		}
-		if err = staged.addLocked(tx, false); err != nil {
+		if err := staged.addLocked(tx, false); err != nil {
 			return nil, err
 		}
 		added++
 	}
-	for _, id := range verified.IDs() {
+	for _, id := range ids {
 		if staged.lookup.Get(id) == nil {
 			return nil, errors.New("wrapper transactions conflict or exceed atomic capacity")
 		}
 	}
-	if added == 0 && pool.publicRunner != nil && verified.IsPeerInput() {
-		return verified.IDs(), nil
+	if added == 0 && pool.publicRunner != nil && len(group) == 1 && group[0].IsPeerInput() {
+		return ids, nil
 	}
 	limit := dependency8288.MaxWrapperTransactions
 	if pool.publicRunner.ScheduledPublic() {
@@ -163,7 +184,7 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		}
 	}
 	if pool.publicRunner.PairedPublic() {
-		staged.lookup.markPublicAdmission(verified.IDs(), time.Now())
+		staged.lookup.markPublicAdmission(ids, time.Now())
 	}
 	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
 	if pool.publicWake != nil {
@@ -177,7 +198,7 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	}
 	metrics.TxPoolPending.Set(int64(len(pool.pending)))
 	metrics.TxPoolQueued.Set(int64(len(pool.queue)))
-	return verified.IDs(), nil
+	return ids, nil
 }
 
 // Lock order is pool then journal; journal loading must release its own mutex
@@ -328,6 +349,11 @@ func waitPublicPreparation(ctx context.Context, wake <-chan struct{}, retry time
 }
 
 func (pool *TxPool) RunPublic8288(ctx context.Context) {
+	if path := os.Getenv("ETH2030_PUBLIC8288_BUNDLE_SOCKET"); path != "" && pool.publicRunner.StreamingPublic() {
+		done := make(chan struct{})
+		go func() { defer close(done); pool.publicIngress(ctx, path) }()
+		defer func() { <-done }()
+	}
 	var retry time.Duration
 	for {
 		fresh, ok := waitPublicPreparation(ctx, pool.publicWake, retry)

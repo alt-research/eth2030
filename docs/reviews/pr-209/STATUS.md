@@ -80,3 +80,7 @@ The [closed-log analysis](rc1-latency.md) reproduces the 99 late groups from 76 
 ## Adaptive paired service trial
 
 The opt-in CUDA worker has its own executable and manifest checks. Live deployments and closed archives must agree on the worker and adaptive capacity. Healthy Builders can prepare disjoint pairs under the existing speculative lease. A foreground cancellation is tracked separately from a final AGG3 failure. The five targeted Go packages and 136 Python tests passed locally. Live evidence is tracked separately from release qualification.
+
+## Native preemption and adaptive replay
+
+[Trial results](adaptive-pairs.md) and [capture digests](adaptive-pairs.json) cover two P40s, 28 verified recursion trials, live disconnect and partner handoff, ten forced native verifier preemptions and two independent 512-user EL/CL/VC runs. The second run reached finalized epoch 4, with maximum aggregation 942 ms, maximum peer wait 10.184 s and no capacity reductions. Five Go packages, targeted node tests, race checks, 138 devnet Python tests and four RC1 capture tests passed. Replaying all three RC1 traces through the cold Go planner left zero pending or over-deadline users. Full three-pattern live qualification with Silver remains outstanding. The P0 lock, SDK022, historical 8288 path, fork defaults and signing histories are unchanged.

@@ -249,7 +249,7 @@ def emit(policy, prior, path, cert_dir, runtime=DEFAULT_RUNTIME):
 
 
 def timings(lines, session):
-    samples, alerts = [], set()
+    samples, alerts, validation = [], set(), []
     recoveries = handoffs = hits = preemptions = 0
     modes = {}
     for line in lines:
@@ -287,6 +287,10 @@ def timings(lines, session):
             modes[mode] = modes.get(mode, 0) + 1
             values = [int(row[key]) for key in ("total_us", "gate_us", "remote_us", "verify_us")]
             require(values[0] > 0 and all(0 <= n <= values[0] for n in values), "bad timing")
+            if "validate_us" in row:
+                duration = int(row["validate_us"])
+                require(0 <= duration <= values[0], "invalid input validation time")
+                validation.append(duration)
             samples.append(values)
         else:
             require(row.get("stage") in ("prepare", "recovery"), "unexpected aggregation stage")
@@ -297,6 +301,9 @@ def timings(lines, session):
     times = {}
     for key, vals in zip(("total", "gate", "remote", "verify"), zip(*samples)):
         times[key] = {"p95": sorted(vals)[math.ceil(0.95 * len(vals)) - 1], "maximum": max(vals)}
+    if validation:
+        times["validate"] = {"p95": sorted(validation)[math.ceil(.95*len(validation))-1],
+                             "maximum": max(validation), "count": len(validation)}
     return {
         "attempts": len(samples),
         "effective_sessions": modes,

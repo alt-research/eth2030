@@ -1,6 +1,7 @@
 """Read closed RC1 captures without invoking or changing the release gate."""
 
 from collections import Counter
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -45,7 +46,7 @@ def replay(rows, slots, capacity, wait):
                 peak_ms=round(max(latency)*1000, 3) if latency else None, payloads=dict(sorted(sizes.items())))
 
 
-def diagnose(root, name):
+def diagnose(root, name, *, planner=None):
     """Use the archived RC1 checks without treating diagnostic output as qualification."""
     sources = {}
     def read(path):
@@ -105,6 +106,18 @@ def diagnose(root, name):
                 raise ValueError("split group")
             rows[j]["inclusion"] = k
     actual = delays(g, rows, canonical, slots)
+    if planner is not None:
+        # Microseconds relative to genesis. Keep the measured ingress and
+        # proposal clocks independent of the simulated inclusion decisions.
+        def us(seconds):
+            return round((seconds - g) * 1e6)
+        planner.update(
+            arrivals=[dict(sent=us(r["sent"]), visible=[us(r["seen"]), us(r["admitted"])],
+                           ids=r["tx"]) for r in rows],
+            slots=[dict(cut=us(b["cut"]), target=us(b["target"]), peer=us(b["peer"]),
+                        node=b["producer"] - 1,
+                        gas=int((b["policy"] or {}).get("gas_limit", cfg["mixed_gas"])),
+                        budget=b["plan"]["remaining_us"]) for b in slots])
     sizes = Counter(b.get("signatures", 0) for b in slots)
     by_size = {n: sum(b["saved"] for b in slots if b.get("signatures") == n) for n in sorted(sizes) if n}
     summary = dict(sources=sources, transaction_ms=actual, sizes=dict(sorted(sizes.items())), savings_bytes=by_size,
@@ -182,7 +195,16 @@ def diagnose(root, name):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        raise SystemExit("supply the sparse, staggered and irregular capture directories")
-    print(json.dumps({name: diagnose(Path(raw), name) for name, raw in zip(
-        ("sparse", "staggered", "irregular"), sys.argv[1:])}, indent=2))
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("captures", nargs=3, type=Path, help="sparse, staggered, irregular")
+    cli.add_argument("--planner-directory", type=Path, help="new private directory for Go replay inputs")
+    args = cli.parse_args()
+    if args.planner_directory:
+        args.planner_directory.mkdir(mode=0o700)
+    reports = {}
+    for name, path in zip(("sparse", "staggered", "irregular"), args.captures):
+        trace = {} if args.planner_directory else None
+        reports[name] = diagnose(path, name, planner=trace)
+        if trace is not None:
+            (args.planner_directory / (name+".planner")).write_text(json.dumps(trace))
+    print(json.dumps(reports, indent=2))

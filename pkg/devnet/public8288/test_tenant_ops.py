@@ -31,6 +31,13 @@ class TenantOps(unittest.TestCase):
                         abort.replace("preempted=true", ""), FINAL.replace("true", "false")):
             self.assertTrue(ops.timings([failure, FINAL], "pip3")["alerts"])
 
+    def test_input_validation_tail(self):
+        current = FINAL + " validate_us=1864042"
+        report = ops.timings([current, FINAL], "pip3")
+        self.assertEqual(report["latency_us"]["validate"], dict(maximum=1864042, p95=1864042, count=1))
+        with self.assertRaises(ValueError):
+            ops.timings([FINAL + " validate_us=5000001"], "pip3")
+
     def test_plan(self):
         registry, plan = ops.plan(self.policy)
         self.assertEqual(len(registry["routes"]), 2)

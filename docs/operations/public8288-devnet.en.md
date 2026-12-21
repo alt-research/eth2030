@@ -154,6 +154,23 @@ The qualifier writes `cuda-qualified.json` only after checking at least two prof
 
 The reference capture bundle contains `leanvm-profiles`, `profile-prover`, `leanvm-sidecar` and `cuda-qualified.json`. Obtain it from the operator responsible for qualification. Verify its hashes against `SPEED_HASHES`. The historical Sidecar is a macOS ARM64 binary. A Linux relay built from the same pinned source was used in the rehearsal. Record the actual executable hash on each host separately, including `/proc/<pid>/exe` on Linux. Require a reviewed platform-specific release manifest before public deployment. A matching reference bundle cannot attest a different running executable.
 
+### Optional adaptive v6 worker rehearsal
+
+The [adaptive trial](../reviews/pr-209/adaptive-pairs.md) requires the post-RC1 EL. Leave `S3_CUDA_WORKER` unset for the existing bundle. For the separate Linux experiment, keep `SERVICE` and `S3_CUDA_REVISION` at the coordinator pin above. Set the following variables before generating the plan. Use the worker checkout only for the isolated CUDA build and registry. The client capture must contain the four files in `POLICY_HASHES`, including the actual Linux relay.
+
+```bash
+# Both hosts for the experimental run
+export S3_CUDA_WORKER=2554692b7a5804e6b3c32a7a69dcd0b0398972b9
+unset S3_PAIR_LOW_CAPACITY
+
+# GPU host only. Use a separately built and qualified profile directory.
+export CUDA_ROOT=/srv/leanvm/target/protocols-v6-policy
+# Physical lane order for this trial is PCIe x2 then x16.
+nvidia-smi --query-gpu=index,name,pcie.link.width.current --format=csv
+```
+
+Use one worker and one slot per P40. The example packs witness transfers on the narrow lane only. Confirm the actual PCIe order before using these settings. The third card stays available to Silver. Bind the same worker revision to the policy and the launcher. Rebuild the plan after changing either. Keep the RC1 binaries and archive intact.
+
 For an isolated rehearsal only, create temporary test identities. For a persistent deployment use operator-issued identities, a matching server name, unique tenant regions and an explicit certificate rotation policy. The first client fingerprint in each grant identifies the active certificate.
 
 ```bash
@@ -163,9 +180,11 @@ mv tls/client tls/alpha
 mv tls/client2 tls/beta
 export S3_TENANT_PLAN="$RUN/plan" S3_TENANT_TLS="$RUN/tls"
 python3 - "$DEV/tenants.example.json" <<'PY'
-import hashlib, json, ssl, sys
+import hashlib, json, os, ssl, sys
 from pathlib import Path
 policy = json.loads(Path(sys.argv[1]).read_text())
+if "S3_CUDA_WORKER" in os.environ:
+    policy["cuda_worker"] = os.environ["S3_CUDA_WORKER"]
 for t in policy["tenants"]:
     cert = (Path("tls") / t["name"] / "cert.pem").read_text()
     t["certificates"] = [hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert)).hexdigest()]
@@ -183,16 +202,26 @@ Run one coordinator per GPU from the GPU working directory. Set `SERVICE` there 
 ```bash
 # GPU host, in the private directory containing plan.json and routes.json
 python3 - "$SERVICE" <<'PY'
-import json, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from pathlib import Path
 repo = Path(sys.argv[1]).resolve()
-for i, lane in enumerate(json.load(open("plan.json"))["services"]):
+plan = json.load(open("plan.json"))
+candidate = "S3_CUDA_WORKER" in os.environ
+root = Path(os.environ["CUDA_ROOT"]) if candidate else repo/"target/protocols"
+for path in (repo/"services/target/release/leanvm-profiles",
+             root/"6/cuda/profile-prover", root/"cuda-qualified.json"):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != plan["binaries"][path.name]:
+        raise SystemExit(f"deployed artifact differs from plan: {path.name}")
+for i, lane in enumerate(plan["services"]):
+    tuning = (["LEANVM_GPU_POOL_MB=3072", "LEANVM_GPU_PIN_POOL_MB=512",
+               "LEANVM_GPU_PIN=auto", "LEANVM_GPU_REPORT=1",
+               f"LEANVM_GPU_PACK_WITNESS={int(i == 0)}"] if candidate else [])
     subprocess.run(["systemd-run", "--user", "--unit=p0-lane"+str(i),
         "--working-directory="+os.getcwd(), "-p", "UMask=0077",
         "-p", "CPUAffinity="+["2 3 4 10 11 12", "5 6 7 13 14 15"][i],
-        "env", "RAYON_NUM_THREADS=5", "CUDA_VISIBLE_DEVICES="+lane["CUDA_VISIBLE_DEVICES"],
+        "env", "RAYON_NUM_THREADS=5", "CUDA_VISIBLE_DEVICES="+lane["CUDA_VISIBLE_DEVICES"], *tuning,
         str(repo/"services/target/release/leanvm-profiles"), *lane["argv"][1:],
-        "--root", str(repo/"target/protocols")], check=True)
+        "--root", str(root)], check=True)
 PY
 journalctl --user -u p0-lane0 -u p0-lane1 -n 30 --no-pager
 ```
@@ -209,8 +238,13 @@ Launch the generated relay arguments from the directory containing `tls/`. Each 
 ```bash
 cd "$RUN"
 python3 - "$(command -v leanvm-sidecar)" <<'PY'
-import json, os, subprocess, sys
-for name, tenant in json.load(open("plan/plan.json"))["builders"].items():
+import hashlib, json, os, subprocess, sys
+from pathlib import Path
+plan = json.load(open("plan/plan.json"))
+if "S3_CUDA_WORKER" in os.environ:
+    if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != plan["binaries"]["leanvm-sidecar"]:
+        raise SystemExit("wrong Linux sidecar")
+for name, tenant in plan["builders"].items():
     for i, args in enumerate(tenant["relays"]):
         subprocess.run(["systemd-run", "--user", f"--unit=p0-{name}-{i}",
             "--working-directory="+os.getcwd(), "-p", "UMask=0077",
@@ -219,9 +253,10 @@ PY
 export PYTHONPATH="$SERVICE/services/profiles:$DEV"
 python3 -B - "$S3_TENANT_PLAN" "$S3_TENANT_TLS" <<'PY'
 from pathlib import Path
-import sys
+import os, sys
 from tenant_binding import bind
-_, binding = bind(Path(sys.argv[1]), Path(sys.argv[2]), ["pip3","liv3"])
+_, binding = bind(Path(sys.argv[1]), Path(sys.argv[2]), ["pip3","liv3"],
+                  worker=os.environ.get("S3_CUDA_WORKER"))
 print(binding)
 PY
 ```

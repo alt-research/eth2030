@@ -178,6 +178,20 @@ class QualificationTests(unittest.TestCase):
             with self.subTest(key=key),self.assertRaises((TypeError,ValueError)):
                 compare(trials)
 
+    def test_worker_bundle_consistency_across_trials(self):
+        trials = self.reports()
+        for trial in trials:
+            b = trial["public8288"]["binaries"]
+            trial["public8288"]["binaries"] = {**b, **cuda_service.POLICY_HASHES}
+        self.assertEqual(compare(trials)["binaries"]["profile-prover"], cuda_service.POLICY_HASHES["profile-prover"])
+        trials[0]["public8288"]["binaries"].update(cuda_service.SPEED_HASHES)
+        with self.assertRaises(ValueError):
+            compare(trials)
+        for trial in trials:
+            trial["public8288"]["binaries"]["profile-prover"] = "0"*64
+        with self.assertRaises(ValueError):
+            compare(trials)
+
     def test_joint_report_excludes_signer_data(self):
         trials = self.reports()
         self.assertNotIn("fingerprints", json.dumps(compare(trials)))

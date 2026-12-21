@@ -1,0 +1,520 @@
+{
+  "scope": "Two P40s, two independent EL/CL/VC chains, no Silver",
+  "chains": [
+    {
+      "commit": "3555a254aaf326d18ba052caaeb5f0952d64e3a1",
+      "binaries": {
+        "el": "4b21a75b88c46f47f7c2f39d9264c56ebf739ed6e8f5eb21958c0ee5f100f2e6",
+        "workload": "81b4f8707017b924a775bf6ab224920fbd006c898517cfe56f653a10d76f1d89",
+        "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+        "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+        "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+        "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4",
+        "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+        "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+        "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+        "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+        "genesis.ssz": "45364388e2d0bdc1a5d1f6f371c0c61b7e1c9f0c756cc3317f7b495ce2848e81",
+        "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+        "genesis.json": "9fe2d2f8d493ff019afed040bff3bb68d0b3509c02f53476c045cc03f7652716"
+      },
+      "beacon_genesis": "0xfca05fe4c7c58bbc7c2d2b67c9da34bbd74d024d9e393d477583c270e8d313fe",
+      "users": 512,
+      "epochs": [
+        2,
+        3,
+        4
+      ],
+      "validators": 32,
+      "peer_ms": {
+        "count": 512,
+        "p50": 6739.306,
+        "p95": 10075.932,
+        "max": 10189.505,
+        "over_8s": 176,
+        "over_12s": 0
+      },
+      "net_bytes": 487864,
+      "blocks_by_signatures": {
+        "48": 6,
+        "64": 1,
+        "16": 2,
+        "32": 4
+      },
+      "operations": {
+        "aggregate": 10,
+        "verified_leaf": 2,
+        "verified_subtree": 1
+      },
+      "max_aggregate_us": 2737131,
+      "max_builder_us": 2760359,
+      "tenants": [
+        {
+          "attempts": 7,
+          "effective_sessions": {
+            "LIV3": 5,
+            "\"\"": 2
+          },
+          "local_hits": 1,
+          "recoveries": 0,
+          "handoffs": 0,
+          "pair_preemptions": 1,
+          "latency_us": {
+            "total": {
+              "p95": 2736712,
+              "maximum": 2736712
+            },
+            "gate": {
+              "p95": 30388,
+              "maximum": 30388
+            },
+            "remote": {
+              "p95": 819579,
+              "maximum": 819579
+            },
+            "verify": {
+              "p95": 22303,
+              "maximum": 22303
+            },
+            "validate": {
+              "p95": 1864042,
+              "maximum": 1864042,
+              "count": 7
+            }
+          },
+          "over_5s": 0,
+          "alerts": [],
+          "capacity_reductions": 1,
+          "handoffs_checked": 0
+        },
+        {
+          "attempts": 6,
+          "effective_sessions": {
+            "LIV3": 5,
+            "\"\"": 1
+          },
+          "local_hits": 0,
+          "recoveries": 0,
+          "handoffs": 0,
+          "latency_us": {
+            "total": {
+              "p95": 855498,
+              "maximum": 855498
+            },
+            "gate": {
+              "p95": 1,
+              "maximum": 1
+            },
+            "remote": {
+              "p95": 779787,
+              "maximum": 779787
+            },
+            "verify": {
+              "p95": 21663,
+              "maximum": 21663
+            },
+            "validate": {
+              "p95": 53986,
+              "maximum": 53986,
+              "count": 6
+            }
+          },
+          "over_5s": 0,
+          "alerts": [],
+          "capacity_reductions": 0,
+          "handoffs_checked": 0
+        }
+      ],
+      "files": {
+        "setup.json": "e7cdfa5d230b4c4da3046f534b8820349b3df1a905a37ad8e5089327e09fe90a",
+        "submissions": "152736b5c5bf57f483e4683b42f8958cae01f16efec9e98e08d9ef7c587cee5e",
+        "canonical": "8b91f2fdbbcfea7a9497bfe600e4a8ae11951b5c252505d9463f5a31b17b0d34",
+        "heights": "a4d02c1c75358d76a9cc9d665dc70651257d70aa85b113c42c0a0c3793508427",
+        "checkpoints": "863a46fe00bc1ac3a04c7deded2887d4c513741ae53bb166194d4263430656b6",
+        "el1.log": "c668f1c768e6d6416ec1a718c32f07dfbdecceaae97ed65784e92a4a32a391f3",
+        "el2.log": "c2525216f49fb76020153b07d3eeaf03826188d80802e9f8b23bbb6e0a291ec1",
+        "bn1.log": "f14d8781d557fdd9b723a3533bfdc413ed0c17b3acbb58b98245cd0c7ceb287a",
+        "bn2.log": "1b78805fabe26918821c3ae45b071c4070d899186d817d5f21253c85a5aafcb5"
+      }
+    },
+    {
+      "commit": "d53c7b60aad4c86be57d7316d2179fa50401d078",
+      "binaries": {
+        "el": "15080371353ca5f0d4b12c9ab43dfaeec5c9302e78f30b59c19a11bc489ae027",
+        "workload": "f7e1fa5a0c545ba63cf3b4dc6dd4193a5dbe2c45bc99a97618e4c12139e9d952",
+        "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+        "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+        "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+        "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4",
+        "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+        "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+        "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+        "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+        "genesis.ssz": "bccf7d9600ea5e61a8778c21f53b0d8a1ea2f63a93663adf4d3514d08ee14ab7",
+        "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+        "genesis.json": "9fe2d2f8d493ff019afed040bff3bb68d0b3509c02f53476c045cc03f7652716"
+      },
+      "beacon_genesis": "0xf38f9b7859d56563675a4293d09c3c351b1ea62f9c4e628baedae1e021cb2c55",
+      "users": 512,
+      "epochs": [
+        2,
+        3,
+        4
+      ],
+      "validators": 32,
+      "peer_ms": {
+        "count": 512,
+        "p50": 6746.515,
+        "p95": 10080.923,
+        "max": 10183.799,
+        "over_8s": 176,
+        "over_12s": 0
+      },
+      "net_bytes": 498392,
+      "blocks_by_signatures": {
+        "48": 6,
+        "64": 1,
+        "16": 2,
+        "32": 4
+      },
+      "operations": {
+        "aggregate": 10,
+        "verified_leaf": 2,
+        "verified_subtree": 1
+      },
+      "max_aggregate_us": 942145,
+      "max_builder_us": 965456,
+      "tenants": [
+        {
+          "attempts": 11,
+          "effective_sessions": {
+            "LIV3": 8,
+            "\"\"": 3
+          },
+          "local_hits": 1,
+          "recoveries": 0,
+          "handoffs": 0,
+          "latency_us": {
+            "total": {
+              "p95": 941701,
+              "maximum": 941701
+            },
+            "gate": {
+              "p95": 2,
+              "maximum": 2
+            },
+            "remote": {
+              "p95": 865405,
+              "maximum": 865405
+            },
+            "verify": {
+              "p95": 21756,
+              "maximum": 21756
+            },
+            "validate": {
+              "p95": 54222,
+              "maximum": 54222,
+              "count": 11
+            }
+          },
+          "over_5s": 0,
+          "alerts": [],
+          "capacity_reductions": 0,
+          "handoffs_checked": 0
+        },
+        {
+          "attempts": 2,
+          "effective_sessions": {
+            "LIV3": 2
+          },
+          "local_hits": 0,
+          "recoveries": 0,
+          "handoffs": 0,
+          "latency_us": {
+            "total": {
+              "p95": 560222,
+              "maximum": 560222
+            },
+            "gate": {
+              "p95": 1,
+              "maximum": 1
+            },
+            "remote": {
+              "p95": 501964,
+              "maximum": 501964
+            },
+            "verify": {
+              "p95": 22089,
+              "maximum": 22089
+            },
+            "validate": {
+              "p95": 35798,
+              "maximum": 35798,
+              "count": 2
+            }
+          },
+          "over_5s": 0,
+          "alerts": [],
+          "capacity_reductions": 0,
+          "handoffs_checked": 0
+        }
+      ],
+      "files": {
+        "setup.json": "cac555007b5be4c12a35d2bc1b50a7961b951acc1054a08929841673edc4ff0d",
+        "submissions": "895db0a88c8197f5c54c72864d1c9e0f0c9bd932ba40566c3559f11641e3b53f",
+        "canonical": "cc80cada6fc378be7b2b2316e421e95645040e058ba2e58d322b8cffa441d664",
+        "heights": "aa8edc75ae25bb0bc3cea944b0aeb6f86255cfc1271249c9bfa25809b22478fe",
+        "checkpoints": "3031896b76e1196195a9f02e63863f1d1ffb5a387ca0466e117406dabdd73101",
+        "el1.log": "93a037a0a52fac8ab3f99c1da05cd43c1b9a981780fa5de1baa24e2fdc16a024",
+        "el2.log": "3da7dc45475eef03072900460583102ee2a805fe4b914159438caca92d1f4195",
+        "bn1.log": "c6c8e8723d5653f409423bc4f65632a1d897bdf9cbbe0b07bce6e4acfb0f2bfd",
+        "bn2.log": "ffb748bb16738e774962d6f6213eb7a449bd8476732db3a9158b3c29cf546e70"
+      }
+    }
+  ],
+  "verified_width_trials": {
+    "alpha": [
+      {
+        "groups": 2,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 923457,
+        "proof_bytes": 183496
+      },
+      {
+        "groups": 2,
+        "prepared": true,
+        "prep_us": 702945,
+        "final_us": 20973,
+        "proof_bytes": 183496
+      },
+      {
+        "groups": 2,
+        "prepared": true,
+        "prep_us": 604256,
+        "final_us": 20946,
+        "proof_bytes": 182952
+      },
+      {
+        "groups": 2,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 615290,
+        "proof_bytes": 182952
+      },
+      {
+        "groups": 3,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 835955,
+        "proof_bytes": 192872
+      },
+      {
+        "groups": 3,
+        "prepared": true,
+        "prep_us": 537667,
+        "final_us": 547253,
+        "proof_bytes": 183112
+      },
+      {
+        "groups": 3,
+        "prepared": true,
+        "prep_us": 559054,
+        "final_us": 629848,
+        "proof_bytes": 183464
+      },
+      {
+        "groups": 3,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 806162,
+        "proof_bytes": 191944
+      },
+      {
+        "groups": 4,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 872331,
+        "proof_bytes": 209208
+      },
+      {
+        "groups": 4,
+        "prepared": true,
+        "prep_us": 1201917,
+        "final_us": 700520,
+        "proof_bytes": 182728
+      },
+      {
+        "groups": 4,
+        "prepared": true,
+        "prep_us": 1248144,
+        "final_us": 686915,
+        "proof_bytes": 182600
+      },
+      {
+        "groups": 4,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 918902,
+        "proof_bytes": 207256
+      },
+      {
+        "groups": 5,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 912404,
+        "proof_bytes": 191912
+      },
+      {
+        "groups": 5,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 1284564,
+        "proof_bytes": 192328
+      }
+    ],
+    "beta": [
+      {
+        "groups": 2,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 898004,
+        "proof_bytes": 183496
+      },
+      {
+        "groups": 2,
+        "prepared": true,
+        "prep_us": 698543,
+        "final_us": 20984,
+        "proof_bytes": 183496
+      },
+      {
+        "groups": 2,
+        "prepared": true,
+        "prep_us": 532583,
+        "final_us": 19239,
+        "proof_bytes": 182952
+      },
+      {
+        "groups": 2,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 576154,
+        "proof_bytes": 182952
+      },
+      {
+        "groups": 3,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 774859,
+        "proof_bytes": 192872
+      },
+      {
+        "groups": 3,
+        "prepared": true,
+        "prep_us": 516780,
+        "final_us": 509711,
+        "proof_bytes": 183112
+      },
+      {
+        "groups": 3,
+        "prepared": true,
+        "prep_us": 562999,
+        "final_us": 583089,
+        "proof_bytes": 183464
+      },
+      {
+        "groups": 3,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 774638,
+        "proof_bytes": 191944
+      },
+      {
+        "groups": 4,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 821342,
+        "proof_bytes": 209208
+      },
+      {
+        "groups": 4,
+        "prepared": true,
+        "prep_us": 1185791,
+        "final_us": 630751,
+        "proof_bytes": 182728
+      },
+      {
+        "groups": 4,
+        "prepared": true,
+        "prep_us": 1203396,
+        "final_us": 620739,
+        "proof_bytes": 182600
+      },
+      {
+        "groups": 4,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 884101,
+        "proof_bytes": 207256
+      },
+      {
+        "groups": 5,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 878859,
+        "proof_bytes": 191912
+      },
+      {
+        "groups": 5,
+        "prepared": false,
+        "prep_us": 0,
+        "final_us": 1204068,
+        "proof_bytes": 192328
+      }
+    ]
+  },
+  "planner_only": {
+    "irregular": {
+      "peak_us": 10363420,
+      "users": 32768,
+      "over_12s": 0,
+      "trace_sha256": "7b2cdfee252ecc41266fc6cc6d247b43f6d06ba35cb2afff4ba28f78fa0392c2"
+    },
+    "sparse": {
+      "peak_us": 7973933,
+      "users": 32768,
+      "over_12s": 0,
+      "trace_sha256": "715ea3f726ed2202f490a3ceaccbacbcd6bc21df65f713dfbf4d93fb8d208c8f"
+    },
+    "staggered": {
+      "peak_us": 8003898,
+      "users": 32768,
+      "over_12s": 0,
+      "trace_sha256": "25fe41e06e1c79c6265d59a7a9d0022510c81bd920346f6da9e29bef4bc70bae"
+    }
+  },
+  "next_verification_us": [
+    12852,
+    12876,
+    12508,
+    12276,
+    12408,
+    11961,
+    11926,
+    11722,
+    11785,
+    12199
+  ],
+  "route_checks": [
+    "TestPublicPairLiveRecovery",
+    "TestPublicPairLiveHandoff"
+  ],
+  "test_log_sha256": {
+    "alpha.log": "b3e1084699839a3cfa483ac2eafcc6f02dd0a33aa922511a02257a0ceeb8a23b",
+    "beta.log": "a59b424731e52c598c3f85f9ba89292bc15bd20dfb69d58d47c3e513b824761a",
+    "drain.log": "3cf92c37945a94211cfd1790f16aacc6673a66296e526a98901995188387fcaf",
+    "recovery2.log": "fee51306280d43e5eb3a701d407cd8bba3ee948d9926b29a81e473c4fba7cf78",
+    "replay2.log": "a4415f471f250121de33502310b660716357bac344bd678e660238cd01c2053d"
+  }
+}

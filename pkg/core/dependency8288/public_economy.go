@@ -215,8 +215,13 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 			c.covered--
 		}
 	}
-	if stream && units >= 2 {
-		c.cost = time.Duration(870+units*165) * time.Millisecond
+	if stream {
+		// A recursive input may cover 128 transactions. Reserve execution,
+		// not just fan-in. 496 transactions consumed 526 ms before the
+		// prover in a live burst. Keep the residual budget for validation,
+		// remote execution, attachment and independent block verification.
+		c.cost = time.Duration(900+max(2, units)*165)*time.Millisecond +
+			time.Duration(count)*1300*time.Microsecond
 	} else {
 		c.cost = [...]time.Duration{0, 1250 * time.Millisecond, pairWorkEstimate, 2080 * time.Millisecond, 2650 * time.Millisecond, 3200 * time.Millisecond}[units]
 	}

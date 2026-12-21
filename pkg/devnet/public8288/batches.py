@@ -227,7 +227,7 @@ def exercise(base, root, genesis, groups, keys, rpc, bodies, get, head, evidence
                 if abort.wait(max(0, genesis-time.time())):
                     return
                 observe(root, public, rows, paced_reader(rpc), bodies, get, head, done, abort,
-                        verifier, multi=True)
+                        verifier, multi=True, sample=root/"sample.json" if evidence.get("paired") and evidence.get("mixed") else None)
             audit = pool.submit(audit_chain)
             try:
                 for batch, (ids, raw) in enumerate(groups):

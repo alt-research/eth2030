@@ -34,7 +34,7 @@ def retained(i, block, bodies, get):
     return bytes.fromhex(proof[2:])
 
 
-def check_block(block, first, keys, rows, rpc, bodies, get, verifier, *, multi=False):
+def check_block(block, first, keys, rows, rpc, bodies, get, verifier, *, multi=False, sample=None):
     ids = block["transactions"]
     by_id = {row["tx"]: i for i, row in enumerate(rows)}
     if not ids or len(set(ids)) != len(ids) or any(tx not in by_id for tx in ids):
@@ -58,10 +58,15 @@ def check_block(block, first, keys, rows, rpc, bodies, get, verifier, *, multi=F
     verifier.stdin.flush()
     if verifier.stdout.readline().strip() != block["commitment"]:
         raise ValueError(("local v6 check failed", block["slot"]))
+    if sample is not None and multi and len(ids) >= 48 and len(proof) < len(ids)*5646:
+        # Persist just one finalized, independently checked public statement.
+        # Never serialize the working directory, private keys or RPC settings.
+        with sample.open("x") as output:
+            print(json.dumps(request), file=output)
     return dict(block, first=first, batches=batches, size=len(proof), proof_sha256=hashlib.sha256(proof).hexdigest())
 
 
-def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, multi=False):
+def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, multi=False, sample=None):
     first, epoch, previous = 0, 0, None
     height, included = 1, set()
     deadline = None
@@ -111,7 +116,9 @@ def observe(root, keys, rows, rpc, bodies, get, head, done, abort, verifier, *, 
                 if included.intersection(block["transactions"]):
                     raise ValueError("repeated canonical transaction")
                 included.update(block["transactions"])
-                checked = check_block(block, first, keys, rows, rpc, bodies, get, verifier, multi=multi)
+                checked = check_block(block, first, keys, rows, rpc, bodies, get, verifier, multi=multi, sample=sample)
+                if sample is not None and sample.exists():
+                    sample = None
                 print(json.dumps(checked), file=log, flush=True)
                 previous = block
                 first += len(block["transactions"])

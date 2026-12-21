@@ -59,3 +59,9 @@
 - [x] Submit 1,024 more transactions live and measure the cold backlog against the 12 s target.
 - [x] Reconcile 384 Silver slots and compare prior signing histories after shutdown.
 - [ ] Resolve cold burst waits before claiming full qualification.
+
+## Continuous cold block bursts
+
+- [ ] Compare the historical 4K benchmark with actual recursive fan-in and queue times.
+- [ ] Bound cold scheduling, preserve proof validation and add regression tests.
+- [ ] Run a brief live burst on all three GPUs, measure peer waits and retain evidence.

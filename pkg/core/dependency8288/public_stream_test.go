@@ -3,10 +3,12 @@ package dependency8288
 import (
 	"context"
 	"errors"
-	v6 "github.com/eth2030/eth2030/core/public8288"
 	"os"
 	"testing"
 	"time"
+
+	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/gofrs/flock"
 )
 
 func streamFixture(t *testing.T) (*publicTree, *publicTree, []v6.Artifact) {
@@ -114,5 +116,70 @@ func TestStreamDeadlineAndDegradation(t *testing.T) {
 	a.pair.stream = nil
 	if a.estimate(l[:8], nil, nil, [6]int{}, 8).fits(3 * time.Second) {
 		t.Fatal("changed legacy ceiling")
+	}
+}
+
+func TestStreamPartialPruneAndBoundedDrain(t *testing.T) {
+	tree, _, leaves := streamFixture(t)
+	runner := &Runner{tree: tree, ctx: context.Background()}
+	stream := tree.pair.stream
+	var wrappers []*VerifiedWrapper
+	for _, leaf := range leaves {
+		wrappers = append(wrappers, &VerifiedWrapper{valid: true, public: &publicMaterial{child: leaf}})
+	}
+	stream.mu.Lock()
+	short, stop := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer stop()
+	if runner.DrainStream(short, wrappers) {
+		t.Fatal("no room to drain an active worker")
+	}
+	stream.mu.Unlock()
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	if !runner.DrainStream(ctx, wrappers) {
+		t.Fatal("idle worker blocked")
+	}
+	if more, err := tree.streamPart(ctx, leaves, nil); err != nil || !more {
+		t.Fatal("missed reservation", more, err)
+	}
+	tree.foreground()()
+	if _, err := tree.streamPart(ctx, leaves, pairProof); err != nil {
+		t.Fatal(err)
+	}
+	live := leaves[3:10]
+	if len(tree.compact(live, false)) != len(live) {
+		t.Fatal("prepared a displaced claim")
+	}
+	if len(tree.compact(live, true)) != 3 {
+		t.Fatal("did not reuse verified partial")
+	}
+	output := publicUnion(live)
+	calls := 0
+	_, err := aggregateWithTree(ctx, output, nil, live, func(_ context.Context, out, raw []byte, in []v6.Artifact) ([]byte, v6.Stats, error) {
+		calls++
+		if len(in) != 3 || string(out) != string(output) || len(raw) > 0 || len(publicUnion(in)) <= len(out) {
+			t.Fatal("did not require exact prune")
+		}
+		return []byte{52}, v6.Stats{}, nil
+	}, tree)
+	if err != nil || calls != 1 {
+		t.Fatal(err, calls)
+	}
+	tree.pair.stream = nil
+	if len(tree.compact(live, true)) != len(live) {
+		t.Fatal("rolling policy escaped opt-in")
+	}
+}
+
+func TestStreamPausedOwnerCannotLoseSlot(t *testing.T) {
+	tree, _, leaves := streamFixture(t)
+	s := tree.pair.stream
+	lock := flock.New(s.path(maxPreparedNodes-1) + ".lock")
+	defer lock.Close()
+	if err := lock.Lock(); err != nil {
+		t.Fatal(err)
+	}
+	if more, err := tree.streamPart(context.Background(), leaves, nil); err != nil || !more || len(tree.nodes) != 0 {
+		t.Fatal("owner bypassed", err)
 	}
 }

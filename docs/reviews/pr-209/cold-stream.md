@@ -35,3 +35,20 @@ The following version (420e4fda) prices a non-exact selection in milliseconds as
 At 420e4fda, eight consecutive nonempty slots delivered 96, 272, 592, 64, 112, 192, 592 and 128 transactions respectively. All 2,048 receipts succeeded. Two groups (32 transactions) exceeded 12 s. Their slowest peer imports took 12,085.863 ms and 12,003.501 ms. Timing is checked before rounding. The first wave included zero-based group 31 in slot 4 and older group 10 only in slot 5. The relay selected one unknown origin per tick by iterating a Go map. Local arrival priority at the receiver could not reconstruct the original ordering.
 
 The next build (31b10a2f) uses the oldest locally admitted still-live ID per origin at the sending peer. It sends one wrapper per 50 ms tick for the opt-in stream. The 64-entry scheduled inbox and byte ceiling are unchanged. Scheduling hints stay local. There is no new peer timestamp, wire format or priority claim.
+
+## Two cold waves on 31b10a2f
+
+The [capture](cold-stream.json) binds the source, binary hashes, per-block observations, GPU peaks, isolated stream timings, earlier failures and Silver results. The P40 coordinators restarted before launch. No prepared root or pre-genesis inventory was supplied. Both P40s ran the policy worker. Each of 16 background jobs reported five CUDA trees. The Builders imported 9 and 7 verified peer results. The independent Silver network continued on the RTX 2080 Ti.
+
+| EL slot | Successful transactions | Final aggregation (ms) | Peer envelope import after slot (ms) | Longest wait from first send (ms) |
+|---:|---:|---:|---:|---:|
+| 3 | 128 | 1656.787 | 426 | 4175.928 |
+| 4 | 272 | 740.578 | 519 | 7967.517 |
+| 5 | 624 | 1373.660 | 740 | 10955.342 |
+| 7 | 176 | 713.950 | 413 | 4162.936 |
+| 8 | 448 | 1120.889 | 511 | 7802.214 |
+| 9 | 400 | 1661.081 | 537 | 9015.087 |
+
+The first burst took 7.020 s to admit, the second 7.108 s. The inventory was empty at slot 6 selection. Each wave produced three successive blocks of at least 128 transactions. All 2,048 distinct IDs matched the submissions. Both execution nodes agreed on hashes, transaction order and successful receipts. Both Lighthouse payload envelopes agreed. The independent v6 verifier reconstructed each candidate and checked the proof and commitments. A final read confirmed the same six block hashes on both nodes. The short run ended before Lighthouse finality. No final aggregation exceeded five seconds, no transaction exceeded 12 seconds, and no optional-proof fallback or capacity reduction was logged. Final aggregation excludes prior GPU preparation. Proof bytes totaled 1,204,448 versus 11,563,008 raw signature bytes, saving 89.58% before other overhead.
+
+All 3,264 Silver voting positions reconciled over the first 544 slots. Three Silver peers agreed on finalized epoch 15. After shutdown the 9,216 earlier signing history files matched their prior digest. These are distinct networks. The experiment demonstrates one cold two-wave result with the specified hardware and public group size. It does not establish sustained service capacity, repeated 1,024-transaction blocks, or a 4,096-signature v6 proof under four seconds.

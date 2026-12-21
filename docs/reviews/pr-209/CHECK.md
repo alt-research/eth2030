@@ -58,10 +58,10 @@
 - [x] Check one 1,024-transaction block, both peer views, independent proof replay and finality.
 - [x] Submit 1,024 more transactions live and measure the cold backlog against the 12 s target.
 - [x] Reconcile 384 Silver slots and compare prior signing histories after shutdown.
-- [ ] Resolve cold burst waits before claiming full qualification.
+- [x] Resolve cold burst waits in the opt-in two-wave test. Full qualification remains separate.
 
 ## Continuous cold block bursts
 
-- [ ] Compare the historical 4K benchmark with actual recursive fan-in and queue times.
-- [ ] Bound cold scheduling, preserve proof validation and add regression tests.
-- [ ] Run a brief live burst on all three GPUs, measure peer waits and retain evidence.
+- [x] Compare the historical 4K benchmark with actual recursive fan-in and queue times.
+- [x] Bound cold scheduling, preserve proof validation and add regression tests.
+- [x] Run a brief live burst on all three GPUs, measure peer waits and retain evidence.

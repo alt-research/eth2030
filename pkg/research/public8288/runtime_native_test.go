@@ -317,3 +317,22 @@ func testPoolDelta(t *testing.T, r *dep.Runner, c *config.ChainConfig, v set) {
 		}
 	}
 }
+
+// Exercise the same block classifications without starting a prover or opening a sidecar.
+func TestInteropNativeOffline(t *testing.T) {
+	c := p0(t)
+	cfg := v6.Config{Package: os.Getenv("P1_PACKAGE"), Socket: filepath.Join(t.TempDir(), "absent"), Backend: "cuda", Generation: 1, Scope: [32]byte{2}}
+	r, e := dep.NewPublicRunner(cfg)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer r.Close()
+	if e = r.Ready(t.Context()); e != nil {
+		t.Fatal(e)
+	}
+	var txs []*types.Transaction
+	for _, row := range runtimeVectors(t).Cases {
+		txs = append(txs, decode(t, c, unhex(row.Wire)))
+	}
+	testPayloads(t, c.FrameExtensions(0), r, txs)
+}

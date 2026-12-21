@@ -25,17 +25,61 @@ struct Facts {
     deps: BTreeSet<Vec<u8>>,
     gas: u64,
 }
+fn field<'a>(v: Rlp<'a>) -> Option<&'a [u8]> {
+    v.is_data().then_some(())?;
+    v.data().ok()
+}
+fn integer(v: Rlp<'_>) -> Option<()> {
+    let b = field(v)?;
+    (b.len() <= 32 && b.first() != Some(&0)).then_some(())
+}
+fn count(v: &Rlp<'_>, max: usize) -> Option<usize> {
+    let mut left = v.data().ok()?;
+    v.is_list().then_some(())?;
+    let mut n = 0;
+    while !left.is_empty() {
+        if n >= max {
+            return None;
+        }
+        left = left.get(Rlp::new(left).payload_info().ok()?.total()..)?;
+        n += 1;
+    }
+    Some(n)
+}
 // Decode just the transaction shapes exercised by the profile fixtures.
 fn inspect(wire: &[u8]) -> Option<Facts> {
     let (6, body) = wire.split_first()? else {
         return None;
     };
     let tx = Rlp::new(body);
-    if tx.item_count().ok()? != 7 || tx.at(1).ok()?.item_count().ok()? != 0 {
+    if tx.payload_info().ok()?.total() != body.len()
+        || count(&tx, 7)? != 7
+        || count(&tx.at(1).ok()?, 0)? != 0
+        || tx.val_at::<u64>(2).ok()? == u64::MAX
+        || field(tx.at(3).ok()?)?.len() != 20
+    {
         return None;
     }
+    integer(tx.at(0).ok()?)?;
+    let fees = tx.at(5).ok()?;
+    if count(&fees, 2)? != 2 {
+        return None;
+    }
+    for i in 0..2 {
+        integer(fees.at(i).ok()?)?;
+    }
+    let blobs = tx.at(6).ok()?;
+    for i in 0..count(&blobs, 6)? {
+        if field(blobs.at(i).ok()?)?.len() != 32 {
+            return None;
+        }
+    }
     let frames = tx.at(4).ok()?;
-    let n = frames.item_count().ok()?;
+    let n = count(&frames, 64)?;
+    if n == 0 {
+        return None;
+    }
+
     let mut elided = RlpStream::new_list(7);
     for i in 0..4 {
         elided.append_raw(tx.at(i).ok()?.as_raw(), 1);
@@ -48,12 +92,20 @@ fn inspect(wire: &[u8]) -> Option<Facts> {
     verifier[18..].copy_from_slice(&[0x81, 0xa3]);
     for i in 0..n {
         let f = frames.at(i).ok()?;
-        if f.item_count().ok()? != 6 {
+        if count(&f, 6)? != 6 {
             return None;
         }
         let mode: u8 = f.val_at(0).ok()?;
-        let data = f.at(5).ok()?.data().ok()?;
+        let data = field(f.at(5).ok()?)?;
         let limits = f.at(3).ok()?;
+        integer(f.at(4).ok()?)?;
+        if count(&limits, 2)? != 2
+            || f.val_at::<u8>(1).ok()? > 7
+            || (mode != 2 && !field(f.at(4).ok()?)?.is_empty())
+        {
+            return None;
+        }
+        limits.val_at::<u64>(1).ok()?;
         let gas = limits.val_at::<u64>(0).ok()?;
         if matches!(mode, 3 | 5)
             && (f.val_at::<u8>(1).ok()? != 0
@@ -62,7 +114,10 @@ fn inspect(wire: &[u8]) -> Option<Facts> {
         {
             return None;
         }
-        let target = f.at(2).ok()?.data().ok()?;
+        let target = field(f.at(2).ok()?)?;
+        if !matches!(target.len(), 0 | 20) {
+            return None;
+        }
         match mode {
             3 => {
                 if phase != 0
@@ -196,6 +251,15 @@ fn negative() {
     let v: Value = serde_json::from_str(include_str!("fixtures/invalid.json")).unwrap();
     assert_eq!(v.as_object().unwrap().len(), 19);
     for (name, wire) in v.as_object().unwrap() {
+        assert!(inspect(&bytes(wire)).is_none(), "{name}");
+    }
+}
+
+#[test]
+fn interop() {
+    let v: Value = serde_json::from_str(include_str!("interop.json")).unwrap();
+    assert!(inspect(&bytes(&v["control"])).unwrap().deps.is_empty());
+    for (name, wire) in v["reject"].as_object().unwrap() {
         assert!(inspect(&bytes(wire)).is_none(), "{name}");
     }
 }

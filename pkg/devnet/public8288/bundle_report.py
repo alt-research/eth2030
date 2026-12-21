@@ -8,6 +8,7 @@ import sys
 from cuda_service import bundle_hashes
 from direct import validate, reconcile
 from finalized_report import records
+from qualification import gpu_samples, validator_history
 
 
 def require(ok, reason):
@@ -118,11 +119,38 @@ def summary(root, log):
     result.update({k: setup[k] for k in ("genesis", "genesis_time", "genesis_validators_root",
                   "service", "cuda_worker", "groups_sha256", "sha256", "lookahead_ms")})
     result["instances"] = instances
+    result["signing"] = validator_history(root, full_blocks=True)
     result["capture"] = {name: sha(root/name) for name in
                          ("setup.json", "direct.json", "submissions", "el1.log", "el2.log", "bn1.log", "bn2.log")}
     result["capture"]["launcher"] = sha(log)
     return result
 
 
+def pair(directories):
+    runs = []
+    for directory in directories:
+        result = json.loads((directory/"summary.json").read_text())
+        start = result["genesis_time"]
+        end = start + result["offsets"][-1] + result["blocks"][-1]["wait"]
+        result["devices"] = gpu_samples(directory, start+result["offsets"][0], end)
+        runs.append(result)
+    require(sorted(r["mode"] for r in runs) == [0, 1], "need one trial per mode")
+    a, b = runs
+    require(all(a[k] == b[k] for k in ("source", "service", "cuda_worker"))
+            and all(a["sha256"][k] == b["sha256"][k] for k in
+                    ("el", "workload", "lighthouse", "lcli", "profile.json", "v6.proof",
+                     *bundle_hashes(a["service"], a.get("cuda_worker")))), "inconsistent builds")
+    keys = [set(r["signing"]["validator_fingerprints"]) for r in runs]
+    require(len(keys[0]) == len(keys[1]) == 32 and not keys[0].intersection(keys[1])
+            and a["genesis_validators_root"] != b["genesis_validators_root"], "reused validator set")
+    return dict(runs=sorted(runs, key=lambda r:r["mode"]))
+
+
 if __name__ == "__main__":
-    print(json.dumps(summary(Path(sys.argv[1]), Path(sys.argv[2])), indent=2))
+    if len(sys.argv) == 4 and sys.argv[1] == "--pair":
+        output = pair([Path(s) for s in sys.argv[2:]])
+    elif len(sys.argv) == 3:
+        output = summary(Path(sys.argv[1]), Path(sys.argv[2]))
+    else:
+        raise SystemExit("expected ROOT LOG or --pair RUN1 RUN2")
+    print(json.dumps(output, indent=2))

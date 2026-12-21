@@ -46,3 +46,28 @@ class ProofBinding(unittest.TestCase):
                     [lines[0].replace("kept=1024", "kept=512")]+lines[1:]):
             with self.assertRaises(ValueError):
                 execution_timings(bad, blocks, 2)
+
+    def test_two_modes_same_build_fresh_validators(self):
+        from bundle_report import pair
+        from cuda_service import AGGREGATE_SPEED, POLICY_HASHES, POLICY_WORKER
+        import json
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
+
+        hashes = dict.fromkeys(("el", "workload", "lighthouse", "lcli", "profile.json", "v6.proof"), "fixture")
+        hashes.update(POLICY_HASHES)
+        with tempfile.TemporaryDirectory() as temp, patch("bundle_report.gpu_samples", return_value={}):
+            dirs = [Path(temp)/str(i) for i in range(2)]
+            for i, directory in enumerate(dirs):
+                directory.mkdir()
+                row = dict(mode=i, source="EL", service=AGGREGATE_SPEED, cuda_worker=POLICY_WORKER,
+                           sha256=hashes, blocks=[dict(wait=10)], offsets=[1], genesis_time=3,
+                           genesis_validators_root=i, signing=dict(validator_fingerprints=list(range(i*32, (i+1)*32))))
+                (directory/"summary.json").write_text(json.dumps(row))
+            self.assertEqual([r["mode"] for r in pair(reversed(dirs))["runs"]], [0, 1])
+            for changed in (dict(mode=0), dict(source="other"), dict(sha256=dict(hashes, el="different")),
+                            dict(signing=dict(validator_fingerprints=list(range(31, 63))))):
+                (dirs[1]/"summary.json").write_text(json.dumps(dict(row, **changed)))
+                with self.assertRaises(ValueError):
+                    pair(dirs)

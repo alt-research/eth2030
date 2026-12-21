@@ -90,13 +90,14 @@ def genesis_validators(state):
     return keys
 
 
-def validator_history(root):
+def validator_history(root, *, full_blocks=False):
     # Only consume stopped, checkpointed archives. An immutable SQLite URI
     # must never be used to inspect live WAL-backed data.
     identities, archives = set(), []
     validators = genesis_validators((root/"network/genesis.ssz").read_bytes())
     # run.py partitions the sorted keystore directory names exactly once.
-    for index, expected in ((1, validators[:23]), (2, validators[23:])):
+    split = 16 if full_blocks else 23
+    for index, expected in ((1, validators[:split]), (2, validators[split:])):
         path = root/f"vc{index}/validators/slashing_protection.sqlite"
         require(path.is_file() and not any(Path(str(path)+s).exists() for s in ("-wal", "-journal")),
                 "need stopped checkpointed validator archive")

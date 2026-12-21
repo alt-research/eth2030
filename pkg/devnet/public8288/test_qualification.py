@@ -84,7 +84,7 @@ class QualificationTests(unittest.TestCase):
                 replay()
             self.assertEqual(run.call_count, 1)
 
-    def test_joint_report_excludes_signer_data(self):
+    def reports(self):
         trials = []
         for i, pattern in enumerate(("sparse", "staggered", "irregular")):
             row = dict(source="a", binaries={}, service="s", corpus="c", profile="p", pattern=pattern,
@@ -100,6 +100,31 @@ class QualificationTests(unittest.TestCase):
                                                           finalized="f", ptc_expected=24500,
                                                           duties=dict(payload_publications=24500, aggregate_headers=16384),
                                                           signing_records=1344)))
+        return trials
+
+    def test_public_tables(self):
+        import hashlib
+        from public_results import publish, PROFILE, AGGREGATE_SPEED
+        trials = self.reports()
+        for trial in trials:
+            row = trial["public8288"]
+            row.update(source="1"*40, corpus="2"*64, profile=json.loads(PROFILE.read_bytes())["profile"],
+                       service=AGGREGATE_SPEED, binaries={"el":"3"*64, "lighthouse":"4"*64, "workload":"5"*64,
+                       "profile.json":hashlib.sha256(PROFILE.read_bytes()).hexdigest()})
+            for tenant in row["tenants"].values():
+                tenant.update(aggregates=300,aggregate_us=dict(p95=999000,maximum=5000000),secret="PRIVATE")
+            trial["silver"]["duties"]["other"]="PRIVATE"
+        text = publish(trials)
+        self.assertNotIn("PRIVATE", text)
+        self.assertNotIn("fingerprints", text)
+        self.assertEqual(text.count("50.00%"),3)
+        for bad in (5000001,0,False,float("nan"),"PRIVATE"):
+            trials[1]["public8288"]["tenants"]["pip3"]["aggregate_us"]["maximum"]=bad
+            with self.assertRaises(ValueError):
+                publish(trials)
+
+    def test_joint_report_excludes_signer_data(self):
+        trials = self.reports()
         self.assertNotIn("fingerprints", json.dumps(compare(trials)))
         for key, value in (("beacon_genesis", 1), ("service", "other"), ("users", 1), ("seed", "1"),
                            ("gas", 3300000), ("genesis_time", 20000), ("savings_pct", float("nan")),

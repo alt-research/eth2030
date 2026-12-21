@@ -1,4 +1,5 @@
 """Export the public P0 corpus, run Lighthouse's parser offline or compare a client receipt."""
+
 import argparse
 import hashlib
 import json
@@ -10,9 +11,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 FILES = ["profile.json", "genesis.json", "interop.json"] + [
-    "fixtures/" + name for name in ("vectors.json", "invalid.json", "payloads.json", "v6.proof", "v7.proof")]
-CL = {"pq8288": "3ab31e98adf0e5296527642b06a8a06986c485ca957791139b539e06b8ca7df7",
-      "public8288": "d31114dbf327dbecbb2bcdc6a135e6f884fc7aaad7d231a18c2c8f48cf5174c2"}
+    "fixtures/" + name for name in ("vectors.json", "invalid.json", "payloads.json", "v6.proof", "v7.proof")
+]
+CL = {
+    "pq8288": "3ab31e98adf0e5296527642b06a8a06986c485ca957791139b539e06b8ca7df7",
+    "public8288": "d31114dbf327dbecbb2bcdc6a135e6f884fc7aaad7d231a18c2c8f48cf5174c2",
+}
 
 
 def digest(data):
@@ -31,19 +35,22 @@ def unique(pairs):
 
 
 def manifest():
-    files = {name: digest((ROOT/name).read_bytes()) for name in FILES}
-    if files != json.loads((ROOT/"interop.sha256.json").read_text()):
+    files = {name: digest((ROOT / name).read_bytes()) for name in FILES}
+    if files != json.loads((ROOT / "interop.sha256.json").read_text()):
         raise ValueError("corpus digest mismatch")
     return {"schema": "public8288-interop-1", "files": files}
 
 
 def expected():
     def load(name):
-        return json.loads((ROOT/name).read_text())
+        return json.loads((ROOT / name).read_text())
+
     v = load("fixtures/vectors.json")
     extra = load("interop.json")
-    checks = {"valid/" + row["name"]: {k: row[k] for k in ("hash40", "tx_hash", "deps", "proof_gas")}
-              for row in v["cases"]}
+    checks = {
+        "valid/" + row["name"]: {k: row[k] for k in ("hash40", "tx_hash", "deps", "proof_gas")}
+        for row in v["cases"]
+    }
     checks["control"] = True
     for group, rows in [("invalid", load("fixtures/invalid.json")), ("reject", extra["reject"])]:
         checks.update({group + "/" + name: False for name in rows})
@@ -63,7 +70,7 @@ def compare(raw):
             raise ValueError("invalid client identity")
     ref = expected()
     if canonical(result) != canonical(ref):
-        bad = [k for k,v in ref["observed"].items() if canonical(result["observed"].get(k)) != canonical(v)]
+        bad = [k for k, v in ref["observed"].items() if canonical(result["observed"].get(k)) != canonical(v)]
         raise ValueError("unexpected schema, corpus or results " + ", ".join(bad))
     return len(ref["observed"])
 
@@ -72,40 +79,46 @@ def export(path):
     info = canonical(manifest())
     with zipfile.ZipFile(path, "x") as out:
         for name in FILES:
-            out.writestr(zipfile.ZipInfo(name), (ROOT/name).read_bytes())
+            out.writestr(zipfile.ZipInfo(name), (ROOT / name).read_bytes())
         out.writestr(zipfile.ZipInfo("manifest.json"), info)
         out.writestr(zipfile.ZipInfo("expected.json"), canonical(expected()))
-        out.writestr(zipfile.ZipInfo("README.md"), (ROOT/"INTEROP.md").read_bytes())
+        out.writestr(zipfile.ZipInfo("README.md"), (ROOT / "INTEROP.md").read_bytes())
     return digest(info)
 
 
 def lighthouse(path):
     manifest()
-    base = path/"beacon_node/execution_layer"
+    base = path / "beacon_node/execution_layer"
     for name in ("vectors.json", "invalid.json", "v6.proof"):
-        if (base/"tests/testdata/public8288"/name).read_bytes() != (ROOT/"fixtures"/name).read_bytes():
+        if (base / "tests/testdata/public8288" / name).read_bytes() != (
+            ROOT / "fixtures" / name
+        ).read_bytes():
             raise ValueError("different Lighthouse fixture " + name)
 
     def source(name, start, end):
-        data = (base/"src"/(name + ".rs")).read_bytes()
+        data = (base / "src" / (name + ".rs")).read_bytes()
         if digest(data) != CL[name]:
             raise ValueError("unexpected Lighthouse source " + name)
         text = data.decode()
-        return text[text.index(start):text.index(end)]
+        return text[text.index(start) : text.index(end)]
 
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         for name in ["interop.json", "fixtures", "lighthouse_adapter.rs"]:
-            (work/name).symlink_to(ROOT/name)
-        (work/"Cargo.toml").write_text((ROOT/"Cargo.toml").read_text().replace(
-            '"payload.rs"', '"lighthouse_adapter.rs"') + 'alloy-rlp = "=0.3.16"\n')
-        (work/"Cargo.lock").write_bytes((ROOT/"Cargo.lock").read_bytes())
-        (work/"rlp.inc").write_text(source("pq8288", "#[derive(Clone, Copy)]",
-                                          "pub(super) fn transaction_dependencies"))
-        (work/"commitments.inc").write_text(
+            (work / name).symlink_to(ROOT / name)
+        (work / "Cargo.toml").write_text(
+            (ROOT / "Cargo.toml").read_text().replace('"payload.rs"', '"lighthouse_adapter.rs"')
+            + 'alloy-rlp = "=0.3.16"\n'
+        )
+        (work / "Cargo.lock").write_bytes((ROOT / "Cargo.lock").read_bytes())
+        (work / "rlp.inc").write_text(
+            source("pq8288", "#[derive(Clone, Copy)]", "pub(super) fn transaction_dependencies")
+        )
+        (work / "commitments.inc").write_text(
             "use crate::keccak::keccak256; use std::collections::BTreeSet;\n"
             "use crate::pq8288::{bytes, children, integer, list, number, take, uint};\n"
-            + source("public8288", "type Row", "#[cfg(test)]"))
+            + source("public8288", "type Row", "#[cfg(test)]")
+        )
         subprocess.run(["cargo", "test", "--offline"], cwd=work, check=True)
 
 

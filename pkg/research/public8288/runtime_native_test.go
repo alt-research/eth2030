@@ -334,5 +334,21 @@ func TestInteropNativeOffline(t *testing.T) {
 	for _, row := range runtimeVectors(t).Cases {
 		txs = append(txs, decode(t, c, unhex(row.Wire)))
 	}
-	testPayloads(t, c.FrameExtensions(0), r, txs)
+	ext := c.FrameExtensions(0)
+	testPayloads(t, ext, r, txs)
+	if dir := os.Getenv("P10_RESULTS"); dir != "" {
+		for _, name := range []string{"0.proof", "1.proof"} {
+			proof, err := os.ReadFile(filepath.Join(dir, name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			candidate, err := dep.AttachPayloadProof(types.NewBlock(&types.Header{Number: big.NewInt(1)}, &types.Body{Transactions: txs}), proof, ext)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err = dep.VerifyBlock(t.Context(), r, candidate, ext); err != nil {
+				t.Fatal(name, err)
+			}
+		}
+	}
 }

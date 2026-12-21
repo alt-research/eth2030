@@ -41,6 +41,9 @@ class RouteBinding(unittest.TestCase):
         ) as probe:
             flags, evidence = self.bind()
         binding.check_binding(evidence)
+        binding.check_archive(self.plan, self.sessions, evidence)
+        with self.assertRaises(ValueError):
+            binding.check_archive(self.plan, self.sessions, dict(evidence, plan_sha256="c" * 64))
         self.assertEqual(probe.call_count, 12)
         self.assertEqual(sum(call.args[-1] for call in probe.call_args_list), 4)
         for i, args in enumerate(flags):

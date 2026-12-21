@@ -143,7 +143,7 @@ def receipt(path):
         observed = json.loads(target.read_bytes(), object_pairs_hook=unique)
     if source != revision():
         raise ValueError("source changed during replay")
-    raw = canonical(dict(client="eth2030", revision=source, manifest=MANIFEST, observed=observed))
+    raw = canonical({"client": "eth2030", "revision": source, "manifest": MANIFEST, "observed": observed})
     count = compare(raw)
     with path.open("xb") as out:
         out.write(raw + b"\n")

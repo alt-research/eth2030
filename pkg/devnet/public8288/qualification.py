@@ -11,6 +11,8 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 import cuda_service
+from tenant_binding import check_archive
+from tenant_ops import load
 from finalized_report import report, records
 
 CORPUS = Path(__file__).resolve().parents[2]/"research/public8288"
@@ -30,7 +32,7 @@ def sha(path):
 
 
 def read(path):
-    return json.loads(path.read_text())
+    return load(path)
 
 
 def silver(run, lab, evidence, slots):
@@ -70,11 +72,30 @@ def silver(run, lab, evidence, slots):
     return result
 
 
+def genesis_validators(state):
+    """Read only the minimal Gloas BLS registry in the pinned Public8288 SSZ shape."""
+    # Version fields, Fulu/Gloas block header, two 64-entry root vectors,
+    # historical-roots offset, Eth1Data, vote offset and deposit index.
+    pos = (8+32+8+16) + 112 + 2*64*32 + 4+72+4+8
+    # validators and balances are consecutive variable fields.
+    start = int.from_bytes(state[pos:pos+4], "little")
+    end = int.from_bytes(state[pos+4:pos+8], "little")
+    # Lighthouse LegacyValidator::Wire, not the post-Orbit registry.
+    width = 48+32+8+1+4*8
+    require(pos+8 <= start < end <= len(state) and end-start == 32*width,
+            "unexpected Public8288 genesis registry")
+    keys = sorted(state[n:n+48] for n in range(start, end, width))
+    require(len(set(keys)) == 32 and bytes(48) not in keys, "invalid genesis validator set")
+    return keys
+
+
 def validator_history(root):
     # Only consume stopped, checkpointed archives. An immutable SQLite URI
     # must never be used to inspect live WAL-backed data.
     identities, archives = set(), []
-    for index, count in ((1, 23), (2, 9)):
+    validators = genesis_validators((root/"network/genesis.ssz").read_bytes())
+    # run.py partitions the sorted keystore directory names exactly once.
+    for index, expected in ((1, validators[:23]), (2, validators[23:])):
         path = root/f"vc{index}/validators/slashing_protection.sqlite"
         require(path.is_file() and not any(Path(str(path)+s).exists() for s in ("-wal", "-journal")),
                 "need stopped checkpointed validator archive")
@@ -85,7 +106,11 @@ def validator_history(root):
             for key, in db.execute("SELECT public_key FROM validators"):
                 require(re.fullmatch("0x[0-9a-fA-F]{96}", key), "invalid validator key")
                 keys.add(hashlib.sha256(bytes.fromhex(key[2:])).hexdigest())
-            require(len(keys) == count and not keys.intersection(identities), "unexpected or duplicate validator")
+            require(keys == {hashlib.sha256(v).hexdigest() for v in expected}
+                    and not keys.intersection(identities), "signing database does not match genesis partition")
+            require(not db.execute("SELECT 1 FROM validators v WHERE NOT EXISTS "
+                                   "(SELECT 1 FROM signed_attestations a WHERE a.validator_id = v.id) LIMIT 1").fetchone(),
+                    "validator without signing history")
             require(all(db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
                         for table in ("signed_blocks", "signed_attestations")), "empty signing history")
             identities.update(keys)
@@ -236,10 +261,12 @@ def summarize(result, setup, concurrent):
                 publication_ms=timing(blocks+result["empty"], "proposal_delay_ms"))
 
 
-def check_handoffs(lines, producer, blocks, configured):
+def check_handoffs(lines, producer, blocks, configured, tenant=None):
     """Match each partner handoff to one completed call and one payload, in log order."""
     published = {b["sha256"]: b for b in blocks if b["producer"] == producer and b["operation"] == "aggregate"}
-    completed, pending, seen = {}, set(), set()
+    require(len(published) == sum(b["producer"] == producer and b["operation"] == "aggregate" for b in blocks),
+            "duplicate published proof")
+    completed, pending, seen, built = {}, set(), set(), set()
     for line in lines:
         if "P0 aggregation timing" in line:
             row = records([line], "P0 aggregation timing")[0]
@@ -250,7 +277,8 @@ def check_handoffs(lines, producer, blocks, configured):
                             and row["session"] in ("LIV3", "PIP3") and row["small_cpu"] == "false"
                             and row["uploaded"] == row["restored"] == "0"
                             and row["local_hit"] == row["remote_hit"] == "false"
-                            and int(row["trees"]) == published[digest]["trees"] > 0,
+                            and int(row["trees"]) == published[digest]["trees"] > 0
+                            and 0 < int(row["total_us"]) <= published[digest]["aggregate_us"] <= 5000000,
                             "ambiguous or mismatched CUDA aggregation")
                     completed[digest] = row
         elif "P8 paired handoff" in line:
@@ -268,17 +296,26 @@ def check_handoffs(lines, producer, blocks, configured):
         elif "P0 builder timing" in line:
             build = records([line], "P0 builder timing")[0]
             digest = build["proof_sha256"]
-            if digest in pending:
-                require(int(build["number"]) == published[digest]["height"], "wrong handoff payload")
-                pending.remove(digest)
-    require(not pending and completed.keys() == published.keys(), "incomplete CUDA trace")
+            if digest in published:
+                require(digest in completed and digest not in built
+                        and int(build["number"]) == published[digest]["height"],
+                        "unmatched or reordered builder payload")
+                built.add(digest)
+                pending.discard(digest)
+    require(not pending and built == completed.keys() == published.keys(), "incomplete CUDA trace")
+    if tenant is not None:
+        tenant["effective_sessions"] = {mode: sum(c["session"] == mode for c in completed.values())
+                                         for mode in ("PIP3","LIV3")}
     return len(seen)
 
 
-def qualify(root, concurrent, workload, package, groups, clock, source):
+def qualify(root, concurrent, workload, package, groups, clock, source, tenant_plan):
     setup = read(root/"setup.json")
     validate_setup(setup)
+    check_archive(tenant_plan, setup["sessions"], setup.get("tenant_binding"))
     require(setup["el_commit"] == source, "different EL revision")
+    require(sha(root/"network/config.yaml") == setup["sha256"]["config.yaml"] == sha(Path(__file__).with_name("config.yaml")),
+            "different minimal network configuration")
     genesis = root/"network/genesis.ssz"
     with genesis.open("rb") as f:
         prefix = f.read(40)
@@ -288,11 +325,12 @@ def qualify(root, concurrent, workload, package, groups, clock, source):
     check_corpus(groups, root, setup)
     result = report(root)
     summary = summarize(result, setup, concurrent)
+    summary["tenant_binding"] = setup["tenant_binding"]
     summary["history"] = validator_history(root)
     summary["clock"] = host_clock(clock, result["genesis_time"], result["genesis_time"]+32*result["epochs"][-1])
     summary["sample"] = verify_sample(root, setup, result, workload, package)
     summary["handoffs"] = [check_handoffs((root/f"el{i}.log").read_text().splitlines(), i,
-                                           result["blocks"], setup["sessions"][i-1]) for i in (1, 2)]
+                                           result["blocks"], setup["sessions"][i-1], summary["tenants"][i]) for i in (1, 2)]
     summary["evidence"] = {k: sha(root/k) for k in ("setup.json", "genesis.json", "submissions", "canonical",
                             "heights", "checkpoints", "el1.log", "el2.log", "bn1.log", "bn2.log")}
     return summary
@@ -304,9 +342,10 @@ if __name__ == "__main__":
         parser.add_argument(arg, type=Path)
     parser.add_argument("--slots", type=int, required=True)
     parser.add_argument("--source", required=True)
+    parser.add_argument("--tenant-plan", type=Path, required=True)
     args = parser.parse_args()
     concurrent = silver(args.run, args.lab, args.evidence, args.slots)
-    summary = qualify(args.chain, concurrent, args.workload, args.package, args.groups, args.clock, args.source)
+    summary = qualify(args.chain, concurrent, args.workload, args.package, args.groups, args.clock, args.source, args.tenant_plan)
     summary["devices"] = gpu_samples(args.evidence, summary["genesis_time"],
                                      summary["genesis_time"]+32*summary["epochs"][-1])
     print(json.dumps(dict(silver=concurrent, public8288=summary), indent=2, allow_nan=False))

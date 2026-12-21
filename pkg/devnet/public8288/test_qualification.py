@@ -86,47 +86,71 @@ class QualificationTests(unittest.TestCase):
 
     def reports(self):
         trials = []
+        digest="1"*64
+        root="0x"+digest
         for i, pattern in enumerate(("sparse", "staggered", "irregular")):
-            row = dict(source="a", binaries={}, service="s", corpus="c", profile="p", pattern=pattern,
-                       seed="8288" if i == 2 else None, gas=3300000 if i else 3000000, genesis=0,
-                       genesis_time=100, beacon_genesis=i, users=32768, epochs=[2, 205], finalized="f",
-                       tenants={s: dict(users=16384, blocks=300, configured=s) for s in ("pip3", "liv3")},
-                       proof_blocks=600, nonpositive_blocks=0, signature_bytes=185008128, proof_bytes=92504064,
-                       savings_pct=50,
-                       sent_to_peer_ms=dict(count=32768, over_12s=0, max=12000), publication_ms=dict(maximum=20),
-                       sample=dict(slot=2), handoffs=[0, 0], clock={}, devices=[1, 2, 3],
-                       history=dict(validator_fingerprints=list(range(i*32, i*32+32))))
-            trials.append(dict(public8288=row, silver=dict(genesis=1, slots=4096, positions=24576, final_epoch=129,
-                                                          finalized="f", ptc_expected=24500,
-                                                          duties=dict(payload_publications=24500, aggregate_headers=16384),
-                                                          signing_records=1344)))
+            row = dict(
+                source=self.setup["el_commit"],binaries=self.setup["sha256"],
+                service=self.setup["service"],corpus=digest,profile=self.setup["profile"],pattern=pattern,
+                seed="8288" if i==2 else None, gas=3300000 if i else 3000000, genesis=root,
+                genesis_time=100,beacon_genesis=f"0x{i+1:064x}",users=32768,epochs=[2,205],finalized=root,
+                tenants={str(j):dict(users=16384,blocks=300,configured=s,aggregates=300,
+                         aggregate_us=dict(p95=999000,maximum=5000000),
+                         builder_us=dict(p95=1100000,maximum=5100000),effective_sessions=dict(PIP3=0,LIV3=300))
+                         for j,s in enumerate(("pip3","liv3"),1)},
+                tenant_binding=dict(revision=1,plan_sha256=digest,instances=[digest,"b"*64]),
+                proof_blocks=600,nonpositive_blocks=0,signature_bytes=185008128,proof_bytes=92504064,
+                savings_pct=50,sent_to_peer_ms=dict(count=32768,p50=7000,p95=8000,over_8s=1,over_12s=0,max=12000),
+                publication_ms=dict(maximum=20,p95=10),sample=dict(slot=2,block=root,beacon_root=root,
+                    proof_sha256=digest,commitment=root,sample_sha256=digest),
+                handoffs=[0,0],clock=dict(changes=[],sha256=digest),
+                devices={name:dict(samples=1000,peak_memory_mib=1000,peak_utilization=90,sha256=digest)
+                    for name in ("Tesla P40 #0","Tesla P40 #1","NVIDIA GeForce RTX 2080 Ti #0")},
+                history=dict(validator_fingerprints=[f"{x:064x}" for x in range(i*32,i*32+32)]))
+            trials.append(dict(public8288=row,silver=dict(genesis=1,slots=4096,positions=24576,final_epoch=129,
+                finalized=root,ptc_expected=24500,duties=dict(payload_publications=24500,aggregate_headers=16384),
+                signing_records=1344,ledger_sha256=digest)))
         return trials
 
     def test_public_tables(self):
-        import hashlib
-        from public_results import publish, PROFILE, AGGREGATE_SPEED
-        trials = self.reports()
+        from public_results import publish
+        trials=self.reports()
         for trial in trials:
-            row = trial["public8288"]
-            row.update(source="1"*40, corpus="2"*64, profile=json.loads(PROFILE.read_bytes())["profile"],
-                       service=AGGREGATE_SPEED, binaries={"el":"3"*64, "lighthouse":"4"*64, "workload":"5"*64,
-                       "profile.json":hashlib.sha256(PROFILE.read_bytes()).hexdigest()})
-            for tenant in row["tenants"].values():
-                tenant.update(aggregates=300,aggregate_us=dict(p95=999000,maximum=5000000),secret="PRIVATE")
-            trial["silver"]["duties"]["other"]="PRIVATE"
+            row=trial["public8288"]
+            for extra in [row["tenants"]["1"], row["sample"],row["clock"],row["sent_to_peer_ms"],
+                          row["publication_ms"],trial["silver"]["duties"],row["binaries"]]:
+                extra["secret"]="PRIVATE"
+        self.assertNotIn("PRIVATE",json.dumps(compare(trials)))
         text = publish(trials)
         self.assertNotIn("PRIVATE", text)
         self.assertNotIn("fingerprints", text)
         self.assertEqual(text.count("50.00%"),3)
         for bad in (5000001,0,False,float("nan"),"PRIVATE"):
-            trials[1]["public8288"]["tenants"]["pip3"]["aggregate_us"]["maximum"]=bad
+            trials[1]["public8288"]["tenants"]["1"]["aggregate_us"]["maximum"]=bad
             with self.assertRaises(ValueError):
                 publish(trials)
+
+    def test_invalid_nested_measurements(self):
+        for key,bad in [
+            ("tenant_binding.plan_sha256","3"*64),("tenant_binding.instances",["2"*64]*2),
+            ("devices",{}),("tenants.1.effective_sessions.LIV3",299),("tenants.2.users",True),
+            ("tenants.1.builder_us.p95",-1),("publication_ms.maximum",500),
+            ("sample.commitment","bad"),("sample.proof_sha256","bad"),("clock.changes",["PRIVATE"]),
+            ("sent_to_peer_ms.over_12s",False),("sent_to_peer_ms.max",12000.1),
+            ("tenants.1.aggregates",301),("handoffs",[301,0])]:
+            trials=self.reports()
+            d=trials[0]["public8288"]
+            parts=key.split(".")
+            for field in parts[:-1]:
+                d=d[field]
+            d[parts[-1]]=bad
+            with self.subTest(key=key),self.assertRaises((TypeError,ValueError)):
+                compare(trials)
 
     def test_joint_report_excludes_signer_data(self):
         trials = self.reports()
         self.assertNotIn("fingerprints", json.dumps(compare(trials)))
-        for key, value in (("beacon_genesis", 1), ("service", "other"), ("users", 1), ("seed", "1"),
+        for key, value in (("beacon_genesis", trials[1]["public8288"]["beacon_genesis"]), ("service", "other"), ("users", 1), ("seed", "1"),
                            ("gas", 3300000), ("genesis_time", 20000), ("savings_pct", float("nan")),
                            ("proof_bytes", 1), ("history", trials[2]["public8288"]["history"])):
             with self.assertRaises(ValueError):
@@ -147,7 +171,7 @@ class QualificationTests(unittest.TestCase):
             return q.check_handoffs(lines, 1, [block], "pip3")
         self.assertEqual(check([trace, event, build]), 1)
         self.assertEqual(check([trace, build]), 0)
-        for bad in ([trace, event], [event, trace, build], [trace, event, event, build],
+        for bad in ([trace],[build,trace],[trace,build,build],[trace,build,event], [trace.replace("1300000","1500001"),build], [trace, event], [event, trace, build], [trace, event, event, build],
                     [trace, event.replace("2000000", "1949999"), build],
                     [trace, event.replace("1400000", "1299999"), build],
                     [trace, event, build.replace("17", "18")],

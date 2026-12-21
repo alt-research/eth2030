@@ -15,13 +15,16 @@ def digest(obj):
     ).hexdigest()
 
 
-def read_plan(directory, tls, sessions):
+def _read(directory, sessions, tls=None):
     policy = load(directory / "policy.json")
     plan = load(directory / "plan.json")
     registry = load(directory / "routes.json")
     runtime = Path(plan["runtime_dir"])
-    require(tls.is_dir() and plan["certificates_checked"] is True, "need verified tenant identities")
+    require(plan["certificates_checked"] is True, "need verified tenant identities")
     expected = deployment(policy, tls, runtime)
+    if tls is None:
+        # A closed archive has the original policy and registry, never the TLS directory.
+        expected[1]["certificates_checked"] = True
     require(digest([registry, plan]) == digest(expected), "stale or altered deployment")
     tenants = policy["tenants"]
     require(
@@ -30,14 +33,29 @@ def read_plan(directory, tls, sessions):
         and sorted(sessions) == ["liv3", "pip3"],
         "need the ordered mixed tenant pair",
     )
-    require((runtime / "admission").is_dir(), "shared pair admission directory unavailable")
+    if tls is not None:
+        require((runtime / "admission").is_dir(), "shared pair admission directory unavailable")
     return policy, plan, digest([policy, registry, plan])
+
+
+def read_plan(directory, tls, sessions):
+    require(tls.is_dir(), "missing active identities")
+    return _read(directory, sessions, tls)
+
+
+def check_archive(directory, sessions, binding):
+    check_binding(binding)
+    policy, _, sha = _read(directory, sessions)
+    require(
+        sha == binding["plan_sha256"] and policy["revision"] == binding["revision"],
+        "wrong captured tenant plan",
+    )
 
 
 def handshake(path, tenant, backend, grant):
     # Use the same pinned client as the service smoke test. A transport error
     # is never evidence of a denied grant.
-    from client import Session, Rejected, PINS
+    from client import PINS, Rejected, Session
 
     s = Session(path)
     with closing(s.socket):

@@ -1,0 +1,61 @@
+{
+  "release": "public8288-v6-20261221-rc1",
+  "scope": "private-rehearsal",
+  "profile": "eth2030-8288-p0-v6",
+  "sources": {
+    "eth2030": {
+      "tag": "public8288-v6-20261221-rc1",
+      "commit": "6a7a12403e67b84787236f9daabd80002f6cd149"
+    },
+    "lighthouse": {
+      "tag": "public8288-v6-20261221-rc1",
+      "commit": "61e72a585211ebd75ed4d1596380ffa41f8412e9"
+    },
+    "leanVM-gpu": {
+      "tag": "public8288-v6-20261221-rc1",
+      "commit": "020d0412c51e32bd374d0659f29e8b89d0728979"
+    },
+    "silver-fleet": {
+      "tag": "public8288-v6-20261221-rc1-silver-fleet",
+      "commit": "f24687517f9a1b7ddf9a1a93e279560c3e49dde1"
+    },
+    "silver-tools": {
+      "tag": "public8288-v6-20261221-rc1-silver-tools",
+      "commit": "bab9747eaff758a302a853f22bee21f5e8b1902e"
+    }
+  },
+  "sha256": {
+    "rehearsal": {
+      "el": "a0d717ff16df8d8e2a5dd319741d57aff9fd980b487eccbc0d311b9bcda20a04",
+      "workload": "a8fb7480ecbba38a9da48c51d103a567c202aaffef3a2e7844121dcacfb83946",
+      "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+      "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+      "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+      "cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+      "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+      "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+      "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+      "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+      "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+      "n.nupkg": "6d209d304bdfab95077ae9b1c426df9b25fea86bb1f37159f6491e391b8cd943",
+      "leanvm-sidecar-linux-amd64": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75"
+    },
+    "groups.jsonl": "69cf2177f1825d54f0884e4c1b6e6cc248023367ba45cc77de505733864e3e39",
+    "silver-linux-arm64": {
+      "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c",
+      "silver": "dce2330533bbc42ff29ef53815b8de5c4339831d323c8bb249363041d819e3d0",
+      "silver-peer": "c6988ddcfcbd6515ffda9ff663bf45088dc0f39f85159d6d31bb4c2c48c9a3ea",
+      "silver-vc": "caa2e04e15aca5ed029b8f222fdc4cf1ba4741b393e4e06a2675aa2517ace971"
+    },
+    "silver-cuda-linux-amd64": {
+      "leanvm-profiles": "e623b1c7a1361c61f8edf81bdf756ed563448d68691b0936dcf1fbcd16544190",
+      "xmss-worker": "c21fe6aaf8e18a674b692cb83e479c22aa64b1d3b0d7c3f33852b8981feac05c"
+    },
+    "silver-tools": {
+      "cuda_bridge.py": "381bf7bbf2c3b2d5919f098914284468696d4d714472ca68689ab119890816f4",
+      "cuda_audit.py": "6fa54c66b46a29487194187dd0905326b3d4c2d66cd554eca191b2f688330598",
+      "audit.py": "e0e1903853edc3a9f1fd6df6f9f73b19f9f0a898e39129466abd144be80181ea"
+    }
+  },
+  "operations_tag": "public8288-v6-20261221-rc1-ops"
+}

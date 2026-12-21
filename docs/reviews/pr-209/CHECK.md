@@ -16,6 +16,6 @@
 
 ## Public8288 v6 release candidate
 
-- [ ] Pin the tested EL, Lighthouse, v6 GPU and independent Silver components.
-- [ ] Check the deployment guide, artifact hashes and local annotated tags.
+- [x] Pin the tested EL, Lighthouse, v6 GPU and independent Silver components.
+- [x] Check the deployment guide, artifact hashes and local annotated tags.
 - [ ] Record the final qualification outcome separately from source versioning.

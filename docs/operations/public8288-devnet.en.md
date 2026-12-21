@@ -2,7 +2,7 @@
 
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 
-**Release status on 21 December 2026** — private rehearsal is available. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.
+**Candidate `public8288-v6-20261221-rc1`** covers the private three-GPU rehearsal. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.
 
 There are two deployments. First run a disposable, isolated replica to check the binaries and GPU routes. Then create a **different genesis** for the operator network. The rehearsal runner owns its subprocesses and stops them on exit. A persistent network needs separate service units, a reviewed allocation and an agreed validator registry.
 
@@ -10,11 +10,15 @@ There are two deployments. First run a disposable, isolated replica to check the
 
 ## 1. Freeze the release
 
+The [RC1 source and artifact inventory](public8288-v6-20261221-rc1.json) is an operator reference. Its SHA-256 values describe the captured platform builds. Keep the inventory outside the runtime checkout. The `-ops` tag contains this guide and inventory. The unsuffixed tag selects the exact runtime commit in each of the three source repositories. The two additional Silver tags select separate trees in leanVM-gpu.
+
+Obtain the annotated tags or the exact objects from the release coordinator. Authenticate the inventory separately before using it. A local annotated tag alone cannot establish publisher identity. The historical `pq8288-devnet-*` cloud images use a different release process and do not select this v6 network.
+
 Record these values in the operator manifest. Use repositories or signed source bundles containing the exact Git objects. A branch tip can move. The CUDA launcher also needs the Git objects for its pinned dependencies.
 
 | Component | Rehearsal pin or constraint |
 | --- | --- |
-| Historical rehearsal EL and workload | `02a6983c1bea1e488480784e609e3d2c26d232fd` |
+| eth2030 EL, workload and launch tools | `6a7a12403e67b84787236f9daabd80002f6cd149` ([#209](https://github.com/alt-research/eth2030/pull/209)) |
 | Lighthouse and lcli | `61e72a585211ebd75ed4d1596380ffa41f8412e9`, minimal preset |
 | leanVM-gpu Revision 3 coordinator, Sidecar and worker source | `020d0412c51e32bd374d0659f29e8b89d0728979`, CUDA profile **6** |
 | Verifier | `Ethereum.LeanPq/0.23.0-beta.3`, SHA-256 checked below |
@@ -22,7 +26,33 @@ Record these values in the operator manifest. Use repositories or signed source 
 | EL chain ID, EL network ID, CL deposit chain and network IDs | `8288002` |
 | Consensus | BLS, Gloas at epoch 0, fork version `0x82880006`, 4 s slots, 8 slots per epoch |
 | Reference topology | Two ELs, two beacon nodes, 32 BLS validators in disjoint sets of 23 and 9 |
-| Concurrent Silver trial | Independent 2 s chain with 192 validators and a third GPU |
+| Concurrent Silver trial | Independent 2 s chain with 192 validators, three beacon nodes and a third GPU |
+| Silver CUDA coordinator and protocol 9 worker | leanVM-gpu `f24687517f9a1b7ddf9a1a93e279560c3e49dde1` (`-silver-fleet`) |
+| Silver clock bridge and receipt audit | leanVM-gpu `bab9747eaff758a302a853f22bee21f5e8b1902e` (`-silver-tools`) |
+
+To stage RC1 from local repositories containing the tags, start with a new directory and use detached worktrees. Set the three repository variables to absolute paths. The Silver worktrees are required only for concurrent qualification.
+
+```bash
+set -euo pipefail
+umask 077
+export RC=public8288-v6-20261221-rc1
+export SRC=/srv/src
+mkdir -p "$SRC"
+stage_source() {
+  local repo=$1 tag=$2 commit=$3 dir=$4
+  test "$(git -C "$repo" cat-file -t "refs/tags/$tag")" = tag
+  test "$(git -C "$repo" rev-parse "refs/tags/$tag^{commit}")" = "$commit"
+  git -C "$repo" worktree add --detach "$dir" "$commit"
+}
+stage_source "$EL_REPO" "$RC" 6a7a12403e67b84787236f9daabd80002f6cd149 "$SRC/eth2030"
+stage_source "$CL_REPO" "$RC" 61e72a585211ebd75ed4d1596380ffa41f8412e9 "$SRC/lighthouse"
+stage_source "$GPU_REPO" "$RC" 020d0412c51e32bd374d0659f29e8b89d0728979 "$SRC/leanVM-gpu"
+stage_source "$GPU_REPO" "$RC-silver-fleet" f24687517f9a1b7ddf9a1a93e279560c3e49dde1 "$SRC/silver-fleet"
+stage_source "$GPU_REPO" "$RC-silver-tools" bab9747eaff758a302a853f22bee21f5e8b1902e "$SRC/silver-tools"
+git -C "$EL_REPO" show "refs/tags/$RC-ops:docs/operations/$RC.json" > "$SRC/$RC.json"
+printf '%s  %s\n' 8fd156f8defa07354155cd718d8ff860bd4dda48f675b883061dc202f82a8bc9 "$SRC/$RC.json" | sha256sum -c -
+cd "$SRC/eth2030"
+```
 
 The [P0 decision](../designs/eip8288-public-p0.md) pins [EIP-8141](https://github.com/ethereum/EIPs/blob/17e50434e1fa956e166e6904da52d7d704b8ed87/EIPS/eip-8141.md) and [EIP-8288](https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md). The experimental 90-byte dependency, extended `HASCLAIM` and `p0dep/1` capability require matching clients. Use the [P0 profile](../../pkg/research/public8288/profile.json) for the guest, statement and verifier pins. Its original service reference and offline metadata remain frozen. The qualified CUDA deployment override is checked separately by [cuda_service.py](../../pkg/devnet/public8288/cuda_service.py). Do not substitute v7, 6-port, SDK022 or the earlier 8288 protocol. Leave existing networks and fork defaults untouched.
 
@@ -44,7 +74,7 @@ Use persistent volumes for EL stores, journals, beacon data, VC databases and si
 
 ## 3. Prepare the client host
 
-The historical rehearsal revision predates the [launch tool](../../pkg/devnet/public8288/launch.py). For a new network, set `EL_REVISION` to the full reviewed commit containing the tool and the matching client. Authenticate it independently from the release notes. No signed public release is available yet. For offline review, use the exact candidate commit under review.
+Use the merge commit in section 1 for builds, live recovery and every trial. Both the recovery receipt and `setup.json` record the Git commit. Keep the operator documentation checkout separate. A documentation-only commit would still change that identity.
 
 Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout. Set `CL`, `SERVICE` and `NUPKG` to absolute paths to the pinned Lighthouse checkout, the clean leanVM-gpu checkout and the verifier archive. Use a fresh, short, private path on the data volume. Keep it after shutdown.
 
@@ -52,6 +82,8 @@ Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout.
 set -euo pipefail
 umask 077
 export EL="$PWD" RUN=/srv/p0/run-01
+export EL_REVISION=6a7a12403e67b84787236f9daabd80002f6cd149
+export SILVER_SOURCE=/srv/src/silver-tools
 export CL=/srv/src/lighthouse SERVICE=/srv/src/leanVM-gpu
 export NUPKG=/srv/artifacts/ethereum.leanpq.0.23.0-beta.3.nupkg
 export BUILD="$RUN/build" DEV="$EL/pkg/devnet/public8288"
@@ -60,7 +92,9 @@ test "$(git -C "$EL" rev-parse HEAD)" = "${EL_REVISION:?set the reviewed EL comm
 test -f "$DEV/launch.py"
 test "$(git -C "$CL" rev-parse HEAD)" = 61e72a585211ebd75ed4d1596380ffa41f8412e9
 test "$(git -C "$SERVICE" rev-parse HEAD)" = "$S3_CUDA_REVISION"
-for repo in "$EL" "$CL" "$SERVICE"; do git -C "$repo" diff --quiet HEAD; done
+for repo in "$EL" "$CL" "$SERVICE"; do
+  test -z "$(git -C "$repo" status --porcelain --untracked-files=normal)"
+done
 test ! -e "$RUN"
 mkdir -p "$BUILD" "$RUN/rt/"{alpha,beta,admission}
 cd "$EL/pkg"
@@ -88,6 +122,8 @@ go test -mod=readonly -count=1 ./research/public8288 ./devnet/public8288/...
 go test -mod=readonly -count=1 ./node -run Public8288
 (cd "$DEV" && python3 -B -m unittest discover)
 ```
+
+The captured EL and workload were cross-built with Go 1.26.8 for Linux amd64 with `CGO_ENABLED=0` and `-buildvcs=false`. The commands above build locally. Record each build environment and digest separately.
 
 Use Go 1.26.8, the checked-out Rust toolchains, Python 3, OpenSSL, Git, systemd, `taskset` and the native dependencies of each pinned build. Run the [cross-client kit](../../pkg/research/public8288/INTEROP.md) on the actual release candidates. Archive the independent client's revision and receipt. A second copy of eth2030 cannot supply this independent result.
 
@@ -153,7 +189,8 @@ repo = Path(sys.argv[1]).resolve()
 for i, lane in enumerate(json.load(open("plan.json"))["services"]):
     subprocess.run(["systemd-run", "--user", "--unit=p0-lane"+str(i),
         "--working-directory="+os.getcwd(), "-p", "UMask=0077",
-        "env", "CUDA_VISIBLE_DEVICES="+lane["CUDA_VISIBLE_DEVICES"],
+        "-p", "CPUAffinity="+["2 3 4 10 11 12", "5 6 7 13 14 15"][i],
+        "env", "RAYON_NUM_THREADS=5", "CUDA_VISIBLE_DEVICES="+lane["CUDA_VISIBLE_DEVICES"],
         str(repo/"services/target/release/leanvm-profiles"), *lane["argv"][1:],
         "--root", str(repo/"target/protocols")], check=True)
 PY
@@ -177,7 +214,7 @@ for name, tenant in json.load(open("plan/plan.json"))["builders"].items():
     for i, args in enumerate(tenant["relays"]):
         subprocess.run(["systemd-run", "--user", f"--unit=p0-{name}-{i}",
             "--working-directory="+os.getcwd(), "-p", "UMask=0077",
-            sys.argv[1], *args[1:]], check=True)
+            "-p", "CPUAffinity=6 7 14 15", sys.argv[1], *args[1:]], check=True)
 PY
 export PYTHONPATH="$SERVICE/services/profiles:$DEV"
 python3 -B - "$S3_TENANT_PLAN" "$S3_TENANT_TLS" <<'PY'
@@ -220,6 +257,16 @@ mv "$RUN/recovery.tmp" "$S3_TENANT_PLAN/recovery.json"
 
 Require explicit passes for `TestPublicPairLiveRecovery` and `TestPublicPairLiveHandoff`. The receipt binds the plan digest and EL source. A skip, a changed policy or different binaries requires a new check. Preserve the original receipt with its plan.
 
+### Prepare the concurrent Silver test
+
+The three-GPU run uses the two P40 workers for EL and a separate RTX 2080 Ti for the independent Silver chain. Run the Silver tools from `$SILVER_SOURCE/gpu/silver`. Follow its `README.md` for the pinned pq-silver source, scheduler and wall-clock patch, preflight and guest clock options. Keep the protocol 9 fleet and its mTLS identity separate from the v6 grant registry. Confirm each live Linux binary through `sha256sum /proc/PID/exe` and compare with the matching platform entry in the inventory. Check child workers as well as coordinators. The inventory key `leanvm-sidecar` is the macOS reference artifact. The deployed Linux relay uses `leanvm-sidecar-linux-amd64`.
+
+1. Check space separately on the VM host, data disk, root volume and EL data mount. Keep keys, signing guards, WAL files, chain databases and evidence outside build caches. Snapshot the SHA-256 manifest of every prior signing directory before generating independent test identities. Verify the same manifest after stopping the VC.
+2. Use 192 new validator keys per Silver window, with the lab's 0–8191 signing range. Check clock synchronization and record GPU telemetry every two seconds before genesis. Start `clock_trace.py` on the Builder host before the first genesis and keep it alive through the last finalized epoch. Retain UTC+8 GPU timestamps for this hardware-specific audit.
+3. Start the private CUDA bridge with both clock sources when using a VM. Save stdout as `receipts` and stderr separately. Verify the four public preflight proofs and record `startline` before admitting duties. Calibration can wait up to one third of the original budget, capped at 200 ms. Each clock sample still needs a round trip of at most 10 ms. A rejected or timed-out request needs its phase and request digest for investigation. Never replay an ambiguous request to repair a gap.
+4. Run sparse and staggered sequentially inside a 7,168-slot Silver window. Stop and verify the finalized tail, then use a fresh 4,096-slot window for irregular traffic. Each EL trial uses a fresh genesis and disjoint validator keys. Require the full EL finality interval to fall inside its Silver window. If the second trial cannot finish in time, start another fresh window.
+5. Preserve snapshots, peer logs, the duty schedule, ledger, finality watch and raw receipts as listed in the [joint procedure](../reviews/public8288-joint.md#run-order-after-power-on). A missing receipt, unaccounted sequence change, duplicate request digest or changed signing history fails qualification.
+
 ### Start the workload
 
 Set `SILVER_8288_CUDA_BUNDLE` to the verified reference directory. Ensure the client host has both worker CPU sets available. The rehearsal reserved CPUs 6, 7, 14 and 15 for relays and other services outside the chain unit. Start the [joint instrumentation](../reviews/public8288-joint.md#run-order-after-power-on) before genesis if making a mixed-load claim. Silver needs fresh signing guards, a complete ledger, raw receipts and finality coverage over the whole EL interval.
@@ -235,7 +282,7 @@ for name, want in SPEED_HASHES.items():
     if hashlib.sha256((Path(sys.argv[1])/name).read_bytes()).hexdigest() != want:
         raise SystemExit("unqualified reference artifact " + name)
 PY
-export TRIAL=sparse
+export TRIAL="${TRIAL:-sparse}"
 unset S3_STAGGERED S3_ARRIVAL_SEED S3_PAIR_DIR SILVER_8288_RELAYS S3_SESSION_CONTROL
 unset SILVER_8288_REORG
 case "$TRIAL" in
@@ -250,7 +297,8 @@ export TMPDIR="$P3_RUN_DIRECTORY" P3_PORT_OFFSET=1850 P3_GENESIS_LEAD=185 TZ=UTC
 export S3_SESSIONS=pip3,liv3 S3_SCHEDULED=1 S3_ECONOMIC=1 S3_PAIR_LOW_CAPACITY=1,2
 export S3_MODE1_WAVE=mixed S3_MODE1_PRELOAD=0 SILVER_8288_BATCHES=2048
 export S3_CL_CPUS=0,1,8,9 S3_LOCAL_THREADS=2 S3_FRESH_TEST_KEYS=1 GOMAXPROCS=2
-taskset -c 0-5,8-13 python3 -Bu "$DEV/run.py" "$BUILD" "$SERVICE" \
+systemd-run --user --scope -p MemoryHigh=14G -p MemoryMax=16G -p MemorySwapMax=0 \
+  -p TasksMax=2048 taskset -c 0-5,8-13 python3 -Bu "$DEV/run.py" "$BUILD" "$SERVICE" \
   2>&1 | tee "$RUN/$TRIAL.log"
 ```
 
@@ -422,6 +470,17 @@ if open(sys.argv[2]).read().splitlines() != [json.load(open(sys.argv[1]))["commi
 PY
 ```
 
+To produce a joint report, first run the [per-trial qualification command](../reviews/public8288-joint.md#run-order-after-power-on) with `EL_COMMIT=$EL_REVISION` and the matching Silver capture. Save each successful output as `$RUN/$TRIAL.qualified.json`. Then run the following on the analysis host.
+
+```bash
+cd "$EL/pkg"
+reports=("$RUN/sparse.qualified.json" "$RUN/staggered.qualified.json" "$RUN/irregular.qualified.json")
+python3 -B "$DEV/joint_report.py" "${reports[@]}" > "$RUN/joint.tmp"
+mv "$RUN/joint.tmp" "$RUN/joint.json"
+python3 -B "$DEV/public_results.py" "${reports[@]}" > "$RUN/results.tmp"
+mv "$RUN/results.tmp" "$RUN/results.md"
+```
+
 Use [joint qualification](../reviews/public8288-joint.md) for `qualification.py`, `joint_report.py` and `public_results.py`. Pass the three qualified reports in sparse, staggered, irregular order. The EL-only files above do not contain the required Silver, clock, signing and device evidence. Keep individual negative-savings blocks visible. The baseline is 5,646 bytes per raw signature, excluding transaction transport overhead.
 
 For a persistent network use an operator-approved sender. The request below assumes a complete, locally verified wrapper stored as a single `0x`-prefixed hex string in `$WRAPPER_FILE`. Use only a funded, devnet-specific account. Check for a JSON-RPC error even on HTTP 200.
@@ -461,7 +520,13 @@ systemctl --user stop p0-lane0 p0-lane1
 - [ ] Confirm both GPU lanes under contention, cancellation and recovery. Verify the live Linux relay hashes independently of the reference bundle.
 - [ ] Complete all three arrival patterns, reproduce the finalized proof sample and reconcile every Silver session, duty, signing archive and device trace. Publish only the reviewed aggregate report.
 
-### Evidence from 21 December 2026
+### RC1 acceptance
+
+Follow the [post-merge status](../reviews/pr-209/STATUS.md#post-merge-p0-rerun) for the current trial. RC1 freezes source and reference artifact identities. It grants no public network access. Require each 32,768-user run to finish, all 2,048 groups to reach the peer, no wait above 12 seconds, zero final aggregations above 5 seconds, positive total savings and continuous finality. Staggered also requires positive savings on every proof. Report the final-call latency separately from intervals between batches. Require both tenants, every Silver duty, matching checkpoints, verified signing histories and a successful joint report.
+
+### Historical rehearsal on 21 December 2026
+
+The following results belong to EL `02a6983c1bea1e488480784e609e3d2c26d232fd`. Keep them separate from RC1.
 
 | Check | Observed result |
 | --- | --- |

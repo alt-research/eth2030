@@ -38,3 +38,9 @@ GitHub merged #209 as `6a7a12403e67b84787236f9daabd80002f6cd149`. The tree match
 Two old Cargo build caches on the 2080 Ti host were reclaimed, increasing root space from 12 to 34 GiB. The run uses the separate /project volume with 236 GiB available at staging. The Silver VM data disk was expanded to 60 GiB. Fresh 192-key sets were generated for two independent Silver windows. The first manifest covers 8,448 previous signing files.
 
 Both P40 coordinator and worker executable hashes matched the pinned v6 profile. The four live Linux relay executables matched `5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75`. TestPublicPairLiveRecovery and TestPublicPairLiveHandoff passed on the merge, and the four Silver preflight proofs verified. The first 64 slots passed strict reconciliation with 384 positions, 384 PTC publications and no sequence reset. This checkpoint does not qualify the joint campaign.
+
+### Source candidate public8288-v6-20261221-rc1
+
+The [English deployment guide](../../operations/public8288-devnet.en.md) and [reference inventory](../../operations/public8288-v6-20261221-rc1.json) cover the merge, minimal Lighthouse, the CUDA v6 coordinator, the protocol 9 Silver fleet and the instrumented Silver relay. The source tags select the tested commits in their own repositories. The separate eth2030 operations tag selects the documentation. The inventory digest is `8fd156f8defa07354155cd718d8ff860bd4dda48f675b883061dc202f82a8bc9`. These local annotated tags do not authorize a public genesis or image publication.
+
+The post-merge sparse EL trial finalized 32,768 users at epoch 206. Both tenants recorded zero final calls above five seconds. The 5,120-slot Silver checkpoint matched 30,720 committee positions and 30,639 PTC duties with no relay reset. Full joint qualification is tracked separately.

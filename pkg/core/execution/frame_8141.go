@@ -110,7 +110,13 @@ func ValidateFrame8141DependenciesWithContext(config *corconfig.ChainConfig, db 
 			return nil, err
 		}
 	}
-	copied := &frameReadSet{StateDB: db.Dup(), sender: frame.Sender, reads: make(map[FrameDependency]struct{})}
+	var scratch state.StateDB
+	if snap, ok := db.(*state.SnapStateDB); ok && !executionContext.InclusionPrefix && frame.IsPublic8288() && executionContext.VMConfig.Dependency8288Runner.StreamingPublic() {
+		scratch = snap.FramePrefixCopy()
+	} else {
+		scratch = db.Dup()
+	}
+	copied := &frameReadSet{StateDB: scratch, sender: frame.Sender, reads: make(map[FrameDependency]struct{})}
 	defer func() {
 		if readErr := errors.Join(state.ReadError(copied), state.ReadError(db)); readErr != nil {
 			err = readErr

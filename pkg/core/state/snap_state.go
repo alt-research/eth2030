@@ -249,6 +249,7 @@ func LoadStateSnapshot(db rawdb.Database, root types.Hash) (*StateSnapshot, erro
 // SnapStateDB executes on a verified hashed snapshot with a journalled native
 // dirty overlay. Snapshot data is immutable and shared across Dup copies.
 type SnapStateDB struct {
+	prefixSource    map[types.Address]*stateObject
 	memory          *MemoryStateDB
 	base            *StateSnapshot
 	db              rawdb.Database
@@ -267,8 +268,28 @@ func OpenSnapState(db rawdb.Database, root types.Hash) (*SnapStateDB, error) {
 	return &SnapStateDB{memory: NewMemoryStateDB(), base: snap, db: db}, nil
 }
 
+// FramePrefixCopy is a synchronous simulation scratchpad. The caller
+// keeps the parent quiescent until the prefix returns. A prefix never
+// commits, computes a state root or consumes previous receipts. Preserve
+// transaction-local state and clone each dirty account on first access.
+func (s *SnapStateDB) FramePrefixCopy() StateDB {
+	if s.prefixSource != nil {
+		return s.Dup()
+	}
+	m := *s.memory
+	m.stateObjects = nil
+	m.historyDirty = nil
+	m.historySlots = nil
+	m.logs = nil
+	return &SnapStateDB{memory: m.Copy(), prefixSource: s.memory.stateObjects, base: s.base, db: s.db, history: s.history, historyCtx: s.historyCtx, historyErr: s.historyErr}
+}
+
 func (s *SnapStateDB) load(addr types.Address) {
 	if s.memory.stateObjects[addr] != nil {
+		return
+	}
+	if obj := s.prefixSource[addr]; obj != nil {
+		s.memory.stateObjects[addr] = copyMemoryStateObject(obj)
 		return
 	}
 
@@ -466,6 +487,9 @@ func (s *SnapStateDB) Commit() (types.Hash, error) {
 	return root, nil
 }
 func (s *SnapStateDB) Dup() StateDB {
+	for addr := range s.prefixSource {
+		s.load(addr)
+	}
 	return &SnapStateDB{memory: s.memory.Copy(), base: s.base, db: s.db, history: s.history, historyCtx: s.historyCtx, historyErr: s.historyErr, historyPrepared: s.historyPrepared, historyRevision: s.historyRevision}
 }
 

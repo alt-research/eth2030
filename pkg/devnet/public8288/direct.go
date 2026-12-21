@@ -118,7 +118,12 @@ func direct(ctx context.Context, args []string) error {
 		if e = c.ReadyForAggregation(ctx); e != nil {
 			return e
 		}
-		lanes[i] = c.Prove
+		lanes[i] = func(ctx context.Context, out, raw []byte, children []v6.Artifact) ([]byte, v6.Stats, error) {
+			if len(children) == 0 {
+				return c.ProveCold(ctx, out, raw, nil)
+			}
+			return c.Prove(ctx, out, raw, children)
+		}
 	}
 	out := json.NewEncoder(os.Stdout)
 	if err = out.Encode("ready"); err != nil {

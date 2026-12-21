@@ -332,7 +332,17 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (stats Stats, err 
 // Prove takes a caller-derived, strictly sorted, exact selection. Supersets
 // require recursion. A lost ticket is repaired from caller-owned input only.
 func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
-	return c.prove(ctx, output, records, children, false)
+	return c.prove(ctx, output, records, children, false, false)
+}
+
+// ProveCold sends one bounded leaf directly to AGG3. A single-use
+// inventory needs neither PRE3 tickets nor a selective bitmap. Keep
+// the ordinary local input checks and independent output verification.
+func (c *Client) ProveCold(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
+	if c.cfg.Backend != "cuda" || len(records) != 256*recordSize || len(children) != 0 || len(output) != 256*claimSize {
+		return nil, Stats{}, ErrBounds
+	}
+	return c.prove(ctx, output, records, nil, false, true)
 }
 
 // RecoverPair exercises the actual CUDA worker after a missed deadline.
@@ -354,11 +364,11 @@ func (c *Client) RecoverPair(ctx context.Context, output []byte, children []Arti
 		return Stats{}, err
 	}
 	defer probe.Close()
-	_, stats, err := probe.prove(ctx, output, nil, children, true)
+	_, stats, err := probe.prove(ctx, output, nil, children, true, false)
 	return stats, err
 }
 
-func (c *Client) prove(ctx context.Context, output, records []byte, children []Artifact, recovery bool) (proof []byte, stats Stats, err error) {
+func (c *Client) prove(ctx context.Context, output, records []byte, children []Artifact, recovery, cold bool) (proof []byte, stats Stats, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
 	t := &selectionTrace{start: time.Now(), prepared: "none"}
@@ -427,7 +437,7 @@ func (c *Client) prove(ctx context.Context, output, records []byte, children []A
 	}
 	start = time.Now()
 	switch {
-	case len(children) > 0:
+	case cold || len(children) > 0:
 		proof, err = c.aggregate(ctx, output, records, children, &stats)
 	case len(records) < gpuMin*recordSize:
 		stats.SmallCPU = true

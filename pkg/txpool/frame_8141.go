@@ -368,7 +368,13 @@ func (pool *TxPool) fitsBytes(tx *types.Transaction, from types.Address) bool {
 		if pool.senderOf(pending) == from && samePoolIdentity(pending, tx) {
 			continue
 		}
-		part := transactionPoolBytes(pending)
+		part, ok := pool.stageSizes[pending]
+		if !ok {
+			part = transactionPoolBytes(pending)
+			if pool.stageSizes != nil {
+				pool.stageSizes[pending] = part
+			}
+		}
 		if part > limit-size {
 			return false
 		}

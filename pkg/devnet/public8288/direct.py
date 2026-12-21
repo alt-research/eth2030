@@ -114,9 +114,9 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
         watch = pool.submit(monitor)
         pending = []
         for i in range(4):
-            pause(start+3.25+4*i)
+            pause(start+2.75+4*i)
             # Count from the scheduled offer even if the preceding GPU job overran.
-            t = start+3.25+4*i
+            t = start+2.75+4*i
             if i == 0 and time.monotonic()-t > .5:
                 raise TimeoutError("late start")
             proc.stdin.write(b"1")
@@ -134,7 +134,7 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
                       file=log, flush=True)
             # Avoid racing the preceding proposal. Verification of the next
             # inventory can overlap execution, but installation waits for room.
-            pause(start+7+4*i)
+            pause(start+6.5+4*i)
             pending.extend(pool.submit(submit, root/f"direct-{j}.sock", blob) for j in (1, 2))
             print("bundle", i, hashlib.sha256(blob).hexdigest(), flush=True)
         for task in pending:

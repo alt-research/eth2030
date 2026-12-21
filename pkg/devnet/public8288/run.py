@@ -560,7 +560,7 @@ with ExitStack() as stack:
             if instance in evidence["tenant_binding"]["instances"]:
                 raise ValueError("third prover aliases a paired service")
             evidence["third_instance"] = instance
-            evidence["lookahead_ms"] = 1650
+            evidence["lookahead_ms"] = 2100
             keys = direct.read_keys(Path(batch_file))
         else:
             leaves = [] if wave == 0 or economic == "1" else None

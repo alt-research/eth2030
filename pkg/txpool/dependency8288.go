@@ -126,6 +126,9 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 		return nil, ErrDependencyHeadChanged
 	}
 	staged := pool.stageMode5Locked()
+	if len(group) > 1 {
+		staged.stageSizes = make(map[*types.Transaction]uint64, len(ids))
+	}
 	added := 0
 	for i, tx := range transactions {
 		verified := origins[i]

@@ -309,7 +309,8 @@ type TxPool struct {
 	publicRunner   *dependency8288.Runner
 	publicWake     chan struct{}
 	mode5Admission chan struct{}
-	mode5Active    []types.Hash // Sticky includable frontier, never queued transaction authority.
+	mode5Active    []types.Hash                  // Sticky includable frontier, never queued transaction authority.
+	stageSizes     map[*types.Transaction]uint64 // only while staging a sealed group
 	mode5Persist   func([]dependency8288.StoredWrapper) error
 	staging        bool // Private admission candidates cannot publish pool metrics.
 	headGeneration uint64

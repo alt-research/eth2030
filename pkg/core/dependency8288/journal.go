@@ -128,8 +128,12 @@ func (j *Journal) canonicalRecords(input []StoredWrapper) ([]StoredWrapper, erro
 		}
 		records[i] = StoredWrapper{Wrapper: bytes.Clone(record.Wrapper), ActiveIDs: ids}
 	}
+	digests := make(map[*byte][32]byte, len(records))
+	for _, record := range records {
+		digests[&record.Wrapper[0]] = sha256.Sum256(record.Wrapper)
+	}
 	sort.Slice(records, func(a, b int) bool {
-		ah, bh := sha256.Sum256(records[a].Wrapper), sha256.Sum256(records[b].Wrapper)
+		ah, bh := digests[&records[a].Wrapper[0]], digests[&records[b].Wrapper[0]]
 		return bytes.Compare(ah[:], bh[:]) < 0
 	})
 	return records, nil

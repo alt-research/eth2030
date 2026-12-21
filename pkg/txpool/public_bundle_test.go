@@ -1,10 +1,14 @@
 package txpool
 
 import (
+	"context"
 	"errors"
+	"strings"
+	"testing"
+	"testing/synctest"
+
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
-	"testing"
 )
 
 func TestPublicBundleAtomicInstall(t *testing.T) {
@@ -46,4 +50,26 @@ func TestPublicBundleAtomicInstall(t *testing.T) {
 			t.Fatal("lost origin")
 		}
 	}
+}
+
+func TestPublicBundleFailedFollowerCannotOvertake(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		pool, _ := mode5Pool(t)
+		first := make(chan struct{})
+		result := make(chan error, 1)
+		job, cancel := context.WithCancel(t.Context())
+		go func() { result <- pool.admitPublicBundle(job, strings.NewReader("bad"), first) }()
+		synctest.Wait()
+		cancel()
+		synctest.Wait()
+		select {
+		case <-result:
+			t.Fatal("follower released its FIFO barrier before the first job finished")
+		default:
+		}
+		close(first)
+		if err := <-result; !errors.Is(err, dep.ErrRejected) || pool.Count() != 0 {
+			t.Fatal("invalid follower admission", err)
+		}
+	})
 }

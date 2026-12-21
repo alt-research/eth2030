@@ -1489,3 +1489,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Package reproducible interoperability, service and public demonstration checks for the joint run.
 - [x] Run local regression checks and record remaining hardware-dependent gates.
 - [ ] After power-on, preserve interrupted P6 data and run both live checks and all three joint trials on the final build.
+
+## Public8288 P7/P8 second review
+
+- [ ] Audit economic alternatives for age, gas, expiry, reorg, and head-of-line starvation.
+- [ ] Audit standby admission, cancellation, retry classification, startup and same-deadline verification.
+- [ ] Exercise joint qualification and evidence binding with fault cases and retained captures.
+- [ ] Run local regression checks, record limitations and verify the pushed revision.

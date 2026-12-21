@@ -531,7 +531,7 @@ with ExitStack() as stack:
             if paired:
                 evidence["lookahead_ms"] = batches.scheduled_lookahead_ms(False, paired_stream=True)
         if "S3_BLOCK_STRESS" in os.environ:
-            if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or lead < 75 or "S3_MIXED_GAS" in os.environ:
+            if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or (lead < 75 and os.environ.get("S3_STREAM") != "1") or "S3_MIXED_GAS" in os.environ:
                 raise ValueError("block stress requires fresh tenant genesis with dedicated gas and lead")
             evidence["block_stress"] = True
             if os.environ.get("S3_STREAM") == "1":

@@ -19,6 +19,7 @@ class BatchTests(unittest.TestCase):
         cfg = dict(block_stress=True, mixed=True, paired=True)
         self.assertEqual(stream_offsets(cfg, 64, 0), [-52]*64)
         self.assertEqual(stream_offsets(cfg, 128, 0), [-52]*64+[8.25]*64)
+        self.assertEqual(stream_offsets(dict(cfg, stream=True), 128, 0), [8.25]*64+[24.25]*64)
         for delta in (dict(block_stress=False), dict(mixed=False), dict(paired=False), dict(preload=True),
                       dict(mixed_gas=3300000), dict(arrival_seed="8288"), dict(staggered=True)):
             with self.assertRaises(ValueError):

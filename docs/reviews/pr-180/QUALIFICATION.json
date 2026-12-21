@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-21",
   "timezone": "Asia/Shanghai",
   "revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "mode3_revision": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "12aa767858c4f8ff4795c17e009f1f0d31f927228b7af0814316ee309cfa3399",
+  "main_source_fingerprint": "4700722fadf232bcc4b215a108aa07b304c6899bae90ef44d6eb20c3d1c41fea",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,9 +101,9 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef",
+      "log_sha256": "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
       "named": {
-        "pass": 25296,
+        "pass": 25304,
         "skip": 120
       },
       "packages": {
@@ -113,26 +113,26 @@
       "completed_packages": 256
     },
     {
-      "log_sha256": "c7ddbf34fcb6589edb26e51eb52718793e1a6fcd8ea13719ccf555371f34ecb4",
+      "log_sha256": "b8c6de7b940eaca4acf0a378fcf64b88a866aa4d0ca030e4f2379bd6a6457c7f",
       "named": {
-        "pass": 25296,
+        "pass": 25304,
         "skip": 120
       },
       "packages": {
-        "pass": 235,
-        "skip": 21
+        "skip": 21,
+        "pass": 235
       },
       "completed_packages": 256
     },
     {
-      "log_sha256": "53e89337f8c1fd1524598b9de8b9404c5285b97a0db4895f61ef5d57abc5afa0",
+      "log_sha256": "dbdf7c637a711465a1fa4f731d82335a996b10facc9f73eda8f4c9235336689b",
       "named": {
-        "pass": 233
+        "pass": 241
       },
       "packages": {
-        "pass": 8
+        "pass": 12
       },
-      "completed_packages": 8
+      "completed_packages": 12
     }
   ],
   "public_activation": false,

@@ -397,7 +397,9 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 			if err != nil {
 				return nil, err
 			}
-			if config.Dependency8288ProverAPI == "v4" {
+			if config.Dependency8288ProverAPI == "v5" {
+				prover, err = dependency8288.NewIncrementalRemoteProver(config.Dependency8288ProverURL, token, config.Dependency8288ProverSHA256)
+			} else if config.Dependency8288ProverAPI == "v4" {
 				prover, err = dependency8288.NewIndependentRemoteProver(config.Dependency8288ProverURL, token, config.Dependency8288ProverSHA256)
 			} else {
 				receipt := config.Dependency8288ProverSHA256

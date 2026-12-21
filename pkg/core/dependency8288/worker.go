@@ -150,6 +150,8 @@ type Runner struct {
 	closeOnce           sync.Once
 	workers             chan *workerSession
 	jobs                sync.WaitGroup
+	prepareMu           sync.Mutex
+	prepared            []preparedEntry
 }
 
 // NewRunner pins an immutable executable AND a genesis-bound native VK. A
@@ -215,7 +217,11 @@ func newRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *
 	runner := &Runner{binary: path, directory: dir, workerSHA256: hex.EncodeToString(expected), prover: prover, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}
 	runner.verificationWaiters = make(chan struct{}, maxWaitingVerifications)
 	if prover != nil {
-		runner.proverSlots = make(chan struct{}, maxJobs)
+		capacity := maxJobs
+		if prover.version == IncrementalProverVersion {
+			capacity = 4
+		}
+		runner.proverSlots = make(chan struct{}, capacity)
 	}
 	if persistent {
 		runner.workers = make(chan *workerSession, maxJobs)
@@ -465,8 +471,15 @@ func (r *Runner) Prove(ctx context.Context, children []Artifact, signatures []Si
 	if err != nil || len(expected) == 0 {
 		return Artifact{}, errors.New("empty/oversized native keep")
 	}
+	ownedChildren, ownedSignatures, exact := r.preparedInputs(ownedChildren, ownedSignatures, expected)
+	if exact != nil {
+		return r.verifyPrepared(ctx, *exact, expected)
+	}
+	if r.prover != nil && r.prover.version == IncrementalProverVersion && len(ownedSignatures)+16*len(ownedChildren) > r.provingQuantum() {
+		return r.proveTree(ctx, ownedChildren, ownedSignatures, expected)
+	}
 	req := request{Version: ProtocolVersion, Action: "prove", Children: ownedChildren, Signatures: ownedSignatures}
-	if keep != nil {
+	if keep != nil || r.prover != nil && r.prover.version == IncrementalProverVersion {
 		req.Keep = &expected
 	}
 	out, err := r.call(ctx, req)

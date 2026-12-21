@@ -341,6 +341,10 @@ func (m *mode5Network) expand(ctx context.Context, raw []byte) ([]byte, error) {
 // stale subset: the exact live active set is checked atomically at publication.
 // Missed rounds are explicit rather than claiming the one-second SLA was met.
 func (m *mode5Network) run(ctx context.Context) {
+	if runner := m.node.dependency8288Runner; runner != nil && runner.ProvingConcurrency() > 1 {
+		m.node.background.Add(1)
+		go m.prepareMode5(ctx, runner)
+	}
 	ticker := time.NewTicker(mode5Interval)
 	defer ticker.Stop()
 	type result struct {
@@ -401,8 +405,15 @@ func (m *mode5Network) run(ctx context.Context) {
 			go func() {
 				defer m.node.background.Done()
 				start := time.Now()
-				proofCtx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+				budget := 2 * time.Minute
+				if m.node.dependency8288Runner.ProvingConcurrency() > 1 {
+					budget = time.Second
+				}
+				proofCtx, cancel := context.WithTimeout(ctx, budget)
 				defer cancel()
+				if m.node.dependency8288Runner.ProvingConcurrency() > 1 {
+					proofCtx = dependency8288.AggregationRoundContext(proofCtx)
+				}
 				v, err := dependency8288.BuildRound(proofCtx, m.node.dependency8288Runner, active, ext, prior)
 				select {
 				case finished <- result{v, err, time.Since(start)}:

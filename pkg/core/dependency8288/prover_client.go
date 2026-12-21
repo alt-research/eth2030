@@ -13,6 +13,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/eth2030/eth2030/core/types"
@@ -24,32 +25,57 @@ const ProverBudgetHeader = "X-Eth2030-Prover-Budget-Ms"
 // IndependentProverVersion separates the HTTP contract from local worker IPC.
 // Prover revisions identify implementations; Profile and VerifyingKey identify proofs.
 const IndependentProverVersion = 4
+const IncrementalProverVersion = 5
 
 type ProverStatus struct {
-	Version         int      `json:"version"`
-	ProofProtocol   uint32   `json:"proofProtocol"`
-	Profile         string   `json:"profile"`
-	VerifyingKey    [32]byte `json:"verifyingKey"`
-	LeanVMRevision  string   `json:"leanVMRevision,omitempty"`
-	ProverRevision  string   `json:"proverRevision,omitempty"`
-	Backend         string   `json:"backend,omitempty"`
-	WorkerSHA256    string   `json:"workerSHA256,omitempty"`
-	Status          string   `json:"status"`
-	ProofRequests   uint64   `json:"proofRequests"`
-	CompletedProofs uint64   `json:"completedProofs"`
-	FailedProofs    uint64   `json:"failedProofs"`
-	ActiveRequests  int      `json:"activeRequests"`
-	Capacity        int      `json:"capacity"`
+	Version             int      `json:"version"`
+	ProofProtocol       uint32   `json:"proofProtocol"`
+	Profile             string   `json:"profile"`
+	VerifyingKey        [32]byte `json:"verifyingKey"`
+	LeanVMRevision      string   `json:"leanVMRevision,omitempty"`
+	ProverRevision      string   `json:"proverRevision,omitempty"`
+	Backend             string   `json:"backend,omitempty"`
+	WorkerSHA256        string   `json:"workerSHA256,omitempty"`
+	Status              string   `json:"status"`
+	ProofRequests       uint64   `json:"proofRequests"`
+	CompletedProofs     uint64   `json:"completedProofs"`
+	FailedProofs        uint64   `json:"failedProofs"`
+	ActiveRequests      int      `json:"activeRequests"`
+	Capacity            int      `json:"capacity"`
+	ServiceEpoch        string   `json:"serviceEpoch,omitempty"`
+	MaterialBytesLimit  int      `json:"materialBytesLimit,omitempty"`
+	PendingJobsLimit    int      `json:"pendingJobsLimit,omitempty"`
+	CancelledProofs     uint64   `json:"cancelledProofs,omitempty"`
+	ExpiredProofs       uint64   `json:"expiredProofs,omitempty"`
+	UploadedBytes       uint64   `json:"uploadedBytes,omitempty"`
+	PublicMaterialCache bool     `json:"publicMaterialCache,omitempty"`
+	WorkQuantum         int      `json:"workQuantum,omitempty"`
+	SharedProofJobs     uint64   `json:"sharedProofJobs,omitempty"`
+	ResolvedMaterials   uint64   `json:"resolvedMaterials,omitempty"`
+	QueuedRequests      int      `json:"queuedRequests,omitempty"`
+	OldestQueuedMs      float64  `json:"oldestQueuedMs,omitempty"`
+	MaterialBytesInUse  int64    `json:"materialBytesInUse,omitempty"`
+	WorkRate            int      `json:"workRate,omitempty"`
+	WorkBurst           int      `json:"workBurst,omitempty"`
 }
 
 // RemoteProver supplies public proving material only. Runner still verifies
 // every returned proof using its own immutable local SDK worker.
 type RemoteProver struct {
-	endpoint string
-	token    string
-	worker   string
-	version  int
-	client   *http.Client
+	endpoint      string
+	token         string
+	worker        string
+	version       int
+	client        *http.Client
+	hintsMu       sync.Mutex
+	hints         map[string]bool
+	hintOrder     []string
+	epoch         string
+	quantum       int
+	releases      chan string
+	releaseMu     sync.Mutex
+	releaseWG     sync.WaitGroup
+	releaseClosed bool
 }
 
 func validProverToken(token string) bool {
@@ -88,7 +114,7 @@ func NewIndependentRemoteProver(endpoint, token, workerSHA256 string) (*RemotePr
 func newRemoteProver(endpoint, token, workerSHA256 string, version int) (*RemoteProver, error) {
 	parsed, err := url.Parse(endpoint)
 	digest, digestErr := hex.DecodeString(workerSHA256)
-	validReceipt := digestErr == nil && (len(digest) == 32 || version == IndependentProverVersion && workerSHA256 == "")
+	validReceipt := digestErr == nil && (len(digest) == 32 || version >= IndependentProverVersion && workerSHA256 == "")
 	if err != nil || parsed == nil || parsed.Hostname() == "" || parsed.User != nil ||
 		(parsed.Scheme != "http" && parsed.Scheme != "https") ||
 		(parsed.Path != "" && parsed.Path != "/") || parsed.RawQuery != "" || parsed.Fragment != "" ||
@@ -103,13 +129,17 @@ func newRemoteProver(endpoint, token, workerSHA256 string, version int) (*Remote
 		ResponseHeaderTimeout: 2 * time.Minute,
 		IdleConnTimeout:       30 * time.Second,
 	}
-	return &RemoteProver{
+	prover := &RemoteProver{
 		endpoint: strings.TrimRight(parsed.String(), "/"), token: token, worker: hex.EncodeToString(digest), version: version,
 		client: &http.Client{
 			Transport: transport, Timeout: 2 * time.Minute,
 			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
 		},
-	}, nil
+	}
+	if version == IncrementalProverVersion {
+		prover.startReleases()
+	}
+	return prover, nil
 }
 
 func (p *RemoteProver) request(ctx context.Context, method, path string, input []byte) ([]byte, string, error) {
@@ -119,7 +149,10 @@ func (p *RemoteProver) request(ctx context.Context, method, path string, input [
 	}
 	request.Header.Set("Authorization", "Bearer "+p.token)
 	request.Header.Set("Content-Type", "application/json")
-	if p.version == IndependentProverVersion {
+	if p.version == IncrementalProverVersion && path == "/v5/materials" {
+		request.Header.Set("Content-Type", "application/octet-stream")
+	}
+	if p.version >= IndependentProverVersion {
 		budget := 2 * time.Minute
 		if deadline, ok := ctx.Deadline(); ok {
 			budget = min(budget, time.Until(deadline))
@@ -137,10 +170,10 @@ func (p *RemoteProver) request(ctx context.Context, method, path string, input [
 	receipt := response.Header.Get(ProverWorkerHeader)
 	digest, digestErr := hex.DecodeString(receipt)
 	validReceipt := digestErr == nil && len(digest) == 32 && hex.EncodeToString(digest) == receipt ||
-		p.version == IndependentProverVersion && p.worker == "" && receipt == ""
+		p.version >= IndependentProverVersion && p.worker == "" && receipt == ""
 	if response.StatusCode != http.StatusOK || !validReceipt || (p.worker != "" && receipt != p.worker) ||
 		response.ContentLength > MaxResponseBytes {
-		return nil, "", fmt.Errorf("%w: aggregation service status or worker receipt", ErrUnavailable)
+		return nil, "", &proverHTTPError{status: response.StatusCode}
 	}
 	raw, err := io.ReadAll(io.LimitReader(response.Body, MaxResponseBytes+1))
 	if err != nil || len(raw) > MaxResponseBytes {
@@ -155,7 +188,7 @@ func (p *RemoteProver) Ready(ctx context.Context) error {
 }
 
 func (p *RemoteProver) Status(ctx context.Context) (ProverStatus, error) {
-	raw, receipt, err := p.request(ctx, http.MethodGet, "/readyz", nil)
+	raw, receipt, err := p.request(ctx, http.MethodGet, p.readyPath(), nil)
 	var status ProverStatus
 	if err != nil {
 		return status, err
@@ -165,8 +198,20 @@ func (p *RemoteProver) Status(ctx context.Context) (ProverStatus, error) {
 		return status, fmt.Errorf("%w: aggregation service readiness identity", ErrUnavailable)
 	}
 	if p.version == ProtocolVersion && (status.LeanVMRevision != LeanVMRevision || status.ProverRevision != "") ||
-		p.version == IndependentProverVersion && (status.LeanVMRevision != "" || !validProverRevision(status.ProverRevision)) {
+		p.version >= IndependentProverVersion && (status.LeanVMRevision != "" || !validProverRevision(status.ProverRevision)) {
 		return status, fmt.Errorf("%w: aggregation service build metadata", ErrUnavailable)
+	}
+	if p.version == IncrementalProverVersion {
+		if !validServiceEpoch(status.ServiceEpoch) {
+			return status, ErrUnavailable
+		}
+		if status.WorkQuantum < 32 || status.WorkQuantum > 256 {
+			return status, ErrUnavailable
+		}
+		p.setEpoch(status.ServiceEpoch)
+		p.hintsMu.Lock()
+		p.quantum = min(64, status.WorkQuantum)
+		p.hintsMu.Unlock()
 	}
 	return status, nil
 }
@@ -196,6 +241,9 @@ type independentProofResponse struct {
 }
 
 func (p *RemoteProver) prove(ctx context.Context, input request, vk [32]byte) (Artifact, error) {
+	if p.version == IncrementalProverVersion {
+		return p.proveV5(ctx, input, vk)
+	}
 	input.Version = p.version
 	raw, err := json.Marshal(input)
 	if err != nil || len(raw) > MaxRequestBytes {
@@ -232,7 +280,18 @@ func (p *RemoteProver) prove(ctx context.Context, input request, vk [32]byte) (A
 	return artifact, nil
 }
 
-func (p *RemoteProver) Close() { p.client.CloseIdleConnections() }
+func (p *RemoteProver) Close() {
+	if p.releases != nil {
+		p.releaseMu.Lock()
+		if !p.releaseClosed {
+			p.releaseClosed = true
+			close(p.releases)
+		}
+		p.releaseMu.Unlock()
+		p.releaseWG.Wait()
+	}
+	p.client.CloseIdleConnections()
+}
 
 func encodeProverResponse(value any) ([]byte, error) {
 	raw, err := json.Marshal(value)

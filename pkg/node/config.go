@@ -375,8 +375,8 @@ func (c *Config) Validate() error {
 	if (c.Dependency8288ProverURL == "") != (c.Dependency8288ProverToken == "") {
 		return errors.New("mode5 proof service requires both URL and token file")
 	}
-	if c.Dependency8288ProverAPI != "" && c.Dependency8288ProverAPI != "v3" && c.Dependency8288ProverAPI != "v4" {
-		return errors.New("mode5 proof service API must be v3 or v4")
+	if c.Dependency8288ProverAPI != "" && c.Dependency8288ProverAPI != "v3" && c.Dependency8288ProverAPI != "v4" && c.Dependency8288ProverAPI != "v5" {
+		return errors.New("mode5 proof service API must be v3, v4 or v5")
 	}
 	if c.Dependency8288ProverURL == "" && (c.Dependency8288ProverAPI != "" || c.Dependency8288ProverSHA256 != "") {
 		return errors.New("mode5 prover API and receipt require a proof service URL")

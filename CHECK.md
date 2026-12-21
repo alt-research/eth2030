@@ -1,3 +1,16 @@
+## GPU service pipeline and third-party protocol (2026-12-10)
+
+- [x] Freeze the unchanged EIP/profile and define bounded tenant-scoped material/job APIs.
+- [x] Connect two private pipeline children to HTTP with bounded full-duplex I/O.
+- [x] Implement binary incremental uploads, fair admission, expiry and finalization scheduling.
+- [x] Add node v5 transport, early preparation and bounded parallel builder leaves; retain independent verification and CPU paths.
+- [x] Add regression, real-proof and cancellation/recovery tests without changing expected roots.
+- [x] Reproduce and fix the builder partial-cache fast path that discarded unknown remaining witnesses; add unit and native controls.
+- [x] Replace whole-batch waiting with bounded response-driven private-pipe refill; retain the batch fallback, cache repair, cancellation and independent verification.
+- [x] Record the completed25/s baseline, failed short50/s trials and current~47-minute25/s run stopped at user request; preserve all failures, proof artifacts and T4 limits.
+- [ ] Close the remaining50/s deadline gap with short targeted schedules; longer qualification is deferred at user request.
+- [x] Validate affected builds/tests and documentation, update status and commit only authored files.
+
 ## Native retained CL repair and functional launch
 
 ### Cloud source release and test-script index (December 9, 2026)

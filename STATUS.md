@@ -1,3 +1,11 @@
+## 2026-12-21 · Public8288 operator launch preparation
+
+The [operator guide](docs/operations/public8288-devnet.en.md#6-commission-a-persistent-operator-network) now uses [launch.py](pkg/devnet/public8288/launch.py) and an offline EL block-zero command. The release procedure compares both EL observations with the approved allocation, binds the pinned minimal Gloas state to that block, checks the 32-validator registry root and verifies a fixed public file list against an independently authenticated manifest digest. Operators must check both live beacon replies before starting validators.
+
+Local verification passed for the EL and block-zero builds, the Public8288 and dependency8288 Go packages, focused node genesis tests and 125 Python tests. The four CLI stages passed with synthetic observations. Offline replay of the sparse and staggered archives independently matched both Fulu headers, CL configurations and genesis validator roots. These checks covered public genesis artifacts only. No services were started, keys created or signing histories changed. SDK022, historical 8288, the P0 pins and network defaults are unchanged.
+
+Public admission remains on hold. The candidate still needs approved network identities and custody, an authenticated release, external peer and independent-client checks, platform-specific GPU service evidence and completion of the [joint qualification](docs/reviews/public8288-joint.md).
+
 ## 2026-12-21 · Public8288 campaign stopped
 
 [New devnet deployment guide](docs/operations/public8288-devnet.en.md) · [Qualification procedure](docs/reviews/public8288-joint.md). The sparse EL and Lighthouse replay completed with 32,768 finalized users, 2,048 peer admissions, 19.84% net savings and 8.042 s maximum peer wait. Neither tenant exceeded 5 s for a final aggregation. Both used LIV3 for remote final calls. The operator stopped the staggered run after 1,747 groups and cancelled the irregular run. The last fully checked Silver window covered 6,144 slots with 36,864 committee positions and 36,753 distinct PTC publications. Strict session reconciliation failed at slot 798, with a second sequence reset observed at 841. The previous 8,256 signing records matched their pre-run digest after shutdown. All campaign units and queues have stopped. Public release remains pending.

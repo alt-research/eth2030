@@ -14,7 +14,7 @@ Record these values in the operator manifest. Use repositories or signed source 
 
 | Component | Rehearsal pin or constraint |
 | --- | --- |
-| eth2030 EL and workload | `02a6983c1bea1e488480784e609e3d2c26d232fd` |
+| Historical rehearsal EL and workload | `02a6983c1bea1e488480784e609e3d2c26d232fd` |
 | Lighthouse and lcli | `61e72a585211ebd75ed4d1596380ffa41f8412e9`, minimal preset |
 | leanVM-gpu Revision 3 coordinator, Sidecar and worker source | `020d0412c51e32bd374d0659f29e8b89d0728979`, CUDA profile **6** |
 | Verifier | `Ethereum.LeanPq/0.23.0-beta.3`, SHA-256 checked below |
@@ -44,6 +44,8 @@ Use persistent volumes for EL stores, journals, beacon data, VC databases and si
 
 ## 3. Prepare the client host
 
+The historical rehearsal revision predates the [launch tool](../../pkg/devnet/public8288/launch.py). For a new network, set `EL_REVISION` to the full reviewed commit containing the tool and the matching client. Authenticate it independently from the release notes. No signed public release is available yet. For offline review, use the exact candidate commit under review.
+
 Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout. Set `CL`, `SERVICE` and `NUPKG` to absolute paths to the pinned Lighthouse checkout, the clean leanVM-gpu checkout and the verifier archive. Use a fresh, short, private path on the data volume. Keep it after shutdown.
 
 ```bash
@@ -54,7 +56,8 @@ export CL=/srv/src/lighthouse SERVICE=/srv/src/leanVM-gpu
 export NUPKG=/srv/artifacts/ethereum.leanpq.0.23.0-beta.3.nupkg
 export BUILD="$RUN/build" DEV="$EL/pkg/devnet/public8288"
 export S3_CUDA_REVISION=020d0412c51e32bd374d0659f29e8b89d0728979
-test "$(git -C "$EL" rev-parse HEAD)" = 02a6983c1bea1e488480784e609e3d2c26d232fd
+test "$(git -C "$EL" rev-parse HEAD)" = "${EL_REVISION:?set the reviewed EL commit}"
+test -f "$DEV/launch.py"
 test "$(git -C "$CL" rev-parse HEAD)" = 61e72a585211ebd75ed4d1596380ffa41f8412e9
 test "$(git -C "$SERVICE" rev-parse HEAD)" = "$S3_CUDA_REVISION"
 for repo in "$EL" "$CL" "$SERVICE"; do git -C "$repo" diff --quiet HEAD; done
@@ -71,6 +74,7 @@ PY
 cp "$NUPKG" "$BUILD/n.nupkg"
 go version
 go build -mod=readonly -o "$BUILD/el" ./cmd/eth2030
+go build -mod=readonly -o "$BUILD/blockzero" ./devnet/public8288/blockzero
 go build -mod=readonly -o "$BUILD/workload" ./devnet/public8288
 (
   cd "$CL"
@@ -79,8 +83,10 @@ go build -mod=readonly -o "$BUILD/workload" ./devnet/public8288
     --config 'profile.dev.package.scrypt.opt-level=3' \
     --config 'profile.dev.package.salsa20.opt-level=3'
 )
-sha256sum "$BUILD"/{el,workload,n.nupkg,target/debug/{lighthouse,lcli}} > "$RUN/clients.sha256"
-go test -mod=readonly -count=1 ./research/public8288 ./devnet/public8288
+sha256sum "$BUILD"/{el,blockzero,workload,n.nupkg,target/debug/{lighthouse,lcli}} > "$RUN/clients.sha256"
+go test -mod=readonly -count=1 ./research/public8288 ./devnet/public8288/...
+go test -mod=readonly -count=1 ./node -run Public8288
+(cd "$DEV" && python3 -B -m unittest discover)
 ```
 
 Use Go 1.26.8, the checked-out Rust toolchains, Python 3, OpenSSL, Git, systemd, `taskset` and the native dependencies of each pinned build. Run the [cross-client kit](../../pkg/research/public8288/INTEROP.md) on the actual release candidates. Archive the independent client's revision and receipt. A second copy of eth2030 cannot supply this independent result.
@@ -276,15 +282,25 @@ done
 
 Use this procedure only after agreeing on the public allocation, peer policy and custody model. It is a deployment design for a new network. Only the isolated launcher above has been exercised in this campaign.
 
-1. **Prepare a release directory.** Place the reviewed EL genesis at `$NET/genesis.json`. Start from the profile and fork settings of the [EL template](../../pkg/research/public8288/genesis.json). Preserve the profile marker in `extraData`, system contracts and fork rules. Rebuild and review the allocation, funding limits and gas limit. The basic test path contains a permissive fixture wallet. The 32,768-user path creates funded per-key wallets with `HASCLAIM`. Neither is a public allocation. Do not copy test signers, JWTs or a rehearsal data directory.
-2. **Prepare each operator.** Assign one tenant and a persistent node identity per Builder. Provision the two local relays and the shared admission directory from section 4. Use a distinct private data directory and JWT for each EL/BN pair. Keep each JWT outside the release directory.
-3. **Start ELs first.** Check block zero independently on both clients and record the hash. Confirm peers agree on network ID, genesis, guest and protocol. Preserve the execution genesis header until all beacon operators have verified it.
-4. **Create one beacon genesis.** Derive the Fulu header from the agreed EL block zero using the field mapping in [run.py](../../pkg/devnet/public8288/run.py). For the pinned template, use decimal strings for quantities, the actual EL block hash, state and receipt roots, and the SSZ empty-list roots at depths 20 and 2. Check timestamp, base fee, gas limit, extra data and all roots against the selected genesis. Stop if the template assumptions differ. Do not use the header of an earlier run.
-5. **Distribute public files and validator ownership separately.** Sign a manifest of public files and publish it through an authenticated channel. Independently compare the genesis validators root and fork digest. Deliver each keystore and its password to exactly one operator through a private channel. Start BNs and check connectivity before enabling any VC.
+### Stage the allocation offline
+
+Use a new private directory `$PRIVATE` outside the release path. Obtain the approved public account map as `$PRIVATE/funding.json`. Never include secrets, arbitrary code, fixture accounts or rehearsal data. Each member name is a lowercase, 0x-prefixed 20-byte address. Its value contains a positive decimal wei string in `balance`. Add a lowercase, 0x-prefixed 36-byte `public_key` only for a P0 wallet. This installs the fixed [HASCLAIM wallet](../../pkg/devnet/public8288/signed.py). An account with only a balance receives no code. Independently review ownership, key provenance, total funding and account roles. Structural checks cannot establish ownership or prevent reuse of a key from another launch.
+
+The tool preserves the [EL template](../../pkg/research/public8288/genesis.json), system contracts, 30,000,000 gas limit, base fee of 1 wei and the [CL configuration](../../pkg/devnet/public8288/config.yaml). It refuses duplicate JSON members, reserved fixture ranges, replacement of a predeploy and duplicate wallet keys. Both output directories must be new. Use a different working directory for each attempt.
+
+```bash
+export PRIVATE="$RUN/ceremony" NET="$RUN/stage" RELEASE="$RUN/release"
+test -s "$PRIVATE/funding.json"
+python3 -B "$DEV/launch.py" prepare --funding "$PRIVATE/funding.json" --out "$NET"
+"$BUILD/blockzero" "$NET/genesis.json"
+sha256sum "$NET/genesis.json" "$NET/consensus/config.yaml"
+```
+
+Have each operator reproduce the staged files from the approved inputs and compare the hashes. Assign one tenant and a persistent node identity per Builder. Provision both local relays and the shared admission directory from section 4. Use a separate private data directory and JWT for each EL/BN pair. Start the ELs first and verify their network ID, genesis, guest and capability.
 
 ### Example per-node EL command
 
-These examples assume separate network namespaces or hosts with one local EL/BN pair each. Set `NET` to the network release directory, `DATA` to a fresh private operator directory, `TENANT` to the assigned plan name, `PEER_IP` to the advertised operator IPv4 address and `EL_BOOTNODES` to the agreed enode list. Keep the actual paired Builders on a common host with the same admission directory and use separate ports if they share a namespace. Bind private services to loopback. Use separate supervised processes for each command.
+These examples assume separate network namespaces or hosts with one local EL/BN pair each. Set `NET` to the staged directory for initial EL commissioning and the verified release directory for subsequent starts, `DATA` to a fresh private operator directory, `TENANT` to the assigned plan name, `PEER_IP` to the advertised operator IPv4 address and `EL_BOOTNODES` to the agreed enode list. Keep the actual paired Builders on a common host with the same admission directory and use separate ports if they share a namespace. Bind private services to loopback. Use separate supervised processes for each command.
 
 ```bash
 # First provisioning only. Keep the JWT on restart.
@@ -319,62 +335,35 @@ The paired service assumes local coordination. Two independent filesystems canno
 
 The pinned `lcli public8288-devnet` generates **fresh random BLS keys locally**. It is suitable only for a centrally provisioned experimental set. A public participant-supplied registry requires a separate reviewed genesis ceremony and matching tooling. Never invoke lcli independently on each node. Choose one future Unix timestamp in UTC with enough time to distribute the release and unlock the VCs. Set `PRIVATE` to a restricted staging directory outside `NET`, and `GENESIS_TIME` to the agreed integer. The output `$PRIVATE/created` must not exist yet.
 
-For the pinned zero-time EL template, obtain two independent block-zero responses as `$PRIVATE/el1.json` and `$PRIVATE/el2.json` using the block query in section 5 with each operator's private HTTP endpoint. The responses must be the complete JSON-RPC envelopes. The following conversion implements the [runner's genesis mapping](../../pkg/devnet/public8288/run.py) and stops on a different template.
+Save the complete `eth_getBlockByNumber("0x0", false)` response from each independent EL in `$PRIVATE/el1.json` and `$PRIVATE/el2.json`. Use the query from section 5 with the assigned private ports. Record endpoint provenance separately. Separate files alone cannot prove that two different nodes answered. The offline tool runs the [same genesis loader](../../pkg/node/public8288_genesis.go) as eth2030 and checks both responses against the approved allocation before deriving the Fulu header.
 
 ```bash
-python3 - "$NET/genesis.json" "$PRIVATE" <<'PY'
-import hashlib, json, sys
-from pathlib import Path
-spec = json.loads(Path(sys.argv[1]).read_text())
-out = Path(sys.argv[2])
-a, b = [json.loads((out / f"el{i}.json").read_text())["result"] for i in (1, 2)]
-fields = "number hash parentHash stateRoot receiptsRoot timestamp gasLimit gasUsed extraData baseFeePerGas"
-if not a or not b or any(a[k] != b[k] for k in fields.split()):
-    raise SystemExit("different EL genesis")
-if any(int(a[k], 16) for k in ("number","timestamp","gasUsed")) or int(a["baseFeePerGas"],16) != 1:
-    raise SystemExit("unexpected block-zero quantities")
-if a["extraData"] != spec["extraData"] or int(a["gasLimit"],16) != int(spec["gasLimit"],16):
-    raise SystemExit("wrong genesis template")
-def zero(n):
-    return "0x" + "00"*n
-def empty(depth):
-    h = bytes(32)
-    for _ in range(depth):
-        h = hashlib.sha256(h+h).digest()
-    return "0x" + hashlib.sha256(h+bytes(32)).hexdigest()
-header = dict(parent_hash=a["parentHash"], fee_recipient=zero(20),
-    state_root=a["stateRoot"], receipts_root=a["receiptsRoot"],
-    logs_bloom=zero(256), prev_randao=zero(32), block_number="0",
-    gas_limit=str(int(a["gasLimit"],16)), gas_used="0", timestamp="0",
-    extra_data=spec["extraData"], base_fee_per_gas="1", block_hash=a["hash"],
-    transactions_root=empty(20), withdrawals_root=empty(2),
-    blob_gas_used="0", excess_blob_gas="0")
-with (out/"header.json").open("x") as f:
-    json.dump(header, f, indent=2)
-PY
-```
-
-Compare all fields with the release manifest before proceeding. This conversion assumes the pinned genesis has no transactions, withdrawals or blobs, and uses zero fee recipient, logs bloom and randomness.
-
-```bash
-test ! -e "$NET/consensus"
+inputs=(--funding "$PRIVATE/funding.json" --blockzero "$BUILD/blockzero")
+els=(--el "$PRIVATE/el1.json" "$PRIVATE/el2.json")
+python3 -B "$DEV/launch.py" header "${inputs[@]}" "${els[@]}" --out "$PRIVATE/header.json"
 test ! -e "$PRIVATE/created"
-mkdir "$NET/consensus"
-cp "$DEV/config.yaml" "$NET/consensus/config.yaml"
-printf '0\n' > "$NET/consensus/deposit_contract_block.txt"
-printf '[]\n' > "$NET/consensus/boot_enr.yaml"
+test "$GENESIS_TIME" -gt "$(date +%s)"
 "$BUILD/target/debug/lcli" --spec minimal --testnet-dir "$NET/consensus" \
   public8288-devnet --header "$PRIVATE/header.json" --time "$GENESIS_TIME" \
   --datadir "$PRIVATE/created"
-cp "$PRIVATE/created/genesis.ssz" "$NET/consensus/genesis.ssz"
+python3 -B "$DEV/launch.py" pack "${inputs[@]}" "${els[@]}" --time "$GENESIS_TIME" \
+  --state "$PRIVATE/created/genesis.ssz" --out "$RELEASE"
+cmp "$NET/genesis.json" "$RELEASE/genesis.json"
+cmp "$NET/consensus/config.yaml" "$RELEASE/consensus/config.yaml"
 ```
 
-Replace the empty bootstrap list with the reviewed CL ENRs before signing the public manifest, or distribute them through the agreed `--boot-nodes` setting. Include the EL enodes, transport ports, network ID, fork schedule, genesis time, EL genesis hash, CL genesis validators root, binary hashes, source revisions and operator contact in the release notes. Verify the manifest signature before checking the content hashes.
+The package contains five public files and `manifest.json`. The command prints the SHA-256 of the manifest. It checks the pinned minimal Gloas layout, slot, time, both EL hash references, initial balances and statuses, and recomputes the progressive registry root from 32 distinct BLS public keys in SSZ order. The tool only checks these identity fields. Full SSZ decoding and consensus validation remain client responsibilities. Review the validator assignment and fork digest independently.
+
+Sign the release notes including the manifest digest, source revisions, platform-specific binary hashes, funding approval, EL enodes, CL ENRs, transport ports, network ID, fork schedule, genesis time, EL hash, validators root and incident contact. Keep the signature outside the bundle. Leave the empty bootstrap file unchanged and supply ENRs through `--boot-nodes`. Distribute only the reviewed release directory. Keep the lcli output, observations, JWTs and signer material private.
+
+Each receiver must authenticate the release notes, obtain the approved funding map separately and set `MANIFEST_SHA256` and `GENESIS_TIME` from those notes. Never derive the trusted digest from the downloaded bundle. The initial check deliberately reports pending beacon observations. Stop if any check fails or there is insufficient time left to distribute and verify the release before genesis.
 
 ```bash
-(cd "$NET" && sha256sum genesis.json consensus/{config.yaml,genesis.ssz,boot_enr.yaml,deposit_contract_block.txt} > SHA256SUMS)
-# On each receiving host, after authenticating the manifest
-(cd "$NET" && sha256sum -c SHA256SUMS)
+export NET="$RELEASE"
+verify=(python3 -B "$DEV/launch.py" verify --funding "$PRIVATE/funding.json"
+  --blockzero "$BUILD/blockzero" --bundle "$NET" --time "$GENESIS_TIME"
+  --manifest-sha256 "$MANIFEST_SHA256")
+"${verify[@]}"
 ```
 
 Run this BN with `CL_BOOTNODES` set to the assigned ENRs. The example uses the rehearsal's payload lookahead and archive mode. Check the peer and discovery ports against the selected Lighthouse build.
@@ -390,6 +379,12 @@ export RUST_MIN_STACK=33554432
 ```
 
 Check `/eth/v1/node/peer_count`, `/eth/v1/node/syncing` and `/eth/v1/beacon/genesis` on both BNs. Verify the expected genesis time and validators root. Monitor `newPayloadV7`, `getPayloadV8`, `forkchoiceUpdatedV4` and payload bodies by hash V3. A missing dependency proof is distinct from an explicitly empty proof. Reject dependent payloads that cannot be verified.
+
+Before enabling any VC, capture both full `/eth/v1/beacon/genesis` replies in the private directory through the respective operator interfaces. Run the following in the same Bash session as the initial check. The API reports the configured genesis version `0x00000001`. The slot-zero state carries Gloas version `0x82880006`.
+
+```bash
+"${verify[@]}" --beacons "$PRIVATE/bn1.json" "$PRIVATE/bn2.json"
+```
 
 For a fresh, centrally generated rehearsal, partition the sorted keystore names once and move each matching `validators/<pubkey>` and `secrets/<pubkey>` pair into one VC directory. Reconcile the assignment against the registry before either VC starts. The 23/9 split exercises a minority restart but concentrates finality control. Review distribution independently for a public launch. Set `FEE_RECIPIENT` to the assigned address.
 

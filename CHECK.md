@@ -1525,3 +1525,10 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Stop this campaign, cancel queued workloads and compare prior signing records.
 - [x] Document the pinned build, tenant plan, genesis, deployment and public release gates.
 - [x] Check commands against the pinned source and retained evidence.
+
+## Public8288 operator launch preparation
+
+- [x] Pin the isolated profile and check new operator allocations and block zero offline.
+- [x] Bind public release files and both beacon observations without exporting private material.
+- [x] Exercise valid, altered and incomplete inputs and verify the pinned EL build.
+- [x] Update the operator guide and status, and prepare a draft against the GPU service stack.

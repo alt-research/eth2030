@@ -13,3 +13,9 @@
 - [x] Check deployed GPU service hashes, isolation, pinned inputs and both live routes.
 - [ ] Capture sparse, staggered and irregular 32,768-user runs with separate signers.
 - [ ] Reconcile finality, duties, live aggregation deadlines and device traces.
+
+## Public8288 v6 release candidate
+
+- [ ] Pin the tested EL, Lighthouse, v6 GPU and independent Silver components.
+- [ ] Check the deployment guide, artifact hashes and local annotated tags.
+- [ ] Record the final qualification outcome separately from source versioning.

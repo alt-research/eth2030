@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"cmp"
 	"log/slog"
+	"maps"
 	"slices"
 	"sync"
 	"time"
@@ -355,6 +356,11 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 	if timed && !aged && target < publicWaitTarget {
 		split = pairSplit(wrappers, live, gas, gasLimitInitial)
 	}
+	var originalGas map[types.Hash]types.FrameGasBudget
+	if timed && (limit == 0 || limit == reducedUnits) && len(wrappers) >= 3 && target < publicWaitTarget {
+		originalGas = gas
+		gas = maps.Clone(gas)
+	}
 	for _, w := range wrappers[:min(64, len(wrappers))] {
 		o := w.Origin()
 		if o == nil || o.public == nil {
@@ -464,6 +470,17 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 	if best.origins > 0 {
 		for _, id := range admitted[:cuts[best.origins-1]] {
 			keep[id] = true
+		}
+	}
+	if originalGas != nil {
+		before := best
+		cutoff := deadline
+		if cooling && time.Until(deadline) > budget {
+			cutoff = time.Now().Add(budget)
+		}
+		best, keep = r.tree.pairedAlternative(wrappers, live, ages, target, gasLimitInitial, originalGas, sizes, best, keep, limit, cutoff)
+		if best != before {
+			slog.Info("P7 verified alternative", "timestamp", stamp, "before", before.claims, "claims", best.claims, "due", best.due, "exact", best.exact)
 		}
 	}
 	if timed {

@@ -46,3 +46,9 @@
 - [x] Fix small-wave preparation, aged backlog and proof economics with bounded deadlines.
 - [x] Distinguish preempted preparation from actual failures without suppressing alerts.
 - [x] Exercise the closed capture and live testing paths and retain measured limits.
+
+## Three-GPU adaptive joint qualification
+
+- [x] Verify the Linux policy bundle, tenant bindings, service recovery and prior histories.
+- [ ] Run 32,768-user sparse, staggered and irregular streams with independent Silver 2 s duties.
+- [ ] Reconcile finality, duties, peer deadlines, EL limits, proof savings and retained histories.

@@ -84,3 +84,7 @@ The opt-in CUDA worker has its own executable and manifest checks. Live deployme
 ## Native preemption and adaptive replay
 
 [Trial results](adaptive-pairs.md) and [capture digests](adaptive-pairs.json) cover two P40s, 28 verified recursion trials, live disconnect and partner handoff, ten forced native verifier preemptions and two independent 512-user EL/CL/VC runs. The second run reached finalized epoch 4, with maximum aggregation 942 ms, maximum peer wait 10.184 s and no capacity reductions. Five Go packages, targeted node tests, race checks, 138 devnet Python tests and four RC1 capture tests passed. Replaying all three RC1 traces through the cold Go planner left zero pending or over-deadline users. Full three-pattern live qualification with Silver remains outstanding. The P0 lock, SDK022, historical 8288 path, fork defaults and signing histories are unchanged.
+
+## Three-GPU adaptive qualification in progress
+
+Runtime source `41afb79819d5fd94b8c9bdd4172b45734ce1a403` passed the paired live recovery and handoff checks before the first trial. The two P40 processes use the explicit v6 policy worker. Silver uses the independent RTX 2080 Ti fleet and new validator material. The run records a baseline of 9,024 prior leaf files. Results remain provisional until the closed chain and Silver evidence have been reconciled. The deployment guide now selects the matching bundle when checking the worker override.

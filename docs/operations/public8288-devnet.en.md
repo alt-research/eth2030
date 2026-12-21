@@ -310,10 +310,14 @@ Set `SILVER_8288_CUDA_BUNDLE` to the verified reference directory. Ensure the cl
 cd "$EL/pkg"
 export SILVER_8288_CUDA_BUNDLE=/srv/artifacts/cuda-v6
 python3 -B - "$SILVER_8288_CUDA_BUNDLE" <<'PY'
-import hashlib, sys
+import hashlib, os, sys
 from pathlib import Path
-from cuda_service import SPEED_HASHES
-for name, want in SPEED_HASHES.items():
+import cuda_service
+worker = os.environ.get("S3_CUDA_WORKER")
+revision = os.environ["S3_CUDA_REVISION"]
+hashes = (cuda_service.bundle_hashes(revision, worker) if worker is not None
+          else cuda_service.BUNDLES[revision])
+for name, want in hashes.items():
     if hashlib.sha256((Path(sys.argv[1])/name).read_bytes()).hexdigest() != want:
         raise SystemExit("unqualified reference artifact " + name)
 PY

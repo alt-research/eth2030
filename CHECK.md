@@ -1,3 +1,10 @@
+## EIP-8288 master integration (2026-12-21)
+
+- [x] Confirm the four merge commits and the disposition of PRs 202, 203 and 205.
+- [x] Preserve master site updates and the image workflow alongside the full SDK022 runtime and audit tree.
+- [x] Compare tracked blobs and source receipts, exclude Public8288 and run bounded regressions.
+- [x] Document validation and prepare the master review branch.
+
 ## GPU service pipeline and third-party protocol (2026-12-10)
 
 - [x] Freeze the unchanged EIP/profile and define bounded tenant-scoped material/job APIs.

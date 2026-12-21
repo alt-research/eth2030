@@ -198,7 +198,7 @@
     "evidence/hegota-e/external-network.json": "5ae9e6dbd84f345b6a5bd830ea302d58ea962beb688b8d869631fe34e6b7824b",
     "evidence/hegota-e/resources.json": "931fbae0c3f724d0babc6b79f865e34b2667941a208aff4150dc328b2700a756",
     "evidence/hegota-e/source-review.json": "29a9fecfcaf3eff99483d6e9568d4a79f375a51f91442d8d2717241d1ea2e299",
-    "evidence/hegota-e/verification.json": "d6fa03070607b4d245fe3662e8cb77c7efaf6cb6722d0e6cd2a56cdb5617e47c",
+    "evidence/hegota-e/verification.json": "1363df5daa6f7b5bda5d688574708b1001ec194f7a283565a1738536be6d45d5",
     "evidence/hegota-e/website.json": "b81b5043eb695a179abd80fc0189eb991dbdc053a785f658796cd41804d7e4da",
     "pkg/Dockerfile": "99c7a9f02d810797f8517b449abc554017bbafb83d7819bb15152a9785a102b2",
     "pkg/bal/code_adoption.go": "a6e2c16d3980b1ab6c1ba0488c55832943bcabaa312944dcd496352cb27f32cf",
@@ -785,8 +785,8 @@
     "pkg/zkvm/guest.go": "6547800575ced680f1a3321d871d19684511d8f8fb51c922f9bf5d8c50a47171",
     "pkg/zkvm/stf.go": "a449b53f4783aa7c26e011a47bcb8293a45ec5c7b4a614b958fae4827701c9a0",
     "pkg/zkvm/stf_executor.go": "634f4013c77148441d6805c23d328af43000fffffb7b12f7830d1fee28fcba48",
-    "site/scripts/check-export.mjs": "290c2cdb3fc66d4748dd738d6eee42865e1fb902dc83afcef20892fe81cfe1ce",
-    "site/src/app/roadmap/page.tsx": "4caa5279c92899741752de344825a52ce6c55e03b7e9d3f0013b1aa52198aa6b",
+    "site/scripts/check-export.mjs": "aedf519b93141f6a92e3ac6ead84221ec11f3d26e87abc66711dafc524b5ac13",
+    "site/src/app/roadmap/page.tsx": "f0a718c1dd9afcaf0422d67f3933c6c5b8dfff61f9148067beef2a9ea87ed9e1",
     "site/src/components/DevelopmentProgress.tsx": "d8cf933fefd0d71f7b8651d1d47dfe9958e64c4edf5ccc191e4a7b8902527724",
     "site/src/components/HegotaProgress.tsx": "4b257b13a0c32c416b709579cc87dd666073d9ad9750049da1315121ab70d26d",
     "site/src/components/RoadmapTimeline.tsx": "2d100423c9b07be21f30c24c31605c03b90714989cd285d48eef614da1df373c",
@@ -3516,5 +3516,27 @@
   "qualification_scope": "Fresh Linux default and race suites, builds, vet and baseline with the complete same-tree Linux PQ log from GitHub Actions run 48625742884. See docs/reviews/pr-204/RECEIPT.json for provenance and excluded attempts.",
   "not_claimed": [
     "No new full-devnet, T4 or independent-client acceptance is inferred from source receipt regeneration."
-  ]
+  ],
+  "site_integration": {
+    "source_commit": "d5d0f35eec048d9adca1bb36d7d9fae016a56273",
+    "prior_report_commit": "3546c4439e89e52e32b3c345d30a28866b86140d",
+    "prior_report_sha256": "f9b34b44fa4331ed55e5dd9bf3ef0219243b82b3818eae3039fa233e922b57b0",
+    "rechecked_files": [
+      "site/scripts/check-export.mjs",
+      "site/src/app/roadmap/page.tsx"
+    ],
+    "node": "v22.23.2",
+    "commands": [
+      "node --experimental-strip-types scripts/verify-eips.ts --files",
+      "npm run build",
+      "node --experimental-strip-types scripts/check-export.mjs"
+    ],
+    "exit_codes": [
+      0,
+      0,
+      0
+    ],
+    "scope": "The two site artifact digests and the resulting Group E report digest were refreshed. Native execution evidence retains its original source and logs.",
+    "dependent_report": "evidence/hegota-e/verification.json"
+  }
 }

@@ -1,3 +1,18 @@
+## EIP-8288 master integration (2026-12-21)
+
+The integration starts at master `d5d0f35e`. The four merge commits landed on different parent branches. Each is now an ancestor of the same review branch.
+
+| PR | Merge | Contribution |
+| --- | --- | --- |
+| #199 | `b5e1b07e` | Independent remote proving, local verification and peer recovery |
+| #200 | `959cc438` | Bounded verifier admission and cancellation |
+| #201 | `8199ec9f` | GPU proof audit tools and public SDK022 fixtures |
+| #204 | `c684ce3d` | Opt-in HTTP v5 incremental preparation and exact selection |
+
+PR #202 closed without merging. Its replacement #203 and the #205 workflow update arrived through #199. Before updating these trackers and the two site receipts, all 6,078 entries in the integrated tree matched #204 plus the five image workflow files and the fifteen paths from master #206. The package tree matches the [PR 204 qualification](docs/reviews/pr-204/STATUS.md). Public8288 #209 stays separate and in draft.
+
+The local EL build and 58 targeted Go test events passed, along with 18 audit-tool cases and six image workflow tests. The EIP tracker found all 425 referenced paths. The static site build and export assertions passed. The Hegota A and E inventories now include the two updated site files from #206. Group E was regenerated using the original complete PR 204 log with an identical package tree. The original [native qualification](docs/reviews/pr-204/RECEIPT.json) and [operator requirements for v5](docs/designs/eip8288-gpu-service-v5.md#companion-service-compatibility) still apply. No new sustained GPU, public network or devnet result is claimed.
+
 ## 2026-12-10: Incremental third-party GPU service integration
 
 Added explicit HTTP v5 node selection, binary public-material presence/upload,

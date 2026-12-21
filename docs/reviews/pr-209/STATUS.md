@@ -44,3 +44,17 @@ Both P40 coordinator and worker executable hashes matched the pinned v6 profile.
 The [English deployment guide](../../operations/public8288-devnet.en.md) and [reference inventory](../../operations/public8288-v6-20261221-rc1.json) cover the merge, minimal Lighthouse, the CUDA v6 coordinator, the protocol 9 Silver fleet and the instrumented Silver relay. The source tags select the tested commits in their own repositories. The separate eth2030 operations tag selects the documentation. The inventory digest is `8fd156f8defa07354155cd718d8ff860bd4dda48f675b883061dc202f82a8bc9`. These local annotated tags do not authorize a public genesis or image publication.
 
 The post-merge sparse EL trial finalized 32,768 users at epoch 206. Both tenants recorded zero final calls above five seconds. The 5,120-slot Silver checkpoint matched 30,720 committee positions and 30,639 PTC duties with no relay reset. Full joint qualification is tracked separately.
+
+### RC1 qualification paused on 21 December 2026 UTC
+
+Public admission stays on hold. The three EL patterns each finalized 32,768 users, with no final aggregation over 5 seconds. Joint qualification failed. The following rows describe the completed EL trials only.
+
+| Pattern | Final epoch | Proof blocks | Blocks without savings | Net bytes saved | Peak peer wait | Transactions over 12 s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Sparse | 206 | 828 | 427 | 36,713,192 | 8.016 s | 0 |
+| Staggered | 205 | 614 | 0 | 72,781,632 | 8.034 s | 0 |
+| Irregular | 205 | 1,051 | 905 | −3,943,744 | 19.152 s | 1,584 |
+
+The irregular trial used seed 8288. The 76 blocks with late transactions comprised 48 blocks with 16 late transactions out of 32, 23 with 32 out of 32, and five with 16 out of 16. Block 44 had the longest wait. All 24 failed final timing events were followed by subtree cancellations. Their scheduled slots mapped to 20 blocks with 32 transactions and four with 48. None of these slots carried a late transaction. This establishes a timing correlation only.
+
+The first 7,168-slot Silver duty audit passed with no session reset. The collector ran again after closing and replaced six early snapshots with copies of stopped state. The last online and stopped preference slots were also equal. Retain this evidence as failed. The prior 8,448 signing files were unchanged. A one-shot collector with exclusive snapshot creation and an earlier final online capture passed the independent 4,096-slot Silver check for irregular traffic, including 24,507 PTC publications and finality through epoch 129. The EL wait gate still failed. The replacement sparse run was stopped at operator request after 145 submitted groups. All 8,832 earlier signing files matched the pre-run manifest. No partial capture can qualify a release.

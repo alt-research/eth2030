@@ -136,19 +136,20 @@ func Claims(deps []types.FrameDependency8288) ([]Claim, error) {
 }
 
 type Runner struct {
-	binary, directory string
-	workerSHA256      string
-	prover            *RemoteProver
-	vk                [32]byte
-	slots             chan struct{}
-	proverSlots       chan struct{}
-	ctx               context.Context
-	cancel            context.CancelFunc
-	mu                sync.Mutex
-	closed            bool
-	closeOnce         sync.Once
-	workers           chan *workerSession
-	jobs              sync.WaitGroup
+	binary, directory   string
+	workerSHA256        string
+	prover              *RemoteProver
+	vk                  [32]byte
+	slots               chan struct{}
+	proverSlots         chan struct{}
+	verificationWaiters chan struct{}
+	ctx                 context.Context
+	cancel              context.CancelFunc
+	mu                  sync.Mutex
+	closed              bool
+	closeOnce           sync.Once
+	workers             chan *workerSession
+	jobs                sync.WaitGroup
 }
 
 // NewRunner pins an immutable executable AND a genesis-bound native VK. A
@@ -212,6 +213,7 @@ func newRunner(binary, expectedSHA256 string, vk [32]byte, maxJobs int, prover *
 	ctx, cancel := context.WithCancel(context.Background())
 	ok = true
 	runner := &Runner{binary: path, directory: dir, workerSHA256: hex.EncodeToString(expected), prover: prover, vk: vk, slots: make(chan struct{}, maxJobs), ctx: ctx, cancel: cancel}
+	runner.verificationWaiters = make(chan struct{}, maxWaitingVerifications)
 	if prover != nil {
 		runner.proverSlots = make(chan struct{}, maxJobs)
 	}
@@ -266,32 +268,22 @@ func (b *boundedOutput) Write(data []byte) (int, error) {
 
 func (r *Runner) call(ctx context.Context, req request) (response, error) {
 	var out response
+	job, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	defer cancel()
+	release, err := r.acquireJob(job, req.Action)
+	if err != nil {
+		return out, err
+	}
+	defer release()
+	stop := context.AfterFunc(r.ctx, cancel)
+	defer stop()
+	if err := job.Err(); err != nil {
+		return out, fmt.Errorf("%w: admitted job: %w", ErrUnavailable, err)
+	}
 	raw, err := json.Marshal(req)
 	if err != nil || len(raw) > MaxRequestBytes {
 		return out, ErrUnavailable
 	}
-	r.mu.Lock()
-	if r.closed {
-		r.mu.Unlock()
-		return out, ErrUnavailable
-	}
-	slots := r.slots
-	if req.Action == "prove" && r.prover != nil {
-		slots = r.proverSlots
-	}
-	select {
-	case slots <- struct{}{}:
-	default:
-		r.mu.Unlock()
-		return out, fmt.Errorf("%w: %w", ErrUnavailable, ErrBusy)
-	}
-	r.jobs.Add(1)
-	r.mu.Unlock()
-	defer func() { <-slots; r.jobs.Done() }()
-	job, cancel := context.WithTimeout(ctx, 2*time.Minute)
-	defer cancel()
-	stop := context.AfterFunc(r.ctx, cancel)
-	defer stop()
 	var result []byte
 	if req.Action == "prove" && r.prover != nil {
 		artifact, err := r.prover.prove(job, req, r.vk)

@@ -47,6 +47,9 @@ func (r *Runner) ScheduledPublic() bool { return r != nil && r.tree != nil }
 func (t *publicTree) foreground() func() {
 	t.mu.Lock()
 	t.finals++
+	if t.pair != nil && t.pair.stream != nil {
+		t.pair.stream.pauseUntil = time.Time{}
+	}
 	if t.stop != nil {
 		t.stop()
 	}
@@ -116,9 +119,11 @@ func (t *publicTree) compact(children []v6.Artifact, final bool) []v6.Artifact {
 		if len(match) < 2 {
 			continue
 		}
-		// Never add displaced claims to a newly prepared statement. During
-		// pruning use at most one superset to bound aggregate input expansion.
-		if (!final || len(keep) > 0 || len(out) > 0) && !bytes.Equal(publicUnion(match), node.Claims) {
+		// A rolling 128-claim subtree may overlap a previous payload.
+		// Only the final GPU prune may discard these displaced claims.
+		// Eight such inputs fit the scheduled 1024-claim bound.
+		rolling := final && t.pair != nil && t.pair.stream != nil && len(node.Claims) == streamBytes
+		if !rolling && (!final || len(keep) > 0 || len(out) > 0) && !bytes.Equal(publicUnion(match), node.Claims) {
 			continue
 		}
 		out = append(out, node)
@@ -157,7 +162,7 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 	// Both capacity modes can reuse a pair. Limit small Mode 1 waves to
 	// one speculative round and preserve the foreground admission checks.
 	small := len(raw) == 0 && len(children) <= maxColdChildren
-	if small && !t.warmPairs(children, time.Now()) || len(children) > 64 || len(raw) > maxPreparedClaims*5718 {
+	if small && t.pair != nil && t.pair.stream != nil || small && !t.warmPairs(children, time.Now()) || len(children) > 64 || len(raw) > maxPreparedClaims*5718 {
 		return stats, nil
 	}
 	t.mu.Lock()

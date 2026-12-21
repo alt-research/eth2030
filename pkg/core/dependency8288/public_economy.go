@@ -215,8 +215,8 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 			c.covered--
 		}
 	}
-	if stream && units >= 3 {
-		c.cost = time.Duration(850+units*180) * time.Millisecond
+	if stream && units >= 2 {
+		c.cost = time.Duration(870+units*165) * time.Millisecond
 	} else {
 		c.cost = [...]time.Duration{0, 1250 * time.Millisecond, pairWorkEstimate, 2080 * time.Millisecond, 2650 * time.Millisecond, 3200 * time.Millisecond}[units]
 	}

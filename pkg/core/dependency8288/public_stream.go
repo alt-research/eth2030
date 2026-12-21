@@ -23,9 +23,10 @@ const streamWidth = 8
 const streamBytes = streamWidth * 16 * 72
 
 type publicStream struct {
-	mu   sync.Mutex
-	dir  string
-	seen [maxPreparedNodes][32]byte
+	mu         sync.Mutex
+	pauseUntil time.Time // protected by the tree mutex
+	dir        string
+	seen       [maxPreparedNodes][32]byte
 }
 
 func (r *Runner) StreamingPublic() bool { return r.PairedPublic() && r.tree.pair.stream != nil }
@@ -134,7 +135,7 @@ func (t *publicTree) streamPart(ctx context.Context, children []v6.Artifact, pro
 		if len(a.Proof) > 0 {
 			digest := sha256.Sum256(data)
 			if digest != s.seen[i] {
-				if matches != streamWidth*16 {
+				if matches < 2*16 {
 					continue
 				}
 				if e := t.pair.verify(ctx, a); e != nil {
@@ -169,7 +170,7 @@ func (t *publicTree) streamPart(ctx context.Context, children []v6.Artifact, pro
 		return pending, nil
 	}
 	t.mu.Lock()
-	if t.stop != nil || t.finals > 0 {
+	if t.stop != nil || t.finals > 0 || time.Now().Before(s.pauseUntil) {
 		t.mu.Unlock()
 		return true, nil
 	}
@@ -234,4 +235,46 @@ func (r *Runner) PrepareStream(ctx context.Context, wrappers []*VerifiedWrapper)
 		return false, err
 	}
 	return r.tree.streamPart(job, children, r.public.Prove)
+}
+
+// DrainStream reserves this producer's lane through selection and execution.
+// Canceling a running GPU job doesn't free the device. Allow a bounded drain,
+// then reprice with newly verified nodes and only the remaining slot time.
+func (r *Runner) DrainStream(ctx context.Context, wrappers []*VerifiedWrapper) bool {
+	if !r.StreamingPublic() || len(wrappers) < 6 {
+		return true
+	}
+	end, ok := ctx.Deadline()
+	if !ok {
+		return false
+	}
+	t := r.tree
+	s := t.pair.stream
+	t.mu.Lock()
+	if end.After(s.pauseUntil) {
+		s.pauseUntil = end
+	}
+	t.mu.Unlock()
+	start := time.Now()
+	for !s.mu.TryLock() {
+		if time.Until(end) < 900*time.Millisecond {
+			return false
+		}
+		select {
+		case <-ctx.Done():
+			return false
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	s.mu.Unlock()
+	if ctx.Err() != nil || time.Until(end) < 500*time.Millisecond {
+		return false
+	}
+	// The host reservation prevents new GPU work here. A busy peer may
+	// delay imports until the next observation but never grants coverage.
+	if _, err := r.PrepareStream(ctx, wrappers); err != nil {
+		slog.Warn("P8 peer refresh failed", "error", err)
+	}
+	slog.Info("P8 foreground drain", "elapsed_us", time.Since(start).Microseconds())
+	return ctx.Err() == nil
 }

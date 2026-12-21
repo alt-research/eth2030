@@ -13,8 +13,8 @@ import (
 )
 
 func main() {
-	if len(os.Args) == 8 && os.Args[1] == "direct" {
-		if err := direct(context.Background(), os.Args[2:]); err != nil {
+	if len(os.Args) == 8 && (os.Args[1] == "direct" || os.Args[1] == "recursive") {
+		if err := direct(context.Background(), os.Args[2:], os.Args[1] == "recursive"); err != nil {
 			panic(err)
 		}
 		return

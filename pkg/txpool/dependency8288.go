@@ -63,6 +63,14 @@ func (pool *TxPool) AdmitPeerDependencyWrapper(ctx context.Context, raw []byte, 
 
 func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend, peer bool) (*dependency8288.VerifiedWrapper, error) {
 	pool.mu.Lock()
+	// A complete local public origin is already sealed. Do not queue a
+	// duplicate native verification or race the head while acknowledging it.
+	if peer && pool.publicRunner.StreamingPublic() && ctx.Err() == nil {
+		if w := pool.matchPublicOriginLocked(raw); w != nil {
+			pool.mu.Unlock()
+			return w.AsPeerInput()
+		}
+	}
 	if pool.mode5Admission == nil {
 		pool.mode5Admission = make(chan struct{}, 2)
 	}

@@ -92,6 +92,13 @@ func (t *publicTree) streamPart(ctx context.Context, children []v6.Artifact, pro
 			live[k] = true
 		}
 	}
+	// An exact, verified bundle is already the cheapest possible plan.
+	// Do not start speculative subtrees while it waits for the next slot.
+	if len(children) == 64 {
+		if nodes := t.compact(children, true); len(nodes) == 1 && bytes.Equal(nodes[0].Claims, publicUnion(children)) {
+			return false, nil
+		}
+	}
 	lease := flock.New(t.pair.lease)
 	defer lease.Close()
 	lane, err := t.pair.waveSlot(lease)

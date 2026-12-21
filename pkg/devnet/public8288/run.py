@@ -152,7 +152,13 @@ def stop(proc):
         proc.wait(timeout=40)
 
 
+batch_file = os.environ.get("S3_MODE1_GROUPS")
 third = os.environ.get("S3_DIRECT_SOCKET")
+bundle_mode = os.environ.get("S3_BUNDLE_MODE", "0")
+if (bundle_mode not in ("0", "1") or ("S3_BUNDLE_MODE" in os.environ and not third)
+        or third and (not batch_file or "S3_BLOCK_STRESS" not in os.environ or "S3_STREAM" not in os.environ
+                      or os.environ.get("TZ") != "UTC")):
+    raise ValueError("bundle mode needs a dedicated UTC full stream")
 
 
 def launch(name, *args):
@@ -288,6 +294,8 @@ def link():
 
 def bn(i):
     extra = ["--disable-discovery", "--enr-tcp-port", str(offset + 29100 + i * 10)]
+    if third:
+        extra.append("--subscribe-all-subnets")
     return launch(
         "bn" + str(i) + ".log",
         cl / "lighthouse",
@@ -464,7 +472,6 @@ def vc(i):
     )
 
 
-batch_file = os.environ.get("S3_MODE1_GROUPS")
 scheduled = os.environ.get("S3_SCHEDULED", "0")
 if scheduled not in ("0", "1") or scheduled == "1" and not batch_file:
     raise ValueError("S3_SCHEDULED requires an isolated Mode 1 workload")
@@ -561,7 +568,15 @@ with ExitStack() as stack:
                 raise ValueError("third prover aliases a paired service")
             evidence["third_instance"] = instance
             evidence["lookahead_ms"] = 2100
-            keys = direct.read_keys(Path(batch_file))
+            evidence["mode"] = int(bundle_mode)
+            if reduced_tenants or any(k in evidence for k in ("arrival_seed", "staggered")):
+                raise ValueError("bundle workload requires full capacity without arrival overrides")
+            if bundle_mode == "1":
+                keys, groups = batches.load_groups(Path(batch_file), soak, extended=True)
+                batches.check_groups(base, keys, groups)
+                del groups
+            else:
+                keys = direct.read_keys(Path(batch_file))
         else:
             leaves = [] if wave == 0 or economic == "1" else None
             keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
@@ -666,7 +681,7 @@ with ExitStack() as stack:
         for name in ("validators", "secrets"):
             (root / ("vc" + str(i)) / name).mkdir(parents=True)
     for idx, folder in enumerate(sorted((root / "vc/validators").glob("0x*"))):
-        dest = root / ("vc1" if idx < 23 else "vc2")
+        dest = root / ("vc1" if idx < (16 if third else 23) else "vc2")
         folder.rename(dest / "validators" / folder.name)
         (root / "vc/secrets" / folder.name).rename(dest / "secrets" / folder.name)
     primary_bn = bn(1)

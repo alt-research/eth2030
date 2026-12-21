@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -14,6 +15,7 @@ import (
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
+	"github.com/eth2030/eth2030/research/public8288/fixtures"
 	"github.com/ethereum/go-ethereum/rlp"
 	"golang.org/x/sync/errgroup"
 )
@@ -30,29 +32,60 @@ type proveDirect func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v
 // Partition in claim order, independently of transaction order in a wrapper.
 // The fast device takes a second leaf, then merges all four verified results.
 func directBlock(ctx context.Context, lanes [3]proveDirect, txs []*types.Transaction, sigs []byte) (directResult, error) {
+	return fullBlock(ctx, lanes, txs, sigs, nil)
+}
+
+func fullBlock(ctx context.Context, lanes [3]proveDirect, txs []*types.Transaction, sigs []byte, origins [][]byte) (directResult, error) {
 	var b dep.PublicBundle
 	var result directResult
-	if len(txs) != 1024 || len(sigs) != 1024*5646 {
+	if len(txs) != 1024 || !(len(sigs) == 1024*5646 && len(origins) == 0 || len(sigs) == 0 && len(origins) == 64) {
 		return result, fmt.Errorf("incomplete block")
 	}
 	output, err := claims(txs)
 	if err != nil || len(output) != 1024*72 {
 		return result, fmt.Errorf("invalid user claims")
 	}
-	raw := make([]byte, 0, 1024*5718)
+	var raw []byte
+	var inputs []v6.Artifact
+	if len(sigs) > 0 {
+		raw = make([]byte, 0, 1024*5718)
+	}
 	for j := range b.Wrappers {
 		group := txs[j*16:][:16]
 		var signatures [][]byte
 		var ids []types.Hash
 		for k, tx := range group {
+			ids = append(ids, tx.Hash())
+			if len(origins) > 0 {
+				continue
+			}
 			i := j*16 + k
 			sig := sigs[i*5646:][:5646]
 			signatures = append(signatures, sig)
 			raw = append(raw, output[i*72:][:72]...)
 			raw = append(raw, sig...)
-			ids = append(ids, tx.Hash())
+
 		}
-		b.Wrappers[j], err = dep.EncodePublicWrapper(group, signatures, nil)
+		var proof []byte
+		if len(origins) > 0 {
+			var wire struct {
+				Txs     rlp.RawValue
+				Mode    uint8
+				Content struct {
+					Deps  rlp.RawValue
+					Proof []byte
+				}
+			}
+			if rlp.DecodeBytes(origins[j], &wire) != nil || wire.Mode != 1 || len(wire.Content.Proof) == 0 {
+				return result, dep.ErrRejected
+			}
+			proof = wire.Content.Proof
+			inputs = append(inputs, v6.Artifact{Claims: output[j*16*72:][:16*72], Proof: proof})
+		}
+		b.Wrappers[j], err = dep.EncodePublicWrapper(group, signatures, proof)
+		if err == nil && len(origins) > 0 && !bytes.Equal(b.Wrappers[j], origins[j]) {
+			return result, dep.ErrRejected
+		}
 		if err != nil {
 			return result, err
 		}
@@ -65,7 +98,14 @@ func directBlock(ctx context.Context, lanes [3]proveDirect, txs []*types.Transac
 			for i := lane; i < 4; i++ {
 				start := time.Now()
 				part := output[i*256*72:][:256*72]
-				proof, _, e := prove(job, part, raw[i*256*5718:][:256*5718], nil)
+				var records []byte
+				var childrenIn []v6.Artifact
+				if len(inputs) > 0 {
+					childrenIn = inputs[i*16:][:16]
+				} else {
+					records = raw[i*256*5718:][:256*5718]
+				}
+				proof, _, e := prove(job, part, records, childrenIn)
 				if e != nil {
 					return fmt.Errorf("leaf %d: %w", i, e)
 				}
@@ -91,13 +131,63 @@ func directBlock(ctx context.Context, lanes [3]proveDirect, txs []*types.Transac
 	return result, err
 }
 
-func direct(ctx context.Context, args []string) error {
+func readOrigins(in io.Reader) ([]byte, [][]byte, []*types.Transaction, error) {
+	decoder := json.NewDecoder(io.LimitReader(in, 128<<20))
+	var keys []byte
+	var origins [][]byte
+	for i := range 256 {
+		var row struct {
+			Kind          string
+			First         int
+			Keys, Wrapper []byte
+		}
+		if decoder.Decode(&row) != nil || row.Kind != "leaf" || row.First != 16*i || len(row.Keys) != 16*36 || len(row.Wrapper) == 0 || len(row.Wrapper) > dep.PublicWrapperBytes {
+			return nil, nil, nil, dep.ErrRejected
+		}
+		keys = append(keys, row.Keys...)
+		origins = append(origins, row.Wrapper)
+	}
+	if decoder.Decode(new(any)) != io.EOF {
+		return nil, nil, nil, dep.ErrRejected
+	}
+	txs, err := users(keys)
+	return keys, origins, txs, err
+}
+
+// Prove a strict subset of the pinned public fixture on each route. This
+// exercises CUDA initialization without preparing any submitted inventory.
+func warmLanes(ctx context.Context, lanes [3]proveDirect) error {
+	claims, proof, err := fixtures.V6()
+	if err != nil {
+		return err
+	}
+	g, job := errgroup.WithContext(ctx)
+	for i, prove := range lanes {
+		g.Go(func() error {
+			_, _, e := prove(job, claims[:15*72], nil, []v6.Artifact{{Claims: claims, Proof: proof}})
+			if e != nil {
+				return fmt.Errorf("warm lane %d: %w", i, e)
+			}
+			return nil
+		})
+	}
+	return g.Wait()
+}
+
+func direct(ctx context.Context, args []string, recursive bool) error {
 	f, err := os.Open(args[0])
 	if err != nil {
 		return err
 	}
 	defer f.Close()
-	keys, sigs, txs, err := readUsers(f, 4096, true)
+	var keys, sigs []byte
+	var txs []*types.Transaction
+	var origins [][]byte
+	if recursive {
+		keys, origins, txs, err = readOrigins(f)
+	} else {
+		keys, sigs, txs, err = readUsers(f, 4096, true)
+	}
 	if err != nil {
 		return err
 	}
@@ -119,14 +209,29 @@ func direct(ctx context.Context, args []string) error {
 			return e
 		}
 		lanes[i] = func(ctx context.Context, out, raw []byte, children []v6.Artifact) ([]byte, v6.Stats, error) {
+			var proof []byte
+			var stats v6.Stats
+			var e error
 			if len(children) == 0 {
-				return c.ProveCold(ctx, out, raw, nil)
+				proof, stats, e = c.ProveCold(ctx, out, raw, nil)
+			} else {
+				proof, stats, e = c.Prove(ctx, out, raw, children)
 			}
-			return c.Prove(ctx, out, raw, children)
+			if e == nil && (stats.Trees <= 0 || stats.LocalHit || stats.RemoteHit || stats.SmallCPU) {
+				return nil, stats, fmt.Errorf("lane %d missing fresh GPU work", i)
+			}
+			return proof, stats, e
 		}
 	}
 	out := json.NewEncoder(os.Stdout)
-	if err = out.Encode("ready"); err != nil {
+	warm, cancel := context.WithTimeout(ctx, 25*time.Second)
+	start := time.Now()
+	err = warmLanes(warm, lanes)
+	cancel()
+	if err != nil {
+		return err
+	}
+	if err = out.Encode(map[string]int64{"ready_us": time.Since(start).Microseconds()}); err != nil {
 		return err
 	}
 	for i := 0; i < len(txs); i += 1024 {
@@ -134,7 +239,14 @@ func direct(ctx context.Context, args []string) error {
 			return err
 		}
 		job, cancel := context.WithTimeout(ctx, 10*time.Second)
-		res, e := directBlock(job, lanes, txs[i:][:1024], sigs[i*5646:][:1024*5646])
+		var batch []byte
+		var wrappers [][]byte
+		if recursive {
+			wrappers = origins[i/16:][:64]
+		} else {
+			batch = sigs[i*5646:][:1024*5646]
+		}
+		res, e := fullBlock(job, lanes, txs[i:][:1024], batch, wrappers)
 		cancel()
 		if e != nil {
 			return e

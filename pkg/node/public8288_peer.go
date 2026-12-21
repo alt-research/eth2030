@@ -341,6 +341,11 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 		history = &scheduledRelay{delivered: make(map[types.Hash]bool)}
 		interval = 100 * time.Millisecond
 	}
+	stream := m.node.dependency8288Runner.StreamingPublic()
+	if stream {
+		// One message per tick, retaining the receiver's byte and queue limits.
+		interval = 50 * time.Millisecond
+	}
 	tick := time.NewTicker(interval)
 	defer tick.Stop()
 	known := map[types.Hash]time.Time{}
@@ -365,7 +370,16 @@ func (m *publicNetwork) relay(ctx context.Context, p *publicPeer) {
 			if history != nil {
 				history.advance(now, groups)
 			}
-			for origin, ids := range groups {
+			var order []*dep.VerifiedWrapper
+			if stream {
+				order = m.node.txPool.PublicRelayOrder(groups)
+			} else {
+				for origin := range groups {
+					order = append(order, origin)
+				}
+			}
+			for _, origin := range order {
+				ids := groups[origin]
 				send := false
 				for _, id := range ids {
 					if !now.Before(known[id]) {

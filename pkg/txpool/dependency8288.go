@@ -598,3 +598,24 @@ func (pool *TxPool) PublicBuildView() (*TxPool, func(types.Hash, bool), func()) 
 		outcomes = nil
 	}
 }
+
+// PublicRelayOrder preserves local FIFO within a burst without exporting
+// timestamps, modifying wire bytes or holding the pool while forwarding.
+// A partial origin inherits the oldest still-live member's arrival.
+func (pool *TxPool) PublicRelayOrder(groups map[*dependency8288.VerifiedWrapper][]types.Hash) []*dependency8288.VerifiedWrapper {
+	order := make([]*dependency8288.VerifiedWrapper, 0, len(groups))
+	earliest := make(map[*dependency8288.VerifiedWrapper]time.Time, len(groups))
+	pool.mu.RLock()
+	for origin, ids := range groups {
+		order = append(order, origin)
+		for _, id := range ids {
+			t := pool.lookup.publicSince[id]
+			if !t.IsZero() && (earliest[origin].IsZero() || t.Before(earliest[origin])) {
+				earliest[origin] = t
+			}
+		}
+	}
+	pool.mu.RUnlock()
+	sort.Slice(order, func(i, j int) bool { return earliest[order[i]].Before(earliest[order[j]]) })
+	return order
+}

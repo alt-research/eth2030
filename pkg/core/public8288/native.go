@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"time"
 )
 
 //go:embed native.py
@@ -69,8 +70,37 @@ func extract(path string) (string, error) {
 	return dst, nil
 }
 
-// Keep proving and verification in separate processes. Cancellation retires
-// the affected process and its pipes, never the other lane or a shared daemon.
+// Keep proving and verification in separate processes. Only a displaced
+// pair may drain a single in-flight verification before surrendering its gate.
+const pairDrainGrace = 80 * time.Millisecond
+
+// The returned function synchronizes with a possible kill. It reports true
+// only if no callback can still kill this process after the next call starts.
+func interruptWorker(ctx context.Context, op byte, proc *os.Process) func() bool {
+	if op != 'V' || PairJob(ctx) == 0 {
+		return context.AfterFunc(ctx, func() { proc.Kill() })
+	}
+	drained, finished := make(chan struct{}), make(chan bool, 1)
+	stop := context.AfterFunc(ctx, func() {
+		if context.Cause(ctx) == ErrPairPreempted {
+			timer := time.NewTimer(pairDrainGrace)
+			defer timer.Stop()
+			select {
+			case <-drained:
+				finished <- true
+				return
+			case <-timer.C:
+			}
+		}
+		proc.Kill()
+		finished <- false
+	})
+	return func() bool {
+		close(drained)
+		return stop() || <-finished
+	}
+}
+
 type worker struct {
 	python, lib string
 	gate        chan struct{}
@@ -133,8 +163,7 @@ func (w *worker) call(ctx context.Context, op byte, claims, data []byte) ([]byte
 			return nil, fmt.Errorf("%w: worker: %v", ErrUnavailable, err)
 		}
 	}
-	proc := w.cmd.Process
-	stop := context.AfterFunc(ctx, func() { proc.Kill() })
+	stop := interruptWorker(ctx, op, w.cmd.Process)
 	header := binary.BigEndian.AppendUint32([]byte{op}, uint32(len(claims)))
 	header = binary.BigEndian.AppendUint32(header, uint32(len(data)))
 	var reply []byte
@@ -142,7 +171,7 @@ func (w *worker) call(ctx context.Context, op byte, claims, data []byte) ([]byte
 	if err == nil {
 		reply, err = receive(w.out, maxProof+1)
 	}
-	if !stop() || ctx.Err() != nil {
+	if !stop() || ctx.Err() != nil && (op != 'V' || PairJob(ctx) == 0 || context.Cause(ctx) != ErrPairPreempted) {
 		w.stop()
 		return nil, ctx.Err()
 	}
@@ -152,6 +181,11 @@ func (w *worker) call(ctx context.Context, op byte, claims, data []byte) ([]byte
 	if err != nil || len(reply) < 1 || reply[0] != 0 || (op == 'P') != (len(reply) > 1) {
 		w.stop()
 		return nil, fmt.Errorf("%w: local worker response", ErrUnavailable)
+	}
+	// A valid drained response preserves frame alignment, never a verdict.
+	// Report malformed frames and explicit rejections above, even on preemption.
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
 	return reply[1:], nil
 }

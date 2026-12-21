@@ -9,7 +9,7 @@ from finalized_report import records
 import socket
 import subprocess
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 
 from soak import canonical, check_block
 
@@ -24,11 +24,21 @@ def read_keys(path):
     return keys
 
 
-def submit(path, data):
+def prefix(group):
+    if len(group) != 64 or any(not 0 < len(raw) <= 2 << 20 for raw in group):
+        raise ValueError("invalid local Mode 1 inventory")
+    if sum(map(len, group))+260 >= 16 << 20:
+        raise ValueError("local inventory exceeds byte limit")
+    return b"PB01"+b"".join(len(raw).to_bytes(4, "big")+raw for raw in group)
+
+
+def submit(path, data, proof=None):
     with socket.socket(socket.AF_UNIX) as conn:
-        conn.settimeout(6)
+        conn.settimeout(9)
         conn.connect(str(path))
         conn.sendall(data)
+        if proof is not None:
+            conn.sendall(proof.result(timeout=8))
         conn.shutdown(socket.SHUT_WR)
         reply = conn.makefile("rb").read(1024)
         if reply != b"ok":
@@ -56,6 +66,8 @@ def audit(base, keys, rows, observed, rpc, bodies, get):
                 if method != "eth_getTransactionReceipt":
                     raise ValueError(method)
                 return receipts[i][tx]
+            if set(ids) != {r["tx"] for r in rows[len(result)*1024:][:1024]}:
+                raise ValueError("wrong cohort in finalized payload")
             checked = check_block(b, 0, keys, rows, cached, bodies, get, verifier, multi=True)
             result.append(dict(number=n, hash=h, slot=b["slot"], count=len(ids), wait=elapsed,
                                proof_bytes=checked["size"], digest=checked["proof_sha256"]))
@@ -113,12 +125,13 @@ def validate(blocks, epoch):
         raise ValueError(("direct run missed target", blocks, epoch))
 
 
-def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus, flags, third):
+def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus, flags, third, groups=None):
     def flag(s):
         return flags[flags.index("--public8288."+s)+1]
     public = b"".join(keys)
     evidence.update(users=len(keys), public_keys=public.hex())
     (root/"setup.json").write_text(json.dumps(evidence, indent=2))
+    headers = [prefix(groups[i:i+64]) for i in range(0, 256, 64)] if groups else []
     start = time.monotonic() + genesis-time.time()
     rows, observed, received, sent = [], {}, set(), {}
     offer_times, preparation = {}, []
@@ -153,7 +166,7 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
     cmd = [base/"workload", "recursive" if evidence["mode"] else "direct", corpus, base/"n.nupkg", flag("region"),
            flag("socket"), flag("pair-socket"), third]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc, \
-            ThreadPoolExecutor(4) as pool, ExitStack() as cleanup, (root/"submissions").open("x") as log:
+            ThreadPoolExecutor(6) as pool, ExitStack() as cleanup, (root/"submissions").open("x") as log:
         cleanup.callback(stopped.set)
         warm_us = json.loads(proc.stdout.readline())["ready_us"]
         print("three GPU readiness us", warm_us, flush=True)
@@ -166,15 +179,21 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
         # The workload is open-loop. Charge queued jobs from their scheduled
         # offer even when the previous response is still being transmitted.
         offsets = [(first-3+i)*4+2.5 for i in range(4)]
+        pending = []
+        proofs = [Future() for _ in offsets]
+        for proof in proofs:
+            cleanup.callback(proof.cancel)
         def offer():
-            for offset in offsets:
+            for i, offset in enumerate(offsets):
                 if stopped.wait(max(0, start+offset-time.monotonic())):
                     return
                 proc.stdin.write(b"1")
                 proc.stdin.flush()
+                if headers:
+                    pending.extend(pool.submit(submit, root/f"direct-{j}.sock", headers[i], proofs[i])
+                                   for j in (1, 2))
         watch = pool.submit(monitor)
         offers = pool.submit(offer)
-        pending = []
         for i, offset in enumerate(offsets):
             t = start+offset
             job = json.loads(proc.stdout.readline())
@@ -195,7 +214,10 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
             # Avoid racing the preceding proposal. Verification of the next
             # inventory can overlap execution, but installation waits for room.
             pause(t+3.75)
-            pending.extend(pool.submit(submit, root/f"direct-{j}.sock", blob) for j in (1, 2))
+            if headers:
+                proofs[i].set_result(blob)
+            else:
+                pending.extend(pool.submit(submit, root/f"direct-{j}.sock", blob) for j in (1, 2))
             print("bundle", i, hashlib.sha256(blob).hexdigest(), flush=True)
         offers.result()
         for task in pending:

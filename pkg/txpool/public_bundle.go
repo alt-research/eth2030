@@ -35,15 +35,12 @@ func (pool *TxPool) publicIngress(ctx context.Context, path string) {
 			return
 		}
 		// Keep time to return a definite failure after the admission deadline.
-		conn.SetDeadline(time.Now().Add(5500 * time.Millisecond))
+		conn.SetDeadline(time.Now().Add(8 * time.Second))
 		closeOnCancel := context.AfterFunc(ctx, func() { conn.Close() })
 		start := time.Now()
-		data, err := io.ReadAll(io.LimitReader(conn, dep.PublicBundleLimit+1))
-		if err == nil {
-			job, cancel := context.WithDeadline(ctx, start.Add(5*time.Second))
-			err = pool.admitPublicBundle(job, data)
-			cancel()
-		}
+		job, cancel := context.WithDeadline(ctx, start.Add(7500*time.Millisecond))
+		err = pool.admitPublicBundle(job, conn)
+		cancel()
 		reply := "ok"
 		if err != nil {
 			reply = err.Error()
@@ -55,11 +52,11 @@ func (pool *TxPool) publicIngress(ctx context.Context, path string) {
 	}
 }
 
-func (pool *TxPool) admitPublicBundle(ctx context.Context, data []byte) error {
+func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader) error {
 	pool.mu.RLock()
 	ext := pool.frameConfig.FrameExtensions(pool.frameTime)
 	pool.mu.RUnlock()
-	group, err := pool.publicRunner.VerifyPublicBundle(ctx, data, ext)
+	group, err := pool.publicRunner.ReadPublicBundle(ctx, data, ext)
 	if err != nil {
 		return err
 	}

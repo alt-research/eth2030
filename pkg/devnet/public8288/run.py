@@ -574,7 +574,7 @@ with ExitStack() as stack:
             if bundle_mode == "1":
                 keys, groups = batches.load_groups(Path(batch_file), soak, extended=True)
                 batches.check_groups(base, keys, groups)
-                del groups
+                groups = [bytes.fromhex(raw[2:]) for _,raw in groups]
             else:
                 keys = direct.read_keys(Path(batch_file))
         else:
@@ -711,7 +711,7 @@ with ExitStack() as stack:
         batches.require_running(leader, follower, primary_bn, observer, first_vc, second_vc)
         if third:
             direct.exercise(base, root, t, keys, rpc, bodies, get, head, evidence,
-                            Path(batch_file), tenant_flags[0], third)
+                            Path(batch_file), tenant_flags[0], third, groups if bundle_mode=="1" else None)
         else:
             batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
         sys.exit(0)

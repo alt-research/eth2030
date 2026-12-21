@@ -127,7 +127,12 @@ func fullBlock(ctx context.Context, lanes [3]proveDirect, txs []*types.Transacti
 		return result, fmt.Errorf("root: %w", err)
 	}
 	result.RootUS = time.Since(start).Microseconds()
-	result.Bundle, err = rlp.EncodeToBytes(b)
+	if len(origins) > 0 {
+		// Wrappers are already in flight on both local sockets.
+		result.Bundle = b.Proof
+	} else {
+		result.Bundle, err = rlp.EncodeToBytes(b)
+	}
 	return result, err
 }
 

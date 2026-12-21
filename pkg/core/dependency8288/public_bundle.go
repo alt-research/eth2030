@@ -1,8 +1,11 @@
 package dependency8288
 
 import (
+	"bufio"
 	"bytes"
 	"context"
+	"encoding/binary"
+	"io"
 
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -24,11 +27,71 @@ func (r *Runner) VerifyPublicBundle(ctx context.Context, data []byte, ext types.
 	if !r.StreamingPublic() || ext.ProofClaimsRevision != types.Public8288Revision || len(data) > PublicBundleLimit || rlp.DecodeBytes(data, &b) != nil || len(b.Proof) == 0 || len(b.Proof) > MaxProofBytes {
 		return nil, ErrRejected
 	}
-	group := make([]*VerifiedWrapper, 0, len(b.Wrappers))
+	return r.verifyInventory(ctx, b.Wrappers, ext, func() ([]byte, error) { return b.Proof, nil })
+}
+
+// A split local message starts with "PB01" and 64 big-endian length-prefixed
+// Mode 1 wrappers. EOF delimits the aggregate. Native checks can start before
+// it arrives. No coverage or pool entries escape a failed or incomplete read.
+func readRecursiveOrigins(in io.Reader) ([64][]byte, error) {
+	var wrappers [64][]byte
+	remaining := PublicBundleLimit - 4
+	for i := range wrappers {
+		var n uint32
+		if binary.Read(in, binary.BigEndian, &n) != nil || n == 0 || n > PublicWrapperBytes || uint64(n)+4 >= uint64(remaining) {
+			return wrappers, ErrRejected
+		}
+		remaining -= 4 + int(n)
+		raw := make([]byte, n)
+		if _, e := io.ReadFull(in, raw); e != nil {
+			return wrappers, ErrRejected
+		}
+		w, _, e := decodePublicWrapper(raw)
+		if e != nil || w.Mode != 1 {
+			return wrappers, ErrRejected
+		}
+		wrappers[i] = raw
+	}
+	return wrappers, nil
+}
+
+func (r *Runner) ReadPublicBundle(ctx context.Context, in io.Reader, ext types.FrameExtensions) ([]*VerifiedWrapper, error) {
+	if !r.StreamingPublic() || ext.ProofClaimsRevision != types.Public8288Revision {
+		return nil, ErrRejected
+	}
+	limited := &io.LimitedReader{R: in, N: PublicBundleLimit + 1}
+	br := bufio.NewReader(limited)
+	prefix, err := br.Peek(4)
+	if err != nil {
+		return nil, ErrRejected
+	}
+	if string(prefix) != "PB01" {
+		data, e := io.ReadAll(br)
+		if e != nil {
+			return nil, e
+		}
+		return r.VerifyPublicBundle(ctx, data, ext)
+	}
+	br.Discard(4)
+	group, err := readRecursiveOrigins(br)
+	if err != nil {
+		return nil, err
+	}
+	return r.verifyInventory(ctx, group, ext, func() ([]byte, error) {
+		proof, e := io.ReadAll(io.LimitReader(br, MaxProofBytes+1))
+		if e != nil || limited.N <= 0 || len(proof) == 0 || len(proof) > MaxProofBytes {
+			return nil, ErrRejected
+		}
+		return proof, nil
+	})
+}
+
+func (r *Runner) verifyInventory(ctx context.Context, wrappers [64][]byte, ext types.FrameExtensions, finish func() ([]byte, error)) ([]*VerifiedWrapper, error) {
+	group := make([]*VerifiedWrapper, 0, len(wrappers))
 	seen := make(map[types.Hash]bool)
 	// Keep proof-heavy local ingress off the block import verifier.
 	admission := &Runner{public: r.tree.pair.client}
-	for _, raw := range b.Wrappers {
+	for _, raw := range wrappers {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
@@ -51,7 +114,11 @@ func (r *Runner) VerifyPublicBundle(ctx context.Context, data []byte, ext types.
 	if err != nil {
 		return nil, err
 	}
-	a := v6.Artifact{Proof: b.Proof, Claims: claims}
+	proof, err := finish()
+	if err != nil {
+		return nil, err
+	}
+	a := v6.Artifact{Proof: proof, Claims: claims}
 	if err = r.tree.pair.verify(ctx, a); err != nil {
 		return nil, publicError(err)
 	}

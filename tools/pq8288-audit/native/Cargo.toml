@@ -1,0 +1,19 @@
+[package]
+name = "eth2030-official-witness-audit"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace]
+
+[dependencies]
+lean_vm = { git = "https://github.com/leanEthereum/leanVM", rev = "9d84a9bf3f07f812c6ad7b7126787defa8db61f4" }
+aggregation = { git = "https://github.com/leanEthereum/leanVM", rev = "9d84a9bf3f07f812c6ad7b7126787defa8db61f4" }
+keccak256 = { git = "https://github.com/leanEthereum/leanVM", rev = "9d84a9bf3f07f812c6ad7b7126787defa8db61f4" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+
+[profile.release]
+lto = false
+codegen-units = 16

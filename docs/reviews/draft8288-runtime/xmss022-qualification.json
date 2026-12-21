@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-08",
+  "scope": "SDK0.22 actual-leaf XMSS primitive plus preserved full native wrapper/recursive/prune tests; not final CL/IL/devnet acceptance",
+  "sdk_revision": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "proof_protocol": 5,
+  "ipc": 3,
+  "native_platform": "linux/arm64",
+  "worker_sha256": "416fdc58b86375ef246487f9c2764d2734de44ed29abfbcdbfcd590e2cb682f6",
+  "official_vector_commit": "97ce1a2d340024498c9f22fa02a6830f9211c41e",
+  "sources": {
+    "pkg/core/dependency8288/worker.go": "753fb71c65b5328cc8376e438971bc7b20bcdce87ee068ac51d8bf720ef6046c",
+    "pkg/core/dependency8288/native_integration_test.go": "c3fb9428f88f5656b4f741d54aac7649c54e44ea761223402347592709f896d8",
+    "pkg/research/dependency8288/src/lib.rs": "d919a7ef8bdda9818e5e6c4583f01234e34e300187c65e9fb13ca6b7399ec484",
+    "pkg/research/dependency8288/src/main.rs": "631422520b6f2cd25223436a0e38b66380e232af09db7bdcc3f95955d37c977b",
+    "pkg/research/dependency8288/Cargo.lock": "a74c68a9c4831ca81a6c33938113cf6994fd72a893367bb63eed30dbee965fb2",
+    "pkg/research/dependency8288/testdata/xmss-kat-97ce1a2d.json": "49444301e514cd5f2b839a5170fadc64e27ac5e7ef37cfe4ccd9b4cf213ee3ff"
+  },
+  "logs": {
+    "eth2030-mode5-sdk022-xmss-native-second.log": "6dc14906c494b400ddebfaafe078cd6ae6077a78fb2822d143b447c6d17b11a0",
+    "eth2030-mode5-sdk022-xmss-go-native.log": "fbd6bc15dfa61203c1632b54ac42f2484befe4b71c18b853766d3ba00c08efc5",
+    "eth2030-mode5-xmss-go-unit.log": "722ca05912a39b30668a99875381ca605a816fe56e49bd1062632264dfffaec1"
+  }
+}

@@ -40,6 +40,10 @@ func TestProofClaimsMode3ThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
 	canonicalFrameThroughEngineAndRestart(t, 0, true, true, false, true)
 }
 
+func TestReservedNonceKeys8141ThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
+	canonicalFrameThroughEngineAndRestart(t, 0, true, true, false, true, true)
+}
+
 func TestProofClaimsMode3AdoptionThroughRPCP2PEngineReorgAndRestart(t *testing.T) {
 	canonicalFrameThroughEngineAndRestart(t, 0, true, true, true, true)
 }
@@ -53,6 +57,7 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	useClaims := len(proofProfile) > 1 && proofProfile[1]
 	useAdoption := len(proofProfile) > 2 && proofProfile[2]
 	useMode3 := len(proofProfile) > 3 && proofProfile[3]
+	useReserved := len(proofProfile) > 4 && proofProfile[4]
 	revision := types.ProofClaimsRevision
 	if useMode3 {
 		revision = types.LatestProofClaimsRevision
@@ -67,6 +72,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 	spec["terminalTotalDifficulty"], spec["amsterdamTime"], spec["bogotaTime"] = 0, 0, 0
 	if useClaims {
 		spec["proof12714Revision"] = revision
+	}
+	if useReserved {
+		spec["eip8141ReservedNonceKeysTime"] = 0
 	}
 	if useAdoption {
 		spec["eip8298Time"], spec["eip8298DeferredTime"], spec["eip8298Revision"] = 0, 0, config.DeferredAdoptionRevision
@@ -177,6 +185,12 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 				p.Frames[i].Mode = p.ProofMode()
 			}
 		}
+		if useReserved {
+			p, err = p.WithReservedNonceKeys8141()
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
 		hash, err := p.SigningHash()
 		if err != nil {
 			t.Fatal(err)
@@ -221,7 +235,7 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 		}
 		peer := receiver.TxPool().Get(txHash)
 		if peer == nil {
-			t.Fatal("six-field envelope did not traverse public P2P")
+			t.Fatal("selected PROOF envelope did not traverse public P2P")
 		}
 		wire, err := peer.EncodeRLP()
 		if err != nil || !bytes.Equal(wire, raw) {
@@ -380,6 +394,9 @@ func canonicalFrameThroughEngineAndRestart(t *testing.T, nonce uint64, proofProf
 		t.Fatal(err)
 	}
 	reopened := newTestNode(t, receiverConfig)
+	if useReserved && (!reopened.Blockchain().Config().IsEIP8141ReservedNonceKeys(0) || reopened.Blockchain().Config().IsEIP8250(0)) {
+		t.Fatal("reserved account-nonce authority lost at disk restart")
+	}
 	if useAdoption && !reopened.Blockchain().Config().IsLatestAdoption(0) {
 		t.Fatal("adoption authority lost at disk restart")
 	}

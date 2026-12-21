@@ -1,5 +1,10 @@
 # 启动和运维我们自己的完整 PQ/8288 devnet
 
+最新版 mode5 / SDK022 / 完整 IL 的新网络使用
+[新的独立运维手册](our-native-pq8288-devnet.zh-CN.md)。本文保留87000095网络
+的原始启动与恢复步骤，不改写旧 genesis、密钥历史或协议身份。
+
+
 本文启动的是 **ETH2030 自己的独立 PQC/8288 网络**：ETH2030 原生 EL、我们维护的
 Lighthouse CL/VC、我们的 PQ genesis、真实 8288 聚合 worker、Dora 和遥测收集器。
 
@@ -316,6 +321,22 @@ print('workload admission limit',limit)
 PY
 }
 admit_workload 36
+```
+
+完整 native IL 材料需要显式的 Engine 请求容量。生成的三台 EL（包括 observer）
+均带 `--engine.max_request_size 67108864`；节点的一般默认值仍为5 MiB。
+64 MiB 是私有 HTTP 传输容量，不是区块/证明大小或共识截止时间的放宽。
+实际 HTTP 容量回归传输了52,948,120字节，包含16份满尺寸原始证明材料、
+接近8 MiB的交易数据和1 MiB最终证明；它验证传输和字节保留，不以占位证明
+代替真实 SDK 验收。最大请求下的实际出块/聚合时限仍须在最终 native 网络验证。
+
+启动前验证所有 EL 的参数（这条检查不启动服务）：
+
+```bash
+jq -e '[.services | to_entries[] | select(.key | test("^el-[123]$"))
+  | .value.command | index("--engine.max_request_size") as $i
+  | ($i != null and .[$i+1] == "67108864")] | length == 3 and all' \
+  "$PQ_CAMPAIGN/compose.json"
 ```
 
 ## 9. 第一次启动并逐层检查

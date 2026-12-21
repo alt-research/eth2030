@@ -1,0 +1,23 @@
+{
+  "snapshot_complete": true,
+  "inventory_entries": 9265,
+  "all_nine_clean_exits_required": true,
+  "restored_into_original_empty_path": true,
+  "original_tree_preserved_privately": true,
+  "all_1350_reservations_and_17_fences_exact_before_restart": true,
+  "after_restart": {
+    "old_native_records_preserved": true,
+    "counters_and_fences_monotonic": true,
+    "new_mode0_block_slot": 598,
+    "finalized_epoch_before": 72,
+    "finalized_epoch_after": 75,
+    "builder_selected_slots": [
+      616,
+      617,
+      618,
+      619
+    ]
+  },
+  "empty_database_peer_sync_claimed": false,
+  "private_snapshot_or_ledger_uploaded": false
+}

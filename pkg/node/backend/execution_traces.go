@@ -94,7 +94,7 @@ func (b *RPCBackend) TraceCallDetailed(args rpctypes.CallArgs, base *types.Heade
 		return nil, err
 	}
 	getHash := b.traceHashFn(base)
-	result, err := execution.SimulateMessageWithConfig(b.node.Blockchain().Config(), getHash, &simulationBalanceState{StateDB: db}, header, msg, new(gaspool.GasPool).AddGas(msg.GasLimit), execution.SimulationConfig{VMConfig: vm.Config{Debug: true, Tracer: logger}, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Context: ctx, Precompiles: runtime, BlobBaseFee: blobPrice}})
+	result, err := execution.SimulateMessageWithConfig(b.node.Blockchain().Config(), getHash, &simulationBalanceState{StateDB: db}, header, msg, new(gaspool.GasPool).AddGas(msg.GasLimit), execution.SimulationConfig{VMConfig: vm.Config{Debug: true, Tracer: logger}, Overrides: execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Dependency8288Runner: b.node.Blockchain().Dependency8288Runner(), Context: ctx, Precompiles: runtime, BlobBaseFee: blobPrice}})
 	if ctx.Err() != nil {
 		return nil, simulationError(-32016, "trace timeout")
 	}
@@ -223,7 +223,7 @@ func (b *RPCBackend) replayExecutionTraces(block *types.Block, target *uint64, o
 	}
 	db = db.Dup()
 	state.SetReadContext(db, ctx)
-	if err := execution.ApplyPreExecutionSystems(bc.Config(), b.traceHashFn(header), db, header, nil, execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Context: ctx}); err != nil {
+	if err := execution.ApplyPreExecutionSystems(bc.Config(), b.traceHashFn(header), db, header, nil, execution.EVMOverrides{PQ8288Runner: b.node.Blockchain().PQ8288Runner(), Dependency8288Runner: b.node.Blockchain().Dependency8288Runner(), Context: ctx}); err != nil {
 		return nil, err
 	}
 	pool := new(gaspool.GasPool).AddGas(header.GasLimit)
@@ -237,7 +237,7 @@ func (b *RPCBackend) replayExecutionTraces(block *types.Block, target *uint64, o
 		db.SetTxContext(tx.Hash(), int(i))
 		db.ClearTransientStorage()
 		db.SubRefund(db.GetRefund())
-		config := vm.Config{Context: ctx, PQ8288Runner: bc.PQ8288Runner()}
+		config := vm.Config{Context: ctx, PQ8288Runner: bc.PQ8288Runner(), Dependency8288Runner: bc.Dependency8288Runner()}
 		var logger vm.EVMLogger
 		if target == nil || i == last {
 			if tx.Type() > types.SetCodeTxType {

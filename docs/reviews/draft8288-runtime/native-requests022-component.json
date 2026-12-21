@@ -1,0 +1,163 @@
+{
+  "scope": "SDK0.22 native EL requests component, not full devnet acceptance",
+  "date": "2026-12-08",
+  "parent": "7634f7489fb5280d3a196b765a1538f9ebbec651",
+  "native_request_profile": "pq780d3d1f-xmss022-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "pq_spec": "780d3d1f6f2d70e54adf277ae124a53b95011bc2",
+  "worker_linux_arm64_sha256": "02ed1e22771508e0b9cc855758b42ed842bdbabbcedf9089c98fc1616234b1da",
+  "host_el_binary_sha256": "ab1a9b27b7896e0c73aa51b71c2a0ac029a8340346c250c6895e300174fbabcc",
+  "checks": {
+    "ordinary_packages": 7,
+    "race_packages": 6,
+    "final_block_race": true,
+    "native_execution_top_level_tests": 240,
+    "native_execution_skips": 0,
+    "rust_tests": 3,
+    "original_qualifier": {
+      "native_stages": 6,
+      "negative_controls": 16,
+      "profile": "eip8288-7188434f-leanvm022-v1",
+      "proof_protocol": 5,
+      "revision": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+      "status": "passed",
+      "verifying_key": [
+        188,
+        152,
+        80,
+        174,
+        10,
+        207,
+        128,
+        101,
+        42,
+        4,
+        155,
+        44,
+        163,
+        186,
+        213,
+        173,
+        63,
+        251,
+        121,
+        96,
+        228,
+        198,
+        117,
+        107,
+        154,
+        213,
+        6,
+        246,
+        185,
+        92,
+        210,
+        70
+      ]
+    },
+    "contract_regeneration_exact": true,
+    "local_build": true,
+    "local_vet": true
+  },
+  "failed_attempts": [
+    "Transaction harness initially omitted SetTxContext, then counted only contract log despite active EIP7708; corrected new harness context and exact transfer/request log ordering. Existing expected roots unchanged.",
+    "First full native execution launched outside package directory and failed fixture lookup; reran complete same binary with read-only repository mount and correct cwd. No test excluded."
+  ],
+  "sources": {
+    ".github/workflows/ci.yml": "76d638b87dd367de69447c7fb8ff1d15f280cf7bad0cd68deff4017374ad7494",
+    ".github/workflows/pq-8288-i012.yml": "d5afd435406243b43d58b1d3a85304132c69b405ed89fb78549b0a90e1f3dbd8",
+    "pkg/core/block/builder.go": "eeee2a16480595f65312abc7c5cfc27a8f8497b57f715ca159786f432abedc55",
+    "pkg/core/config/dependency8288.go": "d1228c8a716b021c14135d62759309f39dc0573f3529d2efa6f595d66918feb6",
+    "pkg/core/config/pq8288.go": "e906530b4e8b9932220c0c71bbfa188aa87ff0f8b07c30635e6f8b1272537184",
+    "pkg/core/config/pq_genesis_alloc.go": "9a253c0da585247f1a674d29cb347b8836e4ca17b0d33a8343ec2248cb8ea72c",
+    "pkg/core/config/pq_native_requests_test.go": "504a1eb9ddb88e897f19805c9de3a9c5f8551d9d54b6e554ef07b372f75638b3",
+    "pkg/core/dependency8288/worker.go": "da21ae8e95a34d1265f4e9f140ae8e5cafb45c5a3d2a46edb443878fee3be14f",
+    "pkg/core/execution/pq_requests022_native_test.go": "fa571339ed41a565bd8a45d93fd62007a22f664779b580d77ea273b14221d0f9",
+    "pkg/core/execution/pq_requests022_test.go": "60509020896ee008c558aa5feebecd157110a10897cc5d54adc7427976725cad",
+    "pkg/core/execution/processor.go": "b2fa21cbf12f4e6e6ede229e1815af820f2551cbef4f0234d4bf86aa88adc045",
+    "pkg/core/execution/simulation.go": "78530246a1f1a47ec9e2ca7175d5b25e8f48d5a05a86ae87bac26abf2b229b3b",
+    "pkg/core/pqrequests/contracts/README022.md": "dd246ba7e79d4ddc6474d95c5536e0af278600eeb4b83701b9bdd3bdc1e3b110",
+    "pkg/core/pqrequests/contracts/RequestQueue022.yul": "db52ccbca6179d1a334c6afb880de1a39999c92b4311116342466601f85fe429",
+    "pkg/core/pqrequests/contracts/generate022.py": "eb3a0d1394c5d46451175e4cbb04d125dedef9989884c387523d62a79cc8db42",
+    "pkg/core/pqrequests/contracts/runtimes022.json": "2cdbb07e5c126a5c0fb84da5ad3c6d2a6f5c814ee95d5862af17904a587ed12e",
+    "pkg/core/pqrequests/native_requests_test.go": "1c3cb6d2cd14edac29f4ac2027be4c38af4b5cf39ac9e2f125062df959d71482",
+    "pkg/core/pqrequests/requests.go": "874e30fd2b6b6bd6303c973d7774d810d6a9c87520e04c6cf3a59225a3350c16",
+    "pkg/core/vm/interpreter.go": "91a0d41f525e1e07a33fa50dd78dac0feb5c97ba4f9226147856ab9efc300151",
+    "pkg/core/vm/pq_request_native_test.go": "716e0816df7dacb09c3753ee3f377f18d6dffe2eb6997e1dfb4121e02b9b417b",
+    "pkg/core/vm/pq_request_xmss.go": "46b93640850075033644f2dc22d613a7ae3dad6679650ff35b17a3eeb17b8f0b",
+    "pkg/core/vm/pq_request_xmss_test.go": "e1ff8b9567773f787efd16297905cf2dd046b2f60e74586a6b0d53477bb6beaf",
+    "pkg/node/backend/access_list.go": "9da8e6d7fbb45fae1b9bb2e0a8076ccb7bfff4efd1071162d03428890c15d79b",
+    "pkg/node/backend/execution_traces.go": "2a773c0eb4d54769e164c30ff92d652e16b871d46baf1013dd2741735c19d946",
+    "pkg/node/backend/rpc_backend.go": "05726a51bc08f5d70b47a7067415378c3ee93a04de97216bc5ff06a5bb060060",
+    "pkg/node/backend/simulate_v1.go": "bafa12e0c3587116a2f7ce40948acd04e4b04162fc334d01f3be25718e1f7a48",
+    "pkg/node/backend/simulation.go": "fb2e030c0f606a857034e1de36ed359e447e2dd7c2a387e428a5c763edf38c61",
+    "pkg/node/node.go": "af49ac9fef2425bafcd883c25962129f5e887710ed56c4efe3c7a9c2794ecf44",
+    "pkg/research/dependency8288/qualify.sh": "3ecc2ca33a0499a971de986ac9709e97752303f5c360e3ed15159da4df91ecf6",
+    "pkg/research/dependency8288/src/main.rs": "2ad67b384f12e239883404b95a17d47b7efc9f30bf0564c8916fe616d07a8780"
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-pq022-requests-first.log.gz": {
+      "sha256": "59c9a1101abfcfb0441b00738771483f6fc2d056658596cbc88630d2c373ce28",
+      "uncompressed_sha256": "e6a785a18168e8fc63f65bbb5c46170f86197960b56c01efd96908c0cf38bf50"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-pq022-requests-second.log.gz": {
+      "sha256": "be564f1618a119a4fd76992888a4bb894189c4326e258dabdced1e886a17bffd",
+      "uncompressed_sha256": "d80a1d845ba5fa275a138275f5129d1b128d981ed424dcb0fd96837114b37b2a"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-unit-final.log.gz": {
+      "sha256": "e049d7c30521a3c8ace4fe8490df404ec500a6715cbe94ec869be09ea34e5d41",
+      "uncompressed_sha256": "5011857266de214af1ff8c7962cf92fbb6d0049e660c3c7fe0cd409dca2abe63"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-race.log.gz": {
+      "sha256": "71d81670e2a7fc79583752182011d4102a8aae1de22ae86cc06b1be35e1fe7a6",
+      "uncompressed_sha256": "0046f2b4b79c9f6d70b15fe880a443a600e77227a317dce45376bc869cdcfe7d"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-block-race-final.log.gz": {
+      "sha256": "c0c537efb03fda52b1c33c701a9b3242bf628b0cf1a04ceff4e5135cd700e7b0",
+      "uncompressed_sha256": "4a32529587fa41560dac6aa47bbc5cacddd33de89a59c1d6c95858c2e4193372"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-vet.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-sdk-first.log.gz": {
+      "sha256": "009c2c76b6d1694b286bfba768476633d59cd4d85f835757f7dbb9fec8fe37e0",
+      "uncompressed_sha256": "d6dd98ccea3caad737b53c9e5d1d3c7103d5ce079a8b27bacd04b1a2ddbb859b"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-sdk-qualification.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-transactions-first.log.gz": {
+      "sha256": "e18519a6c432e217d5ad01438ff2e793485e87ea4365aee86a70d64b0039b811",
+      "uncompressed_sha256": "3b8eb2c29155e638e557e8dd2b9bd70c42df1baa04e644a7816e12c8105c61df"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-transactions-second.log.gz": {
+      "sha256": "6854aa011d5e75628d086a95d83540cbea5c372e8067bd408ed036aca0fcf3c0",
+      "uncompressed_sha256": "8a756b25046cd8fae88c7857239a4106cd6c5f281396fe5d279edbe3720ca915"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-transactions-third.log.gz": {
+      "sha256": "bcce7315343014ac6df9085ba35be290ca5793a168e4938cc5371ced4a5d20e1",
+      "uncompressed_sha256": "17282faf87038b2fabaaa6cc6edb1a9ba4a6c43738b182bb35e334af919ae2f8"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-transactions-fourth.log.gz": {
+      "sha256": "751866e3db9f774678412e75b0597a82f4e89a10d59f8eddd48817b82182c89f",
+      "uncompressed_sha256": "5f4f99e9ff47fb11d9c92938c8c1dd92394d2dbf8805e79db04544df79fe797c"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-full-execution.log.gz": {
+      "sha256": "c611be7826702ae244665b0bff4c39c5eb2ccb89108e365942112c8f6caa0d3a",
+      "uncompressed_sha256": "996501325be2315aeea51924c312d991fe9a3c37fe0b35b6cf3ebc154260a49b"
+    },
+    "docs/reviews/draft8288-runtime/native-requests022-20261208/native-request022-full-execution-final.log.gz": {
+      "sha256": "cc7f38ef8146230d94306c7b5aeb9581e881455f675c08937e0d63dea2798989",
+      "uncompressed_sha256": "0752ca9c5972ed83dca0ff03dd848a4bf254974268a3152e0eec9c48af0a1f80"
+    }
+  },
+  "remaining": [
+    "Production fenced native request CLI and paired genesis",
+    "CL preregistration/deposit/exit lifecycle",
+    "Engine native IL verdict and external builder",
+    "Complete fresh private devnet, Dora, final regression and exact-head hosted CI"
+  ]
+}

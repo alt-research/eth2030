@@ -99,6 +99,7 @@ func TestMaxPriorityFeePerGas(t *testing.T) {
 
 func TestFeeHistory(t *testing.T) {
 	mb := testutil.NewMockBackend()
+	mb.Blocks[42] = types.NewBlock(mb.Headers[42], nil)
 	api := NewEthAPI(mb)
 
 	// Request 1 block of history ending at "latest" (block 42)

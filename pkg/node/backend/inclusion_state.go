@@ -114,6 +114,8 @@ func (e *inclusionEndState) replay() error {
 		return err
 	}
 	processor := execution.NewStateProcessor(e.bc.Config()).WithGetHash(e.getHash)
+	processor = processor.WithPQ8288Runner(e.bc.PQ8288Runner())
+	processor = processor.WithDependency8288Runner(e.bc.Dependency8288Runner())
 	result, err := processor.ProcessTransactionsWithBAL(e.block, before)
 	if readErr := e.readError(before); readErr != nil {
 		return readErr

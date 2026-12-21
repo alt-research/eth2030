@@ -1,0 +1,95 @@
+{
+  "scope": "Reusable native worker framing/process lifecycle, explicit production transport selection and host regression checkpoint. Genuine framed SDK executable link/proof interoperability/performance remain open.",
+  "base_el_commit": "d05a7d19",
+  "profile": "eip8288-7188434f-leanvm022-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "proof_protocol": 5,
+  "ipc": 3,
+  "source_sha256": {
+    "pkg/core/dependency8288/worker.go": "727dcc10f88e2d2c614d41f3e9c8d9c31395748d5d2c3471d757dc9b83bdbe64",
+    "pkg/core/dependency8288/worker_session.go": "236bfd7fc3beb42de86b6c55c0f5e266e5b61f8263eb50206674f734b906dfc6",
+    "pkg/core/dependency8288/worker_session_test.go": "fddcf78968a1d26b2218416d7a4bdd6e5e42c2d8eec1054c9d042a51482e3a2e",
+    "pkg/research/dependency8288/src/main.rs": "9474ea108b61023fa090e17e08e799a7a077e230150320b59889b8baa08db229",
+    "pkg/research/dependency8288/src/framing.rs": "486e0079e6f0b8973d28514eb2b88ce45a29fcb2ad3123e9180c8328aeaca6fa",
+    "pkg/research/dependency8288/README.md": "05c20cf3a3694c32198f2dfbd7c4347a7c97f81e1c308d72734bb704a9197585",
+    "pkg/cmd/eth2030/main.go": "e9914f1f1f0b37d57b1876a06080d4fd31795408c614bebf11439896c62d405f",
+    "pkg/cmd/eth2030/main_test.go": "6b5d49bc412a9783614f07cf3d2edae9306685cb2114d7a32b3502147784f09f",
+    "pkg/cmd/dependency8288-aggregator/main.go": "919d347c6b157b8beee1b419ca294eca3cb5cfa889b4147668aaed424fcbebdc",
+    "pkg/cmd/dependency8288-aggregator/main_test.go": "11b643d1ee8b8c5f08d6251b47f8f111ee155da89271b658eb03f9ac7f6ba508",
+    "pkg/node/config.go": "96872b46227a5a9cf0318a3d68bef61300a07e82e09b74d547fb0492b5dc982b",
+    "pkg/node/node.go": "b3df52568321da1c4625e61861659dbf12c11ac752fdcd4f7129975349490fd0",
+    "pkg/node/dependency8288_worker_transport_test.go": "93865aedcee1b976abc6557e68b474a161b8d0a96bbb628949e132ef87605690"
+  },
+  "results": {
+    "dependency_library_cases": 27,
+    "aggregation_service_cli_cases": 3,
+    "node_cli_cases_final": 51,
+    "node_cases_actually_executed": 361,
+    "unique_cases_normal_and_race": 442,
+    "newly_skipped": 0,
+    "failed": 0,
+    "standalone_rust_transport_cases": 4,
+    "go_vet_four_affected_packages": "passed",
+    "both_host_shipping_clis_linked": "passed",
+    "both_help_entrypoints": "passed; node help now returns success without creating storage"
+  },
+  "environment_cases_not_counted_as_passed": [
+    "TestLoadGenesisFile_Kurtosis",
+    "TestLoadGenesisFile_Kurtosis_AllocDetails",
+    "TestNodeWithGenesisFile_Kurtosis",
+    "TestNativeCommitStallDiagnostic",
+    "TestNativeMatureImportReplay",
+    "TestTrack4LiveDevnet"
+  ],
+  "controls": [
+    "A hash-pinned private process per bounded pool slot; every startup session warmed by explicit readiness.",
+    "Old serve-one constructor/worker mode and retained defaults remain; framed-v1 requires explicit selection at node/service, with no automatic downgrade.",
+    "Actual child process transport doubles verify reuse, all ten invalid/negative controls, cancellation, admission saturation, Wait-before-replacement and concurrent idempotent Close; they grant no native cryptographic evidence.",
+    "Strict empty-proof/claim shape for negative verification replies; malformed negative transport is unavailable.",
+    "Four-byte big-endian64-MiB request/32-MiB reply bounds, exact frames, clean EOF vs truncation and invalid writers; no signing/private-key IPC.",
+    "Original roots/oracles are untouched; six original external-data/live opt-in tests remain separate required qualification and were not counted as passes."
+  ],
+  "remaining": "Compile/start the genuine framed Rust SDK executable and run direct/recursive/merge/prune/header/PoP positives and negatives through warm local and remote production paths; measure cold/warm/changed rounds. The1000ms target, scheduler, complete latest private genesis and full CI/PR gates remain unqualified.",
+  "artifacts": {
+    "eth2030-native-worker-session-cli-normal-third.jsonl.gz": {
+      "sha256": "3cb5bfebfc8a4fda06f02e87f444f05a3fa2b3c7fd5f29942c059250065ee6ae",
+      "bytes": 20916
+    },
+    "eth2030-native-worker-session-cli-race-third.jsonl.gz": {
+      "sha256": "52d2ef722d45626b272569c502a31efb888dbefbfdb2942981248cc937da36c8",
+      "bytes": 21048
+    },
+    "eth2030-native-worker-sessions-first.err.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "bytes": 20
+    },
+    "eth2030-native-worker-sessions-first.jsonl.gz": {
+      "sha256": "07067046776095a1a4ea48267eb0a669291f40ac71c9e3484be9fcaf93abd74a",
+      "bytes": 3269
+    },
+    "eth2030-native-worker-sessions-normal-second.err.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "bytes": 20
+    },
+    "eth2030-native-worker-sessions-normal-second.jsonl.gz": {
+      "sha256": "04d290e76e59140b9e259c12ff98f725bdedaf3f56b848917435722390b360f2",
+      "bytes": 190282
+    },
+    "eth2030-native-worker-sessions-race-first.err.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "bytes": 20
+    },
+    "eth2030-native-worker-sessions-race-first.jsonl.gz": {
+      "sha256": "eceb167ce0230d3acb3ccce8cc91726098a97df2e1caa7e0fad7750f8f6b38e6",
+      "bytes": 192452
+    },
+    "eth2030-native-worker-sessions-race-second.err.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "bytes": 20
+    },
+    "eth2030-native-worker-sessions-race-second.jsonl.gz": {
+      "sha256": "6eb0e355b3b6fa45e6d3f7d29405c600ea4ff3ce071924087f30745652576a5d",
+      "bytes": 17811
+    }
+  }
+}

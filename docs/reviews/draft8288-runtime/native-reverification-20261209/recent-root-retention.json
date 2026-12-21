@@ -1,0 +1,27 @@
+{
+  "consensus_slot": 324,
+  "storage_key": "0x10aebc17fce5e2aca98737e98e6c2c7a5c2f84a5843017618dbc7bacc80a3edc",
+  "checks": [
+    {
+      "peer": 1,
+      "block_tag": "0x29",
+      "entry": "0x9b3de7388b51ba6be50ce65180cd52da5bd689712352392438bdcb06d7f669eb"
+    },
+    {
+      "peer": 1,
+      "block_tag": "latest",
+      "entry": "0x9b3de7388b51ba6be50ce65180cd52da5bd689712352392438bdcb06d7f669eb"
+    },
+    {
+      "peer": 2,
+      "block_tag": "0x29",
+      "entry": "0x9b3de7388b51ba6be50ce65180cd52da5bd689712352392438bdcb06d7f669eb"
+    },
+    {
+      "peer": 2,
+      "block_tag": "latest",
+      "entry": "0x9b3de7388b51ba6be50ce65180cd52da5bd689712352392438bdcb06d7f669eb"
+    }
+  ],
+  "normative_domains_and_consensus_slot_verified_after_recovery": true
+}

@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+# Build with the archived pkg/ directory as context. Old Dockerfile.el remains
+# the independent historical-profile build and recovery path.
+ARG SOURCE_REVISION
+FROM rust:1.99.1-bookworm AS native
+ENV CARGO_BUILD_JOBS=2 CARGO_INCREMENTAL=0 CARGO_NET_GIT_FETCH_WITH_CLI=true
+WORKDIR /crate
+COPY research/dependency8288/ ./
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,id=lighthouse-git,target=/usr/local/cargo/git \
+    --mount=type=cache,id=dependency8288-worker-target-cgu16,target=/dependency8288-target,sharing=locked \
+    find . -type f \( -name '*.rs' -o -name Cargo.toml -o -name Cargo.lock \) -exec touch {} + \
+    && CARGO_TARGET_DIR=/dependency8288-target cargo build --locked --release \
+    && mkdir /out \
+    && cp /dependency8288-target/release/eth2030-dependency8288-worker /out/ \
+    && cp /dependency8288-target/release/dependency8288-offline-signer /out/
+
+FROM golang:1.26.11-bookworm AS execution
+ARG SOURCE_REVISION
+ENV GOMAXPROCS=2 CGO_ENABLED=0
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    test "${#SOURCE_REVISION}" = 40 \
+    && case "$SOURCE_REVISION" in *[!0-9a-f]*) exit 1;; esac \
+    && go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/eth2030 ./cmd/eth2030 \
+    && go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/dependency8288-aggregator ./cmd/dependency8288-aggregator \
+    && go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/dependency8288-devnet ./cmd/dependency8288-devnet \
+    && printf '%s\n' "$SOURCE_REVISION" > /out/source-revision
+
+FROM ubuntu:24.04
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libgcc-s1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=native /out/ /usr/local/bin/
+COPY --from=execution /out/ /usr/local/bin/
+ARG SOURCE_REVISION
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION \
+      org.eth2030.pq.profile="eip8288-7188434f-pq780d3d1f-il-v1" \
+      org.eth2030.pq.sdk="9d84a9bf3f07f812c6ad7b7126787defa8db61f4"
+ENTRYPOINT ["eth2030"]

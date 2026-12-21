@@ -434,17 +434,19 @@ func (p *PayloadAttributesV3) UnmarshalJSON(data []byte) error {
 
 type payloadAttributesV4JSON struct {
 	payloadAttributesV3JSON
-	SlotNumber                hexUint64  `json:"slotNumber"`
-	TargetGasLimit            hexUint64  `json:"targetGasLimit"`
-	InclusionListTransactions []hexBytes `json:"inclusionListTransactions,omitempty"`
+	SlotNumber                   hexUint64  `json:"slotNumber"`
+	TargetGasLimit               hexUint64  `json:"targetGasLimit"`
+	InclusionListTransactions    []hexBytes `json:"inclusionListTransactions,omitempty"`
+	DependencyInclusionMaterials []hexBytes `json:"dependencyInclusionMaterials,omitempty"`
 }
 
 func (p PayloadAttributesV4) MarshalJSON() ([]byte, error) {
 	return json.Marshal(payloadAttributesV4JSON{
-		payloadAttributesV3JSON:   p.PayloadAttributesV3.ToV3AttrsJSON(),
-		SlotNumber:                hexUint64(p.SlotNumber),
-		TargetGasLimit:            hexUint64(p.TargetGasLimit),
-		InclusionListTransactions: toHexBytesSlice(p.InclusionListTransactions),
+		payloadAttributesV3JSON:      p.PayloadAttributesV3.ToV3AttrsJSON(),
+		SlotNumber:                   hexUint64(p.SlotNumber),
+		TargetGasLimit:               hexUint64(p.TargetGasLimit),
+		InclusionListTransactions:    toHexBytesSlice(p.InclusionListTransactions),
+		DependencyInclusionMaterials: toHexBytesSlice(p.DependencyInclusionMaterials),
 	})
 }
 
@@ -457,6 +459,7 @@ func (p *PayloadAttributesV4) UnmarshalJSON(data []byte) error {
 	p.SlotNumber = uint64(j.SlotNumber)
 	p.TargetGasLimit = uint64(j.TargetGasLimit)
 	p.InclusionListTransactions = fromHexBytesSlice(j.InclusionListTransactions)
+	p.DependencyInclusionMaterials = fromHexBytesSlice(j.DependencyInclusionMaterials)
 	return nil
 }
 

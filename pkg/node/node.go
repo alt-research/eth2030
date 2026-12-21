@@ -25,6 +25,7 @@ import (
 	"github.com/eth2030/eth2030/consensus/vdf"
 	"github.com/eth2030/eth2030/core/chain"
 	coreconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/gigagas"
 	mevpkg "github.com/eth2030/eth2030/core/mev"
 	"github.com/eth2030/eth2030/core/pq8288"
@@ -106,14 +107,16 @@ import (
 var ErrNodeStopped = errors.New("node is stopped; create a new instance to retry")
 
 type Node struct {
-	pq8288Runner    *pq8288.Runner
-	canonicalProver *canonicalproof.Service
-	config          *Config
-	closed          bool
-	listeners       []net.Listener
-	background      sync.WaitGroup
-	lifecycleCtx    context.Context
-	lifecycleCancel context.CancelFunc
+	pq8288Runner         *pq8288.Runner
+	dependency8288Runner *dependency8288.Runner
+	mode5Network         *mode5Network
+	canonicalProver      *canonicalproof.Service
+	config               *Config
+	closed               bool
+	listeners            []net.Listener
+	background           sync.WaitGroup
+	lifecycleCtx         context.Context
+	lifecycleCancel      context.CancelFunc
 
 	// Subsystems.
 	db            rawdb.Database
@@ -380,7 +383,52 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		return nil, fmt.Errorf("chain configuration recovery: %w", err)
 	}
 
-	if chainConfig.IsPQ8288(genesis.Time()) {
+	if chainConfig.IsDependency8288(genesis.Time()) {
+		if config.Dependency8288Worker == "" || config.Dependency8288WorkerSHA256 == "" {
+			return nil, errors.New("mode5 genesis requires --dependency8288.worker and its --dependency8288.worker-sha256 receipt")
+		}
+		jobs := config.Dependency8288WorkerJobs
+		if jobs == 0 {
+			jobs = 1
+		}
+		var prover *dependency8288.RemoteProver
+		if config.Dependency8288ProverURL != "" {
+			token, err := dependency8288.ReadProverTokenFile(config.Dependency8288ProverToken)
+			if err != nil {
+				return nil, err
+			}
+			if config.Dependency8288ProverAPI == "v5" {
+				prover, err = dependency8288.NewIncrementalRemoteProver(config.Dependency8288ProverURL, token, config.Dependency8288ProverSHA256)
+			} else if config.Dependency8288ProverAPI == "v4" {
+				prover, err = dependency8288.NewIndependentRemoteProver(config.Dependency8288ProverURL, token, config.Dependency8288ProverSHA256)
+			} else {
+				receipt := config.Dependency8288ProverSHA256
+				if receipt == "" {
+					receipt = config.Dependency8288WorkerSHA256
+				}
+				prover, err = dependency8288.NewRemoteProver(config.Dependency8288ProverURL, token, receipt)
+			}
+			if err != nil {
+				return nil, err
+			}
+		}
+		constructor := dependency8288.NewRunnerWithProver
+		if config.Dependency8288WorkerTransport == "framed-v1" {
+			constructor = dependency8288.NewPersistentRunnerWithProver
+		}
+		runner, err := constructor(config.Dependency8288Worker, config.Dependency8288WorkerSHA256, [32]byte(chainConfig.Dependency8288.VerifyingKey), jobs, prover)
+		if err != nil {
+			if prover != nil {
+				prover.Close()
+			}
+			return nil, err
+		}
+		n.dependency8288Runner = runner
+		slog.Info("mode5 native worker configured", "transport", runner.WorkerTransport(), "jobs", jobs)
+	} else if config.Dependency8288WorkerTransport != "" || config.Dependency8288Worker != "" || config.Dependency8288WorkerSHA256 != "" || config.Dependency8288WorkerJobs != 0 || config.Dependency8288ProverURL != "" || config.Dependency8288ProverToken != "" || config.Dependency8288ProverAPI != "" || config.Dependency8288ProverSHA256 != "" {
+		return nil, errors.New("mode5 worker flags require the independent dependency8288 genesis profile")
+	}
+	if chainConfig.IsPQ8288(genesis.Time()) || chainConfig.IsDependency8288(genesis.Time()) && chainConfig.IsPQRequests(genesis.Time()) && !chainConfig.IsNativePQRequests(genesis.Time()) {
 		if config.PQ8288Worker == "" || config.PQ8288WorkerSHA256 == "" {
 			return nil, errors.New("private PQ8288 genesis requires --pq8288.worker and its --pq8288.worker-sha256 build receipt")
 		}
@@ -430,10 +478,11 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 
 	bc, err := chain.NewBlockchain(chainConfig, genesis, statedb, n.db, chain.BlockchainOpts{
-		PQ8288Runner:     n.pq8288Runner,
-		BlockCacheSize:   config.CacheBlockSize,
-		ReceiptCacheSize: config.CacheReceiptSize,
-		StateCacheSize:   config.CacheStateSize,
+		Dependency8288Runner: n.dependency8288Runner,
+		PQ8288Runner:         n.pq8288Runner,
+		BlockCacheSize:       config.CacheBlockSize,
+		ReceiptCacheSize:     config.CacheReceiptSize,
+		StateCacheSize:       config.CacheStateSize,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("init blockchain: %w", err)
@@ -552,6 +601,9 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 	n.txPool.Reset(bc.State(), bc.CurrentBlock().Header())
 	n.txPool.RecordBlock(bc.CurrentBlock().Header(), bc.CurrentBlock().Transactions())
+	if err := n.initDependency8288Journal(); err != nil {
+		return nil, err
+	}
 
 	// Initialize tx journal for pending tx persistence across restarts.
 	// Journal replay must happen after n.txPool is initialized.
@@ -664,6 +716,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	n.ethHandler.SetForkchoiceControlled(true)
 	n.ethHandler.EnableDependencyProtocol8504(bc.Config().EIP8504Time != nil)
 	n.ethHandler.EnablePQ8288Protocol(bc.Config().IsPQ8288(bc.Genesis().Time()))
+	n.ethHandler.EnableDependency8288BlockProtocol(bc.Config().IsDependency8288(bc.Genesis().Time()))
 
 	// Reset the tx pool after P2P block insertion to evict confirmed txs.
 	n.ethHandler.SetOnBlockInserted(func() {
@@ -693,6 +746,10 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 	if n.nativeConsensus != nil {
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.nativeProtocol())
+	}
+	if n.dependency8288Runner != nil {
+		n.mode5Network = &mode5Network{node: n, peers: make(map[string]*mode5Peer)}
+		p2pCfg.Protocols = append(p2pCfg.Protocols, n.mode5Protocol())
 	}
 	// Resolve external IP from --nat=extip:<ip> so NodeInfo enode is reachable.
 	if strings.HasPrefix(config.NAT, "extip:") {
@@ -1092,6 +1149,10 @@ func (n *Node) Start() (startErr error) {
 	}
 	// Start each worker once, after required socket reservations succeed.
 	n.executionSync.Start()
+	if n.mode5Network != nil {
+		n.background.Add(1)
+		go func() { defer n.background.Done(); n.mode5Network.run(n.lifecycleCtx) }()
+	}
 	if n.nativeConsensus != nil {
 		n.nativeConsensus.Start()
 	}
@@ -1161,6 +1222,9 @@ func (n *Node) stopLocked() error {
 	}
 	if n.pq8288Runner != nil {
 		n.pq8288Runner.Close()
+	}
+	if n.dependency8288Runner != nil {
+		n.dependency8288Runner.Close()
 	}
 	if n.stop != nil {
 		close(n.stop)
@@ -1240,6 +1304,9 @@ func (n *Node) stopLocked() error {
 		n.p2pServer.Stop()
 	}
 	n.background.Wait()
+	if n.txPool != nil {
+		record("mode5 wrapper journal", n.txPool.FlushDependency8288())
+	}
 	if n.engBackend != nil {
 		n.engBackend.Close()
 	}

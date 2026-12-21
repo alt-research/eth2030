@@ -6,6 +6,7 @@ import (
 	"math/big"
 
 	corconfig "github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/frameproof"
 	"github.com/eth2030/eth2030/core/gaspool"
@@ -39,7 +40,31 @@ func ValidateFrame8141Dependencies(config *corconfig.ChainConfig, db state.State
 
 // ValidateFrame8141DependenciesWithPaymaster pins an explicitly selected local
 // PAY runtime profile. Consensus always executes the actual deployed code.
-func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile) (*FramePrefixValidation, error) {
+func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile, coverage ...*dependency8288.Verified) (*FramePrefixValidation, error) {
+	return ValidateFrame8141DependenciesWithContext(config, db, header, tx, blobBaseFee, paymasterProfile, FrameValidationContext{}, coverage...)
+}
+
+// FrameValidationContext binds prefix simulation to its actual ancestry and
+// local verifier lifecycle. Zero preserves the historical public-pool behavior.
+type FrameValidationContext struct {
+	GetHash  vm.GetHashFunc
+	VMConfig vm.Config
+	// InclusionPrefix uses real consensus environment, not public-pool trace
+	// restrictions. It requires the explicit native IL genesis profile.
+	InclusionPrefix bool
+}
+
+// ErrFrameInclusionNeedsBody preserves local-unavailable semantics for callers
+// that can only check a prefix. Native IL eligibility may resolve it by checking
+// the entire transaction on a disposable state, under the same verifier deadline.
+var ErrFrameInclusionNeedsBody = fmt.Errorf("%w: post-payment VERIFY requires body-dependent validity", dependency8288.ErrUnavailable)
+
+// ValidateFrame8141DependenciesWithContext validates only the prefix on an
+// isolated snapshot. It never runs EXEC to decide whether an IL omission is owed.
+func ValidateFrame8141DependenciesWithContext(config *corconfig.ChainConfig, db state.StateDB, header *types.Header, tx *types.Transaction, blobBaseFee *big.Int, paymasterProfile framepay.Profile, executionContext FrameValidationContext, coverage ...*dependency8288.Verified) (_ *FramePrefixValidation, err error) {
+	if executionContext.InclusionPrefix && (config == nil || header == nil || !config.IsNativePQInclusionLists(header.Time)) {
+		return nil, errors.New("native IL prefix outside selected profile")
+	}
 	if header == nil {
 		return nil, errors.New("missing Frame header")
 	}
@@ -80,17 +105,24 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 	if err := frameproof.VerifyTransaction(tx, config.FrameExtensions(header.Time), true); err != nil {
 		return nil, err
 	}
-	if _, err := frame.ValidationPrefix8141WithExtensions(header.Time, config.FrameExtensions(header.Time)); err != nil {
-		return nil, err
+	if !executionContext.InclusionPrefix {
+		if _, err := frame.ValidationPrefix8141WithExtensions(header.Time, config.FrameExtensions(header.Time)); err != nil {
+			return nil, err
+		}
 	}
 	copied := &frameReadSet{StateDB: db.Dup(), sender: frame.Sender, reads: make(map[FrameDependency]struct{})}
+	defer func() {
+		if readErr := errors.Join(state.ReadError(copied), state.ReadError(db)); readErr != nil {
+			err = readErr
+		}
+	}()
 	copied.SetTxContext(tx.Hash(), 0)
 	for _, f := range frame.Frames {
 		target := frame.Sender
 		if f.Target != nil {
 			target = *f.Target
 		}
-		if f.Mode == types.ModeVerify && f.Flags == types.FrameApprovePayment && paymasterProfile.Matches(copied.GetCode(target)) {
+		if !executionContext.InclusionPrefix && f.Mode == types.ModeVerify && f.Flags == types.FrameApprovePayment && paymasterProfile.Matches(copied.GetCode(target)) {
 			if (paymasterProfile == framepay.Proof12714 || paymasterProfile == framepay.ProofClaims) && !paymasterProfile.HelperMatches(copied.GetCode(paymasterProfile.HelperAddress())) {
 				return nil, errors.New("PROOF paymaster helper runtime mismatch")
 			}
@@ -103,7 +135,7 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 	// Check exact code and complete age/storage predicates even when a malicious
 	// runtime would return without executing SLOTNUM or SLOAD.
 	for _, f := range frame.Frames {
-		if !f.IsRecentRootVerifier() {
+		if executionContext.InclusionPrefix || !f.IsRecentRootVerifier() {
 			continue
 		}
 		if header.SlotNumber == nil || string(copied.GetCode(types.RecentRootAddress)) != string(types.RecentRootCode) {
@@ -128,11 +160,17 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 		recoveries[FrameSignerRecovery8151{Address: address, Canonical: digest == canonicalHash, Pay: pay, Paymaster: paymaster}] = struct{}{}
 	}, FramePaymasterProfile: paymasterProfile,
 		OnFrameLegacyNonceRead: func(addr types.Address) { copied.record(addr, FrameNonceDependency, types.Hash{}) }}
-	receipt, _, err := executeFrame8141(config, nil, copied, header, tx, new(gaspool.GasPool).AddGas(header.GasLimit), nil, nil, true, blobBaseFee, tracing)
+	tracing.Context = executionContext.VMConfig.Context
+	tracing.Dependency8288Runner = executionContext.VMConfig.Dependency8288Runner
+	tracing.PQ8288Runner = executionContext.VMConfig.PQ8288Runner
+	if len(coverage) > 0 {
+		tracing.Dependency8288Verified = coverage[0]
+	}
+	receipt, _, err := executeFrame8141PrefixPolicy(config, executionContext.GetHash, copied, header, tx, new(gaspool.GasPool).AddGas(header.GasLimit), nil, nil, true, !executionContext.InclusionPrefix, blobBaseFee, tracing)
 	if err != nil {
 		return nil, err
 	}
-	if err := copied.checkPublicBalances(frame.Sender, receipt.Payer); err != nil {
+	if err := copied.checkPublicBalances(frame.Sender, receipt.Payer); !executionContext.InclusionPrefix && err != nil {
 		return nil, err
 	}
 	if paymasterProfile.Matches(copied.GetCode(receipt.Payer)) {
@@ -158,6 +196,13 @@ func ValidateFrame8141DependenciesWithPaymaster(config *corconfig.ChainConfig, d
 func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db state.StateDB,
 	header *types.Header, transaction *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker,
 	profile *types.FrameTx8250Delta, prefixOnly bool, blobBaseFee *big.Int, tracing ...vm.Config,
+) (*types.Receipt, uint64, error) {
+	return executeFrame8141PrefixPolicy(config, getHash, db, header, transaction, gp, tracker, profile, prefixOnly, prefixOnly, blobBaseFee, tracing...)
+}
+
+func executeFrame8141PrefixPolicy(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db state.StateDB,
+	header *types.Header, transaction *types.Transaction, gp *gaspool.GasPool, tracker vm.BALTracker,
+	profile *types.FrameTx8250Delta, prefixOnly, publicPrefix bool, blobBaseFee *big.Int, tracing ...vm.Config,
 ) (_ *types.Receipt, _ uint64, err error) {
 	config.BindProofTransaction(transaction, header.Time)
 	if transaction.UsesPQ8288() && !config.IsPQ8288(header.Time) {
@@ -167,6 +212,11 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		return nil, 0, errors.New("latest PROOF identity on historical profile")
 	}
 	tx := transaction.Inner().(*types.FrameTx8141)
+	// A selected fork alone does not establish dependency validity. This check
+	// runs before reservation, nonce/balance reads or any execution effects.
+	if tx.HasDependencyFrames8288() && (len(tracing) == 0 || !tracing[0].Dependency8288Verified.AuthorizesFrame(tx)) {
+		return nil, 0, errors.New("mode5 execution requires exact verified dependency coverage")
+	}
 	prepared, err := prepareFrame8141(config, db, header, tx, profile, blobBaseFee)
 	if err != nil {
 		return nil, 0, err
@@ -238,9 +288,9 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 	}
 	ctx := evm.SetFrameTransaction(tx, payment)
 	ctx.NonceProfile, ctx.LegacyNonce = profile, legacyNonce
-	ctx.PublicValidation = prefixOnly
+	ctx.PublicValidation = publicPrefix
 	prefixEnd := -1
-	if prefixOnly {
+	if prefixOnly && publicPrefix {
 		if profile != nil {
 			prefixEnd, err = profile.ValidationPrefix8250WithExtensions(header.Time, config.FrameExtensions(header.Time))
 		} else {
@@ -275,13 +325,13 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		}
 		if frameErr != nil {
 			result.Status = types.ReceiptStatusFailed
-			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || prefixOnly {
+			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || (prefixOnly && publicPrefix) {
 				return nil, 0, fmt.Errorf("EIP-8141 verify frame %d: %w", i, frameErr)
 			}
 		} else {
 			result.Logs = append([]*types.Log(nil), db.GetLogs(txHash)[logStart:]...)
 		}
-		if prefixOnly {
+		if publicPrefix {
 			if err := evm.FrameValidationError8141(); err != nil {
 				return nil, 0, err
 			}
@@ -331,8 +381,22 @@ func executeFrame8141(config *corconfig.ChainConfig, getHash vm.GetHashFunc, db 
 		if ctx.Payer == nil {
 			bodySnapshot = -1
 		}
-		if prefixOnly && i == prefixEnd {
-			if tx.ValidationDeployIndex8141() >= 0 && db.GetCodeSize(tx.Sender) == 0 {
+		// Latest8141 defines the consensus prefix dynamically: the first
+		// completed frame leaving payer set ends it. Earlier DEFAULT/SENDER
+		// effects (including their ordinary revert/atomic semantics) belong to
+		// that prefix. Public-pool grammar remains its separate stricter policy.
+		if prefixOnly && (publicPrefix && i == prefixEnd || !publicPrefix && ctx.Payer != nil) {
+			if !publicPrefix {
+				for _, later := range tx.Frames[i+1:] {
+					if later.Mode == types.ModeVerify {
+						// A body VERIFY can invalidate the entire transaction and
+						// depend on earlier body effects. Prefix validity alone
+						// cannot establish this shape's omission eligibility.
+						return nil, 0, ErrFrameInclusionNeedsBody
+					}
+				}
+			}
+			if publicPrefix && tx.ValidationDeployIndex8141() >= 0 && db.GetCodeSize(tx.Sender) == 0 {
 				return nil, 0, errors.New("Frame deploy did not install sender code")
 			}
 			payer, err := evm.CheckFrameApproval8141()

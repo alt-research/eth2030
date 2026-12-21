@@ -76,7 +76,7 @@ func (l *txLookup) indexFrameExpiry(hash types.Hash) {
 	var deadline, expirySlot uint64
 	logical := 0
 	for _, f := range frame.Frames {
-		if f.Mode == types.ModeProof8504 {
+		if frame.ProofProfile12714() != nil && (f.Mode == frame.ProofMode12714() || f.Mode == types.ModeDependency8288) || frame.ProofProfile12714() == nil && f.Mode == types.ModeProof8504 {
 			continue
 		}
 		i := logical

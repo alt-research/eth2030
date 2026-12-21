@@ -23,7 +23,9 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 20
+    # Both complete native SDK campaigns include release compilation and
+    # cryptographic tests; keep their per-test assertions and deadlines intact.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -68,6 +70,33 @@ jobs:
           git rev-parse HEAD > "$RUNNER_TEMP/pq-source.txt"
       - name: Execute real subprocess PQ lifecycle and fail-closed controls
         run: python3 tools/hegota/run_pq_8288_e2e.py --binary "$RUNNER_TEMP/pq-8288-lab" --disabled-binary "$RUNNER_TEMP/pq-8288-disabled" --out "$RUNNER_TEMP/pq-e2e" > "$RUNNER_TEMP/pq-e2e.json"
+      - name: Verify independent mode5 SDK protocol5 and complete wrappers
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt
+          rustup default 1.99.1
+          env -u GOROOT bash pkg/research/dependency8288/qualify.sh "$RUNNER_TEMP/mode5-native" > "$RUNNER_TEMP/mode5-native.log" 2>&1
+          grep -Fq -- '--- PASS: TestNativePQ022PreregistrationAndExitThroughFullTransactionAndDrain ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestInclusionMaterialCanonicalBoundsAndAvailableEmpty ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestInclusionMaterialExportDoesNotBorrowVerifiedProofOrTransactions ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILPendingPayloadRetainsSeparateProofAndUnsatisfiedView ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/actual-native-il-material-producer ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILConsensusPrefixStopsAtSurvivingPayerWithoutPublicGrammar ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/prepayment-revert ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/multiple-prepayment-reverts ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/consensus-work-budget ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/post-payment-verify ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/body-state-verify ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/body-revert-valid-verify ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeILMaterialNodePrefixPersistenceAndBuild/body-revert-invalid-verify ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestInclusionMaterialsCompleteExactWireAuthorityAndOwnedBounds ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestInclusionMaterialsPreflightWholeCollectionBeforeNativeWork ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativePQRequestOutageRestoresFrameStateAndBothGasBudgets ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq 'test public_pq_request_tests::fixed_public_pq_request_fixtures_use_three_distinct_carried_leaves ... ok' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/dependency-scalar ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/dependency-keyed ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/proof-scalar ' "$RUNNER_TEMP/mode5-native.log"
+          grep -Fq -- '--- PASS: TestNativeFreshOfflineWalletToPoolAndActualExecution/proof-keyed ' "$RUNNER_TEMP/mode5-native.log"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -79,4 +108,6 @@ jobs:
             ${{ runner.temp }}/pq-bundle/
             ${{ runner.temp }}/pq-e2e.json
             ${{ runner.temp }}/pq-e2e/
+            ${{ runner.temp }}/mode5-native.log
+            ${{ runner.temp }}/mode5-native/
           if-no-files-found: error

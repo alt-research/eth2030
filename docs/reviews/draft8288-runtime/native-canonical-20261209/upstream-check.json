@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-12-09 02:09:28 UTC",
+  "entries": [
+    {
+      "name": "eip8288",
+      "sha": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+      "date": "2026-12-05T14:18:42Z",
+      "message": "Update EIP-7906: Add `PROOF` frame mode (#12714)",
+      "url": "https://github.com/ethereum/EIPs/commit/7188434ff8a816c192663fb8b150ae344ad52fa3"
+    },
+    {
+      "name": "eip8141",
+      "sha": "d44d2fd4d748a6b5620529e377349d865e9fc7f0",
+      "date": "2026-12-07T18:00:13Z",
+      "message": "Update EIP-8141: reserve nonce_keys in the payload (#12852)",
+      "url": "https://github.com/ethereum/EIPs/commit/d44d2fd4d748a6b5620529e377349d865e9fc7f0"
+    },
+    {
+      "name": "eip8250",
+      "sha": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+      "date": "2026-12-05T14:18:42Z",
+      "message": "Update EIP-7906: Add `PROOF` frame mode (#12714)",
+      "url": "https://github.com/ethereum/EIPs/commit/7188434ff8a816c192663fb8b150ae344ad52fa3"
+    },
+    {
+      "name": "el-main",
+      "sha": "1bb1315c36c4275282e65b741f07792846476065",
+      "date": "2026-12-07T13:51:11Z",
+      "message": "Merge pull request #197 from fyInALT/codex/eip8288-complete",
+      "url": "https://github.com/alt-research/eth2030/commit/1bb1315c36c4275282e65b741f07792846476065"
+    },
+    {
+      "name": "cl-main",
+      "sha": "8b0baeb2973b24eed11e7ee5fcbe2a6ee19d302b",
+      "date": "2026-12-07T05:46:19Z",
+      "message": "Merge pull request #34 from jiayaoqijia/codex/pq-peer-recovery",
+      "url": "https://github.com/jiayaoqijia/lighthouse/commit/8b0baeb2973b24eed11e7ee5fcbe2a6ee19d302b"
+    },
+    {
+      "name": "dora-main",
+      "sha": "5ad555c206ed831b12e1870cd28745cdebf68bea",
+      "date": "2026-12-07T13:15:26Z",
+      "message": "Merge pull request #7 from jiayaoqijia/codex/pq8288-data-audit",
+      "url": "https://github.com/jiayaoqijia/dora/commit/5ad555c206ed831b12e1870cd28745cdebf68bea"
+    }
+  ],
+  "prover_performance": "deferred by user",
+  "whole_network_accepted": false
+}

@@ -68,14 +68,15 @@ type lighthouseWithdrawal struct {
 // lighthousePayloadAttrs mirrors lighthouse JsonPayloadAttributesV4/V5.
 // All integers are hex-encoded (serde_utils::u64_hex_be) upstream.
 type lighthousePayloadAttrs struct {
-	Timestamp                 *string                `json:"timestamp"`
-	PrevRandao                string                 `json:"prev_randao"`
-	SuggestedFeeRecipient     string                 `json:"suggested_fee_recipient"`
-	Withdrawals               []lighthouseWithdrawal `json:"withdrawals"`
-	ParentBeaconBlockRoot     string                 `json:"parent_beacon_block_root"`
-	SlotNumber                *string                `json:"slot_number"`
-	TargetGasLimit            *string                `json:"target_gas_limit"`
-	InclusionListTransactions json.RawMessage        `json:"inclusion_list_transactions"`
+	Timestamp                    *string                `json:"timestamp"`
+	PrevRandao                   string                 `json:"prev_randao"`
+	SuggestedFeeRecipient        string                 `json:"suggested_fee_recipient"`
+	Withdrawals                  []lighthouseWithdrawal `json:"withdrawals"`
+	ParentBeaconBlockRoot        string                 `json:"parent_beacon_block_root"`
+	SlotNumber                   *string                `json:"slot_number"`
+	TargetGasLimit               *string                `json:"target_gas_limit"`
+	InclusionListTransactions    json.RawMessage        `json:"inclusion_list_transactions"`
+	DependencyInclusionMaterials json.RawMessage        `json:"dependency_inclusion_materials"`
 }
 
 // parseHexU64 decodes a lighthouse hex-encoded u64 ("0x1f").
@@ -182,6 +183,14 @@ func parseLighthousePayloadAttrs(raw []byte) (*payload.PayloadAttributesV4, erro
 			}
 			attrs.InclusionListTransactions = transactions
 		}
+	}
+
+	if len(la.DependencyInclusionMaterials) > 0 {
+		materials, err := parseNativeInclusionMaterialWire(la.DependencyInclusionMaterials)
+		if err != nil {
+			return nil, err
+		}
+		attrs.DependencyInclusionMaterials = materials
 	}
 
 	return attrs, nil

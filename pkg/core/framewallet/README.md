@@ -41,3 +41,21 @@ NFTs, bridges or PQ security outside account authorization.
 Sources: [pinned EIP-8141](../../../specs/hegota/experiments/proof-hasclaim-native/eip-8141.md),
 [pinned EIP-8298](../../../specs/hegota/experiments/pq-8288-i0-i2/eip-8298-8e888ebe.md),
 [ERC-20](https://eips.ethereum.org/EIPS/eip-20).
+
+## Explicit mode5 profile
+
+`DependencyRuntime8288()` is a separate immutable runtime; it does not change
+`Runtime()` or any historical HASCLAIM contract bytes. Store full 32-byte
+`PK.seed || PK.root` values in slots0/1. The mode5 runtime scans raw frame data
+with FRAMEPARAM/FRAMEDATACOPY and accepts only a scheme0x10 declaration with a
+zero raw message and a complete nonzero stored primary/recovery key. Zero is
+resolved to the containing transaction's canonical signature hash by the
+protocol, not by changing those raw bytes. A mode3 claim is not authorization
+for this runtime. Signed SENDER self-calls use the same rotation commands.
+
+Deployment must explicitly select the mode5 genesis profile and install this
+runtime and its public-key slots together. Keys from public qualification
+fixtures must never be used for funded wallets. The native component test
+signs the actual transaction with the public test SPHINCS key, verifies its
+direct wrapper and real aggregate block proof, and requires identical replay
+state roots. This does not close production key tooling or full devnet gates.

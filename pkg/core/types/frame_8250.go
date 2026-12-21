@@ -5,6 +5,7 @@ import (
 	"math"
 	"math/big"
 	"math/bits"
+	"sync/atomic"
 
 	gethcrypto "github.com/ethereum/go-ethereum/crypto"
 	"github.com/ethereum/go-ethereum/rlp"
@@ -41,8 +42,16 @@ func (tx *FrameTx8250Delta) ExecutionFields() *FrameTx8141 {
 	if tx.proof12714 {
 		nonce = tx.NonceSeq
 	}
-	return &FrameTx8141{proof12714: tx.proof12714, ChainID: tx.ChainID, Nonce: nonce, Sender: tx.Sender, Frames: tx.Frames,
+	fields := &FrameTx8141{proof12714: tx.proof12714, ChainID: tx.ChainID, Nonce: nonce, Sender: tx.Sender, Frames: tx.Frames,
 		Signatures: tx.Signatures, Fees: tx.Fees, BlobVersionedHashes: tx.BlobVersionedHashes}
+	if tx.proof12714 {
+		// The replacement PROOF envelope has only the latest mode-3 meaning.
+		// Preserve it in the non-keyed gas/prefix view as well: inferring mode 4
+		// from a trailing ASSERT would incorrectly price its zero data as proof.
+		fields.proofModeAuthority = new(atomic.Uint32)
+		fields.proofModeAuthority.Store(uint32(ModeProofClaims75fa))
+	}
+	return fields
 }
 
 func ValidateNonceKeys8250(keys []*big.Int, seq uint64) error {

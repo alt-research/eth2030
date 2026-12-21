@@ -8,6 +8,8 @@
 package main
 
 import (
+	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -131,6 +133,9 @@ func parseFlags(args []string) (node.Config, bool, int) {
 	showVersion := fs.Bool("version", false, "print version and exit")
 
 	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return cfg, true, 0
+		}
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return cfg, true, 2
 	}
@@ -162,6 +167,14 @@ func newFlagSet(cfg *node.Config) *flagSet {
 	fs.IntVar(&cfg.P2PPort, "port", cfg.P2PPort, "P2P listening port")
 	fs.IntVar(&cfg.MaxPeers, "maxpeers", cfg.MaxPeers, "maximum number of P2P peers")
 	fs.StringVar(&cfg.SyncMode, "syncmode", cfg.SyncMode, "sync mode (full, snap)")
+	fs.StringVar(&cfg.Dependency8288Worker, "dependency8288.worker", cfg.Dependency8288Worker, "pinned SDK protocol5 worker for the independent mode5 genesis")
+	fs.StringVar(&cfg.Dependency8288WorkerSHA256, "dependency8288.worker-sha256", cfg.Dependency8288WorkerSHA256, "SHA-256 from the protocol5 worker build receipt")
+	fs.StringVar(&cfg.Dependency8288WorkerTransport, "dependency8288.worker-transport", cfg.Dependency8288WorkerTransport, "serve-one (retained default) or framed-v1 (bounded warm worker sessions)")
+	fs.IntVar(&cfg.Dependency8288WorkerJobs, "dependency8288.worker-jobs", cfg.Dependency8288WorkerJobs, "maximum concurrent mode5 worker jobs (default1)")
+	fs.StringVar(&cfg.Dependency8288ProverURL, "dependency8288.prover-url", cfg.Dependency8288ProverURL, "independent SDK0.22 mode5 proving service; verification remains local")
+	fs.StringVar(&cfg.Dependency8288ProverToken, "dependency8288.prover-token", cfg.Dependency8288ProverToken, "path to the mode5 service authentication token")
+	fs.StringVar(&cfg.Dependency8288ProverAPI, "dependency8288.prover-api", cfg.Dependency8288ProverAPI, "proving service API: v3 (default), v4 independent, or v5 incremental pipeline")
+	fs.StringVar(&cfg.Dependency8288ProverSHA256, "dependency8288.prover-worker-sha256", cfg.Dependency8288ProverSHA256, "optional remote build receipt; independent of the pinned local verifier")
 	fs.StringVar(&cfg.PQ8288Worker, "pq8288.worker", cfg.PQ8288Worker, "pinned leanVM helper executable for the explicit private PQ8288 genesis")
 	fs.StringVar(&cfg.PQ8288WorkerSHA256, "pq8288.worker-sha256", cfg.PQ8288WorkerSHA256, "SHA-256 from the helper's actual build receipt")
 	fs.IntVar(&cfg.PQ8288WorkerJobs, "pq8288.worker-jobs", cfg.PQ8288WorkerJobs, "maximum concurrent private PQ8288 worker jobs (default 2)")

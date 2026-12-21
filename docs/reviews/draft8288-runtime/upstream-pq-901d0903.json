@@ -1,0 +1,93 @@
+{
+  "checked_at": "2026-12-09",
+  "deployed_consensus_pin": "780d3d1f6f2d70e54adf277ae124a53b95011bc2",
+  "latest_pq_head": "901d0903e7f59fba1243f9ad3bd8e2d490560360",
+  "source": "https://github.com/ethereum/consensus-specs/compare/780d3d1f6f2d70e54adf277ae124a53b95011bc2...901d0903e7f59fba1243f9ad3bd8e2d490560360",
+  "commits": [
+    {
+      "sha": "cf99ba994fe0a037d25a92e57709dec13cd46c75",
+      "date": "2026-12-08T16:43:52Z",
+      "title": "Replace PTC vote thresholds with denominators (#5974)"
+    },
+    {
+      "sha": "030fb90ac45e58b9158315d4189f0a0bdd247298",
+      "date": "2026-12-08T17:06:11Z",
+      "title": "Register XMSS keys before yielding the PQ transition pre-state (#5959)"
+    },
+    {
+      "sha": "9ba7f90a5fa6571a743062e0376c1a83c9c9c18b",
+      "date": "2026-12-08T17:08:33Z",
+      "title": "Set fork epochs in custom-state fast confirmation tests (#5972)"
+    },
+    {
+      "sha": "2465d6cdbd3a4e8961c54df5709db3eded6913dd",
+      "date": "2026-12-08T19:51:19Z",
+      "title": "Enforce progressive list limits in SSZ library (#5642)"
+    },
+    {
+      "sha": "f46eb6f6967c8d26be68960069a8c15d11444430",
+      "date": "2026-12-08T20:22:10Z",
+      "title": "Merge remote-tracking branch 'origin/master' into pq"
+    },
+    {
+      "sha": "f95499e6b43e70fc6e456ad4bb59b6951b44f388",
+      "date": "2026-12-08T20:34:34Z",
+      "title": "Derive PTC vote thresholds from the vote list length"
+    },
+    {
+      "sha": "74f7343de8a9a42a7220c456b7ae21c30a27a3f2",
+      "date": "2026-12-08T21:18:35Z",
+      "title": "Reference EIP-8531 for voluntary exit requests"
+    },
+    {
+      "sha": "8b434569ee8b438f1670138b2832fc2cbcc4bb19",
+      "date": "2026-12-08T21:22:47Z",
+      "title": "Remove the overview from the beacon chain introduction"
+    },
+    {
+      "sha": "654ad23b98de78d1325184c58be0e797b8ef135f",
+      "date": "2026-12-08T21:45:54Z",
+      "title": "Remove notes that restate the specification"
+    },
+    {
+      "sha": "901d0903e7f59fba1243f9ad3bd8e2d490560360",
+      "date": "2026-12-08T21:57:36Z",
+      "title": "Move the fork introduction into notes on the helpers"
+    }
+  ],
+  "pq_files": [
+    {
+      "path": "specs/_features/pq/beacon-chain.md",
+      "blob": "5a9e4c4cdc94684c6e12d197393d27479492fd3a",
+      "changes": 310
+    },
+    {
+      "path": "specs/_features/pq/fork-choice.md",
+      "blob": "80d2113d9eba80f5fb6c7afcfb2b4192d2651b0b",
+      "changes": 60
+    },
+    {
+      "path": "specs/_features/pq/fork.md",
+      "blob": "b91e0cf6b383302267de482996d605360273cfdf",
+      "changes": 82
+    },
+    {
+      "path": "specs/_features/pq/p2p-interface.md",
+      "blob": "9d1f55b067eee47686d0c9f07fd214c88c40d403",
+      "changes": 128
+    },
+    {
+      "path": "specs/_features/pq/validator.md",
+      "blob": "68b8b1838eff64368701faf3ada803ff32d35449",
+      "changes": 12
+    }
+  ],
+  "assessment": {
+    "schema_and_valid_roots": "The updated progressive LIMIT annotations preserve existing valid wire bytes and roots; do not regenerate frozen fixtures.",
+    "ptc": "Gloas now derives the threshold as vote-list length divided by2. Existing native fork-aware threshold behavior already retains8/32 and historical committee sizes.",
+    "limits": "Request and block operation lists already use bounded ProgressiveVariableList. Native aggregation bits and mainnet native attesting indices still need exact SSZ-boundary qualification; current runtime rejects oversize independently.",
+    "exit": "EIPXXXX labels become EIP8531; selected request layout unchanged in this comparison.",
+    "genesis": "Do not change the already used genesis/profile or its signer histories.",
+    "whole_network_and_latest_ssz_conformance_accepted": false
+  }
+}

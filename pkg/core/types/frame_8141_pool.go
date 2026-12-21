@@ -23,6 +23,23 @@ func (tx *FrameTx8141) ValidationPrefix8141WithExtensions(timestamp uint64, exte
 }
 
 func (tx *FrameTx8141) validationPrefix8141(timestamp uint64) (int, error) {
+	if tx.HasDependencyFrames8288() {
+		logical, indices := tx.WithoutDependencyFrames8288()
+		end, err := logical.validationPrefix8141(timestamp)
+		if err != nil {
+			return 0, err
+		}
+		end = indices[end]
+		var execution, state uint64
+		for _, f := range tx.Frames[:end+1] {
+			execution += f.Limits.Execution
+			state += f.Limits.State
+		}
+		if execution > 100000 || state > 500000 {
+			return 0, errors.New("EIP-8288 validation prefix exceeds declared work budget")
+		}
+		return end, nil
+	}
 	if tx.proof12714 {
 		return tx.validationPrefix12714(timestamp)
 	}
@@ -41,6 +58,9 @@ func (tx *FrameTx8141) validationPrefix8141(timestamp uint64) (int, error) {
 }
 
 func (tx *FrameTx8141) validationPrefixBase8141(timestamp uint64) (int, error) {
+	if len(tx.Frames) == 0 {
+		return 0, errors.New("Frame validation prefix is missing")
+	}
 	start := 0
 	if tx.Frames[0].Target != nil && *tx.Frames[0].Target == FrameExpiryVerifier {
 		frame := tx.Frames[0]
@@ -109,6 +129,14 @@ func (tx *FrameTx8141) validationPrefixBase8141(timestamp uint64) (int, error) {
 // ValidationDeployIndex8141 skips the protocol verifiers. Call only after
 // ValidationPrefix8141 has accepted the grammar.
 func (tx *FrameTx8141) ValidationDeployIndex8141() int {
+	if tx.HasDependencyFrames8288() {
+		logical, indices := tx.WithoutDependencyFrames8288()
+		index := logical.ValidationDeployIndex8141()
+		if index < 0 {
+			return -1
+		}
+		return indices[index]
+	}
 	if tx.proof12714 {
 		n := tx.ProofCount12714()
 		logical := *tx

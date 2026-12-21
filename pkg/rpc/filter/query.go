@@ -28,6 +28,7 @@ const FilterTimeout = 5 * time.Minute
 // across positions, OR within each position. An empty (or nil) position
 // is a wildcard that matches any topic value.
 type FilterQuery struct {
+	BlockHash *types.Hash
 	FromBlock *uint64
 	ToBlock   *uint64
 	Addresses []types.Address
@@ -36,6 +37,9 @@ type FilterQuery struct {
 
 // MatchFilter tests whether a log matches the given query criteria.
 func MatchFilter(log *types.Log, query FilterQuery) bool {
+	if query.BlockHash != nil && log.BlockHash != *query.BlockHash {
+		return false
+	}
 	if len(query.Addresses) > 0 {
 		found := false
 		for _, addr := range query.Addresses {

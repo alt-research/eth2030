@@ -43,7 +43,7 @@ func TestPrivateXMSSLocalFailureSurvivesCaughtCallAndOverrideMap(t *testing.T) {
 
 func TestPrivateXMSSMalformedInputAndUnderfundedCallDoNotRequireBackend(t *testing.T) {
 	evm, _ := newEIP2929EVM(types.Address{19: 1}, types.Address{19: 2})
-	p := pqRequestXMSS{evm}
+	p := pqRequestXMSS{evm: evm}
 	output, err := p.Run(make([]byte, 2467))
 	if err != nil || len(output) != 32 || new(big.Int).SetBytes(output).Sign() != 0 || evm.LocalFailure() != nil {
 		t.Fatal(output, err)

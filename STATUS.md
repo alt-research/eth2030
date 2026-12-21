@@ -1,3 +1,445 @@
+## EIP-8288 master integration (2026-12-21)
+
+The integration starts at master `d5d0f35e`. The four merge commits landed on different parent branches. Each is now an ancestor of the same review branch.
+
+| PR | Merge | Contribution |
+| --- | --- | --- |
+| #199 | `b5e1b07e` | Independent remote proving, local verification and peer recovery |
+| #200 | `959cc438` | Bounded verifier admission and cancellation |
+| #201 | `8199ec9f` | GPU proof audit tools and public SDK022 fixtures |
+| #204 | `c684ce3d` | Opt-in HTTP v5 incremental preparation and exact selection |
+
+PR #202 closed without merging. Its replacement #203 and the #205 workflow update arrived through #199. Before updating these trackers and the two site receipts, all 6,078 entries in the integrated tree matched #204 plus the five image workflow files and the fifteen paths from master #206. The package tree matches the [PR 204 qualification](docs/reviews/pr-204/STATUS.md). Public8288 #209 stays separate and in draft.
+
+The local EL build and 58 targeted Go test events passed, along with 18 audit-tool cases and six image workflow tests. The EIP tracker found all 425 referenced paths. The static site build and export assertions passed. The Hegota A and E inventories now include the two updated site files from #206. Group E was regenerated using the original complete PR 204 log with an identical package tree. The original [native qualification](docs/reviews/pr-204/RECEIPT.json) and [operator requirements for v5](docs/designs/eip8288-gpu-service-v5.md#companion-service-compatibility) still apply. No new sustained GPU, public network or devnet result is claimed.
+
+## 2026-12-10: Incremental third-party GPU service integration
+
+Added explicit HTTP v5 node selection, binary public-material presence/upload,
+asynchronous jobs and bounded two-job proving. Admitted signatures are staged
+before proving, with sixteen-input or400-ms preparation, verified recursive
+parents and exact selected-set pruning. Local SDK proof/header verification,
+CPU/v3/v4 paths, immutable histories and all expected roots are preserved.
+Normal v5 result release uses two owned workers and a bounded queue, keeping
+cleanup outside local proof verification. Strict v5 response arrays reject silent
+fixed-array padding/truncation; legacy codecs and defaults remain unchanged.
+Own review also reproduced a builder-only partial-cache bypass: an exact cached
+statement could hide a remaining unknown raw witness. The new fast path now
+requires one child and no remaining raw inputs. Its regression fails before the
+fix and passes after it; genuine SDK coverage is included in the native campaign.
+
+Affected dependency8288, txpool, node and CLI suites pass under the race detector;
+local node build and vet pass. Real external CUDA plus the separate pinned SDK
+verifier pass logical256-input composition, incremental staging, parent lineage,
+subset pruning, invalid redundant witness, cached outage and wrapper/header
+controls. A real Node additionally admits raw mode0 over RPC, prepares it and
+publishes a locally verified exact mode1 round. GPU service release suites and
+real HTTP campaigns exercise both CUDA and CPU-only producers.
+
+The provider adds tenant quotas, public content adoption, exact-work coalescing,
+bounded work units and separate client/backend cancellation. The measured
+41a69499 provider completes all91,500 dependencies at25/s over3,660seconds,
+including60seconds warmup, with zero failures. All five-minute windows and the
+final-thirty-minute backlog pass; leaf P99 is452.3ms and final closure P99 is
+1,110.4ms. The50/s attempt misses deadlines and is stopped as unqualified.
+Keep prior public failures and successful evidence intact; current-candidate
+hour campaigns were stopped at the user's request. Physical T4, WAN and
+full-devnet acceptance remain separate. No hosted CI wait.
+
+The currentc553bb3e provider removes whole-batch waiting with four bounded,
+ordered private credits, retaining both two-child batch/coordinator and CPU
+paths.24 scheduler/HTTP cases,4 full-duplex/stream lifecycle cases and12 genuine
+CPU/GPU cases pass, including native cache-miss repair, eight fresh leaf jobs,
+cross-tenant output-quota isolation and expired-work pin retention. The actual
+EL/provider pair passes all three native SDK/node controls. A50/s180-second
+pilot improves to8,846 of9,000 completed dependencies, but still misses deadlines;
+it is not qualified. Thread comparisons also fail50/s. The current25/s run is stopped at about47minutes
+with70,575 recorded completed dependencies, no failure rows and470 saved finals;
+leaf P99 is644.2ms and final P99 is1,047.1ms. It is not hour-qualified; the
+subsequent50/s hour was not run. Owned processes stop and GPU returns to0%/17MiB.
+Incomplete or failed prior phases remain unqualified and their evidence stays
+retained. No fixture root, guest, key, signature scheme or history was changed.
+
+Quantitative reassessment finds689/720 leaf jobs within one second and16/30
+final sets delivered in the16-thread50/s short trial. Finals are per-tenant:
+150 claims at25/s and300 at50/s, rather than one full global300/600-claim block.
+The harness propagates failed leaf futures without a final-budget recovery;
+this is not a measured chain block failure rate. Full-block handoff, burst,
+endurance and physical T4 gates remain open. No new load was started.
+
+Publication: [EL PR204](https://github.com/alt-research/eth2030/pull/204) targets the unmerged PR201 branch. [GPU service PR8](https://github.com/alt-research/leanVM-gpu/pull/8) targets the unmerged PR7 branch. Both feature branches are pushed to `alt-research`, with English descriptions, independent verification controls and explicit50/s/full-block qualification gaps. No dependency is merged and no hosted CI completion is assumed. The local/80 validation receipts above remain the evidence for this publication.
+
+## 2026-12-09: Cloud RC2 published and final retained-history checks passed
+
+All four public repositories now expose immutable annotated
+`pq8288-devnet-20261209-rc2` tags. Remote peeled commits are verified, three fresh
+checkouts and both Dora gitlinks match, and the remotely fetched EL passes all102
+operator tests normally and under -O. `native_network.py` and the complete scoped
+script inventory are available in the EL tag; default protected branches are
+not rewritten. [Published refs](docs/operations/cloud-native-pq8288/published-tags.json)
+and [checkout/test receipts](docs/operations/cloud-native-pq8288/checkout-verification.json)
+record the exact sources. RC1 remains immutable and superseded.
+
+After the binary repair both peers actually finalize83→87. The final complete
+cold DB check preserves all2,203 previous immutable signed roots/reservations
+within2,416 current records; all17 fences and genesis/key/range bindings remain
+and counters advance. The builder journal's current checkpoint and live body
+hashes match its actual SQL commitment;16 now-finalized old plans are legitimately
+pruned while permanent signature history remains. The first new observer's
+incorrect immutable-manifest/body-filename assumptions and the initial12-minute
+finality timeout are preserved and explained in the live report. No expected
+root, stored checkpoint or history is edited. The network resumes successfully
+with both peers finalized87. Full hosted CI/cloud/fault-lifecycle acceptance
+remains false and no PR/protected merge is claimed.
+
+## 2026-12-09: RPC/display repair deployment and cloud RC2 preparation
+
+The [expanded live report](docs/reviews/draft8288-runtime/native-rpc-audit-20261209/README.md)
+records382 after-repair EL requests and50 Engine requests passing,16 unchanged
+independently verified historical proof replies, all18 actual nonempty native
+PQC blocks with genuine SDK controls,20 original transaction IDs,71 unchanged
+original downloads and exact8-seat historical PTC membership. The final Dora
+image85ab9f5c passes222 surface probes and all18 corrected native overviews;
+19 intentionally invalid, disabled or unsupported routes remain classified.
+Native settlement is explicitly unindexed, rather than a false0% / Below-quorum
+verdict. A fresh proposer and PTC696 pass genuine SDK controls after restart.
+
+A complete14,310-entry stopped snapshot precedes the guarded EL upgrade; actual
+Go executable revisions and both SDK binary hashes are verified. The first Dora
+backup-directory failure is repaired and reproduced in regression controls.
+All102 operator cases pass normally and under -O;1125 RPC,1091 Engine/backend
+and391 Dora affected race test events pass with0 failures/skips. Actual EL and
+Dora images build, and affected vet passes. New checkpoint advancement after
+this restart is still being observed; final network/CI acceptance remains false.
+
+The corrected cloud handoff targets immutable `pq8288-devnet-20261209-rc2` tags
+in all three service repositories and the exact native Dora dependency. RC1 is
+retained. The test inventory includes60 scoped files and SHA256, with full
+original fixtures retained in the repository. Source tags do not bypass PR,
+review, exact-head CI or actual cloud-host qualification.
+
+## 2026-12-09: First Dora-upgrade directory repair
+
+The actual stopped retained campaign exposed a first-use operator error:
+`upgrade-dora` assumed `backups/` already existed. The complete14,310-entry
+snapshot and successful EL identity replacement remain preserved; the failure
+occurred before changing Dora metadata or starting services. The operator now
+creates the private backup parent and rejects symlink/non-directory parents.
+Both original running/stopped upgrade regressions now start without that parent;
+new unsafe-parent controls preserve identity. All102 operator tests pass normally
+and under -O. RC1 remains immutable; the corrected cloud candidate will be RC2.
+
+## 2026-12-09: Cloud source handoff and versioned test inventory
+
+Added an [English cloud handoff](docs/operations/cloud-native-pq8288/README.md),
+machine-readable component/profile manifest and60-file scoped script/hash index.
+The source candidate uses the common tag `pq8288-devnet-20261209-rc1` across
+alt-research/eth2030, jiayaoqijia/lighthouse, jiayaoqijia/dora and the exact native
+Dora codec dependency fyInALT/go-eth2-client. Protected default branches are not
+rewritten; the EL branch includes current upstream master17686e10 without a
+source-tree change. The native scripts were absent from remote EL master and the
+Dora native gitlink was unpublished; publishing the candidate fixes source
+availability rather than asserting final acceptance.
+
+All101 operator tests pass normally and under -O. RPC/Engine-backend/Dora race
+runs pass1125/1091/390 test events respectively, including subtests, with zero
+failures/skips. The cloud document distinguishes fresh genesis, exact recursive
+gitlinks, a cold build from an optional qualified-local-SDK RPC repair, local
+results from hosted CI, and original runtime gates still open. No cloud image
+registry or multi-host deployment is claimed by a source tag.
+
+## 2026-12-09: Expanded live RPC and explorer audit (repair qualification)
+
+The retained native network was queried through both ELs, authenticated Engine
+and both CLs. The initial EL matrix contains382 requests;34 full transaction
+contexts have matching transaction/receipt/block relations and peers. Sixteen
+account/storage proofs independently verify against actual historical header
+state roots. Positive CL endpoints and exact historical state/PTC routes work.
+
+Observed defects are addressed with regressions: strict address/hash/storage
+validation, EIP234 exact-block log filtering, actual gas-weighted historical fee
+rewards, JSON-RPC envelope/ID/notification handling, and Engine unknown-payload
+error propagation from the real cache backend. No expected root or original
+assertion is changed. Old incomplete RPC mock bodies and abbreviated filter
+inputs now provide the valid data their existing assertions require.
+
+Dora separately repairs native mode5 overview wording and exact-root historical
+PTC membership. Local RPC race and Dora affected-package race tests pass. A
+stopped-snapshot/source/SDK-bound EL replacement command and source-bound Go-only
+image build preserve the already qualified cryptographic executables. Live
+replacement and after-repair acceptance are still pending at this commit; final
+hosted CI and remaining IL/lifecycle gates remain open.
+
+## 2026-12-09: Resumed native devnet verification and recovery
+
+The [live reverification report](docs/reviews/draft8288-runtime/native-reverification-20261209/README.md)
+records actual current-network checks: all11 original transaction cases and all3
+multi-dependency cases revalidated;10 fresh paired wrapper rejection groups and3
+fresh semantic rejection groups pass. A new mixed mode1 wrapper succeeds with2
+transactions at slot592; a new two-claim mode0 transaction succeeds after full
+recovery at598. Real recursive proofs, original wires, both EL receipts/state,
+header/MPT and SDK controls remain mandatory. No expected roots were changed.
+
+Three historical and2 fresh native IL signatures pass independent roots and
+genuine SDK controls. Three original two-claim materials pass actual Engine
+verification on both ELs; damaged proofs return false. Both-observer PTC581/604
+and external builder576 pass original-message SDK controls. Dora's222 surface
+requests have no transport/JSON/template errors; all19 non-200 responses are
+classified, valid API parameters return200, and17 canonical blocks plus3 new
+transaction pages pass detailed original-material checks.
+
+All9 services were cleanly stopped. The complete9,265-entry snapshot was verified,
+the original tree preserved, and an exact copy restored into the original empty
+path. All1,350 native signing reservations and17 independent fences matched
+before restart; every old signed root remains and counters/fences advance
+monotonically. Rolling block/attestation indexes prune normally; each removed
+root remains in both permanent native tables and retained lower bounds cover it.
+Post-recovery finalized epoch advances72 to75 on both CLs; the external builder
+is selected at616–619. Independent pinned pyspec state roots and genuine proposer
+authentication also pass after recovery.
+
+Fixed one observed host-operator defect: aggregation readiness503 previously
+aborted the whole status query. Status now reports unavailable/unverified while
+retaining EL/CL progress; strict startup/workload/authentication/identity checks
+remain unchanged. A fresh real recursive union reproduces82 such probes and
+then returns ready with its proof SDK-verified. All39 native operator tests pass
+normally and under -O, with no skips. Shipping binaries, SDK and prover settings
+remain unchanged. Forced live IL omission/EMPTY, missed-package Req/Resp cold
+fetch, remaining lifecycle/fault coverage and final hosted CI/PR gates are still
+open; whole-network/all-CI acceptance remains false.
+
+## 2026-12-09: English independent native PQC/8288 operator guide
+
+Added [the English operator guide](docs/operations/our-native-pq8288-devnet.en.md)
+for our own network: frozen source archives and exact Dora submodule gitlinks,
+sequential shipping-image builds, fresh keys/genesis, both EL/CL/VC pairs,
+mandatory authenticated aggregation, real builder registration/activation,
+mode5/wrapper and PROOF workloads, PTC/PQ IL/Dora checks, finality, safe resume,
+complete stopped snapshots/recovery, and CL/Dora upgrades. The native tooling
+README and current plan now point to this guide; historical profiles remain
+documented separately.
+
+Cross-checked commands against local implementations. All 31 Bash blocks pass
+`bash -n`; all 9 embedded Python programs compile; all 30 local links/anchors
+checked across the guide and updated entry points resolve. Recovery output stays
+outside the stopped inventory, and Dora upgrade verification handles unchanged
+images and stopped campaigns. Historical results and remaining runtime/CI gates
+are explicit. This documentation-only task did not rebuild images, start/stop
+services, submit workloads, or resume paused integration testing.
+
+## 2026-12-08: Real read-only retained-storage regression coverage
+
+Three original freezer read-only tests previously opened empty directories and
+converted missing-table errors into platform skips. They now create/write/close
+the real freezer and reopen it read-only. Original write/prune/compact rejection
+assertions remain unchanged; retained header reads are also verified.
+
+The full rawdb package passes299 top-level cases normally and under race
+detection on macOS. Its one original case-sensitive alias fixture is executed
+on Linux together with the three changed tests:4 passes,0 skips/failures. All300
+unique original cases therefore execute. No production code or expected root
+changes. See readonly-regression-coverage.json for source hashes and exact logs.
+Whole native builder lifecycle, own full devnet and hosted CI remain separate
+open acceptance work.
+
+## 2026-12-08: Latest8141 zero PROOF flags and original VM fixture recovery
+
+The explicit d44d2fd4 reserved-nonce revision now requires PROOF flags0, including
+its keyed-nonce composition. Earlier claims/keyed profiles retain COMMIT flags
+and unchanged witness/signing/hash semantics; validation never rewrites bytes.
+All5 original latest vectors and prior fixed commitments remain unchanged.
+The source's general arbitrary-body prose conflicts with its recognized-prefix
+text and explicit structural rule8 prohibiting later VERIFY. Keep that precise
+public restriction; general consensus/private IL processing remains separate.
+
+The8 affected packages pass3593 normal and3593 race top-level cases. The47
+original VM fixture tests missing from this checkout were not counted as passes:
+all49 fixture files were recovered from the exact read-only geth gitlink into an
+isolated directory, then all47 original test names and1823 subcases passed in
+both normal and race using freshly compiled test binaries. No reference/vector
+bytes or expected gas/roots changed. An obsolete ECRECOVER ValidKey exclusion
+was removed: EIP2 requires high-S support and the runtime already implemented it.
+Original ModExp vectors exposed10 real failures from reversed Mul64 high/low
+assignment for long exponents. Correct arithmetic retains overflow/allocation
+protections; word-boundary/zero-head/overflow tests and original oracles pass.
+
+Total3640 unique top-level cases executed, no unexecuted original skipped tests,
+no new skips. Vet and a local node build pass. Exact source/fixture hashes, the
+original failures and final logs are in latest8141-proof-flags.json. This is not
+whole-devnet acceptance. Native latest wallet/aggregator flags0 generation,
+remaining scheduler/performance, real builder/request/VRF lifecycle, Dora,
+shipping releases and hosted CI remain open.
+
+## 2026-12-08: Full-material Engine HTTP capacity and timeout correctness
+
+A real HTTP transport case now carries52,948,120 bytes:16 maximum canonical
+original IL material tuples, near8-MiB transaction data and a1-MiB final proof.
+Explicit64-MiB capacity admits the complete request and exact-limit streamed
+JSON; known-length and chunked over-limit requests never reach execution.
+All material/proof/request bytes survive. The transport double deliberately
+uses opaque proofs and is not native cryptographic acceptance. General5-MiB
+node defaults remain unchanged; all own-network producer/observer EL commands
+now explicitly configure67108864 bytes, with deployment controls and runbook
+verification. Simultaneous theoretical BAL/request maxima remain a later gate.
+
+The original timeout regression exposed a real independent-timer race: handler
+cleanup could cancel backend work before its deadline fired. The handler now
+waits on one work context, preserving deadline versus caller-disconnect cause.
+Original deadline assertions pass50 repetitions. All218 Engine tests pass
+normally and under race, no skips;14 deployment controls, vet and shipping node
+build pass. Native-il-body-capacity.json retains source hashes, initial errors
+and all final evidence. Production8-second timeout is unchanged; the capacity-
+only test uses an explicit60-second local budget for race-instrumented JSON.
+Complete native producer/network/builder integration, actual performance and
+own full devnet/hosted CI remain required before PR.
+
+## 2026-12-08: Native IL material service production
+
+The explicit native profile now exposes separately negotiated producer/verifier
+Engine methods. A complete mode1 wrapper enters the actual public pool through
+SDK verification; the producer selects it using exact retained authority and
+exports the original complete IL tuple. The actual Engine HTTP endpoint
+reverifies that output. Completed malformed/false statements return false;
+local SDK, entropy, head-change and caller availability errors remain errors.
+
+Native selection keeps independent key sets and nonce predecessors together,
+while the default7805 policy still excludes Frames. HTTP disconnect and Engine
+request deadlines cancel new native service work without a shared context field.
+All667 top-level race tests across four affected packages and all33 genuine
+native backend tests pass without skips. Vet and the Linux/arm64 node build pass.
+The native-il-service-component.json receipt retains all attempts and source
+hashes. No existing expected roots or test exclusions changed.
+
+This is not complete native devnet qualification. The actual single-wrapper
+producer subcase took about4.9 seconds, so a one-second aggregation SLA has not
+been demonstrated. Global pool/round16-dependency capacity must become bounded
+multi-wrapper scheduling while individual wrapper limits stay intact. Native
+CL signed package intake/cold retrieval, external builder coverage/process,
+remaining prefix shapes, paired request lifecycle, Dora and full own-network /
+exact-head hosted CI gates remain open.
+
+## 2026-12-08: Complete-material native Engine IL checkpoint
+
+The native Engine now verifies complete original IL proof packages and binds
+exact transaction wires through payload import, FCU build IDs, immutable async
+builds and retained payload completion. V2 is negotiated separately from the
+older five-argument private method. Native satisfaction-cache version1 is
+independent of historical7805 version4 and survives finalized compaction.
+
+A real SDK campaign builds a nonempty aggregate solely from IL material with
+an empty pool, verifies its proof and imports it. VERIFY uses transaction-end
+state and authenticated block ancestry; EXEC failure cannot excuse omission.
+Both gas dimensions, missing material even for an included transaction, nonce,
+VERIFY failure, state/ancestry errors, cancellation, pending native verifier
+outage, fresh backend recovery and old compact-cache resubmission are tested.
+Public-pool rules and every historical7805 Frame/blob exclusion remain intact.
+
+All 860 affected top-level race tests in six packages and all33 native backend
+tests pass without skips. Vet and a real local node build pass. Evidence is in
+native-il-material-engine-component.json. Initial integration failures remain
+recorded; no frozen expected root or test exclusion changed.
+
+This is not whole-network acceptance. General Frame shapes beyond the current
+prefix evaluator fail locally rather than falsely satisfying ILs. Native CL
+self-contained package signing/intake, cold retrieval, producer API, external
+builder selection and process, paired request lifecycle, Dora, final shipping
+regressions, complete own devnet and exact-head hosted CI remain open.
+
+## 2026-12-08: Authenticated native CL IL component is committed
+
+Local CLf6ffc5592 connects SDK0.22 IL signing/store/gossip/ReqResp/REST/SSE,
+separates valid-wire limits from content equivocation, and fixes the legacy-only
+Heze entry gates using an explicit private native IL policy. The real HTTP test
+executes successfully; a prior zero-case selection and actual production-gate
+failure are retained as insufficient/failed attempts. CI requires named cases.
+Shipping cargo check and346 component tests pass with no ignores; both independent
+oracle checks preserve52 frozen native vectors. Existing private aggregation and
+all historical schemas/signers remain intact.
+
+The audit also confirms that the native four-parameter newPayload path omits
+IL verdicts. Native payload attributes alone do not close this end-to-end gap.
+An explicit private Engine composition, real external builder/coverage/proof
+material, native EL1556-byte preregistration/exit and fixed-root VRF window
+recovery remain required. The CL component image is not deployment qualified.
+No new persistent network or review-ready PR is claimed. Finish these gates,
+then run the complete own devnet, shipping regression and exact-head CI.
+
+## 2026-12-08: Latest PQ registration boundary audit
+
+Pinned PQ780d3d1f removes legacy validator/builder PQ-registration processing
+after activation while retaining those lists in the request commitment and
+bounds. The CL native branch already matches this rule. Remaining native EL
+work targets actual SDK0.22 preregistration/deposit/exit, with real positive and
+negative contract/VM/runner tests. Pre-PQ Heze registration and private bounded
+VRF material must not be confused with a post-PQ identity-refresh mechanism.
+Full VRF window material/readiness and recovery remain an explicit producer
+qualification item; old pinned profiles and roots remain unchanged.
+
+## 2026-12-08: CL SDK0.22 producer component qualification
+
+CL local commit1e1389574 connects real native VC startup/material/fenced global
+counters, explicit offline keygen/unused init and typed validator duties.
+69+2 slashing,23 store,10 lcli,7 genesis and108 service tests pass with no
+ignored tests; both shipping binaries link/start and52 independent native
+fixtures remain unchanged. Source/binary evidence and private signer operating
+steps are retained in the CL repository. This EL commit changes tracking only.
+
+Native PQ IL and external builder, the actual1556-byte EL request/PoP contract
+path, VRF refresh/history and final lifecycle/observability acceptance remain
+open. No new persistent devnet or review-ready PR has been started. Complete
+these gates before the full private network with its8288 aggregation service,
+then exact-head CI. See SDK022-PRODUCER-PQ-IL-GATES.zh-CN.md.
+
+## 2026-12-08: Bound and prioritize retained mode5 round materials
+
+Round construction preserves the complete active ID set while selecting only
+sources that add a required claim. Previous aggregate material is first, with
+exact-keep pruning. Verified peer inputs are ordered by marginal newly covered
+active transaction count, recomputed after each selection; local user objects
+follow declared transaction priority fee order. Shared claims no longer send
+redundant signatures or children into the prover. At most sixteen useful
+sources are needed for the configured legal active claim set.
+
+Peer ingress marks an immutable sealed copy only after native verification.
+RLP, transaction IDs and proof scope remain unchanged. Subsets keep the complete
+origin. Revalidation retains local provenance; cold journal replay re-verifies
+original bytes and starts without peer priority. This metadata cannot create
+verification authority. New controls cover dynamic overlap, own/peer/user order,
+fee order, independent output ownership, source mutation and pool revalidation.
+The real SDK campaign still requires the whole active set and expired-claim
+pruning, including recovery from a pruned own aggregate with a peer aggregate.
+
+All affected dependency/txpool/node race suites, vet and CLI builds pass. This
+is a component checkpoint, not a one-second completion claim or final network
+qualification. Queued versus includable-state boundaries, churn/reorg, full
+performance and the remaining CL/PQ IL/builder/Dora gates stay open. No new
+persistent devnet or feature PR has been started.
+
+## 2026-12-08: Real mode5 stored-key wallet component and current CL signer
+
+The separate `framewallet.DependencyRuntime8288()` scans raw mode5 declaration
+frames for scheme0x10, a zero message and the complete nonzero stored authority.
+It preserves the old HASCLAIM runtime bytes and shares authenticated SENDER
+self-call rotation commands. Ordinary tests cover primary/recovery, later and
+unrelated declarations, wrong key halves, explicit messages, zero disabled
+recovery and missing/unsigned authority with no state/fee/nonce changes.
+
+A mandatory native component signs this transaction's actual canonical hash
+with the public qualification SPHINCS key, verifies its direct wrapper, executes
+key rotation, proves the exact dependency set, and replays through genuine block
+proof coverage to the identical state root. Changed transaction bytes cannot
+reuse that authority. No persistent devnet is started. The offline public-only
+fixture helper accepts no secret and adds no signing action to worker IPC/HTTP.
+The native qualification script now includes core/execution; missing inputs fail.
+All execution/framewallet race tests and the genuine native wallet control pass.
+Production key tooling and full devnet/CI qualification remain open.
+
+CL commit96356206a independently preserves old SDK/2404-byte/BLS types and adds
+real SDK0.22/1556-byte verification/signing, strict dual-family dependency pins
+and commit-before-crypto counter adapters. Its local release component checks
+pass; latest fork/state/PTC/producer and authenticated PQ IL/builder remain open.
+See the current gap audit; no final-acceptance row is promoted by this checkpoint.
+
 ## Bogota devnet-3 composition and retained PQ recovery (2026-12-06)
 
 Implemented the merged PROOF/keyed-nonce/ASSERT/recent-root combination with an
@@ -1817,3 +2259,612 @@ and all60 mandatory E consumers in11 complete native packages pass. Source
 records were regenerated from the actual3680-pass JSON log, retaining the six
 existing opt-in external campaigns and immutable prior qualification. No
 checker, test skip or expected consensus root changed; final hosted CI reruns.
+
+2026-12-08: Started complete latest8288 runtime integration in an isolated
+worktree based on6857cca5, preserving the private profile and pending PR198.
+Priority: mode5 and exact native statements, full wrapper admission/ownership,
+then actual scheduling, PQ IL/builder and source-bound local full-node gates.
+Public presets remain disabled until the explicit experimental profile is
+fully qualified. No original roots, source refs or tests are relaxed.
+
+2026-12-08 M1 foundation: mode5 has independent activation, strict1..256
+declaration/atomic rules, canonical owned dependency resolution, unchanged
+witness-bound identity, raw-declaration intrinsic/floor fees and no-call VM
+dispatch. New independent Python vectors include16/17/256 declarations and
+keyed-PROOF plus long zero ASSERT. They exposed a latest keyed execution-view
+mode inference bug, now fixed without changing any existing fixture. Complete
+core/types and core/vm normal/race suites pass. Public-prefix index/work tests
+include interleaved declarations and recent roots. This is not full-node
+activation: execution receipts, native header binding, wrappers and M3-M8 are
+still pending, and the new profile remains disabled.
+
+2026-12-08 M2/wrapper foundation: added an independently pinned SDK0.22.0
+protocol5/IPC3 worker without modifying the old protocol1 backend or upstream
+SDK. Genuine native direct/second/merge/prune/mixed/three-level proofs pass,
+including16 wrong-statement/VK/proof/claim controls. Go calls the actual worker
+and admits both complete direct and recursive wrappers; all six native stages
+pass on Linux arm64. The experimental digest/VK choice is explicit, not an
+official assignment. Header-only verification retains the mandatory deferred
+bytecode evaluation. Canonical bounded wrapper RLP, exact transaction-derived
+union, bounded hash references and sealed owned byte coverage are implemented.
+All six affected Go packages pass race tests. Source-bound public native hashes
+are in docs/reviews/draft8288-runtime/native-qualification.json. Hosted amd64
+and arm64 qualification is now mandatory in the existing PQ workflow, but has
+not yet run for this branch. Full RPC/P2P/journal/scheduler/IL/builder and local
+devnet acceptance remain pending; no complete-node or final-CI claim is made.
+
+2026-12-08 node integration checkpoint: independent genesis/SDK/VK recovery
+guards now select mode5 across processor, Engine payload reconstruction and
+proof-history storage. Unavailable native verification returns SYNCING rather
+than INVALID. The experimental eth_sendDependencyWrapper8288 RPC performs
+complete native verification followed by atomic pool/payer/nonce/capacity
+admission on a private staging pool; raw mode5 admission fails closed. Prefix
+execution and builders consume sealed exact-wire coverage. Builders consume
+retained recursive/direct material, prune to the final selection and locally
+verify the output; an exact retained aggregate is reused without proving again.
+Genuine SDK aggregate-only build and full state replay pass with equal roots,
+plus bad-proof and unavailable-verifier controls. The explicit permissionless
+fixture account isolates this plumbing and is not a qualified PQ wallet.
+Complete main-module tests, affected11-package race, vet and node build pass;
+no existing root or fixture expectation changed. Wrapper journal/recovery,
+actual peer scheduler, CL mode5 interoperability, PQ IL and full devnet/CI remain
+pending. The maintained CL still needs a separate profile-selected header digest.
+
+For the next independent genesis, the old51080 post197 campaign is cleanly
+paused: all11 services exited0 without OOM. Its complete stopped snapshot and
+native execution-volume exports are verified, including signing histories;
+independent APFS clones reclaim duplicate space without changing bytes or
+receipt hashes. The49080 primary CL health remains200. Original source data,
+volumes, keys, histories and images were not removed.
+
+Follow-up configuration review caught an XMSS request-bridge gate that still
+accepted only the old private profile. The independent mode5 fork now enables
+that same explicitly selected request verifier while retaining inactive and
+address-collision refusals. Normal/race config and VM suites cover the new gate;
+real registration/PoP and paired CL consumption remain part of M8 qualification.
+
+2026-12-08 wrapper recovery checkpoint: the independent genesis JSON loader
+now retains the new profile (the previous intermediate loader omitted it).
+Actual native SDK proofs pass HTTP wrapper admission, keyed-nonce simulation
+without live-state mutation and aggregate-only Node cold restart. The journal
+binds actual genesis/profile/SDK/protocol/VK, preserves complete original proof
+scopes when only a subset survives, and re-verifies originals natively before
+restoring individual eligible transactions. Corrupt checksums fail startup;
+durability failure leaves atomic pool reservations unchanged. Admission has two
+bounded native slots and256 active transactions, alongside the16-claim policy;
+complete resolved objects are size-checked before crypto. Targeted journal race
+tests pass, and SDK0.22 direct signatures interoperate with the existing pure-Go
+mode3 verifier. This is a recovery checkpoint, not scheduler/PQ-IL/devnet or
+hosted-CI completion; those acceptance gates remain open.
+
+2026-12-08 peer/scheduler checkpoint: independently negotiated dep5/1 binds
+actual genesis/network/profile/SDK/proof protocol/VK. One bounded native job
+builds exact all-active rounds; publication guards current eligibility, reuses
+ready aggregates and records missed one-second rounds. Raw ETH transaction and
+hash announcement paths cannot detach mode5 proof material. Per-peer knowledge
+changes only after successful writes;32 references, two recovery rounds, one
+pending retry, deadlines, rate and peer/memory budgets bound transport state.
+Genuine SDK direct-to-recursive and aggregate-only discard pruning pass. Actual
+two-Node RLPx propagation and full recovery after reference eviction pass.
+The first native run exposed duplicate-wrapper re-verification starving the
+single worker; exact sealed-object reuse fixes it, with state re-admission
+still mandatory after eviction. Full affected five-package race, targeted peer
+wire tests and shutdown/removal journal controls pass. Full deadline/reorg,
+PQ IL/builder, new devnet and final hosted CI gates remain open.
+
+Upstream review on2026-12-08 confirms8288 still7188434f but PQ is now97ce1a2d:
+SDK0.22,1556-byte XMSS, key-global durable leaf counter and smaller PTC. The
+updated addendum explicitly withdraws the previous IL offset5 proposal; those
+new schemas/signers require isolated implementation, not edits to old roots.
+
+2026-12-08 SDK0.22 XMSS primitive: the separate IPC3 worker now verifies the
+actual1556-byte signature leaf. A chosen-leaf check is available for binding a
+signing request; ordinary verification accepts the carried leaf, including the
+published leaf2781052441, and never assumes leaf0 or a slot-derived partition.
+The unchanged official consensus-specs97ce1a2d known-answer vector passes Rust
+and real Go subprocess verification. Wrong leaf/message/key/path, uint32
+overflow and historical2404-byte shape are rejected. The full existing native
+wrapper/direct/recursive/prune campaign passes with the rebuilt worker and Go
+race shape checks pass. Public inputs only: no signing keys or counter actions
+were added to the worker API. This does not activate new CL schemas, latest
+registration contracts or PQ IL; their integration and final devnet/CI remain
+required. Source/binary/log hashes are recorded in xmss022-qualification.json.
+
+2026-12-08 independent SDK0.22 service checkpoint: added the separate
+dependency8288-aggregator command, authenticated bounded /v3/proofs service,
+receipt/SDK/profile/VK health checks and distinct EL flags. Remote generation
+never replaces the local immutable verifier; genuine exact-prune generation
+passes, and an authenticated matching-identity service returning a malformed
+proof is rejected by local crypto. Service failure does not disable local
+verification. Actual Node startup with a separately owned service worker,
+RLPx wrapper/hash-reference recovery and aggregate-only cold replay pass.
+Service/CLI/node race tests, vet and both local binaries build successfully.
+Native package qualification is serial to bound proof-worker peak memory;
+all original tests remain selected. The old private service is unchanged.
+Source/log hashes are recorded in service022-qualification.json. Latest CL
+schemas, PQ IL/builder, real wallet and complete fresh-devnet/hosted-CI gates
+remain open, so no PR or full-devnet completion is claimed.
+
+2026-12-08 user ordering update: clean up previous devnets now, preserving
+complete keys/signing histories and evidence, then finish every8288 gap before
+starting the new full-network acceptance. No new persistent devnet has been
+started. The active49080 stack and the three paused stacks are being audited
+by exact Compose project/mount identities before runtime removal.
+
+2026-12-08 old runtime cleanup completed: all four old Compose stacks and three
+standalone recovery containers are removed (45 containers/four networks).
+Active signers stopped before the other services, including observer profiles.
+A new independent APFS-cloned primary snapshot verifies3388 entries and all
+three native EL exports; both primary histories preserve every previous leaf.
+All eight old signing databases pass integrity checks, retaining1091841 leaf
+reservations. Forty-five compressed runtime logs, original host data, keys,
+histories and prior backups remain preserved. All four primary runtime images
+also exist in the build VM, so the dedicated8GiB service VM and its verified-
+exported runtime data are retired. Only the build VM remains running; no new
+persistent devnet was started. Disk availability is now about14GiB. Evidence:
+docs/reviews/draft8288-runtime/old-devnet-cleanup.json. Finish all implementation
+and audit gaps before the next complete independent devnet acceptance.
+
+2026-12-08 IL/builder component checkpoint: native complete-IL proof validation
+is independent of the wrapper16-claim policy. Actual17-dependency IL, reverse
+nonce retry, direct/IL18-transaction merge, final16-transaction pruning and
+state replay pass. Coverage is exact immutable wire authority, not committee
+authentication or a mandatory-set verdict. Per-build sources also reach the
+async builder; payload IDs bind material scopes without changing absent-source
+IDs. Async deadlines now cancel work, terminal transitions are idempotent,
+replacements/evictions/stop cancel old generations and duplicate IDs have
+bounded order storage. Genuine remote native cancellation drains admission.
+Mode5 selects generic ETH proof-history transport separately from the private
+identity flag; actual body/proof download and native observer import pass.
+Main-module normal tests pass234 packages, affected race and local vet/build
+pass. Prior native runs are component evidence, not final devnet acceptance.
+Latest signed PQ IL, attester/Engine bridge, CL1556 schema and wallet remain
+open. The complete120-row gap audit is in docs/reviews/draft8288-runtime/;
+all final-acceptance flags remain false until the whole new profile qualifies.
+
+2026-12-08 latest PQ780d3d1f plan update: current PQ advances beyond97ce;
+PTC is now32/mainnet and8/minimal. The isolated CL worktree has component
+qualification for native1556-byte schemas, full state/block layouts, append-only
+storage/proof restoration, actual-fork thresholds and real SDK0.22/protocol5.
+All52 independent full reference encodings, original roots and component
+controls pass; this does not establish a complete producer or live node.
+The new plan explicitly requires a separately persisted, monotone recovery
+fence before SDK signing in addition to the committed counter adapter.
+Complete CL binary/runtime, signature pools/gossip/RPC, PQ IL/builder/Engine,
+EL SDK0.22 registration/PoP, performance, wallet tooling, Dora and whole-network
+qualification remain open. All120 runtime final-acceptance flags remain false;
+no new persistent network or review-ready PR was started. See
+PQ_780D3D1F_ADDENDUM.zh-CN.md and the updated gap audit.
+
+
+2026-12-08 SDK0.22 native producer component update: CL batch gossip, real
+protocol5 witness collection and nonempty proof-backed native block/envelope
+construction now pass full-signature state reprocessing. The native2-slot delay,
+indexed structural checks and16-attestation runtime limit are enforced. Network151,
+beacon-chain450 plus both explicitly executed isolated tests, state-processing101,
+slashing-protection62+2 and the CI-preset operation-pool44 tests pass. Full
+Lighthouse cargo check passes; actual release linking is still running.
+The recovery-fence primitive passes commit-before-SDK and rollback controls,
+but the shipping VC/cache/builder call sites remain open. The new detailed
+producer/PQ IL plan preserves native frozen SSZ roots and identifies the private
+Frame/IL composition. All120 final acceptance flags remain false; no new full
+persistent devnet or review-ready PR is claimed.
+
+2026-12-08 leanPCS feasibility review: pinned leanPCS main38432076 and open
+proof-frame PR15 bd670a91. Existing PROOF/HASCLAIM, pure execution, mode5,
+wrappers, service and cold verification provide reusable infrastructure; the
+native backend currently aggregates only leanSPHINCS, not PCS statements.
+Latest draft GF(2^128)/two-OOD/ZK-WHIR differs from the GF(2^192)/one-OOD
+prototype; the latter's actual PCS is not zero knowledge. The new assessment
+records source hashes, remaining FV/model boundaries, isolated profile/VK
+requirements and P0-P5 implementation/acceptance gates without promising a
+mainnet date. Existing PQ/private profiles and all final acceptance flags stay
+unchanged. No PCS implementation, new persistent devnet or formal PR is claimed.
+See docs/designs/eip8288-7188434f/LEANPCS-FEASIBILITY.zh-CN.md.
+
+2026-12-08 SDK0.22 native EL request component: separately selected
+`pq780d3d1f-xmss022-v1` freezes1556-byte request runtimes and a distinct
+private ownership domain. Real SDK verification reaches user transactions,
+FRAME, import, builder and RPC/tracing with local-failure rollback. All three
+roles pass admission/drain, cross-key/leaf/role/chain/credentials/VRF/width
+negatives and an independent Geth storage-root comparison. Complete native
+execution runs240 top-level tests with zero skips;7 affected ordinary packages,
+6 race packages, native Rust3, original six-stage/16-negative qualifier, local
+build/vet and exact compiler regeneration pass. Prior harness/environment
+failures and final logs are retained. Old request runtime/domain and frozen
+roots are unchanged. Production fenced request signing, paired genesis, CL
+lifecycle, Engine native IL verdict/external builder and complete private
+network/hosted CI remain open. No new persistent devnet or PR is claimed.
+Evidence: docs/reviews/draft8288-runtime/native-requests022-component.json.
+
+2026-12-08 native IL Engine component: explicit persisted `eth2030-pq-il-v1`
+selects private five-parameter `engine_newPayloadPqIlV1`, preserving proof/BAL/
+slot/all request lists and returning a separate VALID-only IL Boolean. Native
+IL uses FCU V5 and cannot bypass its view through four-parameter V7/proof-free
+V6 or legacy FCU V4. Fixed mode5 V8 capability advertisement and pending proof
+retention outside block RLP. Real SDK nonempty and available-empty proof
+restoration, missing/corrupt rejection, transaction-end replay and unsatisfied
+FCU pass. Four affected race suites run558 top-level cases; complete native
+backend32 and local build/vet pass. Old nil-backend capabilities and historical
+profile behavior remain tested. Dependency IL material/cold retrieval and the
+private Frame omission predicate are still open; unavailable material fails
+locally rather than falsely satisfying the list. CL paired production, external
+builder and whole private devnet remain later gates. No new network/PR claimed.
+Evidence: docs/reviews/draft8288-runtime/native-il-engine-component.json.
+
+2026-12-08 self-contained native dependency IL component: bounded canonical
+RLP `[transactions, deps_hash, dependency_proof]` now preserves full order,
+available-empty and immutable export independently of mempool wrapper policy.
+Native production reuses the builder's recursive merge/prune and re-verifies
+the exact complete IL statement. Real17-claim export/transport/reverification,
+proof/digest tampering, absence/outage, cancellation and wrong-profile checks
+pass;20 ordinary race tests and21 genuine-native top-level tests run with no
+failures/skips, and the client builds locally. Original wrappers retain their
+16-dependency policy. This does not connect signed CL IL packages, peer/cold
+retrieval or the private omission predicate yet; those and external builder/
+whole private network/final CI remain open. Evidence:
+docs/reviews/draft8288-runtime/native-il-material-component.json.
+
+
+## 2026-12-08: Latest8141 reserved empty nonce_keys
+
+Pinned Dec7 EIP8141 d44d2fd4 and all5 original new vectors separately. An
+independent genesis schedule selects its reserved-empty seven-field base layout
+without enabling8250 behavior. Historical6-field, existing keyed/private profiles,
+old vector bytes and expected roots remain unchanged. Real PROOF/HASCLAIM and
+account nonce execution, denied8250-only introspection, rollback/payment/replay,
+public admission, RPC/P2P/Engine/reorg/disk restart and persisted-rule refusal
+pass. All8 affected package normal/race runs pass3868 top-level tests each;
+existing missing-reference/opt-in skips are listed explicitly in reserved8141.json
+and are not counted as passes. Vet and the shipping host CLI build pass. Final
+fresh native generator selection, complete regression inputs, whole-network and
+exact-head CI remain required.
+
+
+## 2026-12-08: Native IL complete consensus-prefix eligibility
+
+The native IL predicate now follows latest8141 through the first surviving payer
+approval, including arbitrary pre-payment calls, writes, ordinary reverts, atomic
+rollback, split sender/payment approvals and consensus-sized declared work. Public
+admission grammar/trace budgets and historical profiles remain unchanged. The
+normal fast path never executes the post-payment body. When a later VERIFY can
+invalidate the entire transaction, the Engine performs bounded complete consensus
+validation on a separate end-state sandbox: ordinary paid body reverts stay owed;
+only whole-transaction invalidity exempts the candidate. Local verifier/state/
+ancestry/timeout failures remain unavailable. No simulated fee/nonce/write persists.
+
+Native verdict version2 revalidates retained version0/1 packages and refuses old
+compact FULL authority without original views. All625 affected top-level tests
+pass normally and with race, zero skipped; all33 native backend tests pass with
+genuine SDK material, including actual payload verdicts. Vet and Linux ARM64
+shipping link/startup pass. The version stamp is still unknown, so this binary is
+a component artifact. No old expected root was edited. See
+docs/reviews/draft8288-runtime/native-il-consensus-prefix.json. Latest8141 public
+prefix/body policy, complete own-network/CL/builder/performance and final CI gates
+remain open.
+
+## Native builder completion plan refresh
+
+Rechecked latest PQ head030fb90a against780d3d1f: only three transition test
+pre-state setups changed, with no production schema/PTC/builder rule changes.
+EIP8288/8141 remain7188434f/d44d2fd4; the latest released SDK remains9d84a9bf.
+The updated producer/IL gate document records completed CL component checkpoints,
+standalone-builder qualification and exact deployment build gates, remaining
+round scheduling/resource/performance work, and confirmed Dora2404/native-profile
+and legacy launch-runner gaps. Existing private implementations and roots remain.
+No new persistent devnet or review-ready PR starts before these gates close.
+
+## Reusable native worker transport component checkpoint
+
+Added explicit framed-v1 worker sessions while retaining serve-one, old constructor
+behavior and retained node/service defaults. Each bounded slot owns a private
+hash-pinned child. Readiness warms the sessions; cancellation, timeout, broken
+framing/JSON/receipt and shutdown kill and Wait before reuse. Genuine negative
+verification replies keep their rejection meaning; malformed negative replies
+remain unavailable. Public IPC retains SDK0.22/proof5/IPC3 identity and adds no
+signing or secret input. Node/service flags explicitly select the new transport.
+
+442 distinct host cases pass normally and with race, plus four standalone Rust
+framing controls; vet and both host CLI links pass. An existing node help exit
+error was fixed and tested without initializing storage. Six original external
+fixture/live opt-ins were not counted as passes and remain later qualification.
+See native-worker-sessions-component.json. Actual framed SDK binary/proof/PoP
+acceptance and cold/warm timings remain open; no1000ms SLA or full-network success
+is claimed. CL exact-source shipping verification continues independently.
+
+## Genuine reusable SDK worker acceptance and launch priority
+
+Real SDK022 release compilation passes seven Rust cases and the complete selected
+EL/native campaign. Both the original serve-one and new framed node cases pass
+actual RPC, RLPx reference recovery and aggregate-only restart controls. Existing
+external opt-ins remain separately unexecuted. No roots or assertions changed.
+See native-worker-sessions-genuine.json for exact counts, source and logs.
+The user explicitly deferred prover optimization: current measured direct proofs
+are about3.12s and merge/prune about24s. These are recorded limitations, not a
+1000ms claim or blocker to functional devnet preparation. Functional scheduling,
+latest-profile launch, native explorer and whole-network acceptance continue.
+
+## Native mode5 bounded multi-round scheduling
+
+Separated retained standby from the sticky includable frontier. Each wrapper
+still has at most16 distinct dependencies and its original wire limits; the
+retained pool remains256 IDs/64MiB. Continuous arrivals no longer invalidate
+in-flight proofs. Removal, expiry, fee invalidation and replay/reorg changes
+prune the current frontier before a fresh one starts. Original future-nonce
+public admission and sender policy remain strict. Exact publication and durable
+crypto evidence are unchanged.
+
+605 top-level cases pass normally and with race;952 pass in the genuine SDK
+component image, including both actual RLPx native node transports. Six original
+external opt-ins remain separately unexecuted and are not passes. Affected vet
+and local node link pass. No expected root changed. The old global-capacity
+policy assertion was updated with explicit independent wrapper and retained-count
+controls because the policy now admits legal standby. See native-frontier.json.
+
+## Native private genesis and offline wallet component qualification
+
+Added a separate offline SDK022 stateless signing helper and Go operator CLI for
+fresh protected wallet seeds, explicit complete-IL/native-request genesis and
+latest mode5 or PROOF/HASCLAIM transactions. Fresh real keys pass actual native
+verification, pool admission and transfer for both scalar/keyed replay modes.
+Public-only EL genesis input reaches real03c95916 native lcli SSZ generation; its
+synthetic CL keys qualify format handoff, not active signing/finality. An initial
+VERIFY work-budget defect was fixed in the generator with unchanged public
+limits. ASSERT uses the latest mode4 assignment.
+
+The qualified component campaign passes Rust9, strict all-target Clippy, native
+Go regressions and operator/wallet race, with six original external node opt-ins
+listed separately.68 complete Python controls pass normally and under -O with
+the exact pinned dependencies. Source/log counts are in native-provisioning.json.
+No old root/fixture or prover parameters changed. The new native EL Docker recipe
+requires an actual clean source revision. The independent launcher/runbook owns
+all roles and histories, mandatory aggregation service and real builder
+preregistration/deposit/finality gates. Runtime source-bound image build, actual
+full provisioning, native Dora, complete new devnet and final CI remain open.
+
+## Native EL shipping image source and runtime verified
+
+Built the actual production image from clean committed347eb1b6 source, including
+all five node/operator/aggregator/worker/offline-signer executables. Embedded
+versions and OCI/source receipts agree on the exact full revision; Rust links
+resolve in the final Ubuntu runtime. A short isolated no-network container
+started the mandatory aggregator with the shipped framed-v1 worker, validated
+IPC3/proof5/SDK022/VK/worker readiness, and stopped normally. Image identity,
+source/binary hashes and original build/runtime logs are in native-el-shipping.json.
+This is shipping/component evidence, not full persistent-network acceptance.
+Prover optimization and the1000ms target remain deferred at the user's request.
+Native Dora and real full genesis/signers/builder/finality acceptance remain open.
+
+## First real native provisioning defect
+
+The first actual create run stopped immediately after generating wallet0:
+the script called verify.keccak (the imported module) instead of verify.digest.
+No genesis, CL signer history, chain or long-lived service was started. The
+address helper now calls the real digest primitive, validates key/role inputs,
+and has fixed public role-binding checks. All69 operations tests pass normally
+and with Python -O. Incomplete unused materials are retained before a fresh
+creation attempt; no existing key/history/fence is overwritten. Real complete
+provisioning and network acceptance remain open.
+
+## Actual native genesis prepared; explicit CL process entrypoints
+
+The fresh retry completed all16 validator keys, independent builder material,
+actual EL-to-CL genesis and all3 initialized signer databases/fences. Its public
+VRF file is16448 bytes. The first service start exposed another real deployment
+issue: the CL production image inherits a shell CMD and no entrypoint, so a
+Compose argument list alone cannot start it. BN and VC now explicitly invoke
+/usr/local/bin/lighthouse. An owned interrupted start can resume idempotently
+without initialization flags, database removal or fence rollback. The initial rerun passed69 controls; the interrupted-start test placement
+was subsequently corrected so that discovery executes it. Block/finality/builder
+acceptance remains open; the new genesis and signer histories are retained.
+
+## Real native network and independent live audit driver
+
+The fresh genesis and both EL/CL pairs plus both8-key VCs, mandatory independent
+aggregator and native Dora are running. Both CLs agree on genesis and have an
+actual connected peer; the execution engines are nonoptimistic/online. This is
+startup evidence only: the first native IL-duties requests exposed a remaining
+CL BLS-only key lookup, so complete IL/builder acceptance is not claimed yet.
+
+Added native_audit.py for actual nonempty mode5 blocks: unchanged opaque MPT
+wire, latest identifying hashes, private SDK022 key/message statement and25-field
+header are checked independently, then the exact shipped real SDK validates the
+proof and rejects corrupted bytes/changed claims. Actual native beacon-header
+signatures, carried leaves and changed-message rejection are also checked with
+the real SDK. The manual header merkleizer agrees with unchanged independent
+PQ780d3d1f fixtures. All74 operations tests pass normally and under Python -O,
+including the now correctly discovered interrupted-start test. Live audit output
+remains a separate required gate; dummy encoding fixtures are not live evidence.
+
+## 2026-12-09: Retain native genesis across actual CL repair
+
+The real independent network is not yet accepted: both CL nodes stay at genesis.
+IL duties require a missing BLS registry, while v4 production reports a misleading
+version error. All running services stopped normally and all three signer history
+quick_checks pass; the genuine builder preregistration signature and pending
+mode5 transaction remain available for retry without signing a new leaf.
+
+Add `native_network.py upgrade-cl`: require a stopped campaign, clean owned
+containers, complete original signer DBs, source-bound local image and matching
+actual source/SDK files. Record previous/replacement images and history hashes;
+replace only CL image references. No key, genesis, signing or initialization
+command runs. The runbook now uses the actual lighthouse executable entrypoint
+and documents repair/resume. All76 Python tests pass normally and with `-O`,
+including unchanged native root and d44 transaction-ID vectors. Prover optimization
+is deferred as requested; whole-network and final CI gates remain open.
+
+## Actual native mode5 audit worker invocation
+
+Both real ELs now confirm the same successful builder preregistration transaction
+in canonical block1, a3e410a5a67eab9ba73944542cce6cb64cb2f163a12038f320f696f4f88a19d1.
+The read-only SDK audit exposed a missing explicit `--serve-one` argument: the
+shipping verifier refuses unspecified transport. Add that argument and an exact
+invocation regression without weakening proof/signature checks. Live SDK
+acceptance and invalid-proof/statement controls remain mandatory.
+
+The explicit one-shot invocation reaches the real worker. Its documented serde
+PascalCase response spells the revision field `LeanVmRevision`; Go's existing
+case-insensitive IPC decoder had hidden the audit's case mismatch. The Python
+auditor now checks the actual wire key against the same pinned SDK, without
+skipping any version/profile/VK/result checks. Its invocation test uses the real
+wire spelling. Independent live cryptographic qualification is rerun below.
+
+## 2026-12-09: Genuine mode5 block audited; prover optimization deferred
+
+The source-bound native CL envelope repair now imports real execution on both
+ELs. Builder preregistration082fb021f87cdc3ddc5dc3f77241a6fb437ab4b0d5ae16837d2b022ed151f1bf
+is successful in canonical block1/a3e410a5a67eab9ba73944542cce6cb64cb2f163a12038f320f696f4f88a19d1.
+The independent audit verifies its actual164416-byte SDK proof, rejects corrupt
+proof and changed statements, recomputes the header/MPT/witness-bound ID, and
+verifies both CLs' retained native1556-byte proposer signature with carried leaf3
+at slot212. This report is public evidence; used key/material/history/fence
+backups remain private and are not committed.
+
+The next gate is complete actual native behavior, not prover performance. The
+network is stopped cleanly with every current signer history/fence retained while
+CL aggregate publication is repaired and fully qualified. A native workload will
+exercise latest seven-field transactions and mode5 wrappers using the existing
+stateless wallets. The original refs checkout still contains historical eight-field
+EIP8250 text; latest normative seven-field/two-fee/PROOF-elision rules are checked
+against the current primary EIP pages and our pinned latest revisions. No read-only
+reference, expected root, SDK/prover setting or used genesis is edited. Whole-network
+acceptance and hosted CI/PR gates remain open.
+
+A native workload driver now retains signed inputs, resolves latest seven-field
+identities independently, submits mode0/mode1 or inline PROOF through the actual
+RPC, and checks both canonical EL receipts and historical state. Its10 positive
+cases cover sequential/keyed/single-use nonce domains, real recent-root write and
+verification, combined PROOF/keyed/root/ASSERT, and failing ASSERT body rollback
+with suffix skipping/prefix settlement. It also requires explicit corrupt witness,
+duplicate dependency, reserved scheme and unknown reference rejection, plus real
+service recursive union/pruning and independent SDK verification. Runtime execution
+remains pending the qualified CL restart; no fixture or mock is counted as live
+acceptance. All22 native operations/audit/workload unit cases pass normally and
+under Python -O. The workload retains exclusive durable public inputs and refuses
+changed identity/results; no prover performance settings are changed.
+
+The native workload now has11 positive cases, including a real pending-transaction
+ID reference upgrade from complete mode0 material to a mode1 wrapper. Reference
+admission is durably recorded; a later canonical receipt alone cannot substitute
+for a missing reference-admission observation. Added live negative gates cover
+wrong recent-root content, expired PROOF validation and a newly signed replay of
+an exhausted single-use key, checking unchanged nonce domains/body effects.
+Worker/admission exhaustion remains unavailability rather than a successful
+negative control. Cached recursive artifacts must still match the exact expected
+claim union/keep and pass the real SDK. All22 native unit cases still pass normally
+and under -O. The11 live cases and all paired state/SDK checks remain pending
+production CL startup; no existing expected root or prover setting is edited.
+
+Workload auditing now retrieves the exact retained Engine body from both ELs,
+recomputes header/MPT/witness-bound identities, and checks actual inline PROOF
+bytes with the real SDK (positive and corrupted-witness/changed-message negatives).
+Inline-only blocks must retain empty aggregate commitments; genuine mode5 block
+auditing remains strict and unchanged. Every case also checks the actual native
+CL proposer signature. This closes the workload's inline-only audit gap without
+reclassifying inline witnesses as aggregate proofs. All22 native unit cases pass
+normally and under -O; actual workload results are still pending startup.
+
+Native live transaction acceptance now verifies dual-EL canonical mode0, real
+service mode1, admitted32-byte reference, PROOF/HASCLAIM and mode5/keyed nonce.
+Both native CLs justify epoch39 with genuine published aggregates. Finalization,
+remaining workload cases and builder/IL/PTC gates are still pending. No prover
+settings changed. Preparing a source-bound Dora-only upgrade that retains and
+backs up the explorer DB while the signing network continues normally.
+
+Added upgrade-dora: only the owned explorer stops, clean exit and SQLite
+integrity are mandatory, then the complete explorer directory is backed up
+with a receipt before replacing the source/profile-bound image. Stopped
+campaigns never start automatically; no signer/genesis/history paths change.
+All24 native operations/audit/workload unit cases pass, including complete
+backup, earliest data retention, stopped/no-op and unsafe-exit controls. Runbook
+now includes backup digest, HTTP/PQC/status checks and signed-bid pagination.
+Actual new image deployment remains a separate runtime gate.
+
+The actual independent native workload passes all11 positive cases and11
+paired rejection controls, including real service recursion/union/pruning,
+retained Engine bodies, unchanged IDs/MPT/header commitments, actual inline
+and aggregate SDK controls, proposer XMSS verification and both EL state/
+canonical receipts. ASSERT failure rolls body effects back and keeps prefix
+settlement; bad root, expiry and consumed single-use are actually rejected.
+Public reports and source-bound reference admission are retained under
+`docs/reviews/draft8288-runtime/native-canonical-20261209`. Both CLs finalize39;
+native external builder0 is selected and publishes its own envelope at328.
+
+Acceptance found a CL gossip completion bug: peer envelope import omits head
+recomputation/payload-waiter release, unlike HTTP/RPC. Network is cleanly stopped
+and fully privately backed up (SHA25687c79552381991ab64f3eb0b58150c08615718ed4de6b01bb4f850e6d42ac5c9)
+before qualification of that repair. Whole-network/hosted-CI acceptance remains
+false; no prover tuning or root changes. Dora48affe91 is deployed with complete
+IL/native signed-bid retention; all-page/genuine builder peer audits remain open.
+
+Adding a separate multi-dependency functional gate to the already successful
+11-case workload: two genuine stateless keys/claims in one declaration and one
+canonical block, actual mode0 and mode1 wrappers plus missing-claim rejection.
+Use existing EL stateless keys and immutable offline helper; no additional
+genesis, funds/state injection, CL key initialization or prover tuning.
+
+Added a separate three-case native multi-dependency workload: mode0/mode1 with
+two real stateless keys in one declaration, plus a mixed multi-transaction
+wrapper carrying another sender's inline PROOF. Offline helper SHA/image/key/
+message and private stdin are mandatory; original11-case evidence is preserved.
+Exact6000/0/no-log frame receipt, both EL state/receipts, genuine canonical
+two-claim block proof and missing-claim cryptographic rejection are required.
+All27 native operations/audit/workload tests pass normally and under -O; live
+execution awaits the qualified CL gossip repair. No prover tuning or root edits.
+
+Updated the next-stage plan around our independent native network, with exact
+source/circuit boundaries, completed11+11 actual transaction evidence, deferred
+prover optimization and explicit remaining CL peer/IL/PTC/builder, multi-claim,
+Dora, recovery and hosted-CI gates. The older completed release scope remains
+intact; no missing gate is reported as complete.
+Native complete cold-recovery tooling now checks all nine exact-image clean
+service exits, four SQL databases and complete used fences/journal before an
+inventory-verified private snapshot. Empty-path restore refuses any stale
+current tree, prepares a complete verified copy first and preserves the original
+tree before replacing its empty path. Six focused controls pass, covering exact
+recovery, stale fences, corruption/permissions/links, missing/active/OOM/wrong
+services and missing histories/fences. Initial receipt-permission failure was
+fixed with explicit0600 creation and fsync. All33 native operations/audit/workload
+tests pass with ordinary and optimized Python; real cold recovery follows. No proving settings or
+expected roots change; whole-network acceptance remains open.
+Native PTC public audit tooling independently binds both CLs' canonical header,
+same-slot committee, validator key and fork/domain to Dora's original signed
+messages. It uses the pinned SDK's genuine XMSS verifier, with changed-message,
+changed expected-leaf and damaged-signature rejection controls, and requires both
+configured observers. All36 native audit/operations/workload tests pass normally
+and under Python-O. This does not claim the still-pending live PTC gate.
+New upstream PQ901d0903 comparison is recorded; exact native SSZ boundary limits
+remain a follow-up gate with every existing valid encoding/root preserved.
+## 2026-12-09: Functional launch remains the priority
+
+The user reaffirmed that the prover only needs to be usable for this release.
+Keep its current SDK, verification, proving and resource configuration. The
+one-second performance target is deferred, not a functional acceptance claim.
+Continue the complete native8288 matrix, source-bound CL shipping, actual
+multi-dependency wrappers, original builder/PTC authentication, PQ IL, Dora
+data/download checks and complete retained recovery before final CI/PR delivery.
+The existing11 positive/11 paired rejection results remain preserved; whole
+network and hosted-CI acceptance remain false until the remaining gates pass.
+Latest EIP8141 is now1f9cc159 (December9). A line-by-line comparison withd44d2fd4
+finds only the normative leanSPHINCS source citation changed. All52 crate files
+at the newly cited leanVMf26be5b1 exactly match deployed SDK0229d84a9bf and the
+local pinned source, including the production tree905086ff. Record the complete
+blob inventory and primary links inupstream-eip8141-1f9cc159.json. Keep current
+proving settings, private genesis, transaction gate and all root expectations.
+CL functionala959681bc qualification is complete: cargo check/strict Clippy and
+types23, state-processing102, eth2 codec31, targeted real-crypto3+3, complete
+minimal/mainnet network248/244, HTTP45, historicalPQ9 and current SDK019
+activation2 all pass. Complete named suites have zero ignored/filtered cases;
+targeted filters are explicitly recorded. Evidence is committed in the CL's
+native-final-qualification-20261209 directory. Real production shipping is
+retrying a transient Debian503; all nine network services remain stopped until
+source-bound executable checks pass. No prover configuration or expected roots
+change, and whole-network/hosted-CI acceptance remains pending.
+The new source-bound CL image649bc5e7 is built and smoke-qualified; all nine
+services resume with the same genesis, used histories and fences. The first
+multi-key workload exposes a helper-only field-order bug: it writes the new gas
+limit into RLP value position4 instead of limits position3. The actual EL rejects
+the malformed wrapper before admission. Keep its original public inputs/logs,
+correct the helper against latest8141's explicit frame order, and add independent
+zero-value/malformed-template guards before rerunning real acceptance. No node
+rule, frozen oracle, expected root or prover setting changes.

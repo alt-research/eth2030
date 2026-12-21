@@ -8,6 +8,7 @@ import (
 	"math"
 	"math/big"
 
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/framepay"
 	"github.com/eth2030/eth2030/core/pq8288"
 	proof "github.com/eth2030/eth2030/core/proof12714"
@@ -110,8 +111,10 @@ type StateDB interface {
 
 // Config holds EVM configuration options.
 type Config struct {
-	PQ8288Runner           *pq8288.Runner   // Caller-owned disposable verifier for private XMSS admission.
-	PQ8288Verified         *pq8288.Verified // Immutable exact transaction-derived block proof evidence.
+	Dependency8288Verified *dependency8288.Verified
+	Dependency8288Runner   *dependency8288.Runner // Locally owned SDK0.22 XMSS verification, separate from protocol1.
+	PQ8288Runner           *pq8288.Runner         // Caller-owned disposable verifier for private XMSS admission.
+	PQ8288Verified         *pq8288.Verified       // Immutable exact transaction-derived block proof evidence.
 	FrameAssertionTrace    func() *AssertionTrace7906
 	OnFrameLegacyNonceRead func(types.Address)                                  // optional nonce dependency instrumentation
 	OnFrameRecovery8151    func(types.Address, types.Hash, types.Address, bool) // paid public-prefix recovery
@@ -189,9 +192,9 @@ func (evm *EVM) SetJumpTable(jt JumpTable) {
 func (evm *EVM) SetPrecompiles(p map[types.Address]PrecompiledContract) {
 	// RPC override maps may originate from another temporary EVM. The private
 	// ownership verifier's local-failure journal belongs to this execution.
-	if _, ok := p[PQRequestXMSSAddress].(pqRequestXMSS); ok {
+	if verifier, ok := p[PQRequestXMSSAddress].(pqRequestXMSS); ok {
 		p = maps.Clone(p)
-		p[PQRequestXMSSAddress] = pqRequestXMSS{evm}
+		p[PQRequestXMSSAddress] = pqRequestXMSS{evm: evm, native: verifier.native}
 	}
 	evm.precompiles = p
 }
@@ -291,6 +294,7 @@ type ForkRules struct {
 	IsEIP8298         bool
 	IsEIP7906         bool
 	IsEIP8504         bool
+	IsDependency8288  bool
 	IsProof12714      bool
 	IsProofClaims     bool
 	IsEIP8298Deferred bool

@@ -1,0 +1,69 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "slot": 696,
+  "beacon_root": "0xd92313468856ab2189df8509ea266199c071015a1763a191a91040184f0f41f0",
+  "committee": [
+    3,
+    14,
+    14,
+    3,
+    3,
+    14,
+    3,
+    3
+  ],
+  "observations": [
+    {
+      "wire_id": "0x2497cf2b8a4c35c67a1ff7f58c4192261bee53c1466cc7e9f6543b3f0b117a0b",
+      "observer": "cl-1",
+      "validator": 14
+    },
+    {
+      "wire_id": "0x2497cf2b8a4c35c67a1ff7f58c4192261bee53c1466cc7e9f6543b3f0b117a0b",
+      "observer": "cl-2",
+      "validator": 14
+    },
+    {
+      "wire_id": "0xfd9cbaeed37686a0a3429932a784381da3605795f125f255e8eda6683e9d3688",
+      "observer": "cl-1",
+      "validator": 3
+    },
+    {
+      "wire_id": "0xfd9cbaeed37686a0a3429932a784381da3605795f125f255e8eda6683e9d3688",
+      "observer": "cl-2",
+      "validator": 3
+    }
+  ],
+  "verified_messages": {
+    "0x2497cf2b8a4c35c67a1ff7f58c4192261bee53c1466cc7e9f6543b3f0b117a0b": {
+      "validator": 14,
+      "leaf": 129,
+      "positions": [
+        1,
+        2,
+        5
+      ],
+      "real_sdk_verified": true,
+      "changed_message_leaf_and_signature_rejected": true
+    },
+    "0xfd9cbaeed37686a0a3429932a784381da3605795f125f255e8eda6683e9d3688": {
+      "validator": 3,
+      "leaf": 136,
+      "positions": [
+        0,
+        3,
+        4,
+        6,
+        7
+      ],
+      "real_sdk_verified": true,
+      "changed_message_leaf_and_signature_rejected": true
+    }
+  },
+  "payload_present_positions": 8,
+  "payload_present_majority": true,
+  "native_ptc_material_gate_passed": true,
+  "whole_network_and_ci_accepted": false,
+  "proving_or_signing_jobs": 0
+}

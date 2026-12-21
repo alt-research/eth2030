@@ -27,8 +27,9 @@ func validateFrameContext8141(cfg *config.ChainConfig, header *types.Header, tx 
 	}
 	// Independent research profile callers retain their explicit context. Public
 	// consensus/admission/IL consumers always enforce the selected live schema.
-	if !explicitNonceProfile && (tx.NonceProfile8250() != nil) != cfg.IsEIP8250(header.Time) {
-		return errors.New("Frame nonce schema does not match EIP-8250 activation")
+	nonceKeysLayout := cfg.IsEIP8250(header.Time) || cfg.IsEIP8141ReservedNonceKeys(header.Time)
+	if !explicitNonceProfile && (tx.NonceProfile8250() != nil) != nonceKeysLayout {
+		return errors.New("Frame nonce layout does not match reserved/keyed activation")
 	}
 	return nil
 }

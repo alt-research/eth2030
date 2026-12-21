@@ -1,12 +1,16 @@
 package chain
 
 import (
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/pq8288"
 	"github.com/eth2030/eth2030/core/rawdb"
 	"github.com/eth2030/eth2030/core/types"
 )
 
 func (bc *Blockchain) PQ8288Runner() *pq8288.Runner { return bc.opts.PQ8288Runner }
+func (bc *Blockchain) Dependency8288Runner() *dependency8288.Runner {
+	return bc.opts.Dependency8288Runner
+}
 
 // DependencyProof8288 is the strict historical retrieval path. The separate
 // record is retained even when other chain data moves to AncientStore. No new

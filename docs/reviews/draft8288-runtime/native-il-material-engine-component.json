@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-08",
+  "parent": "315abf7f602f795afae5583fabcc9c6314415c09",
+  "scope": "Native complete-material Engine/import/build/omission component. Not CL signed package/cold retrieval/external builder or full own-devnet acceptance.",
+  "private_method": "engine_newPayloadPqIlV2",
+  "checks": {
+    "affected_race_packages": 6,
+    "affected_top_level_tests": 860,
+    "native_backend_top_level_tests": 33,
+    "failed": 0,
+    "skipped": 0,
+    "local_shipping_build": true,
+    "local_vet": true,
+    "material_only_actual_aggregate_builder": true,
+    "genuine_sdk_block_verify_import": true,
+    "pending_and_fresh_backend_recovery": true,
+    "file_db_material_and_compact_version": true,
+    "included_frame_requires_original_il_material": true,
+    "verify_vs_exec_and_real_blockhash": true,
+    "pending_native_verifier_outage_not_invalid": true
+  },
+  "sources": {
+    ".github/workflows/pq-8288-i012.yml": "431877ff97ccad6ed6972fe08b72f4e6697c534c60ab8cc4f505bea1e94cb3cc",
+    "pkg/core/chain/bogota_payload.go": "18909be89da1aa8d9a6fec26fe3628b4e518068cdca5033331882a2949556e40",
+    "pkg/core/chain/bogota_payload_test.go": "012c38100d449e15d62fb30f3e507235fe4986d1fce01814e61728e0e2655fc0",
+    "pkg/core/dependency8288/inclusion_materials.go": "35da969b7556486c99dc1678ecb0e8c48c24144d597427f9ead09edf23de8cd4",
+    "pkg/core/dependency8288/inclusion_materials_test.go": "6c079d0feca351415fcecb544e0ddbecb3213f1fbf535dec6a59a32e441b8721",
+    "pkg/core/execution/frame_8141.go": "278c1eef7877b1a49e6d30f8151c5d6dbc884f1d5c3548c59d59801e9bb31f10",
+    "pkg/engine/bogota.go": "49d1181273d8858e5a11fc7fb96772d2de7802a5426fc39550b732b2ba84f7ba",
+    "pkg/engine/handler.go": "d5b8b2f2e02748fcdd5f031bbbf17a3baff9b84d7d189b977ead99f0f46c014f",
+    "pkg/engine/lighthouse_compat.go": "e7547387acf49d529d43e6a6cb44308e85929543035348adc7cbe88baa32c882",
+    "pkg/engine/lighthouse_compat_test.go": "ce8c0f3289153131434d39dee60577cfbe79bdcdf89d05bd081eb7274bd5df44",
+    "pkg/engine/payload/json.go": "bc4a4559341b05d198b0f46dd3c6f82baa15bcd420827a74b4a60ff1dcc97fce",
+    "pkg/engine/payload/types.go": "bb0259b23478288700f372601211080384cb67100fe370fed2e608310af08bc7",
+    "pkg/engine/pq_inclusion_lists.go": "91914cd76c97f0d83a141b3841e6a467cb8d22fbdbf33bf3dbc03dd867e84d6b",
+    "pkg/engine/pq_inclusion_lists_test.go": "503a55d879c86dfd32a72764475fb440b22ff326a1dd106e896c20d8b1c08546",
+    "pkg/engine/server.go": "454ec13864e02e15a898e08485020738529f0a19d71d6866fb1601fff07befe8",
+    "pkg/node/backend/engine_bogota.go": "246bc7cb5794024ac902ccbd20a31318912321edb97a6ed0a70205b3ad72ffdf",
+    "pkg/node/backend/engine_fcu.go": "f8eaccb8e0738c26504cafa2b8a2a8d1047309797be88d073d2ca83bcccf5e9a",
+    "pkg/node/backend/native_il_material_engine_test.go": "e7c1b7f0b64412b05b264ab7ad4db3c0e81e6decb6f49fe9134b7aa896c17ae4"
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-eighth.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-fifth.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-fourth.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-second.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-seventh.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-sixth.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build-third.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-first.log.gz": {
+      "sha256": "d9399507a68b054bbcd1fb16baf0f4b84fee18bf3907ac7a1193f194c2d8ffe2",
+      "uncompressed_sha256": "74a18b86957f3e28c513b924946ced3e6098490a03621f16502114c481f2807b"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-eighth.log.gz": {
+      "sha256": "749485f9e39e173201119dde8214d780ab90feeddc421bba2d757efae988bb26",
+      "uncompressed_sha256": "f1569e121ed4d87556f8114ea3abec8dc73787ea1e108e01143a3d754f6dffb6"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-fifth.log.gz": {
+      "sha256": "16dd0db9133aad4bfebddfdcba68ff7c83dcec18129091fea0d69f76869843fb",
+      "uncompressed_sha256": "0b9d91792a1d6b218f090019809a98cc9d40fe1697a0c87c789ab9c08eb26b53"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-first.log.gz": {
+      "sha256": "22a1db5f943fa9e140b97d626264985e6e61635654dc8c445af3d2a5e0074754",
+      "uncompressed_sha256": "8cf31f7ab5a52f9f8fdc1d701ad682ca838be2862fe7475ffa379cfeae7338bd"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-fourth.log.gz": {
+      "sha256": "1bcc3177120dc8de69310be3b44fb385891009f8ba66a4beedd04cbc0b4cf0cb",
+      "uncompressed_sha256": "32ccb705286e8acf3fa840bd4496b3d752cc64ac930bb7c2394137a93412238f"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-second.log.gz": {
+      "sha256": "61d8b988cdfe511121d5e67fd0954edd6ab3fafe6f3aa2f47c2c73bcb94f6e6d",
+      "uncompressed_sha256": "149d71daf77f605aafb328cf9a28e6b2ee1176849aca1fb280dcc01b5a0e1da8"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-seventh.log.gz": {
+      "sha256": "19839213ed3f8044406950cf6b7db28592936ba1be81c769c702d63d55a3f2f7",
+      "uncompressed_sha256": "efa80be3003d7abc814234bdbbb3e0e8e5b67cc9bd83274e6ca49e23ad8edebf"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-sixth.log.gz": {
+      "sha256": "a43f623206c6c22a5c905eb879821469885be5b245dfb9a9a3fd8bb9e6ce8f96",
+      "uncompressed_sha256": "4cc9f49c2b4be0a81670889c0ec09bd0ca3c738fea9336288d7bb9a9066f66ed"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-engine-genuine-third.log.gz": {
+      "sha256": "ef4b2e3f1f6e673bb3fc60574dc464970d3b9231473e29e778b7f3c6a225ea94",
+      "uncompressed_sha256": "cf383e8e2de119885580dd734f906dc5dfd5b3402be67e26fc156269ca4b8452"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-final-build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-final-race.jsonl.gz": {
+      "sha256": "7b744ee2671989d6203bad05b117e4add88c0da69dc18093279b7d5cb232e4e6",
+      "uncompressed_sha256": "fd41df269676c3624b1238aeea41eb366ef00f4e04d3f1bafe13cc8b6c70ac04"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-final-race.log.gz": {
+      "sha256": "1502530dce009ec15242841c1b39521d9ee03aba4607807510b2daac7cede012",
+      "uncompressed_sha256": "0a23a871637bc3656ccbeff620d8061bba8f00809e7c57611418a6d85386b32f"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-final-race.stderr.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-final-vet.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-node-first.log.gz": {
+      "sha256": "5247e49b047f764508295982a9afe8ac6975a4789594ff6d3624d18eff8420c0",
+      "uncompressed_sha256": "2a9c3bb432bded6b76c02c742613efb56b618f034d1192edff87e02dbb04bd9b"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-node-second.log.gz": {
+      "sha256": "a9a70b4caa2f705728bb392edc0286d8dc851434ccf116fff9539b291acb4ed5",
+      "uncompressed_sha256": "25e3311bdfe2c727cd854176e31336f9f771b5b60f0b78eca6b71f395b3befb1"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-engine-20261208/eth2030-native-il-material-node-third.log.gz": {
+      "sha256": "431aaac08d6abf0400dd507b22eadda272852efd39ad3aefd51d21d7ad1d9de9",
+      "uncompressed_sha256": "ccc1faa3c37a71038bf0eac40559e8732fba2d9cd47d63e3b654ab9024de9c01"
+    }
+  },
+  "initial_failures_retained": [
+    "An attempted unavailable base image pull was canceled; qualification uses the existing pinned Rust build runtime with no network.",
+    "The new native genesis fixture initially omitted existing builder request runtime3; its actual standard genesis helper was added.",
+    "The real BLOCKHASH fixture exposed public-mempool trace policy incorrectly used for IL. Native prefix now uses real consensus environment while old public behavior is preserved.",
+    "A follow-up call-site flag replacement initially missed formatted spacing; the real test still failed until the flag was wired. All failure expectations were retained."
+  ],
+  "remaining": [
+    "Full native Frame prefix shapes/work limits beyond the current evaluator (currently local unavailable, not exemption).",
+    "CL self-contained package producer/signing/intake and cold material retrieval.",
+    "Native production selection/API, external builder coverage/process, paired request lifecycle.",
+    "Dora, final shipping regressions, complete fresh own devnet and exact-head hosted CI."
+  ]
+}

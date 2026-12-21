@@ -121,9 +121,10 @@ type PayloadAttributesV3 struct {
 // PayloadAttributesV4 extends V3 with slot number and inclusion list (Amsterdam/FOCIL).
 type PayloadAttributesV4 struct {
 	PayloadAttributesV3
-	SlotNumber                uint64   `json:"slotNumber"`
-	TargetGasLimit            uint64   `json:"targetGasLimit,omitempty"`
-	InclusionListTransactions [][]byte `json:"inclusionListTransactions,omitempty"` // EIP-7805 FOCIL
+	SlotNumber                   uint64   `json:"slotNumber"`
+	TargetGasLimit               uint64   `json:"targetGasLimit,omitempty"`
+	InclusionListTransactions    [][]byte `json:"inclusionListTransactions,omitempty"`    // EIP-7805 FOCIL
+	DependencyInclusionMaterials [][]byte `json:"dependencyInclusionMaterials,omitempty"` // Explicit private native IL tuples.
 }
 
 // GetPayloadV3Response is the response for engine_getPayloadV3 (Cancun).

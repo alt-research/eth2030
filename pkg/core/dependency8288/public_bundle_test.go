@@ -2,6 +2,7 @@ package dependency8288
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"errors"
 	"testing"
@@ -49,5 +50,44 @@ func TestPublicBundleFullAndReplacedRecords(t *testing.T) {
 	raw[0] = 255
 	if rest, nodes := tree.reuseRecords(raw, true); !bytes.Equal(rest, raw) || len(nodes) != 0 {
 		t.Fatal("stale full root supplied coverage")
+	}
+}
+
+func TestRecursiveBundleScopeAndReuse(t *testing.T) {
+	tree := testPairTree(t)
+	tree.pair.stream = &publicStream{dir: t.TempDir()}
+	var group []*VerifiedWrapper
+	for i := range 64 {
+		rows := make([]byte, 16*72)
+		for j := range 16 {
+			binary.BigEndian.PutUint32(rows[j*72:], uint32(i*16+j+1))
+		}
+		group = append(group, &VerifiedWrapper{valid: true, public: &publicMaterial{
+			raw: []byte{byte(i), 7}, child: v6.Artifact{Claims: rows, Proof: []byte{42}},
+		}})
+	}
+	if !group[0].SamePublicWire([]byte{0, 7}) || group[0].SamePublicWire([]byte{0, 8}) || (*VerifiedWrapper)(nil).SamePublicWire(nil) {
+		t.Fatal("wrong wire")
+	}
+	union, err := bundleClaims(group)
+	if err != nil || len(union) != 1024*72 {
+		t.Fatal(err)
+	}
+	tree.rememberStream(v6.Artifact{Claims: union, Proof: []byte{42}})
+	_, children, _ := publicInputs(group)
+	if more, err := tree.streamPart(t.Context(), children, func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error) {
+		t.Fatal("computed an exact bundle twice")
+		return nil, v6.Stats{}, nil
+	}); err != nil || more {
+		t.Fatal("exact root should end preparation", err)
+	}
+	group[63].public.child = group[0].public.child
+	if _, err = bundleClaims(group); !errors.Is(err, ErrRejected) {
+		t.Fatal("overlapping origins")
+	}
+	group[63].public.child = v6.Artifact{}
+	group[63].public.records = make([]byte, 16*5718)
+	if _, err = bundleClaims(group); !errors.Is(err, ErrRejected) {
+		t.Fatal("mixed origins")
 	}
 }

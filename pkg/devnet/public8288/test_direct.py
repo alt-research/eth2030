@@ -1,13 +1,21 @@
 import unittest
-from direct import validate
+from direct import validate, choose_window
 
 
 class FullBlockTest(unittest.TestCase):
     def test_exact_boundary_and_failure(self):
         blocks = [dict(number=n, slot=n+2, count=1024, wait=12) for n in range(1, 5)]
         validate(blocks, 1)
-        for change in (dict(number=5), dict(slot=8), dict(wait=12.001), dict(count=1023)):
+        for change in (dict(number=5), dict(slot=8), dict(wait=12.001), dict(wait=float("nan")), dict(count=1023)):
             with self.assertRaises(ValueError):
                 validate(blocks[:3]+[dict(blocks[3], **change)], 1)
         with self.assertRaises(ValueError):
             validate(blocks, 0)
+
+    def test_prefer_alternation_and_reject_missing_producer(self):
+        owners = dict(a=1, b=2)
+        self.assertEqual(choose_window(dict(enumerate("aaababa", 4)), owners), (6, [1, 2, 1, 2]))
+        self.assertEqual(choose_window(dict(enumerate("abbba", 4)), owners), (4, [1, 2, 2, 2]))
+        for sequence in ("aaaaaa", "abxb", "aba"):
+            with self.assertRaises(ValueError):
+                choose_window(dict(enumerate(sequence, 4)), owners)

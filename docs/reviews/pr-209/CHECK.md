@@ -65,3 +65,9 @@
 - [x] Compare the historical 4K benchmark with actual recursive fan-in and queue times.
 - [x] Bound cold scheduling, preserve proof validation and add regression tests.
 - [x] Run a brief live burst on all three GPUs, measure peer waits and retain evidence.
+
+## Consecutive full public blocks
+
+- [ ] Check the 1,024-transaction target against admission, GPU work and the proposal clock.
+- [ ] Implement the bounded opt-in path and test validation and deadline handling.
+- [ ] Run a short three-device trial and verify canonical inclusion, peer waits and Lighthouse finality.

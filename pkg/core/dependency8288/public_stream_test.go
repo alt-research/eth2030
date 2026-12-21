@@ -8,6 +8,7 @@ import (
 	"time"
 
 	v6 "github.com/eth2030/eth2030/core/public8288"
+	"github.com/eth2030/eth2030/core/types"
 	"github.com/gofrs/flock"
 )
 
@@ -181,5 +182,26 @@ func TestStreamPausedOwnerCannotLoseSlot(t *testing.T) {
 	}
 	if more, err := tree.streamPart(context.Background(), leaves, nil); err != nil || !more || len(tree.nodes) != 0 {
 		t.Fatal("owner bypassed", err)
+	}
+}
+
+func TestStreamReservesExecutionBeforeGPU(t *testing.T) {
+	tree, _, leaves := streamFixture(t)
+	selected := make(map[types.PublicDependency]bool)
+	for i := 0; i < 496; i++ {
+		selected[types.PublicDependency{22: byte(i >> 8), 23: byte(i)}] = true
+	}
+	// The prior five-input price fit the 1.787 s window. The producer
+	// spent 526 ms before reaching the prover and exhausted the slot.
+	large := tree.estimate(leaves[:5], nil, selected, [6]int{}, 31)
+	if large.fits(1787*time.Millisecond) || !large.fits(2500*time.Millisecond) {
+		t.Fatal("execution headroom", large)
+	}
+	for i := 272; i < 496; i++ {
+		delete(selected, types.PublicDependency{22: byte(i >> 8), 23: byte(i)})
+	}
+	smaller := tree.estimate(leaves[:3], nil, selected, [6]int{}, 17)
+	if !smaller.fits(1787*time.Millisecond) || smaller.fits(smaller.cost-time.Nanosecond) {
+		t.Fatal("lost feasible alternative", smaller)
 	}
 }

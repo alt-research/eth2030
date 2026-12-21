@@ -66,3 +66,9 @@ The new paired tenant plan leaves both Builders on independent adaptive limits. 
 Replaying the gas and time budget of block 44 in a synthetic four-group planning test selected 64 transactions, 32 under pressure, and 64 after recovery. Both core package suites passed. Targeted race tests, the paired devnet and node checks, the local eth2030 build and 131 Python tests passed.
 
 [Three-device comparison](p0-gpu-compare.md) and [raw results](p0-gpu-compare.json) cover 24 verified Revision 3 requests for complete batches. The locked v6 worker lacks several v7 CUDA optimizations. Neither profile met four seconds at 4096 signatures. This comparison isolates service performance. The adaptive Builder has not yet completed a fresh mixed EL/CL/VC qualification.
+
+## Experimental v6 CUDA comparison
+
+The [three-device comparison](p1-gpu-compare.md) and [captured matrix](p1-gpu-compare.json) cover the isolated policy-f128 build in leanVM-gpu `2554692b7`. Each board passed the CPU comparison and both hosts reproduced the same registry. All 24 verified roots matched their P0 proof digests. The v6 median at 4,096 signatures improved from 18.617 to 5.730 seconds. All three trials exceeded four seconds. Even the v7 control took a median 5.208 seconds. The large cold batch remains outside the five-second service budget.
+
+The qualification used two P40s and one RTX 2080 Ti. The experiment resolved device memory pressure with per-worker cache limits and used packed transfers only on the narrow PCIe link. The temporary services and credentials were retired. No active worker registry, release manifest, default, SDK022, signing history or protocol lock changed. The mixed-load release gates remain open.

@@ -26,3 +26,10 @@
 - [x] Test independent pressure response, bounded recovery and evidence checks.
 - [x] Audit the pinned v6 and v7 CUDA paths and compare identical inputs on all three devices.
 - [x] Record proof verification, timing boundaries, limitations and immutable version pins.
+
+## P1 v6 CUDA parity
+
+- [x] Isolate the optimized prover while keeping protocol, guest and verifier pins.
+- [x] Check the old verifier and compare baseline and candidate proof bytes.
+- [x] Exercise three devices, schedule by available lanes and verify the full size matrix.
+- [x] Record service timings, proof compatibility and any remaining performance gap.

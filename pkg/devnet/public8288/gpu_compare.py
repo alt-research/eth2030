@@ -11,6 +11,7 @@ import sys
 import tempfile
 from time import monotonic
 
+V6_FIXTURE = "36f88dbd94283618bad3c31aa6a561e54c31798ba9b3d1beb953c5d3b99ced5e"
 SIZES = (512, 1024, 2048, 4096)
 GUESTS = {
     "6": "8d75bdc7762686b7002339e5d941c786cbd65e541e48b97baf396225b915d87d",
@@ -33,7 +34,7 @@ def layout(count):
     return (0, 1, 2, 2) * (count // 1024) if count > 512 else (0, 1)
 
 
-def measure(api, bundle, sockets, region, name, rows, lanes):
+def measure(api, bundle, sockets, region, name, rows, lanes, *, fleet=None):
     n = len(rows) // api.ROW
     devices = layout(n)
     statement = api.claims(rows, name)
@@ -51,37 +52,10 @@ def measure(api, bundle, sockets, region, name, rows, lanes):
         if (len({group[0].instance for group in clients}) != 3 or
                 any(len({s.instance for s in group}) != 1 for group in clients)):
             raise ValueError("expected three distinct coordinators")
-        jobs = [[] for _ in range(3 * lanes)]
-        used = [0, 0, 0]
-        for i, device in enumerate(devices):
-            jobs[device * lanes + used[device] % lanes].append(i)
-            used[device] += 1
-        children = [None] * len(devices)
-        telemetry = [None] * len(devices)
-
-        def execute(lane):
-            device, index = divmod(lane, lanes)
-            s = clients[device][index]
-            for i in jobs[lane]:
-                width = api.LEAF * api.ROW
-                batch = rows[i*width:(i+1)*width]
-                claims = api.claims(batch, name)
-                start, before = monotonic(), s.trees
-                proof = s.call(b"AGG3", api.blob(claims) + api.blob(batch))
-                telemetry[i] = dict(device=device, lane=index, trees=s.trees-before,
-                                    seconds=monotonic()-start)
-                children[i] = api.blob(claims) + api.blob(proof)
-
-        with ThreadPoolExecutor(3 * lanes) as pool:
-            start = monotonic()
-            list(pool.map(execute, range(len(jobs))))
-            merged = monotonic()
-            root = clients[2][0]
-            before = root.trees
-            proof = root.call(b"AGG3", api.blob(statement) + api.blob(b"") + b"".join(children))
-            returned = monotonic()
-        if root.trees <= before or any(r["trees"] <= 0 for r in telemetry):
-            raise ValueError("missing device work")
+        if fleet:
+            proof, timings = fleet(clients, rows, monotonic()+120)
+        else:
+            proof, timings = static(api, clients, devices, statement, name, rows, lanes)
         with tempfile.TemporaryDirectory() as tmp:
             a, b = Path(tmp)/"claims", Path(tmp)/"proof"
             a.write_bytes(statement)
@@ -91,9 +65,61 @@ def measure(api, bundle, sockets, region, name, rows, lanes):
             verified = monotonic()
         return dict(profile=name, guest=GUESTS[name], prover=PROVERS[name], n=n, lanes=lanes,
                     input_sha256=digest(rows), claims_sha256=digest(statement), proof_sha256=digest(proof),
-                    proof_bytes=len(proof), leaves=telemetry, root_trees=root.trees-before,
-                    leaf_s=merged-start, root_s=returned-merged, return_s=returned-start,
-                    verify_s=verified-verify, verified=True)
+                    proof_bytes=len(proof), verify_s=verified-verify, verified=True, **timings)
+
+
+def static(api, clients, devices, statement, name, rows, lanes):
+    jobs = [[] for _ in range(3 * lanes)]
+    used = [0, 0, 0]
+    for i, device in enumerate(devices):
+        jobs[device * lanes + used[device] % lanes].append(i)
+        used[device] += 1
+    children = [None] * len(devices)
+    telemetry = [None] * len(devices)
+    def execute(lane):
+        device, index = divmod(lane, lanes)
+        s = clients[device][index]
+        for i in jobs[lane]:
+            width = api.LEAF * api.ROW
+            batch = rows[i*width:(i+1)*width]
+            claims = api.claims(batch, name)
+            start, before = monotonic(), s.trees
+            proof = s.call(b"AGG3", api.blob(claims) + api.blob(batch))
+            telemetry[i] = dict(device=device, lane=index, trees=s.trees-before,
+                                seconds=monotonic()-start)
+            children[i] = api.blob(claims) + api.blob(proof)
+    with ThreadPoolExecutor(3 * lanes) as pool:
+        start = monotonic()
+        list(pool.map(execute, range(len(jobs))))
+        merged = monotonic()
+        root = clients[2][0]
+        before = root.trees
+        proof = root.call(b"AGG3", api.blob(statement) + api.blob(b"") + b"".join(children))
+        returned = monotonic()
+    if root.trees <= before or any(r["trees"] <= 0 for r in telemetry):
+        raise ValueError("missing device work")
+    return proof, dict(leaves=telemetry, root_trees=root.trees-before,
+                       leaf_s=merged-start, root_s=returned-merged, return_s=returned-start)
+
+
+def candidate(path, pins):
+    raw = path.read_bytes()
+    meta = json.loads(raw)["builds"]
+    if (set(meta) != {"6", "7"} or meta["6"]["gpu_trees"] != {
+            "v6_cuda": "2c5a2af0d69f66d025ee824c581af7a2c27485dd"}
+            or meta["6"]["fixture"] != V6_FIXTURE
+            or meta["6"]["files"]["profile-prover"] == PROVERS["6"]
+            or meta["7"]["files"]["profile-prover"] != PROVERS["7"]):
+        raise ValueError("unexpected P1 registry")
+    for n, build in meta.items():
+        folder = path.parent / n / "cuda"
+        if (build["profile"] != pins[n] or build["profile"]["guest"] != GUESTS[n]
+                or build["backend"] != "cuda" or build["worker"] != "LPW1"
+                or (build["claim"], build["record"], build["children"]) != (72, 5718, 16)
+                or digest((folder / "fixture.proof").read_bytes()) != build["fixture"]
+                or digest((folder / "profile-prover").read_bytes()) != build["files"]["profile-prover"]):
+            raise ValueError("unexpected P1 build")
+    return meta, digest(raw)
 
 
 def main():
@@ -104,9 +130,15 @@ def main():
     p.add_argument("sockets", type=Path, nargs=3)
     p.add_argument("--rounds", type=int, choices=range(1, 11), default=3)
     p.add_argument("--lanes", type=int, choices=(1, 2), default=2)
+    p.add_argument("--p1", type=Path, help="experimental registry, still use the original bundle verifier")
     args = p.parse_args()
     sys.path.insert(0, str(args.bundle.resolve()/"services/profiles"))
     import client as api
+
+    fleet = None
+    if args.p1:
+        from cuda_fleet import aggregate as fleet
+        meta, registry = candidate(args.p1, api.PINS)
 
     rows = args.batch.read_bytes()
     region = bytes.fromhex(args.region)
@@ -117,7 +149,13 @@ def main():
         for n in SIZES:
             for name in ("67" if trial % 2 == 0 else "76"):
                 result = measure(api, args.bundle.resolve(), args.sockets, region, name,
-                                 rows[:n*api.ROW], args.lanes)
+                                 rows[:n*api.ROW], args.lanes, fleet=fleet)
+                if fleet:
+                    result["verifier"] = result["prover"]
+                    result["prover"] = meta[name]["files"]["profile-prover"]
+                    if registry != digest(args.p1.read_bytes()):
+                        raise RuntimeError("registry changed during comparison")
+                    result["registry"] = registry
                 print(json.dumps(dict(result, trial=trial)), flush=True)
 
 

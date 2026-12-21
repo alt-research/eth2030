@@ -186,7 +186,6 @@ def deployment(policy, cert_dir, runtime):
                 "--experimental.public8288",
                 "--public8288.scheduled",
                 "--public8288.economic",
-                "--public8288.pair-low-capacity",
                 "--public8288.backend",
                 "cuda",
                 "--public8288.session",

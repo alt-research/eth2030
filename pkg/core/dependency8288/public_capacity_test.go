@@ -314,3 +314,65 @@ func TestPublicPairProjectedWait(t *testing.T) {
 		t.Fatal("fresh loss")
 	}
 }
+
+func TestAdaptivePairPressureAndRecovery(t *testing.T) {
+	w, txs, _, _, _ := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	other := testPairTree(t).pair
+	p := r.tree.pair
+	ages := map[types.Hash]time.Duration{}
+	for _, tx := range txs {
+		ages[tx.Hash()] = 10 * time.Second
+	}
+	pick := func() int {
+		return len(r.PlanPublicTimed(w, txs, uint64(time.Now().Unix()+3), 3444747, time.Now().Add(2789*time.Millisecond), ages))
+	}
+	if got := pick(); got != 64 {
+		t.Fatal("full candidate", got)
+	}
+	now := time.Now()
+	p.observeFinal(now, 2200*time.Millisecond, 2500*time.Millisecond, false, false)
+	if got := pick(); got != 32 || other.limit(now) != maxColdChildren {
+		t.Fatal("tenant-local pressure", got)
+	}
+	// A late completion started before the pressure event, then cache hits.
+	p.observeFinal(now.Add(time.Millisecond), time.Second, 2500*time.Millisecond, false, true)
+	for i := 1; i <= 4; i++ {
+		p.observeFinal(now.Add(time.Duration(i)*4*time.Second), time.Millisecond, 2500*time.Millisecond, false, false)
+	}
+	if p.healthyPairs != 0 || p.limit(now.Add(16*time.Second)) != reducedUnits {
+		t.Fatal("false recovery")
+	}
+	sample := func(offset int, elapsed time.Duration) {
+		p.observeFinal(now.Add(time.Duration(offset)*time.Second), elapsed, 2400*time.Millisecond, false, true)
+	}
+	sample(20, time.Second)
+	sample(24, time.Second)
+	sample(28, 1650*time.Millisecond)
+	sample(32, time.Second)
+	sample(36, time.Second)
+	if p.limit(now.Add(36*time.Second)) != reducedUnits {
+		t.Fatal("failed to reset streak")
+	}
+	sample(40, time.Second)
+	if got := pick(); got != 64 {
+		t.Fatal("recovery", got)
+	}
+	p.observeFinal(now.Add(time.Minute), time.Second, time.Second, true, false)
+	for i := 61; i <= 64; i++ {
+		sample(i, time.Second)
+	}
+	if p.limit(now.Add(64*time.Second)) != reducedUnits {
+		t.Fatal("recovered too early")
+	}
+	if p.limit(now.Add(time.Minute+pairCooldown)) != maxColdChildren {
+		t.Fatal("sparse timeout expiry")
+	}
+	p.lowCapacity = true
+	for i := 160; i <= 180; i += 4 {
+		sample(i, time.Second)
+	}
+	if p.limit(now.Add(time.Hour)) != reducedUnits {
+		t.Fatal("legacy override lost")
+	}
+}

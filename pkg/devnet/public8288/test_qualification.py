@@ -36,6 +36,24 @@ class QualificationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 q.validate_setup(dict(self.setup, **change))
 
+    def test_adaptive_capacity_requires_explicit_matching_controls(self):
+        adaptive = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[])
+        self.assertEqual(q.validate_setup(adaptive), "sparse")
+        for change in (dict(reduced_tenants=[]), dict(reduced_tenants=[True, 2]),
+                       dict(capacity_policy="adaptive"), dict(reduced_tenants=[1]),
+                       dict(capacity_policy="fixed", reduced_tenants=[])):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(self.setup, **change))
+
+    def test_capacity_evidence(self):
+        def group(*limits):
+            return [{"plan": {"unit_limit": n}} for n in limits]
+        self.assertEqual(q.adaptive_limits(group(5, 2, 0, 5)),
+                         dict(normal=2, reduced=1, probing=1))
+        for limits in ((), (0, 2), (5, None), (5, 3), (5, False)):
+            with self.assertRaises(ValueError):
+                q.adaptive_limits(group(*limits))
+
     def test_host_trace(self):
         p = self.root/"clock"
         row = dict(current=[1, 0, 1])

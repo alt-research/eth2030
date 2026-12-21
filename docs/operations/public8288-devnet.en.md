@@ -294,7 +294,13 @@ esac
 export P3_RUN_DIRECTORY="$RUN/$TRIAL"
 mkdir "$P3_RUN_DIRECTORY"
 export TMPDIR="$P3_RUN_DIRECTORY" P3_PORT_OFFSET=1850 P3_GENESIS_LEAD=185 TZ=UTC
-export S3_SESSIONS=pip3,liv3 S3_SCHEDULED=1 S3_ECONOMIC=1 S3_PAIR_LOW_CAPACITY=1,2
+export S3_SESSIONS=pip3,liv3 S3_SCHEDULED=1 S3_ECONOMIC=1
+# Select the policy matching the actual EL checkout and its generated tenant plan.
+if git -C "$EL" rev-parse HEAD | grep -qx 6a7a12403e67b84787236f9daabd80002f6cd149; then
+  export S3_PAIR_LOW_CAPACITY=1,2  # historical RC1 only
+else
+  unset S3_PAIR_LOW_CAPACITY
+fi
 export S3_MODE1_WAVE=mixed S3_MODE1_PRELOAD=0 SILVER_8288_BATCHES=2048
 export S3_CL_CPUS=0,1,8,9 S3_LOCAL_THREADS=2 S3_FRESH_TEST_KEYS=1 GOMAXPROCS=2
 systemd-run --user --scope -p MemoryHigh=14G -p MemoryMax=16G -p MemorySwapMax=0 \

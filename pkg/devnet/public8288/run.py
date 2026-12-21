@@ -467,14 +467,16 @@ pair_dir = os.environ.get("S3_PAIR_DIR")
 if tenant_plan is not None:
     from tenant_binding import bind
     if (revision != cuda_service.AGGREGATE_SPEED or economic != "1"
-            or os.environ.get("S3_PAIR_LOW_CAPACITY") != "1,2"
+            or "S3_PAIR_LOW_CAPACITY" in os.environ
             or os.environ.get("S3_MODE1_WAVE") != "mixed" or fresh_keys != "1"):
         raise ValueError("incompatible tenant trial controls")
     tenant_flags, evidence["tenant_binding"] = bind(Path(tenant_plan), Path(tenant_tls), evidence["sessions"])
     pair_dir = tenant_flags[0][tenant_flags[0].index("--public8288.pair-dir") + 1]
 paired = pair_dir is not None
 reduced_tenants = cuda_service.reduced_tenants(os.environ.get("S3_PAIR_LOW_CAPACITY"), paired)
-if reduced_tenants:
+if tenant_plan is not None:
+    evidence["capacity_policy"] = "adaptive"
+if reduced_tenants or tenant_plan is not None:
     evidence["reduced_tenants"] = reduced_tenants
 if paired:
     if (economic != "1" or cuda is None or not soak or not Path(pair_dir).is_absolute()

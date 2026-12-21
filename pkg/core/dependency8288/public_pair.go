@@ -28,6 +28,7 @@ type publicPair struct {
 
 	health       sync.Mutex
 	limitedUntil time.Time
+	healthyPairs int
 	nextProbe    time.Time
 	probing      bool
 	// Protected by the tree's single preparer reservation.
@@ -370,13 +371,44 @@ func RetryPublicPair(err error) bool {
 // down after a near miss and allow a single background CUDA call on an
 // independent deadline after a timeout. Never replay the expired selection
 // into the Builder, hold an Engine request open, or touch the signer.
-func (p *publicPair) observeFinal(now time.Time, elapsed, budget time.Duration, timedOut bool) {
-	if !timedOut && (budget <= 0 || elapsed < pairWorkEstimate || elapsed < budget-budget/6) {
+const pairCooldown = 90 * time.Second
+
+// A cache hit, a handoff or a pre-pressure request cannot establish primary
+// capacity. Let three consecutive on-time primary GPU pairs shorten the
+// cooldown after at least three proposal intervals. Sparse tenants still
+// recover by expiry. The explicit legacy cap always wins.
+func (p *publicPair) observeFinal(now time.Time, elapsed, budget time.Duration, pressure, primaryPair bool) {
+	if p.lowCapacity {
 		return
 	}
 	p.health.Lock()
 	defer p.health.Unlock()
-	p.limitedUntil = now.Add(90 * time.Second)
+	if pressure || budget > 0 && elapsed >= pairWorkEstimate && elapsed >= budget-budget/6 {
+		until := now.Add(pairCooldown)
+		if until.After(p.limitedUntil) {
+			p.limitedUntil = until
+			p.healthyPairs = 0
+			slog.Info("P0 paired capacity reduced", "pressure", pressure, "elapsed_us", elapsed.Microseconds(), "budget_us", budget.Microseconds())
+		}
+		return
+	}
+	if !primaryPair || p.probing || !now.Before(p.limitedUntil) {
+		return
+	}
+	since := p.limitedUntil.Add(-pairCooldown)
+	if now.Add(-elapsed).Before(since) {
+		return
+	}
+	if elapsed <= 0 || elapsed >= pairWorkEstimate || elapsed > budget-budget/3 {
+		p.healthyPairs = 0
+		return
+	}
+	p.healthyPairs++
+	if p.healthyPairs >= 3 && now.Sub(since) >= 12*time.Second {
+		p.limitedUntil = time.Time{}
+		p.healthyPairs = 0
+		slog.Info("P0 paired capacity recovered", "elapsed_us", elapsed.Microseconds())
+	}
 }
 
 func (p *publicPair) limit(now time.Time) int {

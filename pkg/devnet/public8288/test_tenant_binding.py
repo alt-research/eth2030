@@ -49,6 +49,7 @@ class RouteBinding(unittest.TestCase):
         self.assertEqual(probe.call_count, 12)
         self.assertEqual(sum(call.args[-1] for call in probe.call_args_list), 4)
         for i, args in enumerate(flags):
+            self.assertNotIn("--public8288.pair-low-capacity", args)
             t = self.policy["tenants"][i]
             for key, value in {
                 "generation": str(i + 5),
@@ -61,6 +62,20 @@ class RouteBinding(unittest.TestCase):
         self.assertNotIn("alpha", str(evidence))
         with self.assertRaises(ValueError):
             binding.check_binding(dict(evidence, instances=["a" * 64] * 2))
+
+    def test_fixed_cap_archive_only(self):
+        policy, plan, _ = binding.read_plan(self.plan, self.root, self.sessions)
+        registry = load(self.plan / "routes.json")
+        for b in plan["builders"].values():
+            b["el_flags"].insert(3, "--public8288.pair-low-capacity")
+        (self.plan / "plan.json").write_text(json.dumps(plan))
+        evidence = dict(revision=policy["revision"], instances=["a"*64, "b"*64],
+                        plan_sha256=binding.digest([policy, registry, plan]))
+        binding.check_archive(self.plan, self.sessions, evidence, legacy_cap=True)
+        with self.assertRaises(ValueError):
+            binding.check_archive(self.plan, self.sessions, evidence)
+        with self.assertRaises(ValueError):
+            binding.read_plan(self.plan, self.root, self.sessions)
 
     def test_recovery_plan(self):
         package = self.root / "local"

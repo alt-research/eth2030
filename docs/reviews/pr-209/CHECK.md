@@ -19,3 +19,10 @@
 - [x] Pin the tested EL, Lighthouse, v6 GPU and independent Silver components.
 - [x] Check the deployment guide, artifact hashes and local annotated tags.
 - [x] Record the final qualification outcome separately from source versioning.
+
+## P0 adaptive capacity and service parity
+
+- [x] Remove permanent reduced capacity from the new two-tenant trial and preserve legacy replay.
+- [x] Test independent pressure response, bounded recovery and evidence checks.
+- [x] Audit the pinned v6 and v7 CUDA paths and compare identical inputs on all three devices.
+- [x] Record proof verification, timing boundaries, limitations and immutable version pins.

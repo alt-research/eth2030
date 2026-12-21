@@ -15,7 +15,7 @@ def digest(obj):
     ).hexdigest()
 
 
-def _read(directory, sessions, tls=None):
+def _read(directory, sessions, tls=None, *, legacy_cap=False):
     policy = load(directory / "policy.json")
     plan = load(directory / "plan.json")
     registry = load(directory / "routes.json")
@@ -25,6 +25,12 @@ def _read(directory, sessions, tls=None):
     if tls is None:
         # A closed archive has the original policy and registry, never the TLS directory.
         expected[1]["certificates_checked"] = True
+        if legacy_cap:
+            # Only reconstruct the exact archived RC1 plan. Live launches
+            # always validate against the current adaptive flags.
+            for builder in expected[1]["builders"].values():
+                flags = builder["el_flags"]
+                flags.insert(flags.index("--public8288.backend"), "--public8288.pair-low-capacity")
     require(digest([registry, plan]) == digest(expected), "stale or altered deployment")
     tenants = policy["tenants"]
     require(
@@ -43,9 +49,9 @@ def read_plan(directory, tls, sessions):
     return _read(directory, sessions, tls)
 
 
-def check_archive(directory, sessions, binding):
+def check_archive(directory, sessions, binding, *, legacy_cap=False):
     check_binding(binding)
-    policy, _, sha = _read(directory, sessions)
+    policy, _, sha = _read(directory, sessions, legacy_cap=legacy_cap)
     require(
         sha == binding["plan_sha256"] and policy["revision"] == binding["revision"],
         "wrong captured tenant plan",

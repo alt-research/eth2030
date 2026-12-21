@@ -13,6 +13,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/eth2030/eth2030/research/public8288/fixtures"
 )
 
 func liveConfig(t *testing.T) Config {
@@ -444,5 +446,50 @@ func TestSessionVerificationIsolation(t *testing.T) {
 		if err := c.Verify(ctx, Artifact{claims, fixture(t, "v6.proof")}); !errors.Is(err, ErrUnavailable) {
 			t.Fatal(err)
 		}
+	}
+}
+
+// Only the pinned local verification package is needed. Neither client
+// should dial its CUDA socket before an actual aggregation request.
+func TestPublicPairedOfflineReadiness(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+	defer cancel()
+	cfg := Config{Package: os.Getenv("P1_PACKAGE"), Socket: filepath.Join(t.TempDir(), "absent"), Backend: "cuda", Generation: 1, Session: "pip3", SingleAttemptAGG3: true, Scope: [32]byte{1}}
+	primary := openClient(t, cfg)
+	cfg.Socket = filepath.Join(t.TempDir(), "absent")
+	partner := openClient(t, cfg)
+	if err := primary.Ready(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := partner.ReadyForAggregation(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if partner.local.worker.cmd == nil || partner.admission.cmd != nil || partner.proofCheck.cmd != nil || partner.small.cmd != nil || primary.conn != nil || partner.conn != nil {
+		t.Fatal("unexpected partner workers or connection")
+	}
+	claims, proof, err := fixtures.V6()
+	if err != nil {
+		t.Fatal(err)
+	}
+	a := Artifact{Claims: claims, Proof: proof}
+	importCmd := primary.proofCheck.cmd
+	primary.proofCheck.gate <- struct{}{}
+	func() {
+		defer func() { <-primary.proofCheck.gate }()
+		busy, stop := context.WithTimeout(ctx, 3*time.Second)
+		defer stop()
+		if err := primary.VerifyPrepared(busy, a); err != nil {
+			t.Fatal("blocked by import", err)
+		}
+	}()
+	partner.local.worker.stop()
+	if err := partner.ReadyForAggregation(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := partner.VerifyPrepared(ctx, a); err != nil {
+		t.Fatal(err)
+	}
+	if err := primary.Verify(ctx, a); err != nil || primary.proofCheck.cmd != importCmd {
+		t.Fatal("import worker changed", err)
 	}
 }

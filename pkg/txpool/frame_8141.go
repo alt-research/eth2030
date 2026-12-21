@@ -75,8 +75,9 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 	if pool.frameConfig == nil || !pool.frameConfig.IsMerge() || !pool.frameConfig.IsHogota(pool.frameTime) {
 		return nil, errors.New("EIP-8141 requires Bogotá")
 	}
-	if (frame.NonceProfile8250() != nil) != pool.frameConfig.IsEIP8250(pool.frameTime) {
-		return nil, errors.New("Frame nonce schema does not match EIP-8250 activation")
+	nonceKeysLayout := pool.frameConfig.IsEIP8250(pool.frameTime) || pool.frameConfig.IsEIP8141ReservedNonceKeys(pool.frameTime)
+	if (frame.NonceProfile8250() != nil) != nonceKeysLayout {
+		return nil, errors.New("Frame nonce layout does not match reserved/keyed activation")
 	}
 	prefixEnd, err := frame.ValidationPrefix8141WithExtensions(pool.frameTime, pool.frameConfig.FrameExtensions(pool.frameTime))
 	if err != nil {
@@ -148,7 +149,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 	validation := pool.lookup.frameValidations[tx.Hash()]
 	profile := pool.frameProfile()
 	if validation == nil || validation.Profile != profile || !validation.Unchanged(db) {
-		validation, err = execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile)
+		validation, err = execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 		if err != nil {
 			return nil, err
 		}
@@ -413,7 +414,7 @@ func (pool *TxPool) ValidateFrameForBuild(tx *types.Transaction, db state.StateD
 	if err != nil {
 		return err
 	}
-	validation, err := execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile)
+	validation, err := execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 	if err != nil {
 		return err
 	}

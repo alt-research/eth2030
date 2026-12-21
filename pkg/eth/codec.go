@@ -15,7 +15,7 @@ import (
 func encodeTransactions(txs []*types.Transaction) (p2p.Msg, error) {
 	var payload []byte
 	for i, tx := range txs {
-		if tx.HasDependencies8504() {
+		if tx.HasDependencies8504() || tx.HasDependencyFrames8288() {
 			return p2p.Msg{}, fmt.Errorf("dependency transaction requires witness wrapper capability")
 		}
 		if _, ok := tx.Inner().(*types.FrameTx8141); ok && len(tx.BlobHashes()) > 0 {
@@ -73,7 +73,7 @@ func decodeTransactions(msg p2p.Msg) ([]*types.Transaction, error) {
 		if err != nil {
 			return nil, fmt.Errorf("decode tx: %w", err)
 		}
-		if tx.HasDependencies8504() {
+		if tx.HasDependencies8504() || tx.HasDependencyFrames8288() {
 			return nil, fmt.Errorf("dependency transaction forbidden in Transactions")
 		}
 		if _, ok := tx.Inner().(*types.FrameTx8141); ok && len(tx.BlobHashes()) > 0 {

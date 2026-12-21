@@ -1,0 +1,38 @@
+{
+  "lists": [
+    {
+      "slot": 592,
+      "validator_index": 12,
+      "root": "0x424d64c652c42757349df05c72f2eebb709585b77b99d088ae62c516d155e2c3",
+      "leaf": 85,
+      "observers": [
+        "cl-1",
+        "cl-2"
+      ],
+      "new_transaction_ids": [
+        "0x8bc342e731cf0530186a5f566add6308d11d8d864212eba3d3a59d2cc63ff213"
+      ],
+      "genuine_sdk_and_three_negative_controls": true,
+      "actual_builder_root_bound": true
+    },
+    {
+      "slot": 592,
+      "validator_index": 1,
+      "root": "0xb309d520b93e65cb2de01e638f5eb22a39269c2f16e606674209df990b2ecaf2",
+      "leaf": 80,
+      "observers": [
+        "cl-1",
+        "cl-2"
+      ],
+      "new_transaction_ids": [
+        "0x8bc342e731cf0530186a5f566add6308d11d8d864212eba3d3a59d2cc63ff213"
+      ],
+      "genuine_sdk_and_three_negative_controls": true,
+      "actual_builder_root_bound": true
+    }
+  ],
+  "fresh_nonempty_il_authentication_passed": true,
+  "whole_network_and_ci_accepted": false,
+  "omission_and_reqresp_cold_fetch_accepted": false,
+  "signing_or_proving_jobs": 0
+}

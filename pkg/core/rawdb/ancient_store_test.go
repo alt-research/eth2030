@@ -47,6 +47,34 @@ func freezeTestBlock(t *testing.T, as *AncientStore, number uint64) {
 	}
 }
 
+// A read-only store opens existing freezer tables; it cannot create the tables
+// in a fresh directory. Populate and close the real store before reopening it.
+func newReadOnlyTestAncientStore(t *testing.T) *AncientStore {
+	t.Helper()
+	dir := t.TempDir()
+	writable, err := NewAncientStore(AncientStoreConfig{DataDir: dir})
+	if err != nil {
+		t.Fatal(err)
+	}
+	freezeTestBlock(t, writable, 0)
+	if err := writable.Close(); err != nil {
+		t.Fatal(err)
+	}
+	readOnly, err := NewAncientStore(AncientStoreConfig{DataDir: dir, ReadOnly: true})
+	if err != nil {
+		t.Fatalf("reopen populated read-only store: %v", err)
+	}
+	t.Cleanup(func() {
+		if err := readOnly.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	if header, err := readOnly.ReadHeader(0); err != nil || string(header) != "header" {
+		t.Fatalf("read-only retained header: %q %v", header, err)
+	}
+	return readOnly
+}
+
 // --- NewAncientStore ---
 
 func TestNewAncientStore_CreatesFiles(t *testing.T) {
@@ -59,19 +87,10 @@ func TestNewAncientStore_CreatesFiles(t *testing.T) {
 }
 
 func TestNewAncientStore_ReadOnlyFlag(t *testing.T) {
-	_, cleanup := newTestAncientStore(t)
-	cleanup() // close and remove
-
 	// Verify read-only enforced on writes.
-	dir, _ := os.MkdirTemp("", "ro-test-*")
-	defer os.RemoveAll(dir)
-	as2, err := NewAncientStore(AncientStoreConfig{DataDir: dir, ReadOnly: true})
-	if err != nil {
-		t.Skip("read-only store creation failed (platform may not support it)")
-	}
-	defer as2.Close()
+	as2 := newReadOnlyTestAncientStore(t)
 
-	err = as2.FreezeBlock(0, makeAncientHash(1), []byte("h"), []byte("b"), []byte("r"))
+	err := as2.FreezeBlock(0, makeAncientHash(1), []byte("h"), []byte("b"), []byte("r"))
 	if !errors.Is(err, ErrAncientReadOnly) {
 		t.Fatalf("expected ErrAncientReadOnly, got %v", err)
 	}
@@ -300,13 +319,7 @@ func TestAncientStore_PruneTail(t *testing.T) {
 }
 
 func TestAncientStore_PruneTail_ReadOnly(t *testing.T) {
-	dir, _ := os.MkdirTemp("", "ro-prune-*")
-	defer os.RemoveAll(dir)
-	as, err := NewAncientStore(AncientStoreConfig{DataDir: dir, ReadOnly: true})
-	if err != nil {
-		t.Skip("read-only store creation failed")
-	}
-	defer as.Close()
+	as := newReadOnlyTestAncientStore(t)
 
 	if err := as.PruneTail(0); !errors.Is(err, ErrAncientReadOnly) {
 		t.Fatalf("expected ErrAncientReadOnly, got %v", err)
@@ -316,13 +329,7 @@ func TestAncientStore_PruneTail_ReadOnly(t *testing.T) {
 // --- Compact ---
 
 func TestAncientStore_Compact_ReadOnly(t *testing.T) {
-	dir, _ := os.MkdirTemp("", "ro-compact-*")
-	defer os.RemoveAll(dir)
-	as, err := NewAncientStore(AncientStoreConfig{DataDir: dir, ReadOnly: true})
-	if err != nil {
-		t.Skip("read-only store creation failed")
-	}
-	defer as.Close()
+	as := newReadOnlyTestAncientStore(t)
 
 	if err := as.Compact(); !errors.Is(err, ErrAncientReadOnly) {
 		t.Fatalf("expected ErrAncientReadOnly, got %v", err)

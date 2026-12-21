@@ -1,0 +1,32 @@
+{
+  "canonical_beacon_root": "0xa81cebae477c25fad921bd028376c88406324fa517a720aeba8e84ffeb3fcc82",
+  "independent_complete_state_roots": [
+    {
+      "peer": 1,
+      "state_root": "0x8c2643e99613950aceb088d87770f4f2d68beb2005a2c36b8b99e648f3f7e806",
+      "slot": 611,
+      "previous_epoch_participation_nonzero": 16,
+      "current_epoch_participation_nonzero": 4
+    },
+    {
+      "peer": 2,
+      "state_root": "0x8c2643e99613950aceb088d87770f4f2d68beb2005a2c36b8b99e648f3f7e806",
+      "slot": 611,
+      "previous_epoch_participation_nonzero": 16,
+      "current_epoch_participation_nonzero": 4
+    }
+  ],
+  "genuine_sdk_proposer_audit": {
+    "beacon_root": "0xa81cebae477c25fad921bd028376c88406324fa517a720aeba8e84ffeb3fcc82",
+    "slot": 611,
+    "proposer": 15,
+    "signature_bytes": 1556,
+    "carried_leaf": 90,
+    "real_sdk_xmss_verified": true,
+    "changed_signed_message_rejected": true,
+    "both_cl_clients_retain_same_block": true
+  },
+  "reference_revision": "780d3d1f6f2d70e54adf277ae124a53b95011bc2",
+  "reference_source_files_verified": 19,
+  "expected_roots_modified": false
+}

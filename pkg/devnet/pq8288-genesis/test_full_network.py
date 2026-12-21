@@ -92,6 +92,16 @@ class LifecycleControls(unittest.TestCase):
             for index in [1, 2, 3]:
                 self.assertIn('--enable-private-discovery', spec['services'][f'cl-{index}']['command'])
 
+    def test_complete_il_engine_capacity_is_explicit_on_producers_and_observer(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            value = self.manifest(root)
+            for initial in [False, True]:
+                spec = network.specification(root, value, initial=initial)
+                for index in [1, 2, 3]:
+                    args = spec['services'][f'el-{index}']['command']
+                    self.assertEqual(args[args.index('--engine.max_request_size') + 1], '67108864')
+
     def test_compose_regeneration_preserves_cold_observer_images_and_trust(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

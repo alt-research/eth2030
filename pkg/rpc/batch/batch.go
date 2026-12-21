@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	rpctypes "github.com/eth2030/eth2030/rpc/types"
 	"sync"
 	"sync/atomic"
 )
@@ -38,10 +39,23 @@ const (
 
 // BatchRequest represents a single request within a JSON-RPC batch.
 type BatchRequest struct {
-	JSONRPC string            `json:"jsonrpc"`
-	Method  string            `json:"method"`
-	Params  []json.RawMessage `json:"params"`
-	ID      json.RawMessage   `json:"id"`
+	decodeError *rpctypes.RPCError
+	JSONRPC     string            `json:"jsonrpc"`
+	Method      string            `json:"method"`
+	Params      []json.RawMessage `json:"params"`
+	ID          json.RawMessage   `json:"id"`
+}
+
+func (r *BatchRequest) UnmarshalJSON(raw []byte) error {
+	req, err := rpctypes.DecodeRequest(raw)
+	*r = BatchRequest{decodeError: err}
+	if req != nil {
+		r.JSONRPC = req.JSONRPC
+		r.Method = req.Method
+		r.Params = req.Params
+		r.ID = req.ID
+	}
+	return nil // A structurally invalid item does not discard its valid siblings.
 }
 
 // IsBatchRequest returns true if the request body is a JSON array (batch).

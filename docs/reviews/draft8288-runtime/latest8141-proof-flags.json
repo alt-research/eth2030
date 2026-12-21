@@ -1,0 +1,112 @@
+{
+  "date": "2026-12-08",
+  "parent": "4defad54716e56a7bb06f73034ceec2949f87698",
+  "scope": "Explicit latest8141 PROOF zero-flags enforcement while retaining old profiles; restore all missing original VM fixture execution, remove an obsolete ECRECOVER high-S skip and fix long-exponent ModExp gas arithmetic exposed by original vectors.",
+  "source": {
+    "eip8141": "d44d2fd4d748a6b5620529e377349d865e9fc7f0",
+    "proof_flags": "PROOF static validation and proof-frame text require flags==0",
+    "signature_hash": "Latest signature hash elides to claim/length only; zero flags use the existing unchanged path. Historical COMMIT signing and wire semantics are retained under prior explicit profiles.",
+    "public_body_conflict": "General prose says arbitrary execution body, but recognized-prefix text and explicit structural rule8 forbid later VERIFY. Keep this explicit public policy; general consensus/private IL validation remains supported. Do not silently relax it from a selective reading.",
+    "eip2": "High-S remains valid for ECRECOVER. Runtime already used homestead=false; remove only the obsolete ValidKey test exclusion.",
+    "eip198_2565": "The long exponent uses extra bytes times8 plus the first-word high-bit index. bits.Mul64 returns high then low; the reversed assignment previously saturated ordinary valid inputs.",
+    "geth_fixture_pin": "0cba803fbafb12e9daaea53b76de847842ab3055",
+    "fixture_files": 49,
+    "fixture_and_reference_edits": false
+  },
+  "checks": {
+    "affected_packages": 8,
+    "normal_checkout_top_level_pass": 3593,
+    "race_checkout_top_level_pass": 3593,
+    "environmental_fixture_skips_each": 47,
+    "isolated_exact_pin_fixture_top_level_pass_each": 47,
+    "isolated_fixture_subcases_pass_each": 1823,
+    "isolated_fixture_skips_each": 0,
+    "unique_executed_top_level_cases": 3640,
+    "unexecuted_existing_skipped_tests": 0,
+    "new_skips": 0,
+    "initial_original_modexp_failures": 10,
+    "final_failures": 0,
+    "vet": true,
+    "local_node_build": true,
+    "all5_frozen_latest_vectors_and_prior_expected_roots": "unchanged"
+  },
+  "boundaries": {
+    "activation": "Only explicit ReservedNonceKeys8141 revision requires zero flags, including keyed composition. Earlier claims/keyed COMMIT rules remain, no witness rewriting.",
+    "fixture_replay": "Checkout reference symlinks remain untouched. Download exact gitlink fixtures to an isolated tree, run the same freshly compiled VM test binaries there for all47 previously skipped test names, both normal and race. Retain the original outputs/gas literally.",
+    "modexp": "Correct high/low Mul64 assignment, retain overflow saturation and allocation protections. Add word-boundary/zero-head/overflow controls; original ten failed gas oracles now pass unchanged.",
+    "live_scope": "No whole-devnet or new native aggregate/profile acceptance is claimed. Latest wallet/aggregator input generation must set flags0; remaining scheduling/builder/genesis/VRF/Dora/shipping/hosted-CI gates remain open."
+  },
+  "source_sha256": {
+    "pkg/core/types/frame_8141.go": "1da84a3682d56b2a49a385469d0e36a72a18162d3dec685c4517990be179cc4f",
+    "pkg/core/types/frame_reserved8141_test.go": "15cf23e0ea251aa1a1807f752aab91069028ebf4cd0cb10993cadd420c20e358",
+    "pkg/core/vm/precompiles.go": "4dc9273226672c38fe992b72c4f109969a7c4e2115ba5504cfe08f1510b8e33b",
+    "pkg/core/vm/precompiles_json_test.go": "bf8f99ded28ae58c8b4640d6edd450b59249ac944ddc07038f9b20c5620da34e",
+    "pkg/core/vm/precompiles_modexp_security_test.go": "ba5ff9e68815c9493e1276a788748195236c36590235ee53e4a60f847b0e710c"
+  },
+  "node_component_binary": {
+    "sha256": "7c971783dbbf3a1ecb91ea2b75b91bcca9791de75fd9c06f87df944a2c62e4ff",
+    "deployment_qualified": false
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/build.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/fixture-build.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/fixture-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/fixture-race-build.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/fixture-race-build.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/fixtures-normal.log": {
+      "sha256": "e7eae8e98821a161f418e4caccf4359dfb2082ba320f26b33b5bada7db5a286e",
+      "bytes": 326885
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/fixtures-race.log": {
+      "sha256": "5c72d46456dc5ca3b8f3a389f66f9a650915ef2f6c35871d98185d979bc96d5f",
+      "bytes": 326885
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/normal.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/normal.jsonl": {
+      "sha256": "1be6f587d28999f5883d6505ed54d552188f367211ef999a74761da8d50cf9d8",
+      "bytes": 4235976
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/race.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/race.jsonl": {
+      "sha256": "f98929295063e0fa3eb65cacf57720e5f91ba459398456cc8cb90c1af75c04e5",
+      "bytes": 4236129
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/vet.err": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/vet.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "docs/reviews/draft8288-runtime/latest8141-proof-flags/initial-modexp-fixture-failure.log": {
+      "sha256": "43178fc972cee7c4c3540fdcf0cf5d799cc88f48ea80460f59e198afa75a101c",
+      "bytes": 327714
+    }
+  }
+}

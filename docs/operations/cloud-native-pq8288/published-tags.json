@@ -1,0 +1,26 @@
+[
+  {
+    "repository": "alt-research/eth2030",
+    "tag": "pq8288-devnet-20261209-rc2",
+    "tag_object": "6cdc2f6c7983f441d6c2b72221054912cf3ed31a",
+    "commit": "e9f6835804b66847f906149be5c316ada577695f"
+  },
+  {
+    "repository": "jiayaoqijia/lighthouse",
+    "tag": "pq8288-devnet-20261209-rc2",
+    "tag_object": "4d355a7aea1f7cd5218b40ea84d78f1c5efde513",
+    "commit": "1c850f9a4d4aa7723c816d41671c50cfc013f272"
+  },
+  {
+    "repository": "jiayaoqijia/dora",
+    "tag": "pq8288-devnet-20261209-rc2",
+    "tag_object": "b91499c16fb5c69d7fe01a7361e4fa41144d47dd",
+    "commit": "85ab9f5c7b89c6e22fb5ec7c08a2e13f5cee9aa1"
+  },
+  {
+    "repository": "fyInALT/go-eth2-client",
+    "tag": "pq8288-devnet-20261209-rc2",
+    "tag_object": "7a161f0eba66241e12717071ca5d259aca47a02e",
+    "commit": "10a1cbd13eef796e77fccca1f9ab8cda7f0adaec"
+  }
+]

@@ -1,0 +1,870 @@
+{
+  "date": "2026-12-08",
+  "parent": "ec5825579780ad6bed3f63ba6aeaf9094ee51f4b",
+  "upstream_commit": "d44d2fd4d748a6b5620529e377349d865e9fc7f0",
+  "source_blob": "3e74b7f4257a9591632f924353a3577971ce10cf",
+  "upstream_vectors_blob": "ff77b0d09dab425c061c23b1e57181522bbde235",
+  "source_sha256": {
+    "docs/designs/eip8141-d44d2fd4/eip-8141.snapshot.md": "3471a89df1f234b54b09a40615b37e8f6fd8e964f4b813c25af4a0a094bd7bd8",
+    "docs/designs/eip8141-d44d2fd4/transaction-hash-vectors.json": "3a5360d7a05b1139e922e84ea5a9d1f4efe0c6f032a3a99df54b395c5316200d",
+    "pkg/core/config/chain_config.go": "807cb55e9a2fa7b5c311cb0150259d6beffc6612a8cc04833f53c72db7d52aa0",
+    "pkg/core/config/chain_config_ext.go": "af6d54e164af4f8d0da2be792c83f4e42cc9796785d389996b9204b9abbe4f08",
+    "pkg/core/config/chain_config_forks.go": "06ff9fa7faf9ba10b0cb916d09cc631c1e2f5a8e8d9c056431c1391232fff8b5",
+    "pkg/core/config/chain_config_forks_test.go": "c2fd97c2f3e1d17830fd6afb02e0cf3f33c806b97c6efb71ff2e802ddd648654",
+    "pkg/core/config/proof12714.go": "01a0508cd9eefc0e623b2b64c5851c2076ce4c1e71b60c81001d858b774ce8f1",
+    "pkg/core/config/reserved_nonce8141_test.go": "54360c5f1e02429a25f85396cc0fffbbd5015f5869b46d4efb84bf2941e596e0",
+    "pkg/core/execution/frame_context_8141.go": "0c3db1e1670b11388a3ac1b9d46ef36ed260215713aa16e27d92277e0209d902",
+    "pkg/core/execution/frame_preconditions_8141.go": "9cab626c08985ba5c1e7ce0b6a28a97fe11b72b2f048f224aed7e278bd3e9158",
+    "pkg/core/execution/reserved_nonce8141_test.go": "4f5f5582a372128025d496dbb6a0cc217e41221513430b33c0a18ad117255919",
+    "pkg/core/types/frame_8141.go": "b19c5d8d7ad8210e517d7eebcdd4da3bcb6bf01ce2466c0b770d3d4c8112ad82",
+    "pkg/core/types/frame_extensions_d.go": "50ef1bdd27027592fc09165bb96f11feeb416b747f39d9d861ffa646a90eb798",
+    "pkg/core/types/frame_reserved8141.go": "6e7140cdf8bc932f9fa731f4e5b368abe5d6334bda6782c0a73ee659aa65f99d",
+    "pkg/core/types/frame_reserved8141_test.go": "f0cfab63175c95f6578ef72cfcf5fa4008ef4908ef662f0e07b6995c130e8ad0",
+    "pkg/core/types/testdata/eip8141-d44d2fd4.json": "3a5360d7a05b1139e922e84ea5a9d1f4efe0c6f032a3a99df54b395c5316200d",
+    "pkg/node/frame_8141_integration_test.go": "ff6bcff69c0c59776e99aec5f97ee113d98b42500d86fb2f202b16d18cad9792",
+    "pkg/node/genesis_loader.go": "d05fd71f384ba35e0961f594e6711b936038de0617ece56510aff140351cf9dc",
+    "pkg/node/persisted_chain_config.go": "4bc3ca30635df130e41fb80d7c5f3565fb89a267bfc3ad0c9361f95bb82c0bf6",
+    "pkg/node/reserved_nonce8141_test.go": "99bc0923a9780b540747621d62152cec9c113f2c9cd98d4607ef518b1795ad31",
+    "pkg/txpool/frame_8141.go": "2c74f71254b736274e543d3f70482fcddf56d9f742a75bbffc7e8dc736af8bd6",
+    "pkg/txpool/reserved_nonce8141_test.go": "c6d5ad937e2ec7170a2febbdb7b7c68b0ae23e33d0a762467979191bee66943e"
+  },
+  "checks": {
+    "full": {
+      "top_level_executed_tests": 3868,
+      "by_package": {
+        "github.com/eth2030/eth2030/core/types": 595,
+        "github.com/eth2030/eth2030/core/config": 144,
+        "github.com/eth2030/eth2030/core/execution": 239,
+        "github.com/eth2030/eth2030/core/vm": 1867,
+        "github.com/eth2030/eth2030/txpool": 181,
+        "github.com/eth2030/eth2030/engine": 218,
+        "github.com/eth2030/eth2030/node": 360,
+        "github.com/eth2030/eth2030/rpc": 264
+      },
+      "completed_packages": 8,
+      "failed": [],
+      "existing_skips": [
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAdd",
+          "output": "    json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSub",
+          "output": "    json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonMul",
+          "output": "    json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonDiv",
+          "output": "    json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSdiv",
+          "output": "    json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonMod",
+          "output": "    json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSmod",
+          "output": "    json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonExp",
+          "output": "    json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAnd",
+          "output": "    json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonOr",
+          "output": "    json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonXor",
+          "output": "    json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonByte",
+          "output": "    json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSHL",
+          "output": "    json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSHR",
+          "output": "    json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSAR",
+          "output": "    json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonLt",
+          "output": "    json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonGt",
+          "output": "    json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSlt",
+          "output": "    json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSgt",
+          "output": "    json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonEq",
+          "output": "    json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSignExtend",
+          "output": "    json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/ADD",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SUB",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/MUL",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/DIV",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SDIV",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/MOD",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SMOD",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/EXP",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/AND",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/OR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/XOR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/BYTE",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SHL",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SHR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SAR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/LT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/GT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SLT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SGT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/EQ",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SIGNEXTEND",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonVectorCounts",
+          "output": "    json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonEcRecover",
+          "output": "    precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBN256Add",
+          "output": "    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBN256ScalarMul",
+          "output": "    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBN256Pairing",
+          "output": "    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBlake2F",
+          "output": "    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonModExp",
+          "output": "    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonModExpEIP2565",
+          "output": "    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonP256Verify",
+          "output": "    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG1Add",
+          "output": "    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG1Mul",
+          "output": "    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG1MultiExp",
+          "output": "    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG2Add",
+          "output": "    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG2Mul",
+          "output": "    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG2MultiExp",
+          "output": "    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSPairing",
+          "output": "    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSMapG1",
+          "output": "    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSMapG2",
+          "output": "    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBlake2F",
+          "output": "    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG1Add",
+          "output": "    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG1MultiExp",
+          "output": "    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG2Add",
+          "output": "    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG2MultiExp",
+          "output": "    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSPairing",
+          "output": "    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSMapG1",
+          "output": "    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSMapG2",
+          "output": "    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestLoadGenesisFile_Kurtosis",
+          "output": "    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
+          "output": "    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestNodeWithGenesisFile_Kurtosis",
+          "output": "    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestNativeCommitStallDiagnostic",
+          "output": null
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestNativeMatureImportReplay",
+          "output": null
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestTrack4LiveDevnet",
+          "output": null
+        }
+      ]
+    },
+    "race": {
+      "top_level_executed_tests": 3868,
+      "by_package": {
+        "github.com/eth2030/eth2030/core/types": 595,
+        "github.com/eth2030/eth2030/core/config": 144,
+        "github.com/eth2030/eth2030/core/execution": 239,
+        "github.com/eth2030/eth2030/core/vm": 1867,
+        "github.com/eth2030/eth2030/txpool": 181,
+        "github.com/eth2030/eth2030/engine": 218,
+        "github.com/eth2030/eth2030/node": 360,
+        "github.com/eth2030/eth2030/rpc": 264
+      },
+      "completed_packages": 8,
+      "failed": [],
+      "existing_skips": [
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAdd",
+          "output": "    json_vectors_test.go:84: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSub",
+          "output": "    json_vectors_test.go:88: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonMul",
+          "output": "    json_vectors_test.go:92: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonDiv",
+          "output": "    json_vectors_test.go:96: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSdiv",
+          "output": "    json_vectors_test.go:100: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonMod",
+          "output": "    json_vectors_test.go:104: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSmod",
+          "output": "    json_vectors_test.go:108: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonExp",
+          "output": "    json_vectors_test.go:112: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAnd",
+          "output": "    json_vectors_test.go:116: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonOr",
+          "output": "    json_vectors_test.go:120: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonXor",
+          "output": "    json_vectors_test.go:124: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonByte",
+          "output": "    json_vectors_test.go:128: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSHL",
+          "output": "    json_vectors_test.go:132: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSHR",
+          "output": "    json_vectors_test.go:136: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSAR",
+          "output": "    json_vectors_test.go:140: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonLt",
+          "output": "    json_vectors_test.go:144: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonGt",
+          "output": "    json_vectors_test.go:148: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSlt",
+          "output": "    json_vectors_test.go:152: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSgt",
+          "output": "    json_vectors_test.go:156: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonEq",
+          "output": "    json_vectors_test.go:160: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonSignExtend",
+          "output": "    json_vectors_test.go:164: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/ADD",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SUB",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sub.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/MUL",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/DIV",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_div.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SDIV",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sdiv.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/MOD",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_mod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SMOD",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_smod.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/EXP",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_exp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/AND",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_and.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/OR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_or.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/XOR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_xor.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/BYTE",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_byte.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SHL",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shl.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SHR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_shr.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SAR",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sar.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/LT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_lt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/GT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_gt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SLT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_slt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SGT",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_sgt.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/EQ",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_eq.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonAllOpcodes/SIGNEXTEND",
+          "output": "    json_vectors_test.go:199: skipping JSON vector test: fixture testdata/testcases_signext.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonVectorCounts",
+          "output": "    json_vectors_test.go:254: skipping JSON vector test: fixture testdata/testcases_add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonEcRecover",
+          "output": "    precompiles_json_test.go:130: skipping precompile fixture test: ecRecover.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBN256Add",
+          "output": "    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBN256ScalarMul",
+          "output": "    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBN256Pairing",
+          "output": "    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBlake2F",
+          "output": "    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonModExp",
+          "output": "    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonModExpEIP2565",
+          "output": "    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonP256Verify",
+          "output": "    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG1Add",
+          "output": "    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG1Mul",
+          "output": "    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG1MultiExp",
+          "output": "    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG2Add",
+          "output": "    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG2Mul",
+          "output": "    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSG2MultiExp",
+          "output": "    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSPairing",
+          "output": "    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSMapG1",
+          "output": "    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonBLSMapG2",
+          "output": "    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBlake2F",
+          "output": "    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG1Add",
+          "output": "    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG1MultiExp",
+          "output": "    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG2Add",
+          "output": "    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSG2MultiExp",
+          "output": "    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSPairing",
+          "output": "    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSMapG1",
+          "output": "    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/core/vm",
+          "test": "TestJsonFailBLSMapG2",
+          "output": "    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestLoadGenesisFile_Kurtosis",
+          "output": "    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
+          "output": "    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestNodeWithGenesisFile_Kurtosis",
+          "output": "    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n"
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestNativeCommitStallDiagnostic",
+          "output": null
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestNativeMatureImportReplay",
+          "output": null
+        },
+        {
+          "package": "github.com/eth2030/eth2030/node",
+          "test": "TestTrack4LiveDevnet",
+          "output": null
+        }
+      ]
+    }
+  },
+  "new_tests_skipped": 0,
+  "frozen_expected_roots_changed": false,
+  "upstream_vectors_unmodified": 5,
+  "vet_exit": 0,
+  "shipping_host_build": {
+    "path": "/Users/fy/Projects/.eth2030-mode5-sdk-build/eth2030-reserved8141",
+    "sha256": "c72ab70bf903668034c2a8c67a991661f51e2e3a9913db7a1d94897a00c5efb5"
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/reserved8141/first.log.gz": {
+      "sha256": "0bd7f64d88911c080797bc84283a50d338104dfb8c670a6620727f0dc63ffc97",
+      "uncompressed_sha256": "f647fd99238d433d3fc17dc3f24ae74280ca8b405bbad19121d0cc8916b7fd66"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/second.log.gz": {
+      "sha256": "082f62ab24b8c777db0ad953b71cb8c91b9997275dd17e79c492ead297043e1b",
+      "uncompressed_sha256": "0637581840cf2911dda20fb614aebf6f667e86735173e93fe07507dbe3260b05"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/types-config-all.log.gz": {
+      "sha256": "dd29ccab4d98c31c92c487227ae5480179b8dfd35826563c2236c8508f7fdeb9",
+      "uncompressed_sha256": "ba112ca266ec060cf763460e515b210aeaf250362837c0021cee69442b9ac015"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/execution.log.gz": {
+      "sha256": "4e1eb93ea15667454273270e029f85372302d4c1ba90b2e5f4e6da631cc505ae",
+      "uncompressed_sha256": "9a22682fa64d3922d2999a16181b7d7b1d740f2fe14bfd9d42a2ec22c2a39493"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/node-pool.log.gz": {
+      "sha256": "7053222da43d0df16761c2cfca1edb0360f9c128364aaa550f9a30abdd4610a4",
+      "uncompressed_sha256": "a5c3a5f3932177571e40cc126f55f3218819f83591449cb4ab8caff690f22708"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/node-third.log.gz": {
+      "sha256": "9b65a81eed7052d9ea9ec04129db07b3a0d7968ef5feadc314d8e581aba28695",
+      "uncompressed_sha256": "c456353d8dce72b977d98f7f3c0346a12902edff4711d335f8020c62b13caa9c"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/engine.log.gz": {
+      "sha256": "e05a4cc1a2af7e486fd991ccdc6c81196e23fa892e201576bed05ee38feed5fa",
+      "uncompressed_sha256": "b89664cd91012b7731eb1aa73efe236b3431150455309e08ccc18fb241bbfc3c"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/full.jsonl.gz": {
+      "sha256": "862b2684e1bd892da99d3b0cf57a286da7f50ce031557fad0f7f41fbfa513772",
+      "uncompressed_sha256": "3e1fc9046d3723675aff3f8d38b0dabe3d7a00a0154883324ad1d965c663fc82"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/race.jsonl.gz": {
+      "sha256": "4a194ce5f9061c16ef996ad970a37704e62e1d613d85937446c0272c9639ada0",
+      "uncompressed_sha256": "2f2bfd61e1540250cd42696d5494ac71530ebbe209571322c767a670709dbe37"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/vet.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/reserved8141/build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "failures_retained": [
+    "The registry length control correctly failed after adding an independent schedule. Its count changed32 to33; this is not a hash/root oracle.",
+    "The first loader fixture omitted required Amsterdam/Glamsterdan schedules; the actual valid genesis now includes them. No production prerequisite was weakened."
+  ],
+  "qualification_limits": [
+    "Independent config/genesis marker preserves historical six-field profiles and existing private/keyed profiles. Fresh native own-network generation must explicitly select this marker alongside its existing keyed behavior.",
+    "The eight-package unfiltered normal/race runs retain existing missing-reference-fixture and opt-in live/incident skips; these are explicitly listed, not claimed as passes. No test was newly skipped or disabled. Full final CI and whole-network acceptance remain required.",
+    "Actual new node control traverses real SECP PROOF, RPC, P2P, payload building/import, receipts, reorg and disk restart. It does not qualify the SDK dependency proof family or native CL interoperability."
+  ]
+}

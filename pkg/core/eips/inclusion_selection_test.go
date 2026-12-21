@@ -134,3 +134,53 @@ func TestDiverseILSelectionRoundRobinBeforeSuccessors(t *testing.T) {
 		}
 	}
 }
+
+func TestNativeDiverseILPolicyPreservesKeyedNoncePredecessorsAndIsolation(t *testing.T) {
+	makeFrame := func(key, nonce uint64, extra int) *types.Transaction {
+		tx := types.NewFrameTransactionProof8250(&types.FrameTx8250Delta{ChainID: big.NewInt(1), Sender: types.Address{19: 1}, NonceKeys: []*big.Int{new(big.Int).SetUint64(key)}, NonceSeq: nonce, Fees: types.FrameFeeBudget{MaxFee: big.NewInt(1000000000)}, Frames: []types.Frame8141{{Mode: 5, Data: (types.FrameDependency8288{Scheme: 0x10, DataHash: types.Hash{31: 2}, VerificationKeyHash: types.Hash{31: 1}}).Bytes(), Limits: types.FrameGasLimits{Execution: 3000}}, {Mode: types.ModeVerify, Flags: 3, Data: make([]byte, extra)}}})
+		if err := tx.BindProofClaimsAtRevision(types.LatestProofClaimsRevision); err != nil {
+			t.Fatal(err)
+		}
+		return tx
+	}
+	a, b, other, gap := makeFrame(7, 8, 0), makeFrame(7, 9, 0), makeFrame(9, 42, 0), makeFrame(7, 11, 0)
+	eligible := func(tx *types.Transaction) bool { return tx != nil } // policy double only; real producer requires native pool evidence
+	var wanted [][]byte
+	for _, pending := range [][]*types.Transaction{{a, b, other, gap}, {gap, other, b, a}} {
+		selected, size := SelectDiverseTransactionsForInclusionListPolicy(pending, MaxBytesPerInclusionList, [32]byte{17}, eligible)
+		if len(selected) != 3 || size > MaxBytesPerInclusionList {
+			t.Fatal("gap or domain isolation", len(selected), size)
+		}
+		next := map[uint64]uint64{7: 8, 9: 42}
+		for _, wire := range selected {
+			tx, err := types.DecodeBlockTransaction(wire)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := tx.BindProofClaimsAtRevision(types.LatestProofClaimsRevision); err != nil {
+				t.Fatal(err)
+			}
+			p := tx.Inner().(*types.FrameTx8141).NonceProfile8250()
+			k := p.NonceKeys[0].Uint64()
+			if p.NonceSeq != next[k] {
+				t.Fatal("keyed successor preceded predecessor", k, p.NonceSeq, next[k])
+			}
+			next[k]++
+		}
+		if wanted != nil && fmt.Sprint(wanted) != fmt.Sprint(selected) {
+			t.Fatal("native key queues depend on input order")
+		}
+		wanted = selected
+	}
+	huge := makeFrame(7, 8, MaxBytesPerInclusionList)
+	selected, _ := SelectDiverseTransactionsForInclusionListPolicy([]*types.Transaction{huge, b, other}, MaxBytesPerInclusionList, [32]byte{17}, eligible)
+	if len(selected) != 1 {
+		t.Fatal("oversized keyed predecessor did not block successor", len(selected))
+	}
+	if raw, _ := other.EncodeRLP(); !bytes.Equal(raw, selected[0]) {
+		t.Fatal("unrelated key blocked")
+	}
+	if selected, _ := SelectDiverseTransactionsForInclusionList([]*types.Transaction{a, b, other}, MaxBytesPerInclusionList, [32]byte{17}); len(selected) != 0 {
+		t.Fatal("native policy leaked to legacy7805")
+	}
+}

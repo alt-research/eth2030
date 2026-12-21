@@ -1,0 +1,126 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "signed_lists": [
+    {
+      "slot": 514,
+      "validator_index": 5,
+      "message_root": "0x1ce538664887185be28eeaf265d0a20e4ef9a86e5b2e5d44eb1c36d066837b16",
+      "carried_leaf": 38,
+      "real_sdk_verified": true,
+      "negative_controls": [
+        "message",
+        "leaf",
+        "signature"
+      ],
+      "wire_bytes": 290,
+      "observers": [
+        "cl-1",
+        "cl-2"
+      ],
+      "builder_root_binding_verified": true
+    },
+    {
+      "slot": 515,
+      "validator_index": 15,
+      "message_root": "0x13b79a86ef73b1d964684ee7c5798d89886c0bfffc461d4e73e14fe01939b92a",
+      "carried_leaf": 31,
+      "real_sdk_verified": true,
+      "negative_controls": [
+        "message",
+        "leaf",
+        "signature"
+      ],
+      "wire_bytes": 290,
+      "observers": [
+        "cl-1",
+        "cl-2"
+      ],
+      "builder_root_binding_verified": true
+    },
+    {
+      "slot": 516,
+      "validator_index": 4,
+      "message_root": "0x9cc0c3243fa098b912565e6726fe915fe16b45f94744191e708f2e18813b5d30",
+      "carried_leaf": 39,
+      "real_sdk_verified": true,
+      "negative_controls": [
+        "message",
+        "leaf",
+        "signature"
+      ],
+      "wire_bytes": 290,
+      "observers": [
+        "cl-1",
+        "cl-2"
+      ],
+      "builder_root_binding_verified": true
+    }
+  ],
+  "materials": [
+    {
+      "sha256": "5d9f958158cda2cbc9e4b5ebec7412c2b4d02bc604b4ab564b8ef195736a25f9",
+      "transactions": 1,
+      "claims": 2,
+      "proof_bytes": 151472,
+      "real_sdk_verified": true,
+      "changed_statement_and_proof_rejected": true,
+      "actual_engine_checks": [
+        {
+          "peer": 1,
+          "original_valid": true,
+          "damaged_proof_invalid": true
+        },
+        {
+          "peer": 2,
+          "original_valid": true,
+          "damaged_proof_invalid": true
+        }
+      ]
+    },
+    {
+      "sha256": "8f4ac22009f0deb730c07c23e830a3baa04322751ba062177a162f867d108011",
+      "transactions": 1,
+      "claims": 2,
+      "proof_bytes": 150992,
+      "real_sdk_verified": true,
+      "changed_statement_and_proof_rejected": true,
+      "actual_engine_checks": [
+        {
+          "peer": 1,
+          "original_valid": true,
+          "damaged_proof_invalid": true
+        },
+        {
+          "peer": 2,
+          "original_valid": true,
+          "damaged_proof_invalid": true
+        }
+      ]
+    },
+    {
+      "sha256": "012e620f05bb270ab3d5f2776e48ccdac63dfaa40214bbf1230975d117b38808",
+      "transactions": 1,
+      "claims": 2,
+      "proof_bytes": 151088,
+      "real_sdk_verified": true,
+      "changed_statement_and_proof_rejected": true,
+      "actual_engine_checks": [
+        {
+          "peer": 1,
+          "original_valid": true,
+          "damaged_proof_invalid": true
+        },
+        {
+          "peer": 2,
+          "original_valid": true,
+          "damaged_proof_invalid": true
+        }
+      ]
+    }
+  ],
+  "signing_or_proving_jobs": 0,
+  "historical_nonempty_il_sdk_and_builder_binding_passed": true,
+  "live_omission_and_cold_fetch_accepted": false,
+  "whole_network_and_ci_accepted": false
+}

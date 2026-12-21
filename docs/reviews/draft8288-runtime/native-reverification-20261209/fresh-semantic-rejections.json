@@ -1,0 +1,55 @@
+{
+  "cases": [
+    {
+      "case": "resumed-bad-recent-root-rejected",
+      "method": "eth_sendRawTransaction",
+      "request_hash": "0xe71472dd610c46190615a8bb4cf33f5305e9d100becf7770df6b3fba77610d6d",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "recent-root dependency expired or changed"
+        },
+        {
+          "code": -32603,
+          "message": "recent-root dependency expired or changed"
+        }
+      ]
+    },
+    {
+      "case": "resumed-expired-proof-rejected",
+      "method": "eth_sendRawTransaction",
+      "request_hash": "0x9b2ba9fb296be2f379425da444c89f8e68e93ffeec027938a5d35ce06a431660",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "Frame validation has expired"
+        },
+        {
+          "code": -32603,
+          "message": "Frame validation has expired"
+        }
+      ]
+    },
+    {
+      "case": "resumed-consumed-single-use-rejected",
+      "method": "eth_sendDependencyWrapper8288",
+      "request_hash": "0x7a4b7ac3be2607a3d0969e8f642c35c92fd0f4824bfbe6eb490994c4edc21310",
+      "both_execution_clients_rejected": true,
+      "errors": [
+        {
+          "code": -32603,
+          "message": "mode5 wrapper not eligible on current pool state: EIP-8250 keyed nonce mismatch"
+        },
+        {
+          "code": -32603,
+          "message": "mode5 wrapper not eligible on current pool state: EIP-8250 keyed nonce mismatch"
+        }
+      ]
+    }
+  ],
+  "both_els_rejected_and_no_account_or_body_or_keyed_state_effects": true,
+  "signatures_genuinely_sdk_verified": true,
+  "new_admitted_transactions": 0
+}

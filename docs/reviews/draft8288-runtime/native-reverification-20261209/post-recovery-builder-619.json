@@ -1,0 +1,31 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "slot": 619,
+  "beacon_root": "0x4026cc37b70d267fef25f5ae9d372bc96cc0927691887ebbbb8c54ddd46dc253",
+  "execution_hash": "0xc09d2dcd97f81a1cf4858e389c440c7da29add70398605304edbdec85e9380b0",
+  "builder_index": 0,
+  "original_objects": [
+    {
+      "object": "bid",
+      "carried_leaf": 112,
+      "object_root": "0xa037e8cba3f8276dd9fb5a8f2dcc3f8641bfee37b23a3774d21b471e91f106b4",
+      "signature_bytes": 1556,
+      "real_sdk_verified": true,
+      "changed_message_leaf_signature_rejected": true
+    },
+    {
+      "object": "envelope",
+      "carried_leaf": 114,
+      "object_root": "0xd4ab223ed9c4cd3ca5b43af345882c30c89da7a59bc31f60358de7eba0c36182",
+      "signature_bytes": 1556,
+      "real_sdk_verified": true,
+      "changed_message_leaf_signature_rejected": true
+    }
+  ],
+  "both_clients_retain_identical_selected_objects": true,
+  "independent_complete_state_root_matches_signed_header": true,
+  "independent_codec": "Unmodified pinned pyspec bid; explicit private20-field payload extension for the selected genesis",
+  "signing_or_proving_jobs": 0,
+  "whole_network_and_ci_accepted": false
+}

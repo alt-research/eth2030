@@ -1,0 +1,10 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "genesis_validators_root": "0x83fb4c37a1bd2975b3b04a827ea8d5d3fb67dd18c48437ce8b2aaaf96044b816",
+  "el": {
+    "id": "sha256:db187d2c116a7db7014708c17fa34a0ff10b325a6b0bc1714381c7ccd634f6b7",
+    "source": "347eb1b6206b254d703d3bd6ad2102c5bbfeaca8"
+  },
+  "root": "/Users/fy/Projects/.eth2030-native8288-complete-20261209-a"
+}

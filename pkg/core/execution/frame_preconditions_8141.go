@@ -44,7 +44,14 @@ func prepareFrame8141(cfg *config.ChainConfig, db state.StateDB, header *types.H
 	}
 	// Explicit research callers pass a profile; public callers use the schema
 	// already checked against this exact block context above.
-	if profile == nil {
+	if cfg.IsEIP8141ReservedNonceKeys(header.Time) && !cfg.IsEIP8250(header.Time) {
+		// The seven-field layout exists before keyed nonce behavior. Preserve
+		// account nonce execution and keep EIP8250-only TXPARAM selectors absent.
+		if profile != nil && len(profile.NonceKeys) != 0 {
+			return nil, errors.New("reserved nonce_keys cannot select keyed sequences")
+		}
+		profile = nil
+	} else if profile == nil {
 		profile = tx.NonceProfile8250()
 	}
 

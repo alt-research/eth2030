@@ -1,0 +1,94 @@
+{
+  "inputs": [
+    {
+      "peer": 1,
+      "slot": 581,
+      "status": 400,
+      "body": "{\"code\":400,\"message\":\"BAD_REQUEST: native builder input rejected: Authentication(Scope(\\\"coverage is not a descendant of its parent\\\"))\",\"stacktraces\":[]}"
+    },
+    {
+      "peer": 1,
+      "slot": 582,
+      "status": 200
+    },
+    {
+      "peer": 2,
+      "slot": 581,
+      "status": 400,
+      "body": "{\"code\":400,\"message\":\"BAD_REQUEST: native builder input rejected: Authentication(Scope(\\\"coverage is not a descendant of its parent\\\"))\",\"stacktraces\":[]}"
+    },
+    {
+      "peer": 2,
+      "slot": 582,
+      "status": 200
+    }
+  ],
+  "recent_selected_bids": [
+    {
+      "slot": 571,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0x163b094740abbc2ffb69ffdbe7ce0733e1c8019ed9ca41d31601838ba66e99eb"
+    },
+    {
+      "slot": 572,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0xb56054ba94d246ed48855e7defabc4ae788e07b3f3d35e567bbb7a4dc3be0c02"
+    },
+    {
+      "slot": 573,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0x1373e244e90c8df6e8fe1f80655907572b3d64ad485923dc7b6020ccf4aa9aed"
+    },
+    {
+      "slot": 574,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0xc03eeaa4322748bf124d38207aeec0145b9ceef323f7f8a4db657d64710520fa"
+    },
+    {
+      "slot": 575,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0x4b3580621cea71251da2049ead46ecde5695828a4e439a96b78864141f9d42c9"
+    },
+    {
+      "slot": 576,
+      "builder_index": "0",
+      "signature_bytes": 1556,
+      "block_hash": "0xb9be5368cba44826e3726afecbf1b00a5e73c52874de485a53e74fc1f6205343"
+    },
+    {
+      "slot": 577,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0x4373d6e692cc745494cf9b598a6179a723cf5c0f28e39f166515f0f369ee182f"
+    },
+    {
+      "slot": 578,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0x015b6ef80e54d262b5e0d972b92ea2715abfac1439b16ef19ce322d776d1dbaf"
+    },
+    {
+      "slot": 579,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0x459d1fbe10aac04240b042a4c6b95f4c6d8bac6d72a3c71a9df4aa102fdf71ad"
+    },
+    {
+      "slot": 580,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0xc5153ad47dc14a4e023ea563456bc08fc1f04caa089f061e116aae6e5bbab19b"
+    },
+    {
+      "slot": 581,
+      "builder_index": "18446744073709551615",
+      "signature_bytes": 1556,
+      "block_hash": "0xd57b1c14b2ca530280e917273968bfd8fe86ceb88381f91712b103c3d353a692"
+    }
+  ]
+}

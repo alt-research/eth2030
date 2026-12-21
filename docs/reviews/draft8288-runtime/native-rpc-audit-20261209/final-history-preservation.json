@@ -1,0 +1,117 @@
+{
+  "databases": [
+    {
+      "database": "vc-1/slashing_protection.sqlite",
+      "old_signed_roots": 1010,
+      "current_signed_roots": 1110,
+      "old_reservations": 1010,
+      "current_reservations": 1110,
+      "all_immutable_old_rows_and_bindings_preserved": true,
+      "sdk_counters_monotonic": true
+    },
+    {
+      "database": "vc-2/slashing_protection.sqlite",
+      "old_signed_roots": 1009,
+      "current_signed_roots": 1120,
+      "old_reservations": 1009,
+      "current_reservations": 1120,
+      "all_immutable_old_rows_and_bindings_preserved": true,
+      "sdk_counters_monotonic": true
+    },
+    {
+      "database": "builder-history/history.sqlite",
+      "old_signed_roots": 184,
+      "current_signed_roots": 186,
+      "old_reservations": 184,
+      "current_reservations": 186,
+      "all_immutable_old_rows_and_bindings_preserved": true,
+      "sdk_counters_monotonic": true
+    }
+  ],
+  "fences": [
+    {
+      "previous": 121,
+      "current": 138
+    },
+    {
+      "previous": 128,
+      "current": 145
+    },
+    {
+      "previous": 128,
+      "current": 136
+    },
+    {
+      "previous": 131,
+      "current": 145
+    },
+    {
+      "previous": 113,
+      "current": 125
+    },
+    {
+      "previous": 117,
+      "current": 127
+    },
+    {
+      "previous": 128,
+      "current": 147
+    },
+    {
+      "previous": 143,
+      "current": 157
+    },
+    {
+      "previous": 124,
+      "current": 135
+    },
+    {
+      "previous": 120,
+      "current": 139
+    },
+    {
+      "previous": 132,
+      "current": 142
+    },
+    {
+      "previous": 131,
+      "current": 142
+    },
+    {
+      "previous": 138,
+      "current": 148
+    },
+    {
+      "previous": 121,
+      "current": 131
+    },
+    {
+      "previous": 120,
+      "current": 132
+    },
+    {
+      "previous": 124,
+      "current": 141
+    },
+    {
+      "previous": 184,
+      "current": 186
+    }
+  ],
+  "builder_journals": [
+    {
+      "complete_db_checkpoint_matches_actual_manifest": true,
+      "same_identity": true,
+      "old_finalized_slot": "664",
+      "current_finalized_slot": "696",
+      "old_live_plans": 16,
+      "prior_plans_now_finalized_and_prunable": 16,
+      "prior_unfinalized_plans_retained_exactly": 0,
+      "current_live_plans": 1
+    }
+  ],
+  "all17_bindings_preserved_and_counters_monotonic": true,
+  "sqlite_integrity": "ok",
+  "all9_stopped_cleanly": true,
+  "no_restore_or_reinitialization": true
+}

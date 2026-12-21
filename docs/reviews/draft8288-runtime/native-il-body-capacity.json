@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-08",
+  "parent": "2626dd8ea784e524823fab8c95bf7219d1da584c",
+  "scope": "Bounded complete-material native Engine HTTP capacity and deadline-cause correctness, plus explicit capacity on all own-network ELs. Transport double does not qualify native crypto.",
+  "source_sha256": {
+    "pkg/engine/server.go": "3650dd85620f31270291ec268d960c7db72f94a9cfe43928cf832f11f425610a",
+    "pkg/engine/native_il_body_capacity_test.go": "dcccef39ba0ab822a80b77ed829d8835bacac402ccaefc9972006dad14ac6e75",
+    "pkg/devnet/pq8288-genesis/full_network.py": "1ac2476693b757580819d0b94f82fcf9f43e82a87d137536a954b06c2b45a75b",
+    "pkg/devnet/pq8288-genesis/test_full_network.py": "d29eabee1fac6ef756b2b33cd84c610bcbc4d9df68e359dad88a2ac43a0cbae9"
+  },
+  "checks": {
+    "all_engine_top_level_tests": 218,
+    "race_engine_top_level_tests": 218,
+    "failed": 0,
+    "skipped": 0,
+    "unchanged_disconnect_deadline_test_repetitions": 50,
+    "compose_controls": 14,
+    "vet": true,
+    "shipping_node_build": true,
+    "expected_roots_modified": false
+  },
+  "body_case": {
+    "bytes": 52948120,
+    "explicit_budget": 67108864,
+    "original_materials": 16,
+    "proof_bytes_per_material": 1048576,
+    "final_proof_bytes": 1048576,
+    "block_transaction_data_bytes": 8384512,
+    "default_budget_unchanged": 5242880,
+    "exact_limit_accepted": true,
+    "declared_and_chunked_limit_plus_one_rejected": true
+  },
+  "shipping_host_binary_sha256": "9e8aedf907c9b70559fa6f0b8f7f015df167b29b028ddb20e6ffc18474346043",
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/first.log.gz": {
+      "sha256": "ecf4512829c9e4eb8fe96d60344f8dad8a4dfeaf45841b54dc724757c1d4189f",
+      "raw_sha256": "d8aada0bd597f27d2b7e75638482498399ae74f84de74571287438d3db0e663e"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/second.log.gz": {
+      "sha256": "9cda2949a777650f47086f6ccf02e730b9774caf32c248dbdd4fccb6e1671669",
+      "raw_sha256": "d5987dee87a2d7249366046802ecfdbf4d16687e428faca1bd26589ac6a8ce9b"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/third.log.gz": {
+      "sha256": "e70f00ab79d95ed8cde2e5e23168c7d0e7a3ac91b90677c2c8422a19653deb53",
+      "raw_sha256": "b26aa973e77236409f92bfb6be2f592641af6db39010028f7d16029b70a8e2d8"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/all-initial.log.gz": {
+      "sha256": "40e632e2a64f9798867f09062acb5e28e9a461b3c221ca7b5416df030f8e1c5f",
+      "raw_sha256": "1e68dc2cec407c6df6c07d6b9b922389a200e235caf6a494d1f232d8426ba89d"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/race-initial.log.gz": {
+      "sha256": "0a786b96733cc259df3eb4b625cba97464ff564016dc6c213d9e8e43e4974245",
+      "raw_sha256": "e1512c85ab67c9bc5d4e75ad71a8cb267fe8c620c478705bffa090fb2f7aa931"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/all-final.log.gz": {
+      "sha256": "6397fcba481146f785d9925a7fdd1c2952174c446f05259cc53d0c1d31ca9df1",
+      "raw_sha256": "c930891cc00fb8aaeffa6e28067aa7244f9b364a19e5f54e6afdbc17545e04d5"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/race-final.log.gz": {
+      "sha256": "f1df29f82c49bdd2dc17850944cc8400dc3173947f9bcd56c2899d339f41bed2",
+      "raw_sha256": "8be30c1c62e4574d49f2bc66c289ae28c7045fc6d13910d4f6c0f685ab2d7d58"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/timeout-cause.log.gz": {
+      "sha256": "8a89b9c150f34838b9e9560257ef5e21aa71894db49288e459a20deb0eeeb96d",
+      "raw_sha256": "2ce903dfcf5364a08b21cc126c07f9e6cab76bc67f9608774fc4a07995c1cd82"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/vet-final.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/build.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/compose-first.log.gz": {
+      "sha256": "bad8bc5c410f9d905dcc204de2aaf59b1d21a6fe74255e19c51ec60001c45ea4",
+      "raw_sha256": "6f27eb08147ffc4cf603dbb34aeb8a271a5a643ef64a9979e576e161990d6213"
+    },
+    "docs/reviews/draft8288-runtime/native-il-body-capacity/compose-final.log.gz": {
+      "sha256": "cc117e21fd1992b7dbf1e976c5e0f8f14b2ee22d2bc6ef79e34faa2fa809034a",
+      "raw_sha256": "1dcad01ec035eae4ec1275f47b5c71a064bdec0a770578d4482148f181b0ee92"
+    }
+  },
+  "findings": [
+    "Independent timeout timers raced: handler defer canceled the worker before its timeout timer fired, yielding context.Canceled instead of context.DeadlineExceeded. The handler now waits on its work context as the single deadline source; original assertions pass50 repetitions.",
+    "Capacity-only test explicitly uses60 seconds to separate race-instrumented JSON CPU overhead from body capacity. Production default8-second timeout and original cancellation/deadline assertions are unchanged.",
+    "Initial arbitrary payload bytes correctly failed canonical transaction decoding. Final transport test uses an RLP-encoded transaction and preserves complete proof/IL/request bytes.",
+    "The first Python invocation lacked required rlp dependencies; all14 controls pass in the existing qualified spec virtual environment."
+  ],
+  "specs": [
+    "https://eips.ethereum.org/EIPS/eip-7934",
+    "https://eips.ethereum.org/EIPS/eip-8288"
+  ],
+  "remaining": [
+    "Real complete native EL/CL production, full request lifecycle, deadlines/aggregation performance, external builders, Dora, final exact shipping images/own devnet and hosted CI remain required.",
+    "The size case covers maximum original material tuples and near-block-size transaction data; it is not a claim that every theoretical simultaneous BAL/request dimension has been qualified."
+  ]
+}

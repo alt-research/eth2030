@@ -1,0 +1,270 @@
+package txpool
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"sort"
+
+	"github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/types"
+	"github.com/eth2030/eth2030/metrics"
+)
+
+var ErrDependencyHeadChanged = errors.New("mode5 wrapper head generation changed; retry")
+var ErrDependencyCapacity = errors.New("mode5 active dependency capacity exceeded; retry later")
+var ErrDependencyAdmission = errors.New("mode5 wrapper not eligible on current pool state")
+
+const MaxMode5RetainedBytes = 64 << 20
+
+type mode5Resolver struct{ pool *TxPool }
+
+func (r mode5Resolver) Resolve(ctx context.Context, id types.Hash) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	r.pool.mu.RLock()
+	defer r.pool.mu.RUnlock()
+	if owned := r.pool.lookup.mode5Wrappers[id]; owned != nil {
+		if raw, ok := owned.Wire(id); ok {
+			return raw, nil
+		}
+	}
+	return nil, dependency8288.ErrReferenceUnavailable
+}
+
+// AddDependencyWrapper performs expensive native verification outside the pool
+// lock, then validates state and all reservations on a private staging pool.
+// Nothing is installed unless every transaction succeeds on the same head.
+func (pool *TxPool) AddDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) ([]types.Hash, error) {
+	verified, err := pool.AdmitDependencyWrapper(ctx, raw, native)
+	if err != nil {
+		return nil, err
+	}
+	return verified.IDs(), nil
+}
+
+// AdmitDependencyWrapper returns the sealed object only after atomic state
+// admission. Peer code uses it to bind recovery replies to complete wire bytes.
+func (pool *TxPool) AdmitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) (*dependency8288.VerifiedWrapper, error) {
+	return pool.admitDependencyWrapper(ctx, raw, native, false)
+}
+
+// AdmitPeerDependencyWrapper binds local scheduling provenance to authenticated
+// peer ingress. Users cannot set this flag in wrapper RLP or an RPC parameter.
+func (pool *TxPool) AdmitPeerDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend) (*dependency8288.VerifiedWrapper, error) {
+	return pool.admitDependencyWrapper(ctx, raw, native, true)
+}
+
+func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend, peer bool) (*dependency8288.VerifiedWrapper, error) {
+	pool.mu.Lock()
+	if pool.mode5Admission == nil {
+		pool.mode5Admission = make(chan struct{}, 2)
+	}
+	slots := pool.mode5Admission
+	select {
+	case slots <- struct{}{}:
+	default:
+		pool.mu.Unlock()
+		return nil, dependency8288.ErrBusy
+	}
+	generation := pool.headGeneration
+	ext := pool.frameConfig.FrameExtensions(pool.frameTime)
+	pool.mu.Unlock()
+	defer func() { <-slots }()
+	verified, err := dependency8288.VerifyWrapper(ctx, raw, ext, mode5Resolver{pool}, native)
+	if err != nil {
+		return nil, err
+	}
+	if peer {
+		verified, err = verified.AsPeerInput()
+		if err != nil {
+			return nil, err
+		}
+	}
+	if _, err = pool.installMode5Verified(ctx, verified, generation, true); err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrDependencyAdmission, err)
+	}
+	return verified, nil
+}
+
+func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
+	transactions, err := verified.Transactions()
+	if err != nil {
+		return nil, err
+	}
+	pool.mu.Lock()
+	defer pool.mu.Unlock()
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if generation != pool.headGeneration {
+		return nil, ErrDependencyHeadChanged
+	}
+	staged := pool.stageMode5Locked()
+	added := 0
+	for _, tx := range transactions {
+		staged.lookup.mode5Wrappers[tx.Hash()] = verified
+		if staged.lookup.Get(tx.Hash()) != nil {
+			continue
+		}
+		if err = staged.addLocked(tx, false); err != nil {
+			return nil, err
+		}
+		added++
+	}
+	for _, id := range verified.IDs() {
+		if staged.lookup.Get(id) == nil {
+			return nil, errors.New("wrapper transactions conflict or exceed atomic capacity")
+		}
+	}
+	if len(staged.lookup.mode5Wrappers) > dependency8288.MaxWrapperTransactions {
+		return nil, ErrDependencyCapacity
+	}
+	// Retained objects are a bounded standby queue, not one wrapper. Every
+	// incoming wrapper still has its own16-dependency/16-MiB limits; the round
+	// selector separately caps the includable frontier. Queued objects must not
+	// consume that frontier or invalidate an in-flight proof on every arrival.
+	seen := make(map[*dependency8288.VerifiedWrapper]struct{})
+	var retained uint64
+	for _, wrapper := range staged.lookup.mode5Wrappers {
+		origin := wrapper.Origin()
+		if _, ok := seen[origin]; !ok {
+			seen[origin] = struct{}{}
+			retained += wrapper.RetainedBytes()
+			if retained > MaxMode5RetainedBytes {
+				return nil, errors.New("mode5 retained material budget")
+			}
+		}
+	}
+	if persist && pool.mode5Persist != nil {
+		records, err := staged.mode5SnapshotLocked()
+		if err != nil {
+			return nil, err
+		}
+		if err = pool.mode5Persist(records); err != nil {
+			return nil, err
+		}
+	}
+	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
+	for range added {
+		metrics.TxPoolAdded.Inc()
+	}
+	metrics.TxPoolPending.Set(int64(len(pool.pending)))
+	metrics.TxPoolQueued.Set(int64(len(pool.queue)))
+	return verified.IDs(), nil
+}
+
+// Lock order is pool then journal; journal loading must release its own mutex
+// before native verification or pool restoration. The hook is startup-only.
+func (pool *TxPool) SetDependency8288Persistence(commit func([]dependency8288.StoredWrapper) error) {
+	pool.mu.Lock()
+	defer pool.mu.Unlock()
+	pool.mode5Persist = commit
+}
+func (pool *TxPool) mode5SnapshotLocked() ([]dependency8288.StoredWrapper, error) {
+	groups := make(map[*dependency8288.VerifiedWrapper][]types.Hash)
+	for id, owned := range pool.lookup.mode5Wrappers {
+		if pool.lookup.Get(id) != nil {
+			groups[owned.Origin()] = append(groups[owned.Origin()], id)
+		}
+	}
+	var records []dependency8288.StoredWrapper
+	for origin, ids := range groups {
+		raw, err := origin.CompleteWire()
+		if err != nil {
+			return nil, err
+		}
+		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
+		records = append(records, dependency8288.StoredWrapper{Wrapper: raw, ActiveIDs: ids})
+	}
+	return records, nil
+}
+func (pool *TxPool) Dependency8288Snapshot() ([]dependency8288.StoredWrapper, error) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	return pool.mode5SnapshotLocked()
+}
+
+// RestoreDependency8288 never treats a file checksum as proof authority. Its
+// caller first natively verifies the complete original object, then selects a
+// surviving transaction. Persist once after the entire replay succeeds, so a
+// crash midway cannot truncate the original recoverable material.
+func (pool *TxPool) RestoreDependency8288(ctx context.Context, verified *dependency8288.VerifiedWrapper, id types.Hash) error {
+	selected, err := verified.Select([]types.Hash{id})
+	if err != nil {
+		return err
+	}
+	pool.mu.RLock()
+	generation := pool.headGeneration
+	pool.mu.RUnlock()
+	_, err = pool.installMode5Verified(ctx, selected, generation, false)
+	return err
+}
+
+func (pool *TxPool) stageMode5Locked() *TxPool {
+	staged := &TxPool{config: pool.config, frameConfig: pool.frameConfig, frameTime: pool.frameTime, frameNumber: pool.frameNumber, frameSlot: pool.frameSlot, chainID: pool.chainID, pqForkKnown: pool.pqForkKnown, pqActive: pool.pqActive, state: pool.state, codeReader: pool.codeReader, baseFee: pool.baseFee, blobBaseFee: pool.blobBaseFee, suggestor: pool.suggestor, pending: make(map[types.Address]*txSortedList), queue: make(map[types.Address]*txSortedList), lookup: newTxLookup()}
+	staged.staging = true
+	for _, tx := range pool.lookup.all {
+		staged.lookup.Add(tx)
+	}
+	for id, validation := range pool.lookup.frameValidations {
+		staged.lookup.installFrameValidation(id, validation)
+	}
+	for id, payer := range pool.lookup.framePayers {
+		staged.lookup.framePayers[id] = payer
+	}
+	for id, count := range pool.lookup.frameBuildFailures {
+		staged.lookup.frameBuildFailures[id] = count
+	}
+	for id, owned := range pool.lookup.mode5Wrappers {
+		staged.lookup.mode5Wrappers[id] = owned
+	}
+	for address, list := range pool.pending {
+		staged.pending[address] = &txSortedList{items: append([]*types.Transaction(nil), list.items...)}
+	}
+	for address, list := range pool.queue {
+		staged.queue[address] = &txSortedList{items: append([]*types.Transaction(nil), list.items...)}
+	}
+	return staged
+}
+
+// Dependency8288Coverage returns immutable native evidence for candidate-state
+// prefix execution. It never reconstructs an aggregate from missing raw proofs.
+func (pool *TxPool) Dependency8288Coverage(id types.Hash) *dependency8288.Verified {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	return pool.lookup.mode5Wrappers[id].Coverage()
+}
+
+func (pool *TxPool) Dependency8288Inputs(ids []types.Hash) ([]dependency8288.Artifact, []dependency8288.Signature, error) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	seen := make(map[*dependency8288.VerifiedWrapper]struct{})
+	var children []dependency8288.Artifact
+	var direct []dependency8288.Signature
+	for _, id := range ids {
+		tx := pool.lookup.Get(id)
+		if tx == nil {
+			return nil, nil, dependency8288.ErrUnavailable
+		}
+		frame, ok := tx.Inner().(*types.FrameTx8141)
+		if !ok || !frame.HasDependencyFrames8288() {
+			continue
+		}
+		owned := pool.lookup.mode5Wrappers[id]
+		if owned == nil || !owned.Coverage().AuthorizesFrame(frame) {
+			return nil, nil, dependency8288.ErrUnavailable
+		}
+		origin := owned.Origin()
+		if _, ok := seen[origin]; ok {
+			continue
+		}
+		seen[origin] = struct{}{}
+		c, d := owned.ProvingInputs()
+		children = append(children, c...)
+		direct = append(direct, d...)
+	}
+	return children, direct, nil
+}

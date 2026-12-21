@@ -4,6 +4,10 @@ Read [DESIGN.zh-CN.md](DESIGN.zh-CN.md) and the
 [requirements matrix](REQUIREMENTS.zh-CN.md). This is a complete-source design
 review, not a declaration of implemented public-profile conformance.
 
+The [leanPCS feasibility review](LEANPCS-FEASIBILITY.zh-CN.md) compares the open
+proof-frame proposal with the implemented signature backend and records separate
+PCS, privacy and formal-verification gates. It does not mark leanPCS implemented.
+
 - `eip-8288.snapshot.md`: unchanged CC0 draft at the exact pinned upstream commit.
 - `eip-7805.related.snapshot.md`, `eip-8141.related.snapshot.md`: pinned CC0 companion sources, including the Frame-exclusion and transaction-identity rules.
 - `sources.json`: source SHA-256, draft commit and implementation review baseline.

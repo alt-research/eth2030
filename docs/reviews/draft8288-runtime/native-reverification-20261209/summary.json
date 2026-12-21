@@ -1,0 +1,54 @@
+{
+  "profile": "eip8288-7188434f-pq780d3d1f-il-v1",
+  "sdk": "9d84a9bf3f07f812c6ad7b7126787defa8db61f4",
+  "chain_id": 8288,
+  "same_genesis_validators_root": "0x83fb4c37a1bd2975b3b04a827ea8d5d3fb67dd18c48437ce8b2aaaf96044b816",
+  "shipping_sources": {
+    "el": {
+      "id": "sha256:db187d2c116a7db7014708c17fa34a0ff10b325a6b0bc1714381c7ccd634f6b7",
+      "source": "347eb1b6206b254d703d3bd6ad2102c5bbfeaca8"
+    },
+    "cl": {
+      "id": "sha256:649bc5e75eda5576de90b4ff916f7cfd4b61bceb78ec92d0028f40eb54e83a3e",
+      "source": "a959681bc999fb2223941ff5678266d1ddd868e1"
+    },
+    "dora": {
+      "id": "sha256:914fce90f2804149bb798ed1f31b85640e35aae3e026725b591bf012bb9cb65a",
+      "source": "94d34815ab3af08e0f1d8ea277549f1aa50b9824"
+    }
+  },
+  "results": {
+    "retained_positive_cases": 11,
+    "retained_multi_dependency_cases": 3,
+    "fresh_paired_wrapper_rejection_groups": 10,
+    "fresh_paired_semantic_rejection_groups": 3,
+    "fresh_mode1_transactions": 2,
+    "fresh_post_recovery_mode0_transactions": 1,
+    "historical_nonempty_il_messages": 3,
+    "fresh_nonempty_il_messages": 2,
+    "two_claim_materials_verified_on_both_engine_endpoints": 3,
+    "dora_surface_requests": 222,
+    "dora_non200_classified": 19,
+    "dora_canonical_material_blocks": 17,
+    "operator_tests_normal": 39,
+    "operator_tests_optimized": 39,
+    "operator_tests_skipped": 0,
+    "live_status_503_samples_with_chain_progress": 82,
+    "snapshot_inventory_entries": 9265,
+    "native_reservations_preserved_before_restart": 1350,
+    "independent_fences_preserved": 17,
+    "post_recovery_finality": [
+      72,
+      75
+    ]
+  },
+  "remaining": [
+    "forced live IL omission/EMPTY and invalid/unavailable material verdicts",
+    "actual missed-package Req/Resp cold fetch",
+    "remaining reorg/cancellation/fault lifecycle scenarios",
+    "final maintained-base/source-pin and exact-head hosted CI/PR qualification"
+  ],
+  "prover_optimization": "deferred; no SDK/prover setting changes",
+  "expected_roots_modified": false,
+  "whole_network_and_ci_accepted": false
+}

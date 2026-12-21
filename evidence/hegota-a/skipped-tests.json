@@ -1,5 +1,5 @@
 {
-  "note": "Current uncached complete default/race runs; identical pre-existing optional skips remain exclusions, never conformance passes. No added skips. Real SDK and canonical-proof CI run required native families separately.",
+  "note": "Actual default/race skip explanations. Optional exclusions are not conformance passes; required native campaigns remain separate.",
   "full_suite": [
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -128,28 +128,18 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stRevertTest",
-      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+      "test": "TestEF_stArgsZeroOneBalance",
+      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stStaticCall",
-      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP1559",
-      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stQuadraticComplexityTest",
-      "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryStressTest",
-      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+      "test": "TestEF_stCallCodes",
+      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -163,18 +153,8 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stArgsZeroOneBalance",
-      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stZeroCallsRevert",
       "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryTest",
-      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -183,28 +163,28 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stCallCodes",
-      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
+      "test": "TestEF_stQuadraticComplexityTest",
+      "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestNewAncientStore_ReadOnlyFlag",
-      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.00s)\n"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_PruneTail_ReadOnly",
-      "reason": "=== RUN   TestAncientStore_PruneTail_ReadOnly\n    ancient_store_test.go:307: read-only store creation failed\n--- SKIP: TestAncientStore_PruneTail_ReadOnly (0.00s)\n"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_Compact_ReadOnly",
-      "reason": "=== RUN   TestAncientStore_Compact_ReadOnly\n    ancient_store_test.go:323: read-only store creation failed\n--- SKIP: TestAncientStore_Compact_ReadOnly (0.00s)\n"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
-      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.01s)\n"
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryStressTest",
+      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
@@ -429,122 +409,122 @@
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBN256Add",
-      "reason": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:145: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBN256ScalarMul",
-      "reason": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)\n"
+      "reason": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:156: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBN256Pairing",
-      "reason": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)\n"
+      "reason": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:167: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBlake2F",
-      "reason": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)\n"
+      "reason": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:180: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonModExp",
-      "reason": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:195: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonModExpEIP2565",
-      "reason": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)\n"
+      "reason": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:207: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonP256Verify",
-      "reason": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)\n"
+      "reason": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:220: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG1Add",
-      "reason": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:272: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG1Mul",
-      "reason": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:273: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG1MultiExp",
-      "reason": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:274: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG2Add",
-      "reason": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:275: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG2Mul",
-      "reason": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG2MultiExp",
-      "reason": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSPairing",
-      "reason": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:278: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSMapG1",
-      "reason": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:279: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSMapG2",
-      "reason": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:280: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBlake2F",
-      "reason": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:285: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG1Add",
-      "reason": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:304: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG1MultiExp",
-      "reason": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:306: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG2Add",
-      "reason": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG2MultiExp",
-      "reason": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSPairing",
-      "reason": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:313: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSMapG1",
-      "reason": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:315: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSMapG2",
-      "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:316: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/node",
@@ -572,14 +552,9 @@
       "reason": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)\n"
     },
     {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestTrack4LiveDevnet",
-      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
-    },
-    {
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestCanonExec_ExecuteAndProve",
-      "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.01s)\n"
+      "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
@@ -620,6 +595,11 @@
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestZKISABridge_ExecuteZKISA",
       "reason": "=== RUN   TestZKISABridge_ExecuteZKISA\n    zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestZKISABridge_ExecuteZKISA (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestTrack4LiveDevnet",
+      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
     }
   ],
   "race_suite": [
@@ -750,8 +730,18 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stSLoadTest",
+      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stQuadraticComplexityTest",
       "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stZeroCallsRevert",
+      "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -765,8 +755,28 @@
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stZeroCallsRevert",
-      "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stExpectSection",
+      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/eftest",
@@ -777,56 +787,6 @@
       "package": "github.com/eth2030/eth2030/core/eftest",
       "test": "TestEF_stArgsZeroOneBalance",
       "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stSLoadTest",
-      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stExpectSection",
-      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stRevertTest",
-      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP1559",
-      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stMemoryTest",
-      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/eftest",
-      "test": "TestEF_stEIP150Specific",
-      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestNewAncientStore_ReadOnlyFlag",
-      "reason": "=== RUN   TestNewAncientStore_ReadOnlyFlag\n    ancient_store_test.go:70: read-only store creation failed (platform may not support it)\n--- SKIP: TestNewAncientStore_ReadOnlyFlag (0.06s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_PruneTail_ReadOnly",
-      "reason": "=== RUN   TestAncientStore_PruneTail_ReadOnly\n    ancient_store_test.go:307: read-only store creation failed\n--- SKIP: TestAncientStore_PruneTail_ReadOnly (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestAncientStore_Compact_ReadOnly",
-      "reason": "=== RUN   TestAncientStore_Compact_ReadOnly\n    ancient_store_test.go:323: read-only store creation failed\n--- SKIP: TestAncientStore_Compact_ReadOnly (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/core/rawdb",
-      "test": "TestFileDBLegacyAliasesDoNotResurrectAfterDelete",
-      "reason": "=== RUN   TestFileDBLegacyAliasesDoNotResurrectAfterDelete\n    filedb_layout_test.go:153: legacy hex alias fixture requires a case-sensitive filesystem\n--- SKIP: TestFileDBLegacyAliasesDoNotResurrectAfterDelete (0.01s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
@@ -1051,122 +1011,122 @@
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBN256Add",
-      "reason": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:149: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonBN256Add\n    precompiles_json_test.go:145: skipping precompile fixture test: bn256Add.json is not present in this checkout\n--- SKIP: TestJsonBN256Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBN256ScalarMul",
-      "reason": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:160: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)\n"
+      "reason": "=== RUN   TestJsonBN256ScalarMul\n    precompiles_json_test.go:156: skipping precompile fixture test: bn256ScalarMul.json is not present in this checkout\n--- SKIP: TestJsonBN256ScalarMul (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBN256Pairing",
-      "reason": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:171: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)\n"
+      "reason": "=== RUN   TestJsonBN256Pairing\n    precompiles_json_test.go:167: skipping precompile fixture test: bn256Pairing.json is not present in this checkout\n--- SKIP: TestJsonBN256Pairing (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBlake2F",
-      "reason": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:184: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)\n"
+      "reason": "=== RUN   TestJsonBlake2F\n    precompiles_json_test.go:180: skipping precompile fixture test: blake2F.json is not present in this checkout\n--- SKIP: TestJsonBlake2F (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonModExp",
-      "reason": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:199: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonModExp\n    precompiles_json_test.go:195: skipping precompile fixture test: modexp.json is not present in this checkout\n--- SKIP: TestJsonModExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonModExpEIP2565",
-      "reason": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:211: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)\n"
+      "reason": "=== RUN   TestJsonModExpEIP2565\n    precompiles_json_test.go:207: skipping precompile fixture test: modexp_eip2565.json is not present in this checkout\n--- SKIP: TestJsonModExpEIP2565 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonP256Verify",
-      "reason": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:224: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)\n"
+      "reason": "=== RUN   TestJsonP256Verify\n    precompiles_json_test.go:220: skipping precompile fixture test: p256Verify.json is not present in this checkout\n--- SKIP: TestJsonP256Verify (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG1Add",
-      "reason": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG1Add\n    precompiles_json_test.go:272: skipping precompile fixture test: blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG1Mul",
-      "reason": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG1Mul\n    precompiles_json_test.go:273: skipping precompile fixture test: blsG1Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG1Mul (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG1MultiExp",
-      "reason": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:278: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG1MultiExp\n    precompiles_json_test.go:274: skipping precompile fixture test: blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG1MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG2Add",
-      "reason": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:279: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG2Add\n    precompiles_json_test.go:275: skipping precompile fixture test: blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG2Mul",
-      "reason": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:280: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG2Mul\n    precompiles_json_test.go:276: skipping precompile fixture test: blsG2Mul.json is not present in this checkout\n--- SKIP: TestJsonBLSG2Mul (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSG2MultiExp",
-      "reason": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:281: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSG2MultiExp\n    precompiles_json_test.go:277: skipping precompile fixture test: blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonBLSG2MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSPairing",
-      "reason": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:282: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSPairing\n    precompiles_json_test.go:278: skipping precompile fixture test: blsPairing.json is not present in this checkout\n--- SKIP: TestJsonBLSPairing (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSMapG1",
-      "reason": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:283: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSMapG1\n    precompiles_json_test.go:279: skipping precompile fixture test: blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG1 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonBLSMapG2",
-      "reason": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:284: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)\n"
+      "reason": "=== RUN   TestJsonBLSMapG2\n    precompiles_json_test.go:280: skipping precompile fixture test: blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonBLSMapG2 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBlake2F",
-      "reason": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:289: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBlake2F\n    precompiles_json_test.go:285: skipping precompile failure fixture test: fail-blake2f.json is not present in this checkout\n--- SKIP: TestJsonFailBlake2F (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG1Add",
-      "reason": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG1Add\n    precompiles_json_test.go:304: skipping precompile failure fixture test: fail-blsG1Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG1MultiExp",
-      "reason": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG1MultiExp\n    precompiles_json_test.go:306: skipping precompile failure fixture test: fail-blsG1MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG1MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG2Add",
-      "reason": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:312: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG2Add\n    precompiles_json_test.go:308: skipping precompile failure fixture test: fail-blsG2Add.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2Add (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSG2MultiExp",
-      "reason": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:314: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSG2MultiExp\n    precompiles_json_test.go:310: skipping precompile failure fixture test: fail-blsG2MultiExp.json is not present in this checkout\n--- SKIP: TestJsonFailBLSG2MultiExp (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSPairing",
-      "reason": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:317: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSPairing\n    precompiles_json_test.go:313: skipping precompile failure fixture test: fail-blsPairing.json is not present in this checkout\n--- SKIP: TestJsonFailBLSPairing (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSMapG1",
-      "reason": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:319: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSMapG1\n    precompiles_json_test.go:315: skipping precompile failure fixture test: fail-blsMapG1.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG1 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/core/vm",
       "test": "TestJsonFailBLSMapG2",
-      "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:320: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
+      "reason": "=== RUN   TestJsonFailBLSMapG2\n    precompiles_json_test.go:316: skipping precompile failure fixture test: fail-blsMapG2.json is not present in this checkout\n--- SKIP: TestJsonFailBLSMapG2 (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/node",
@@ -1192,11 +1152,6 @@
       "package": "github.com/eth2030/eth2030/node",
       "test": "TestNativeMatureImportReplay",
       "reason": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)\n"
-    },
-    {
-      "package": "github.com/eth2030/eth2030/node",
-      "test": "TestTrack4LiveDevnet",
-      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
     },
     {
       "package": "github.com/eth2030/eth2030/zkvm",
@@ -1242,6 +1197,11 @@
       "package": "github.com/eth2030/eth2030/zkvm",
       "test": "TestZKISABridge_ExecuteZKISA",
       "reason": "=== RUN   TestZKISABridge_ExecuteZKISA\n    zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestZKISABridge_ExecuteZKISA (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestTrack4LiveDevnet",
+      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
     }
   ]
 }

@@ -27,6 +27,7 @@ type FrameProof12714 struct {
 	nonce8250           bool
 	nonceKeys8250       []*big.Int
 	assert7906          bool
+	dependency8288      bool
 	proofMode           uint8
 	proofClaims         bool
 	stripped8288        map[int]uint64
@@ -237,6 +238,12 @@ func (tx *FrameProof12714) Validate() error {
 	}
 	assertionSeen := false
 	for i, f := range tx.Frames {
+		dependency := f.Mode == ModeDependency8288 && tx.dependency8288 && tx.proofClaims && tx.ProofMode() == ModeProofClaims75fa
+		if dependency {
+			if err := validateDependencyFrame8288(tx.Frames, i); err != nil {
+				return fmt.Errorf("frame%d: %w", i, err)
+			}
+		}
 		assertion := tx.assert7906 && tx.proofClaims && tx.ProofMode() == ModeProofClaims75fa && f.Mode == ModeAssertClaims7906
 		if assertionSeen && !assertion {
 			return errors.New("ASSERT frames must form a trailing suffix")
@@ -252,7 +259,7 @@ func (tx *FrameProof12714) Validate() error {
 			if bytes.Equal(f.Data[:32], make([]byte, 32)) || f.Flags&ProofCommitFlag12714 != 0 && bytes.Equal(f.Data[32:64], make([]byte, 32)) {
 				return errors.New("zero proof key or self-committed canonical proof")
 			}
-		} else if f.Mode > ModeSender && !assertion || f.Flags & ^uint8(7) != 0 && f.Mode != tx.ProofMode() {
+		} else if f.Mode > ModeSender && !assertion && !dependency || f.Flags & ^uint8(7) != 0 && f.Mode != tx.ProofMode() {
 			return fmt.Errorf("frame %d: invalid mode or flags", i)
 		}
 		if f.Flags&FrameApproveExecution != 0 && f.Target != nil && *f.Target != tx.Sender {
@@ -294,6 +301,11 @@ func (tx *FrameProof12714) GasBudget() (FrameGasBudget, error) {
 		return sum
 	}
 	base := uint64(12000) + uint64(len(tx.Frames))*475
+	declarations, err := DependencyDeclarations8288(tx.Frames)
+	if err != nil {
+		return b, err
+	}
+	base = add(base, declarations*DependencyProofGas8288)
 	intrinsic, floor, execution, state := base, base, uint64(0), uint64(0)
 	for _, f := range tx.Frames {
 		// The floor alone makes larger data invalid. Reject before scanning it.

@@ -1,0 +1,117 @@
+{
+  "date": "2026-12-08",
+  "scope": "Native authenticated IL Engine view and proof retention component, not complete mode5 IL/builder or full private devnet acceptance",
+  "parent": "eedde8551d5587ff25685a838fe719f52177ca2f",
+  "native_il_profile": "eth2030-pq-il-v1",
+  "private_method": "engine_newPayloadPqIlV1",
+  "checks": {
+    "affected_race_packages": 4,
+    "affected_top_level_tests": 558,
+    "native_backend_top_level_tests": 32,
+    "native_pending_proof_subcases": [
+      "available-empty",
+      "real-native-proof"
+    ],
+    "missing_and_corrupt_proof_rejected": true,
+    "native_transaction_end_replay": true,
+    "failed": 0,
+    "skipped": 0,
+    "local_shipping_build": true,
+    "local_vet": true
+  },
+  "sources": {
+    ".github/workflows/pq-8288-i012.yml": "3740540436246b19171d87331472e649d4bdf2d91ba80bbc096c8a6ce978f542",
+    "pkg/core/chain/bogota_payload.go": "8a8870b1d7ba3e4db6fe0db870181f87b417bf09d64f283a32f39e43052765d1",
+    "pkg/core/config/bogota3.go": "c242357037e8841ad00db559e8f123e16bec807f023d80f67b12781698976bfe",
+    "pkg/core/config/dependency8288.go": "d474ebfb40c1331cd70e8255a7489e1c22886df3134144efb6857fb70f438810",
+    "pkg/core/config/dependency8288_test.go": "ef61519595b16123947eb8a99551091ac60b57c984147f18fc4eda51ae2b7b52",
+    "pkg/engine/bogota.go": "3ecdc0cb1b14e2d659cbb3db23d063b27ff22b71ed16b87b7deab2a7c53f1ad8",
+    "pkg/engine/handler.go": "e6f50571f07e5ad5e736ffb5e90915e863a9626a7b668c570d4e02e6a19e7842",
+    "pkg/engine/pq8288.go": "1be395a45b2bc39d5c6260498400d24088544eee0043b9383d31d5ecf18127a8",
+    "pkg/engine/pq_inclusion_lists.go": "0b37aa67b5ac36cee5da27e18a3a204a8915f9ae4671fbb4d09198dd7c5d2e29",
+    "pkg/engine/pq_inclusion_lists_test.go": "28c270c9f69e8d9c1889c03586613f3c51782a9bf94d5c5f7c8a2d300522540e",
+    "pkg/engine/server.go": "e759693acb70b5b5e87069a00c119f44884bcf4e7e3e52a4997fe62646adf7ad",
+    "pkg/node/backend/engine_bogota.go": "74ae6378f8c73775522281d914adf238876eb32cd5cd84e85c9e2a74cc865f3b",
+    "pkg/node/backend/engine_pq8288.go": "fc6d66199250f95af7d05ba70556a1f3bd81a20777529773d21c603e21a7ed49",
+    "pkg/node/backend/inclusion_state.go": "769b3dfbd768f11c0ddf6ead669451b87d590c96ee3d5ecfe3626e17b2d24530",
+    "pkg/node/backend/native_il_engine_test.go": "9ec07e095f6265aaae79dfd520ddf883af870c424ae23f546cebdfc807b8872b",
+    "pkg/research/dependency8288/qualify.sh": "4a22043862cd583bdb7810444ff6b6932912c1639924b1b513cdb698cce46e91"
+  },
+  "artifacts": {
+    "host_el_sha256": "1f53fa5384ae62ef1b394fa31453b23cac7c5db8ac5dff253ce0d25bbee32374",
+    "linux_arm64_backend_test_sha256": "5af503712022d7f4ac171733ca9763b4a804a20746c8a75f3858fec98d271661"
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-compile-exact.log.gz": {
+      "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64",
+      "uncompressed_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-exact.log.gz": {
+      "sha256": "daf105a48eab0f4ee46a3a7e7ba514e4f450af1d88df42811f7eeb2a26b4e6a3",
+      "uncompressed_sha256": "870ac8e84d1d1d0fedd1ec6bc53bab065e841b1e56ba646f8ec3d77e9737e725"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-final.log.gz": {
+      "sha256": "b9d27688d5e0ef6e73a03e45d195f5d19c8cdfde47ef0d5cc1b9be015bb6562e",
+      "uncompressed_sha256": "fa591bcb464f2556cac4d022cc4bff9e350586026e41b64e5588e85bc244a604"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-first.log.gz": {
+      "sha256": "0b9fa0b600e7a1fc7906b7a3a20e9c8e129a54c06f2b3c4e657b7121d6adbf71",
+      "uncompressed_sha256": "9975e48a9c418d89878d343dc067522ed4a942cc718823499fb4b9c15450f08f"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-fourth.log.gz": {
+      "sha256": "af4b3609b0c7d826e579ef9c1bda791a4e6d8f3abf40e9cbc078007854d5802c",
+      "uncompressed_sha256": "3f10fdfd3124b2616b9aeef8e1bac6b7ca10c2154a56391ec41fc3764036b431"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-second.log.gz": {
+      "sha256": "0368e20efafdfdd03a37e8e0348503d659bac6f803086907f5583990c74e9eaa",
+      "uncompressed_sha256": "0d786d9bcd5ff693a694e50fffde56d841de87245b8e9ba43188c58d3898d2f6"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-backend-third.log.gz": {
+      "sha256": "2c07856de48739d0bf00d8ba7dd1bf8fe3bbf8c9035e00729444f07b22f51b10",
+      "uncompressed_sha256": "5ed8d4fb9467b57784099e5934ecd859934712c8607419549a971ba1fa24725e"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-fifth.log.gz": {
+      "sha256": "9808c6a824810dade1449f9174b809467c61e0780e0de6cd4a2100276c9c9c56",
+      "uncompressed_sha256": "4310fe7b6cfa05fd099c4792cb9a86a96da43dbb9ec6f7506ad961666c1f7eda"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-final-race.log.gz": {
+      "sha256": "78f38d5b93986dd1d3a0b464ac111e5f31eca485eb6809f92c6b1b77790e0207",
+      "uncompressed_sha256": "642d33a34d2972b026a4516872a7fa7d49a578effaddde16cee6be176ddcf9ad"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-final.log.gz": {
+      "sha256": "62a165d7e3395a8ca6c676bda1d39bcfb36ea06a1b44ad935c0ee06791ee1124",
+      "uncompressed_sha256": "b9851e47ac7582bb283b544972fbc372cf69a4ca722359fb7ad8d188eb4911cd"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-first.log.gz": {
+      "sha256": "c2dd37b506c696d6d3a15a1c9673ac6b7644cf2e5dd61326aa18e87b88bdfe60",
+      "uncompressed_sha256": "ecb51b753cc19352d8add42874b66c8a75f6da879e7a19420c52606f7e017541"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-fourth.log.gz": {
+      "sha256": "95875a7b4b1ff006c4606a53227f92760ceeec2ecebeb6535fe952a4b077adb0",
+      "uncompressed_sha256": "2bd9855235ba2f2faaa064da8aa9b2e01f6fc5b55993d9473f98ce0bdc4da1a9"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-race.log.gz": {
+      "sha256": "a7b9dcc22c97882baac117fdb16a2b0c16bad9c54fc1e02916686a008be9d82f",
+      "uncompressed_sha256": "2cfdd15dae634a03d839b6c17be17f46e579e1e97b4af4fddf3bde2b66508516"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-second.log.gz": {
+      "sha256": "9a38061883c4b70e9f66b5f9ddd88833690d895176bacec06ccbca4a2ca151e0",
+      "uncompressed_sha256": "7470b495c423a8bf095f0e932eddc7cbaa795eee3b1372df5bd505a8d0640729"
+    },
+    "docs/reviews/draft8288-runtime/native-il-engine-20261208/native-il-engine-third.log.gz": {
+      "sha256": "6e0970cf20a1ba2820b3e8b256e5862caeb5c38cc7691a410e0d8e3b708bb500",
+      "uncompressed_sha256": "5381b1badc9189ed6c8f58727631bbc6049fdd81fb1bfca2a5a3bc60abaf8db7"
+    }
+  },
+  "failed_attempts": [
+    "Initial Go compile fixed missing hex decoder and value-receiver chaining. New native test was then explicitly included in mandatory native qualification, because fresh mode5 chains require a genuine worker.",
+    "Fresh native fixture needed the existing builder-request genesis allocations and a real pool for FCU; no execution expectation/root was changed.",
+    "Capability change initially called GetHeadTimestamp on a nil protocol-only backend; unchanged existing test caught this and optional-family checks now preserve that backend behavior."
+  ],
+  "remaining": [
+    "Dependency IL proof/material production, retention and cold retrieval",
+    "Private mode5 omission predicate",
+    "Paired native genesis and fenced production request CLI",
+    "Native external builder, complete fresh network, Dora and exact-head CI"
+  ]
+}

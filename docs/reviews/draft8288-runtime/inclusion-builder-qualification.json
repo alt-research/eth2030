@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-08",
+  "scope": "Component checkpoint, not complete signed PQ IL/attester/latest CL or final-devnet acceptance. Native runs precede the request to defer new devnet acceptance. Latest async terminal/order changes also pass targeted race tests.",
+  "sources": {
+    "pkg/core/dependency8288/inclusion.go": "062228837021d5ea6642ff6dbc42a144d8159467d886698c5b625bd6244bd67f",
+    "pkg/core/block/dependency_inclusion.go": "1ef2d48163dda08357773ae49bf6dbdea160821a2cd86ad51bcfa6d9dade5670",
+    "pkg/core/block/builder.go": "436aeeb4fae0dd245ea9c6469327af2d9d65cf79cfc5f668119d9e2e5af5eb31",
+    "pkg/engine/payload/async_builder.go": "90f431d05d243ea154312dbca78587876e2db42882035c57f83057ae11082f6e",
+    "pkg/engine/payload/async_generation_test.go": "c0be47eabacfba106a6eeea0658b2067169953cf774d3c1f9366585f43d36cac",
+    "pkg/node/backend/engine_payload.go": "099ffcb630d90a6c3549d31bbb4fa46c5c6f1130f948ac7b44d6bc2e332051d1",
+    "pkg/eth/dependency_8288.go": "a2e79e3b196b21b3ece74a679eb36403bfd91352a5c352b90b7ad50e30fb7dfc",
+    "pkg/eth/handler.go": "7a63d3fee0927f07724c406a3269bca9e266a256a60a8ef18aca283acb236834",
+    "pkg/node/node.go": "b9b2a92d331083f61ace5847afa118c5763ccdba5ac1535447307c9beaceb080"
+  },
+  "logs": {
+    "eth2030-mode5-il-builder-native-final.log": "ed4838cae9feeb3d2a1ebc1233c7efd97e8ff5748c38d906e2fa5bc803086fa5",
+    "eth2030-mode5-il-core-native-final.log": "85a9e3d20bac797fab9064ab2f154e928d96ffd79331da8efade26cef1db5127",
+    "eth2030-mode5-il-node-history-native-second.log": "05a291bfe643580e3ad894c722d7c3969260a8f979bc619a38900580cd6a1982",
+    "eth2030-mode5-async-generation-final-race.log": "635de023f9ee61cdff881d5f12a99a53aefd65e57d8051fe9911f4bd920b5b5f",
+    "eth2030-mode5-il-consumers-final-race.log": "20d4cb87907245617362cdc6fb0c868b4fcfde5fc2cf51e37fbc1c1de624681d",
+    "eth2030-mode5-il-full-go.jsonl": "c79cb34bcd4dca369426aad5e0b5c8827ffcc6aa86fe76dda4a847f4aad9060d"
+  },
+  "preserved_existing_roots": true,
+  "new_persistent_devnet_started": false
+}

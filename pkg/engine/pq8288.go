@@ -9,6 +9,7 @@ import (
 )
 
 type pq8288Backend interface{ IsPQ8288(uint64) bool }
+type dependency8288Backend interface{ IsDependency8288(uint64) bool }
 type pq8288BodiesBackend interface {
 	GetPayloadBodiesByHashV3([]types.Hash) ([]*enginepayload.ExecutionPayloadBodyV3, error)
 	GetPayloadBodiesByRangeV3(uint64, uint64) ([]*enginepayload.ExecutionPayloadBodyV3, error)
@@ -16,13 +17,14 @@ type pq8288BodiesBackend interface {
 
 func (api *EngineAPI) isPQ8288(timestamp uint64) bool {
 	backend, ok := api.backend.(pq8288Backend)
-	return ok && backend.IsPQ8288(timestamp)
+	dependency, selected := api.backend.(dependency8288Backend)
+	return ok && backend.IsPQ8288(timestamp) || selected && dependency.IsDependency8288(timestamp)
 }
 
 // NewPayloadPQ8288V7 is the four-parameter d2a7534c provisional interface.
 // The older one-object EIP-7807 V7 surface remains independently dispatched.
 func (api *EngineAPI) NewPayloadPQ8288V7(p ExecutionPayloadV5, hashes []types.Hash, parent types.Hash, requests [][]byte) (PayloadStatusV1, error) {
-	if !api.isPQ8288(p.Timestamp) {
+	if !api.isPQ8288(p.Timestamp) || api.isNativePQInclusionLists(p.Timestamp) {
 		return PayloadStatusV1{}, ErrUnsupportedFork
 	}
 	if p.DependencyProof == nil {

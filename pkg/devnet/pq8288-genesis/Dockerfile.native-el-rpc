@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+# Source-bound Go/RPC update with the exact previously qualified SDK binaries.
+# The operator verifies both SDK executable hashes before a stopped replacement.
+ARG QUALIFIED_NATIVE_IMAGE
+ARG QUALIFIED_NATIVE_TAG
+FROM golang:1.26.11-bookworm AS execution
+ARG SOURCE_REVISION
+ENV GOMAXPROCS=2 CGO_ENABLED=0
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
+    test "${#SOURCE_REVISION}" = 40 \
+    && case "$SOURCE_REVISION" in *[!0-9a-f]*) exit 1;; esac \
+    && go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/eth2030 ./cmd/eth2030 \
+    && go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/dependency8288-aggregator ./cmd/dependency8288-aggregator \
+    && go build -trimpath -ldflags "-X main.commit=${SOURCE_REVISION}" -o /out/dependency8288-devnet ./cmd/dependency8288-devnet \
+    && printf '%s\n' "$SOURCE_REVISION" > /out/source-revision
+
+FROM ${QUALIFIED_NATIVE_TAG}
+COPY --from=execution /out/ /usr/local/bin/
+ARG SOURCE_REVISION
+ARG QUALIFIED_NATIVE_IMAGE
+LABEL org.opencontainers.image.revision=$SOURCE_REVISION \
+      org.eth2030.pq.qualified-sdk-image=$QUALIFIED_NATIVE_IMAGE

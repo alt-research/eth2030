@@ -455,6 +455,9 @@ func (api *EngineAPI) ForkchoiceUpdatedV4(
 	state ForkchoiceStateV1,
 	payloadAttributes *PayloadAttributesV4,
 ) (ForkchoiceUpdatedResult, error) {
+	if api.isNativePQInclusionLists(api.backend.GetHeadTimestamp()) {
+		return ForkchoiceUpdatedResult{}, ErrUnsupportedFork
+	}
 	if payloadAttributes != nil && (!api.backend.IsAmsterdam(payloadAttributes.Timestamp) || api.isBogota(payloadAttributes.Timestamp)) {
 		result, err := api.backend.ForkchoiceUpdatedV4(state, nil)
 		return forkchoiceAttributeError(result, err, ErrUnsupportedFork)
@@ -494,8 +497,24 @@ func (api *EngineAPI) ExchangeCapabilities(requested []string) []string {
 		"engine_getPayloadBodiesByHashV2",
 		"engine_getPayloadBodiesByRangeV2",
 	}
-	if backend, ok := api.backend.(pq8288Backend); ok && backend.IsPQ8288(api.backend.GetHeadTimestamp()) {
-		supported = append(supported, "engine_getPayloadV8", "engine_getPayloadBodiesByHashV3", "engine_getPayloadBodiesByRangeV3")
+	_, historicalPQ := api.backend.(pq8288Backend)
+	_, nativeMode5 := api.backend.(dependency8288Backend)
+	if historicalPQ || nativeMode5 {
+		timestamp := api.backend.GetHeadTimestamp()
+		if api.isPQ8288(timestamp) {
+			supported = append(supported, "engine_getPayloadV8", "engine_getPayloadBodiesByHashV3", "engine_getPayloadBodiesByRangeV3")
+		}
+		if api.isNativePQInclusionLists(timestamp) {
+			if _, retaining := api.backend.(bogotaExecutionBackend); retaining {
+				supported = append(supported, "engine_newPayloadPqIlV1")
+				if _, materialAware := api.backend.(nativePQMaterialExecutionBackend); materialAware {
+					supported = append(supported, "engine_newPayloadPqIlV2")
+					if _, service := api.backend.(nativeILMaterialServiceBackend); service {
+						supported = append(supported, "engine_getInclusionListPqV1", "engine_verifyInclusionListPqV1")
+					}
+				}
+			}
+		}
 	}
 	if _, ok := api.backend.(bogotaBackend); ok {
 		supported = append(supported, "engine_newPayloadV6", "engine_forkchoiceUpdatedV5")
@@ -698,12 +717,14 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 	// P0: Handle request with timeout protection.
 	if requestTimeout <= 0 {
 		// No timeout - direct handling (not recommended for production).
-		resp := api.HandleRequest(body)
+		resp := api.HandleRequestContext(r.Context(), body)
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(resp)
 		return
 	}
 
+	workContext, cancelWork := context.WithTimeout(r.Context(), requestTimeout)
+	defer cancelWork()
 	// Use channel-based timeout for async handling.
 	type result struct {
 		data []byte
@@ -713,7 +734,7 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 
 	go func() {
 		defer close(resultCh)
-		resp := api.HandleRequest(body)
+		resp := api.HandleRequestContext(workContext, body)
 		resultCh <- result{data: resp}
 	}()
 
@@ -721,7 +742,13 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 	case res := <-resultCh:
 		w.Header().Set("Content-Type", "application/json")
 		w.Write(res.data)
-	case <-time.After(requestTimeout):
+	case <-workContext.Done():
+		if !errors.Is(workContext.Err(), context.DeadlineExceeded) {
+			engineLog.Debug("engine_request_cancelled",
+				"event", "engine_request_cancelled",
+			)
+			return
+		}
 		// P0: Return timeout error response.
 		// Per Engine API spec, CL should retry on timeout.
 		metrics.EngineRequestTimeoutTotal.Inc()
@@ -733,11 +760,6 @@ func (api *EngineAPI) httpHandler(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusServiceUnavailable)
 		resp := []byte(`{"jsonrpc":"2.0","error":{"code":-32603,"message":"request timeout"},"id":null}`)
 		w.Write(resp)
-	case <-r.Context().Done():
-		// Client disconnected.
-		engineLog.Debug("engine_request_cancelled",
-			"event", "engine_request_cancelled",
-		)
 	}
 }
 

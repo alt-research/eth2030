@@ -202,11 +202,19 @@ func (tx *FrameTx8141) Validate() error {
 func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error {
 	if tx.proof12714 {
 		latest := extensions.ProofClaims && extensions.ProofClaimsRevision == LatestProofClaimsRevision
-		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != extensions.KeyedNonces || len(tx.Signatures) != 0 {
+		if extensions.Dependency8288 && (!latest || extensions.PQ8288 || extensions.Proof8504) {
+			return errors.New("EIP-8288 dependency profile requires latest PROOF and excludes private/8504 rules")
+		}
+		nonceKeysLayout := extensions.KeyedNonces || extensions.ReservedNonceKeys8141
+		if !extensions.Proof12714 || extensions.Proof8504 || (extensions.Assert7906 || tx.nonce8250) && !latest || tx.nonce8250 != nonceKeysLayout || len(tx.Signatures) != 0 {
 			return errors.New("PROOF profile is inactive or has an unspecified composition")
+		}
+		if extensions.ReservedNonceKeys8141 && !extensions.KeyedNonces && len(tx.nonceKeys8250) != 0 {
+			return errors.New("EIP-8141 reserves nonce_keys as an empty list before EIP-8250")
 		}
 		p := tx.ProofProfile12714()
 		p.assert7906 = extensions.Assert7906
+		p.dependency8288 = extensions.Dependency8288
 		if len(p.stripped8288) != 0 && !extensions.PQ8288 {
 			return errors.New("stripped proof before explicit PQ8288 profile")
 		}
@@ -233,8 +241,14 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 			if tx.proofModeAuthority != nil && tx.proofModeAuthority.Load() != 0 && tx.proofModeAuthority.Load() != uint32(p.proofMode) {
 				return errors.New("PROOF transaction is bound to another revision")
 			}
+			proofFlags := uint8(ProofCommitFlag12714)
+			if extensions.ReservedNonceKeys8141 {
+				// EIP8141@d44d2fd4 requires PROOF flags == 0. Earlier
+				// claims/keyed profiles retain their original COMMIT rule.
+				proofFlags = 0
+			}
 			for _, f := range p.Frames {
-				if f.Mode == p.ProofMode() && f.Flags & ^uint8(ProofCommitFlag12714) != 0 {
+				if f.Mode == p.ProofMode() && f.Flags & ^proofFlags != 0 {
 					return errors.New("latest PROOF forbids READ/reserved flags")
 				}
 			}

@@ -1,0 +1,57 @@
+{
+  "scope": "Component checkpoint; not a complete network or final CI qualification",
+  "recorded_utc": "2026-12-07T20:06:41.750614+00:00",
+  "eip8288": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "pq_spec": "97ce1a2d340024498c9f22fa02a6830f9211c41e",
+  "cl_commit": "96356206a",
+  "old_roots_changed": false,
+  "new_test_ignores": false,
+  "new_persistent_devnet_started": false,
+  "final_acceptance": false,
+  "sources": {
+    "pkg/core/framewallet/dependency8288.go": "0cca653f4c23f407edc365d5e5fefc4b2fc953ef3eec4b9383217c00ec0fcc94",
+    "pkg/core/execution/dependency8288_wallet_test.go": "dc9bd28ecc3f6dd73e479b355238781420ae075ba87879f01097c59a87a9f012",
+    "pkg/core/execution/dependency8288_wallet_native_test.go": "68c3f083604c3b1410617757f6afe595b476dfdd4c33b3de1767931357d95b12",
+    "pkg/research/dependency8288/src/main.rs": "26ac2530a05e987e2edb925945a3fd6651407b98334a25dba009b786065a61b2",
+    "pkg/research/dependency8288/qualify.sh": "8d5587f7e52739fb9821fb180956afc34710a421213597a19dc2718a8306ad82"
+  },
+  "logs": {
+    "/tmp/eth2030-mode5-wallet-race.log": "7b47db6f6c55aec99f39073ef78705c36f4e6b831f98cd6431b062cb4458f4b4",
+    "/tmp/eth2030-mode5-wallet-native.log": "066a78ed769ceac65561647249cc68cb860ed23518969b84ba6c0275de552337",
+    "/tmp/eth2030-mode5-wallet-worker-build.log": "e04e1daf3d17c763ad14d41c6904fc38621a473b8f63fda78205f4b46ace3aed",
+    "/tmp/eth2030-cl-signer022-check4.log": "83b2fe5072c76ff61f39272f378b4c6f1ba28a8f6ce44315b70472059160ffd0"
+  },
+  "results": {
+    "execution_and_wallet_full_race": "passed",
+    "native_actual_tx_signature_direct_wrapper_aggregate_block_proof_equal_root_replay": "passed",
+    "rust_worker_tests_and_build": "passed",
+    "cl_slashing_library": {
+      "passed": 57,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cl_migration_interchange": {
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cl_old_new_xmss": {
+      "passed": 15,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cl_new_xmss_under_old_fake_feature": {
+      "passed": 3,
+      "failed": 0,
+      "ignored": 0
+    },
+    "cl_dual_sdk_revision_mutation_guard": "passed",
+    "cl_five_package_locked_release_check": "passed"
+  },
+  "remaining": [
+    "Latest CL fork/state/PTC/producers and SDK0.22 aggregate verifier",
+    "Latest request contracts, complete PQ IL authentication/transport/attester/builder",
+    "Scheduler input priority/performance, production wallet key tools/submission, Dora/runbook",
+    "Full independent devnet and exact-head hosted CI before PR"
+  ]
+}

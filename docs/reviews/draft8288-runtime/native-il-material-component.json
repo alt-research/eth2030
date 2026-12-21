@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-08",
+  "scope": "Self-contained dependency IL codec and genuine native producer component; no CL peer/cold-material bridge or whole-network acceptance yet",
+  "parent": "54ef3cfd870b53732afb7f4476223f208cbfbeeb",
+  "eip8288": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+  "wire": "canonical RLP [transactions, deps_hash, dependency_proof]",
+  "bounds": {
+    "transaction_bytes": 8192,
+    "proof_bytes": 1048576,
+    "transport_bytes": 1065024
+  },
+  "checks": {
+    "ordinary_race_top_level_tests": 20,
+    "genuine_native_top_level_tests": 21,
+    "real_17_claim_full_statement": true,
+    "exact_scope_export_encode_decode_reverify": true,
+    "proof_digest_mutation_rejected": true,
+    "empty_available_vs_absent": true,
+    "cancellation_and_wrong_profile": true,
+    "prover_unavailable": true,
+    "failed": 0,
+    "skipped": 0,
+    "local_client_build": true
+  },
+  "sources": {
+    "pkg/core/dependency8288/inclusion.go": "12a45cb654b5899776bf2cbb762adb62158c8a37cbfbb40805ed7444fbc6b8dd",
+    "pkg/core/dependency8288/inclusion_wire.go": "078942d3b63f222d8dfcba2a889e4a7a98c6199de03ac70c703a6a6e20c8e242",
+    "pkg/core/dependency8288/inclusion_wire_test.go": "746b41bd0b3512505674f1200833e58b32f0c3b72fa214f0c0d09af718b27900",
+    "pkg/core/dependency8288/native_integration_test.go": "b8f38b82ce609806aad45c7da5dffd7b333ba35aa03f00981c181d2b21e5c236",
+    ".github/workflows/pq-8288-i012.yml": "df7a264df8d8c36ca942236bc73f1abef8bda92e979ce83c190a7142bbd2a037"
+  },
+  "artifacts": {
+    "host_client_sha256": "b6f24ebcc150558bea4fdd10a7a8dfec1a9943db3919039ecfeccc28d2b84e28",
+    "linux_arm64_test_sha256": "4e18b416957aba78eb3a715a0a06ad0d107e91e570c870683b707fb7cb4c2d54"
+  },
+  "logs": {
+    "docs/reviews/draft8288-runtime/native-il-material-20261208/first.log.gz": {
+      "sha256": "38823430ce766a1a90d11628b17399c6c147b45a70f09cac8d7a73e28535a2dd",
+      "uncompressed_sha256": "a1d18d70e3121ea4074ae8fbb3b0fad1e49bbeb60be745566445af3fae948cd6"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-20261208/second.log.gz": {
+      "sha256": "9ab6afe0b83ee94049d812c09259369936a5e9efdaa2f248d2ad05bd7c3a38d8",
+      "uncompressed_sha256": "b29616b7a48efbe3c02655786db31e3a405b1eaef10bc8a9be6d5cd7fbcb4f83"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-20261208/genuine.log.gz": {
+      "sha256": "4200c35929a34a62c1c380a4d9e857d182420ec4c88b412c39d38e3c011efeb3",
+      "uncompressed_sha256": "8260e202f260f9f78e52c210c875e4090648cd082c8b4983bf3dbab4fd78ee29"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-20261208/genuine-final.log.gz": {
+      "sha256": "46bd1eaaf8737889d3f16b7288b69aa4202b615ecf187935bcddcf6730b6ce97",
+      "uncompressed_sha256": "514d09ce4c7ecb8713f48aab5d96e2e32d7781ba75b362047dddc23c3b07c680"
+    },
+    "docs/reviews/draft8288-runtime/native-il-material-20261208/final-race.log.gz": {
+      "sha256": "1502530dce009ec15242841c1b39521d9ee03aba4607807510b2daac7cede012",
+      "uncompressed_sha256": "0a23a871637bc3656ccbeff620d8061bba8f00809e7c57611418a6d85386b32f"
+    }
+  },
+  "remaining": [
+    "Native producer/gossip/ReqResp/REST self-contained material attachment",
+    "Independent local EL verification and cold material retrieval",
+    "Engine proof-aware build/retained import/omission predicate",
+    "External builder and full fresh private devnet/final CI"
+  ]
+}

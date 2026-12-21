@@ -1,0 +1,10 @@
+{
+  "beacon_root": "0xceb7bfa40dfa05772497d34123f3ee2e18bc28abf6b6f21f309e8d75a4fcab00",
+  "slot": 701,
+  "proposer": 14,
+  "signature_bytes": 1556,
+  "carried_leaf": 133,
+  "real_sdk_xmss_verified": true,
+  "changed_signed_message_rejected": true,
+  "both_cl_clients_retain_same_block": true
+}

@@ -1,0 +1,46 @@
+{
+  "rolling_slashing_indexes_preserve_every_row": false,
+  "immutable_native_history_lost": false,
+  "rolling_index_pruning_classified": true,
+  "databases": [
+    {
+      "database": "vc-1/slashing_protection.sqlite",
+      "tables": {
+        "signed_blocks": {
+          "old_rows": 9,
+          "new_rows": 11,
+          "pruned_old_rows": 7,
+          "every_pruned_root_still_in_immutable_leaves_and_reservations": true,
+          "retained_lower_bounds_cover_pruned_records": true
+        },
+        "signed_attestations": {
+          "old_rows": 11,
+          "new_rows": 16,
+          "pruned_old_rows": 11,
+          "every_pruned_root_still_in_immutable_leaves_and_reservations": true,
+          "retained_lower_bounds_cover_pruned_records": true
+        }
+      }
+    },
+    {
+      "database": "vc-2/slashing_protection.sqlite",
+      "tables": {
+        "signed_blocks": {
+          "old_rows": 11,
+          "new_rows": 13,
+          "pruned_old_rows": 8,
+          "every_pruned_root_still_in_immutable_leaves_and_reservations": true,
+          "retained_lower_bounds_cover_pruned_records": true
+        },
+        "signed_attestations": {
+          "old_rows": 11,
+          "new_rows": 16,
+          "pruned_old_rows": 11,
+          "every_pruned_root_still_in_immutable_leaves_and_reservations": true,
+          "retained_lower_bounds_cover_pruned_records": true
+        }
+      }
+    }
+  ],
+  "initial_subset_comparison_was_overly_strict_for_pruned_indexes": true
+}

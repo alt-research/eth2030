@@ -1,0 +1,91 @@
+{
+  "scope": "Bounded native mode5 standby and sticky includable frontier; functional scheduling, not prover optimization.",
+  "source_sha256": {
+    "pkg/txpool/txpool.go": "6c50840afd4bd098399b6869e0389076324884dad095540f415506d2252b84ad",
+    "pkg/txpool/dependency8288.go": "e113a24055b0942ea78f038137f98061da4622ec53a71df48450abb3e78b0215",
+    "pkg/txpool/dependency8288_round.go": "4e53ec11d84601ff6606b960066b057f470105b0120a195a4878b181bd46e7c8",
+    "pkg/txpool/dependency8288_test.go": "8aa288fe08e5f2d8a6a5842a4cd8093e0a6465f8c01a2c14b1c934cd305ca4f0",
+    "pkg/txpool/dependency8288_frontier_test.go": "225cb64f791fbeccf797e8f47e797d53ac2682e036594993f1e1a67c4da412a1"
+  },
+  "tests": {
+    "normal": {
+      "passed_top_level": 605,
+      "skipped_opt_ins": [
+        "TestLoadGenesisFile_Kurtosis",
+        "TestLoadGenesisFile_Kurtosis_AllocDetails",
+        "TestNodeWithGenesisFile_Kurtosis",
+        "TestNativeCommitStallDiagnostic",
+        "TestNativeMatureImportReplay",
+        "TestTrack4LiveDevnet"
+      ],
+      "failed": 0
+    },
+    "race": {
+      "passed_top_level": 605,
+      "skipped_opt_ins": [
+        "TestLoadGenesisFile_Kurtosis",
+        "TestLoadGenesisFile_Kurtosis_AllocDetails",
+        "TestNodeWithGenesisFile_Kurtosis",
+        "TestNativeCommitStallDiagnostic",
+        "TestNativeMatureImportReplay",
+        "TestTrack4LiveDevnet"
+      ],
+      "failed": 0
+    },
+    "genuine": {
+      "passed_top_level": 952,
+      "skipped_opt_ins": [
+        "TestLoadGenesisFile_Kurtosis",
+        "TestLoadGenesisFile_Kurtosis_AllocDetails",
+        "TestNodeWithGenesisFile_Kurtosis",
+        "TestNativeCommitStallDiagnostic",
+        "TestNativeMatureImportReplay",
+        "TestTrack4LiveDevnet"
+      ],
+      "failed": 0
+    }
+  },
+  "logs": [
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/first.log.gz",
+      "sha256": "33d41276a774289d02daa4876e0989d9e4b1387507c9b7181db6779f4775cdc0"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/second.log.gz",
+      "sha256": "37e9018611436e9dc788537f7722b1d2d1ba811af2fab1e2a95d00a13eb3ff3b"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/third.log.gz",
+      "sha256": "f103ebf6103f98a32e041bbb2469aa28684fc24f8a6e42df2a5f3128704fe50e"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/normal-initial.log.gz",
+      "sha256": "bab5144db3656501c8f6d385d1c93ec4f95a2c1f0252dfd324696763874c3288"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/normal.log.gz",
+      "sha256": "615cff1fc5f0b61512dece2ec5fc60fe1a787816b10f422450f42534e32959b1"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/race.log.gz",
+      "sha256": "9da48a59bb83271b59ba7135f74520da6fe578ca254600171977c71683ad1511"
+    },
+    {
+      "file": "docs/reviews/draft8288-runtime/native-frontier/genuine.log.gz",
+      "sha256": "c77918463915e129c661f4f2f70ce8824d7565b75580b88e2b8b1562d5027b88"
+    }
+  ],
+  "production_changes": [
+    "Retain up to256 mode5 IDs/64MiB original materials independently of each wrapper16 dependency/16MiB bounds.",
+    "Choose only pending/currently includable objects. Existing future public nonce rejection and one-Frame-per-sender policy are unchanged.",
+    "Keep exact selected frontier across arrivals while proving. Prune removed/expired/invalid members before admitting a fresh frontier, preventing arrival-driven stale-proof starvation.",
+    "Authenticated peer sources rank before direct users; useful-member score and deterministic pending fee/hash ordering, with nonce predecessor guards.",
+    "Atomic publish rechecks exact frontier, not all retained objects, and persists immutable verified evidence before publication. Cold restore re-verifies original records before reconstructing a frontier."
+  ],
+  "original_test_update": "The original active17 capacity expectation was updated because a legal seventeenth standalone wrapper is now standby, not part of one16-dependency wrapper. Its conflict/atomicity assertions remain; a new independent wrapper17 rejection,256-count bound and full recovery controls were added. No expected roots changed.",
+  "failed_attempts": "First original policy test correctly exposed the intended capacity change. New tests initially assumed future public nonce and automatic fee resurrection, which are forbidden by existing public admission; corrected controls preserve those rules. The256-sender fixture initially collided with a verifier precompile at0x81a1; moved new test senders outside protocol addresses. All logs retained.",
+  "remaining": [
+    "Six original external fixture/live node opt-ins separately unexecuted, not counted as passes.",
+    "Whole private native EL/CL/builder/explorer acceptance and final exact-head CI remain open."
+  ]
+}

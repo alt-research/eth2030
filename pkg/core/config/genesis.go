@@ -4,6 +4,7 @@ import (
 	"math/big"
 
 	"github.com/eth2030/eth2030/bal"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/state"
 	"github.com/eth2030/eth2030/core/types"
 )
@@ -133,6 +134,12 @@ func (g *Genesis) ToBlock() *types.Block {
 		head.CalldataExcessGas = &zero2
 	}
 
+	if g.Config.IsDependency8288(g.Timestamp) {
+		empty, _ := dependency8288.DependenciesHash(nil)
+		head.DependencyProofHash, head.BlockDepsHash = &empty, &empty
+		block, _ := types.NewBlock(head, nil).WithDependencyProof8288([]byte{})
+		return block
+	}
 	if g.Config.IsPQ8288(g.Timestamp) {
 		empty, _ := types.DependenciesHash8288(nil)
 		head.DependencyProofHash, head.BlockDepsHash = &empty, &empty

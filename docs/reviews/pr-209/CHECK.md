@@ -33,3 +33,9 @@
 - [x] Check the old verifier and compare baseline and candidate proof bytes.
 - [x] Exercise three devices, schedule by available lanes and verify the full size matrix.
 - [x] Record service timings, proof compatibility and any remaining performance gap.
+
+## RC1 latency investigation
+
+- [x] Join all three archived arrival patterns to their actual Builder and peer observations.
+- [x] Account for stale plans, delayed groups, selection pressure and canceled work.
+- [x] Separate observed latency from hypothetical capacity and arrival changes.

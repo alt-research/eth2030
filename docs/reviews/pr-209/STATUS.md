@@ -72,3 +72,7 @@ Replaying the gas and time budget of block 44 in a synthetic four-group planning
 The [three-device comparison](p1-gpu-compare.md) and [captured matrix](p1-gpu-compare.json) cover the isolated policy-f128 build in leanVM-gpu `2554692b7`. Each board passed the CPU comparison and both hosts reproduced the same registry. All 24 verified roots matched their P0 proof digests. The v6 median at 4,096 signatures improved from 18.617 to 5.730 seconds. All three trials exceeded four seconds. Even the v7 control took a median 5.208 seconds. The large cold batch remains outside the five-second service budget.
 
 The qualification used two P40s and one RTX 2080 Ti. The experiment resolved device memory pressure with per-worker cache limits and used packed transfers only on the narrow PCIe link. The temporary services and credentials were retired. No active worker registry, release manifest, default, SDK022, signing history or protocol lock changed. The mixed-load release gates remain open.
+
+## RC1 latency investigation
+
+The [closed-log analysis](rc1-latency.md) reproduces the 99 late groups from 76 payloads. The last observed opportunity for each group was one of 73 slots with 48–112 pending transactions and both work units consumed by 32 due transactions. The [replay](rc1-latency.json) found no overlapping cancellation in those groups' waiting slots. A four-group FIFO model cleared this queue within the time bound. This is a sensitivity result only. The adaptive two-P40 service still needs mixed-load qualification with Silver on the third GPU.

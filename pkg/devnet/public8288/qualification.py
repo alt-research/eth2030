@@ -13,6 +13,7 @@ from pathlib import Path
 import cuda_service
 from tenant_binding import check_archive
 from tenant_ops import load
+from tenant_recovery import check_receipt
 from finalized_report import report, records
 
 CORPUS = Path(__file__).resolve().parents[2]/"research/public8288"
@@ -313,6 +314,7 @@ def qualify(root, concurrent, workload, package, groups, clock, source, tenant_p
     setup = read(root/"setup.json")
     validate_setup(setup)
     check_archive(tenant_plan, setup["sessions"], setup.get("tenant_binding"))
+    check_receipt(read(tenant_plan/"recovery.json"), setup["tenant_binding"], source)
     require(setup["el_commit"] == source, "different EL revision")
     require(sha(root/"network/config.yaml") == setup["sha256"]["config.yaml"] == sha(Path(__file__).with_name("config.yaml")),
             "different minimal network configuration")

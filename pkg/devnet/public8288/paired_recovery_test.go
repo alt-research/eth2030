@@ -4,11 +4,13 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"log/slog"
 	"net"
 	"os"
 	"path/filepath"
+	"strconv"
 	"testing"
 	"time"
 
@@ -16,6 +18,43 @@ import (
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/gofrs/flock"
 )
+
+// The original isolated recovery route remains the default. A registered
+// tenant needs the exact region and generation on both coordinator lanes.
+func configureRecovery(cfg *v6.Config, region, generation string) error {
+	if region == "" && generation == "" {
+		cfg.Generation = 1
+		for i := range cfg.Region {
+			cfg.Region[i] = byte(i)
+		}
+		return nil
+	}
+	key, e := hex.DecodeString(region)
+	n, err := strconv.ParseUint(generation, 10, 64)
+	if err != nil || n == 0 || e != nil || len(key) != len(cfg.Region) || strconv.FormatUint(n, 10) != generation {
+		return errors.New("expected a 32-byte recovery region and a positive generation")
+	}
+	copy(cfg.Region[:], key)
+	cfg.Generation = n
+	return nil
+}
+
+func TestTenantRecoveryConfig(t *testing.T) {
+	var cfg v6.Config
+	if configureRecovery(&cfg, "", "") != nil || cfg.Region[31] != 31 || cfg.Generation != 1 {
+		t.Fatal("legacy recovery")
+	}
+	raw := bytes.Repeat([]byte{3}, 32)
+	region := hex.EncodeToString(raw)
+	if configureRecovery(&cfg, region, "9") != nil || cfg.Generation != 9 || !bytes.Equal(cfg.Region[:], raw) {
+		t.Fatal("registered route")
+	}
+	for _, bad := range [][2]string{{region, ""}, {region, "0"}, {"", "1"}, {region, "18446744073709551616"}, {region[:62], "1"}, {region, "09"}} {
+		if configureRecovery(&cfg, bad[0], bad[1]) == nil {
+			t.Fatal("accepted incomplete route")
+		}
+	}
+}
 
 type recoveryLog struct {
 	slog.Handler
@@ -83,9 +122,9 @@ func TestPublicPairLiveRecovery(t *testing.T) {
 	if retired {
 		socket = route
 	}
-	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: socket, Backend: "cuda", Generation: 1, Session: "pip3", Scope: sha256.Sum256(keys)}
-	for i := range cfg.Region {
-		cfg.Region[i] = byte(i)
+	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: socket, Backend: "cuda", Session: "pip3", Scope: sha256.Sum256(keys)}
+	if err := configureRecovery(&cfg, os.Getenv("P3_RECOVERY_REGION"), os.Getenv("P3_RECOVERY_GENERATION")); err != nil {
+		t.Fatal(err)
 	}
 	runner, err := dep.NewPairedPublicRunner(cfg, filepath.Join(dir, "offline"), dir)
 	if err != nil {
@@ -210,9 +249,9 @@ func TestPublicPairLiveHandoff(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: filepath.Join(dir, "offline"), Backend: "cuda", Generation: 1, Session: "pip3", Scope: sha256.Sum256(keys)}
-	for i := range cfg.Region {
-		cfg.Region[i] = byte(i)
+	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: filepath.Join(dir, "offline"), Backend: "cuda", Session: "pip3", Scope: sha256.Sum256(keys)}
+	if err := configureRecovery(&cfg, os.Getenv("P3_RECOVERY_REGION"), os.Getenv("P3_RECOVERY_GENERATION")); err != nil {
+		t.Fatal(err)
 	}
 	runner, err := dep.NewPairedPublicRunnerWithCapacity(cfg, route, dir, true)
 	if err != nil {

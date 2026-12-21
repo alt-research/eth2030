@@ -1,0 +1,307 @@
+{
+  "peer_waits": {
+    "transactions": 4096,
+    "over_12s": 0,
+    "p95_ms": 10336.0,
+    "max_ms": 10336.0,
+    "longest_consecutive_128": 4,
+    "slots": [
+      {
+        "slot": 3,
+        "count": 1024,
+        "max_wait_ms": 10108.0
+      },
+      {
+        "slot": 4,
+        "count": 1024,
+        "max_wait_ms": 10336.0
+      },
+      {
+        "slot": 5,
+        "count": 1024,
+        "max_wait_ms": 10078.0
+      },
+      {
+        "slot": 6,
+        "count": 1024,
+        "max_wait_ms": 10162.0
+      }
+    ]
+  },
+  "source": "5d1bca8475acf0b0e28696748a6c05d5a5e8a0ba",
+  "binaries": {
+    "el": "ae307ab1acf23613319ded7fe8a1348526ca2e1e7b1e8519d0e0c2218b7d4e3b",
+    "workload": "7b93a0d00ea5bc9027a1f584e51df3b718c9e2b2411428533aeb89deecef3a45",
+    "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+    "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+    "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+    "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4",
+    "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+    "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7",
+    "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+    "v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+    "genesis.ssz": "357fd867eff3300bc73321554280834bcfd639d85034a48eb76e7a74143b53aa",
+    "config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+    "genesis.json": "45ffe73f8403aabc5672d208daa79b532393591327cafcd6ab6074a10cfe9238"
+  },
+  "genesis_time": 1797880982,
+  "genesis": "0xf3b84ee25c3c72ae3be4eb87a62b3369dddcd674d9738be3e15a9e3eafc48a39",
+  "tenant_binding": {
+    "revision": 1,
+    "plan_sha256": "15e23efa85f3eb325efcca298bc519dfb4a7ea77fbf00b420c948eb24e354999",
+    "instances": [
+      "ad99bc2b27274b4b1862129804ca95235f70943cf8eae00aeeafc23b471639b7",
+      "6f9070d2ec4b3cb442ee4cf74dd1d39b92dcfb92f232a40496e84719ab538a79"
+    ]
+  },
+  "third_instance": "1a0617fc85042290a2996c41bae336ae5ee3041a167c81592c19c9fa9e69730b",
+  "groups_sha256": "9188a411121327f47bb5e2aabf9d2c86fcaef06d6163cfbfd41bdc38e6cbc79d",
+  "submissions_sha256": "9ae0ead17e57be0acacdbbea11b32a4dc5b07445a3dfcdbad8c66b1c8c938258",
+  "blocks": [
+    {
+      "number": 3,
+      "slot": 3,
+      "hash": "0xca0228f9c78024f1d6ecda75b5dc27b985c6f219fb24ba500e01186e4f470aeb",
+      "count": 1024,
+      "first": 0,
+      "last": 63,
+      "gas": 50479104,
+      "limit": 60000000,
+      "proof": 190944,
+      "raw": 5781504,
+      "saved": 5590560,
+      "digest": "a4b6058a272d35c7e97a1d9b010c2ede176f9b2ae3dde4a995c352dbb9760d90",
+      "producer": 1,
+      "aggregation_us": 29216,
+      "proof_path_us": 67331,
+      "beacon_root": "0x0726cfaba231df8ff0ad6f87fde017627960b9052240ef7a393efebb215b085d",
+      "peer_block_ms": 58,
+      "peer_envelope_import_ms": 858
+    },
+    {
+      "number": 4,
+      "slot": 4,
+      "hash": "0x3257bafc3c1b44669b91444d1864cfd697c8b3b8a9fd079eb6654882a7cedea4",
+      "count": 1024,
+      "first": 64,
+      "last": 127,
+      "gas": 50479104,
+      "limit": 60000000,
+      "proof": 192352,
+      "raw": 5781504,
+      "saved": 5589152,
+      "digest": "361dfe370db0b6419298f642ba94ea1924ce77fe02f9728df0ba53904773f9b8",
+      "producer": 1,
+      "aggregation_us": 42480,
+      "proof_path_us": 83350,
+      "beacon_root": "0x9363484bd7e80b0451fb89e30ce07b28e1505c3b165075f401d063fd5d7af870",
+      "peer_block_ms": 227,
+      "peer_envelope_import_ms": 1086
+    },
+    {
+      "number": 5,
+      "slot": 5,
+      "hash": "0x2be438d7e702b72df6b00656151bf5cd23d8860db7d4c15a38f7f9bd19c8198b",
+      "count": 1024,
+      "first": 128,
+      "last": 191,
+      "gas": 50479104,
+      "limit": 60000000,
+      "proof": 190144,
+      "raw": 5781504,
+      "saved": 5591360,
+      "digest": "2dd1bd38da8f9f646ec4d8e359a4659b4a6141125bd25c060284d84c8944feb1",
+      "producer": 1,
+      "aggregation_us": 33063,
+      "proof_path_us": 74083,
+      "beacon_root": "0x3eca8e9a7ca20e7bcb94c3ad0877980b74896d686e0f568e11b1534b6ce1a49a",
+      "peer_block_ms": 71,
+      "peer_envelope_import_ms": 828
+    },
+    {
+      "number": 6,
+      "slot": 6,
+      "hash": "0x1f28093b88d5260c7ff7e39d8556ae21cbb3cf82d21269a60498f636a0b4605e",
+      "count": 1024,
+      "first": 192,
+      "last": 255,
+      "gas": 50479104,
+      "limit": 60000000,
+      "proof": 192032,
+      "raw": 5781504,
+      "saved": 5589472,
+      "digest": "846e37d4d672c348ddbdeab9d2bccf9ed654db7bb2d3102e3194164eb4e64fe4",
+      "producer": 1,
+      "aggregation_us": 27791,
+      "proof_path_us": 62856,
+      "beacon_root": "0x8b23eb6e6e197fb435d95e9793ab49db38ab50b0b6280a649063d8b0514f10b8",
+      "peer_block_ms": 90,
+      "peer_envelope_import_ms": 912
+    }
+  ],
+  "bundle_admission_us": [
+    [
+      767653,
+      2599708,
+      2981186,
+      2362664
+    ],
+    [
+      724549,
+      2794914,
+      3078491,
+      2915068
+    ]
+  ],
+  "preparation": [
+    {
+      "leaf_us": [
+        2154470,
+        1814311,
+        1385134,
+        1043747
+      ],
+      "root_us": 523900,
+      "queue_to_ready_s": 3.0307548189739464
+    },
+    {
+      "leaf_us": [
+        2278283,
+        2110876,
+        1429672,
+        1102318
+      ],
+      "root_us": 473984,
+      "queue_to_ready_s": 3.0707824969722424
+    },
+    {
+      "leaf_us": [
+        2177049,
+        1847863,
+        1196695,
+        1068294
+      ],
+      "root_us": 576941,
+      "queue_to_ready_s": 2.9034601459716214
+    },
+    {
+      "leaf_us": [
+        2143916,
+        2137645,
+        1195476,
+        1048340
+      ],
+      "root_us": 475972,
+      "queue_to_ready_s": 2.8026560339712887
+    }
+  ],
+  "gpu_calls": 20,
+  "gpu_success_uncached": 20,
+  "gpu_trees": [
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5
+  ],
+  "bn_genesis_root": "0x403b35921b1a838ba3ad8899e4894092ad06d911941a016428a633a25f61c3a1",
+  "worker": "2554692b7a5804e6b3c32a7a69dcd0b0398972b9",
+  "service": "020d0412c51e32bd374d0659f29e8b89d0728979",
+  "logs_sha256": {
+    "bn1.log": "3cc788d555b0f61e8badddcc66d75ad8ec031d1fa4006cf8136e7b8a0a27450d",
+    "bn2.log": "4da4066391528443b5de029fe016cfd07f2274bc61a25ecd493bd80da39ad899",
+    "el1.log": "2e53e183256c7c1e43427d8f45c5d9e94b3938cd6d7e76e3f74bbe5cd2690fa7",
+    "el2.log": "6730b5bfba3c0b705cf96277bb201fc9df9368c2e95616c8664a50b606d27f1c"
+  },
+  "checkpoints": [
+    {
+      "slot": 32,
+      "root": "0xc1fe35d844070869ad22cece930f751ff9bff44aa17686492b6c461c28dd27ae",
+      "epoch": 2,
+      "finalized": "0x6a9109389528531ab7a5777c71804109276e9ced667bb7fb2ed1ec4c3e91622f",
+      "number": 32,
+      "block": "0x3e3f11042be2406662351d7b7ad2eaa94082624ce83df31201a70edf5a56d441"
+    },
+    {
+      "slot": 40,
+      "root": "0xb9d60c159654946e4e2e2ea6c5e1fc705f48043899c4f0f2b76aef888d107186",
+      "epoch": 3,
+      "finalized": "0xb9ec714776065afbdc2ad0de636dd1de32fd016d5e98bd69fc3686b9b7042cfd",
+      "number": 40,
+      "block": "0x38e7e6c95be69028496ea3afa1bfb5383dec770c5f1e8f00cf2192669dd7e4b0"
+    }
+  ],
+  "dual_el_wait_s": [
+    10.215313873974083,
+    10.462051073976909,
+    10.34375315397483,
+    10.274055443973339
+  ],
+  "gpu_window": [
+    {
+      "lane": 0,
+      "model": "Tesla P40",
+      "samples": 65,
+      "active_samples": 23,
+      "peak_pct": 100
+    },
+    {
+      "lane": 1,
+      "model": "Tesla P40",
+      "samples": 65,
+      "active_samples": 20,
+      "peak_pct": 97
+    },
+    {
+      "lane": 2,
+      "model": "NVIDIA GeForce RTX 2080 Ti",
+      "samples": 65,
+      "active_samples": 56,
+      "peak_pct": 31
+    }
+  ],
+  "scope": "Four direct Mode 0 public inventories, warm v6 workers, one cold AGG3 call per leaf and merge. Dual local Builder delivery, no Silver.",
+  "lookahead_ms": 2100,
+  "offer_offsets_s": [
+    2.75,
+    6.75,
+    10.75,
+    14.75
+  ],
+  "control": {
+    "source": "bb0a8413",
+    "both_el_seconds": [
+      18.83672975323134,
+      18.639228489228117
+    ],
+    "slots": [
+      5,
+      7
+    ],
+    "admission_timeouts": [
+      2,
+      4
+    ],
+    "queue_to_ready_s": [
+      6.089375871226366,
+      5.451345925226633,
+      4.508425687228737,
+      3.3529007422257564
+    ]
+  }
+}

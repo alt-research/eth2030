@@ -104,3 +104,9 @@ Scope changed to a short two-burst test. The three 32,768-user runs remain open.
 The [two-wave review](cold-stream.md) and [machine-readable evidence](cold-stream.json) record 2,048 successful transactions on 31b10a2f with two cold P40 workers, independent Silver duties on the RTX 2080 Ti and the explicit public exchange. Two three-slot runs peaked at 624 and 448 transactions per block. Maximum send-to-peer wait was 10.955342 s, p95 was 10.388185 s and zero exceeded 12 s. Peak final aggregation was 1.661081 s. Both ELs and both Lighthouse nodes agreed at the head. No new Lighthouse finality claim was made. Silver reconciled 544 slots and reached finalized epoch 15. All 9,216 earlier leaf files matched after shutdown.
 
 The six Go package suites, targeted race tests for the stream, relay, node and pool, 141 Python tests and the Linux amd64 builds passed. SDK022, legacy 8288, P0 pins and protocol defaults remain unchanged. The separate three-pattern release qualification stays open.
+
+## Consecutive full direct blocks passed the short trial
+
+The [controlled experiment](direct-blocks.md) on 5d1bca84 included all 4,096 transactions in slots 3 through 6. The maximum dual-EL observation delay was 10.463 seconds rounded up to milliseconds. Peer gossip import reached 10.336 seconds. Lighthouse finalized epochs 2 and 3. The [evidence](direct-blocks.json) includes the failed control, all four final block hashes, binary digests and measured GPU activity.
+
+Seven Go suites, targeted race tests, 142 Python tests and both Linux builds passed. Retain the Mode 0 local ingress as opt-in. Mode 1 throughput, cold worker startup and alternating producers remain separate acceptance targets. SDK022, legacy 8288, signing histories, P0 pins and protocol defaults are unchanged.

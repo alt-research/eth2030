@@ -68,6 +68,6 @@
 
 ## Consecutive full public blocks
 
-- [ ] Check the 1,024-transaction target against admission, GPU work and the proposal clock.
-- [ ] Implement the bounded opt-in path and test validation and deadline handling.
-- [ ] Run a short three-device trial and verify canonical inclusion, peer waits and Lighthouse finality.
+- [x] Check the 1,024-transaction target against admission, GPU work and the proposal clock.
+- [x] Implement the bounded opt-in path and test validation and deadline handling.
+- [x] Run a short three-device trial and verify canonical inclusion, peer waits and Lighthouse finality.

@@ -19,3 +19,20 @@ Use a fresh private native Lighthouse pair and the [public devnet procedure](../
 The initial trial on bb0a8413 paid for first-use GPU initialization and session tickets. Offers took 6.089, 5.451, 4.508 and 3.353 seconds to become ready, including queue delay. Only two 1,024-transaction blocks landed, at slots 5 and 7. The first waited 18.837 seconds through observation by both ELs. The second and fourth admissions expired. The first block spent 36.5 ms reusing its root. Staging spent 682 ms persisting on the producer and 713 ms on the other node.
 
 For the follow-up, retain the GPU processes, use a fresh EL pair with empty caches and a new Lighthouse genesis, and require 20 actual AGG3 responses for the four batches. Reuse the public signed transactions. One-use leaves require no mutable selection state. Keep the four-second proposal cadence. Cache wire sizes only inside a single atomic pool stage and hash journal wrappers once per sort. Public stream prefix simulations clone candidate accounts on first access while the parent is quiescent. A local Apple M5 microbenchmark with 1,024 populated accounts and two touched per prefix measured 475,957 versus 1,776 bytes allocated per call. This isolates scratch state overhead only.
+
+## Follow-up on 5d1bca84
+
+Both ELs observed the following consecutive canonical payloads. Each consumed 50,479,104 of 60,000,000 gas. The last two columns use the same scheduled offer clock. The peer measurement ends at the matching gossip envelope import. The dual EL measurement includes the observer's polling delay.
+
+| Slot | Transactions | Offer to root ready (s) | Builder aggregate (ms) | Peer (s) | Both ELs (s) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 3 | 1,024 | 3.031 | 29.216 | 10.108 | 10.215 |
+| 4 | 1,024 | 3.071 | 42.480 | 10.336 | 10.462 |
+| 5 | 1,024 | 2.903 | 33.063 | 10.078 | 10.344 |
+| 6 | 1,024 | 2.803 | 27.791 | 10.162 | 10.274 |
+
+Each full root required five GPU requests. All 20 completed with positive tree counts, no CPU fallback and no reported local or remote cache hit. The service used LIV3 for the inline AGG3 requests. Peak sampled GPU utilization in the offer window was 100%, 97% and 31% on the two P40s and the RTX respectively. The final Builder aggregate column measures reuse after execution. Total proof size was 765,472 bytes, 96.69% below 23,126,016 raw signature bytes before other block overhead.
+
+All four proposals came from the first Builder. The second node imported all four. Both nodes logged one exhausted redundant peer admission retry across a head change. Lighthouse logged early attestation topics without subscribers. This two-peer test does not establish lossless gossip, alternating producer performance, a process-cold latency bound or a sustained throughput guarantee.
+
+The two Lighthouse nodes reported matching finalized epochs 2 and 3 at slots 32 and 40. The observer re-read all four canonical hashes, verified successful receipts on both ELs, matched both historical Engine responses with the corresponding CL envelopes and independently checked each proof and both commitments. The launcher exited successfully. The [retained summary](direct-blocks.json) binds the build, service, worker, signed corpus, checkpoints and per-block timings. The run directory on the EL host is `/project/p8288-full-63c5/burst02`. Keep signing history private. Only disposable service identities were retired.

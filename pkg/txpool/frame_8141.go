@@ -444,6 +444,9 @@ func (pool *TxPool) ValidateFrameForBuild(tx *types.Transaction, db state.StateD
 func (pool *TxPool) FrameBuildResult(hash types.Hash, approved bool) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.frameBuildResultLocked(hash, approved)
+}
+func (pool *TxPool) frameBuildResultLocked(hash types.Hash, approved bool) {
 	tx := pool.lookup.Get(hash)
 	if tx == nil || !isCanonicalFrame8141(tx) {
 		return

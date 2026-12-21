@@ -564,3 +564,37 @@ func (pool *TxPool) pairedWaveFits(ids []types.Hash, now time.Time) bool {
 	}
 	return limit >= gap
 }
+
+// PublicBuildView pins the validation policy and immutable proof handles
+// during one candidate execution. Never use the view for admission, pending
+// selection or final proof lookup. Reconcile local policy outcomes once, in
+// order, for the same live wrapper and head only.
+func (pool *TxPool) PublicBuildView() (*TxPool, func(types.Hash, bool), func()) {
+	pool.mu.RLock()
+	view := &TxPool{config: pool.config, frameTime: pool.frameTime, frameConfig: pool.frameConfig, publicRunner: pool.publicRunner, lookup: newTxLookup()}
+	view.lookup.mode5Wrappers = maps.Clone(pool.lookup.mode5Wrappers)
+	generation := pool.headGeneration
+	pool.mu.RUnlock()
+	type result struct {
+		hash     types.Hash
+		approved bool
+	}
+	var outcomes []result
+	record := func(hash types.Hash, approved bool) { outcomes = append(outcomes, result{hash, approved}) }
+	return view, record, func() {
+		if len(outcomes) == 0 {
+			return
+		}
+		pool.mu.Lock()
+		defer pool.mu.Unlock()
+		if pool.headGeneration != generation {
+			return
+		}
+		for _, item := range outcomes {
+			if w := view.lookup.mode5Wrappers[item.hash]; w != nil && w == pool.lookup.mode5Wrappers[item.hash] {
+				pool.frameBuildResultLocked(item.hash, item.approved)
+			}
+		}
+		outcomes = nil
+	}
+}

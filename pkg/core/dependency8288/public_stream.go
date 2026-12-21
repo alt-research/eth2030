@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"sync"
 	"time"
 
 	v6 "github.com/eth2030/eth2030/core/public8288"
@@ -22,6 +23,7 @@ const streamWidth = 8
 const streamBytes = streamWidth * 16 * 72
 
 type publicStream struct {
+	mu   sync.Mutex
 	dir  string
 	seen [maxPreparedNodes][32]byte
 }
@@ -69,6 +71,10 @@ func streamRead(path string) ([]byte, time.Time) {
 // duplicate claims across the two lanes. Never hold it through a GPU call.
 func (t *publicTree) streamPart(ctx context.Context, children []v6.Artifact, prove publicProve) (bool, error) {
 	s := t.pair.stream
+	if !s.mu.TryLock() {
+		return true, nil
+	}
+	defer s.mu.Unlock()
 	if len(children) == 0 || len(children) > 64 || t.pair.limit(time.Now()) <= reducedUnits || t.economy.cooling(time.Now()) {
 		return false, nil
 	}
@@ -171,6 +177,13 @@ func (t *publicTree) streamPart(ctx context.Context, children []v6.Artifact, pro
 	t.stop = func() { cancel(v6.ErrPairPreempted) }
 	t.mu.Unlock()
 	defer func() { cancel(nil); t.mu.Lock(); t.stop = nil; t.mu.Unlock() }()
+	// A paused worker can resume after the reservation expires. Keep its
+	// slot locked until it finishes so it cannot erase a newer result.
+	owner := flock.New(s.path(slot) + ".lock")
+	defer owner.Close()
+	if ok, e := owner.TryLock(); !ok || e != nil {
+		return true, e
+	}
 	claims := publicUnion(part)
 	if err = s.publish(slot, claims, nil); err != nil {
 		return false, err

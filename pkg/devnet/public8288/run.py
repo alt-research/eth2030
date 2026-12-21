@@ -531,10 +531,12 @@ with ExitStack() as stack:
             if paired:
                 evidence["lookahead_ms"] = batches.scheduled_lookahead_ms(False, paired_stream=True)
         if "S3_BLOCK_STRESS" in os.environ:
-            if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or (lead < 75 and os.environ.get("S3_STREAM") != "1") or "S3_MIXED_GAS" in os.environ:
+            if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or lead < 75 or "S3_MIXED_GAS" in os.environ:
                 raise ValueError("block stress requires fresh tenant genesis with dedicated gas and lead")
             evidence["block_stress"] = True
-            if os.environ.get("S3_STREAM") == "1":
+            if "S3_STREAM" in os.environ:
+                if os.environ["S3_STREAM"] != "1" or lead < 90:
+                    raise ValueError("live streams require S3_STREAM=1 and at least 90 seconds for both VCs")
                 exchange = root / "public-parts"
                 exchange.mkdir(mode=0o700)
                 os.environ["ETH2030_PUBLIC8288_STREAM_DIR"] = str(exchange)

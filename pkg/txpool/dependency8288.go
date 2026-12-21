@@ -362,13 +362,24 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		}
 		pool.mu.RUnlock()
 		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
-		snapshot, e := pool.Public8288Inputs(ids)
+		var snapshot []*dependency8288.VerifiedWrapper
+		var e error
+		var ages map[types.Hash]time.Duration
+		if stream {
+			snapshot, ages, e = pool.Public8288TimedInputs(ids)
+		} else {
+			snapshot, e = pool.Public8288Inputs(ids)
+		}
 		if stream && e == nil && len(snapshot) > 5 {
-			snapshot, ages, err := pool.Public8288TimedInputs(ids)
-			if err != nil {
-				continue
+			// A mined prefix may have removed the first ID of an origin.
+			// Use the oldest remaining ID, as in the foreground planner.
+			age := make(map[*dependency8288.VerifiedWrapper]time.Duration, len(snapshot))
+			for _, w := range snapshot {
+				for _, id := range w.IDs() {
+					age[w] = max(age[w], ages[id])
+				}
 			}
-			sort.SliceStable(snapshot, func(i, j int) bool { return ages[snapshot[i].IDs()[0]] > ages[snapshot[j].IDs()[0]] })
+			sort.SliceStable(snapshot, func(i, j int) bool { return age[snapshot[i]] > age[snapshot[j]] })
 			more, err := pool.publicRunner.PrepareStream(ctx, snapshot)
 			if more {
 				retry = 80 * time.Millisecond

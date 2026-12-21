@@ -170,6 +170,18 @@ class BatchTests(unittest.TestCase):
             wait_peer(wait, lambda: 0, lambda: attempts.append(1))
         self.assertEqual(len(attempts), 3)
 
+    def test_exact_corpus_disallows_an_unreported_tail(self):
+        from batches import iter_groups
+        keys, groups = self.load()
+        rows = list(iter_groups(self.path, 2, exact=True))
+        self.assertEqual(b"".join(keys), b"".join(r[0] for r in rows))
+        self.assertEqual(groups, [(r[1], "0x"+r[2].hex()) for r in rows])
+        with self.path.open("ab") as f:
+            f.write(b"extra")
+        with self.assertRaisesRegex(ValueError, "trailing"):
+            list(iter_groups(self.path, 2, exact=True))
+        self.assertEqual((keys, groups), load_groups(self.path, 2))
+
     def test_reject_ambiguous_group(self):
         old = self.rows[1]
         for field, value in (("kind", "direct"), ("first", 0), ("tx", self.rows[0]["tx"]),

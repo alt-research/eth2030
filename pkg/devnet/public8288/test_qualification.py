@@ -88,14 +88,53 @@ class QualificationTests(unittest.TestCase):
         trials = []
         for i, pattern in enumerate(("sparse", "staggered", "irregular")):
             row = dict(source="a", binaries={}, service="s", corpus="c", profile="p", pattern=pattern,
-                       seed=None, gas=1, genesis=0, beacon_genesis=i, users=32768, epochs=[], finalized="f", tenants={},
-                       proof_blocks=1, nonpositive_blocks=0, signature_bytes=2, proof_bytes=1, savings_pct=50,
+                       seed="8288" if i == 2 else None, gas=3300000 if i else 3000000, genesis=0,
+                       genesis_time=100, beacon_genesis=i, users=32768, epochs=[2, 205], finalized="f",
+                       tenants={s: dict(users=16384, blocks=300, configured=s) for s in ("pip3", "liv3")},
+                       proof_blocks=600, nonpositive_blocks=0, signature_bytes=185008128, proof_bytes=92504064,
+                       savings_pct=50,
                        sent_to_peer_ms=dict(count=32768, over_12s=0, max=12000), publication_ms=dict(maximum=20),
-                       sample={}, handoffs=[], clock={}, devices=[1, 2, 3],
+                       sample=dict(slot=2), handoffs=[0, 0], clock={}, devices=[1, 2, 3],
                        history=dict(validator_fingerprints=list(range(i*32, i*32+32))))
-            trials.append(dict(public8288=row, silver=dict(genesis=1, slots=64, positions=384, final_epoch=3,
-                                                          finalized="f", duties={}, signing_records=1344)))
+            trials.append(dict(public8288=row, silver=dict(genesis=1, slots=4096, positions=24576, final_epoch=129,
+                                                          finalized="f", ptc_expected=24500,
+                                                          duties=dict(payload_publications=24500, aggregate_headers=16384),
+                                                          signing_records=1344)))
         self.assertNotIn("fingerprints", json.dumps(compare(trials)))
-        for key, value in (("beacon_genesis", 1), ("service", "other"), ("users", 1), ("history", trials[2]["public8288"]["history"])):
+        for key, value in (("beacon_genesis", 1), ("service", "other"), ("users", 1), ("seed", "1"),
+                           ("gas", 3300000), ("genesis_time", 20000), ("savings_pct", float("nan")),
+                           ("proof_bytes", 1), ("history", trials[2]["public8288"]["history"])):
             with self.assertRaises(ValueError):
                 compare([dict(trials[0], public8288=dict(trials[0]["public8288"], **{key: value})), *trials[1:]])
+
+        for key, value in (("ptc_expected", 24499), ("final_epoch", 128), ("positions", 24575)):
+            with self.assertRaises(ValueError):
+                compare([dict(trials[0], silver=dict(trials[0]["silver"], **{key: value})), *trials[1:]])
+
+    def test_handoff_requires_one_timely_partner_result_before_builder(self):
+        block = dict(sha256="p", operation="aggregate", producer=1, height=17, trees=3, aggregate_us=1500000)
+        trace = ('P0 aggregation timing proof_sha256=p stage=final configured=pip3 session=LIV3 success=true '
+                 'ops=AGG3 restored=0 uploaded=0 small_cpu=false local_hit=false remote_hit=false trees=3 total_us=1300000')
+        event = ('P8 paired handoff success=true proof_sha256=p reason=dial trees=3 '
+                 'elapsed_us=1400000 remaining_us=2000000')
+        build = 'P0 builder timing proof_sha256=p number=17'
+        def check(lines):
+            return q.check_handoffs(lines, 1, [block], "pip3")
+        self.assertEqual(check([trace, event, build]), 1)
+        self.assertEqual(check([trace, build]), 0)
+        for bad in ([trace, event], [event, trace, build], [trace, event, event, build],
+                    [trace, event.replace("2000000", "1949999"), build],
+                    [trace, event.replace("1400000", "1299999"), build],
+                    [trace, event, build.replace("17", "18")],
+                    [trace.replace("pip3", "liv3"), event, build],
+                    [trace.replace("trees=3", "trees=2"), event, build],
+                    [trace.replace("local_hit=false", "local_hit=true"), event, build]):
+            with self.assertRaises(ValueError):
+                check(bad)
+
+    def test_irregular_seed_is_fixed_for_qualification(self):
+        setup = dict(self.setup, mixed_gas=3300000, arrival_seed="8288")
+        self.assertEqual(q.validate_setup(setup), "irregular")
+        for change in (dict(arrival_seed="8289"), dict(staggered=True), dict(session_control="paired")):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, **change))

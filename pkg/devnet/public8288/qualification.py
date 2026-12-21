@@ -57,12 +57,16 @@ def silver(run, lab, evidence, slots):
         signing(before, current, capacity=8192)
         before = current
     final = read(evidence/"final-guards")
+    require(final["slot"] >= end*32 and before["slot"] >= slots-1, "signing snapshots predate finality")
     signing(before, final, capacity=8192)
     checks = signing(final, read(evidence/"stopped-guards"), capacity=8192)
     prior = (evidence/"prior-before").read_bytes()
     require(prior == (evidence/"prior-after").read_bytes() and int(prior.split()[0]) > 0,
             "changed prior signing history")
-    result.update(final_epoch=end, finalized=epochs[end], signing_records=checks["records"])
+    duties = {(s, v) for s, v in read(run/"ptc.json") if 0 <= s < slots}
+    require(len(duties) == result["duties"]["payload_publications"], "PTC publication mismatch")
+    result.update(final_epoch=end, finalized=epochs[end], signing_records=checks["records"],
+                  ptc_expected=len(duties), ledger_sha256=sha(run/"final-ledger"))
     return result
 
 
@@ -117,6 +121,8 @@ def gpu_samples(evidence, start, end):
 
 def validate_setup(setup):
     cuda_service.validate_capture(setup)
+    require(setup.get("backend") == "cuda" and setup.get("session_control") is None
+            and sorted(setup["sessions"]) == ["liv3", "pip3"], "expected the paired CUDA sessions")
     hashes = setup["sha256"]
     require(setup["profile"] == read(CORPUS/"profile.json")["profile"]
             and setup["service"] == cuda_service.AGGREGATE_SPEED
@@ -133,24 +139,25 @@ def validate_setup(setup):
     require(split["execution"] and split["consensus"] and not set(split["execution"]) & set(split["consensus"]),
             "overlapping CPU assignments")
     pattern = "irregular" if "arrival_seed" in setup else "staggered" if setup.get("staggered") else "sparse"
+    if pattern == "irregular":
+        require(setup["arrival_seed"] == "8288" and "staggered" not in setup, "wrong irregular control")
     require(re.fullmatch("0x[0-9a-f]{64}", setup["genesis_validators_root"]), "missing beacon genesis")
     require(setup["mixed_gas"] == (3000000 if pattern == "sparse" else 3300000), "unexpected gas control")
     return pattern
 
 
 def check_corpus(path, root, setup):
-    from batches import load_groups
+    from batches import iter_groups
     require(sha(path) == setup["groups_sha256"], "changed input corpus")
-    leaves = []
-    keys, groups = load_groups(path, 2048, extended=True, leaves=leaves)
-    require(b"".join(keys).hex() == setup["public_keys"] and leaves == setup["leaves"],
-            "different user keys or leaf proofs")
+    keys = bytes.fromhex(setup["public_keys"])
     submissions = (root/"submissions").read_text().splitlines()
-    require(len(submissions) == len(groups), "missing corpus group")
-    for i, ((ids, raw), line) in enumerate(zip(groups, submissions)):
-        row = json.loads(line)
-        require(row["tx"] == ids and row["leaf"] == leaves[i]
-                and hashlib.sha256(bytes.fromhex(raw[2:])).hexdigest() == row["sha256"],
+    require(len(submissions) == len(setup["leaves"]) == 2048 and len(keys) == 2048*576,
+            "missing corpus group")
+    groups = iter_groups(path, 2048, extended=True, with_leaf=True, exact=True)
+    for i, (public, ids, raw, leaf) in enumerate(groups):
+        row = json.loads(submissions[i])
+        require(row["batch"] == i and row["tx"] == ids and row["leaf"] == leaf == setup["leaves"][i]
+                and public == keys[576*i:576*(i+1)] and hashlib.sha256(raw).hexdigest() == row["sha256"],
                 f"different wrapper at group {i}")
 
 
@@ -229,6 +236,45 @@ def summarize(result, setup, concurrent):
                 publication_ms=timing(blocks+result["empty"], "proposal_delay_ms"))
 
 
+def check_handoffs(lines, producer, blocks, configured):
+    """Match each partner handoff to one completed call and one payload, in log order."""
+    published = {b["sha256"]: b for b in blocks if b["producer"] == producer and b["operation"] == "aggregate"}
+    completed, pending, seen = {}, set(), set()
+    for line in lines:
+        if "P0 aggregation timing" in line:
+            row = records([line], "P0 aggregation timing")[0]
+            if row["stage"] == "final" and row["success"] == "true" and row["ops"] == "AGG3":
+                digest = row["proof_sha256"]
+                if digest in published:
+                    require(digest not in completed and row["configured"] == configured
+                            and row["session"] in ("LIV3", "PIP3") and row["small_cpu"] == "false"
+                            and row["uploaded"] == row["restored"] == "0"
+                            and row["local_hit"] == row["remote_hit"] == "false"
+                            and int(row["trees"]) == published[digest]["trees"] > 0,
+                            "ambiguous or mismatched CUDA aggregation")
+                    completed[digest] = row
+        elif "P8 paired handoff" in line:
+            event = records([line], "P8 paired handoff")[0]
+            digest = event["proof_sha256"]
+            require(digest in completed and digest not in seen and event["success"] == "true"
+                    and event["reason"] in ("dial", "unavailable")
+                    and event["trees"] == completed[digest]["trees"]
+                    and int(event["remaining_us"]) >= 1950000
+                    and 0 < int(completed[digest]["total_us"]) <= int(event["elapsed_us"])
+                    <= published[digest]["aggregate_us"]
+                    and int(event["elapsed_us"]) < int(event["remaining_us"]), "unverified GPU handoff")
+            pending.add(digest)
+            seen.add(digest)
+        elif "P0 builder timing" in line:
+            build = records([line], "P0 builder timing")[0]
+            digest = build["proof_sha256"]
+            if digest in pending:
+                require(int(build["number"]) == published[digest]["height"], "wrong handoff payload")
+                pending.remove(digest)
+    require(not pending and completed.keys() == published.keys(), "incomplete CUDA trace")
+    return len(seen)
+
+
 def qualify(root, concurrent, workload, package, groups, clock, source):
     setup = read(root/"setup.json")
     validate_setup(setup)
@@ -245,16 +291,8 @@ def qualify(root, concurrent, workload, package, groups, clock, source):
     summary["history"] = validator_history(root)
     summary["clock"] = host_clock(clock, result["genesis_time"], result["genesis_time"]+32*result["epochs"][-1])
     summary["sample"] = verify_sample(root, setup, result, workload, package)
-    summary["handoffs"] = []
-    for i in (1, 2):
-        events = records((root/f"el{i}.log").read_text().splitlines(), "P8 paired handoff")
-        for event in events:
-            require(event["success"] == "true" and event["reason"] in ("dial", "unavailable")
-                    and 0 < int(event["elapsed_us"]) < int(event["remaining_us"])
-                    and int(event["trees"]) > 0 and any(b["sha256"] == event["proof_sha256"]
-                    and b["producer"] == i and b["operation"] == "aggregate" for b in result["blocks"]),
-                    "unverified GPU handoff")
-        summary["handoffs"].append(len(events))
+    summary["handoffs"] = [check_handoffs((root/f"el{i}.log").read_text().splitlines(), i,
+                                           result["blocks"], setup["sessions"][i-1]) for i in (1, 2)]
     summary["evidence"] = {k: sha(root/k) for k in ("setup.json", "genesis.json", "submissions", "canonical",
                             "heights", "checkpoints", "el1.log", "el2.log", "bn1.log", "bn2.log")}
     return summary

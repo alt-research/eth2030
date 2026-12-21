@@ -54,19 +54,21 @@ def wait_peer(wait, peers, connect):
             connect()
 
 
-def load_groups(path, count, *, extended=False, leaves=None):
+def iter_groups(path, count, *, extended=False, with_leaf=False, exact=False):
+    """Validate the signed corpus incrementally, in original order."""
     if count < 2 or count > (2048 if extended else 64) or count & (count - 1):
         raise ValueError("invalid group count or non-power of two")
-    groups, keys, seen = [], [], set()
+    previous, seen = bytes(36), set()
     with path.open("rb") as f:
         for i in range(count):
             row = json.loads(f.readline(3 << 20))
             raw = base64.b64decode(row["wrapper"], validate=True)
-            if leaves is not None:
+            leaf = None
+            if with_leaf:
                 size = row["bytes"]
                 if type(size) is not int or not 0 < size < len(raw):
                     raise ValueError("invalid proof length")
-                leaves.append(hashlib.sha256(raw[-size:]).hexdigest())
+                leaf = hashlib.sha256(raw[-size:]).hexdigest()
             public = base64.b64decode(row["keys"], validate=True)
             ids = row["tx"]
             if (row["kind"] != "leaf" or row["first"] != 16*i or len(public) != 576
@@ -74,11 +76,24 @@ def load_groups(path, count, *, extended=False, leaves=None):
                     or any(len(x) != 66 or not x.startswith("0x") or len(bytes.fromhex(x[2:])) != 32 for x in ids)
                     or not 0 < len(raw) <= 2 << 20):
                 raise ValueError("invalid leaf")
-            keys.extend(public[j:j+36] for j in range(0, 576, 36))
-            groups.append((ids, "0x"+raw.hex()))
+            for j in range(0, 576, 36):
+                key = public[j:j+36]
+                if key <= previous:
+                    raise ValueError("duplicate, unordered or zero user")
+                previous = key
             seen.update(ids)
-    if keys != sorted(set(keys)) or not any(keys[0]):
-        raise ValueError("duplicate, unordered or zero user")
+            yield public, ids, raw, leaf
+        if exact and f.read(1):
+            raise ValueError("trailing corpus data")
+
+
+def load_groups(path, count, *, extended=False, leaves=None):
+    keys, groups = [], []
+    for public, ids, raw, leaf in iter_groups(path, count, extended=extended, with_leaf=leaves is not None):
+        keys.extend(public[j:j+36] for j in range(0, 576, 36))
+        groups.append((ids, "0x"+raw.hex()))
+        if leaves is not None:
+            leaves.append(leaf)
     return keys, groups
 
 

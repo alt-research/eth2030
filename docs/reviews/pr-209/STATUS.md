@@ -76,3 +76,7 @@ The qualification used two P40s and one RTX 2080 Ti. The experiment resolved dev
 ## RC1 latency investigation
 
 The [closed-log analysis](rc1-latency.md) reproduces the 99 late groups from 76 payloads. The last observed opportunity for each group was one of 73 slots with 48–112 pending transactions and both work units consumed by 32 due transactions. The [replay](rc1-latency.json) found no overlapping cancellation in those groups' waiting slots. A four-group FIFO model cleared this queue within the time bound. This is a sensitivity result only. The adaptive two-P40 service still needs mixed-load qualification with Silver on the third GPU.
+
+## Adaptive paired service trial
+
+The opt-in CUDA worker has its own executable and manifest checks. Live deployments and closed archives must agree on the worker and adaptive capacity. Healthy Builders can prepare disjoint pairs under the existing speculative lease. A foreground cancellation is tracked separately from a final AGG3 failure. The five targeted Go packages and 136 Python tests passed locally. Live evidence is tracked separately from release qualification.

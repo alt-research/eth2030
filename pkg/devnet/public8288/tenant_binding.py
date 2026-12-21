@@ -49,9 +49,11 @@ def read_plan(directory, tls, sessions):
     return _read(directory, sessions, tls)
 
 
-def check_archive(directory, sessions, binding, *, legacy_cap=False):
+def check_archive(directory, sessions, binding, *, legacy_cap=False, worker=None):
     check_binding(binding)
+    require(not (worker and legacy_cap), "legacy plan cannot use policy worker")
     policy, _, sha = _read(directory, sessions, legacy_cap=legacy_cap)
+    require(policy.get("cuda_worker") == worker, "archive worker mismatch")
     require(
         sha == binding["plan_sha256"] and policy["revision"] == binding["revision"],
         "wrong captured tenant plan",
@@ -83,8 +85,9 @@ def handshake(path, tenant, backend, grant):
         return s.instance
 
 
-def bind(directory, tls, sessions, backend="cuda"):
+def bind(directory, tls, sessions, backend="cuda", *, worker=None):
     policy, plan, binding = read_plan(directory, tls, sessions)
+    require(policy.get("cuda_worker") == worker, "tenant worker mismatch")
     instances, seen, args = {}, set(), []
     for index, t in enumerate(policy["tenants"]):
         builder = plan["builders"][t["name"]]

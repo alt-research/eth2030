@@ -63,8 +63,8 @@ func TestP5WarmPairReuse(t *testing.T) {
 		tree := testPairTree(t)
 		r := &Runner{tree: tree}
 		ctx := context.Background()
-		if tree.warmPairs(children[:n], time.Now()) {
-			t.Fatal("healthy speculation")
+		if !tree.warmPairs(children[:n], time.Now()) {
+			t.Fatal("healthy lane skipped eligible preparation")
 		}
 		tree.pair.lowCapacity = true
 		if tree.warmPairs([]v6.Artifact{children[0], children[0], children[1]}, time.Now()) {

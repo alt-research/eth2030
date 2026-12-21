@@ -368,7 +368,13 @@ func (c *Client) prove(ctx context.Context, output, records []byte, children []A
 		if recovery {
 			stage = "recovery"
 		}
-		defer func() { t.report(stage, c.cfg.Session, records, proof, stats, err) }()
+		if !recovery && PairJob(ctx) != 0 {
+			t.job, stage = PairJob(ctx), "prepare"
+		}
+		defer func() {
+			t.preempted = t.job != 0 && err == context.Canceled && context.Cause(ctx) == ErrPairPreempted
+			t.report(stage, c.cfg.Session, records, proof, stats, err)
+		}()
 	}
 	if len(output) == 0 {
 		return nil, stats, ErrRejected

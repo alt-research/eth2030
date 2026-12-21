@@ -19,6 +19,18 @@ class TenantOps(unittest.TestCase):
         self.next["revision"] += 1
         self.a, self.b = self.next["tenants"]
 
+    def test_pair_preemption_is_not_a_final_failure(self):
+        abort = ('msg="P0 aggregation timing" stage=prepare configured=pip3 job=1 '
+                 'preempted=true success=false proof_sha256=""')
+        result = ops.timings([abort, FINAL], "pip3")
+        self.assertEqual((result["attempts"], result["pair_preemptions"], result["alerts"]), (1, 1, []))
+        for bad in ("prepare", "job=1", "pip3", '""', "success=false"):
+            with self.assertRaises(ValueError):
+                ops.timings([abort.replace(bad, "bad"), FINAL], "pip3")
+        for failure in (abort.replace("preempted=true", "preempted=false"),
+                        abort.replace("preempted=true", ""), FINAL.replace("true", "false")):
+            self.assertTrue(ops.timings([failure, FINAL], "pip3")["alerts"])
+
     def test_plan(self):
         registry, plan = ops.plan(self.policy)
         self.assertEqual(len(registry["routes"]), 2)

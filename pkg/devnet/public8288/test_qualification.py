@@ -28,6 +28,19 @@ class QualificationTests(unittest.TestCase):
                               "v6.proof": q.sha(q.CORPUS/"fixtures/v6.proof"),
                               "lighthouse": "2"*64, "el": "3"*64, "workload": "4"*64})
 
+    def test_experimental_worker_requires_matching_bundle(self):
+        setup = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[],
+                     cuda_worker=cuda_service.POLICY_WORKER,
+                     sha256={**self.setup["sha256"], **cuda_service.POLICY_HASHES})
+        self.assertEqual(q.validate_setup(setup), "sparse")
+        for change in (dict(cuda_worker=None), dict(cuda_worker="unknown"), dict(sha256=self.setup["sha256"]),
+                       dict(service=cuda_service.REVISION), dict(reduced_tenants=[1, 2])):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, **change))
+        del setup["cuda_worker"]
+        with self.assertRaises(ValueError):
+            q.validate_setup(setup)
+
     def test_pinned_setup(self):
         self.assertEqual(q.validate_setup(self.setup), "sparse")
         for change in (dict(users=16384), dict(staggered=True), dict(arrival_seed="2"),

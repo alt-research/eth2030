@@ -154,8 +154,8 @@ func (t *publicTree) reuseRecords(raw []byte, final bool) ([]byte, []v6.Artifact
 }
 
 func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.Artifact, prove publicProve) (stats v6.Stats, err error) {
-	// A reduced foreground can still consume two verified pairs. Spend
-	// at most one speculative round, only on profitable small Mode 1 waves.
+	// Both capacity modes can reuse a pair. Limit small Mode 1 waves to
+	// one speculative round and preserve the foreground admission checks.
 	small := len(raw) == 0 && len(children) <= maxColdChildren
 	if small && !t.warmPairs(children, time.Now()) || len(children) > 64 || len(raw) > maxPreparedClaims*5718 {
 		return stats, nil
@@ -165,10 +165,10 @@ func (t *publicTree) prepare(parent context.Context, raw []byte, children []v6.A
 		t.mu.Unlock()
 		return stats, nil
 	}
-	ctx, cancel := context.WithCancel(parent)
-	t.stop = cancel
+	ctx, cancel := context.WithCancelCause(parent)
+	t.stop = func() { cancel(v6.ErrPairPreempted) }
 	t.mu.Unlock()
-	defer func() { cancel(); t.mu.Lock(); t.stop = nil; t.mu.Unlock() }()
+	defer func() { cancel(nil); t.mu.Lock(); t.stop = nil; t.mu.Unlock() }()
 	started := time.Now()
 	work := t.compact(children, false)
 	if len(raw) > 0 {

@@ -154,6 +154,8 @@ def validate_setup(setup):
             and setup["service"] == cuda_service.AGGREGATE_SPEED
             and hashes["profile.json"] == sha(CORPUS/"profile.json")
             and hashes["v6.proof"] == sha(CORPUS/"fixtures/v6.proof"), "unexpected P0 profile or GPU bundle")
+    if "cuda_worker" in setup:
+        require(setup.get("capacity_policy") == "adaptive", "worker requires adaptive plan")
     reduced = setup.get("reduced_tenants")
     require((setup.get("capacity_policy") == "adaptive" and reduced == [])
             or ("capacity_policy" not in setup and reduced == [1, 2]
@@ -262,9 +264,12 @@ def summarize(result, setup, concurrent):
                           aggregate_us=timing(calls, "aggregate_us"), builder_us=timing(group, "builder_us"))
         if setup.get("capacity_policy") == "adaptive":
             tenants[i]["capacity_blocks"] = adaptive_limits(group)
+    artifacts = ("el", "lighthouse", "workload", "profile.json")
+    if "cuda_worker" in setup:
+        artifacts += tuple(cuda_service.POLICY_HASHES)
     return dict(pattern=pattern, seed=setup.get("arrival_seed"), gas=setup["mixed_gas"],
                 profile=setup["profile"], service=setup["service"], source=setup["el_commit"],
-                binaries={k: setup["sha256"][k] for k in ("el", "lighthouse", "workload", "profile.json")},
+                binaries={k: setup["sha256"][k] for k in artifacts},
                 corpus=setup["groups_sha256"], genesis=result["genesis"], genesis_time=result["genesis_time"],
                 beacon_genesis=setup["genesis_validators_root"], users=result["users"],
                 epochs=[2, result["epochs"][-1]], finalized=result["finalized"],
@@ -327,7 +332,7 @@ def qualify(root, concurrent, workload, package, groups, clock, source, tenant_p
     setup = read(root/"setup.json")
     validate_setup(setup)
     check_archive(tenant_plan, setup["sessions"], setup.get("tenant_binding"),
-                  legacy_cap=bool(setup["reduced_tenants"]))
+                  legacy_cap=bool(setup["reduced_tenants"]), worker=setup.get("cuda_worker"))
     check_receipt(read(tenant_plan/"recovery.json"), setup["tenant_binding"], source)
     require(setup["el_commit"] == source, "different EL revision")
     require(sha(root/"network/config.yaml") == setup["sha256"]["config.yaml"] == sha(Path(__file__).with_name("config.yaml")),

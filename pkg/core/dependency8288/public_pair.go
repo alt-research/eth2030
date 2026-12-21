@@ -124,7 +124,7 @@ func (p *publicPair) admit(ctx context.Context, lease *flock.Flock, recovery boo
 // pair and combine only the two outstanding leaves on the next wake.
 func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
 	if t.pair == nil || t.economy == nil || len(parts) < reducedUnits || len(parts) > 2*reducedUnits ||
-		t.pair.limit(now) != reducedUnits || t.economy.cooling(now) {
+		t.pair.limit(now) == 0 || t.economy.cooling(now) {
 		return false
 	}
 	total := 0
@@ -140,7 +140,7 @@ func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
 	}
 	price := t.economy.price(claims)
 	if len(parts) == reducedUnits {
-		// At the two-input ceiling a third leaf cannot join a cold pair.
+		// An extra leaf may arrive before the next foreground selection.
 		// Precompute a complete, near-break-even pair once. This is useful
 		// even if no third leaf arrives: the due payload can reuse it.
 		// Do not grant the pair an early or unprofitable inclusion.
@@ -233,6 +233,9 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		claims := publicUnion(part)
 		mark := time.Now()
 		attempt, end := context.WithTimeout(ctx, 15*time.Second)
+		if small {
+			attempt = v6.WithPairPreparation(attempt)
+		}
 		proof, s, e := lanes[lane](attempt, claims, nil, part)
 		node := v6.Artifact{Claims: claims, Proof: bytes.Clone(proof)}
 		if e == nil && (len(proof) == 0 || len(proof) > MaxProofBytes) {
@@ -252,7 +255,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		calls++
 		stats.Trees += s.Trees
 		if e != nil {
-			slog.Warn("P3 subtree failed", "lane", lane, "index", index, "error", e)
+			slog.Warn("P3 subtree failed", "job", v6.PairJob(attempt), "lane", lane, "index", index, "error", e)
 			return v6.Artifact{}, e
 		}
 		t.mu.Lock()
@@ -261,7 +264,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 			return v6.Artifact{}, err
 		}
 		t.nodes = append([]v6.Artifact{node}, t.nodes[:min(len(t.nodes), maxPreparedNodes-1)]...)
-		slog.Info("P3 verified subtree", "lane", lane, "index", index, "inputs", len(part), "claims", len(claims)/72, "trees", s.Trees, "cached", s.LocalHit, "proof_sha256", fmtHash(proof), "elapsed_us", time.Since(mark).Microseconds())
+		slog.Info("P3 verified subtree", "job", v6.PairJob(attempt), "lane", lane, "index", index, "inputs", len(part), "claims", len(claims)/72, "trees", s.Trees, "cached", s.LocalHit, "proof_sha256", fmtHash(proof), "elapsed_us", time.Since(mark).Microseconds())
 		return node, nil
 	}
 	// Each lane runs serially. On transport loss drain both, then repair
@@ -276,7 +279,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		deadline, _ := ctx.Deadline()
 		for i := 0; i+1 < len(work); i += 2 {
 			now := time.Now()
-			if t.pair.limit(now) != reducedUnits || now.Before(t.pair.unavailable[0]) ||
+			if t.pair.limit(now) == 0 || now.Before(t.pair.unavailable[0]) ||
 				t.economy.cooling(now) || !canStartPair(deadline.Sub(now)) {
 				slog.Info("P5 pair deferred", "completed", calls, "remaining_us", deadline.Sub(now).Microseconds())
 				return stats, nil

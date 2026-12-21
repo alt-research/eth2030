@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from cuda_service import AGGREGATE_SPEED
+from cuda_service import AGGREGATE_SPEED, POLICY_HASHES, SPEED_HASHES
 from tenant_binding import check_binding
 from tenant_ops import load, require
 
@@ -189,6 +189,10 @@ def compare(reports):
         "wrong profile or service",
     )
     binaries = pick(row["binaries"], "el lighthouse workload profile.json")
+    if any(key in row["binaries"] for key in POLICY_HASHES):
+        bundle = {k: row["binaries"].get(k) for k in POLICY_HASHES}
+        require(bundle in (SPEED_HASHES, POLICY_HASHES), "wrong CUDA bundle")
+        binaries.update(bundle)
     for value in binaries.values():
         checked_hash(value)
     require(

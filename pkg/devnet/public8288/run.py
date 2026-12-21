@@ -127,6 +127,10 @@ evidence = {
         ]
     },
 }
+if "S3_CUDA_WORKER" in os.environ:
+    if cuda is None or tenant_plan is None:
+        raise ValueError("experimental CUDA worker requires a signed paired tenant trial")
+    evidence["cuda_worker"] = os.environ["S3_CUDA_WORKER"]
 if cuda is not None:
     if lead != 40:
         evidence["genesis_lead_seconds"] = lead
@@ -470,7 +474,7 @@ if tenant_plan is not None:
             or "S3_PAIR_LOW_CAPACITY" in os.environ
             or os.environ.get("S3_MODE1_WAVE") != "mixed" or fresh_keys != "1"):
         raise ValueError("incompatible tenant trial controls")
-    tenant_flags, evidence["tenant_binding"] = bind(Path(tenant_plan), Path(tenant_tls), evidence["sessions"])
+    tenant_flags, evidence["tenant_binding"] = bind(Path(tenant_plan), Path(tenant_tls), evidence["sessions"], worker=evidence.get("cuda_worker"))
     pair_dir = tenant_flags[0][tenant_flags[0].index("--public8288.pair-dir") + 1]
 paired = pair_dir is not None
 reduced_tenants = cuda_service.reduced_tenants(os.environ.get("S3_PAIR_LOW_CAPACITY"), paired)

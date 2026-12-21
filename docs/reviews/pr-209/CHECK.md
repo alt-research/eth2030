@@ -39,3 +39,10 @@
 - [x] Join all three archived arrival patterns to their actual Builder and peer observations.
 - [x] Account for stale plans, delayed groups, selection pressure and canceled work.
 - [x] Separate observed latency from hypothetical capacity and arrival changes.
+
+## Adaptive public8288 service repair
+
+- [ ] Bind a separate opt-in policy worker and validate the actual two-P40 Mode 1 path.
+- [ ] Fix small-wave preparation, aged backlog and proof economics with bounded deadlines.
+- [ ] Distinguish preempted preparation from actual failures without suppressing alerts.
+- [ ] Exercise the closed capture and live testing paths and retain measured limits.

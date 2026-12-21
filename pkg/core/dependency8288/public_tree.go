@@ -80,6 +80,17 @@ func (t *publicTree) compact(children []v6.Artifact, final bool) []v6.Artifact {
 	if len(nodes) == 0 || len(children) < 2 {
 		return children
 	}
+	// A newer superset (or overlapping partial node) must not mask an
+	// older exact hit during a reduced-capacity proposal or worker probe.
+	// Match only the full union of the supplied, already authorized leaves.
+	if final && t.pair != nil && len(children) <= maxColdChildren {
+		want := publicUnion(children)
+		for _, node := range nodes {
+			if bytes.Equal(node.Claims, want) {
+				return []v6.Artifact{node}
+			}
+		}
+	}
 	pending := slices.Clone(children)
 	var out []v6.Artifact
 	for _, node := range nodes {

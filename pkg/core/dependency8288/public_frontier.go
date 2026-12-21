@@ -16,7 +16,7 @@ import (
 func (t *publicTree) pairedAlternative(ws []*VerifiedWrapper, live map[types.Hash][]types.PublicDependency,
 	ages map[types.Hash]time.Duration, target time.Duration, gasLimit uint64, budgets map[types.Hash]types.FrameGasBudget,
 	sizes [6]int, best economicChoice, keep map[types.Hash]bool, limit int, deadline time.Time) (economicChoice, map[types.Hash]bool) {
-	if len(ws) < 3 || best.claims >= 48 || time.Until(deadline) < 250*time.Millisecond {
+	if len(ws) < 3 || best.claims > 48 || time.Until(deadline) < 250*time.Millisecond {
 		return best, keep
 	}
 	t.mu.Lock()
@@ -49,6 +49,44 @@ func (t *publicTree) pairedAlternative(ws []*VerifiedWrapper, live map[types.Has
 		}
 		usable |= 1 << i
 	}
+	// Two feasible triples can have the same foreground cost but leave
+	// very different residual proofs. Price the entire two-block selection
+	// only when all four leaves are independent and complete. Never
+	// use a partial inventory to predict a singleton.
+	full := len(ws) == 4 && usable == 15 && len(live) == 64
+	seen := map[types.PublicDependency]bool{}
+	for id := range all {
+		row := live[id][0]
+		if seen[row] {
+			return best, keep
+		}
+		seen[row] = true
+	}
+	score := func(c economicChoice, ids map[types.Hash]bool) int {
+		if full && (c.claims == 32 || c.claims == 48) && len(ids) == c.claims {
+			var tail []v6.Artifact
+			for _, w := range ws {
+				o := w.Origin()
+				kept := 0
+				for _, id := range o.ids {
+					if ids[id] {
+						kept++
+					}
+				}
+				if kept == 0 {
+					tail = append(tail, o.public.child)
+				} else if kept != 16 {
+					return c.saved()
+				}
+			}
+			return c.saved() + tailSavings(t, tail, sizes)
+		}
+		return c.saved()
+	}
+	// Only the original plan establishes mandatory due IDs. Earlier
+	// alternatives must not block a better match later in the search.
+	required := keep
+	bestScore := score(best, keep)
 	// A two-leaf alternative must be exact. For three leaves, a verified
 	// subtree must reduce the call to two inputs. Prefer the original plan
 	// on ties, including a cheaper verified hit.
@@ -91,25 +129,11 @@ func (t *publicTree) pairedAlternative(ws []*VerifiedWrapper, live map[types.Has
 			c := t.estimate(parts, nil, rows, sizes, len(parts))
 			c.due = due
 			if (i == j && !c.exact) || (!c.exact && c.work > limit) || !c.fits(time.Until(deadline)) ||
-				(due == 0 && c.saved() <= 0) || (due == best.due && c.saved() <= best.saved()) {
+				(due == 0 && c.saved() <= 0) {
 				continue
 			}
-			// An extra leaf can turn a near-break-even pair into an
-			// expensive singleton. Compare both payloads when the rest is
-			// small enough to drain next slot. Never sacrifice due work.
-			if due == best.due && best.claims == 32 && c.claims == 48 && len(live) == 64 {
-				tail := projectedBytes(sizes, 16)
-				for k, w := range ws {
-					if mask&(1<<k) == 0 && usable&(1<<k) != 0 {
-						tail = len(w.Origin().public.child.Proof)
-					}
-				}
-				if c.proofBytes+tail >= best.proofBytes+projectedBytes(sizes, 32) {
-					continue
-				}
-			}
 			retained := true
-			for id := range keep {
+			for id := range required {
 				if ages[id] >= target && !slices.Contains(ids, id) {
 					retained = false
 					break
@@ -118,12 +142,29 @@ func (t *publicTree) pairedAlternative(ws []*VerifiedWrapper, live map[types.Has
 			if !retained {
 				continue
 			}
-			best = c
-			keep = make(map[types.Hash]bool, len(ids))
+			candidate := make(map[types.Hash]bool, len(ids))
 			for _, id := range ids {
-				keep[id] = true
+				candidate[id] = true
 			}
+			value := score(c, candidate)
+			if due == best.due && (value < bestScore || value == bestScore && c.cost >= best.cost) {
+				continue
+			}
+			best, keep, bestScore = c, candidate, value
 		}
 	}
 	return best, keep
+}
+
+// Exact residual nodes require no recursive proof. A cached superset still
+// requires pruning, so use the observed price for the residual claim count.
+func tailSavings(t *publicTree, tail []v6.Artifact, sizes [6]int) int {
+	n := 16 * len(tail)
+	if len(tail) == 1 {
+		return n*rawSignatureBytes - len(tail[0].Proof)
+	}
+	if nodes := t.compact(tail, true); len(nodes) == 1 && bytes.Equal(nodes[0].Claims, publicUnion(tail)) {
+		return n*rawSignatureBytes - len(nodes[0].Proof)
+	}
+	return n*rawSignatureBytes - projectedBytes(sizes, n)
 }

@@ -479,7 +479,21 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 			cutoff = time.Now().Add(budget)
 		}
 		best, keep = r.tree.pairedAlternative(wrappers, live, ages, target, gasLimitInitial, originalGas, sizes, best, keep, limit, cutoff)
-		if best != before {
+		// Reprice the time budget after the bounded alternative search.
+		// A probe or tighter deadline may now leave only local hits.
+		remaining = time.Until(deadline)
+		budget = min(budget, remaining)
+		limit = min(limit, r.tree.pair.limit(time.Now()))
+		if best.origins > 0 && (!best.fits(budget) || !best.exact && best.work > limit) {
+			options = slices.DeleteFunc(options, func(c economicChoice) bool { return !c.exact && c.work > limit })
+			best = chooseEconomic(options, budget, aged)
+			clear(keep)
+			if best.origins > 0 {
+				for _, id := range admitted[:cuts[best.origins-1]] {
+					keep[id] = true
+				}
+			}
+		} else if best != before {
 			slog.Info("P7 verified alternative", "timestamp", stamp, "before", before.claims, "claims", best.claims, "due", best.due, "exact", best.exact)
 		}
 	}

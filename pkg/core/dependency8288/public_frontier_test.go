@@ -57,3 +57,49 @@ func TestPublicPairNonContiguousFrontier(t *testing.T) {
 		t.Fatal("reorg resurrected a missing claim", len(got))
 	}
 }
+
+func TestPublicPairExactBeatsNewerSuperset(t *testing.T) {
+	w, txs, a, _, _ := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	r.tree.pair.probing = true
+	pair := []v6.Artifact{a[0], a[3]}
+	exact := v6.Artifact{Claims: publicUnion(pair), Proof: make([]byte, 183000)}
+	r.tree.nodes = []v6.Artifact{{Claims: publicUnion(a), Proof: make([]byte, 210000)}, exact}
+	if got := r.tree.compact(pair, true); len(got) != 1 || len(got[0].Claims) != len(exact.Claims) {
+		t.Fatal("exact cached pair shadowed")
+	}
+	ages := map[types.Hash]time.Duration{}
+	for _, id := range w[0].ids {
+		ages[id] = 7 * time.Second
+	}
+	// All four leaves are still live but only two can fit in this payload.
+	got := r.PlanPublicTimed(w, txs, uint64(time.Now().Unix()+4), 1800000, time.Now().Add(800*time.Millisecond), ages)
+	if len(got) != 32 || !got[w[3].ids[0]] {
+		t.Fatal("exact-only probe lost a verified pair", len(got))
+	}
+}
+
+func TestPublicPairCompareAllResiduals(t *testing.T) {
+	w, txs, a, floor, res := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	r.tree.pair.lowCapacity = true
+	r.tree.nodes = []v6.Artifact{{Claims: publicUnion(a[:2]), Proof: make([]byte, 183000)}}
+	// The first triple fits, but leaves the largest proof behind. The
+	// equal-cost second triple must win unless it displaces a due ID.
+	w[3].public.child.Proof = make([]byte, 181000)
+	ages := map[types.Hash]time.Duration{}
+	pick := func() map[types.Hash]bool {
+		return r.PlanPublicTimed(w, txs, uint64(time.Now().Unix()+4), 47*floor+res, time.Now().Add(2300*time.Millisecond), ages)
+	}
+	if got := pick(); len(got) != 48 || !got[w[3].ids[0]] || got[w[2].ids[0]] {
+		t.Fatal("left expensive tail", len(got))
+	}
+	for i := 0; i < 3; i++ {
+		for _, id := range w[i].ids {
+			ages[id] = time.Duration(7-i) * time.Second
+		}
+	}
+	if got := pick(); len(got) != 48 || !got[w[2].ids[0]] || got[w[3].ids[0]] {
+		t.Fatal("displaced due leaf", len(got))
+	}
+}

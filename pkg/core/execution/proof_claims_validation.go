@@ -1,8 +1,11 @@
 package execution
 
 import (
+	"context"
 	"errors"
+
 	"github.com/eth2030/eth2030/core/config"
+	"github.com/eth2030/eth2030/core/dependency8288"
 	proof "github.com/eth2030/eth2030/core/proof12714"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/core/vm"
@@ -12,7 +15,7 @@ import (
 // state is read (EIP-8141 mempool step 5). Custom verifiers still require pure
 // EVM execution. This does not establish nonce, payment or pool validity and is
 // never a trusted replacement for execution/import verification.
-func PreflightFrameProtocolClaims(cfg *config.ChainConfig, tx *types.Transaction, timestamp uint64) error {
+func PreflightFrameProtocolClaims(cfg *config.ChainConfig, tx *types.Transaction, timestamp uint64, runners ...*dependency8288.Runner) error {
 	frame, ok := tx.Inner().(*types.FrameTx8141)
 	if !ok || frame.ProofProfile12714() == nil {
 		return nil
@@ -25,6 +28,13 @@ func PreflightFrameProtocolClaims(cfg *config.ChainConfig, tx *types.Transaction
 	}
 	if err := frame.ValidateStructure8141(cfg.FrameExtensions(timestamp)); err != nil {
 		return err
+	}
+	if frame.IsPublic8288() {
+		var r *dependency8288.Runner
+		if len(runners) > 0 {
+			r = runners[0]
+		}
+		return r.PreflightPublic(context.Background(), frame)
 	}
 	p := frame.ProofProfile12714()
 	v := cfg.Proof12714Verifiers

@@ -1,0 +1,16 @@
+[package]
+name = "public8288-vectors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[test]]
+name = "payload"
+path = "payload.rs"
+
+[dev-dependencies]
+hex = "0.4"
+rlp = "0.5"
+serde_json = "1"
+sha2 = "0.10"
+tiny-keccak = { version = "2", features = ["keccak"] }

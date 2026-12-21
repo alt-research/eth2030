@@ -112,7 +112,7 @@ type StateDB interface {
 // Config holds EVM configuration options.
 type Config struct {
 	Dependency8288Verified *dependency8288.Verified
-	Dependency8288Runner   *dependency8288.Runner // Locally owned SDK0.22 XMSS verification, separate from protocol1.
+	Dependency8288Runner   *dependency8288.Runner // Genesis-bound local verifier for SDK022 or P0 v6.
 	PQ8288Runner           *pq8288.Runner         // Caller-owned disposable verifier for private XMSS admission.
 	PQ8288Verified         *pq8288.Verified       // Immutable exact transaction-derived block proof evidence.
 	FrameAssertionTrace    func() *AssertionTrace7906
@@ -294,6 +294,7 @@ type ForkRules struct {
 	IsEIP8298         bool
 	IsEIP7906         bool
 	IsEIP8504         bool
+	IsPublic8288      bool
 	IsDependency8288  bool
 	IsProof12714      bool
 	IsProofClaims     bool
@@ -749,8 +750,8 @@ func (evm *EVM) Call(caller types.Address, addr types.Address, input []byte, gas
 	// designator. Resolve it and execute the delegate's code in the EOA's
 	// execution context (storage/balance stay with the EOA). The delegation
 	// is followed exactly once — resolved code is never re-resolved.
-	if types.HasDelegationPrefix(code) {
-		if delegate, ok := types.ParseDelegation(code); ok {
+	if evm.delegationPrefix(code) {
+		if delegate, ok := evm.ExecutionDelegate(code); ok {
 			if evm.frame8141 != nil && evm.depth == 0 {
 				cost := uint64(100)
 				if !evm.StateDB.AddressInAccessList(delegate) {

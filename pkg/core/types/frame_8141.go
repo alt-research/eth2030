@@ -201,7 +201,11 @@ func (tx *FrameTx8141) Validate() error {
 
 func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error {
 	if tx.proof12714 {
-		latest := extensions.ProofClaims && extensions.ProofClaimsRevision == LatestProofClaimsRevision
+		public := extensions.ProofClaimsRevision == Public8288Revision
+		if public != tx.IsPublic8288() || public && (!extensions.Dependency8288 || !extensions.ReservedNonceKeys8141 || extensions.KeyedNonces || extensions.Assert7906 || len(tx.stripped8288) != 0) {
+			return errors.New("incompatible public 8288 envelope or revision")
+		}
+		latest := extensions.ProofClaims && (public || extensions.ProofClaimsRevision == LatestProofClaimsRevision)
 		if extensions.Dependency8288 && (!latest || extensions.PQ8288 || extensions.Proof8504) {
 			return errors.New("EIP-8288 dependency profile requires latest PROOF and excludes private/8504 rules")
 		}
@@ -238,7 +242,7 @@ func (tx *FrameTx8141) ValidateWithExtensions(extensions FrameExtensions) error 
 			if err != nil {
 				return err
 			}
-			if tx.proofModeAuthority != nil && tx.proofModeAuthority.Load() != 0 && tx.proofModeAuthority.Load() != uint32(p.proofMode) {
+			if tx.proofModeAuthority != nil && tx.proofModeAuthority.Load() != 0 && uint8(tx.proofModeAuthority.Load()) != p.proofMode {
 				return errors.New("PROOF transaction is bound to another revision")
 			}
 			proofFlags := uint8(ProofCommitFlag12714)
@@ -453,6 +457,9 @@ func (sig FrameSignature) validate(sender Address, signingHash Hash) error {
 
 // GasBudget implements the pinned intrinsic cost, calldata floor and exact execution/state reservations.
 func (tx *FrameTx8141) GasBudget() (FrameGasBudget, error) {
+	if tx.IsPublic8288() {
+		return tx.ProofProfile12714().GasBudget()
+	}
 	if profile := tx.NonceProfile8250(); profile != nil {
 		return profile.GasBudget()
 	}
@@ -577,6 +584,8 @@ func decodeFrameEnvelope(payload []byte) (*Transaction, error) {
 			if err != nil {
 				return nil, err
 			}
+			// Seven fields do not distinguish historical and P0 claims.
+			profile.proofMode = 0
 			return NewFrameTransaction12714(profile), nil
 		}
 		tx, err := DecodeFrameTx8141(payload)

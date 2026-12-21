@@ -216,7 +216,7 @@ func (evm *EVM) ownCode8298(c *Contract) bool {
 		return c.creation8298
 	}
 	expected := evm.StateDB.GetCodeHash(c.Address)
-	if delegate, ok := types.ParseDelegation(code); ok {
+	if delegate, ok := evm.ExecutionDelegate(code); ok {
 		expected = evm.StateDB.GetCodeHash(delegate)
 	}
 	return c.CodeHash == expected

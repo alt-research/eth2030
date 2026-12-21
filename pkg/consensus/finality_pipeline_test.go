@@ -351,7 +351,8 @@ func TestFPConcurrentVoteSubmission(t *testing.T) {
 	blockHash := types.BytesToHash([]byte{0x08})
 
 	var wg sync.WaitGroup
-	var finalizedCount atomic.Int32
+	var finalizedCount, callbacks atomic.Int32
+	pipeline.SetOnFinality(func(*FPFinalityResult) { callbacks.Add(1) })
 
 	for i := 0; i < 12; i++ {
 		wg.Add(1)
@@ -371,6 +372,79 @@ func TestFPConcurrentVoteSubmission(t *testing.T) {
 
 	if !pipeline.IsFPSlotFinalized(1) {
 		t.Error("slot 1 should be finalized after concurrent votes")
+	}
+	if finalizedCount.Load() == 0 || callbacks.Load() != 1 || pipeline.FPFinalizedCount() != 1 ||
+		pipeline.executor.(*fpMockExecutor).execCount != 1 {
+		t.Fatalf("results=%d callbacks=%d finalized=%d executions=%d", finalizedCount.Load(),
+			callbacks.Load(), pipeline.FPFinalizedCount(), pipeline.executor.(*fpMockExecutor).execCount)
+	}
+}
+
+func TestFPExecutionFailureAllowsRetryAndReentrantCallback(t *testing.T) {
+	p := fpSetupPipeline(t, 3, 0.667)
+	root := types.BytesToHash([]byte{0x22})
+	executor := p.executor.(*fpMockExecutor)
+	executor.shouldFail = true
+	if _, err := p.SubmitVote(fpMakeVote(1, 0, root)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.SubmitVote(fpMakeVote(1, 1, root)); !errors.Is(err, ErrFPExecFailed) {
+		t.Fatalf("failed execution returned %v", err)
+	}
+	if p.FPFinalizedCount() != 0 || p.GetFPResult(1) != nil {
+		t.Fatal("failed execution published finality")
+	}
+	executor.shouldFail = false
+	called := false
+	p.SetOnFinality(func(result *FPFinalityResult) {
+		called = true
+		p.SetOnFinality(nil)
+		if result != p.GetFPResult(1) {
+			t.Error("callback observed a different result")
+		}
+	})
+	result, err := p.SubmitVote(fpMakeVote(1, 2, root))
+	if err != nil || result == nil || !called || p.FPFinalizedCount() != 1 {
+		t.Fatalf("retry result=%v callback=%t error=%v", result, called, err)
+	}
+}
+
+type fpPausedExecutor struct {
+	entered chan struct{}
+	resume  chan struct{}
+}
+
+func (e *fpPausedExecutor) ExecuteBlock(slot uint64, root types.Hash) (types.Hash, error) {
+	if slot == 1 {
+		close(e.entered)
+		<-e.resume
+	}
+	return root, nil
+}
+
+func TestFPConcurrentExecutionAndPrune(t *testing.T) {
+	p := fpSetupPipeline(t, 1, 1)
+	exec := &fpPausedExecutor{make(chan struct{}), make(chan struct{})}
+	p.executor = exec
+	root := types.BytesToHash([]byte{0x23})
+	done := make(chan error, 1)
+	go func() {
+		_, err := p.SubmitVote(fpMakeVote(1, 0, root))
+		done <- err
+	}()
+	<-exec.entered
+	if n := p.FPPruneOldSlots(2); n != 0 {
+		t.Errorf("pruned %d executing slots", n)
+	}
+	if result, err := p.SubmitVote(fpMakeVote(2, 0, root)); err != nil || result == nil {
+		t.Errorf("second slot result=%v err=%v", result, err)
+	}
+	close(exec.resume)
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+	if n := p.FPPruneOldSlots(2); n != 1 || p.IsFPSlotFinalized(1) || !p.IsFPSlotFinalized(2) {
+		t.Fatalf("unexpected finality after pruning %d slots", n)
 	}
 }
 

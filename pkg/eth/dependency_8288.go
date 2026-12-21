@@ -158,7 +158,23 @@ func (h *Handler) handleDependencyProofs(ep *EthPeer, msg p2p.Msg) error {
 	return nil
 }
 
+// PublicProofFetch is installed at startup only for P0. It does not enable
+// private ETH/73-74 messages or change the normal ETH offset table.
+type PublicProofFetch func(context.Context, string, types.Hash) ([]byte, error)
+
+func (h *Handler) SetPublicProofFetch(fetch PublicProofFetch) { h.publicProofFetch = fetch }
+
 func (h *Handler) fetchPeerDependencyProof(ctx context.Context, ep *EthPeer, header *types.Header) ([]byte, error) {
+	if h.publicProofFetch != nil {
+		proof, err := h.publicProofFetch(ctx, ep.Peer().ID(), header.Hash())
+		if err != nil {
+			return nil, err
+		}
+		if proof == nil || len(proof) > types.PQ8288MaxProofBytes || header.DependencyProofHash == nil || crypto.Keccak256Hash(proof) != *header.DependencyProofHash {
+			return nil, fmt.Errorf("P0 proof unavailable or commitment mismatch")
+		}
+		return proof, nil
+	}
 	if !h.dependencyProofsEnabled() || ep.Peer().Version() < ETH74 {
 		return nil, fmt.Errorf("no private eth/74 proof capability")
 	}

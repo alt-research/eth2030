@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math/big"
+	"time"
 
 	"github.com/eth2030/eth2030/bal"
 	corconfig "github.com/eth2030/eth2030/core/config"
@@ -308,9 +310,18 @@ func (p *StateProcessor) processWithBAL(block *types.Block, statedb state.StateD
 			ctx = context.Background()
 		}
 		var err error
+		var proofStart time.Time
+		if p.config.IsPublic8288() {
+			proofStart = time.Now()
+		}
 		dependencies, err = dependency8288.VerifyBlock(ctx, p.dependency8288Runner, block, p.config.FrameExtensions(header.Time))
 		if err != nil {
 			return nil, err
+		}
+		if !proofStart.IsZero() {
+			elapsed := time.Since(proofStart)
+			slog.Info("P0 dependency verification timing", "blockNumber", block.NumberU64(),
+				"blockHash", block.Hash(), "dependency_us", elapsed.Microseconds())
 		}
 	} else if p.config.IsPQ8288(header.Time) || header.DependencyProofHash != nil || header.BlockDepsHash != nil {
 		ctx := p.ctx
@@ -811,6 +822,7 @@ func ConfigureBlockEVM(config *corconfig.ChainConfig, header *types.Header, evm 
 			IsProofClaims:     config.IsProofClaims(header.Time),
 			IsPQ8288:          config.IsPQ8288(header.Time),
 			IsDependency8288:  config.IsDependency8288(header.Time),
+			IsPublic8288:      config.IsPublic8288(),
 			IsEIP8298Deferred: config.IsEIP8298Deferred(header.Time),
 			IsEIP8298Latest:   config.IsLatestAdoption(header.Time),
 			IsHogota:          rules.IsHogota,

@@ -9,18 +9,18 @@
     "pkg/bal/tracker.go": "4852187e93e1dbd5e3b91bb59818e0ebd6a3e00cc48e509d8ac504fb0afabadd",
     "pkg/core/config/adoption_8298.go": "8292b54e637f6d9c271827e83e9a2fa5de1e5ad7ef61cd3a1b55879447e012fa",
     "pkg/core/config/adoption_8298_test.go": "cb80b0cb2d0d1eb87d36d287e931c31e5f14b0f66496cbdf843837b909a14568",
-    "pkg/core/config/chain_config.go": "807cb55e9a2fa7b5c311cb0150259d6beffc6612a8cc04833f53c72db7d52aa0",
-    "pkg/core/config/chain_config_ext.go": "af6d54e164af4f8d0da2be792c83f4e42cc9796785d389996b9204b9abbe4f08",
+    "pkg/core/config/chain_config.go": "4fa06917167db65f7ed812279f949877f0536d6af98db32ecf8ab8a888293807",
+    "pkg/core/config/chain_config_ext.go": "5a9654f3a9e650b4936f4ed8d8278a1424aa737f5626743a72e46fd5614706a8",
     "pkg/core/config/chain_config_forks.go": "06ff9fa7faf9ba10b0cb916d09cc631c1e2f5a8e8d9c056431c1391232fff8b5",
     "pkg/core/execution/adoption_8298_latest_test.go": "9801e382668e665a3a49a558cc819c10c953f3a007db4e95db27336e97285427",
     "pkg/core/execution/assertion_adoption_7906_test.go": "6144f246e6f4b965156c10198507319633ff2f046f1df3ba89015cc94fde6b70",
-    "pkg/core/execution/processor.go": "b2fa21cbf12f4e6e6ede229e1815af820f2551cbef4f0234d4bf86aa88adc045",
+    "pkg/core/execution/processor.go": "2dea9540eb9459b9b82d0507ce1ea24374227a25f9bc2400e41fb8bb0311b2f2",
     "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
     "pkg/core/execution/requests.go": "af180ea192ae4e62d389dc4318d34ca01ba41dff42d2634deb1b5d14473a0513",
     "pkg/core/execution/system_calls.go": "2a74d06ebb4a4b934db54341a46e73fcc7b80eb64594310a7b166b833a97a702",
     "pkg/core/vm/adoption_8298_latest_test.go": "f83fc790206888beac52cce8a108f7035a4e1f97fb94c9edab33a22d7b7c6b0e",
-    "pkg/core/vm/interpreter.go": "91a0d41f525e1e07a33fa50dd78dac0feb5c97ba4f9226147856ab9efc300151",
-    "pkg/core/vm/setcodefrom_8298.go": "7adc50e392ef7ada097edfc61fb8d476106b9cd8c5776b4597ec79512d48e435",
+    "pkg/core/vm/interpreter.go": "3a0396d878cb91a42dc0d7d37441f952ade49d2bf0ffc3ed2a8cd68e80812e22",
+    "pkg/core/vm/setcodefrom_8298.go": "0810aa22c545bd8c3eca019cda147da0930c08e05e98a51f2be2fd49bbcbde8a",
     "pkg/node/frame_8141_integration_test.go": "ff6bcff69c0c59776e99aec5f97ee113d98b42500d86fb2f202b16d18cad9792",
     "pkg/node/genesis_loader.go": "d05fd71f384ba35e0961f594e6711b936038de0617ece56510aff140351cf9dc",
     "pkg/research/pq8288/integration/node_e2e_test.go": "79e866f9f27cfc024d4503976bc7407e8749496d141e3f326a8bc598620ec748",
@@ -31,7 +31,7 @@
     "pkg/sync/statesync/snapshot_writer.go": "4a9a12f2daa4889dd4f48e4f7b7fb223f63308f418fa0f366c89c4d24ea44755",
     "pkg/sync/statesync/state_sync.go": "1a2db74bbf72d23a8b9e63ca26f2826f78839972b95e75506fc68bc64074621b",
     "pkg/txpool/adoption_8298_latest_test.go": "de2d7cedf6317531ccf6624238c58940cebfd673444cb9c91e189e61e93e0cca",
-    "pkg/txpool/frame_8141.go": "2c74f71254b736274e543d3f70482fcddf56d9f742a75bbffc7e8dc736af8bd6",
+    "pkg/txpool/frame_8141.go": "28fd88584d404be62f443b634931cd027c44ef3a94836b2c83d236a36411d904",
     "pkg/txpool/migration_8298.go": "647c76dd8462d7537b9ffcbdef5c9f3c8880fefec441b541b65b6cd2f0f2c17e",
     "pkg/txpool/migration_8298_test.go": "a715a7a5c4b45a9c24e516d6fbf7569b9e110bdb80c27f357a04b3e4584416ed",
     "refs/EIPs/EIPS/eip-7928.md": "cec42cbb8ee1f492f3b81bc70ed9f45949e8f87ba193a38d242889ba9467ef72",
@@ -46,19 +46,19 @@
     "tools/hegota/check_pq_8288.py": "32ddd7eec76dae16eb060c37812c4fb6d7ef4680aeb758031f7089b7a82a2ec0",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "4700722fadf232bcc4b215a108aa07b304c6899bae90ef44d6eb20c3d1c41fea",
+  "main_source_fingerprint": "15199c1e2e557a0772be5473cbda220ed3295574e39343dcb9caff0a0ee616d4",
   "runs": [
     {
-      "log_sha256": "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
+      "log_sha256": "4a11581edc2d7a9f00def7ff3c09be7cd76412bd1aea97b8eddd4c5ea32b235b",
       "named": {
-        "pass": 25304,
-        "skip": 120
+        "pass": 25511,
+        "skip": 122
       },
       "packages": {
-        "pass": 235,
-        "skip": 21
+        "pass": 238,
+        "skip": 23
       },
-      "completed_packages": 256,
+      "completed_packages": 261,
       "required_passes": {
         "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
         "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
@@ -73,16 +73,16 @@
       }
     },
     {
-      "log_sha256": "b8c6de7b940eaca4acf0a378fcf64b88a866aa4d0ca030e4f2379bd6a6457c7f",
+      "log_sha256": "0a2efe058fb9167e26dce05da3e45e46c594ae056e2ef97789e952acb8bff73a",
       "named": {
-        "pass": 25304,
-        "skip": 120
+        "pass": 25511,
+        "skip": 122
       },
       "packages": {
-        "skip": 21,
-        "pass": 235
+        "pass": 238,
+        "skip": 23
       },
-      "completed_packages": 256,
+      "completed_packages": 261,
       "required_passes": {
         "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
         "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
@@ -97,14 +97,14 @@
       }
     },
     {
-      "log_sha256": "dbdf7c637a711465a1fa4f731d82335a996b10facc9f73eda8f4c9235336689b",
+      "log_sha256": "a8cfca9368eccd34460067cb39b027d1ae487406eb97d3b1c0a97a643d3ef79a",
       "named": {
-        "pass": 241
+        "pass": 233
       },
       "packages": {
-        "pass": 12
+        "pass": 8
       },
-      "completed_packages": 12,
+      "completed_packages": 8,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestLatestAdoptionPQNodeHTTPBuildImportRestart/adopted-wallet-authorizes-after-restart": "pass",

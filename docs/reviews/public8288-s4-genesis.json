@@ -1,0 +1,141 @@
+{
+  "leanvm_gpu": "74c220cff03fb687e6398d1bba344e1c76cdcdc5",
+  "silver": "1fcd5ca3720abe8e391fe225ebe7e0d35aea96d8",
+  "backend": "metal",
+  "gpu_slots": 1,
+  "worker_threads": 6,
+  "sha256": {
+    "leanvm-profiles": "5eb8da35cf9c9e354baa583650a56e4c65a366a7ada83824a5a95ab248533b54",
+    "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "xmss-worker": "96886517d3d06920b9fda62ba9d8a72edfdc4f5d2bc25be33308108dbc00541f",
+    "silver": "b60a28faabd9d844bd2a0a9757f539cf594ddacc32504c76d948e2cbf90174e1",
+    "silver-vc": "60ba713cb1e381922f8eca1047984a20e186b33ce34bd3d70fd875241926f0db",
+    "pq_replay": "579cd7ba29d104e4e39fa8ad83acfd55f9e9f1cc03d3e19e8dfbfc6381f45c0b",
+    "silver-stock": "b19af0802ec1dcb61f4e5b64f80d15965d8260f77af5b17d6f9fca1bec890ca8",
+    "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c",
+    "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5"
+  },
+  "networks": [
+    {
+      "run": "genesis-ZSbCqhEAuw",
+      "slot_duration_ms": 2000,
+      "slot_range": [
+        0,
+        224
+      ],
+      "head": 226,
+      "root": "0x97d10e9507a977d1203c47127a42bad355a947259e63c144df0d860cde710978",
+      "genesis": 1797521652,
+      "canonical_proofs": 225,
+      "references": 4,
+      "gpu_trees": 8,
+      "inclusions_by_delay": {
+        "2": 225,
+        "3": 4
+      },
+      "checks": {
+        "duties": 224,
+        "first_read_votes": 1344,
+        "genesis_first_read": 6,
+        "canonical_votes": 1350,
+        "finalized": {
+          "2": "0x2191eec3a5c62c0b99c615e0d3d2f295c02796d5e0dfab0868f5d5e2c6dc06d8",
+          "3": "0x8306cf806d4d3516531a9499200cd4dfab172d6451ff3c996cb58fd29eb187c1",
+          "4": "0xa6d41986b811bc2b55be708e51bbb1ea0b8287258996f81a90428abeb029195a",
+          "5": "0x9e6f61bd87b27b90cc444c41847196d82d8bf68f769abf7834709841a5812e93"
+        },
+        "genesis_complete_us": 716196,
+        "latest_complete_us": 716196,
+        "max_preferences_per_slot": 4,
+        "aggregate_headers": 900
+      },
+      "strategy": "predict-merge-time",
+      "signer_tiles": 4,
+      "workers_after_kill": [
+        {
+          "block": 2,
+          "seq": 1,
+          "service_ms": 56
+        },
+        {
+          "block": 66,
+          "seq": 65,
+          "service_ms": 64
+        }
+      ],
+      "samples": 185,
+      "healthy_peer_samples": 555,
+      "early_tight_replay": {
+        "reads": {
+          "1": 1500,
+          "2": 1500,
+          "3": 1500,
+          "4": 1500,
+          "5": 1500
+        },
+        "merges": 52,
+        "references": 47,
+        "trees": 119
+      },
+      "verified_v6": 300,
+      "v6_trees": 300,
+      "sha256": {
+        "server": "4b15da67c8393f061fa50a2f89c6968d50d1180b54fe0f12a9f46886d0888ce3",
+        "vc.log": "7805f3bdcccac979f5c2fcb9cf8b7bdc9863d5acd0e663d5be6c80da399bea3f",
+        "bn1.log": "769f89a97ca7753eb1496dba94cb332b84ffdfe84f3e93b3021cb8a5da81ed32",
+        "bn2.log": "1c7abc9af938e68d2d6eff3df210d0bf76342d457802dd41fca10fc637bbbd85",
+        "bn3.log": "56916d4bb612877dd925cab970b5dcac601ab460ac1aedababf82edf6e26a472",
+        "blocks": "69727f43b26763c414e5a7e1086bd8345439fcb430d7eebb3d7db21b20eaf12e",
+        "config.yaml": "aaf1266b1da6063f3038a513f34dd0bafc911dc6fd27a5b1fb7340f4a6c2d39a",
+        "genesis.json": "92feac228f1c34b864af051e9bd442698159d70339ad48806c3f25b8dba4e6e9",
+        "summary.json": "a028ecfbfa22ededa62cc07f705b729b73405cf64df7b51b382b9ea3268f9f51",
+        "watch": "7d05cec653adb984ae64bd916ff366c93387b74883591cd4bd4d930e574fdfa8",
+        "el300": "0946c564aad4d4750a4cadc6c589f505a0b5ac085b1292478df600e722fe25e3",
+        "kill": "b3138554eaf0d9b0b632aafd83db1c7def448ea95dbe5581edb75495f562f13d",
+        "replay-events": "d6487be49e8fb33899b89f666446d60003ad0a461902adbf27b44bed2397ea65",
+        "replay-server": "565988f683f2dbb888f5a70aa18ab10464ece8f06093a6068ee1f251699d3bf9",
+        "replay.log": "405c07e478e7ca3a3cfc8c8a916df269c02ba34e6f2d902434e8968d17bdd841",
+        "genesis.ssz": "e4f60a4c77d01522810b3990747bcc7e8208f9f15bfdd1c5b05540566a25605d"
+      }
+    },
+    {
+      "run": "genesis-ZSbCqhEAuw-single",
+      "slot_duration_ms": 2000,
+      "slot_range": [
+        0,
+        36
+      ],
+      "head": 38,
+      "root": "0xae4e9b4ff8cbb6548bbe555103abdf749aab17f54dede5a5648ba43270048b8e",
+      "genesis": 1797522168,
+      "canonical_proofs": 37,
+      "references": 0,
+      "gpu_trees": 0,
+      "inclusions_by_delay": {
+        "2": 37
+      },
+      "checks": {
+        "duties": 37,
+        "votes": 222,
+        "genesis_complete_us": 778466,
+        "latest_complete_us": 778466,
+        "max_preferences_per_slot": 4,
+        "aggregate_headers": 148
+      },
+      "strategy": "predict-distribution",
+      "signer_tiles": 1,
+      "sha256": {
+        "server": "f21e9ba94e27be11e413a1cf2d0fbf14fc01a1435be162e4776c9e7d54612045",
+        "vc.log": "9e2ff767f91afc865c1a2251b75c3c98bbc9eff7d5f6019a95e1b7afee2d8e3b",
+        "bn1.log": "b45f2b1ec01e1455f5a5615b50754f1d6582f792ceeece94a15f73b7032c86f8",
+        "bn2.log": "bbfd78addabd1eb2b2218c36e88bcda466dc9b03625ca04a2e8c1d336de75f59",
+        "bn3.log": "513681cb12261012d72ece192fca79f12f1ec6652b5357e03066193b0449a9b6",
+        "blocks": "bb77e5f3f0cf8b36de6deae681c9722f330f2feb714366046f7cfa851fcf4d4d",
+        "config.yaml": "fcc5d7f62369d0cabd76c99d81d0b9d18dd0a58fe5c2d16997f7e358d2df865a",
+        "genesis.json": "12f3b439a44e9ef1d264a91489499f600d0778e57d7533cc94146564674ecf7d",
+        "summary.json": "c3cdd0d3095bfa532d9d0071f84313b9c214b905acfd5b4a061595ebc64b027d",
+        "genesis.ssz": "5aa3ff2463e6b401112cf0f3a89053104b13203d2b841c4e079c7c4eb2827456"
+      }
+    }
+  ]
+}

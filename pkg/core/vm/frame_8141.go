@@ -31,6 +31,7 @@ type FrameStateGas struct {
 	owners           map[frameStorageKey]int
 	PublicValidation bool
 	claims           map[[96]byte]struct{}
+	publicClaims     map[string]struct{}
 	Scopes           []uint8
 	created          map[types.Address]bool
 	bal              *frameBALJournal
@@ -147,6 +148,10 @@ func (evm *EVM) SetFrameTransaction(tx *types.FrameTx8141, payment *types.FrameP
 		if evm.forkRules.IsProofClaims {
 			ctx.claims = make(map[[96]byte]struct{})
 			evm.jumpTable[0xb4] = &operation{execute: opHasClaim8141, constantGas: 3, minStack: 3, maxStack: 1024}
+			if evm.forkRules.IsPublic8288 && tx.IsPublic8288() {
+				ctx.publicClaims = make(map[string]struct{})
+				evm.jumpTable[0xb4] = &operation{execute: opPublicClaim, constantGas: 3, dynamicGas: gasPublicClaim, memorySize: memoryPublicClaim, minStack: 3, maxStack: 1024}
+			}
 		}
 	}
 	for _, op := range []OpCode{CALL, CALLCODE, DELEGATECALL, STATICCALL} {
@@ -252,6 +257,23 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 		if !evm.forkRules.IsDependency8288 || ctx.Tx.ProofProfile12714() == nil || ctx.Tx.ProofMode12714() != types.ModeProofClaims75fa {
 			return 0, errors.New("dependency frame before explicit EIP-8288 activation")
 		}
+		if ctx.Tx.IsPublic8288() {
+			if ctx.publicClaims == nil || !evm.Config.Dependency8288Verified.AuthorizesFrame(ctx.Tx) {
+				return 0, errors.New("P0 declaration lacks exact verified coverage")
+			}
+			h, e := ctx.Tx.SigningHash()
+			if e != nil {
+				return 0, e
+			}
+			if len(frame.Data) == 0 || len(frame.Data)%90 != 0 {
+				return 0, errors.New("invalid P0 dependency")
+			}
+			for d := frame.Data; len(d) > 0; d = d[90:] {
+				row := types.ResolvePublicDependency(types.PublicDependency(d[:90]), h)
+				ctx.publicClaims[string(row[:])] = struct{}{}
+			}
+			return 0, nil
+		}
 		if _, err := types.DependencyDeclarations8288(ctx.Tx.Frames); err != nil {
 			return 0, err
 		}
@@ -329,6 +351,9 @@ func (evm *EVM) RunFrame8141(index int) (gasLeft uint64, err error) {
 	evm.readOnly = frame.Mode == types.ModeVerify || ctx.Tx.IsAssertionFrame7906(index)
 	defer func() { evm.readOnly = previousStatic }()
 	if _, precompile := evm.precompile(target); !precompile && len(evm.StateDB.GetCode(target)) == 0 {
+		if ctx.Tx.IsPublic8288() && frame.Mode == types.ModeSender && target == ctx.Tx.Sender && len(frame.Data) >= 4 && [4]byte(frame.Data) == [4]byte{0xca, 0x5e, 0xb5, 0xe1} {
+			return evm.publicSetDelegate(frame.Data, gasLeft)
+		}
 		if frame.Mode == types.ModeVerify {
 			if ctx.Tx.ProofProfile12714() != nil {
 				return gasLeft, evm.defaultProofAuthorization12714(target, frame)
@@ -448,6 +473,13 @@ func opTxParam8141(_ *uint64, evm *EVM, _ *Contract, _ *Memory, stack *Stack) ([
 		}
 		selector++ // Keep historical keyed selectors unchanged below.
 	} else if evm.forkRules.IsProofClaims && selector == 16 {
+		if tx.IsPublic8288() {
+			h, err := tx.ProofProfile12714().SigningHash40()
+			if err != nil {
+				return nil, err
+			}
+			return nil, stack.Push(new(big.Int).SetBytes(h[8:]))
+		}
 		return nil, ErrInvalidTxParamIndex
 	}
 	var value *big.Int
@@ -842,7 +874,7 @@ func (evm *EVM) checkFrameValidation(op OpCode, contract *Contract, stack *Stack
 		if address == f.Tx.Sender && len(code) == 0 {
 			return nil
 		} // explicit sender default-code exception
-		if len(code) == 0 || types.HasDelegationPrefix(code) || (evm.forkRules.IsEIP8298 && HasOpcode8298(code, SETCODEFROM)) {
+		if len(code) == 0 || evm.delegationPrefix(code) || (evm.forkRules.IsEIP8298 && HasOpcode8298(code, SETCODEFROM)) {
 			return errors.New("Frame public validation called an empty or delegated third-party account")
 		}
 	}

@@ -1,0 +1,208 @@
+{
+  "network": "canonical-ROM0gUl5HW",
+  "genesis": 1797566168,
+  "verdict": "failed",
+  "el_revision": "b2bc2024eab40d3ede6621b86dd3b60f2098aefd",
+  "service_revision": "2cadbd730c3545518c874e3ed71a57738391c858",
+  "checkpoint511": {
+    "first": 0,
+    "last": 511,
+    "duties": 511,
+    "first_read_votes": 3066,
+    "genesis_first_read": 6,
+    "canonical_votes": 3072,
+    "finalized": {
+      "2": "0x3017565e628ae182a5a6c8138c68c75c72009ec8e09e57d4f3bd5b14f4a9a4d2",
+      "3": "0xf8f71c4482cf779c9c7c0f9e18741803dee983f41dec3070e2f741b1aae08668",
+      "4": "0x121b4d985f40f0297dd00fcf99d35f74cc59f0759ad9b338a555db4c9c2e2996",
+      "5": "0xf80ae6d7c68f4ee24f0cceb079e61b906ce000b203b7f92175f903bfb35898a0",
+      "6": "0xa235c103fd6d61e0f380b18589b9be1b19be10bd83da408759e1e35c8c3e7080",
+      "7": "0xf2266625f5deea27fe3323458fe6e1a0c13ac440f17b18931270274d3ca7beac",
+      "8": "0x9c5f80d0cb73387cc0b5882a679f45b0e7c79abaa0ba07834fe79df713aa9e04",
+      "9": "0x07102db1ce66afaaeec1554307136015b4c1ea2da83cc61611762d6b427f8624",
+      "10": "0xc0165987a5aad1e9c59047a39d3233a23fd05c2e64c4fdc38273892d5f2f7a4e",
+      "11": "0xafd2c7dce19a3b87be0cf00455d9c98e55532c776f3e317d0f8c9cd05b35394e",
+      "12": "0x6afab84d0813342d45f3e1f83ec3422ea7dbe345b51a4e9ab98a0459a2dec381",
+      "13": "0xfec7732449064b21e07af6ffd7d9d822442b8fbd1728021a18681cd39e83ef5a",
+      "14": "0x94ee221c904a2cb3b9367e19b3d884ad415bcf0d08e41a498d1b70d1703e30ec"
+    },
+    "genesis_complete_us": 720898,
+    "latest_complete_us": 782582,
+    "max_preferences_per_slot": 2,
+    "aggregate_headers": 2048,
+    "payload_publications": 3069,
+    "dispatch": {
+      "Round": {
+        "count": 548,
+        "queued_us": {
+          "p99": 1604007,
+          "maximum": 3595077
+        },
+        "worker_us": {
+          "p99": 593845,
+          "maximum": 792879
+        }
+      },
+      "Final": {
+        "count": 1366,
+        "queued_us": {
+          "p99": 1725818,
+          "maximum": 2921790
+        },
+        "worker_us": {
+          "p99": 640289,
+          "maximum": 1633541
+        }
+      },
+      "Duty": {
+        "count": 537,
+        "queued_us": {
+          "p99": 431,
+          "maximum": 773
+        },
+        "worker_us": {
+          "p99": 283071,
+          "maximum": 396810
+        }
+      }
+    },
+    "latest_ack_us": {
+      "Attestations": 606778,
+      "AggregateHeaders": 1661062,
+      "PayloadAttestations": 1623269
+    },
+    "cadence": {
+      "wholly_inside": 1364,
+      "max_interval_ms": 3911.349,
+      "max_idle_ms": 2569.683,
+      "intervals_over_limit": []
+    },
+    "verified_el_calls": 1364
+  },
+  "last_observation": [
+    1797567584,
+    [
+      [
+        696,
+        21,
+        20,
+        "0xe175f08ce76bcf5fb3a8bb28d3a106bdcecbd19c088d5e0d91b53dc72ba15e21",
+        "11",
+        false,
+        false
+      ],
+      [
+        696,
+        21,
+        20,
+        "0xe175f08ce76bcf5fb3a8bb28d3a106bdcecbd19c088d5e0d91b53dc72ba15e21",
+        "0",
+        false,
+        false
+      ],
+      [
+        696,
+        21,
+        20,
+        "0xe175f08ce76bcf5fb3a8bb28d3a106bdcecbd19c088d5e0d91b53dc72ba15e21",
+        "0",
+        false,
+        false
+      ]
+    ]
+  ],
+  "failed_dispatch": [
+    "dispatch class=Duty seq=712 queued_us=35 worker_us=134305 budget_us=121286 ok=false peer=d11ed43c2c9c387f2fbd542ae35b790a1aa59a4a332cb402c099aaf1dffb51f2"
+  ],
+  "guest_injections": 5,
+  "host_injections": 10,
+  "p0": {
+    "submitted": 524,
+    "blocks": 496,
+    "transactions": 503,
+    "last_checkpoint": {
+      "slot": 521,
+      "root": "0x25fa25ba2e8f05c718dbe53f45f9d85a059384a13dc85a096c5ab1afefdeeef2",
+      "epoch": 63,
+      "finalized": "0x1cfa8b72775730d6f4965c2793bb323a0d267226a525e624f4c140a600942263",
+      "number": 507,
+      "block": "0x42d2dd9a5d70c0d8b911bc4f2a2f25e88b2f3445961ccccb7def1c13d28cbcf8"
+    },
+    "failure": "ValueError: {'code': -32603, 'message': 'mode5 wrapper not eligible on current pool state: Frame public nonce must match the current sender nonce'}"
+  },
+  "signing_checks": {
+    "keys": 192,
+    "records": 1344,
+    "receipt_slots": [
+      47,
+      715
+    ]
+  },
+  "el_calls": 3404,
+  "el_cadence": {
+    "wholly_inside": 3404,
+    "max_interval_ms": 4555.439,
+    "max_idle_ms": 2574.264,
+    "intervals_over_limit": []
+  },
+  "sha256": {
+    "seventh-attempt": "0de716b103fe83d152bdb90d69eea0c7eafe78a86d5e17bae91c036bcea2307d",
+    "probe-events": "7c55872f94917257eca90de547955f4cedf27dadfc8f47c2693502b984c66af9",
+    "hashes": "2c3ebd080e68331b21ec1035564c7ce2fdc7151648c7c3f2b4a8382c838ac04c",
+    "prefix-check": "6f3ea40cbf8eee842a5ec712b0f86b99a535ce14bc06e906b54c4cdfe1e581f3",
+    "standby-tests": "33158a39b021a46bd58a88a1e27f02502bf47608da1fd475ea8880ba95865c70",
+    "live-err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "host": "d5fea97b36ff1acfd1ae78f934fabf576bfb614fb08d895b56a4c5f482533800",
+    "eighth-attempt": "973b1841c12490cd7335c0d072f86ac785af1afe35dbe467d4db3edce5ab3e18",
+    "vc.log": "59b184377eac2808b5557d6c8d29fb96703368af45caa9d94e81fcdffadd50ef",
+    "sixth-attempt": "618e0585ccaffa54d017500efea1ba549ca6640abd85acdcee1008821021d38d",
+    "util": "038bb4f8dcc77ced87a6aa01ce797eeb76839a65db2a55529cf20d2815c8edd9",
+    "p0-canonical": "d46ca8a7c5cf35208bdbb9aeae7e2364a39dc6a2d1241311a6ee5d7064d09a63",
+    "client4.tag": "1a18eb67d1b1ce62babb5aa6a47e41ed6e26fc9646a5edebd020e7e358672dc4",
+    "third-attempt": "b0c93dd8f72cc3be79724b21e4e1cf3d2b9e2f27e3ae2783606ec096cc0b1cec",
+    "probe-err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "p0-el1.log": "3ddf42ab01676f9331244b779b2125df68f251dd00ba07d8aa50302922fd28b3",
+    "live-events": "44add4219eda471f5bc26c12fb82f0350026f1eb98421904413c97f170593aa4",
+    "resources": "05dce9d4416403baf69556d6bfc5906fa0ae52cee7868632c86a78b0a374f3a6",
+    "source": "b330fa9d8badba642e3699cb81a597210be46a83a6aa58ee2392ee85dead3872",
+    "p0-el2.log": "adc93a3e434995e4431e277d86ecff1d91f9c9ed0ba014190748db8bdae3264c",
+    "checker-source": "f8547ae3361d2e779ef5ba126d7dd0933e5e1e622cb315bc0c062941dd7f570e",
+    "client2.tag": "a45eae9389a1f630cac0f2c7307f1bfbea39a868126b5d824d940fdd47bc8aac",
+    "hosterr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "seventh-server": "c6a94e421ca090a031f6dd4a74251db6ecbd1bed074ca9445c2a6350e1d488ba",
+    "fifth-attempt": "9b08ee4cf2650bd5ff86a073057dd4d90e76a9ec4f7db9b540acf44d17067f8d",
+    "p0-submissions": "01eec29a192db8f33fd4121088f87d996d648e7b5aee741c9828ab3512b110fe",
+    "client.tag": "9a923cbebd1989aa00ace1815ed545e18bd0dba88a7c7eff1e933f458754a8a9",
+    "final-guards": "0fecc933f1f0c867c50793e77c9df2c1eecfaf386b0a274b01c222f36e13faba",
+    "server": "2f00b371acc21ce137261d964a25a0ea6c547808a496fa08b8cfba8c5cacd1ac",
+    "p0-vc1.log": "85d54c0ab5fe1dd4a53dbc78962c96969115a10f121c68a6a0297347994d49de",
+    "client3.tag": "eb45be31235f5a9175c5f22d30d08cdf9823686b22ff164e8bc421df3777dac3",
+    "sixth-events": "fff91329bce095c76c488768d485d65a16827f5fe27082f72b9bb72c522091c5",
+    "p0-vc2.log": "de0e6e97337d3a3876339ff5d16be54c39ee98f464aaf748a40a68f1180266bd",
+    "fourth-attempt": "321d08d9ae6526ccc70cc687756a8c6b96f7013160d3711a54ce703d6bab2d37",
+    "reorgtest": "3463e58e370d003d7df33ca5ebf66b6dd0a87b448b96cce0dbabe00798aac0e4",
+    "p0-checkpoints": "d7fc96e394a260bc212ca46f41cbb6611f7c585beac9844f99cc264713bc6b4c",
+    "guesterr": "ca1997d699446fd61de04d944e2041c3971ce297a4c40dc0e551e8d1b0a60225",
+    "chainlog": "7d1098e59172912b742bc76e4943ca9d9ae31e95e76cdc06fef21f2f2da31488",
+    "permutation-tests": "d11e8c514647eef42ac41d4666bccd2972caa6193d425bdd0b02410124841fa4",
+    "saturation": "84bd0f177c3d729139c5d9d6d4bf21b8061aa5cfe469f077416eea10b303ed67",
+    "key-range.json": "3be60cfba32758be1a6b6cf01c74088a23dc7cb9c39607425552a8631058dd96",
+    "p0-setup.json": "be8908bb6c0f7c832fc5efd643bdc98acc5bb92586bbeb3d4d3c88ecb54f79a4",
+    "guest": "e8b7e9c6440355514c22038a276964373e23d6f9b04eaf9c92654f48e8f4779b",
+    "live-faults": "122fa6eaa14421e10b264393ce7f7d3d77035d6e8a26d939c3bdd5117bdccb84",
+    "live-el": "fc6caab2df6b79608b8a20b70ccb3cd3a84b15f09521dfd5d85cfc99c4e53905",
+    "probe-el": "7b815deac297cacf49fa5c44ff217ea1a382bc3c5023bf46bf1fb303c9bc9296",
+    "ptclog": "af8524138fb6cd9b7296e10443c467c02b03a111c6b8701cf7a5f18e8179611c",
+    "watch": "6c00ac6aadbe0917242c98b26478c9ca12da8c0c40af2dbad8fd248d636c2b03",
+    "sixth-server": "7738d9ffb9325c43ac4362e54456e261f11cc81fab8813ba7e8ba8dd17d58c3c",
+    "bn3.log": "b9fd51fb2b0e1f71562aa8a03f6d3efe648b5cf805624e7b37108516e7e980af",
+    "bn2.log": "90d2f6da0cec3120932f118bb3aab3e29ca8f144bb6b4f9c5d32a7be346b112b",
+    "bn1.log": "c9a12e43dedcca596de0103e387aa562b8728ab1b88c33c1b4bf8d1d6113f474",
+    "seventh-events": "8871772dfef314bbbc2d2394cb6db16398f27de8bd9e0726d780f854c85c1667",
+    "elsource": "e6efc2a599559d6d4f6602bc6602a3d4b3978c3c8a38db3efede93b2ba14e6b3",
+    "p0-bn2.log": "21a55f60f61ca79f7c54f3ddd36ee391845f91b8c1c513c57b60f88909425d5c",
+    "guards": "8fd5561549b845521c9e870a2d7842015f7f09f675cda8c4a7a0fcfb90b109de",
+    "p0-bn1.log": "3bf76bb15d19818a8dd13751f0279477f1cab5eb3a42ae2318cfdc40ddd44d1b",
+    "probe-faults": "5ff1962dddff75560b0db811c11dbb1e0cbefb1fff472bda5379b27cee91b01d"
+  }
+}

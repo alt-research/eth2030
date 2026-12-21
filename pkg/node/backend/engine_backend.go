@@ -329,6 +329,11 @@ func (b *EngineBackend) processBlockInternal(
 	if p == nil {
 		return payload.PayloadStatusV1{}, engine.ErrInvalidParams
 	}
+	tracePublic := bc.Config().IsPublic8288()
+	var started, inserting, inserted time.Time
+	if tracePublic {
+		started = time.Now()
+	}
 	if err := bc.CheckStorage(); err != nil {
 		return payload.PayloadStatusV1{}, err
 	}
@@ -490,6 +495,9 @@ func (b *EngineBackend) processBlockInternal(
 		"blockNumber", p.BlockNumber,
 		"blockHash", p.BlockHash,
 	)
+	if tracePublic {
+		inserting = time.Now()
+	}
 	if err := bc.InsertSyncedBlock(block); err != nil {
 		if errors.Is(err, chain.ErrStateNotFound) || errors.Is(err, pq8288.ErrUnavailable) || errors.Is(err, dependency8288.ErrUnavailable) {
 			return payload.PayloadStatusV1{Status: engine.StatusSyncing}, nil
@@ -507,6 +515,10 @@ func (b *EngineBackend) processBlockInternal(
 		}, nil
 	}
 
+	if tracePublic {
+		inserted = time.Now()
+	}
+
 	// Cache blobs for engine_getBlobsV2.
 	b.cacheBlobsFromBlock(block)
 
@@ -514,10 +526,14 @@ func (b *EngineBackend) processBlockInternal(
 	b.registerBlockInFCState(p)
 
 	blockHash := block.Hash()
-	slog.Info("engine_newPayload: accepted",
-		"blockNumber", p.BlockNumber,
-		"blockHash", blockHash,
-	)
+	if tracePublic {
+		slog.Info("engine_newPayload: accepted", "blockNumber", p.BlockNumber, "blockHash", blockHash,
+			"reconstruct_us", inserting.Sub(started).Microseconds(),
+			"insert_us", inserted.Sub(inserting).Microseconds(),
+			"register_us", time.Since(inserted).Microseconds())
+	} else {
+		slog.Info("engine_newPayload: accepted", "blockNumber", p.BlockNumber, "blockHash", blockHash)
+	}
 	return payload.PayloadStatusV1{
 		Status:          engine.StatusValid,
 		LatestValidHash: &blockHash,
@@ -644,3 +660,11 @@ func (b *EngineBackend) ProcessInclusionList(il *types.InclusionList) error {
 }
 
 func ptrString(s string) *string { return &s }
+
+func (r *txPoolReader) Public8288Inputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
+	return r.pool.Public8288Inputs(ids)
+}
+
+func (r *txPoolReader) Public8288TimedInputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, map[types.Hash]time.Duration, error) {
+	return r.pool.Public8288TimedInputs(ids)
+}

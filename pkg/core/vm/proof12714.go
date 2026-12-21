@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"context"
 	"errors"
 	"math/big"
 
@@ -44,6 +45,9 @@ func (evm *EVM) ConfigureProof12714(base map[types.Address]PrecompiledContract, 
 	evm.proofSecp12714 = v.Secp256k1
 	if evm.forkRules.IsProofClaims {
 		evm.proofVerifiers12714 = map[types.Address]proof.Scheme{v.Secp256k1: proof.Secp256k1, v.P256: proof.P256, v.LeanSPHINCS: proof.LeanSPHINCS}
+		if evm.forkRules.IsPublic8288 {
+			delete(evm.proofVerifiers12714, v.P256)
+		}
 		delete(out, v.Secp256k1)
 		delete(out, v.P256)
 		delete(out, v.LeanSPHINCS)
@@ -85,11 +89,27 @@ func (evm *EVM) runProof12714(index int) (left uint64, resultErr error) {
 	if !evm.forkRules.IsProof12714 || p == nil {
 		return 0, errors.New("PROOF frame before selected profile")
 	}
-	claim, err := p.Claim(index)
-	if err != nil {
-		return 0, err
+	var claim types.ProofClaim12714
+	var input, resolved []byte
+	var h types.Hash
+	var err error
+	if ctx.Tx.IsPublic8288() {
+		if ctx.publicClaims == nil {
+			return 0, ErrWriteProtection
+		}
+		long, e := p.SigningHash40()
+		if e != nil {
+			return 0, e
+		}
+		claim.Verifier, resolved, claim.Proof, err = p.PublicClaim(index, long)
+		input = append(resolved, claim.Proof...)
+	} else {
+		claim, err = p.Claim(index)
+		if err == nil {
+			h, err = p.SigningHash()
+			input = claim.Input(h)
+		}
 	}
-	h, err := p.SigningHash()
 	if err != nil {
 		return 0, err
 	}
@@ -113,6 +133,10 @@ func (evm *EVM) runProof12714(index int) (left uint64, resultErr error) {
 		}
 		defer func() {
 			if resultErr == nil {
+				if ctx.Tx.IsPublic8288() {
+					ctx.publicClaims[publicKey(claim.Verifier, resolved)] = struct{}{}
+					return
+				}
 				evm.frame8141.claims[claimKey8141(claim.Verifier, claim.Key, resolveClaimMessage8141(claim.Message, h))] = struct{}{}
 			}
 		}()
@@ -133,7 +157,14 @@ func (evm *EVM) runProof12714(index int) (left uint64, resultErr error) {
 	}
 	if evm.forkRules.IsProofClaims {
 		if scheme, ok := evm.proofVerifiers12714[claim.Verifier]; ok {
-			_, _, err := proof.VerifyBuiltin(scheme, claim.Input(h), gas)
+			if ctx.Tx.IsPublic8288() {
+				callCtx := evm.Config.Context
+				if callCtx == nil {
+					callCtx = context.Background()
+				}
+				return 0, evm.Config.Dependency8288Runner.VerifyPublicInline(callCtx, claim.Verifier, resolved, claim.Proof, gas)
+			}
+			_, _, err := proof.VerifyBuiltin(scheme, input, gas)
 			return 0, err
 		}
 		if _, builtin := evm.precompile(claim.Verifier); builtin {
@@ -145,14 +176,14 @@ func (evm *EVM) runProof12714(index int) (left uint64, resultErr error) {
 	}
 	if _, builtin := evm.precompile(claim.Verifier); !builtin {
 		code := evm.StateDB.GetCode(claim.Verifier)
-		if len(code) == 0 || types.HasDelegationPrefix(code) {
+		if len(code) == 0 || evm.delegationPrefix(code) {
 			return 0, ErrExecutionReverted
 		}
 		if ctx.PublicValidation && evm.forkRules.IsEIP8298 && HasOpcode8298(code, SETCODEFROM) {
 			return 0, errors.New("public PROOF verifier has mutable code")
 		}
 	}
-	_, _, err = evm.StaticCall(types.EntryPointAddress, claim.Verifier, claim.Input(h), gas)
+	_, _, err = evm.StaticCall(types.EntryPointAddress, claim.Verifier, input, gas)
 	return 0, err // The declared frame limit is charged even on early success.
 }
 
@@ -189,6 +220,9 @@ func (evm *EVM) defaultProofAuthorization12714(target types.Address, frame types
 			return err
 		}
 		_, valid := evm.frame8141.claims[claimKey8141(evm.proofSecp12714, key, h)]
+		if evm.frame8141.Tx.IsPublic8288() {
+			valid = evm.publicSecpClaim(target, h)
+		}
 		if frame.Flags&3 == 0 || len(frame.Data) != 0 || !valid {
 			return ErrExecutionReverted
 		}

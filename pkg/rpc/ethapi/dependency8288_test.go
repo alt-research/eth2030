@@ -59,3 +59,18 @@ func TestDependency8288RPCStrictDataContextAndBackendErrors(t *testing.T) {
 		t.Fatal("unsupported backend admitted wrapper")
 	}
 }
+
+type boundedWrapperBackend struct{ *wrapperRPCBackend }
+
+func (b boundedWrapperBackend) DependencyWrapperLimit8288() int { return 2 }
+func TestWrapperRPCGenesisByteBudget(t *testing.T) {
+	b := boundedWrapperBackend{&wrapperRPCBackend{MockBackend: testutil.NewMockBackend()}}
+	api := NewEthAPI(b, nil)
+	for i, data := range []string{"0x0102", "0x010203"} {
+		raw, _ := json.Marshal(data)
+		response := api.HandleRequest(&Request{JSONRPC: "2.0", Method: "eth_sendDependencyWrapper8288", Params: []json.RawMessage{raw}})
+		if (response.Error == nil) != (i == 0) || b.calls != 1 {
+			t.Fatal("profile byte boundary", i, response.Error)
+		}
+	}
+}

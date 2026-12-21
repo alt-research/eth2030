@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ETH2030 · GPU aggregation for Ethereum builders</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f4;color:#142b32;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:28px 4vw 42px}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bfd1cc;padding-bottom:18px}header b{letter-spacing:.08em;font-size:19px}
+.tag,small,button,dt{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.04em}
+.tag{padding:6px 11px;border:1px solid #94b6ad;border-radius:5px;color:#175346}
+h1{font-size:clamp(31px,4vw,48px);line-height:1.08;letter-spacing:-.047em;margin:28px 0 12px}
+h2{letter-spacing:-.035em;font-size:25px;margin:0}p{margin:8px 0;color:#40565d}
+.metrics,.flow,.bottom{display:grid;gap:1px;background:#c9d6d4;border:1px solid #c9d6d4;border-radius:12px;overflow:hidden}
+.metrics{margin:22px 0 30px;grid-template-columns:repeat(4,1fr);background:#32505a;border-color:#183039;color:white}
+.metrics div{background:#122f39;padding:19px}.metrics strong{display:block;font-size:30px;letter-spacing:-.04em;color:#8cf2ce}
+.metrics span{font-size:13px}.flow{grid-template-columns:repeat(3,1fr);margin-top:15px}
+.flow div,.bottom article{padding:19px;background:white}small,dt{color:#32635b;text-transform:uppercase}
+.flow b{display:block;font-size:22px;letter-spacing:-.03em;margin-top:10px} .flow p,.bottom p{font-size:14px}
+button{border:1px solid #9db3b2;color:#12323a;border-radius:6px;background:white;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#126452;border-color:#126452}button:hover{box-shadow:0 0 0 2px #8ec7ba}
+nav{gap:5px}section{margin-top:26px}.bottom{grid-template-columns:1fr 1fr}
+summary{cursor:pointer;color:#126452;font-weight:600}details{padding:12px 2px}code,dd{font:13px/1.6 ui-monospace,monospace;overflow-wrap:anywhere}
+dd{margin:0 0 8px}dt{align-self:start}dl{display:grid;grid-template-columns:165px 1fr;gap:6px}h3{font-size:18px;letter-spacing:-.02em;margin:0 0 8px}
+.bar{height:11px;border-radius:3px;margin:5px 0 12px;background:#267d70}.bar.raw{width:53.77%;background:#768caa}
+.mini,.row span{font-size:13px}.row span{font-variant-numeric:tabular-nums}footer{border-top:1px solid #bfd1cc;margin-top:24px;padding-top:16px;font-size:13px}a{color:#10594d}
+@media(max-width:730px){.metrics{grid-template-columns:1fr 1fr}.metrics div{padding:13px}.flow,.bottom,dl{grid-template-columns:1fr}main{padding:18px}nav{margin-top:3px}button{padding:8px}.metrics strong{font-size:25px}header b{font-size:16px}}
+@media print{main{max-width:none;padding:0}body{font-size:12px}.metrics strong,.metrics span{color:#142b32}nav{display:none}section{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<main>
+<header><b>ETH2030 <span style="color:#257363">/ P0</span></b><span class="tag">RECORDED DEVNET · 20 DEC 2026 UTC+8</span></header>
+<h1>GPU aggregation for Ethereum builders</h1>
+<p>On a private, four-second test chain, a Builder turned 16 leanSPHINCS signatures into one v6 proof per block. Two ETH2030 nodes checked the proof locally and two Lighthouse nodes retained it.</p>
+<div class="metrics">
+<div><strong>2,084</strong><span>Finalized P0 transactions</span></div>
+<div><strong>33,344</strong><span>Signatures across the run</span></div>
+<div><strong>273 ms</strong><span>Builder stage · p95</span></div>
+<div><strong>4.569 s</strong><span>Longest selection interval</span></div>
+</div>
+<div class="row"><h2>Follow a block</h2><nav aria-label="Recorded block samples"></nav></div>
+<div aria-live="polite">
+<div class="flow">
+<div><small>01 &nbsp; Pool → Tesla P40</small><b id="prep"></b><p id="route"></p></div>
+<div><small>02 &nbsp; Builder → Payload</small><b id="build"></b><p id="selection"></p></div>
+<div><small>03 &nbsp; Two EL imports</small><b id="accept"></b><p id="imports"></p></div>
+</div>
+<p class="mini" id="caption"></p>
+<details><summary>Inspect transaction, block and proof hashes</summary><dl id="hashes"></dl></details>
+</div>
+<section class="bottom">
+<article><h3>What does one proof cost in bytes?</h3>
+<div class="row"><span>16 raw signatures</span><span>90,336 B</span></div><div class="bar raw"></div>
+<div class="row"><span>Mean proof · 2,084 blocks</span><span>167,992 B</span></div><div class="bar"></div>
+<p>The proof is 1.86× the raw signature bytes at this batch size. This comparison excludes transaction and network overhead. Larger multi-transaction batches need separate measurements.</p></article>
+<article><h3>What ran alongside the Builder?</h3>
+<p>A second P40 served four v6/v7 streams producing 10,904 verified proofs. A separate two-second Silver network used an RTX 2080 Ti for v9 aggregation.</p>
+<p>Silver recorded all 24,576 committee positions on time over 4,096 slots. Its three nodes finalized epochs 2–129 consecutively. The P0 chain finalized epochs 2–261.</p></article>
+</section>
+<section><h2>How to read the results</h2>
+<p>One Mode 0 wrapper carried one transaction with 16 Mode 5 dependencies. The test wallet checked one authorization claim. All 16 declared signatures were covered by the proof. Each EL prepared the same input for its own Builder. The chosen Builder reused its prepared inventory on every block. Submission to acceptance on both ELs took 3.489 s at p95. The Builder stage excludes prior preparation and can overlap its tail.</p>
+<p>All six cadence checks stayed below the lab's five-second threshold. A separate fault test delayed eight preparation replies. Both hard timeouts recovered 16 records each without another upload.</p>
+<p><b>Experimental profile.</b> P0 uses 90-byte dependencies, a pinned signing hash and private p0dep/1 transport. The published EIP-8288 draft specifies 96-byte entries. This run measures a single-transaction workload on one EL implementation. It does not establish general bandwidth savings, GPU speedup, public interoperability or sustained cross-transaction recursion.</p></section>
+<footer>Recorded samples only. The page makes no network requests and performs no live proof verification.<br>
+EL <code>f4688eae</code> · Lighthouse <code>9464277fd</code> · CUDA service <code>9bcb4e2cc</code> · <code>eth2030-8288-p0-v6</code><br>
+<a href="https://eips.ethereum.org/EIPS/eip-8288">EIP-8288 draft</a> · <a href="https://eips.ethereum.org/EIPS/eip-8141">EIP-8141 draft</a> · <a href="https://pq.ethereum.org/briefs/eip8288/">Ethereum Foundation overview</a></footer>
+</main>
+<script>
+const samples = [
+  [1,1,167632,119722,36885,0,14257,"idle","0x6dcdf76991d92bef2a73ddeec4c91c050f119930b887a9a97f73a45a849158b2","0x7fb50711a93a061234d96d1823b263a16cac8efdf4260f13678c3ac5c5c898ca","fdbd88159704240cad1e3f8b219b992c007b708abce92d14852bccacb566a411","0xf9f972b2a8f4139e11a56c6c17d53fff5207b551562a80c389a52f60fbf00661","0xdbcf524f2490d3b49a60abc662e523a0fb5a4f311127c1a2d5d5c5e21354c15c",2987.588,3045.588],
+  [2,1,167568,1828425,50589,13729,14147,"joined","0x3f3f0d939d2356b72f11f1131ea380e8429561d2dd7c76619493aaefb4e71ce9","0xbac94060fdcc3623650942d887e4035427b428e327969bbf53bb87073b663382","8bf4902ab289451994146aea89b20c16c18a47d179adcf35606ef55a1e353769","0x46d8adeb6967f928a1a81a94132e13ce05bfe26186c45ec3fde2826607d97fd0","0xca436442240d8eb25cb6542b50ec97b7b37f2a1abad8080c2c0aa827c5ef2cb0",3450.799,3483.799],
+  [403,1,168112,2496825,602953,565960,14185,"joined_late","0x9f3dd66ce1b3e317bfc35fe9cb974a8eb71ff830bb6d4356585f0448eba8cbcf","0xfa4b81d3a6fc8a850d14c3d406abb053adc0012b70255f0655bbed24e17343af","3a96fe226c3ced08ca4939fa6e0eb459d146c23f35780b52e674b87be775dc2e","0xf813028a6550e35db9d29f08c94f2600b06f813af11bfc903db1a485f45e1766","0x9705ea48d681cd7c256dd6e733114dca18819e089ed4bd3e175294a688d7157b",3442.737,3482.737],
+  [2084,2,168912,1079772,75405,1,14216,"idle","0xe8de6a644df1a7facacc2226121b66f45d996cb7f4e9c23562f86710f36c732e","0xc99f4cb4165296ef398276b0f42311f2927e98346b6d980aad1190a952aad624","9a88a597ab6e7a569c7506d6f7ea2fd3a227b4574827b8177bf2a05bcc24f9b2","0x39dbdc1a5db58986857a40ca51886089cf18ad2ef6939d772f1bcfbc832f1211","0x18a8e48946e6c4e8c70dd4b5eeef0e4e21e4c25f2f183999cc9d6eb5a01aa4de",3477.821,3444.821]
+];
+const el=id=>document.getElementById(id), ms=u=>(u/1000).toFixed(1)+' ms';
+function show(i) {
+  document.querySelectorAll('button').forEach((b,n)=>b.setAttribute('aria-pressed',String(i===n)));
+  const [height,node,size,prep,build,wait,verify,decision,block,tx,digest,deps,commit,a,b]=samples[i];
+  el('prep').textContent=ms(prep)+' preparation';
+  el('route').textContent=height===1?'PIP3 queued 16 records. FIN3 returned the leaf receipt at selection.':'LIV3 uploaded 16 records. PRE3 reported one proof tree to EL'+node+'.';
+  el('build').textContent=ms(build)+' Builder stage';
+  el('selection').textContent='EL'+node+' selected the exact snapshot with zero re-uploads. Local proof check took '+ms(verify)+'.';
+  el('accept').textContent=(Math.max(a,b)/1000).toFixed(3)+' s from submission';
+  el('imports').textContent='EL1 accepted at +'+(a/1000).toFixed(3)+' s and EL2 at +'+(b/1000).toFixed(3)+' s. Both returned identical proof bytes.';
+  el('caption').textContent='Block '+height+' · '+size.toLocaleString('en-US')+' proof bytes · '+(decision==='idle'?'No wait for an active preparation.':(decision==='joined_late'?'Extended wait of ':'Wait of ')+ms(wait)+' for the in-flight proof.');
+  el('hashes').replaceChildren();
+  for (const [k,v] of [['Transaction',tx],['Block',block],['Proof SHA-256',digest],['Dependency set',deps],['Proof Keccak-256',commit]]) {
+    const t=document.createElement('dt'),d=document.createElement('dd'); t.textContent=k;d.textContent=v;el('hashes').append(t,d);
+  }
+}
+samples.forEach(([h],i)=>{const b=document.createElement('button');b.textContent='#'+h;b.onclick=()=>show(i);document.querySelector('nav').append(b)});
+show(2);
+</script>
+</html>

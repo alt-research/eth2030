@@ -24,6 +24,7 @@ const (
 // FrameProof12714 is the proposal's six-field envelope, deliberately distinct from
 // FrameTx8141's seven-field signature-list envelope and keyed variants.
 type FrameProof12714 struct {
+	public8288          bool
 	nonce8250           bool
 	nonceKeys8250       []*big.Int
 	assert7906          bool
@@ -131,6 +132,10 @@ func (tx *FrameProof12714) SigningHash() (Hash, error) {
 	if tx == nil {
 		return Hash{}, errors.New("nil PROOF transaction")
 	}
+	if tx.public8288 {
+		h, e := tx.SigningHash40()
+		return Hash(h[:32]), e
+	}
 	frames := make([]any, len(tx.Frames))
 	for i, f := range tx.Frames {
 		var data any = f.Data
@@ -165,7 +170,7 @@ type ProofClaim12714 struct {
 }
 
 func (tx *FrameProof12714) Claim(index int) (ProofClaim12714, error) {
-	if tx == nil || index < 0 || index >= len(tx.Frames) || tx.Frames[index].Mode != tx.ProofMode() || len(tx.Frames[index].Data) < 64 {
+	if tx == nil || tx.public8288 || index < 0 || index >= len(tx.Frames) || tx.Frames[index].Mode != tx.ProofMode() || len(tx.Frames[index].Data) < 64 {
 		return ProofClaim12714{}, errors.New("index does not identify a proof claim")
 	}
 	f := tx.Frames[index]
@@ -239,7 +244,7 @@ func (tx *FrameProof12714) Validate() error {
 	assertionSeen := false
 	for i, f := range tx.Frames {
 		dependency := f.Mode == ModeDependency8288 && tx.dependency8288 && tx.proofClaims && tx.ProofMode() == ModeProofClaims75fa
-		if dependency {
+		if dependency && !tx.public8288 {
 			if err := validateDependencyFrame8288(tx.Frames, i); err != nil {
 				return fmt.Errorf("frame%d: %w", i, err)
 			}
@@ -252,7 +257,11 @@ func (tx *FrameProof12714) Validate() error {
 		if !proof12714Uint256(f.Value) || f.Mode != ModeSender && proof12714Zero(f.Value).Sign() != 0 {
 			return fmt.Errorf("frame %d: invalid value", i)
 		}
-		if f.Mode == tx.ProofMode() {
+		if tx.public8288 && (dependency || f.Mode == tx.ProofMode()) {
+			if err := tx.validatePublicFrame(i); err != nil {
+				return err
+			}
+		} else if f.Mode == tx.ProofMode() {
 			if i > 0 && tx.Frames[i-1].Mode != tx.ProofMode() || f.Flags & ^proofFlags != 0 || f.Limits.State != 0 || len(f.Data) < 64 {
 				return fmt.Errorf("frame %d: invalid proof fields or order", i)
 			}
@@ -286,6 +295,9 @@ func (tx *FrameProof12714) GasBudget() (FrameGasBudget, error) {
 	var b FrameGasBudget
 	if tx == nil {
 		return b, errors.New("nil PROOF transaction")
+	}
+	if tx.public8288 {
+		return tx.publicGas()
 	}
 	if tx.nonce8250 {
 		return tx.keyedProfile8250().GasBudget()

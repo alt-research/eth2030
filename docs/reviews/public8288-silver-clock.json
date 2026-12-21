@@ -1,0 +1,305 @@
+{
+  "blocks": 2050,
+  "clock": {
+    "block_1044": "0x9a9facaae0fb0a156d8629ba9c6aca7ac7b09158b8723410904b2770ae085bb8",
+    "flag": "SILVER_FOLLOW_WALL_CLOCK=1",
+    "observed_changes": 8,
+    "rejected_proposals": 0,
+    "services": [
+      "lima-guestagent",
+      "systemd-timesyncd"
+    ],
+    "steps": [
+      {
+        "applied_ms": 240.012,
+        "correction_ms": -232.696,
+        "correction_slot": 130,
+        "slot": 128
+      },
+      {
+        "applied_ms": -239.981,
+        "correction_ms": 245.674,
+        "correction_slot": 385,
+        "slot": 384
+      },
+      {
+        "applied_ms": 240.04,
+        "correction_ms": -219.94,
+        "correction_slot": 1045,
+        "slot": 1043
+      },
+      {
+        "applied_ms": -239.983,
+        "correction_ms": 222.983,
+        "correction_slot": 1540,
+        "slot": 1536
+      }
+    ],
+    "sync_samples": 48
+  },
+  "commits": {
+    "clock_audit": "e6f01c80c4e120cad1cdc25f9b8aafa14bb28ee7",
+    "el_build": "ba2ff073fdbce688c0223869927eee176aa4af25",
+    "el_harness": "c5e099070510dd7c2ca0952ab77b351ff917dec4",
+    "gpu_harness": "09db39bfbae4e1dbc5de64a66d9d55faf6575281",
+    "previous_service_pin": "ade333feae4c3a06406232620b593ff367d3598f"
+  },
+  "cuda": {
+    "adjustment_ms": [
+      -179,
+      304
+    ],
+    "minimum_margin_ms": 173.098,
+    "reconnect_slots": [],
+    "replies": 2097,
+    "slowest_ms": 245.241,
+    "trees": 2244
+  },
+  "devices": {
+    "2080 Ti": "Silver v9",
+    "P40-0": "Builder v6",
+    "P40-1": "mixed v6/v7"
+  },
+  "duties": {
+    "aggregate_headers": 8192,
+    "genesis_complete_us": 793480,
+    "latest_complete_us": 793480,
+    "max_preferences_per_slot": 2,
+    "payload_publications": 12255
+  },
+  "finality_tail": {
+    "checkpoint_slot": 2080,
+    "last_epoch": 65,
+    "matching_slots": 2050,
+    "root": "0x47728ebfa6c62e4179996428ede59e372fda43d3642cdd7bc2cad4668231e1a3",
+    "total_consecutive_epochs": 64
+  },
+  "finalized": {
+    "count": 61,
+    "first": 2,
+    "last": 62,
+    "root": "0x28698a23a6846732bf2cc838beded649a76a7d910a3278e5ea94fda3c814a055"
+  },
+  "genesis": 1797603992,
+  "health": {
+    "min_free_bytes_80": 10463780864,
+    "restarts": 0,
+    "samples_per_host": 48
+  },
+  "history_files": 4416,
+  "history_files_at_stop": 4608,
+  "latest_ack_us": {
+    "AggregateHeaders": 1587349,
+    "Attestations": 599170,
+    "PayloadAttestations": 1591509
+  },
+  "mixed": {
+    "batches": 1364,
+    "intervals_over_limit": 0,
+    "max_duration_ms": 1092.024,
+    "max_interval_ms": 3023.639,
+    "proofs": 5456,
+    "trees": 13640
+  },
+  "p0": {
+    "blocks": 1060,
+    "builders": [
+      756,
+      304
+    ],
+    "cadence": {
+      "admission": {
+        "max_ms": 4036.686,
+        "reached_limit_after": []
+      },
+      "el1_accept": {
+        "max_ms": 4163.0,
+        "reached_limit_after": []
+      },
+      "el2_accept": {
+        "max_ms": 4216.0,
+        "reached_limit_after": []
+      },
+      "inclusion": {
+        "max_ms": 4000,
+        "reached_limit_after": []
+      },
+      "selection": {
+        "max_ms": 4760.0,
+        "reached_limit_after": []
+      },
+      "submission": {
+        "max_ms": 4009.983,
+        "reached_limit_after": []
+      }
+    },
+    "first_epoch": 2,
+    "inside_silver": {
+      "cadence": {
+        "admission": {
+          "max_ms": 4036.686,
+          "reached_limit_after": []
+        },
+        "el1_accept": {
+          "max_ms": 4163.0,
+          "reached_limit_after": []
+        },
+        "el2_accept": {
+          "max_ms": 4216.0,
+          "reached_limit_after": []
+        },
+        "inclusion": {
+          "max_ms": 4000,
+          "reached_limit_after": []
+        },
+        "selection": {
+          "max_ms": 4122.0,
+          "reached_limit_after": []
+        },
+        "submission": {
+          "max_ms": 4009.983,
+          "reached_limit_after": []
+        }
+      },
+      "canonical_slots": 1024,
+      "selections": 1024,
+      "submissions": 1024
+    },
+    "last_block": "0xda711b3ecf46b510bc25c248bfda2badc50b1050b7fb96edf2fb7ca676acd52b",
+    "last_epoch": 133,
+    "last_finalized": "0x04463e90abee5ecc82efc34859f6c5f1ee7f34bdd7852ac44ccfcd5c94a86f0e",
+    "missing_finalized_epochs": [],
+    "nonce_retries": 0,
+    "peer_admissions": 1060,
+    "recursive": 0,
+    "redeliveries": 0,
+    "signatures": 16960,
+    "transactions": 1060
+  },
+  "positions": 12288,
+  "service": {
+    "backend": "cuda",
+    "genesis_time": 1797603896,
+    "service": "9bcb4e2ccca202f56a4d10dac9a9a9447d6fd865",
+    "sessions": [
+      "liv3",
+      "pip3"
+    ]
+  },
+  "sha256": {
+    "audit/audit.py": "e0e1903853edc3a9f1fd6df6f9f73b19f9f0a898e39129466abd144be80181ea",
+    "audit/clock_audit.py": "9a3935ba5c5a3b1413de2e76387524e391c1dc5e14b514cb222d4c149e1ca180",
+    "cuda_audit.py": "9555011a2113b753e44e3a4fd6b4e9e8ec6008e312de61568f90c85c5810f2bc",
+    "cuda_bridge.py": "f505d0a8cd5debd1422c52b3bc127e172e3098e895eaf298c9f094a2bb20ceab",
+    "el": "6b5be7c5ac69f8f9ed5a4d846ed4e266d7fb59cc93ba6d7399437206022cf0d2",
+    "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c",
+    "leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "lighthouse": "0dfe80b4f717e01f851067806b941fbf135f851276f4fade38acf058f6ff8db7",
+    "linux-tests/silver_common": "0c358ffe2d4fce5b49f3ee6b2510d912eee8931166a7b140cdd8c13ef052db90",
+    "linux-tests/silver_control": "f9171887cf7a6dd99b454794dd1456dae3feb090923d16905636eb8a76bd8ae7",
+    "linux-tests/silver_vc": "a9c6f1f8ecce3f5225c97901f7058ba680fceed2728ab9f87f21771f4e181299",
+    "mixed.py": "be6b4ee580aa45f5b18c80da027ea94b25b583ba1452a71dc4f30b4572607b0d",
+    "p0-build/config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+    "p0-build/cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+    "p0-build/el": "6b5be7c5ac69f8f9ed5a4d846ed4e266d7fb59cc93ba6d7399437206022cf0d2",
+    "p0-build/genesis.json": "18c9f3b11d469dbdd322bb9bc1b503084466db935b8af619b90bf8ec675169fc",
+    "p0-build/genesis.ssz": "ca09432872a00b229829e9a6b4916f3d51666c0c1ef49645993ead049bd71c66",
+    "p0-build/lcli": "9c38d03699463302bf7c23d94f38e994b75728229c75f62c81b30aa8311cca73",
+    "p0-build/leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
+    "p0-build/leanvm-sidecar": "de968110313623fb65734b74c51025480cfaed2d13732658f6edec96c7bfcf32",
+    "p0-build/lighthouse": "0dfe80b4f717e01f851067806b941fbf135f851276f4fade38acf058f6ff8db7",
+    "p0-build/profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "p0-build/profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+    "p0-build/v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+    "p0-build/workload": "1e6831363f0dec158c92b8f1c78dd6dab6284086f9e41cffaaf599e5a79b6963",
+    "p0/canonical": "9a596a0fe1389d68804c3e18412bc262bd9ecd035aa4398cb9274cb07423cc9c",
+    "p0/checkpoints": "4db25eee70168584e7d5201a9c782307bc712933cafd1922f4f2e584a2369d0c",
+    "p0/el1.log": "e76882d62a921485a1d4f31cfdbf0f3674194be42721b73638246354897240ce",
+    "p0/el2.log": "bad4c095e0546ef0901e4ab552e5cb703d4885417292eb2a6540fc2508e1e9a5",
+    "p0/setup.json": "027266050dbe6ad69e9993e1775977594a968462a813f74fb4b2fcdbae94ae9c",
+    "p0/submissions": "28bfdfeb712398a2449e3c37228a0c5ce51c3feaa0157da515ee1deb1b146393",
+    "preflight": "deab259881b7322b7e86dc5d9d3fc078b608bd667bf45600e3d302d5d8c80dc5",
+    "preflight.rs": "3f77e6ffbc20806f8ccdfbcb098ab083b4983691bd08c54e2e22a6a777f01049",
+    "private/audit-tests": "38a759be2907bdb84a8c4f6455d22efee855683f0efb3a60c88632d12936e4df",
+    "private/before-reset": "60cc10ce2ab3ab80ac5ee6d8ab33e6545c68ec7a7f6d2570cb2d86914009ce03",
+    "private/el-tests": "30bd24e47fb15834c2b565426d70d31a4b1eafc0142028525396296921ffe37e",
+    "private/final-guards": "9ac362cb195e9cdd7d1927f08e06745290e4efa16c017206fdbc2bb7eb9c6a82",
+    "private/flags": "2b73298a33e3b1eb77ad422a1b3fe08e93afae5892f10fdd0557a8cbcfafebab",
+    "private/go-tests": "2cf96e85581a3c56e6b8f802f5289f4bbd6eb991f31dd70fd1c76e8543668b59",
+    "private/guards": "2bc328aae7b33a7e681d15360508e2ccdd04154a1cc3019a081f67fe9dbabc25",
+    "private/guest-status": "54233fea09439225592caba48eaef86204f35acbd98a0a8b8672f03f9ddc8cce",
+    "private/guest-verified": "0c0033c1efaebbcfcb49b360b01586ad1aa3c389b051883785aa30b3e4ca0f94",
+    "private/mixed-tests": "ebfa15bebac633588b769f27c09fdd7786770bef41f9bc6034f5583a2f12ef8e",
+    "private/p0.json": "9d534d0a87b24eddf364cae25d5a6acba6a9a5b7c5497ed6d04eeb7f9e779cb6",
+    "private/prior-after": "645d66ff33ff3db76a01064c972bebff57a45f46221082cc86dd988cf7b46987",
+    "private/prior-before": "645d66ff33ff3db76a01064c972bebff57a45f46221082cc86dd988cf7b46987",
+    "private/silver.json": "a6f91909b72d3e92cfdf1de074c48ee8affa9b3801579ec0c5a8df053524cbb7",
+    "private/steps": "b4029ec73cd960046d08bf1d2997846a8d79a4dcf839660d75a7af6ea3bc4f03",
+    "private/synctime": "07b8b6ae1180eab28873c5c7cfcc7483263c3a094a41c56133faf507e7f008d6",
+    "private/test-clock": "c608393e504f3013f5ae5d406845a5aaa0b09c31c90a90d535d79be5a53efbb0",
+    "profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+    "services/target/release/leanvm-profiles": "28c649814dbcc518138eb25f3ede438f0af4a01100fdddaa15e8d6f2f656c8a8",
+    "silver": "7f220a8aa47241d60d4b4f618f9e89e54630e8ca6ba2fe55ec7b22c98f35b374",
+    "silver-peer": "daf0a662d1b3d789339e2ba77a50d236f391d262ff5b2f45094dd479fd646768",
+    "silver-source/Cargo.lock": "2cbad8598a9f060e38abef66c41f9743d36339d9dead9f46a2e8dbddd3281364",
+    "silver-source/crates/common/src/ticker.rs": "71162929f4eb03a5cc00a31835d79b0a93299ebbd222a4d6fa0101d0c1dc0c16",
+    "silver-source/crates/control/src/cluster/admission.rs": "ae4aab1b6d30fc4919bad7dd9710e185d50100bb96bc7d6e59139ed5537cea78",
+    "silver-source/crates/vc/src/signer/leaf_guard.rs": "e05f101ceb6a39d62d4b5d430727c86ad0580fafc0bf33dc067d2e7c7ba678eb",
+    "silver-vc": "3df57a1a4918e0062812ac48d0e8fc76540b2eeef52b1b3f70865ebdce4446dd",
+    "silver/bn1.log": "998f205ace65232470ae2d53a4881b2fbbfe7e082d1c80732e6587dbff9712c9",
+    "silver/bn2.log": "9f634b6fecaefe8d3d4314f7504f3f42b80e5afd8dd2f9ee9c7d77df0f24896b",
+    "silver/bn3.log": "1fa1770ee04848e298e1e3708fbb1e383c4a0057da621114cc3891b7fd30b59e",
+    "silver/bridge-warm": "1ea527c8147f7d13e84f2e071c38c3a5605a4cb140297affd44d6c155677cdcd",
+    "silver/clocks": "45e10023ab7b63760c93a51e0473e9911dd1534663d83c911cff8135135014fa",
+    "silver/final-ledger": "32e96e45cbe8b52747c28c06a3619b0230e2e2bbdc077d67c37d4b14e7fece77",
+    "silver/guest-health": "5995580febedd9d831a3655e7896c49d3f9a409c202d750f74778b21732ed9db",
+    "silver/health-10.1.1.16": "f8f363ca93ca31ee5f5cc79fc69e4ce4eb363095756ed7989a2d9bb159a865a5",
+    "silver/health-10.1.1.80": "717945e372c25a4d49e427183c2a683e805a09753b54d19d45f7a647c7ade6f6",
+    "silver/ledger2047": "cb5630bd89426122118566becdf27cf92484f45fc13a1dd9ecd123af58825c83",
+    "silver/meta/config.yaml": "8afc7fb5137abac5895722805c10c303235b1896b2ee6a0c69b7961fbbbcfed5",
+    "silver/meta/genesis.json": "06d6c77380ba3bf5fcc609622d4dc518bccdc3ff7372fadf755f884129e6621d",
+    "silver/meta/genesis.ssz": "7fd62e3a238288d03a61364578cf1caf6bbf69c631e898c58d6e950b8c89b42d",
+    "silver/observe-clock.py": "4ce3412b27079a06395d703e6c47a62a1ec2ba545d939c138d45585666f66c65",
+    "silver/observer.err": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "silver/ptc.json": "978cb5d06594a3b85670edec8b24c7f8efd553ebd2530414af09b2983721b294",
+    "silver/ready": "50ac5b370f4de3b7dc59fd8c4aa90cbc68d3ef10a0ad8975cfc30a4af3e33b3e",
+    "silver/receipts": "5aa369660ea92237d066acd141b869a038d503ea34729f82ad5ce7acd0e4da37",
+    "silver/resources": "38a46a33b5aad2f4d38c293f87ac791f895fd8ee69d078ac92dd585924015f24",
+    "silver/rounds": "ff40cbf99b31df204ae7e73bf9b5ccdaafa10a8fcc175e8e8298485689e58e64",
+    "silver/start": "d06e35d0b86657eaa8123580787da9bf6220717b7a52bfaa1a4038f3e60474c4",
+    "silver/vc.log": "50c8f202e9f6a939e043995cdda99df41efc9a7da02f12d4c092b830afd3390d",
+    "silver/watch": "b618126bb10b0d6066a4a7f40dfed7ef8c138e4462c5b958969264288a5643e9",
+    "silver/watch65": "de69cb4d281111b3842f63ba95234881feb316fecbe5cec79563906ca471dcd0",
+    "target/protocols/6/cuda/current/profile-prover": "5a90e13a5c3e5d7a83f76698595d64510dff0c3be995ef06bf7f3839a350d0eb",
+    "target/protocols/7/cuda/current/profile-prover": "d9497707e8a52b4c52cbed3fb2dbfab6f28aab96824b5453d341d194a43b20ef",
+    "target/protocols/cuda-qualified.json": "e6c1949012f1b6e53a8c6d34dcb640e237d10891437d644d7afe6ce24c3294a1",
+    "target/protocols/xmss/9/cuda/xmss-worker": "6469c809cfe0c37663e2aeee526bc39339b34ae1b408101faa62bc98b656f6ac",
+    "wall-clock.patch": "7861b05f20e778d6608bc5d7632525210a0f1205d29e140dbc6e13f5624c735e",
+    "workload": "1e6831363f0dec158c92b8f1c78dd6dab6284086f9e41cffaaf599e5a79b6963"
+  },
+  "signing": {
+    "keys": 192,
+    "records": 1344,
+    "snapshots": [
+      35,
+      2159
+    ]
+  },
+  "silver_base": "1fcd5ca3720abe8e391fe225ebe7e0d35aea96d8",
+  "slot_duration_ms": 2000,
+  "slots": 2048,
+  "tests": {
+    "go_packages": [
+      "devnet/public8288",
+      "research/public8288"
+    ],
+    "mixed_python": 12,
+    "p0_python": 14,
+    "silver_python": 31,
+    "slashing_control": 46,
+    "ticker": 15,
+    "vc": 6
+  },
+  "trial": "cuda2048-sync1"
+}

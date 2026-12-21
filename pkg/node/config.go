@@ -16,14 +16,23 @@ import (
 
 // Config holds all configuration for an ETH2030 node.
 type Config struct {
-	Dependency8288Worker          string
-	Dependency8288WorkerSHA256    string
-	Dependency8288WorkerJobs      int
-	Dependency8288WorkerTransport string // empty/serve-one preserves retained workers; framed-v1 opts into warm sessions
-	Dependency8288ProverURL       string
-	Dependency8288ProverToken     string
-	Dependency8288ProverAPI       string
-	Dependency8288ProverSHA256    string
+	Public8288PairLowCapacity                                                bool
+	Public8288PairSocket, Public8288PairDir                                  string
+	Public8288Economic                                                       bool
+	Public8288Scheduled                                                      bool
+	ExperimentalPublic8288                                                   bool
+	Public8288Package, Public8288Socket, Public8288Region, Public8288Backend string
+	Public8288FreshPipeline                                                  bool
+	Public8288Session                                                        string
+	Public8288Generation                                                     uint64
+	Dependency8288Worker                                                     string
+	Dependency8288WorkerSHA256                                               string
+	Dependency8288WorkerJobs                                                 int
+	Dependency8288WorkerTransport                                            string // empty/serve-one preserves retained workers; framed-v1 opts into warm sessions
+	Dependency8288ProverURL                                                  string
+	Dependency8288ProverToken                                                string
+	Dependency8288ProverAPI                                                  string
+	Dependency8288ProverSHA256                                               string
 	// Private PQ8288 uses an explicitly pinned disposable leanVM helper.
 	PQ8288Worker       string
 	PQ8288WorkerSHA256 string

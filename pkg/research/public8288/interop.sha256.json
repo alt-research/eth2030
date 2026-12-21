@@ -1,0 +1,10 @@
+{
+  "profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+  "genesis.json": "a63d915d60343c2cb41727e176436414660ea7cc572dfcef46171af5a75ca998",
+  "interop.json": "753b1c887fe8b6bbea3d42bd48bd86b3a56e2a0bebfe66a5cfef50b096dd9f0f",
+  "fixtures/vectors.json": "cfe5e5422750f7be8598e5a1152469e4825da4a5a7b86edf22b8601aec3bb200",
+  "fixtures/invalid.json": "19ea46096684f6d850dde6097d23915465944357441df3b3b018033026132f12",
+  "fixtures/payloads.json": "1159eb7fbaf484775c0bfac686082247d9703624c0c0c74b220ae4a58c5a1df9",
+  "fixtures/v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+  "fixtures/v7.proof": "3b6362ad5e34230eb0a57e5537b812ff1601da5f1cf284ad9189e0959751907d"
+}

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log/slog"
 	"math/big"
 	"sync"
 	"time"
@@ -130,6 +131,7 @@ type Blockchain struct {
 	// a mutable db), this copy is never mutated after construction and is
 	// safe to use as a re-execution base at any point in the chain's life.
 	execGenesisState *state.MemoryStateDB
+	indexedGenesis   bool
 
 	// gcMode is forwarded from the genesis statedb (archive or full) so that
 	// reorg() can materialise a MemoryStateDB back into a TrieStateDB.
@@ -225,7 +227,7 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 		proc = &selected
 	}
 	if config.IsDependency8288(genesis.Time()) {
-		if opts.Dependency8288Runner == nil || opts.Dependency8288Runner.VerifyingKey() != [32]byte(config.Dependency8288.VerifyingKey) {
+		if opts.Dependency8288Runner == nil || opts.Dependency8288Runner.IsPublic() != config.IsPublic8288() || opts.Dependency8288Runner.VerifyingKey() != [32]byte(config.Dependency8288.VerifyingKey) {
 			return nil, fmt.Errorf("%w: mode5 genesis requires its source-pinned worker and VK", dependency8288.ErrUnavailable)
 		}
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
@@ -309,6 +311,11 @@ func NewBlockchain(config *config.ChainConfig, genesis *types.Block, statedb sta
 	}
 	if err == nil && existing != hash {
 		return nil, fmt.Errorf("%w: genesis mismatch: database=%x configured=%s", ErrInvalidChain, existing, hash)
+	}
+	if !overlayConfigured && opts.Dependency8288Runner.EconomicPublic() {
+		if err := bc.indexEconomicGenesis(); err != nil {
+			return nil, fmt.Errorf("index public8288 genesis: %w", err)
+		}
 	}
 	if errors.Is(err, rawdb.ErrNotFound) {
 		// Fresh start: persist genesis and set head pointers.
@@ -589,6 +596,11 @@ func (bc *Blockchain) collectAncestorsLocked(target *types.Block) ([]*types.Bloc
 
 // insertBlock is the internal three-phase insert. Caller must hold bc.insertMu.
 func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.ProcessResult, staged bool) error {
+	tracePublic := staged && bc.config.IsPublic8288()
+	var entered, executed, persisting time.Time
+	if tracePublic {
+		entered = time.Now()
+	}
 	bc.config.BindProofBlock(blk)
 	hash := blk.Hash()
 	num := blk.NumberU64()
@@ -695,6 +707,9 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 	// Execute the target block.
 	blockStart := time.Now()
 	statedb, result, err := bc.executeState(blk, statedb, bc.BranchHashFn(parent.Header()))
+	if tracePublic {
+		executed = time.Now()
+	}
 	metrics.BlockProcessTime.Observe(float64(time.Since(blockStart).Milliseconds()))
 	if err != nil {
 		blockchainLog.Error("block_exec_fail",
@@ -856,6 +871,9 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 		}
 	}
 
+	if tracePublic {
+		persisting = time.Now()
+	}
 	// ── Phase 2b: persist results outside bc.mu to minimise lock hold time ─
 	// insertMu guarantees only one goroutine is here at a time, so headNum
 	// captured in Phase 1 is still valid for the canonical check below.
@@ -944,6 +962,13 @@ func (bc *Blockchain) insertBlock(blk *types.Block, inserted **execution.Process
 			}
 			statedb = view
 		}
+	}
+	if tracePublic {
+		// A producer can stage its block during forkchoiceUpdated before
+		// newPayload. Log by full block hash, outside the head lock.
+		slog.Info("P0 staged block timing", "blockNumber", num, "blockHash", hash,
+			"parent_us", blockStart.Sub(entered).Microseconds(), "execute_us", executed.Sub(blockStart).Microseconds(),
+			"checks_us", persisting.Sub(executed).Microseconds(), "persist_us", time.Since(persisting).Microseconds())
 	}
 	bc.sc.put(hash, num, statedb)
 	bc.memSC.put(hash, num, statedb)
@@ -1326,6 +1351,41 @@ func (bc *Blockchain) StateAtRoot(root types.Hash) (state.StateDB, error) {
 	return result, err
 }
 
+// Pay the one-time cost of materializing thousands of funded P2 accounts
+// before the first proposal. Only immutable history is indexed here. Never
+// write a head pointer or mark a new block as execution validated.
+func (bc *Blockchain) indexEconomicGenesis() error {
+	root := bc.genesis.Root()
+	if bc.execGenesisState.GetRoot() != root {
+		return block.ErrInvalidStateRoot
+	}
+	available, err := state.HistoryStateAvailable(bc.db, root)
+	if err != nil {
+		return err
+	}
+	if !available {
+		batch := bc.db.NewBatch()
+		if err := state.StoreTrieHistory(bc.db, batch, root, bc.execGenesisState.Copy()); err != nil {
+			return err
+		}
+		if err := batch.Write(); err != nil {
+			return err
+		}
+	}
+	if _, err := state.OpenTrieHistory(context.Background(), bc.db, root); err != nil {
+		return err
+	}
+	bc.indexedGenesis = true
+	return nil
+}
+
+func (bc *Blockchain) executionGenesis(ctx context.Context) (state.StateDB, error) {
+	if bc.indexedGenesis {
+		return state.OpenTrieHistory(ctx, bc.db, bc.genesis.Root())
+	}
+	return bc.execGenesisState.Copy(), nil
+}
+
 // StateAtBlock returns the state after executing up to the given block.
 // This is public for use by external packages (e.g. core/block).
 // CanQuicklyGetState returns true if the state for the given block can be
@@ -1407,7 +1467,7 @@ func (bc *Blockchain) StateAtBlockContext(ctx context.Context, blk *types.Block)
 		return nil, ErrStateNotFound
 	}
 	if blk.Hash() == bc.genesis.Hash() {
-		return bc.execGenesisState.Copy(), nil
+		return bc.executionGenesis(ctx)
 	}
 	if !bc.HasValidatedBlock(blk.Hash()) {
 		return nil, fmt.Errorf("%w: block is not execution validated", ErrStateNotFound)
@@ -1438,7 +1498,7 @@ func (bc *Blockchain) replayStateContext(ctx context.Context, blk *types.Block, 
 		return nil, ErrStateNotFound
 	}
 	if blk.Hash() == bc.genesis.Hash() {
-		return bc.execGenesisState.Copy(), nil
+		return bc.executionGenesis(ctx)
 	}
 	if !startup && !bc.HasValidatedBlock(blk.Hash()) {
 		return nil, fmt.Errorf("%w: block is not execution validated", ErrStateNotFound)

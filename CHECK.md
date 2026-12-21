@@ -5,6 +5,48 @@
 - [x] Compare tracked blobs and source receipts, exclude Public8288 and run bounded regressions.
 - [x] Document validation and prepare the master review branch.
 
+## Silver two second genesis
+
+- [x] Reproduce the old partial read against the stricter audit.
+- [x] Check the gated VC and planner changes against the pinned client.
+- [x] Verify cold failover, preference coverage, canonical votes and sustained finality.
+- [x] Bind the run to source, binaries and the unchanged protocol lock.
+
+## Silver remote scheduling review
+
+- [x] Reproduce the partial first read on the pinned replay and separate publication from inclusion.
+- [x] Exercise mixed EL and Silver sessions, cancellation, expiry and standby recovery.
+- [x] Compare both strategies across the pinned and late arrival fixtures.
+- [x] Bind the final Silver build to fresh devnet evidence and consecutive finalized checkpoints.
+
+## Public 8288 P3
+
+- [x] Bind independent Lighthouse profile to P0 and test payload reconstruction.
+- [x] Isolate EL wrapper and proof transport from historical capabilities.
+- [x] Run two EL/CL pairs with fresh data, verify inclusion, sync, restart, reorg and finality.
+- [x] Record evidence, limits and compatibility.
+
+## Public 8288 P2
+
+- [x] Gate an independent P0 execution profile at genesis and startup.
+- [x] Wire typed Frames, mixed claims, proof-aware hashing, execution and gas.
+- [x] Verify canonical wrappers and connect RPC, incremental pool preparation and exact builder closure.
+- [x] Verify committed blocks, exercise real P0 vectors and regress old profiles.
+
+## Public 8288 P1 (2026-12-17)
+
+- [x] Reproduce four-record Metal unavailability and qualify a pinned small-job lane.
+- [x] Build opt-in Revision 3 client and independent v6 verification with no changes to legacy dispatch.
+- [x] Verify incremental preparation, subset recursion, bounded cache, reconnect and failures.
+- [x] Replay real Sidecar and P0 fixtures, run regressions and record evidence.
+
+## Public EIP-8288 P0 (2026-12-17)
+
+- [x] Review the pinned Frames, aggregation and consensus material and the actual v6/v7 service.
+- [x] Specify an isolated profile, canonical bytes, validation, compatibility and release conditions.
+- [x] Generate reproducible public fixtures and check independent client and guest implementations.
+- [x] Run offline checks and legacy regressions, document outcomes and commit only P0 work.
+
 ## GPU service pipeline and third-party protocol (2026-12-10)
 
 - [x] Freeze the unchanged EIP/profile and define bounded tenant-scoped material/job APIs.
@@ -1250,3 +1292,250 @@ This adds functional coverage, with no prover optimization or timing SLA gate.
 - [x] Recompute the actual same-slot PTC statement/domain from both retained CL states and verify original Dora-observed1556-byte messages with the pinned SDK.
 - [x] Require two configured observers, exact membership/seat mapping and displayed leaf/hash/bytes; reject corrupt signatures, changed statements and changed carried-leaf expectations.
 - [ ] Preserve missing historical observations as unavailable and qualify actual FULL/EMPTY vote behavior after the final CL/Dora upgrades.
+
+## S1-S3: optional Revision 3 proving on P0
+- [x] Review scheduler isolation, deadlines, cancellation and fairness.
+- [x] Select only necessary pipeline leaves and preserve exact selection semantics.
+- [x] Add opt-in live and pipelined sessions, preserving default RSM3 and P0 pins.
+- [x] Test service, EL, Metal and a fresh two-pair Lighthouse devnet.
+
+## S4 Silver remote aggregation
+
+- [x] Review the pinned XMSS adapter and bind a separate Revision 3 profile.
+- [x] Bound CL duties and reuse verified child proofs under shared EL and CL scheduling.
+- [x] Exercise queue expiry, lost sessions, worker replacement and EL compatibility.
+- [x] Compare real Metal replay strategies and audit a fresh Silver network against two stock peers.
+
+## S4 Silver two second review
+
+- [x] Check publication receipts, scheduling budgets and peer verification.
+- [x] Record cold start and crash recovery separately on the same signed history.
+- [x] Bind Metal replay, live votes, finality and historical EL checks to source.
+
+## Silver mixed load qualification from genesis
+
+- [x] Trace queue delay, host pressure and signer contention at slots 421 to 425.
+- [x] Test opt in isolation and overload protection while preserving default behavior.
+- [x] Run mixed Metal traffic and check every duty from genesis beyond the previous stall.
+- [x] Bind the result, limitations and historical checks to the tested revision.
+
+## Silver overload and recovery
+
+- [x] Review reservation, signing and measurement under contention.
+- [x] Exercise saturation, concurrency, stalls and recovery with negative controls.
+- [x] Measure a longer mixed network from fresh genesis through finality.
+- [x] Verify historical compatibility and bind the results to source and binaries.
+
+## Silver verifier recovery and producer cadence
+
+- [x] Review queue bounds, absolute timeouts and verifier replacement.
+- [x] Test real and simulated overload, rejection and fault recovery.
+- [x] Exercise a longer fresh network with independent v6 and v7 checks.
+- [x] Confirm inclusion, finality, cadence, signer continuity and old profiles.
+
+## Silver with canonical public 8288 transactions
+
+- [x] Review the warm verifier, cadence audit and pinned payload boundaries.
+- [x] Exercise real transaction admission, candidate selection, proving and independent import.
+- [x] Test rejection, recovery and compatibility with old and pinned profiles.
+- [x] Run a longer mixed Metal network and cross check inclusion, deadlines, finality and signing state.
+- [ ] Demonstrate continuous finality, zero missed votes and all intervals below five seconds together under contention.
+
+## Revision 3 deployment on the dedicated CUDA hosts
+
+- [x] Match the upstream service revision, guest identities and experimental client protocols.
+- [x] Start isolated CUDA endpoints with private relays and check real proofs on each device.
+- [x] Record measured compatibility and remaining acceptance limits without changing P0 or signer state.
+
+## Dedicated CUDA run from Silver genesis through slot 2047
+
+- [x] Check host space, GPU identities and signing history before launch.
+- [x] Validate pre-duty warmup and preserve the independent verifier.
+- [x] Run real Silver validators and signed P0 traffic with isolated mixed streams.
+- [x] Check every voting position, checkpoint, batch deadline and signer record.
+
+## Silver guest clock recovery and automatic synchronization
+
+- [x] Align live slot and duty clocks while retaining admission, replay and signing rules.
+- [x] Exercise forward steps, rollback, restart and conflicting duties.
+- [x] Run three CUDA lanes from genesis with guest synchronization enabled.
+- [x] Audit every duty, finalized tail, historical signing file and P0 deadline.
+
+## Synchronized 4096-slot review
+
+- [x] Trace forward and backward crossings, liveness and persisted restart floors.
+- [x] Exercise discontinuities, process restarts and signing history protections.
+- [x] Run 4096 Silver duties alongside signed P0 and four v6/v7 streams.
+- [x] Compare finality, clocks, positions, signer records and all six cadence series.
+
+## Signed CUDA reorg and recovery
+
+- [x] Exercise signed P0 traffic during a live partition and EL/CL restart.
+- [x] Verify retained displaced and canonical proofs against reconstructed claims.
+- [x] Check post-restart multi-wrapper inclusion and four consecutive checkpoints.
+- [x] Replay synchronized Silver and test live three-device recovery without resetting histories.
+
+## Silver mixed load after cache cleanup
+
+- [x] Verify both remote branch tips and keep prior runs intact.
+- [x] Recheck the evidence archive and signing history before and after the run.
+- [ ] Exercise the reversed PIP3/LIV3 pair alongside Silver for 4,096 slots with automatic clock sync and two vote retries.
+- [x] Compare canonical votes, finality, proof receipts and EL intervals and publish measurements.
+
+Both attempts failed. See the [mixed load report](docs/reviews/public8288-silver-mixed-replay.md) for the open 4,096-slot gate.
+
+## P0 Builder latency and CPU isolation
+
+- [x] Correlate precomputation, selection, local verification and block timing by proof and node.
+- [x] Bound contention on the final path and exercise cancellation, cache and session compatibility.
+- [x] Isolate the three CUDA services by physical core and compare LIV3, PIP3 and mixed sessions.
+- [x] Reconcile every interval against the strict five-second gate and retain the original archives.
+
+## P0 timeout review and 4,096-slot mixed run
+
+- [x] Review late inventory recovery, switching and CPU masks and exercise regressions.
+- [x] Start fresh Silver signers with preserved prior evidence and an independently signed P0 chain.
+- [x] Reconcile all 4,096 duties, both EL imports, mixed CUDA streams and consecutive finality.
+- [x] Archive the stopped chain, compare signing history and report any failed gates.
+
+### P0 first acceptance follow-up
+
+- [x] Preserve the first failed interval series and identify the late consumer by block hash.
+- [x] Trace public import, execution, dependency verification and persistence separately.
+- [x] Repeat with fresh signers and local concurrency bounds without changing the cadence limit.
+
+### P0 recovery evidence
+
+- [x] Distinguish GET3 inventory reuse from a hit on SEL3 after a new PRE3 upload and join each timeout to its canonical block.
+
+### P0 cache collision review
+
+- [x] Reject unrelated scoped cache headers before reading proof bodies. Exercise short reads, restart and size bounds.
+
+Both full trials completed. The combined release gate remains open. See the [failure report](docs/reviews/public8288-silver-p0-4096.md).
+
+## P0 PRE3 in-flight recovery and Silver host isolation
+
+- [x] Inspect timeout traces, enqueued work, first-read timing and resource contention.
+- [x] Exercise the exact in-flight and cold-miss paths with bounded cancellation and fault tests.
+- [x] Isolate the signed Builder network from Silver compute and memory and verify actual placement.
+- [x] Start fresh signing histories, reconcile three GPUs, 4,096 slots and the finality tail.
+- [x] Archive failed and successful evidence and compare all prior signing state.
+
+[Joint acceptance](docs/reviews/public8288-silver-isolation.md) passed on the isolated repeat. The interrupted capture is retained.
+
+## Repeat the isolated three-GPU Public8288 run
+
+- [x] Review PRE3 recovery, deferred envelope ordering and live resource checks.
+- [x] Exercise identified edge cases and verify the exact source and build.
+- [x] Reconcile 4,096 Silver slots from genesis, both P0 imports and prior signing history.
+
+## Public demonstration evidence review
+
+- [x] Compare the recorded P0 branches with the current 8288, 8141 and propagation drafts.
+- [x] Reconcile both signed captures and distinguish GPU preparation from selection, recursive traffic and Silver.
+- [x] Build a shareable offline evidence page and check that its figures match the closed captures.
+
+## Public8288 P0 multi-user batch sweep
+
+- [x] Check the pinned dependency limits and existing Builder selection and relay behavior.
+- [x] Add independent signed transactions, Mode 1 groups, recursive selection and pruning checks.
+- [x] Exercise malformed input, changing candidates, gas and history boundaries.
+- [x] Measure 16 through 1024 signatures with three GPUs and check finality, proof sizes and prior histories.
+
+## P1 recursive preparation and publication
+
+- [x] Reconstruct P0 selection and Lighthouse timing, including delayed blocks.
+- [x] Bound speculative work, reuse verified subtrees and enforce final selection deadlines.
+- [x] Test changing candidates, failures, cancellation, recovery and legacy isolation.
+- [x] Repeat both CUDA sweeps and finalized replays alongside Silver and check prior histories.
+
+## P2 scheduled public 8288 economics
+
+- [x] Review the P0 lock, P1 paths and cold selection measurements.
+- [x] Add opt-in cold preparation and deadline, coverage and byte-aware selection.
+- [x] Verify economic cutoffs, progress, pruning, failure, cancellation and compatibility.
+- [x] Reconcile longer three-GPU mixed runs, finality, signed history and byte savings.
+
+## P3 controlled dual-GPU preaggregation
+
+- [x] Review P2, the locked statement, timing, wait and recovery boundaries.
+- [x] Gate parallel preparation, resource admission and deadline scheduling.
+- [x] Check partial failure, cancellation, independent verification, restart and isolation.
+- [x] Run concurrent three-GPU Silver and Lighthouse tests and reconcile retention.
+
+## P4 paired Builder latency and recovery
+
+- [x] Reconstruct the P3 tail and review timing, tenant admission and recovery.
+- [x] Bound voluntary deferral under reduced capacity and test overload behavior.
+- [x] Exercise worker recovery, contention, cancellation, branch and restart boundaries.
+- [x] Verify longer real mixed GPU runs, finality, proof size, wait distribution and retained histories.
+
+## P5 paired gas and proof scheduling
+
+- [x] Review P4 gas reservations, proof costs, reduced-capacity tails and locked inputs.
+- [x] Couple paired selection to gas capacity, verified coverage and available time.
+- [x] Test awkward residuals, deadline pressure, reduced capacity, recovery and compatibility.
+- [x] Measure three-GPU mixed streams, finality, vote counts and signing-state retention.
+
+## P6 clock steps and small proofs
+
+- [x] Reconcile host clock changes with the P5 proposer, peer and workload timelines.
+- [x] Protect the isolated devnet clock and test forward and backward steps without changing deadlines.
+- [x] Reduce small-proof losses within the paired transaction wait budget and test recovery.
+- [x] Repeat 32,768 users with three GPUs and verify inclusion, bytes, votes, finality and retained histories.
+- [x] Reproduce the slot 683 admission stall and correct the projected wait.
+- [ ] Complete both 32,768-user streams on c076b042 after fleet recovery. The interrupted control reached height 1,212.
+- [x] Check the missing peer admission for group 1106 and test bounded revalidation during head changes and verifier contention.
+
+## Public8288 offline development before joint qualification
+
+- [x] Enforce the full-stream wait bound and bind both controls to recorded arrivals.
+- [x] Review paired scheduling for sparse and burst workloads, gas-limited tails and outages.
+- [x] Add a reproducible irregular arrival stream and fault tests for paired worker recovery.
+- [x] Package reproducible interoperability, service and public demonstration checks for the joint run.
+- [x] Run local regression checks and record remaining hardware-dependent gates.
+- [ ] After power-on, preserve interrupted P6 data and run both live checks and all three joint trials on the final build.
+
+## Public8288 P7/P8 second review
+
+- [x] Audit economic alternatives for age, gas, expiry, reorg, and head-of-line starvation.
+- [x] Audit standby admission, cancellation, retry classification, startup and same-deadline verification.
+- [x] Exercise joint qualification and evidence binding with fault cases and retained captures.
+- [x] Run local regression checks, record limitations and verify the pushed revision.
+
+## Public8288 P9–P11 offline readiness
+
+- [x] Inventory public testnet gaps and recheck the P0 boundary.
+- [x] P9 extend cross-client fixtures and run independent readers offline.
+- [x] P10 validate Builder tenant isolation and service operations from local records.
+- [x] P11 build a shareable offline demonstration with explicit evidence limits.
+- [x] Run local regressions and document remaining live qualification.
+
+## Public8288 P9–P11 second review
+
+- [x] Check the public kit against the pinned EL, Lighthouse and proof fixtures.
+- [x] Audit Builder tenant deployment, rotation, telemetry and offline service behavior.
+- [x] Trace qualification data to the public output and exercise failure cases.
+- [x] Run local regressions, update launch gaps and confirm remote branch state.
+
+## Public8288 P9–P11 live qualification
+
+- [x] Confirm three GPU placements, fresh chain and signer directories, and independent tenant sockets.
+- [x] Verify the live recovery and handoff checks against the registered policy.
+- [x] Reconcile Silver from genesis and replay a finalized multi-user proof.
+- [ ] Validate the closed sparse, staggered and irregular captures with both signing archives and the joint report.
+- [x] Compare the deployed Linux relay source and record its separate executable hash.
+
+## Public8288 new devnet deployment guide
+
+- [x] Stop this campaign, cancel queued workloads and compare prior signing records.
+- [x] Document the pinned build, tenant plan, genesis, deployment and public release gates.
+- [x] Check commands against the pinned source and retained evidence.
+
+## Public8288 operator launch preparation
+
+- [x] Pin the isolated profile and check new operator allocations and block zero offline.
+- [x] Bind public release files and both beacon observations without exporting private material.
+- [x] Exercise valid, altered and incomplete inputs and verify the pinned EL build.
+- [x] Update the operator guide and status, and prepare a draft against the GPU service stack.

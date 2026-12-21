@@ -2,10 +2,12 @@ package block
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"log/slog"
 	"math/big"
+	"time"
 
 	"github.com/eth2030/eth2030/bal"
 	"github.com/eth2030/eth2030/core/config"
@@ -154,6 +156,20 @@ func (b *BlockBuilder) BuildBlockWithResult(parent *types.Header, attrs *BuildBl
 }
 
 func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *types.Header, attrs *BuildBlockAttributes) (*types.Block, *execution.ProcessResult, error) {
+	// Never shorten mandatory inclusion processing or change the legacy path.
+	if attrs != nil && len(attrs.InclusionListTxs) == 0 && b.config != nil && b.config.IsPublic8288() && dependency8288.LocalXMSSRunner(b.dependency8288Runner).ScheduledPublic() {
+		minimum := time.Second
+		if dependency8288.LocalXMSSRunner(b.dependency8288Runner).EconomicPublic() {
+			minimum = 250 * time.Millisecond
+		}
+		return scheduledBuild(ctx, time.Unix(int64(attrs.Timestamp), 0), minimum, func(attempt context.Context, skip bool) (*types.Block, *execution.ProcessResult, error) {
+			return b.buildAttempt(attempt, parent, attrs, true, skip)
+		})
+	}
+	return b.buildAttempt(ctx, parent, attrs, false, false)
+}
+
+func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, attrs *BuildBlockAttributes, scheduled, skip bool) (*types.Block, *execution.ProcessResult, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, nil, err
 	}
@@ -328,6 +344,10 @@ func (b *BlockBuilder) BuildBlockWithResultContext(ctx context.Context, parent *
 		}
 	}
 	allSorted := orderBuilderTransactions(append(regularTxs, validBlobTxs...), header.BaseFee, gas.BlobBaseFeeForHeader(b.config, header))
+
+	if scheduled {
+		allSorted = limitPublicCandidates(ctx, dependency8288.LocalXMSSRunner(b.dependency8288Runner), b.txPool, allSorted, header.Time, header.GasLimit, skip)
+	}
 
 	// Partition transactions into non-conflicting groups for parallel execution
 	// observability (gigagas parallel path, M+ roadmap). The groups are not yet
@@ -1188,6 +1208,47 @@ func (b *BlockBuilder) finalizePQ8288(ctx context.Context, header *types.Header,
 					ids = append(ids, tx.Hash())
 				}
 			}
+		}
+		if b.config.IsPublic8288() {
+			started := time.Now()
+			var inputs []*dependency8288.VerifiedWrapper
+			if len(ids) > 0 {
+				provider, ok := b.txPool.(interface {
+					Public8288Inputs([]types.Hash) ([]*dependency8288.VerifiedWrapper, error)
+				})
+				if !ok {
+					return nil, dependency8288.ErrUnavailable
+				}
+				var e error
+				inputs, e = provider.Public8288Inputs(ids)
+				if e != nil {
+					return nil, e
+				}
+			}
+			ext := b.config.FrameExtensions(header.Time)
+			selected := time.Now()
+			proof, e := dependency8288.LocalXMSSRunner(b.dependency8288Runner).AggregatePublic(ctx, body.Transactions, ext, inputs)
+			if e != nil {
+				return nil, e
+			}
+			aggregated := time.Now()
+			result, e := dependency8288.AttachPayloadProof(types.NewBlock(header, body), proof, ext)
+			if e != nil {
+				return nil, e
+			}
+			attached := time.Now()
+			if _, e = dependency8288.VerifyBlock(ctx, b.dependency8288Runner, result, ext); e != nil {
+				return nil, e
+			}
+			if len(proof) > 0 {
+				finished := time.Now()
+				dependency8288.LocalXMSSRunner(b.dependency8288Runner).ObservePublicBuild(body.Transactions, proof, ext)
+				slog.Info("P0 builder timing", "number", header.Number, "proof_sha256", fmt.Sprintf("%x", sha256.Sum256(proof)),
+					"inputs_us", selected.Sub(started).Microseconds(), "aggregate_us", aggregated.Sub(selected).Microseconds(),
+					"attach_us", attached.Sub(aggregated).Microseconds(), "block_verify_us", finished.Sub(attached).Microseconds(),
+					"total_us", finished.Sub(started).Microseconds())
+			}
+			return result, nil
 		}
 		var children []dependency8288.Artifact
 		var direct []dependency8288.Signature

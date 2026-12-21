@@ -98,7 +98,7 @@ func ValidateFrame8141DependenciesWithContext(config *corconfig.ChainConfig, db 
 				paymasterProfile = framepay.ProofClaims
 			}
 		}
-		if err := PreflightFrameProtocolClaims(config, tx, header.Time); err != nil {
+		if err := PreflightFrameProtocolClaims(config, tx, header.Time, executionContext.VMConfig.Dependency8288Runner); err != nil {
 			return nil, err
 		}
 	}
@@ -325,7 +325,7 @@ func executeFrame8141PrefixPolicy(config *corconfig.ChainConfig, getHash vm.GetH
 		}
 		if frameErr != nil {
 			result.Status = types.ReceiptStatusFailed
-			if frame.Mode == types.ModeVerify || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || (prefixOnly && publicPrefix) {
+			if frame.Mode == types.ModeVerify || tx.IsPublic8288() && frame.Mode == types.ModeDependency8288 || (tx.ProofProfile12714() != nil && frame.Mode == tx.ProofMode12714()) || (prefixOnly && publicPrefix) {
 				return nil, 0, fmt.Errorf("EIP-8141 verify frame %d: %w", i, frameErr)
 			}
 		} else {

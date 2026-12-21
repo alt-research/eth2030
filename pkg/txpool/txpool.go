@@ -8,6 +8,7 @@ import (
 	"math/big"
 	"sort"
 	"sync"
+	"time"
 
 	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/dependency8288"
@@ -152,6 +153,7 @@ type StateReader interface {
 
 // txLookup tracks transactions by hash for fast duplicate detection.
 type txLookup struct {
+	publicSince        map[types.Hash]time.Time
 	mode5Wrappers      map[types.Hash]*dependency8288.VerifiedWrapper
 	dependencyWrappers map[types.Hash]types.Hash
 	dependencyHashes   map[types.Hash]types.Hash
@@ -189,6 +191,7 @@ func (l *txLookup) Add(tx *types.Transaction) {
 }
 
 func (l *txLookup) Remove(hash types.Hash) {
+	delete(l.publicSince, hash)
 	delete(l.mode5Wrappers, hash)
 	if wrapper, ok := l.dependencyHashes[hash]; ok {
 		delete(l.dependencyWrappers, wrapper)
@@ -303,6 +306,8 @@ func (l *txSortedList) Ready(baseNonce uint64) []*types.Transaction {
 
 // TxPool implements a transaction pool for pending and queued transactions.
 type TxPool struct {
+	publicRunner   *dependency8288.Runner
+	publicWake     chan struct{}
 	mode5Admission chan struct{}
 	mode5Active    []types.Hash // Sticky includable frontier, never queued transaction authority.
 	mode5Persist   func([]dependency8288.StoredWrapper) error

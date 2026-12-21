@@ -1,3 +1,7 @@
+## Public8288 alignment with master (2026-12-21)
+
+[PR 209 qualification and limitations](docs/reviews/pr-209/STATUS.md) · [Execution receipt](docs/reviews/pr-209/RECEIPT.json). After #210, a race in the shared finality pipeline was reproduced and fixed at `f9f33156`. The main default and race suites and the nested PQ module passed on that source. The previous reports and open public release gates remain documented. The Public8288 profile remains opt-in.
+
 ## EIP-8288 master integration (2026-12-21)
 
 The integration starts at master `d5d0f35e`. The four merge commits landed on different parent branches. Each is now an ancestor of the same review branch.
@@ -12,6 +16,226 @@ The integration starts at master `d5d0f35e`. The four merge commits landed on di
 PR #202 closed without merging. Its replacement #203 and the #205 workflow update arrived through #199. Before updating these trackers and the two site receipts, all 6,078 entries in the integrated tree matched #204 plus the five image workflow files and the fifteen paths from master #206. The package tree matches the [PR 204 qualification](docs/reviews/pr-204/STATUS.md). Public8288 #209 stays separate and in draft.
 
 The local EL build and 58 targeted Go test events passed, along with 18 audit-tool cases and six image workflow tests. The EIP tracker found all 425 referenced paths. The static site build and export assertions passed. The Hegota A and E inventories now include the two updated site files from #206. Group E was regenerated using the original complete PR 204 log with an identical package tree. The original [native qualification](docs/reviews/pr-204/RECEIPT.json) and [operator requirements for v5](docs/designs/eip8288-gpu-service-v5.md#companion-service-compatibility) still apply. No new sustained GPU, public network or devnet result is claimed.
+
+## 2026-12-21 · Public8288 operator launch preparation
+
+The [operator guide](docs/operations/public8288-devnet.en.md#6-commission-a-persistent-operator-network) now uses [launch.py](pkg/devnet/public8288/launch.py) and an offline EL block-zero command. The release procedure compares both EL observations with the approved allocation, binds the pinned minimal Gloas state to that block, checks the 32-validator registry root and verifies a fixed public file list against an independently authenticated manifest digest. Operators must check both live beacon replies before starting validators.
+
+Local verification passed for the EL and block-zero builds, the Public8288 and dependency8288 Go packages, focused node genesis tests and 125 Python tests. The four CLI stages passed with synthetic observations. Offline replay of the sparse and staggered archives independently matched both Fulu headers, CL configurations and genesis validator roots. These checks covered public genesis artifacts only. No services were started, keys created or signing histories changed. SDK022, historical 8288, the P0 pins and network defaults are unchanged.
+
+[Draft #209](https://github.com/alt-research/eth2030/pull/209) exposed a native dependency on research fixtures. The verifier now embeds only the public claims and v6 proof. The P0 byte comparison, native import isolation and EL dependency graph checks passed locally. The current Hegota Group A receipt still differs from 49 source files, including nine already changed on the #204 base. Requalify the final candidate on Linux with the complete normal, race and PQ executions, vet, builds and baseline before updating evidence. The existing receipts and checks remain in place.
+
+Public admission remains on hold. The candidate still needs approved network identities and custody, an authenticated release, external peer and independent-client checks, platform-specific GPU service evidence and completion of the [joint qualification](docs/reviews/public8288-joint.md).
+
+## 2026-12-21 · Public8288 campaign stopped
+
+[New devnet deployment guide](docs/operations/public8288-devnet.en.md) · [Qualification procedure](docs/reviews/public8288-joint.md). The sparse EL and Lighthouse replay completed with 32,768 finalized users, 2,048 peer admissions, 19.84% net savings and 8.042 s maximum peer wait. Neither tenant exceeded 5 s for a final aggregation. Both used LIV3 for remote final calls. The operator stopped the staggered run after 1,747 groups and cancelled the irregular run. The last fully checked Silver window covered 6,144 slots with 36,864 committee positions and 36,753 distinct PTC publications. Strict session reconciliation failed at slot 798, with a second sequence reset observed at 841. The previous 8,256 signing records matched their pre-run digest after shutdown. All campaign units and queues have stopped. Public release remains pending.
+
+## 2026-12-21 · Public8288 initial three-GPU checkpoint
+
+[Joint procedure](docs/reviews/public8288-joint.md) · EL `02a6983c`, Lighthouse `61e72a58`, CUDA service `020d0412c`. Both P40 lanes passed the registered two-tenant binding checks, live recovery and handoff. The four Linux relays ran a locked build from the matching Sidecar source (SHA-256 `5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75`). The reference bundle still describes the macOS relay. Keep the deployment record alongside the bundle.
+
+The initial sparse checkpoint at finalized epoch 12 covered 1,872 transactions in 55 proof-bearing blocks. The longest first-send to peer envelope import was 7.990 s, with 690,896 bytes saved against raw signatures. An independent local replay matched the finalized 48-user sample commitment. Both tenants used LIV3 for remote final calls in this window. Silver on the separate 2080 Ti reconciled positions 1,536/1,536 and PTC publications 1,530/1,530 from slot 0 through 255. The local API watcher initially received 503s and resumed on loopback before the first finalized epoch. At this checkpoint the three-pattern result and stopped signing-history checks were pending. This checkpoint does not qualify a public launch.
+
+## 2026-12-21 · P9–P11 second review
+
+[Operator procedure and open gates](docs/reviews/public8288-p9-p11.md) · [Measured client receipt](docs/reviews/public8288-eth2030-receipt.json).
+Through `fcc1b7ed`, the registered devnet uses verified routes across two coordinators and four relays. Local Metal passed concurrent PIP3/LIV3 verification before and after rotation. The offline checks cover all 84 P0 observations, active grants, skipped recovery checks, validator partitions, effective sessions and redacted public exports. Archived P6 final calls all used LIV3. The three CUDA trials, full-genesis archive verification and independent client exercise remain open. Existing protocol defaults, locks and signing stores remain unchanged.
+
+## 2026-12-21 · Public8288 P9–P11 offline readiness
+
+[Release gaps and commands](docs/reviews/public8288-p9-p11.md) · [Historical Mode 1 replay](docs/reviews/public8288-mode1.html). Offline changes through `33d0dee5` cover 84 interoperability observations, the pinned Lighthouse parser, native EL verdicts, paired tenant planning, concurrent Metal PIP3/LIV3 proofs across certificate rotation and public evidence export. The P0 lock, SDK022, old 8288 and signing history remain unchanged. Public launch awaits the three-GPU replay, an independent client and public network operations.
+
+## 2026-12-21 · P7/P8 second review
+
+[Review and joint procedure](docs/reviews/public8288-joint.md). EL changes through `fed624c4` prioritize exact cached unions, price residual proofs, recheck deadlines and prevent automatic replay after ambiguous paired AGG3 loss. Standby verification is isolated from import and shutdown cancels active paired jobs. The joint gate checks handoff ordering, trial identity, byte totals and overlapping Silver duty coverage. Local builds, 11 Go packages, seven targeted race suites, eight vet targets, pinned Go/Rust vectors, two native v6 readiness runs and 97 Python tests passed. Both GPU hosts remained off. Live recovery, handoff, all three full mixed runs and fresh sample verification remain open. No SDK022, legacy 8288, P0 lock, default activation or signing history changes.
+
+## 2026-12-21 · Public8288 offline preparation for joint testing
+
+The [joint test procedure](docs/reviews/public8288-joint.md) covers the enforced 12 s wait bound, irregular arrivals, verified nonadjacent pairs, bounded CUDA partner handoff and public proof replay. EL changes through `1bd6b35e` passed local build, package, race, vet and P0 vector checks. The 94 Python tests passed. Existing Silver and paired captures were rechecked. The P6 sparse failure remains a failure. Both hosts are powered off. Hardware handoff, all three new full trials and the newly captured public proof replay remain unqualified. The P0 lock, default route, historical signing data, SDK022 and legacy 8288 are unchanged.
+
+## 2026-12-21 · P6 Public8288 timing and small proofs
+
+The [P6 review](docs/reviews/public8288-p6-clock.md) and [capture digests](docs/reviews/public8288-p6-clock.json) distinguish the completed staggered run from the failed sparse control and interrupted repeat. On c756d2f4 with Lighthouse 9f57dcd95, the staggered 32,768-user run saved 39.340% with 614 profitable proofs, 1.412 s foreground p95 and an 8.057 s maximum peer wait. The sparse control finalized all transactions but missed one peer admission and had 176 waits over 12 s. Its small blocks can still expand. Silver recorded 43,008/43,008 positions with consecutive finality through epoch 225. Neither complete run observed a 5 ms host step. The forward steps were tested with a manual clock.
+
+Qualification of c076b042 remains open. The repeat lost both GPU hosts at EL height 1,212 after the age and bounded peer revalidation fixes. The second Silver network has an audited 2,400-slot prefix. Local signing and chain snapshots were preserved, with 8,256 leaf histories retained. Retrieve remote records after reconnection and repeat both full streams before release. SDK022, legacy 8288, P0 pins and defaults remain unchanged.
+
+## 2026-12-20 · P5 paired gas and proof scheduling
+
+The [P5 review](docs/reviews/public8288-p5-gas.md) and [capture digests](docs/reviews/public8288-p5-gas.json) cover gas-aware paired selection, early preparation, aged tails and worker recovery. Two fresh 8,192-user streams on `87419a2a` saved 17.122% and 16.973% in aggregate signature bytes. Every transaction reached the peer within 8 s. Small deadline-driven proofs can still expand. Silver recorded all 47,616 vote positions over 7,936 slots and finalized through epoch 249. Earlier 16,384 and 32,768-user trials each failed one publication limit near a host clock step. The final revision still needs a full-size repeat across a clock step. Prior histories, SDK022, legacy 8288, P0 and the default route remain unchanged.
+
+## 2026-12-20 · P4 paired public 8288 latency and worker recovery
+
+The [P4 review](docs/reviews/public8288-p4-wait.md) and [capture digests](docs/reviews/public8288-p4-wait.json) cover ten fresh Lighthouse devnets, two P40s serving Revision 3 and a concurrent Silver chain on an RTX 2080 Ti. The matched 16,384-user streams went from 32 waits above 12 seconds to zero with an 11.994 s maximum. Savings fell from 23.252% to 12.650%. The continuously capped control lost 3.822% in bytes. The independent coordinator built from leanVM-gpu `020d0412c` recovered a retired v6 worker. The P13 benchmark does not apply to this guest. Silver delivered 36,864/36,864 positions across 6,144 slots and finalized through epoch 193. The review records three historical PTC duty sets reconstructed from matching finalized states, the gas controls, latency margin and retained histories. SDK022, legacy 8288, the P0 lock and normal launch defaults are unchanged.
+
+## 2026-12-20 · P3 paired public 8288 preparation
+
+The [controlled P3 policy and review](docs/reviews/public8288-p3-paired.md) and [measurement digests](docs/reviews/public8288-p3-paired.json) cover two CUDA routes, host admission, local transaction age, slow-route limits, transport recovery and clean shutdown. Activation requires the independent P0 genesis, P2 economic scheduling and both explicit pair flags. All defaults, SDK022, historical 8288 semantics and P0 pins remain unchanged.
+
+The adaptive build at `943f0e4f` finalized 8,192 signed users in 183 proof blocks across 413 consecutive heights. It saved 24.658% against detached signature bytes with 1.586 s p95 aggregation and zero optional rebuilds. Exactly 32 transactions exceeded 12 s to peer import during reduced capacity. The concurrent Silver run covered 18,432 of 18,432 on-time committee positions across 3,072 two-second slots and finalized epochs 2–97. See the review for two rejected trials, the live fleet revision, separate-chain scope, preserved histories and recovery limits.
+
+## 2026-12-20 · P2 economic public 8288 selection
+
+The experimental [P2 Builder policy and three-GPU review](docs/reviews/public8288-p2-economics.md) and [capture digests](docs/reviews/public8288-p2-economics.json) cover deadline-aware proof sizing, gas-limited pruning, early reusable subtrees, measured byte feedback, first-height history indexing and two rejected EL/CL trials. The matched 1,024-user replay used 24.40% fewer proof bytes than P1 and finished four slots later. The final 4,096-user replay saved 22.40% against detached signatures with a 1.409 s p95 final call and epoch 26 finalized. Silver covered 9,216/9,216 positions over 1,536 two-second slots with consecutive finality through epoch 49. Two explicit CUDA routes prepared a full 1,024-claim tree in 14.56 and 15.63 s in the lab. Cold preparation remains a multi-slot operation. SDK022, legacy 8288, the P0 lock, all prior signing histories and the defaults are unchanged.
+
+## 2026-12-20 · P1 scheduled public 8288
+
+The opt-in [P1 review and CUDA captures](docs/reviews/public8288-p1-scheduled.md) cover verified subtree reuse, bounded speculative work, Builder deadlines, relay retries and Lighthouse publication. Both final preloads included 1,024 signed transactions over 26 consecutive proof blocks each. No fallback or delayed broadcast occurred. Proof bytes fell 23.08–23.09% versus raw signatures. A full 1,024-user tree still takes multiple slots to prepare. The review preserves three rejected trials, sparse-batch overhead and the scheduled journal downgrade limit. SDK022, legacy 8288, the P0 lock and defaults are unchanged.
+
+## 2026-12-20 · P0 user groups
+
+The opt-in signed workload now generates one independent wallet and transaction per claim. Mode 1 inputs retain their complete statements through recursive selection. The separate CUDA replay constrains the genesis gas limit to exercise gas-driven pruning. The [three-GPU comparison and finalized replay](docs/reviews/public8288-user-sweep.md) verified two sets of 1,024 inclusions across 64 and 26 blocks. The dense run saved 12.98% of signature bytes. The sparse run used 2.02 times the raw bytes. Individual 1,024-user proof selections still exceed a slot. Five Lighthouse publication delays are recorded.
+
+## 2026-12-20 · Public demonstration review
+
+The [offline replay](docs/reviews/public8288-demo.html) illustrates four verified examples from the second isolated capture. The [scope review](docs/reviews/public8288-demo.md) distinguishes signed P0 Builder work from mixed traffic and Silver, records upstream differences and explains the 1.86× proof-to-signature byte ratio. Both closed runs reconciled again. Recorded demonstration only. No runtime, network, pin or signing changes.
+
+## 2026-12-20 · Second isolated Silver and signed P0 pass
+
+[Review and repeat](docs/reviews/public8288-silver-repeat.md). Interrupted PRE3 hints survive a canceled or malformed inventory probe. Public8288 retains a deferred envelope for one retry on a full ready channel. Process identity checks supplement the live CPU and memory audit. Both injected PRE3 timeouts recovered 16 records each without a second upload.
+
+From Silver genesis all 24,576 positions and 24,512 scheduled PTC publication counts passed across 4,096 two-second slots. Silver finalized epochs 2–129 consecutively. The P0 peers finalized all 2,084 signed transactions with a maximum interval of 4,569 ms across six series. All 6,528 prior signing files and 2,730 earlier evidence files matched by hash. SDK022, historical 8288, P0 pins and defaults are unchanged.
+
+## 2026-12-20 · Isolated Silver and signed P0 repeat passed
+
+[Trial report and evidence](docs/reviews/public8288-silver-isolation.md). EL 83ed629a bounds exact PRE3 joins and rechecks late inventory after interruption. Two injected hard timeouts recovered all 16 records each without another upload. The first isolated trial exposed a deferred envelope stall. Lighthouse ae08f7636 closes the registration race. Both attempts are preserved.
+
+The full repeat passed 24,576 timely positions, 24,490 scheduled PTC publication counts and consecutive Silver finality through epoch 129. Both EL peers accepted all 2,084 finalized signed transactions. The largest of six cadence maxima was 4,580 ms. Four mixed streams passed 2,727 batches. Prior signing files and evidence matched by hash. SDK022, legacy 8288, the P0 version lock and defaults are unchanged.
+
+## 2026-12-19 · P0 timeout review and two 4,096-slot mixed trials
+
+[Both captures](docs/reviews/public8288-silver-p0-4096.md) reached consecutive Silver finality through epoch 129 and finalized all 2,084 P0 transactions each. **The combined gate failed.** The first run had two slow peer imports. The repeat had five slow LIV3 selection intervals and one late committee position at duty 1,856. Per-slot PTC counts matched in both runs. The cache header fix has local coverage only. Prior signing histories and evidence matched. Defaults and pins are unchanged.
+
+## 2026-12-19 · Public 8288 Builder recovery on three GPUs
+
+The [control report](docs/reviews/public8288-builder-controls.md) and [measurements](docs/reviews/public8288-builder-controls.json) retain the 5.065 s failed selection and the corrected 48-block trial. All 12 forced expirations recovered the signed inventory with no uploads. The maximum selection interval was 4.562 s. Silver covered 1,504 slots and 8,996 scheduled PTC publications with consecutive finality from 2 to 48. Prior signing history and evidence matched. The longer mixed replay remains open.
+
+## 2026-12-19 · Three-GPU replay interrupted
+
+The [report](docs/reviews/public8288-silver-mixed-replay.md) and [measurements](docs/reviews/public8288-silver-mixed-replay.json) record two failed attempts. The second run matched 12,249 PTC publications over 2,048 slots. Gossip gave way to RPC at block 1168. Full merges stopped at duty 1313, finality stalled at epoch 39 and both GPU hosts became unreachable. The 4,096-slot gate remains open. All previous leaf and evidence digests matched after archival.
+
+## 2026-12-19 · Signed CUDA forks and Silver vote retries
+
+The [partition report](docs/reviews/public8288-signed-reorg.md) and [captures](docs/reviews/public8288-signed-reorg.json) cover both LIV3/PIP3 assignments. The two clients independently verified the signed branches and the restarted observer retained the displaced proof. Two post-restart wrappers produced one 32-claim block per trial. The reverse run also rejected a bad signature, then admitted the original. The overlapping Silver trial completed 128 duties with two same-slot vote retries and 768 timely positions. Defaults and profile pins are unchanged.
+
+## 2026-12-19 · Silver cross-slot rollback and VC restart
+
+The [4096-slot report](docs/reviews/public8288-silver-clock-4096.md) and [measurements](docs/reviews/public8288-silver-clock-4096.json) record a missed attestation on rollback at slot 384 and the fresh run after the VC queue fix. All 24,576 positions arrived on time. Epochs 2 through 129 finalized consecutively. The same-chain VC restart retained all 192 keys and progressed through finalized epoch 136. All 2,084 signed P0 wrappers finalized and the largest EL interval was 4.759 seconds. The clock option remains explicit and the P0 lock is unchanged.
+
+## 2026-12-18 · Silver clock recovery with automatic synchronization
+
+The [synchronized run](docs/reviews/public8288-silver-clock.md) and [measurements](docs/reviews/public8288-silver-clock.json) cover four guest clock steps and four automatic corrections. All 12,288 positions arrived on time, all 12,255 PTC publications matched the duty roster and epochs 2 through 65 finalized. All 1,060 P0 wrappers finalized. All six EL intervals stayed below five seconds. The opt-in clock patch lives in leanVM-gpu. Existing profile pins and defaults remain unchanged.
+
+## 2026-12-18 · Three-device Silver and Builder acceptance
+
+[Trial report](docs/reviews/public8288-cuda-2048.md) and [measurements](docs/reviews/public8288-cuda-2048.json) cover 2,048 two-second Silver slots with a real VC. All 12,288 positions were present at first read and included on time. Three nodes agreed on finalized epochs 2 through 65. The separate P0 chain finalized 1,060 signed transactions and all six intervals stayed below five seconds. The four-stream v6/v7 load completed 1,364 batches. This result applies to the isolated devices and continuous guest clock used in this trial. The shared Metal gate remains open.
+
+## 2026-12-18 · Dedicated CUDA deployment
+
+[Deployment and operations](docs/reviews/public8288-cuda.md) and [measurements](docs/reviews/public8288-cuda.json) cover three private GPU endpoints on leanVM-gpu `9bcb4e2cc`. The 32 signed P0 transactions finalized on both peers, with 512 signatures and no five second cadence breach. The second P40 completed 164 mixed EL calls. The 2080 Ti served 62 Silver fixture requests and six warm Rust recursion tests. Cold verification exceeded a one second budget. Live Silver endurance remains open. SDK022, historic 8288, the P0 profile, signing history and defaults remain unchanged.
+
+## 2026-12-18 · Silver and signed public 8288 transactions
+
+[Review and evidence](docs/reviews/public8288-s5.md) cover TxPool admission, Builder aggregation, reorg recovery and cross-node import.
+
+The controlled run covered 1280 two second Silver slots from genesis. All 7680 positions passed first read and canonical inclusion. All 7666 PTC acknowledgements matched and the three peers finalized epochs 2 through 38. The four EL streams completed 853 rounds with a maximum interval of 3070.230 ms. On a separate four second chain using the same GPU, both execution clients verified 674 real P0 transactions and the Lighthouse peers finalized epochs 2 through 85. EL2 recorded one 5085 ms interval. The repeat timed out in round 71 and had an eight second P0 block gap. Joint acceptance remains open. The P0 lock, SDK022, historical 8288, signing history and defaults remain unchanged.
+
+## 2026-12-18 · Silver verifier recovery and producer cadence
+
+[Report](docs/reviews/public8288-s4-cadence.md) and [evidence index](docs/reviews/public8288-s4-cadence.json) for leanVM-gpu `251eeaa7e`. The opt in `--warm` producer passed 767 four stream batches on Metal with 3068 independent v6 and v7 checks. The maximum start interval was 3012.170 ms with no gaps reaching five seconds. All four injected verifier failures recovered. Across 1152 two second slots from genesis, all 6912 voting positions passed first read and earliest canonical inclusion. The VC recorded 6892 PTC acknowledgements. All three peers finalized epochs 2 through 34 consecutively. The previous 992 slot ledger still reproduces both failures. Signing history, defaults, SDK022, historical 8288 and P0 pins were preserved.
+
+## 2026-12-18 · Silver overload and recovery
+
+[Report](docs/reviews/public8288-s4-pressure.md) and [evidence index](docs/reviews/public8288-s4-pressure.json) for `8b69a0635` with additional CLI tests at `f783ab709`. The optional listener split kept CL reconnects available with all four EL sessions occupied. The 992 slot run passed 5952 first read and earliest canonical positions, 5936 PTC acknowledgements and continuous finality from epoch 2 through 29. It included eight Metal pressure windows and seven coordinated process pauses. Two EL batch intervals exceeded the five second target. A separate 44 second warm verifier replay met it. The combined long run cadence check remains open. Defaults, P0 pins and existing signing records were preserved.
+
+## 2026-12-18 · Silver duty isolation
+
+With opt in worker isolation and VC protection, `e86d9471c` passed all 3840 first reads and earliest canonical positions from genesis through slot 639, including two EL worker stalls. The auditor at `214f18318` confirmed 3829 payload acknowledgements, 871 verified EL calls and continuous finality across epochs 2 through 18. A separate preflight failed before the early genesis window was added. These results apply to the measured VM and workload. Runtime defaults, signing histories and protocol pins remain unchanged. See the [report](docs/reviews/public8288-s4-isolation.md) and [evidence index](docs/reviews/public8288-s4-isolation.json).
+
+## 2026-12-18 · Silver restart review
+
+The [review](docs/reviews/public8288-s4-restart.md) and [evidence](docs/reviews/public8288-s4-restart.json) cover 985 two second slots with mixed Metal traffic, canonical finality from epochs 2 through 28 and a VC crash with preserved signing history. The 512 slots after restart passed all 3072 first reads and earliest inclusions. Four earlier first reads failed under load and slot 422 left the canonical chain. Full interval zero loss remains open. All four large replays passed. No runtime defaults or P0 pins changed.
+
+## 2026-12-17 · Silver two second genesis
+
+[Qualification and limits](docs/reviews/public8288-s4-genesis.md) and the [evidence index](docs/reviews/public8288-s4-genesis.json) cover the optional VC preference scheduler and the cold leaf deadline. Two second slots passed 1350 of 1350 first reads and first eligible inclusions including genesis. Three nodes finalized epochs 2 through 5. The single signer control covered 222 of 222 votes through slot 36. The P0 profile, SDK022, historical 8288 and signing directories are unchanged.
+
+## 2026-12-17 · Silver scheduling review
+
+[Results and limits](docs/reviews/public8288-s4-scheduling.md) and the [evidence index](docs/reviews/public8288-s4-scheduling.json) cover both predictive strategies, 30000 replay positions and two Silver networks. The final Metal build covered 1158 of 1158 first reads and canonical positions including genesis, verified 384 EL calls and finalized epochs 2 through 4. The shorter two second trial included all votes but had a partial first genesis read. The default path, P0, SDK022, legacy 8288 and existing signer histories are unchanged.
+
+## 2026-12-17 · Silver S4
+
+[Silver qualification](docs/reviews/public8288-s4.md) covers the opt-in XMSS v9 service, shared EL and CL scheduling, Metal replay and two warm worker replacements. Stock peers imported 21 consecutive proof-bearing blocks. The final coordinator supplied the last eight. Default Silver replay left three late votes out of its first proof. The comparison strategy covered all five slots. P0, SDK022, existing signers and the default route are unchanged.
+
+## 2026-12-17 · Public 8288 S1 to S3
+
+[Review and tests](docs/reviews/public8288-s3.md) cover tenant-aware
+Revision 3 scheduling, selective FIN3, queue cancellation and opt-in
+LIV3 and PIP3. The [separate-certificate devnet](docs/reviews/public8288-s3.json)
+reached slot 56 with four consecutive finalized checkpoints after
+partition, reorg and restart. The second VC missed duties while its BN
+was offline. The P0 lock, default RSM3 route, SDK022 and prior signing
+history remain unchanged.
+
+## 2026-12-17 · Public 8288 P3
+
+[Native two-pair acceptance](docs/reviews/public8288-p3.md) and
+[run evidence](docs/reviews/public8288-p3.json) bind EL d5f7a503 and
+Lighthouse 775ba7fee. The opt-in BLS Gloas genesis uses p0dep/1 for
+complete wrappers and proof history. Both clients agreed on three
+proof-bearing blocks across partition, a distance-four reorg and
+restart of the second pair. Both finalized epochs 2 through 5.
+The original P0 pin, default networks, SDK022 and existing signing
+history are unchanged. Two late broadcasts occurred under local load.
+Public WAN, sustained throughput and deadline testing remain open.
+
+## 2026-12-17 · Public 8288 P2
+
+The [independent experimental genesis](pkg/research/public8288/genesis.json)
+and explicit node flag select the P0 seven-field transaction, length-aware
+claims, 90-byte Mode 5 entries and v6 proof route. Mixed transactions retain
+inline proofs. The EL handles RPC admission, pool preparation, journal
+recovery, builder pruning, header commitments and block replay.
+
+[Local acceptance](docs/reviews/public8288-p2.md) covers real Metal, all
+12 payload cases, 16+1 incremental inputs, both wrapper modes, mixed
+authorization and two node restarts. Default networks, the P0 pin, SDK022
+and signing history are unchanged. Public networking, EL/CL devnet and
+proposer deadline qualification remain open.
+
+## 2026-12-17 · Public 8288 P1
+
+Added an [explicit v6 verifier and proving adapter](pkg/core/public8288/README.md).
+Small direct jobs use an isolated same-guest CPU process. Larger snapshots
+and recursive selections use Revision 3 with record inventory, reconnect,
+ticket repair and reverified proof caching. There is no default node wiring.
+The P0, SDK022 and historical profiles are unchanged.
+
+[Local acceptance](docs/reviews/public8288-p1.md) includes six unit tests,
+five race-enabled Metal integration cases, cold restarts and a 272+1 record
+increment. Legacy Go regression passed 2447 tests with six environment skips.
+No public network was started.
+
+## 2026-12-17 · Public 8288 P0
+
+Selected the independent [v6 testnet profile](docs/designs/eip8288-public-p0.md).
+The [offline corpus](pkg/research/public8288/README.md) pins the current
+Frames and aggregation drafts, public reference scheme, Revision 3 format,
+guest and independent verifier. No runtime, history or genesis changes.
+
+Go (4) and Rust (2) tests passed with seven positive and 19 malformed
+transaction vectors. The offline and live Metal replays reproduced the
+fixtures and passed 12 payload cases. The real v6 and v7 service routes
+rejected foreign proofs. The v6 native package verified a recursive subset.
+Small fresh Metal work can return Unavailable even when standalone proving
+succeeds. This remains a P1 release gate.
+
+The Go regression run with -mod=readonly -count=1 covered core/dependency8288,
+core/types, txpool, node, rpc/ethapi, eth and engine/... with 2447 top-level
+passes, six environment skips and zero failures. Three Kurtosis genesis
+tests, two native diagnostics and Track4LiveDevnet were skipped. No live
+EL/CL network or additional SDK022 native-tag run was performed.
 
 ## 2026-12-10: Incremental third-party GPU service integration
 

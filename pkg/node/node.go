@@ -383,7 +383,16 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 		return nil, fmt.Errorf("chain configuration recovery: %w", err)
 	}
 
-	if chainConfig.IsDependency8288(genesis.Time()) {
+	if err := checkPublic8288(config, chainConfig, genesis); err != nil {
+		return nil, err
+	}
+	if chainConfig.IsPublic8288() {
+		runner, e := openPublic8288(config, genesis)
+		if e != nil {
+			return nil, e
+		}
+		n.dependency8288Runner = runner
+	} else if chainConfig.IsDependency8288(genesis.Time()) {
 		if config.Dependency8288Worker == "" || config.Dependency8288WorkerSHA256 == "" {
 			return nil, errors.New("mode5 genesis requires --dependency8288.worker and its --dependency8288.worker-sha256 receipt")
 		}
@@ -601,6 +610,9 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	}
 	n.txPool.Reset(bc.State(), bc.CurrentBlock().Header())
 	n.txPool.RecordBlock(bc.CurrentBlock().Header(), bc.CurrentBlock().Transactions())
+	if chainConfig.IsPublic8288() {
+		n.txPool.ConfigurePublic8288(n.dependency8288Runner)
+	}
 	if err := n.initDependency8288Journal(); err != nil {
 		return nil, err
 	}
@@ -716,7 +728,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	n.ethHandler.SetForkchoiceControlled(true)
 	n.ethHandler.EnableDependencyProtocol8504(bc.Config().EIP8504Time != nil)
 	n.ethHandler.EnablePQ8288Protocol(bc.Config().IsPQ8288(bc.Genesis().Time()))
-	n.ethHandler.EnableDependency8288BlockProtocol(bc.Config().IsDependency8288(bc.Genesis().Time()))
+	n.ethHandler.EnableDependency8288BlockProtocol(!chainConfig.IsPublic8288() && bc.Config().IsDependency8288(bc.Genesis().Time()))
 
 	// Reset the tx pool after P2P block insertion to evict confirmed txs.
 	n.ethHandler.SetOnBlockInserted(func() {
@@ -747,7 +759,12 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 	if n.nativeConsensus != nil {
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.nativeProtocol())
 	}
-	if n.dependency8288Runner != nil {
+	if chainConfig.IsPublic8288() && n.dependency8288Runner.IsPublic() {
+		network := &publicNetwork{node: n, peers: make(map[string]*publicPeer)}
+		n.ethHandler.SetPublicProofFetch(network.fetch)
+		p2pCfg.Protocols = append(p2pCfg.Protocols, network.protocol())
+	}
+	if n.dependency8288Runner != nil && !chainConfig.IsPublic8288() {
 		n.mode5Network = &mode5Network{node: n, peers: make(map[string]*mode5Peer)}
 		p2pCfg.Protocols = append(p2pCfg.Protocols, n.mode5Protocol())
 	}
@@ -1149,6 +1166,10 @@ func (n *Node) Start() (startErr error) {
 	}
 	// Start each worker once, after required socket reservations succeed.
 	n.executionSync.Start()
+	if n.dependency8288Runner.IsPublic() {
+		n.background.Add(1)
+		go func() { defer n.background.Done(); n.txPool.RunPublic8288(n.lifecycleCtx) }()
+	}
 	if n.mode5Network != nil {
 		n.background.Add(1)
 		go func() { defer n.background.Done(); n.mode5Network.run(n.lifecycleCtx) }()

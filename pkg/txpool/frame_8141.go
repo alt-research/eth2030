@@ -20,6 +20,9 @@ import (
 	"github.com/eth2030/eth2030/crypto/bls"
 )
 
+// ErrFramePublicNonce rejects the entire staged wrapper before persistence.
+var ErrFramePublicNonce = errors.New("Frame public nonce must match the current sender nonce")
+
 func frameFeeBumped(old, next *big.Int) bool { return frameFeeBumpedPercent(old, next, PriceBump) }
 func frameFeeBumpedPercent(old, next *big.Int, percent uint64) bool {
 	if old == nil {
@@ -99,7 +102,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 		}
 	}
 	if pool.frameConfig.IsProofClaims(pool.frameTime) {
-		if err := execution.PreflightFrameProtocolClaims(pool.frameConfig, tx, pool.frameTime); err != nil {
+		if err := execution.PreflightFrameProtocolClaims(pool.frameConfig, tx, pool.frameTime, pool.publicRunner); err != nil {
 			return nil, err
 		}
 	}
@@ -108,7 +111,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 		return nil, errors.New("Frame validation requires a snapshot-capable StateDB")
 	}
 	if !frame.HasKeyedNonces() && frame.Nonce != db.GetNonce(frame.Sender) {
-		return nil, errors.New("Frame public nonce must match the current sender nonce")
+		return nil, ErrFramePublicNonce
 	}
 	budget, err := frame.GasBudget()
 	if err != nil {
@@ -149,7 +152,7 @@ func (pool *TxPool) prepareFrame8141Result(tx *types.Transaction) (*execution.Fr
 	validation := pool.lookup.frameValidations[tx.Hash()]
 	profile := pool.frameProfile()
 	if validation == nil || validation.Profile != profile || !validation.Unchanged(db) {
-		validation, err = execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
+		validation, err = execution.ValidateFrame8141DependenciesWithContext(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, execution.FrameValidationContext{VMConfig: vm.Config{Dependency8288Runner: pool.publicRunner}}, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 		if err != nil {
 			return nil, err
 		}
@@ -414,7 +417,7 @@ func (pool *TxPool) ValidateFrameForBuild(tx *types.Transaction, db state.StateD
 	if err != nil {
 		return err
 	}
-	validation, err := execution.ValidateFrame8141DependenciesWithPaymaster(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
+	validation, err := execution.ValidateFrame8141DependenciesWithContext(pool.frameConfig, db, header, tx, blobFee, paymasterProfile, execution.FrameValidationContext{VMConfig: vm.Config{Dependency8288Runner: pool.publicRunner}}, pool.lookup.mode5Wrappers[tx.Hash()].Coverage())
 	if err != nil {
 		return err
 	}

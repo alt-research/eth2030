@@ -18,6 +18,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
 	gethcrypto "github.com/ethereum/go-ethereum/crypto"
 )
@@ -136,6 +137,8 @@ func Claims(deps []types.FrameDependency8288) ([]Claim, error) {
 }
 
 type Runner struct {
+	tree                *publicTree
+	public              *public8288.Client
 	binary, directory   string
 	workerSHA256        string
 	prover              *RemoteProver
@@ -238,6 +241,13 @@ func (r *Runner) Close() {
 		r.cancel()
 		r.mu.Unlock()
 		r.jobs.Wait()
+		if r.IsPublic() {
+			if r.PairedPublic() {
+				r.tree.pair.client.Close()
+			}
+			r.public.Close()
+			return
+		}
 		if r.workers != nil {
 			for range cap(r.workers) {
 				if worker := <-r.workers; worker != nil {
@@ -273,6 +283,9 @@ func (b *boundedOutput) Write(data []byte) (int, error) {
 }
 
 func (r *Runner) call(ctx context.Context, req request) (response, error) {
+	if r.IsPublic() {
+		return response{}, ErrUnavailable
+	}
 	var out response
 	job, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
@@ -371,6 +384,17 @@ func (r *Runner) Ready(ctx context.Context) error {
 // VerifierReady checks only local verification. Remote prover availability
 // cannot select a local verifier or prevent verification of received proofs.
 func (r *Runner) VerifierReady(ctx context.Context) error {
+	if r.IsPublic() {
+		if err := r.public.Ready(ctx); err != nil {
+			return publicError(err)
+		}
+		if r.PairedPublic() {
+			// Warm the independent local verifier before a timed handoff.
+			// Ready never dials either remote endpoint.
+			return publicError(r.tree.pair.client.ReadyForAggregation(ctx))
+		}
+		return nil
+	}
 	count := 1
 	if r.workers != nil {
 		count = cap(r.workers)

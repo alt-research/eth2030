@@ -1,0 +1,49 @@
+{
+  "source": "f9f3315623768efc85e386e6205a40217df8d276",
+  "tree": "2c3cd1a5f0e3a982340445b37b8f4da460bbfa35",
+  "master": "3208ac8a8186e5ab3cb0073ec63d0fea08aaf399",
+  "public_profile_tree": "129252c1ef144f7cfd54c1f8752866d1a3cf3055",
+  "inputs": 4070,
+  "go": "go version go1.26.11 linux/amd64",
+  "summaries": {
+    "full": {
+      "test_pass": 25511,
+      "package_pass": 238,
+      "package_skip": 23,
+      "test_skip": 122
+    },
+    "race": {
+      "test_pass": 25511,
+      "package_pass": 238,
+      "package_skip": 23,
+      "test_skip": 122
+    },
+    "pq": {
+      "test_pass": 233,
+      "package_pass": 8
+    }
+  },
+  "sha256": {
+    "tested-inputs.json": "77fdbc00f189eb307a95b5c66dac51b709ca81126716db26b663841160ade54d",
+    "full.jsonl": "4a11581edc2d7a9f00def7ff3c09be7cd76412bd1aea97b8eddd4c5ea32b235b",
+    "race.jsonl": "0a2efe058fb9167e26dce05da3e45e46c594ae056e2ef97789e952acb8bff73a",
+    "pq.jsonl": "a8cfca9368eccd34460067cb39b027d1ae487406eb97d3b1c0a97a643d3ef79a",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "eth2030": "abb4a8264d8561a9a7edc37aeb7c65ec3a943ae315a27ea4b8735ec667fbd683",
+    "eth2030-geth": "d2ec62c4106b3aea86deaf4326407f8de1324d3a86a368bd034978f0e26d31dc",
+    "baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b"
+  },
+  "concurrency": {
+    "full": 6,
+    "race": 11,
+    "pq": 3
+  },
+  "reproduction": {
+    "upstream_job": 156641774938,
+    "before": "3b5077dfe050200596b4198d7ae7dad0119e6cb8",
+    "after": "f9f3315623768efc85e386e6205a40217df8d276",
+    "race_repetitions": 35,
+    "before_log": "2ffbb22b474e3d002756cfaaa3b80d9af820281690e6a3654c1015404080ca33",
+    "after_log": "0aae08fa659a9bf9c2fa81d923da61cba8ddebf8d63e65437b94a489bef8a26d"
+  }
+}

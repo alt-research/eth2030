@@ -36,6 +36,7 @@ type SyncNotifier interface {
 // incoming P2P messages to the blockchain and transaction pool.
 type Handler struct {
 	pq8288Enabled       bool // Immutable after startup; selects private eth/73 and eth/74.
+	publicProofFetch    PublicProofFetch
 	mode5ProofTransport bool // Independent genesis, same generic proof-history packets.
 
 	dependencyEnabled8504 bool

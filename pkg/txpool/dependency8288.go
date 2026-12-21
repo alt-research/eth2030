@@ -5,7 +5,10 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
+	"maps"
 	"sort"
+	"time"
 
 	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
@@ -105,6 +108,11 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	staged := pool.stageMode5Locked()
 	added := 0
 	for _, tx := range transactions {
+		// A duplicate P0 announcement must not replace local proving
+		// material or downgrade its scheduling provenance.
+		if pool.publicRunner != nil && verified.IsPeerInput() && staged.lookup.Get(tx.Hash()) != nil && staged.lookup.mode5Wrappers[tx.Hash()] != nil {
+			continue
+		}
 		staged.lookup.mode5Wrappers[tx.Hash()] = verified
 		if staged.lookup.Get(tx.Hash()) != nil {
 			continue
@@ -119,7 +127,14 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 			return nil, errors.New("wrapper transactions conflict or exceed atomic capacity")
 		}
 	}
-	if len(staged.lookup.mode5Wrappers) > dependency8288.MaxWrapperTransactions {
+	if added == 0 && pool.publicRunner != nil && verified.IsPeerInput() {
+		return verified.IDs(), nil
+	}
+	limit := dependency8288.MaxWrapperTransactions
+	if pool.publicRunner.ScheduledPublic() {
+		limit = dependency8288.MaxScheduledTransactions
+	}
+	if len(staged.lookup.mode5Wrappers) > limit {
 		return nil, ErrDependencyCapacity
 	}
 	// Retained objects are a bounded standby queue, not one wrapper. Every
@@ -147,7 +162,16 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 			return nil, err
 		}
 	}
+	if pool.publicRunner.PairedPublic() {
+		staged.lookup.markPublicAdmission(verified.IDs(), time.Now())
+	}
 	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
+	if pool.publicWake != nil {
+		select {
+		case pool.publicWake <- struct{}{}:
+		default:
+		}
+	}
 	for range added {
 		metrics.TxPoolAdded.Inc()
 	}
@@ -204,7 +228,7 @@ func (pool *TxPool) RestoreDependency8288(ctx context.Context, verified *depende
 }
 
 func (pool *TxPool) stageMode5Locked() *TxPool {
-	staged := &TxPool{config: pool.config, frameConfig: pool.frameConfig, frameTime: pool.frameTime, frameNumber: pool.frameNumber, frameSlot: pool.frameSlot, chainID: pool.chainID, pqForkKnown: pool.pqForkKnown, pqActive: pool.pqActive, state: pool.state, codeReader: pool.codeReader, baseFee: pool.baseFee, blobBaseFee: pool.blobBaseFee, suggestor: pool.suggestor, pending: make(map[types.Address]*txSortedList), queue: make(map[types.Address]*txSortedList), lookup: newTxLookup()}
+	staged := &TxPool{publicRunner: pool.publicRunner, config: pool.config, frameConfig: pool.frameConfig, frameTime: pool.frameTime, frameNumber: pool.frameNumber, frameSlot: pool.frameSlot, chainID: pool.chainID, pqForkKnown: pool.pqForkKnown, pqActive: pool.pqActive, state: pool.state, codeReader: pool.codeReader, baseFee: pool.baseFee, blobBaseFee: pool.blobBaseFee, suggestor: pool.suggestor, pending: make(map[types.Address]*txSortedList), queue: make(map[types.Address]*txSortedList), lookup: newTxLookup()}
 	staged.staging = true
 	for _, tx := range pool.lookup.all {
 		staged.lookup.Add(tx)
@@ -220,6 +244,9 @@ func (pool *TxPool) stageMode5Locked() *TxPool {
 	}
 	for id, owned := range pool.lookup.mode5Wrappers {
 		staged.lookup.mode5Wrappers[id] = owned
+	}
+	if pool.lookup.publicSince != nil {
+		staged.lookup.publicSince = maps.Clone(pool.lookup.publicSince)
 	}
 	for address, list := range pool.pending {
 		staged.pending[address] = &txSortedList{items: append([]*types.Transaction(nil), list.items...)}
@@ -267,4 +294,243 @@ func (pool *TxPool) Dependency8288Inputs(ids []types.Hash) ([]dependency8288.Art
 		direct = append(direct, d...)
 	}
 	return children, direct, nil
+}
+
+// ConfigurePublic8288 is called before journal replay. Verification is local,
+// and a coalesced wakeup lets the prover work outside the pool mutex.
+func (pool *TxPool) ConfigurePublic8288(r *dependency8288.Runner) {
+	pool.mu.Lock()
+	defer pool.mu.Unlock()
+	if r.IsPublic() {
+		pool.publicRunner = r
+		pool.publicWake = make(chan struct{}, 1)
+	}
+}
+
+// waitPublicPreparation allows one delayed retry per admission burst.
+// A new wake takes precedence. Always re-snapshot after the wait, so a
+// removed transaction or a different branch never inherits a queued job.
+func waitPublicPreparation(ctx context.Context, wake <-chan struct{}, retry time.Duration) (fresh, ok bool) {
+	var expired <-chan time.Time
+	if retry > 0 {
+		timer := time.NewTimer(retry)
+		defer timer.Stop()
+		expired = timer.C
+	}
+	select {
+	case <-ctx.Done():
+		return false, false
+	case <-wake:
+		return true, true
+	case <-expired:
+		return false, true
+	}
+}
+
+func (pool *TxPool) RunPublic8288(ctx context.Context) {
+	var retry time.Duration
+	for {
+		fresh, ok := waitPublicPreparation(ctx, pool.publicWake, retry)
+		if !ok {
+			return
+		}
+		retry = 0
+		if pool.publicRunner.ScheduledPublic() {
+			// Coalesce a burst before taking the immutable snapshot. A continuous
+			// stream must still make progress, and a final build never waits here.
+			quiet, limit := 350*time.Millisecond, 4*time.Second
+			if pool.publicRunner.PairedPublic() {
+				pool.mu.RLock()
+				if pool.frameNumber == 0 {
+					// Let initial RPC and gossip bursts settle together. This
+					// only delays speculative work, never a foreground proof.
+					quiet, limit = 1200*time.Millisecond, 15*time.Second
+				}
+				pool.mu.RUnlock()
+			}
+			if !settlePublic(ctx, pool.publicWake, quiet, limit) {
+				return
+			}
+		}
+		pool.mu.RLock()
+		ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
+		for id := range pool.lookup.mode5Wrappers {
+			ids = append(ids, id)
+		}
+		pool.mu.RUnlock()
+		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
+		snapshot, e := pool.Public8288Inputs(ids)
+		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 2 && len(snapshot) <= 4 &&
+			!pool.pairedWaveFits(ids, time.Now()) {
+			continue
+		}
+		if e == nil && pool.publicRunner.EconomicPublic() && len(snapshot) > 5 {
+			// Both peers may share an accelerator. On a moving head
+			// coalesce speculative work and re-snapshot after the wait.
+			pool.mu.RLock()
+			wait := idlePreparationDelay(pool.frameNumber, pool.frameTime, time.Now())
+			pool.mu.RUnlock()
+			if wait > 0 {
+				// A recovery timer must not grant itself another retry on
+				// a moving head. Leave the next wake to fresh admissions.
+				if !fresh {
+					continue
+				}
+				timer := time.NewTimer(wait)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return
+				case <-timer.C:
+				}
+				select {
+				case pool.publicWake <- struct{}{}:
+				default:
+				}
+				continue
+			}
+		}
+		if e == nil {
+			if _, err := pool.publicRunner.PreparePublic(ctx, snapshot); err != nil && ctx.Err() == nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("P0 preparation failed, builder will retry", "error", err)
+				if fresh && pool.publicRunner.PairedPublic() && len(snapshot) > 5 && dependency8288.RetryPublicPair(err) {
+					retry = 30 * time.Second
+				}
+			}
+		}
+	}
+}
+
+// Admission time is local monotonic policy state. Never accept it from a
+// peer or serialize it into a journal or a statement. Replay starts a new wait.
+func (l *txLookup) markPublicAdmission(ids []types.Hash, now time.Time) {
+	if l.publicSince == nil {
+		l.publicSince = make(map[types.Hash]time.Time)
+	}
+	for _, id := range ids {
+		if _, ok := l.publicSince[id]; !ok {
+			l.publicSince[id] = now
+		}
+	}
+}
+
+func (pool *TxPool) Public8288TimedInputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, map[types.Hash]time.Duration, error) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	w, err := pool.publicInputsLocked(ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	ages := make(map[types.Hash]time.Duration, len(ids))
+	now := time.Now()
+	for _, id := range ids {
+		if t, ok := pool.lookup.publicSince[id]; ok {
+			ages[id] = max(0, now.Sub(t))
+		}
+	}
+	return w, ages, nil
+}
+
+func (pool *TxPool) Public8288Inputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	return pool.publicInputsLocked(ids)
+}
+
+func (pool *TxPool) publicInputsLocked(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, error) {
+	var out []*dependency8288.VerifiedWrapper
+	seen := map[*dependency8288.VerifiedWrapper]bool{}
+	for _, id := range ids {
+		w := pool.lookup.mode5Wrappers[id]
+		tx := pool.lookup.Get(id)
+		if w == nil || tx == nil {
+			return nil, dependency8288.ErrUnavailable
+		}
+		f, ok := tx.Inner().(*types.FrameTx8141)
+		if !ok || !f.IsPublic8288() || !w.Coverage().AuthorizesFrame(f) {
+			return nil, dependency8288.ErrUnavailable
+		}
+		if o := w.Origin(); !seen[o] {
+			seen[o] = true
+			out = append(out, o)
+		}
+	}
+	return out, nil
+}
+
+// PublicRelayGroups returns immutable origins without copying proofs or doing
+// any recursive proving under the pool lock.
+func (pool *TxPool) PublicRelayGroups() map[*dependency8288.VerifiedWrapper][]types.Hash {
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	groups := map[*dependency8288.VerifiedWrapper][]types.Hash{}
+	if pool.publicRunner != nil {
+		for id, w := range pool.lookup.mode5Wrappers {
+			if pool.lookup.Get(id) != nil {
+				groups[w.Origin()] = append(groups[w.Origin()], id)
+			}
+		}
+	}
+	return groups
+}
+
+func settlePublic(ctx context.Context, wake <-chan struct{}, quiet, maxWait time.Duration) bool {
+	idle, limit := time.NewTimer(quiet), time.NewTimer(maxWait)
+	defer idle.Stop()
+	defer limit.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return false
+		case <-idle.C:
+			return true
+		case <-limit.C:
+			return true
+		case <-wake:
+			idle.Reset(quiet)
+		}
+	}
+}
+
+func idlePreparationDelay(height, stamp uint64, now time.Time) time.Duration {
+	if height == 0 {
+		return 0
+	}
+	return min(6*time.Second, max(time.Duration(0), time.Unix(int64(stamp), 0).Add(6*time.Second).Sub(now)))
+}
+
+// Skip speculative pair preparation when even the optimistic next gas
+// limit cannot hold the wave. Never delay foreground execution or import.
+func (pool *TxPool) pairedWaveFits(ids []types.Hash, now time.Time) bool {
+	if len(ids) == 0 || len(ids) > 64 {
+		return false
+	}
+	pool.mu.RLock()
+	defer pool.mu.RUnlock()
+	limit := pool.config.BlockGasLimit
+	limit += limit / 1024
+	gap := ^uint64(0)
+	for _, id := range ids {
+		// An old remainder already has foreground priority. Starting
+		// another speculative merge with the new wave races that proposal.
+		if t, ok := pool.lookup.publicSince[id]; ok && now.Sub(t) >= dependency8288.PublicPairMinAge {
+			return false
+		}
+		tx := pool.lookup.Get(id)
+		if tx == nil {
+			return false
+		}
+		f, ok := tx.Inner().(*types.FrameTx8141)
+		if !ok {
+			return false
+		}
+		b, err := f.GasBudget()
+		floor := max(b.Intrinsic, b.CalldataFloor)
+		if err != nil || floor > limit {
+			return false
+		}
+		limit -= floor
+		gap = min(gap, b.ExecutionReservation-floor)
+	}
+	return limit >= gap
 }

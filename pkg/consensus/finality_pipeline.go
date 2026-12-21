@@ -106,6 +106,7 @@ func DefaultFPConfig() *FPConfig {
 
 // fpSlotState tracks per-slot pipeline state.
 type fpSlotState struct {
+	executing     chan struct{} // closed when the current execution attempt finishes
 	firstVoteTime time.Time
 	thresholdTime time.Time
 	finalizedTime time.Time
@@ -266,32 +267,64 @@ func (p *FinalityPipeline) SubmitVote(vote *FPVote) (*FPFinalityResult, error) {
 	}
 
 	// Step 3: Finality reached -- run execution pipeline.
-	return p.executeFinalityFlow(vote.Slot, result, now)
+	return p.executeFinalityFlow(ss, vote.Slot, result, now)
 }
 
-// executeFinalityFlow runs block execution and proof validation after
-// the 2/3 threshold is reached.
-func (p *FinalityPipeline) executeFinalityFlow(
-	slot uint64,
-	endgameResult *EndgameResult,
-	thresholdTime time.Time,
-) (*FPFinalityResult, error) {
+// Only one vote may execute a finalized slot. A failed attempt leaves the
+// slot available for a retry. Other slots and callbacks never wait on p.mu
+// for the duration of execution or proof validation.
+func (p *FinalityPipeline) executeFinalityFlow(ss *fpSlotState, slot uint64, result *EndgameResult, thresholdTime time.Time) (*FPFinalityResult, error) {
 	p.mu.Lock()
-	// Double-check finality hasn't been recorded by another goroutine.
-	if existing, ok := p.results[slot]; ok {
+	for ss.executing != nil {
+		done := ss.executing
 		p.mu.Unlock()
-		return existing, nil
+		<-done
+		p.mu.Lock()
 	}
-	ss := p.getOrCreateSlotState(slot)
+	if ss.finalized {
+		p.mu.Unlock()
+		return ss.result, nil
+	}
+	if p.slots[slot] != ss {
+		p.mu.Unlock()
+		return nil, ErrInvalidSlot
+	}
+	ss.executing = make(chan struct{})
 	ss.thresholdTime = thresholdTime
+	firstVoteTime, voteCount := ss.firstVoteTime, ss.voteCount
 	p.mu.Unlock()
 
+	final, metrics, err := p.runFinality(slot, result, firstVoteTime, voteCount)
+
+	p.mu.Lock()
+	close(ss.executing)
+	ss.executing = nil
+	if err != nil {
+		p.mu.Unlock()
+		return nil, err
+	}
+	ss.finalized = true
+	ss.finalizedTime = final.FinalizedAt
+	ss.result = final
+	ss.metrics = metrics
+	p.results[slot] = final
+	p.finCount.Add(1)
+	callback := p.onFinality
+	p.mu.Unlock()
+
+	if callback != nil {
+		callback(final)
+	}
+	return final, nil
+}
+
+func (p *FinalityPipeline) runFinality(slot uint64, endgameResult *EndgameResult, firstVoteTime time.Time, voteCount int) (*FPFinalityResult, *FPTimingMetrics, error) {
 	blockRoot := endgameResult.FinalizedHash
 
 	// Determine path type.
 	voteLatencyMs := int64(0)
-	if !ss.firstVoteTime.IsZero() {
-		voteLatencyMs = time.Since(ss.firstVoteTime).Milliseconds()
+	if !firstVoteTime.IsZero() {
+		voteLatencyMs = time.Since(firstVoteTime).Milliseconds()
 	}
 	isFastPath := voteLatencyMs < p.config.TargetFinalityMs
 
@@ -303,7 +336,7 @@ func (p *FinalityPipeline) executeFinalityFlow(
 		var execErr error
 		stateRoot, execErr = p.executor.ExecuteBlock(slot, blockRoot)
 		if execErr != nil {
-			return nil, ErrFPExecFailed
+			return nil, nil, ErrFPExecFailed
 		}
 		execValid = true
 	} else {
@@ -329,14 +362,14 @@ func (p *FinalityPipeline) executeFinalityFlow(
 
 	// On slow path with RequireProofOnSlowPath, fail if proof invalid.
 	if !isFastPath && p.config.RequireProofOnSlowPath && !proofValid {
-		return nil, ErrFPProofFailed
+		return nil, nil, ErrFPProofFailed
 	}
 
 	// Record result.
 	finalizedAt := time.Now()
 	totalLatency := int64(0)
-	if !ss.firstVoteTime.IsZero() {
-		totalLatency = finalizedAt.Sub(ss.firstVoteTime).Milliseconds()
+	if !firstVoteTime.IsZero() {
+		totalLatency = finalizedAt.Sub(firstVoteTime).Milliseconds()
 	}
 
 	pResult := &FPFinalityResult{
@@ -347,7 +380,7 @@ func (p *FinalityPipeline) executeFinalityFlow(
 		ProofValid:     proofValid,
 		FastPath:       isFastPath,
 		StateRoot:      stateRoot,
-		VoteCount:      ss.voteCount,
+		VoteCount:      voteCount,
 		TotalWeight:    endgameResult.TotalWeight,
 		Threshold:      endgameResult.Threshold,
 	}
@@ -360,22 +393,7 @@ func (p *FinalityPipeline) executeFinalityFlow(
 		TotalLatencyMs:          totalLatency,
 	}
 
-	p.mu.Lock()
-	ss.finalized = true
-	ss.finalizedTime = finalizedAt
-	ss.result = pResult
-	ss.metrics = metrics
-	p.results[slot] = pResult
-	p.mu.Unlock()
-
-	p.finCount.Add(1)
-
-	// Invoke callback.
-	if p.onFinality != nil {
-		p.onFinality(pResult)
-	}
-
-	return pResult, nil
+	return pResult, metrics, nil
 }
 
 // verifyVoteBLS checks the BLS signature on a pipeline vote using the
@@ -450,8 +468,8 @@ func (p *FinalityPipeline) FPPruneOldSlots(cutoffSlot uint64) int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	pruned := 0
-	for slot := range p.slots {
-		if slot < cutoffSlot {
+	for slot, ss := range p.slots {
+		if slot < cutoffSlot && ss.executing == nil {
 			delete(p.slots, slot)
 			delete(p.results, slot)
 			pruned++

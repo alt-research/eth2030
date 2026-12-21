@@ -47,7 +47,6 @@
 - [x] Generate reproducible public fixtures and check independent client and guest implementations.
 - [x] Run offline checks and legacy regressions, document outcomes and commit only P0 work.
 
-
 ## GPU service pipeline and third-party protocol (2026-12-10)
 
 - [x] Freeze the unchanged EIP/profile and define bounded tenant-scoped material/job APIs.

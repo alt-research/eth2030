@@ -1,3 +1,7 @@
+## Public8288 alignment with master (2026-12-21)
+
+[PR 209 qualification and limitations](docs/reviews/pr-209/STATUS.md) · [Execution receipt](docs/reviews/pr-209/RECEIPT.json). After #210, a race in the shared finality pipeline was reproduced and fixed at `f9f33156`. The main default and race suites and the nested PQ module passed on that source. The previous reports and open public release gates remain documented. The Public8288 profile remains opt-in.
+
 ## EIP-8288 master integration (2026-12-21)
 
 The integration starts at master `d5d0f35e`. The four merge commits landed on different parent branches. Each is now an ancestor of the same review branch.
@@ -232,7 +236,6 @@ core/types, txpool, node, rpc/ethapi, eth and engine/... with 2447 top-level
 passes, six environment skips and zero failures. Three Kurtosis genesis
 tests, two native diagnostics and Track4LiveDevnet were skipped. No live
 EL/CL network or additional SDK022 native-tag run was performed.
-
 
 ## 2026-12-10: Incremental third-party GPU service integration
 

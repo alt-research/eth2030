@@ -1,7 +1,7 @@
 {
   "date": "2026-12-21",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "61f61df1fb4aa840b51c1b6ed6279e66963938e1",
+  "implementation_commit": "f9f3315623768efc85e386e6205a40217df8d276",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -23,46 +23,46 @@
   },
   "runs": [
     {
-      "log_sha256": "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
+      "log_sha256": "4a11581edc2d7a9f00def7ff3c09be7cd76412bd1aea97b8eddd4c5ea32b235b",
       "named": {
-        "pass": 25304,
-        "skip": 120
+        "pass": 25511,
+        "skip": 122
       },
       "packages": {
-        "pass": 235,
-        "skip": 21
+        "pass": 238,
+        "skip": 23
       },
-      "completed_packages": 256,
+      "completed_packages": 261,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "b8c6de7b940eaca4acf0a378fcf64b88a866aa4d0ca030e4f2379bd6a6457c7f",
+      "log_sha256": "0a2efe058fb9167e26dce05da3e45e46c594ae056e2ef97789e952acb8bff73a",
       "named": {
-        "pass": 25304,
-        "skip": 120
+        "pass": 25511,
+        "skip": 122
       },
       "packages": {
-        "skip": 21,
-        "pass": 235
+        "pass": 238,
+        "skip": 23
       },
-      "completed_packages": 256,
+      "completed_packages": 261,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "dbdf7c637a711465a1fa4f731d82335a996b10facc9f73eda8f4c9235336689b",
+      "log_sha256": "a8cfca9368eccd34460067cb39b027d1ae487406eb97d3b1c0a97a643d3ef79a",
       "named": {
-        "pass": 241
+        "pass": 233
       },
       "packages": {
-        "pass": 12
+        "pass": 8
       },
-      "completed_packages": 12,
+      "completed_packages": 8,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",

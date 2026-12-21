@@ -341,7 +341,9 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			quiet, limit := 350*time.Millisecond, 4*time.Second
 			if pool.publicRunner.PairedPublic() {
 				pool.mu.RLock()
-				if pool.frameNumber == 0 {
+				if pool.publicRunner.StreamingPublic() && pool.frameNumber > 0 {
+					quiet, limit = 20*time.Millisecond, 60*time.Millisecond
+				} else if pool.frameNumber == 0 {
 					// Let initial RPC and gossip bursts settle together. This
 					// only delays speculative work, never a foreground proof.
 					quiet, limit = 1200*time.Millisecond, 15*time.Second
@@ -353,6 +355,7 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			}
 		}
 		pool.mu.RLock()
+		stream := pool.publicRunner.StreamingPublic() && pool.frameNumber > 0
 		ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
 		for id := range pool.lookup.mode5Wrappers {
 			ids = append(ids, id)
@@ -360,6 +363,22 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 		pool.mu.RUnlock()
 		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
 		snapshot, e := pool.Public8288Inputs(ids)
+		if stream && e == nil && len(snapshot) > 5 {
+			snapshot, ages, err := pool.Public8288TimedInputs(ids)
+			if err != nil {
+				continue
+			}
+			sort.SliceStable(snapshot, func(i, j int) bool { return ages[snapshot[i].IDs()[0]] > ages[snapshot[j].IDs()[0]] })
+			more, err := pool.publicRunner.PrepareStream(ctx, snapshot)
+			if more {
+				retry = 80 * time.Millisecond
+			}
+			if err != nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("P8 preparation failed", "error", err)
+				retry = 0
+			}
+			continue
+		}
 		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 2 && len(snapshot) <= 4 &&
 			!pool.pairedWaveFits(ids, time.Now()) {
 			continue

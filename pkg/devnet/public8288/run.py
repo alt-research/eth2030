@@ -534,6 +534,11 @@ with ExitStack() as stack:
             if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or lead < 75 or "S3_MIXED_GAS" in os.environ:
                 raise ValueError("block stress requires fresh tenant genesis with dedicated gas and lead")
             evidence["block_stress"] = True
+            if os.environ.get("S3_STREAM") == "1":
+                exchange = root / "public-parts"
+                exchange.mkdir(mode=0o700)
+                os.environ["ETH2030_PUBLIC8288_STREAM_DIR"] = str(exchange)
+                evidence["stream"] = True
             batches.stream_offsets(evidence, soak, wave)
         leaves = [] if wave == 0 or economic == "1" else None
         keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)

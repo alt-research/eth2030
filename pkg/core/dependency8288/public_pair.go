@@ -20,6 +20,7 @@ import (
 // The two clients have separate transport gates and worker lifetimes. Only
 // immutable, locally verified Mode 1 artifacts may cross the second route.
 type publicPair struct {
+	stream      *publicStream
 	lowCapacity bool
 	client      *v6.Client
 	secondary   publicProve
@@ -81,6 +82,19 @@ func NewPairedPublicRunnerWithCapacity(cfg v6.Config, secondary, dir string, low
 		return nil, err
 	}
 	r.tree.pair = &publicPair{lowCapacity: lowCapacity, client: client, secondary: client.Prove, verify: r.public.VerifyPrepared, lease: filepath.Join(dir, "public8288-preparation.lock")}
+	if base := os.Getenv("ETH2030_PUBLIC8288_STREAM_DIR"); base != "" {
+		info, e := os.Stat(base)
+		if e != nil || !filepath.IsAbs(base) || !info.IsDir() || info.Mode().Perm()&0077 != 0 || lowCapacity {
+			r.Close()
+			return nil, errors.New("streaming requires a private absolute directory and full capacity")
+		}
+		sub := filepath.Join(base, fmt.Sprintf("%x", cfg.Scope))
+		if e = os.MkdirAll(sub, 0700); e != nil {
+			r.Close()
+			return nil, e
+		}
+		r.tree.pair.stream = &publicStream{dir: sub}
+	}
 	return r, nil
 }
 
@@ -422,6 +436,9 @@ func (p *publicPair) limit(now time.Time) int {
 	}
 	if p.lowCapacity || now.Before(p.limitedUntil) {
 		return reducedUnits
+	}
+	if p.stream != nil {
+		return streamWidth
 	}
 	return maxColdChildren
 }

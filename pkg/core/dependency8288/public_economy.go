@@ -98,7 +98,7 @@ type economicChoice struct {
 
 func (c economicChoice) saved() int { return c.claims*rawSignatureBytes - c.proofBytes }
 func (c economicChoice) fits(remaining time.Duration) bool {
-	return c.origins > 0 && c.work > 0 && c.work <= maxColdChildren && c.cost <= remaining
+	return c.origins > 0 && c.work > 0 && c.work <= streamWidth && c.cost > 0 && c.cost <= remaining
 }
 
 // Keep the largest saving on the fee-ordered frontier. Prefer less work
@@ -187,7 +187,8 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 	units := len(work) + (len(raw)+15)/16
 	count := len(selected)
 	c := economicChoice{origins: n, claims: count, work: units}
-	if units == 0 || units > maxColdChildren {
+	stream := t.pair != nil && t.pair.stream != nil && len(direct) == 0
+	if units == 0 || units > streamWidth || units > maxColdChildren && !stream {
 		return c
 	}
 	// A verified exact hit is cheap. A strict subset always needs a prune.
@@ -214,7 +215,11 @@ func (t *publicTree) estimate(children, direct []v6.Artifact, selected map[types
 			c.covered--
 		}
 	}
-	c.cost = [...]time.Duration{0, 1250 * time.Millisecond, pairWorkEstimate, 2080 * time.Millisecond, 2650 * time.Millisecond, 3200 * time.Millisecond}[units]
+	if stream && units >= 3 {
+		c.cost = time.Duration(850+units*180) * time.Millisecond
+	} else {
+		c.cost = [...]time.Duration{0, 1250 * time.Millisecond, pairWorkEstimate, 2080 * time.Millisecond, 2650 * time.Millisecond, 3200 * time.Millisecond}[units]
+	}
 	c.proofBytes = projectedBytes(sizes, count)
 	return c
 }
@@ -320,7 +325,7 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 				return keep
 			}
 			for _, id := range o.ids {
-				if _, ok := live[id]; ok && ages[id] >= promote {
+				if _, ok := live[id]; ok && (ages[id] >= promote || r.StreamingPublic()) {
 					wait[w] = max(wait[w], ages[id])
 					oldest = max(oldest, ages[id])
 				}

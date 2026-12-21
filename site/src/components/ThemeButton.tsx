@@ -1,47 +1,32 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { THEME_KEY } from '@/lib/theme';
 
-/** Follows the system setting until the reader picks a theme; the choice is remembered. It
- *  watches <html> so its label stays right if the theme changes another way. */
-export function ThemeButton() {
-  const [next, setNext] = useState<'light' | 'dark' | null>(null);
-
-  useEffect(() => {
-    const system = window.matchMedia('(prefers-color-scheme: light)');
-    const sync = () => {
-      const current = document.documentElement.dataset.theme ?? (system.matches ? 'light' : 'dark');
-      setNext(current === 'light' ? 'dark' : 'light');
-    };
-    sync();
-    system.addEventListener('change', sync);
-    const watch = new MutationObserver(sync);
-    watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => {
-      system.removeEventListener('change', sync);
-      watch.disconnect();
-    };
-  }, []);
-
-  // Without script the button would do nothing, so it only appears once mounted.
-  if (!next) return null;
+/** Match PQ Tracker's dark default and honor the reader's stored choice before paint. */
+export function ThemeButton({ disabled }: { disabled: boolean }) {
   return (
     <button
       type="button"
-      className="btn ghost theme"
-      aria-label={`Switch to the ${next} theme`}
+      className="btn theme"
+      disabled={disabled}
       onClick={() => {
-        document.documentElement.dataset.theme = next;
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+        root.dataset.theme = next;
         try {
           localStorage.setItem(THEME_KEY, next);
         } catch {
-          // Storage can be unavailable; the switch still works for this visit.
+          // Private browsing may prevent storage. The current page still switches.
         }
       }}
     >
       <i aria-hidden="true" />
-      {next === 'light' ? 'Light' : 'Dark'}
+      <span className="to-light">
+        <span className="sr-only">Switch to </span>Light
+      </span>
+      <span className="to-dark">
+        <span className="sr-only">Switch to </span>Dark
+      </span>
     </button>
   );
 }

@@ -20,7 +20,7 @@ export const MENU = [
   { href: '/pq-roadmap/', label: 'PQ notes' },
 ] as const;
 
-/** Page name for the crumb next to the logo, from the path and the names of EIPs and chains. */
+/** Build the breadcrumb for individual tracker entries. */
 function crumb(path: string, names: Record<string, string>): { label: string; href?: string }[] {
   const parts = path.split('/').filter(Boolean);
   if (!parts.length) return [];
@@ -44,10 +44,13 @@ export function SiteHeader({
 }) {
   const path = usePathname() ?? '/';
   const router = useRouter();
+  const [ready, setReady] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [q, setQ] = useState('');
   const [pick, setPick] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -57,20 +60,43 @@ export function SiteHeader({
     setSearch(false);
   }, [path]);
 
+  useEffect(() => {
+    if (!menu) return;
+    const panel = document.getElementById('site-menu');
+    panel?.querySelector('a')?.focus();
+    function dismiss(event: Event) {
+      const target = event.target as Node;
+      if (!panel?.contains(target) && !menuButton.current?.contains(target)) setMenu(false);
+    }
+    document.addEventListener('pointerdown', dismiss);
+    document.addEventListener('focusin', dismiss);
+    return () => {
+      document.removeEventListener('pointerdown', dismiss);
+      document.removeEventListener('focusin', dismiss);
+    };
+  }, [menu]);
+
   // Cmd/Ctrl-K or "/" opens search; Escape closes whatever is open.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement | null)?.closest('input, textarea, select');
       if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
         e.preventDefault();
-        opener.current = document.activeElement as HTMLElement | null;
+        if (dialog.current?.open) return;
+        opener.current =
+          menuButton.current?.getAttribute('aria-expanded') === 'true'
+            ? menuButton.current
+            : (document.activeElement as HTMLElement | null);
+        setMenu(false);
         setSearch(true);
       } else if (e.key === 'Escape') {
         setSearch(false);
+        if (menuButton.current?.getAttribute('aria-expanded') === 'true') menuButton.current.focus();
         setMenu(false);
       }
     };
     document.addEventListener('keydown', onKey);
+    setReady(true);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
@@ -78,10 +104,13 @@ export function SiteHeader({
     if (search) {
       setQ('');
       setPick(0);
+      const panel = dialog.current;
+      panel?.showModal();
       input.current?.focus();
       const overflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       return () => {
+        panel?.close();
         document.body.style.overflow = overflow;
         opener.current?.focus();
       };
@@ -103,6 +132,11 @@ export function SiteHeader({
     return scored.slice(0, 20).map((x) => x.i);
   }, [q, items]);
 
+  useEffect(() => {
+    if (search)
+      document.getElementById('sr-' + pick)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  }, [pick, q, search]);
+
   const go = (href: string) => {
     setSearch(false);
     router.push(href);
@@ -113,31 +147,67 @@ export function SiteHeader({
   return (
     <>
       <header className="bar site-bar">
-        <div className="bar-in">
+        <div className="bar-in wrap">
           <Link className="mark" href="/">
             <i aria-hidden="true" />
             ETH2030
           </Link>
-          <span className="crumb" aria-label="You are here">
-            {trail.map((t) => (
-              <span key={t.label}>{t.href ? <Link href={t.href}>{t.label}</Link> : t.label}</span>
-            ))}
-          </span>
+          <nav
+            id="site-menu"
+            className="menu"
+            data-open={menu}
+            onClick={() => setMenu(false)}
+            aria-label="Site"
+          >
+            <div className="menu-in">
+              <Link href="/" aria-current={path === '/' ? 'page' : undefined}>
+                Home
+              </Link>
+              {MENU.map((m) => (
+                <Link key={m.href} href={m.href} aria-current={path.startsWith(m.href) ? 'page' : undefined}>
+                  {m.label}
+                </Link>
+              ))}
+              <a href={github} target="_blank" rel="noopener noreferrer">
+                GitHub ↗
+              </a>
+              <a href={docs} target="_blank" rel="noopener noreferrer">
+                Docs ↗
+              </a>
+            </div>
+          </nav>
           <button
             type="button"
-            className="btn ghost search-btn"
+            className="btn search-btn"
+            disabled={!ready}
             onClick={(e) => {
+              setMenu(false);
               opener.current = e.currentTarget;
               setSearch(true);
             }}
-            aria-label="Search (Ctrl K)"
+            aria-label="Search ⌘K"
+            aria-keyshortcuts="Meta+k Control+k /"
           >
-            Search <kbd>⌘K</kbd>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 20 20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="6" />
+              <path d="m13 13 5 5" />
+            </svg>
+            <span>Search</span> <kbd>⌘K</kbd>
           </button>
-          <ThemeButton />
+          <ThemeButton disabled={!ready} />
           <button
             type="button"
-            className="btn ghost"
+            ref={menuButton}
+            className="btn menu-btn"
+            disabled={!ready}
             aria-expanded={menu}
             aria-controls="site-menu"
             onClick={() => setMenu((v) => !v)}
@@ -145,61 +215,64 @@ export function SiteHeader({
             Menu
           </button>
         </div>
-        <nav id="site-menu" className="menu" hidden={!menu} aria-label="Site">
-          <div className="menu-in">
-            <Link href="/" aria-current={path === '/' ? 'page' : undefined}>
-              Home
-            </Link>
-            {MENU.map((m) => (
-              <Link key={m.href} href={m.href} aria-current={path.startsWith(m.href) ? 'page' : undefined}>
-                {m.label}
-              </Link>
-            ))}
-            <a href={github} target="_blank" rel="noopener noreferrer">
-              GitHub ↗
-            </a>
-            <a href={docs} target="_blank" rel="noopener noreferrer">
-              Docs ↗
-            </a>
-          </div>
-        </nav>
       </header>
+      {trail.length > 1 && (
+        <span className="crumb wrap" aria-label="You are here">
+          {trail.map((t) => (
+            <span key={t.label}>{t.href ? <Link href={t.href}>{t.label}</Link> : t.label}</span>
+          ))}
+        </span>
+      )}
 
       {search && (
-        <div className="dlg search" onClick={() => setSearch(false)}>
-          <div
-            className="search-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Search"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <input
-              ref={input}
-              className="field"
-              type="search"
-              value={q}
-              placeholder="Search pages, EIPs and chains"
-              aria-label="Search"
-              aria-controls="search-results"
-              aria-activedescendant={results[pick] ? `sr-${pick}` : undefined}
-              onChange={(e) => {
-                setQ(e.target.value);
-                setPick(0);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowDown') {
-                  e.preventDefault();
-                  setPick((p) => Math.min(p + 1, results.length - 1));
-                } else if (e.key === 'ArrowUp') {
-                  e.preventDefault();
-                  setPick((p) => Math.max(p - 1, 0));
-                } else if (e.key === 'Enter' && results[pick]) {
-                  e.preventDefault();
-                  go(results[pick].href);
-                }
-              }}
-            />
+        <dialog
+          ref={dialog}
+          className="search"
+          aria-label="Search"
+          onCancel={() => setSearch(false)}
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setSearch(false);
+          }}
+        >
+          <div className="search-panel">
+            <div className="search-line">
+              <input
+                ref={input}
+                className="field"
+                type="search"
+                value={q}
+                placeholder="Search pages and EIPs"
+                role="combobox"
+                aria-expanded="true"
+                aria-label="Search"
+                aria-controls="search-results"
+                aria-activedescendant={results[pick] ? `sr-${pick}` : undefined}
+                onChange={(e) => {
+                  setQ(e.target.value);
+                  setPick(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    setPick((p) => Math.max(0, Math.min(p + 1, results.length - 1)));
+                  } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    setPick((p) => Math.max(p - 1, 0));
+                  } else if (e.key === 'Enter' && results[pick]) {
+                    e.preventDefault();
+                    go(results[pick].href);
+                  }
+                }}
+              />
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setSearch(false)}
+                aria-label="Close search"
+              >
+                ×
+              </button>
+            </div>
             <ul id="search-results" className="results" role="listbox" aria-label="Results">
               {results.length === 0 && <li className="none">Nothing found.</li>}
               {results.map((r, n) => (
@@ -208,7 +281,7 @@ export function SiteHeader({
                   id={`sr-${n}`}
                   role="option"
                   aria-selected={n === pick}
-                  onMouseEnter={() => setPick(n)}
+                  onMouseMove={() => setPick(n)}
                   onClick={() => go(r.href)}
                 >
                   <span className="lk">{r.kind}</span>
@@ -221,7 +294,7 @@ export function SiteHeader({
             </ul>
             <p className="search-key">Arrow keys to move, Enter to open, Esc to close.</p>
           </div>
-        </div>
+        </dialog>
       )}
     </>
   );

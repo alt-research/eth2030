@@ -4,13 +4,13 @@ import { gettingStartedCommands } from '@/lib/data';
 
 export default function GettingStarted() {
   return (
-    <section id="getting-started" className="py-20 md:py-28 px-4">
+    <section id="getting-started" className="getting-started">
       <SectionHeading
         title="Getting Started"
         subtitle="Build and explore the code"
       />
 
-      <div className="max-w-6xl mx-auto">
+      <div className="setup">
         <TerminalBlock commands={gettingStartedCommands} />
 
         <div className="mt-6 text-sm text-eth-dim">

@@ -1,289 +1,196 @@
 'use client';
-import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
-import { useMemo, useState } from 'react';
+
+import { useState } from 'react';
 import Link from 'next/link';
+import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
+import PageHeading from '@/components/ui/PageHeading';
 import {
   EIPS,
-  FORKS,
   NORTH_STARS,
   STATUS_META,
   LAYER_COLORS,
-  tint,
   STRAWMAP_REVISION,
   entriesByFork,
-  type Layer,
+  type EipEntry,
   type Status,
 } from '@/data/eips';
+import { allEntries, filterEntries } from '@/lib/filterEntries';
+import { roadmapProgress } from '@/lib/roadmap';
+import styles from './tracker.module.css';
 
-type LayerFilter = Layer | 'all';
-type StatusFilter = Status | 'all';
+const layers = ['all', 'CL', 'DL', 'EL', 'cross'] as const;
+const statuses = Object.keys(STATUS_META) as Status[];
+const inventory = entriesByFork();
+const eipCount = EIPS.filter((e) => e.number !== null).length;
+const totals = statuses.map((status) => ({ status, count: EIPS.filter((e) => e.status === status).length }));
+const core = roadmapProgress('glamsterdam');
 
-const LAYERS: LayerFilter[] = ['all', 'CL', 'DL', 'EL', 'cross'];
-const STATUSES: StatusFilter[] = ['all', 'complete', 'substantial', 'functional', 'referenced', 'partial', 'planned'];
-
-function StatusBadge({ status }: { status: Status }) {
-  const meta = STATUS_META[status];
+function EntryRow({ entry: e }: { entry: EipEntry }) {
+  const meta = STATUS_META[e.status];
+  const position = e.strawmap;
   return (
-    <span
-      className="inline-block rounded border px-1.5 py-0.5 text-[10px] font-bold tracking-wider"
-      style={{ color: meta.color, borderColor: meta.border, background: tint(meta.color, 7) }}
-    >
-      {meta.label}
-    </span>
-  );
-}
-
-function StrawmapTags({
-  tag,
-  headliner,
-  offchain,
-  crossLayer,
-}: {
-  tag?: 'SFI' | 'CFI' | 'EIP';
-  headliner?: boolean;
-  offchain?: boolean;
-  crossLayer?: boolean;
-}) {
-  return (
-    <span className="inline-flex flex-wrap gap-1">
-      {headliner && (
-        <span className="rounded border border-eth-purple/50 bg-eth-purple/10 px-1.5 py-0.5 text-[10px] font-bold text-eth-purple">
-          ★ HEADLINER
-        </span>
-      )}
-      {tag && (
-        <span className="rounded border border-eth-teal/40 bg-eth-teal/10 px-1.5 py-0.5 text-[10px] font-bold text-eth-teal">
-          {tag}
-        </span>
-      )}
-      {crossLayer && (
-        <span className="rounded border border-eth-pink/40 bg-eth-pink/10 px-1.5 py-0.5 text-[10px] text-eth-pink">
-          cross-layer
-        </span>
-      )}
-      {offchain && (
-        <span className="rounded border border-eth-dim/40 bg-eth-dim/10 px-1.5 py-0.5 text-[10px] text-eth-dim">
-          offchain
-        </span>
-      )}
-    </span>
-  );
-}
-
-function EipCard({ id }: { id: string }) {
-  const e = EIPS.find((x) => x.id === id)!;
-  const layerColor = LAYER_COLORS[e.layer];
-  return (
-    <Link
-      href={`/eips/${e.id}`}
-      className="group block rounded-lg border border-eth-purple/20 bg-eth-surface p-4 transition-all hover:border-eth-purple/50 hover:shadow-[0_0_14px_#8c8dfc33]"
-    >
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          {e.number !== null ? (
-            <span className="text-sm font-bold" style={{ color: layerColor }}>
-              EIP-{e.number}
-            </span>
-          ) : (
-            <span className="text-[10px] font-bold uppercase tracking-wider text-eth-dim">feature</span>
-          )}
-          <span
-            className="rounded px-1.5 py-0.5 text-[10px] font-bold"
-            style={{ color: layerColor, background: tint(layerColor, 9) }}
-          >
-            {e.layer}
-          </span>
+    <Link className={styles.row} href={`/eips/${e.id}/`}>
+      <span className={styles.id}>{e.number !== null ? `EIP-${e.number}` : 'feature'}</span>
+      <span className={styles.layer} style={{ color: LAYER_COLORS[e.layer] }}>
+        {e.layer}
+      </span>
+      <div className={styles.name}>
+        <strong>{e.title}</strong>
+        <div className={styles.tags}>
+          {position?.headliner && <span className={styles.headliner}>★ HEADLINER</span>}
+          {position?.tag && <span>{position.tag}</span>}
+          {position?.crossLayer && <span>cross-layer</span>}
+          {position?.offchain && <span>offchain</span>}
+          {e.priority && <span className="text-eth-pink">GAP PRIORITY: {e.priority}</span>}
         </div>
-        <StatusBadge status={e.status} />
       </div>
-      <div className="mb-2 text-sm font-semibold text-eth-text group-hover:text-eth-purple">{e.title}</div>
-      {e.strawmap && (
-        <div className="mb-2">
-          <StrawmapTags {...e.strawmap} />
-        </div>
-      )}
-      {e.completeness !== undefined && (
-        <div className="mt-2">
-          <div className="flex items-center justify-between text-[10px] text-eth-dim">
-            <span>spec completeness</span>
-            <span>{e.completeness}%</span>
-          </div>
-          <div className="mt-1 h-1 w-full rounded-full bg-eth-dim/20">
-            <div
-              className="h-1 rounded-full"
-              style={{ width: `${e.completeness}%`, background: STATUS_META[e.status].color }}
-            />
-          </div>
-        </div>
-      )}
-      {e.priority && (
-        <div className="mt-2 text-[10px] font-bold text-eth-pink">GAP PRIORITY: {e.priority}</div>
-      )}
+      <div className={styles.status} style={{ color: meta.color }}>
+        {meta.label}
+        {e.completeness !== undefined && (
+          <>
+            <small>spec completeness {e.completeness}%</small>
+            <div className={styles.meter}>
+              <i style={{ width: `${e.completeness}%` }} />
+            </div>
+          </>
+        )}
+      </div>
+      <span className={styles.arrow} aria-hidden="true">
+        →
+      </span>
     </Link>
   );
 }
 
 export default function EipTracker() {
-  const [layerFilter, setLayerFilter] = useState<LayerFilter>('all');
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-
-  const groups = useMemo(() => {
-    return entriesByFork()
-      .map(({ fork, entries }) => ({
-        fork,
-        entries: entries.filter(
-          (e) =>
-            (layerFilter === 'all' || e.layer === layerFilter) &&
-            (statusFilter === 'all' || e.status === statusFilter),
-        ),
-      }))
-      .filter((g) => g.entries.length > 0);
-  }, [layerFilter, statusFilter]);
-
-  const stats = useMemo(() => {
-    const eipCount = EIPS.filter((e) => e.number !== null).length;
-    const featureCount = EIPS.length - eipCount;
-    const byStatus = Object.fromEntries(
-      (Object.keys(STATUS_META) as Status[]).map((s) => [s, EIPS.filter((e) => e.status === s).length]),
-    ) as Record<Status, number>;
-    return { eipCount, featureCount, byStatus };
-  }, []);
-
+  const [filters, setFilters] = useState(allEntries);
+  const groups = inventory
+    .map(({ fork, entries }) => ({ fork, entries: filterEntries(entries, filters) }))
+    .filter((group) => group.entries.length);
+  const found = groups.reduce((sum, group) => sum + group.entries.length, 0);
   return (
-    <main className="min-h-screen">
-      <section className="mx-auto max-w-7xl px-6 pt-16 pb-6">
-        <Link href="/" className="text-xs text-eth-dim hover:text-eth-purple">
-          ← ETH2030
-        </Link>
-        <h1 className="mt-4 text-3xl font-bold text-eth-text md:text-4xl">
-          EIP <span className="text-eth-purple">Progress Tracker</span>
-        </h1>
-        <p className="mt-3 max-w-3xl text-sm text-eth-dim">
+    <main className="wrap">
+      <PageHeading title="EIP Progress Tracker" label={<Link href="/">← ETH2030</Link>}>
+        <p>
           Per-EIP implementation progress in ETH2030, organized by the L1 Strawmap fork timeline
-          (strawmap.org, revision {STRAWMAP_REVISION}). Status sources: repo traceability matrix,
-          historical gap analyses, and the <code className="text-eth-purple">pkg/</code> tree. Entries and
-          percentages are historical estimates, not proof of current specification conformance;
-          <code className="text-eth-purple"> scripts/verify-eips.ts</code> checks references and paths,
-          not implementation correctness.
+          (strawmap.org, revision {STRAWMAP_REVISION}). Status sources: repo traceability matrix, historical
+          gap analyses, and the <code>pkg/</code> tree. Entries and percentages are historical estimates, not
+          proof of current specification conformance;
+          <code> scripts/verify-eips.ts</code> checks references and paths, not implementation correctness.
         </p>
-
-        <div className="mt-6"><OfficialGlamsterdamScope /></div>
-        <p className="mt-3 text-xs leading-6 text-eth-dim">The inventory below retains historical project groupings and extensions. Use the official scope above for the Glamsterdam completion denominator; later proof proposals are not assigned an official fork date.</p>
-
-        {/* North stars */}
-        <div className="mt-6 flex flex-wrap gap-2">
-          <span className="text-xs text-eth-dim">North stars:</span>
-          {NORTH_STARS.map((s) => (
-            <span
-              key={s.name}
-              className="rounded border border-eth-dim/30 bg-eth-surface px-2 py-0.5 text-xs text-eth-text"
-            >
-              <span className="text-eth-teal">★ {s.name}</span>
-              <span className="text-eth-dim"> — {s.desc}</span>
-            </span>
-          ))}
+        <a href="#filters" className="mono">
+          Filter entries ↓
+        </a>
+      </PageHeading>
+      <details className="disclosure">
+        <summary>
+          Official Glamsterdam scope · {core.counts.complete}/{core.entries.length} core EIPs
+        </summary>
+        <OfficialGlamsterdamScope />
+      </details>
+      <p className={styles.context}>
+        The inventory below retains historical project groupings and extensions. Use the official scope above
+        for the Glamsterdam completion denominator; later proof proposals are not assigned an official fork
+        date.
+      </p>
+      <div className={styles.stars}>
+        <span>North stars:</span>
+        {NORTH_STARS.map((s) => (
+          <span key={s.name}>
+            <b>★ {s.name}</b> — {s.desc}
+          </span>
+        ))}
+      </div>
+      <div className={styles.stats}>
+        <div>
+          <b>{eipCount}</b>EIPs tracked
         </div>
-
-        {/* Stats */}
-        <div className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-9">
-          <div className="rounded-lg border border-eth-purple/20 bg-eth-surface p-3">
-            <div className="text-xl font-bold text-eth-text">{stats.eipCount}</div>
-            <div className="text-[10px] text-eth-dim">EIPs tracked</div>
-          </div>
-          <div className="rounded-lg border border-eth-purple/20 bg-eth-surface p-3">
-            <div className="text-xl font-bold text-eth-text">{stats.featureCount}</div>
-            <div className="text-[10px] text-eth-dim">roadmap features</div>
-          </div>
-          {(Object.keys(STATUS_META) as Status[]).map((s) => (
-            <div key={s} className="rounded-lg border border-eth-purple/20 bg-eth-surface p-3">
-              <div className="text-xl font-bold" style={{ color: STATUS_META[s].color }}>
-                {stats.byStatus[s]}
-              </div>
-              <div className="text-[10px] text-eth-dim">{STATUS_META[s].label.toLowerCase()}</div>
-            </div>
-          ))}
+        <div>
+          <b>{EIPS.length - eipCount}</b>roadmap features
         </div>
-
-        {/* Filters */}
-        <div className="mt-6 flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            <span className="text-xs text-eth-dim">layer</span>
-            {LAYERS.map((l) => (
-              <button
-                key={l}
-                onClick={() => setLayerFilter(l)}
-                className={`rounded border px-2 py-1 text-xs transition-colors ${
-                  layerFilter === l
-                    ? 'border-eth-purple bg-eth-purple/20 text-eth-purple'
-                    : 'border-eth-dim/30 text-eth-dim hover:text-eth-text'
-                }`}
-              >
-                {l === 'all' ? 'ALL' : l}
-              </button>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs text-eth-dim">status</span>
-            {STATUSES.map((s) => (
-              <button
-                key={s}
-                onClick={() => setStatusFilter(s)}
-                className={`rounded border px-2 py-1 text-xs transition-colors ${
-                  statusFilter === s
-                    ? 'border-eth-purple bg-eth-purple/20 text-eth-purple'
-                    : 'border-eth-dim/30 text-eth-dim hover:text-eth-text'
-                }`}
-              >
-                {s === 'all' ? 'ALL' : STATUS_META[s as Status].label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Fork jump nav */}
-        <div className="mt-4 flex flex-wrap gap-2">
-          {FORKS.map((f) => (
-            <a
-              key={f.id}
-              href={`#fork-${f.id}`}
-              className="text-xs text-eth-dim hover:text-eth-purple"
-            >
-              {f.name}
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* Fork sections */}
-      <section className="mx-auto max-w-7xl px-6 pb-24">
-        {groups.map(({ fork, entries }) => (
-          <div key={fork.id} id={`fork-${fork.id}`} className="mt-12 scroll-mt-8">
-            <div className="mb-4 flex flex-wrap items-baseline gap-3">
-              <h2 className="text-xl font-bold text-eth-text">
-                {fork.name} <span className="text-sm font-normal text-eth-dim">{fork.year}</span>
-              </h2>
-              <span className="text-xs text-eth-dim">{entries.length} items</span>
-              {fork.headliners.map((h) => (
-                <span
-                  key={h.item}
-                  className="rounded border px-1.5 py-0.5 text-[10px] font-bold"
-                  style={{ color: LAYER_COLORS[h.layer], borderColor: tint(LAYER_COLORS[h.layer], 33) }}
-                >
-                  ★ {h.layer} headliner: {h.item}
-                </span>
-              ))}
-            </div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {entries.map((e) => (
-                <EipCard key={e.id} id={e.id} />
-              ))}
-            </div>
+        {totals.map(({ status, count }) => (
+          <div key={status}>
+            <b style={{ color: STATUS_META[status].color }}>{count}</b>
+            {STATUS_META[status].label.toLowerCase()}
           </div>
         ))}
-        {groups.length === 0 && (
-          <div className="mt-16 text-center text-sm text-eth-dim">No entries match the filters.</div>
-        )}
+      </div>
+      <section id="filters" className={styles.filters} aria-label="Filter entries">
+        <div className={styles.controls}>
+          <input
+            type="search"
+            aria-label="Filter by number or title"
+            placeholder="Find an EIP or feature"
+            value={filters.query}
+            onChange={(event) => setFilters({ ...filters, query: event.target.value })}
+          />
+          <div role="group" aria-label="Layer">
+            <span>Layer</span>
+            {layers.map((layer) => (
+              <button
+                key={layer}
+                aria-pressed={filters.layer === layer}
+                onClick={() => setFilters({ ...filters, layer })}
+              >
+                {layer === 'all' ? 'ALL' : layer}
+              </button>
+            ))}
+          </div>
+          <output>
+            {found} / {EIPS.length} items
+          </output>
+          <button
+            disabled={!filters.query && filters.status === 'all' && filters.layer === 'all'}
+            onClick={() => setFilters(allEntries)}
+          >
+            Reset
+          </button>
+        </div>
+        <div role="group" aria-label="Status">
+          <span>Status</span>
+          <button
+            aria-pressed={filters.status === 'all'}
+            onClick={() => setFilters({ ...filters, status: 'all' })}
+          >
+            ALL
+          </button>
+          {statuses.map((status) => (
+            <button
+              key={status}
+              aria-pressed={filters.status === status}
+              onClick={() => setFilters({ ...filters, status })}
+            >
+              {STATUS_META[status].label}
+            </button>
+          ))}
+        </div>
       </section>
+      <nav className="fork-links" aria-label="Jump to fork">
+        {groups.map(({ fork }) => (
+          <a key={fork.id} href={`#fork-${fork.id}`}>
+            {fork.name} ↓
+          </a>
+        ))}
+      </nav>
+      {groups.map(({ fork, entries }) => (
+        <section key={fork.id} id={`fork-${fork.id}`} className={styles.fork}>
+          <header>
+            <h2 className="display">{fork.name}</h2>
+            <span>{fork.year}</span>
+            <span>{entries.length} items</span>
+            {fork.headliners.map((h) => (
+              <span key={h.item} style={{ color: LAYER_COLORS[h.layer] }}>
+                ★ {h.layer} headliner: {h.item}
+              </span>
+            ))}
+            <a href="#filters">Filters ↑</a>
+          </header>
+          {entries.map((e) => (
+            <EntryRow key={e.id} entry={e} />
+          ))}
+        </section>
+      ))}
+      {!groups.length && <p className="py-8">No entries match the filters.</p>}
     </main>
   );
 }

@@ -1,45 +1,36 @@
-/* Homepage roadmap: one panel per upgrade, with the share of entries labelled Complete as a
-   number and a meter, then the open work. Same look as the tracker cards. */
-.section { padding: 4.8rem 16px 0; }
-.wrap { max-width: 72rem; margin: 0 auto; }
-.intro { display: flex; align-items: end; justify-content: space-between; gap: 1rem 1.5rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
-.intro p { max-width: 44rem; font-size: 1.02rem; line-height: 1.55; color: var(--fg-2); }
-.detailLink { flex: none; font-size: .86rem; font-weight: 700; border: 1px solid var(--line-2); border-radius: 999px; padding: .45rem .95rem; text-decoration: none; }
-.detailLink:hover { border-color: var(--fg-2); color: var(--lilac); }
-.detailLink span { margin-left: .3rem; color: var(--fg-3); }
-
-.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: .8rem; }
-.card { min-width: 0; display: flex; flex-direction: column; padding: 1.15rem 1.25rem 1rem; background: var(--panel); border-top: 3px solid var(--lilac); border-radius: 0 0 14px 14px; text-decoration: none; color: inherit; }
-.card:hover h3 { color: var(--lilac); }
-.card:focus-visible, .detailLink:focus-visible { outline: 2px solid var(--lilac); outline-offset: 2px; }
-.cardHead { display: flex; align-items: center; gap: .7rem; }
-.glyph { display: grid; place-items: center; flex: none; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--tint); color: var(--lilac); font-size: .9rem; font-weight: 700; }
-.phaseIndex { color: var(--fg-3); font-size: .7rem; font-weight: 700; letter-spacing: .06em; }
-.cardHead h3 { font-size: 1.2rem; font-weight: 700; line-height: 1.2; margin-top: .1rem; }
-.arrow { color: var(--fg-3); margin-left: auto; }
-
-.progress { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .55rem 1rem; margin: 1rem 0 .9rem; }
-.progress::after { content: ""; grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--lilac) calc(var(--complete-pct) * 1%), var(--off) 0); }
-.ring strong { display: flex; align-items: baseline; font-size: 2.3rem; line-height: 1; font-weight: 700; letter-spacing: -.02em; }
-.ring small { font-size: 1rem; margin-left: .1rem; color: var(--fg-2); }
-.progressText { display: flex; flex-direction: column; gap: .1rem; }
-.progressText > span { color: var(--fg-3); font-size: .68rem; font-weight: 700; letter-spacing: .06em; }
-.progressText strong { font-size: 1.05rem; line-height: 1.2; }
-.progressText i { color: var(--fg-3); font-style: normal; }
-.progressText small { color: var(--fg-2); font-size: .8rem; }
-
-.pendingTitle { display: flex; justify-content: space-between; gap: .5rem; border-top: 1px solid var(--line); padding-top: .7rem; font-size: .68rem; font-weight: 700; letter-spacing: .06em; color: var(--fg-3); }
-.pendingTitle span:last-child { color: var(--fg-2); font-weight: 400; }
-.pending { flex: 1; margin-top: .3rem; }
-.pendingRow { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; padding: .4rem 0; font-size: .88rem; line-height: 1.35; border-bottom: 1px solid var(--line); }
-.pendingRow span:last-child { color: var(--fg-2); font-size: .76rem; text-align: right; flex: none; }
-.empty { font-size: .86rem; color: var(--fg-2); line-height: 1.5; padding-top: .4rem; }
-.cardFooter { display: flex; justify-content: space-between; gap: .5rem; padding-top: .7rem; margin-top: .4rem; color: var(--fg-3); font-size: .74rem; font-weight: 700; letter-spacing: .04em; }
-.cardFooter span:last-child { color: var(--fg-2); }
-
-.note { color: var(--fg-3); font-size: .86rem; line-height: 1.6; margin-top: 1.2rem; max-width: 56rem; }
-.note a, .secondary a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--lilac); text-underline-offset: .2em; }
-.secondary { display: flex; flex-wrap: wrap; gap: .4rem .9rem; color: var(--fg-3); font-size: .92rem; margin-top: .9rem; }
-
-@media (max-width: 900px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 600px) { .section { padding-top: 3.6rem; } .cards { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; } }
+.intro, .cardHead, .pendingTitle, .pendingRow, .cardFooter, .secondary {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:.7rem;
+}
+.intro { flex-wrap:wrap; margin-bottom:1.5rem; color:var(--fg-2) }
+.intro p { max-width:72ch }
+.detailLink { color:var(--result); border:1px solid var(--line-2); padding:.65rem 1rem; font-size:.9rem }
+.detailLink:hover { border-color:currentColor }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:1.5rem; border-top:2px solid; border-left:1px solid var(--line) }
+.card { display:flex; flex-direction:column; padding:var(--inset); border:solid var(--line); border-width:0 1px 1px 0 }
+.card:hover { background:var(--panel) }
+.card:hover h3 { color:var(--result) }
+.cardHead { justify-content:start; align-items:center }
+.glyph { width:3.3rem; height:3.3rem; display:grid; place-items:center; font:700 2rem/1 var(--display); color:var(--carbon); background:var(--yellow) }
+.phaseIndex,.pendingTitle,.progressText > span,.cardFooter { font:.72rem/1.4 var(--mono); color:var(--fg-3) }
+.cardHead h3 { font:700 2.1rem/1 var(--display); text-transform:uppercase }
+.arrow { margin-left:auto; align-self:flex-start; font-size:1.35rem }
+.progress { display:grid; grid-template-columns:1fr 1.8fr; align-items:center; gap:.8rem; margin-block:1.35rem }
+.progress::after { content:''; grid-column:1/-1; height:.6rem; background:linear-gradient(90deg,var(--result) calc(var(--complete-pct)*1%),var(--line) 0); mask:repeating-linear-gradient(90deg,black 0 calc(5% - 2px), transparent 0 5%) }
+.ring { font:700 3.35rem/1 var(--display); color:var(--result) }
+.ring small { font-size:.55em }
+.progressText { display:flex; flex-direction:column }
+.progressText i { color:var(--fg-3); font-style:normal }
+.progressText small { color:var(--fg-2) }
+.pendingTitle { padding-bottom:.4rem; border-bottom:1px solid var(--line) }
+.pending { flex:1; margin-bottom:1rem }
+.pendingRow { font-size:.92rem; line-height:1.4; padding:.5rem 0; border-bottom:1px solid var(--line) }
+.pendingRow span:last-child { font-size:.8rem; color:var(--fg-2) }
+.empty, .note { color:var(--fg-3); font-size:.92rem; margin-top:1rem }
+.cardFooter span:last-child,.note a,.secondary a { color:var(--result) }
+.secondary { flex-wrap:wrap; justify-content:start; margin-top:.75rem; font-size:.94rem }
+.note a,.secondary a { text-decoration:underline; text-underline-offset:.2em }
+@media(max-width:980px){ .cards {grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media(max-width:640px){ .cards {grid-template-columns:1fr} }

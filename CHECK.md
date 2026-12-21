@@ -1,9 +1,9 @@
 ## 2026-12-21: ETH2030 site redesign
 
-- [ ] Compare the local PQ Tracker typography, grid, themes and navigation in Chrome.
-- [ ] Rebuild the shared shell, homepage, roadmap, EIP index and details, research notes and policies. Preserve ETH2030 content, sources and counts.
-- [ ] Check keyboard, touch, reduced motion, theme persistence and deep links in Chrome.
-- [ ] Run production build, export checks and UI tests. Record results in STATUS.md.
+- [x] Compare the local PQ Tracker typography, grid, themes and navigation in Chrome.
+- [x] Rebuild the shared shell, homepage, roadmap, EIP index and details, research notes and policies. Preserve ETH2030 content, sources and counts.
+- [x] Check keyboard, touch, reduced motion, theme persistence and deep links in Chrome.
+- [x] Run production build, export checks and UI tests. Record results in STATUS.md.
 
 ## EIP-8288 master integration (2026-12-21)
 

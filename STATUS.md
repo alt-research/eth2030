@@ -1,3 +1,19 @@
+## ETH2030 frontend redesign (2026-12-21)
+
+Rebuilt the site with the local PQ Tracker grid, type and palette. The homepage
+adds a pausable Ethereum illustration and segmented upgrade meters. The roadmap
+links mapped nodes to the tracker, which now combines text, layer and status
+filters. Dark is the default and saved theme choices still apply. No execution
+client code, tracker data, review dates or protocol settings changed.
+
+Node 22 production build, the export evidence checks and three filter tests
+passed. Compared the original and new exports across 155 content pages. All
+original main-text word counts were retained or increased and no original link
+target was lost. Local Chrome checks covered keyboard and touch navigation,
+search, theme persistence, motion preferences, deep links and command copying.
+Checked 149 detail pages at 320, 768 and 1280 pixels. Sampled nine routes with
+axe in both themes and checked layout at eleven widths. Verification was local.
+
 ## Public8288 alignment with master (2026-12-21)
 
 [PR 209 qualification and limitations](docs/reviews/pr-209/STATUS.md) · [Execution receipt](docs/reviews/pr-209/RECEIPT.json). After #210, a race in the shared finality pipeline was reproduced and fixed at `f9f33156`. The main default and race suites and the nested PQ module passed on that source. The previous reports and open public release gates remain documented. The Public8288 profile remains opt-in.

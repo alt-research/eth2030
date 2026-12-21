@@ -1,3 +1,14 @@
+## ETH2030 missing-page redesign (2026-12-21)
+
+Centered the 404 illustration and added direct links to the homepage and EIP
+index. The Ethereum dial has a short entrance animation and respects reduced
+motion. Unknown nested URLs now match the static error header during hydration.
+
+The Node 22 build, export assertions and three filter tests passed. Chrome
+checks covered twelve viewport sizes, both themes, keyboard and touch links,
+reduced motion, and simulated HTTP 404 responses under multiple paths.
+Valid tracker breadcrumbs and navigation still passed. Verified locally.
+
 ## ETH2030 frontend redesign (2026-12-21)
 
 Rebuilt the site with the local PQ Tracker grid, type and palette. The homepage

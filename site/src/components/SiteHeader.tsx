@@ -20,17 +20,6 @@ export const MENU = [
   { href: '/pq-roadmap/', label: 'PQ notes' },
 ] as const;
 
-/** Build the breadcrumb for individual tracker entries. */
-function crumb(path: string, names: Record<string, string>): { label: string; href?: string }[] {
-  const parts = path.split('/').filter(Boolean);
-  if (!parts.length) return [];
-  const section = MENU.find((m) => m.href === `/${parts[0]}/`);
-  const first = { label: section?.label ?? names[parts[0]] ?? parts[0], href: `/${parts[0]}/` };
-  if (parts.length === 1) return [{ label: first.label }];
-  const key = parts.join('/');
-  return [first, { label: names[key] ?? parts[parts.length - 1] }];
-}
-
 export function SiteHeader({
   items,
   names,
@@ -142,7 +131,10 @@ export function SiteHeader({
     router.push(href);
   };
 
-  const trail = crumb(path, names);
+  // GitHub Pages serves the same static 404 at any depth. Unknown URLs must
+  // match the exported header, even when they start with a valid section.
+  const key = path.split('/').filter(Boolean).join('/');
+  const entry = key.startsWith('eips/') ? names[key] : undefined;
 
   return (
     <>
@@ -164,7 +156,11 @@ export function SiteHeader({
                 Home
               </Link>
               {MENU.map((m) => (
-                <Link key={m.href} href={m.href} aria-current={path.startsWith(m.href) ? 'page' : undefined}>
+                <Link
+                  key={m.href}
+                  href={m.href}
+                  aria-current={`/${key}/` === m.href || (entry && m.href === '/eips/') ? 'page' : undefined}
+                >
                   {m.label}
                 </Link>
               ))}
@@ -216,11 +212,12 @@ export function SiteHeader({
           </button>
         </div>
       </header>
-      {trail.length > 1 && (
+      {entry && (
         <span className="crumb wrap" aria-label="You are here">
-          {trail.map((t) => (
-            <span key={t.label}>{t.href ? <Link href={t.href}>{t.label}</Link> : t.label}</span>
-          ))}
+          <span>
+            <Link href="/eips/">EIPs</Link>
+          </span>
+          <span>{entry}</span>
         </span>
       )}
 

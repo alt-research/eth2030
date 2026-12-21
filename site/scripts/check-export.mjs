@@ -6,6 +6,14 @@ const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8')
 const pq = readFileSync(new URL('../out/pq-roadmap/index.html', import.meta.url), 'utf8');
 const tracker = readFileSync(new URL('../out/eips/index.html', import.meta.url), 'utf8');
 const roadmap = readFileSync(new URL('../out/roadmap/index.html', import.meta.url), 'utf8');
+// GitHub Pages serves 404.html at the original URL, so recovery links must be root-relative.
+const missingPage = readFileSync(new URL('../out/404.html', import.meta.url), 'utf8');
+const missingMain = missingPage.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+assert.ok(missingMain, 'Missing 404 page content');
+assert.match(missingMain, /<h1\b[^>]*>.*?404.*?Page not found<\/h1>/s);
+assert.match(missingMain, /href="\/"/);
+assert.match(missingMain, /href="\/eips\/"/);
+
 // Published measurements are checked against retained source-specific inputs.
 const recordPath = 'docs/reviews/glamsterdam-postmerge-20261121/RESULTS.json';
 const readRecord = path => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));

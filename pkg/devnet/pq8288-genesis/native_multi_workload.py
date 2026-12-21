@@ -187,8 +187,8 @@ def run_case(c, name, mode, mixed=False):
     return result
 
 
-def run(root,timeout):
-    c=workload.Campaign(root,timeout)
+def run(root,timeout,run_id=None):
+    c=workload.Campaign(root,timeout,run_id)
     report={'profile':native.PROFILE,'sdk':native.SDK,'cases':[
         run_case(c,'multi-mode0-two-claim',0),run_case(c,'multi-mode1-two-claim',1),
         run_case(c,'multi-mode1-two-claim-inline',1,True)],
@@ -202,9 +202,10 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root',type=Path,required=True)
     parser.add_argument('--timeout',type=int,default=600)
+    parser.add_argument('--run-id',help='independent evidence namespace shared with the corresponding workload run')
     args=parser.parse_args()
     if not 60 <= args.timeout <= 3600:parser.error('timeout must be60..3600 seconds')
-    result=run(args.root.resolve(),args.timeout)
+    result=run(args.root.resolve(),args.timeout,args.run_id)
     print(json.dumps({'cases':len(result['cases']),'multi_dependency_functional_gate_passed':True}))
 
 

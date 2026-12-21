@@ -1,9 +1,9 @@
 import officialScope from '@/data/official-glamsterdam.json';
 import type { Metadata } from 'next';
+import { Fragment } from 'react';
 import { GITHUB_URL } from '@/lib/constants';
 import { developmentSnapshot } from '@/lib/data';
 import Link from 'next/link';
-import PageHeading from '@/components/ui/PageHeading';
 import styles from './entry.module.css';
 import { notFound } from 'next/navigation';
 import { EIPS, STATUS_META, LAYER_COLORS, forkByName, getEntry, STRAWMAP_REVISION } from '@/data/eips';
@@ -41,13 +41,23 @@ function Section({
   );
 }
 
+// Prefer path and constant separators on narrow screens without inserting copyable spaces.
+function breakable(text: string) {
+  return text.split(/(?<=[/_])(?=\w)/).map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && <wbr />}
+      {part}
+    </Fragment>
+  ));
+}
+
 function FileList({ files, empty }: { files: string[]; empty: string }) {
   if (files.length === 0) return <div className="text-sm text-eth-dim">{empty}</div>;
   return (
-    <ul className="space-y-2">
+    <ul className={styles.files}>
       {files.map((f) => (
-        <li key={f} className="font-mono text-sm text-eth-dim">
-          pkg/{f}
+        <li key={f} className="font-mono text-eth-dim">
+          {breakable(`pkg/${f}`)}
         </li>
       ))}
     </ul>
@@ -74,33 +84,55 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
             : null;
   const meta = STATUS_META[e.status];
   const layerColor = LAYER_COLORS[e.layer];
-  const name = e.number !== null ? `EIP-${e.number}` : 'Feature';
+  const isFeature = e.number === null;
   const related = EIPS.filter(
     (x) => x.id !== e.id && x.fork === e.fork && (x.number !== null) === (e.number !== null),
   ).slice(0, 6);
 
   return (
     <main className={`wrap ${styles.entry}`}>
-      <PageHeading
-        title={
-          <>
-            {name}
-            <span className="sr-only"> {e.title}</span>
-          </>
-        }
-        label={<Link href="/eips/">← All EIPs</Link>}
-      >
-        <div className={styles.tags}>
-          <span style={{ color: layerColor }}>{e.layer}</span>
-          <span>
-            {laterProof ? 'Later proof proposal · not officially scheduled' : `${fork.name} · ${fork.year}`}
-          </span>
-          <span style={{ color: meta.color }}>{meta.label}</span>
-          {e.priority && <span className="text-eth-pink">GAP PRIORITY {e.priority}</span>}
+      <header className={`${styles.heading} ${isFeature ? styles.feature : ''}`}>
+        <div className={`${styles.title} stripes`}>
+          <div className="mono">
+            <Link href="/eips/">← All EIPs</Link>
+            {isFeature && <span> / Feature</span>}
+          </div>
+          <h1>
+            {isFeature ? (
+              e.title.split(/(\S+-\S+)/).map((part, index) =>
+                part.includes('-') ? (
+                  <span className="inline-block max-w-full" key={index}>
+                    {part}
+                  </span>
+                ) : (
+                  part
+                ),
+              )
+            ) : (
+              <>
+                EIP-{e.number}
+                <span className="sr-only"> {e.title}</span>
+              </>
+            )}
+          </h1>
         </div>
-        <strong>{e.title}</strong>
-        {e.summary && <p>{e.summary}</p>}
-      </PageHeading>
+        <div className={styles.lead}>
+          <div className={styles.tags}>
+            <span style={{ color: layerColor }}>{e.layer}</span>
+            <span className={styles.status} style={{ color: meta.color }}>
+              {meta.label}
+            </span>
+            {e.priority && <span className="text-eth-pink">GAP PRIORITY {e.priority}</span>}
+            <span className={styles.fork}>
+              {laterProof
+                ? 'Later proof proposal · not officially scheduled'
+                : `${fork.name} · ${fork.year}`}
+            </span>
+          </div>
+          {!isFeature && <strong>{breakable(e.title)}</strong>}
+          {e.summary && <p>{e.summary}</p>}
+        </div>
+      </header>
       <div className={styles.context}>
         {scopeLabel && (
           <div
@@ -158,7 +190,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
       </div>
       {/* Spec links */}
       <Section title="Specification">
-        <div className="flex flex-wrap gap-3 text-sm">
+        <div className={styles.spec}>
           {e.specUrl && (
             <a href={e.specUrl} target="_blank" rel="noopener noreferrer" className={styles.tag}>
               {e.specUrl.replace('https://eips.ethereum.org/', 'eips.ethereum.org/')} ↗
@@ -172,11 +204,11 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
       {/* Implemented (deep analysis) */}
       {e.implemented && e.implemented.length > 0 && (
         <Section title="Implemented" accent="text-eth-teal">
-          <ul className="space-y-2">
+          <ul className={styles.checks}>
             {e.implemented.map((g) => (
               <li key={g} className="text-sm text-eth-text">
                 <span className="mr-2 text-eth-teal">✓</span>
-                {g}
+                <span>{/\S{25}/.test(g) ? breakable(g) : g}</span>
               </li>
             ))}
           </ul>
@@ -186,11 +218,11 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
       {/* Gaps */}
       {e.gaps && e.gaps.length > 0 && (
         <Section title="Known Gaps vs. Spec" accent="text-eth-pink">
-          <ul className="space-y-2">
+          <ul className={styles.checks}>
             {e.gaps.map((g) => (
               <li key={g} className="text-sm text-eth-text">
                 <span className="mr-2 text-eth-pink">✗</span>
-                {g}
+                <span>{/\S{25}/.test(g) ? breakable(g) : g}</span>
               </li>
             ))}
           </ul>
@@ -203,10 +235,10 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
             {e.verification.map((path) => (
               <li key={path}>
                 <a
-                  className="break-all text-eth-teal underline"
+                  className="text-eth-teal underline"
                   href={`${GITHUB_URL}/blob/${e.verificationRevision ?? developmentSnapshot.recordRevision}/${path}`}
                 >
-                  {path} ↗
+                  {breakable(path)} ↗
                 </a>
               </li>
             ))}

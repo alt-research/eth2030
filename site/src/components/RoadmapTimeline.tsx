@@ -15,8 +15,8 @@ export default function RoadmapTimeline() {
       <div>
         <div className={styles.intro}>
           <p>
-            Glamsterdam follows the official EIP-7773 inclusion list. Later stages retain the November 2, 2026
-            EF Strawmap planning view.
+            Glamsterdam follows the official EIP-7773 inclusion list. Later stages retain the November 2,
+            2026 EF Strawmap planning view.
           </p>
           <Link href="/roadmap/" className={styles.detailLink}>
             Explore the full roadmap <span>↗</span>
@@ -46,10 +46,21 @@ export default function RoadmapTimeline() {
                 style={{ '--complete-pct': completePercentage ?? 0 } as CSSProperties}
               >
                 <div className={styles.cardHead}>
-                  <span className={styles.glyph}>{stage.glyph}</span>
+                  <span className={styles.glyph} aria-hidden="true">
+                    {stage.glyph}
+                  </span>
                   <div>
                     <span className={styles.phaseIndex}>FORK 0{index + 1}</span>
-                    <h3>{stage.name}</h3>
+                    <h3>
+                      {stage.name === stage.glyph ? (
+                        <>
+                          <span className="sr-only">{stage.name} </span>
+                          {stage.heading}
+                        </>
+                      ) : (
+                        stage.name
+                      )}
+                    </h3>
                   </div>
                   <span className={styles.arrow}>↗</span>
                 </div>
@@ -69,7 +80,9 @@ export default function RoadmapTimeline() {
                     </strong>
                   </div>
                   <div className={styles.progressText}>
-                    <span>{stage.id === 'glamsterdam' ? 'ETH2030 IMPLEMENTATION' : 'TRACKER COMPLETE'}</span>
+                    <span>
+                      {stage.id === 'glamsterdam' ? 'ETH2030 IMPLEMENTATION' : 'TRACKER COMPLETE'}
+                    </span>
                     <strong>
                       {counts.complete} <i>/</i> {entries.length}
                     </strong>
@@ -92,7 +105,9 @@ export default function RoadmapTimeline() {
                   )}
                 </div>
                 <div className={styles.cardFooter}>
-                  <span>{unique.length > 3 ? `+${unique.length - 3} more nodes` : 'View mapped nodes'}</span>
+                  <span>
+                    {unique.length > 3 ? `+${unique.length - 3} more nodes` : 'View mapped nodes'}
+                  </span>
                   <span>FULL ROADMAP ↗</span>
                 </div>
               </Link>

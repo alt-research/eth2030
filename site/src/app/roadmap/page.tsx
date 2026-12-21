@@ -36,13 +36,15 @@ const source = 'https://strawmap.org/';
 
 function PhaseCard({ phase, index }: { phase: (typeof roadmapStages)[number]; index: number }) {
   const { entries, counts, completePercentage } = roadmapProgress(phase.id);
+  const placeholder = phase.name === phase.glyph;
   const groups = groupRoadmapNodes(entries).map((group) => ({
     name: group[0].strawmap?.item ?? group[0].title,
     layer: roadmapLayer(group[0]),
     entries: group,
   }));
   // Present an EF node even when the current project tracker has no mapping.
-  if (phase.id === 'hegota') groups.push({ name: 'cryptography specs in Lean 4', layer: 'CL', entries: [] });
+  if (phase.id === 'hegota')
+    groups.push({ name: 'cryptography specs in Lean 4', layer: 'CL', entries: [] });
   return (
     <article
       data-scope={phase.id === 'glamsterdam' ? 'official-core' : 'project-planning'}
@@ -51,20 +53,30 @@ function PhaseCard({ phase, index }: { phase: (typeof roadmapStages)[number]; in
     >
       <div className={styles.summary}>
         <div className={styles.cardHead}>
-          <div className={styles.cardCode}>{phase.glyph}</div>
+          <div className={styles.cardCode} aria-hidden="true">
+            {phase.glyph}
+          </div>
           <div className={styles.cardTitle}>
             <span className={styles.phaseIndex}>
               FORK 0{index + 1} <i />{' '}
               {phase.id === 'glamsterdam' ? 'OFFICIAL EIP-7773' : 'EF STRAWMAP · PLANNING'}
             </span>
-            <h2>{phase.name}</h2>
-            <p>{phase.heading}</p>
+            <h2>
+              {placeholder ? (
+                <>
+                  <span className="sr-only">{phase.name} </span>
+                  {phase.heading}
+                </>
+              ) : (
+                phase.name
+              )}
+            </h2>
+            {!placeholder && <p>{phase.heading}</p>}
           </div>
           <div className={styles.cardTotal}>
             <strong>{entries.length.toString().padStart(2, '0')}</strong>
             <span>
-              tracked
-              <br />
+              tracked <br />
               entries
             </span>
           </div>
@@ -142,20 +154,18 @@ function PhaseCard({ phase, index }: { phase: (typeof roadmapStages)[number]; in
                 const entry = group.entries[0];
                 return (
                   <div
-                    className={`${styles.node} ${group.entries.length > 2 ? styles.nodeDense : ''}`}
+                    className={`${styles.node} ${group.entries.length > 1 ? styles.nodeDense : ''}`}
                     key={`${group.layer}:${group.name}`}
                   >
                     <div className={styles.nodeHeading}>
                       <span>{group.name}</span>
-                      <span className={styles.nodeMeta}>
-                        {group.entries.length > 1
-                          ? `${group.entries.length} entries`
-                          : entry?.number
-                            ? `EIP-${entry.number}`
-                            : entry
-                              ? 'Research'
-                              : 'Not mapped'}
-                      </span>
+                      {group.entries.length > 1 ? (
+                        <span className={styles.nodeMeta}>{group.entries.length} entries</span>
+                      ) : (
+                        !entry?.number && (
+                          <span className={styles.nodeMeta}>{entry ? 'Research' : 'Not mapped'}</span>
+                        )
+                      )}
                     </div>
                     <div className={styles.nodeEntries}>
                       {group.entries.length === 0 && (
@@ -234,19 +244,28 @@ export default function RoadmapPage() {
           <span>01 / PROTOCOL ROADMAP</span>
           <h2>Six upgrades. One view.</h2>
           <p>
-            Glamsterdam follows the official scheduled core list; later cards retain project planning labels.
+            Glamsterdam follows the official scheduled core list; later cards retain project planning
+            labels.
           </p>
         </div>
         <a className={styles.snapshot} href="#hegota-group-e">
           <i /> HEGOTÁ A–E UPDATE <b>{hegotaQualification.reviewed}</b>
         </a>
       </div>
-      <nav className="fork-links" aria-label="Jump to upgrade">
-        {roadmapStages.map((phase) => (
-          <a key={phase.id} href={`#fork-${phase.id}`}>
-            {phase.name} ↓
-          </a>
-        ))}
+      <nav className={`fork-links ${styles.stages}`} aria-label="Jump to upgrade">
+        {roadmapStages.map((phase) => {
+          const { completePercentage } = roadmapProgress(phase.id);
+          return (
+            <a key={phase.id} href={`#fork-${phase.id}`}>
+              <span>{phase.name} ↓</span>
+              <strong>{completePercentage === null ? '—' : `${completePercentage}%`}</strong>
+              <span className="sr-only">labelled complete</span>
+              <span className={styles.meter} aria-hidden="true">
+                <i style={{ width: `${completePercentage ?? 0}%` }} />
+              </span>
+            </a>
+          );
+        })}
         <a href="#remaining-work">Remaining work ↓</a>
       </nav>
       <section aria-label="Ethereum roadmap upgrades">
@@ -261,10 +280,10 @@ export default function RoadmapPage() {
         <p>
           Glamsterdam counts ETH2030 entries labelled <strong>Complete</strong> against the twenty core EIPs
           scheduled in <a href={officialScope.source}>EIP-7773</a>. Networking and informational references
-          are listed separately. Other cards retain mapped project-planning denominators. These labels do not
-          establish new latest-spec conformance or public-network readiness. EIP-8025 and canonical guest
-          research are shown in later rounds without an official fork assignment. EF&apos;s roadmap evolves,
-          and I*–L* remain placeholders.
+          are listed separately. Other cards retain mapped project-planning denominators. These labels do
+          not establish new latest-spec conformance or public-network readiness. EIP-8025 and canonical
+          guest research are shown in later rounds without an official fork assignment. EF&apos;s roadmap
+          evolves, and I*–L* remain placeholders.
         </p>
         <a
           href="https://github.com/alt-research/eth2030/blob/master/STATUS.md"

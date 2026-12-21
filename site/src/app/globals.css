@@ -30,7 +30,7 @@
   --fg-3: #aaa5ae;
   --panel: #1a171c;
   --line: #454047;
-  --line-2: #625c65;
+  --line-2: #79727e;
   --tint: #312c32;
   --result: #54fff2;
   --signal: #ff7384;
@@ -56,7 +56,7 @@ html[data-theme='light'] {
   --fg-3: #565159;
   --panel: #ecebe4;
   --line: #c3bfc3;
-  --line-2: #8c878e;
+  --line-2: #807981;
   --tint: #e5e3db;
   --result: #006b68;
   --signal: #ad1739;
@@ -90,13 +90,13 @@ a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; 
 .mark { font-size:1.26rem; font-weight:720; letter-spacing:-.055em; margin-right:1.2rem }
 .mark i { width:1rem; height:1.1rem; background:repeating-linear-gradient(110deg,var(--fg) 0 3px,transparent 3px 5px) }
 .menu { margin-right:auto }
-.menu-in a { padding:.45rem .62rem; font:.74rem/1.35 var(--mono); letter-spacing:.065em; text-transform:uppercase }
+.menu-in a { padding:.45rem .62rem; font:.8rem/1.35 var(--mono); letter-spacing:.065em; text-transform:uppercase }
 .menu-in a:hover, .btn:hover { background:var(--panel); color:var(--result); border-color:currentColor }
 .menu-in a[aria-current="page"] { background:var(--fg); color:var(--bg) }
 .crumb { margin-top:1rem; color:var(--fg-3); font:.82rem/1.4 var(--mono) }
 .crumb span + span::before { content:'/'; margin-right:.5rem }
 .crumb a { color:var(--result) }
-.btn { padding:.4rem .8rem; border:1px solid var(--line-2); min-height:2rem; font-size:.82rem; line-height:1.2; font-weight:600; justify-content:center }
+.btn { padding:.4rem .8rem; border:1px solid var(--line-2); min-height:2.25rem; font-size:.87rem; line-height:1.2; font-weight:600; justify-content:center }
 .search-btn { min-width:9rem; font-weight:400; color:var(--fg-2) }
 .search-btn kbd { margin-left:auto; font:.7rem/1.25 var(--mono); padding:0 .22rem; border:1px solid var(--line-2) }
 .theme i { width:.85rem; height:.85rem; border-radius:50%; border:1px solid; background:linear-gradient(90deg,currentColor 50%,transparent 50%) }
@@ -108,7 +108,7 @@ a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; 
 .search-line { display:flex; align-items:center; padding:.9rem 1rem; border-bottom:1px solid var(--line); gap:1rem }
 .search-line input { flex:1; min-width:0; outline:none; font-size:1.15rem }
 .search-line:focus-within { border-color:var(--result) }
-.search-line button { font:1.4rem/1 var(--mono); padding:0 .5rem }
+.search-line button { min-width:44px; min-height:44px; font:1.4rem/1 var(--mono); padding:0 .5rem }
 .results { overflow-y:auto; overscroll-behavior:contain }
 .results li { display:grid; grid-template-columns:3.5rem 1fr; align-items:baseline; padding:.7rem 1rem; cursor:pointer; border-bottom:1px solid var(--line) }
 .results li[aria-selected=true] { background:var(--panel); box-shadow:inset 3px 0 var(--result); color:var(--result) }
@@ -128,14 +128,21 @@ a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; 
   .menu[data-open=true] { display:block }
   .menu-in { display:grid; grid-template-columns:1fr 1fr; gap:.3rem; margin:1rem var(--gutter) }
   .menu a { padding:.85rem }
-  .btn { min-height:2.4rem }
+  .btn, .menu a { min-height:2.75rem }
+  .foot nav { gap:0 1.2rem }
+  .foot nav a { display:inline-flex; align-items:center; min-height:2.75rem }
 }
 @media(max-width:560px){
   .search-btn kbd, .search-btn span { display:none }
-  .search-btn { min-width:2.4rem }
-  .btn { padding-inline:.6rem }
+  .search-btn { min-width:2.75rem }
+  .btn { padding-inline:.55rem }
   .bar-in { gap:.36rem }
   .mark { font-size:1.12rem; gap:.35rem }
+}
+@media(max-width:350px){
+  .mark { font-size:1rem }
+  .bar-in .btn { padding-inline:.4rem; font-size:.82rem }
+  .bar-in .btn.theme { gap:.32rem }
 }
 @media(prefers-reduced-motion:no-preference){
   html { scroll-behavior:smooth }
@@ -147,5 +154,5 @@ a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; 
   *, *::before, *::after { animation:none !important; transition:none !important }
 }
 .fork-links { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1rem }
-.fork-links a { padding:.6rem .8rem; color:var(--fg-2); font:.83rem/1.4 var(--mono); background:var(--panel); border:1px solid var(--line) }
+.fork-links a { display:flex; align-items:center; min-height:2.75rem; padding:.6rem .8rem; color:var(--fg-2); font:.83rem/1.4 var(--mono); background:var(--panel); border:1px solid var(--line) }
 .fork-links a:hover { border-color:var(--result); color:var(--result) }

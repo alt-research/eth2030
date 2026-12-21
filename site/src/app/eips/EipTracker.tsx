@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
-import PageHeading from '@/components/ui/PageHeading';
 import {
   EIPS,
   NORTH_STARS,
@@ -14,7 +13,7 @@ import {
   type EipEntry,
   type Status,
 } from '@/data/eips';
-import { allEntries, filterEntries } from '@/lib/filterEntries';
+import { allEntries, filterEntries, statusTotals } from '@/lib/filterEntries';
 import { roadmapProgress } from '@/lib/roadmap';
 import styles from './tracker.module.css';
 
@@ -22,7 +21,6 @@ const layers = ['all', 'CL', 'DL', 'EL', 'cross'] as const;
 const statuses = Object.keys(STATUS_META) as Status[];
 const inventory = entriesByFork();
 const eipCount = EIPS.filter((e) => e.number !== null).length;
-const totals = statuses.map((status) => ({ status, count: EIPS.filter((e) => e.status === status).length }));
 const core = roadmapProgress('glamsterdam');
 
 function EntryRow({ entry: e }: { entry: EipEntry }) {
@@ -64,56 +62,64 @@ function EntryRow({ entry: e }: { entry: EipEntry }) {
 
 export default function EipTracker() {
   const [filters, setFilters] = useState(allEntries);
+  const { total, counts } = statusTotals(EIPS, filters);
   const groups = inventory
     .map(({ fork, entries }) => ({ fork, entries: filterEntries(entries, filters) }))
     .filter((group) => group.entries.length);
   const found = groups.reduce((sum, group) => sum + group.entries.length, 0);
   return (
     <main className="wrap">
-      <PageHeading title="EIP Progress Tracker" label={<Link href="/">← ETH2030</Link>}>
-        <p>
-          Per-EIP implementation progress in ETH2030, organized by the L1 Strawmap fork timeline
-          (strawmap.org, revision {STRAWMAP_REVISION}). Status sources: repo traceability matrix, historical
-          gap analyses, and the <code>pkg/</code> tree. Entries and percentages are historical estimates, not
-          proof of current specification conformance;
-          <code> scripts/verify-eips.ts</code> checks references and paths, not implementation correctness.
-        </p>
-        <a href="#filters" className="mono">
-          Filter entries ↓
-        </a>
-      </PageHeading>
-      <details className="disclosure">
-        <summary>
-          Official Glamsterdam scope · {core.counts.complete}/{core.entries.length} core EIPs
-        </summary>
-        <OfficialGlamsterdamScope />
-      </details>
-      <p className={styles.context}>
-        The inventory below retains historical project groupings and extensions. Use the official scope above
-        for the Glamsterdam completion denominator; later proof proposals are not assigned an official fork
-        date.
-      </p>
-      <div className={styles.stars}>
-        <span>North stars:</span>
-        {NORTH_STARS.map((s) => (
-          <span key={s.name}>
-            <b>★ {s.name}</b> — {s.desc}
-          </span>
-        ))}
-      </div>
-      <div className={styles.stats}>
-        <div>
-          <b>{eipCount}</b>EIPs tracked
+      <header className={styles.heading}>
+        <div className={`${styles.title} stripes`}>
+          <Link className="mono" href="/">
+            ← ETH2030
+          </Link>
+          <h1 className="display">EIP Progress Tracker</h1>
         </div>
-        <div>
-          <b>{EIPS.length - eipCount}</b>roadmap features
-        </div>
-        {totals.map(({ status, count }) => (
-          <div key={status}>
-            <b style={{ color: STATUS_META[status].color }}>{count}</b>
-            {STATUS_META[status].label.toLowerCase()}
+        <div className={styles.inventory}>
+          <div>
+            <b>{eipCount}</b>EIPs tracked
           </div>
-        ))}
+          <div>
+            <b>{EIPS.length - eipCount}</b>roadmap features
+          </div>
+          <a href="#filters" className="mono">
+            Filter entries ↓
+          </a>
+        </div>
+      </header>
+      <p className={styles.context}>
+        Entries and percentages are historical estimates, not proof of current specification conformance.
+      </p>
+      <div className={styles.notes}>
+        <details className="disclosure">
+          <summary>
+            Official Glamsterdam scope · {core.counts.complete}/{core.entries.length} core EIPs
+          </summary>
+          <OfficialGlamsterdamScope />
+          <p className={styles.context}>
+            The inventory below retains historical project groupings and extensions. Use the official scope
+            above for the Glamsterdam completion denominator; later proof proposals are not assigned an
+            official fork date.
+          </p>
+        </details>
+        <details className="disclosure">
+          <summary>Status sources and north stars</summary>
+          <p className={styles.context}>
+            Per-EIP implementation progress in ETH2030, organized by the L1 Strawmap fork timeline
+            (strawmap.org, revision {STRAWMAP_REVISION}). Status sources: repo traceability matrix,
+            historical gap analyses, and the <code>pkg/</code> tree. <code>scripts/verify-eips.ts</code>{' '}
+            checks references and paths, not implementation correctness.
+          </p>
+          <div className={styles.stars}>
+            <span>North stars:</span>
+            {NORTH_STARS.map((s) => (
+              <span key={s.name}>
+                <b>★ {s.name}</b> — {s.desc}
+              </span>
+            ))}
+          </div>
+        </details>
       </div>
       <section id="filters" className={styles.filters} aria-label="Filter entries">
         <div className={styles.controls}>
@@ -146,13 +152,13 @@ export default function EipTracker() {
             Reset
           </button>
         </div>
-        <div role="group" aria-label="Status">
-          <span>Status</span>
+        <div className={styles.stats} role="group" aria-label="Status">
+          <span className="sr-only">Status</span>
           <button
             aria-pressed={filters.status === 'all'}
             onClick={() => setFilters({ ...filters, status: 'all' })}
           >
-            ALL
+            <b>{total}</b> ALL
           </button>
           {statuses.map((status) => (
             <button
@@ -160,6 +166,7 @@ export default function EipTracker() {
               aria-pressed={filters.status === status}
               onClick={() => setFilters({ ...filters, status })}
             >
+              <b style={{ color: STATUS_META[status].color }}>{counts.get(status) ?? 0}</b>{' '}
               {STATUS_META[status].label}
             </button>
           ))}

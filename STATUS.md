@@ -1,3 +1,20 @@
+## ETH2030 page-by-page visual review (2026-12-21)
+
+Reviewed the homepage, roadmap, tracker, 93 EIP pages, 56 feature pages,
+research notes, both policies and the 404 page. The tracker now previews
+filtered status counts. Feature titles, source paths and upgrade navigation
+have distinct layouts. Added chapter links to both policies. The 155 content
+pages retain their link destinations and project data. Duplicate status
+labels, hidden EIP numbers and repeated feature titles were consolidated.
+
+Local Node 22 production build, five unit tests, export checks and all 425
+file references passed. The verifier still notes EIP-7885 is absent from
+the documentation matrix. Chrome checked 156 pages at ten widths in both
+themes, with no detected overflow. Desktop axe checks reported no violations
+in either theme. Verified all 26 chapter links by keyboard and simulated
+touch, plus tracker filters, search, copy, motion settings and 404 recovery.
+Refreshed the local gallery with 624 full-page screenshots. No deployment.
+
 ## ETH2030 missing-page redesign (2026-12-21)
 
 Centered the 404 illustration and added direct links to the homepage and EIP

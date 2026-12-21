@@ -14,12 +14,17 @@ main.page {
   justify-content: center;
   flex: 1;
   min-height: auto;
-  padding-block: clamp(1.5rem, 4vh, 4rem);
+  margin-top: 0;
+  padding-block: clamp(1.25rem, 4svh, 4rem);
   text-align: center;
 }
 
 :global(html[data-theme='light']) .page {
   --digit: var(--fg);
+}
+
+.page + :global(.site-foot) :global(.foot) {
+  margin-top: 0;
 }
 
 .page::before {
@@ -32,7 +37,7 @@ main.page {
 }
 
 .graphic {
-  width: min(100%, 52rem, 88svh);
+  width: min(100%, 52rem, 86svh);
   color: var(--result);
   margin-bottom: clamp(1.25rem, 4vh, 2.5rem);
 }
@@ -92,6 +97,19 @@ main.page {
     width: min(100%, 16rem);
     flex-direction: column;
   }
+}
+
+@media (max-height: 730px) {
+  main.page { padding-block: 1.25rem }
+  .graphic { width: min(100%, 76svh); margin-bottom: 1rem }
+  .actions { margin-top: 1.25rem }
+  .page + :global(.site-foot) :global(.foot) { padding-block: 1rem }
+}
+
+@media (max-height: 610px) and (max-width: 520px) {
+  main.page { padding-block: .75rem }
+  .actions { margin-top: 1rem; gap: .5rem }
+  .page + :global(.site-foot) :global(.foot) { gap: .5rem; padding-block: .75rem }
 }
 
 @media (prefers-reduced-motion: no-preference) {

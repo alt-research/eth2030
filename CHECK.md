@@ -1,9 +1,9 @@
 ## 2026-12-21: Route-by-route site review
 
-- [ ] Review main views and every EIP and feature page in Chrome.
-- [ ] Tune typography, color, spacing and layout for each reading or lookup task.
-- [ ] Check interactions, theme contrast, responsive widths, content parity and production export.
-- [ ] Refresh the local screenshot gallery and record verification.
+- [x] Review main views and every EIP and feature page in Chrome.
+- [x] Tune typography, color, spacing and layout for each reading or lookup task.
+- [x] Check interactions, theme contrast, responsive widths, content parity and production export.
+- [x] Refresh the local screenshot gallery and record verification.
 
 ## 2026-12-21: ETH2030 site redesign
 

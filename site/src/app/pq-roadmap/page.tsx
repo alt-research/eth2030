@@ -1,4 +1,3 @@
-import PageHeading from '@/components/ui/PageHeading';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { GITHUB_URL } from '@/lib/constants';
@@ -18,19 +17,25 @@ const tree = `${repo}/tree/${revision}`;
 export default function PQRoadmapPage() {
   return (
     <main className="wrap notes">
-      <PageHeading title="Post-quantum Ethereum" label={<Link href="/">← Back to ETH2030</Link>}>
-        <span className="mono">Research notes · November 12, 2026</span>
-        <p>
-          The EF Strawmap explores a hash-based post-quantum L1 across consensus, data availability and
-          execution. ETH2030 contains related experimental code; the mapping below does not establish
-          compatibility with the evolving designs.
-        </p>
-      </PageHeading>
-      <div className="notice">
-        The November 2 Strawmap is a draft. The EF&apos;s September description of minimum viable post-quantum
-        security is historical context; consult the current map for milestone placement. No claim of quantum
-        resistance, audited cryptography or production readiness is made here.
-      </div>
+      <header>
+        <div className="mono">
+          <Link href="/">← Back to ETH2030</Link>
+          <span>Research notes · November 12, 2026</span>
+        </div>
+        <h1 className="display">Post-quantum Ethereum</h1>
+        <div className="notes-intro">
+          <p>
+            The EF Strawmap explores a hash-based post-quantum L1 across consensus, data availability and
+            execution. ETH2030 contains related experimental code; the mapping below does not establish
+            compatibility with the evolving designs.
+          </p>
+          <div className="notice">
+            The November 2 Strawmap is a draft. The EF&apos;s September description of minimum viable
+            post-quantum security is historical context; consult the current map for milestone placement. No
+            claim of quantum resistance, audited cryptography or production readiness is made here.
+          </div>
+        </div>
+      </header>
       <h2 className="display">Directions and evidence</h2>
       <div className="copy">
         <article>
@@ -39,10 +44,10 @@ export default function PQRoadmapPage() {
             A validator key registry and unit tests exist. Its registration verification explicitly uses a
             stub rather than a real signature check; it is not a secure registration implementation.
           </p>
-          <p>
-            <a href={`${base}/pkg/crypto/pqc/pubkey_registry.go`}>Source</a> ·{' '}
+          <div className="sources">
+            <a href={`${base}/pkg/crypto/pqc/pubkey_registry.go`}>Source</a>
             <a href={`${base}/pkg/crypto/pqc/pubkey_registry_test.go`}>Tests</a>
-          </p>
+          </div>
         </article>
         <article>
           <h3>Signatures and attestations</h3>
@@ -51,21 +56,22 @@ export default function PQRoadmapPage() {
             establish conformance to leanSPHINCS or leanXMSS, security review, or integration with a
             production consensus client.
           </p>
-          <p>
-            <a href={`${tree}/pkg/crypto/pqc`}>Cryptography code</a> ·{' '}
+          <div className="sources">
+            <a href={`${tree}/pkg/crypto/pqc`}>Cryptography code</a>
             <a href={`${tree}/pkg/consensus/pq`}>Attestation code and tests</a>
-          </p>
+          </div>
         </article>
         <article>
           <h3>Proofs and data availability</h3>
           <p>
             Proof and data-availability experiments need a separate comparison with leanVM and leanDA
-            specifications and independent interoperability and security testing. No equivalence is asserted.
+            specifications and independent interoperability and security testing. No equivalence is
+            asserted.
           </p>
-          <p>
-            <a href={`${tree}/pkg/proofs`}>Proof code</a> ·{' '}
+          <div className="sources">
+            <a href={`${tree}/pkg/proofs`}>Proof code</a>
             <a href={`${tree}/pkg/das`}>Data availability code</a>
-          </p>
+          </div>
         </article>
       </div>
       <h2 className="display">Primary sources</h2>

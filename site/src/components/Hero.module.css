@@ -15,11 +15,11 @@
 .title p:first-child { display:flex; align-items:center; gap:.6rem; font-weight:600 }
 .title p:first-child::before { content:''; width:.65rem; height:.65rem; background:currentColor }
 .title h1 { font:700 32.5cqi/.88 var(--display); letter-spacing:-.024em; margin-left:-.025em }
-.dek { font-size:clamp(1rem,3.92cqi,1.35rem); letter-spacing:-.02em; line-height:1.32; max-width:44ch; text-wrap:pretty }
+.dek { font-size:clamp(1rem,3.92cqi,1.35rem); letter-spacing:-.02em; line-height:1.32; max-width:44ch; text-wrap:balance }
 .dek a { text-decoration:underline; text-underline-offset:.15em }
 .dek a:hover { background:#111316; color:var(--yellow) }
 .dek a:focus-visible { outline-color:currentColor }
-.note { font:clamp(.68rem,2.27cqi,.8rem)/1.45 var(--mono); border-top:1px solid #15151a59; padding-top:.85rem }
+.note { text-wrap:balance; font:clamp(.75rem,2.35cqi,.8rem)/1.45 var(--mono); border-top:1px solid #15151a59; padding-top:.85rem }
 .action {
   grid-column:span 4;
   display:flex;
@@ -30,7 +30,7 @@
 }
 .action + .action { border-left:1px solid var(--line-2) }
 .action svg { flex:none; color:var(--result) }
-.action small { color:var(--fg-3); font-size:.84rem }
+.action small { color:var(--fg-2); font-size:.875rem }
 .action strong { white-space:nowrap; font-size:1.06rem; letter-spacing:-.02em }
 .action span, .forks a > span:last-child { margin-left:auto; font:1.35rem/1 var(--sans); transition:transform .2s var(--ease) }
 .action:hover, .forks a:hover { background:var(--panel); color:var(--result) }
@@ -40,8 +40,8 @@
 .overview h2 { font-size:clamp(1.85rem,3.1vw,2.65rem) }
 .overview strong { display:block; margin:.9rem 0 .4rem; font:700 4.6rem/.96 var(--display); color:var(--accent); letter-spacing:-.025em }
 .overview strong span { margin-inline:.06em }
-.overview p { max-width:35ch; font-size:.96rem; line-height:1.35 }
-.overview .key { color:var(--fg-3); margin-top:.95rem; font-size:.8rem; line-height:1.45; max-width:47ch }
+.overview p { max-width:35ch; text-wrap:balance; font-size:.96rem; line-height:1.35 }
+.overview .key { color:var(--fg-3); margin-top:.95rem; font-size:.88rem; line-height:1.48; max-width:47ch; text-wrap:pretty }
 .forks { grid-column:span 8; display:grid; grid-template-rows:repeat(6,1fr) }
 .forks li+li { border-top:1px solid var(--line) }
 .forks a {
@@ -65,7 +65,7 @@
   .action { display:grid; grid-template-columns:auto 1fr auto; gap:.1rem .75rem; padding:.85rem 1rem }
   .action svg { grid-row:1/3 }
   .action span { grid-area:1/3/3/4 }
-  .action small { font-size:.78rem }
+  .action small { font-size:.84rem }
 }
 @media(max-width:960px){
 
@@ -87,11 +87,15 @@
   .track { mask:repeating-linear-gradient(90deg,black 0 calc(5% - 1px),transparent 0 5%) }
 }
 @media(max-width:520px){
-  .action { padding:.85rem .4rem; justify-content:center; align-content:start }
-  .action strong { white-space:nowrap; font-size:.9rem }
-  .action small { font-size:.71rem; text-align:center; line-height:1.3; text-wrap:balance }
-  .action span { font-size:1rem; margin-left:0 }
+  .action { grid-column:1/-1; display:grid; grid-template-columns:1.25rem 4.7rem 1fr auto; padding:.8rem .9rem; gap:.6rem }
+  .action + .action { border-left:0 }
+  .action svg { display:block; width:1.15rem; height:1.15rem }
+  .action strong { font-size:.97rem }
+  .action small { order:0; font-size:.875rem; line-height:1.35 }
+  .action span { font-size:1.2rem }
 }
-@media(max-width:355px){
-  .action span { display:none }
+@media(max-width:360px){
+  .action { grid-template-columns:4.45rem 1fr auto }
+  .action svg { display:none }
+  .forks a { gap:.4rem }
 }

@@ -1,6 +1,6 @@
 # Public8288 interoperability, operations and demonstration
 
-21 December 2026 · [Block explorer for the archived replay](public8288-mode1.html) · [Interoperability kit](../../pkg/research/public8288/INTEROP.md) · [Joint acceptance procedure](public8288-joint.md)
+21 December 2026 · [Deploy a new devnet](../operations/public8288-devnet.en.md) · [Block explorer for the archived replay](public8288-mode1.html) · [Interoperability kit](../../pkg/research/public8288/INTEROP.md) · [Joint acceptance procedure](public8288-joint.md)
 
 **Decision — share the historical engineering demonstration. Keep public enrollment closed.**
 The public experiment still requires a separate genesis and explicit opt-in.

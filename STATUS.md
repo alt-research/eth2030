@@ -1,8 +1,12 @@
-## 2026-12-21 · Public8288 three-GPU qualification in progress
+## 2026-12-21 · Public8288 campaign stopped
+
+[New devnet deployment guide](docs/operations/public8288-devnet.en.md) · [Qualification procedure](docs/reviews/public8288-joint.md). The sparse EL and Lighthouse replay completed with 32,768 finalized users, 2,048 peer admissions, 19.84% net savings and 8.042 s maximum peer wait. Neither tenant exceeded 5 s for a final aggregation. Both used LIV3 for remote final calls. The operator stopped the staggered run after 1,747 groups and cancelled the irregular run. The last fully checked Silver window covered 6,144 slots with 36,864 committee positions and 36,753 distinct PTC publications. Strict session reconciliation failed at slot 798, with a second sequence reset observed at 841. The previous 8,256 signing records matched their pre-run digest after shutdown. All campaign units and queues have stopped. Public release remains pending.
+
+## 2026-12-21 · Public8288 initial three-GPU checkpoint
 
 [Joint procedure](docs/reviews/public8288-joint.md) · EL `02a6983c`, Lighthouse `61e72a58`, CUDA service `020d0412c`. Both P40 lanes passed the registered two-tenant binding checks, live recovery and handoff. The four Linux relays ran a locked build from the matching Sidecar source (SHA-256 `5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75`). The reference bundle still describes the macOS relay. Keep the deployment record alongside the bundle.
 
-The initial sparse checkpoint at finalized epoch 12 covered 1,872 transactions in 55 proof-bearing blocks. The longest first-send to peer envelope import was 7.990 s, with 690,896 bytes saved against raw signatures. An independent local replay matched the finalized 48-user sample commitment. Both tenants used LIV3 for remote final calls in this window. Silver on the separate 2080 Ti reconciled positions 1,536/1,536 and PTC publications 1,530/1,530 from slot 0 through 255. The local API watcher initially received 503s and resumed on loopback before the first finalized epoch. The complete three-pattern result and stopped signing-history checks are pending. This checkpoint does not qualify a public launch.
+The initial sparse checkpoint at finalized epoch 12 covered 1,872 transactions in 55 proof-bearing blocks. The longest first-send to peer envelope import was 7.990 s, with 690,896 bytes saved against raw signatures. An independent local replay matched the finalized 48-user sample commitment. Both tenants used LIV3 for remote final calls in this window. Silver on the separate 2080 Ti reconciled positions 1,536/1,536 and PTC publications 1,530/1,530 from slot 0 through 255. The local API watcher initially received 503s and resumed on loopback before the first finalized epoch. At this checkpoint the three-pattern result and stopped signing-history checks were pending. This checkpoint does not qualify a public launch.
 
 ## 2026-12-21 · P9–P11 second review
 

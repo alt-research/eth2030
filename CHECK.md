@@ -1519,3 +1519,9 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Reconcile Silver from genesis and replay a finalized multi-user proof.
 - [ ] Validate the closed sparse, staggered and irregular captures with both signing archives and the joint report.
 - [x] Compare the deployed Linux relay source and record its separate executable hash.
+
+## Public8288 new devnet deployment guide
+
+- [x] Stop this campaign, cancel queued workloads and compare prior signing records.
+- [x] Document the pinned build, tenant plan, genesis, deployment and public release gates.
+- [x] Check commands against the pinned source and retained evidence.

@@ -1,0 +1,18 @@
+# ETH2030
+
+> ETH2030 is an experimental, open-source Ethereum execution client written in Go. It explores the Ethereum L1 Strawmap through code, tests and protocol research.
+
+The roadmap tracks ETH2030 implementation progress and links to its evidence. For Ethereum network upgrade scope, consult the Ethereum Foundation Strawmap and the corresponding EIPs.
+
+## Project resources
+
+- [ETH2030 overview](https://eth2030.com/): Project scope, development evidence and getting started.
+- [Implementation roadmap](https://eth2030.com/roadmap/): Implementation status, verified milestones and open work by upgrade.
+- [EIP tracker](https://eth2030.com/eips/): Entries with links to specifications, source code and tests.
+- [Post-quantum Ethereum notes](https://eth2030.com/pq-roadmap/): Research notes, primary sources and experimental limitations.
+- [Source code and build instructions](https://github.com/alt-research/eth2030): The project's Go source code and repository README.
+
+## Ethereum specifications
+
+- [Ethereum Foundation Strawmap](https://strawmap.org/): The Ethereum L1 roadmap maintained by the Ethereum Foundation.
+- [Ethereum Improvement Proposals](https://eips.ethereum.org/): The primary source for EIP specifications and status.

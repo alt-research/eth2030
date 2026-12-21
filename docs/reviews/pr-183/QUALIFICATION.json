@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-21",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "65511f1703c82edef959b27accda6aa25e91d8b6",
+  "implementation_commit": "61f61df1fb4aa840b51c1b6ed6279e66963938e1",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -23,9 +23,9 @@
   },
   "runs": [
     {
-      "log_sha256": "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef",
+      "log_sha256": "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
       "named": {
-        "pass": 25296,
+        "pass": 25304,
         "skip": 120
       },
       "packages": {
@@ -39,14 +39,14 @@
       }
     },
     {
-      "log_sha256": "c7ddbf34fcb6589edb26e51eb52718793e1a6fcd8ea13719ccf555371f34ecb4",
+      "log_sha256": "b8c6de7b940eaca4acf0a378fcf64b88a866aa4d0ca030e4f2379bd6a6457c7f",
       "named": {
-        "pass": 25296,
+        "pass": 25304,
         "skip": 120
       },
       "packages": {
-        "pass": 235,
-        "skip": 21
+        "skip": 21,
+        "pass": 235
       },
       "completed_packages": 256,
       "required_passes": {
@@ -55,14 +55,14 @@
       }
     },
     {
-      "log_sha256": "53e89337f8c1fd1524598b9de8b9404c5285b97a0db4895f61ef5d57abc5afa0",
+      "log_sha256": "dbdf7c637a711465a1fa4f731d82335a996b10facc9f73eda8f4c9235336689b",
       "named": {
-        "pass": 233
+        "pass": 241
       },
       "packages": {
-        "pass": 8
+        "pass": 12
       },
-      "completed_packages": 8,
+      "completed_packages": 12,
       "required_passes": {
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship": "pass",
         "github.com/eth2030/eth2030/pqlab/integration::TestPQWalletMigrationAssetsRotationRecoveryAndSponsorship/approve-spend-and-revoke": "pass",

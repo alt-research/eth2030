@@ -26,10 +26,11 @@ export async function generateMetadata({
   const { id } = await params;
   const e = getEntry(id);
   if (!e) return { title: 'EIP not found — ETH2030' };
-  const name = e.number !== null ? `EIP-${e.number}` : e.title;
+  const title = e.number !== null ? `EIP-${e.number}: ${e.title}` : e.title;
   return {
-    title: `${name}: ${e.title} — ETH2030`,
-    description: e.summary ?? `Implementation progress of ${name} in ETH2030.`,
+    title: `${title} — ETH2030`,
+    description: e.summary ?? `Implementation progress for ${title} in ETH2030.`,
+    alternates: { canonical: `/eips/${e.id}/` },
   };
 }
 

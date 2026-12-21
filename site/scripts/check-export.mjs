@@ -1,6 +1,6 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
-import { SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
+import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
 
 const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
 const pq = readFileSync(new URL('../out/pq-roadmap/index.html', import.meta.url), 'utf8');
@@ -19,6 +19,44 @@ const accounting = readRecord('docs/reviews/development-scope-20261124/CURRENT_S
 const remaining = readRecord('site/src/data/remaining-work.json');
 const officialScope = readRecord('site/src/data/official-glamsterdam.json');
 const { EIPS } = await import('../src/data/eips.ts');
+
+const crawlerRules = readFileSync(new URL('../out/robots.txt', import.meta.url), 'utf8');
+assert.match(crawlerRules, /^User-Agent: \*\r?\nAllow: \/$/im);
+assert.ok(crawlerRules.includes(`Sitemap: ${SITE_URL}sitemap.xml`));
+
+const sitemap = readFileSync(new URL('../out/sitemap.xml', import.meta.url), 'utf8');
+const indexedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+const indexablePaths = [
+  '/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
+  ...EIPS.map(({ id }) => `/eips/${id}/`),
+];
+assert.deepEqual(indexedUrls.toSorted(), indexablePaths.map(path => new URL(path, SITE_URL).href).toSorted());
+for (const path of indexablePaths) {
+  const html = readFileSync(new URL(`../out${path}index.html`, import.meta.url), 'utf8');
+  const canonicalLinks = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
+  assert.deepEqual(canonicalLinks.map(([, url]) => url), [new URL(path, SITE_URL).href], `Canonical URL for ${path}`);
+}
+
+const agentIndex = readFileSync(new URL('../out/llms.txt', import.meta.url), 'utf8');
+assert.match(agentIndex, /^# ETH2030\n/);
+assert.match(home, /<link rel="describedby" href="\/llms\.txt"/);
+const agentLinks = [...agentIndex.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => url);
+for (const path of ['/', '/roadmap/', '/eips/', '/pq-roadmap/']) {
+  assert.ok(agentLinks.includes(new URL(path, SITE_URL).href), `Missing ${path} in llms.txt`);
+}
+assert.ok(agentLinks.includes(GITHUB_URL));
+
+const encodedSchema = home.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1];
+assert.ok(encodedSchema, 'Missing project structured data');
+const { '@context': schemaContext, '@graph': graph } = JSON.parse(encodedSchema);
+assert.equal(schemaContext, 'https://schema.org');
+const website = graph.find(item => item['@type'] === 'WebSite');
+const project = graph.find(item => item['@type'] === 'SoftwareSourceCode');
+assert.equal(website.url, SITE_URL);
+assert.equal(website.about['@id'], project['@id']);
+assert.equal(project.codeRepository, GITHUB_URL);
+console.log('Crawler discovery, canonical page URLs, agent index and project structured data verified.');
+
 const bounded = readRecord('docs/reviews/diagnostic-threshold-20261123/COMPLETED_RUN.json');
 const stopped = readRecord('docs/reviews/diagnostic-threshold-20261123/STOPPED_EXECUTION_BINDING.json');
 assert.deepEqual(current.bounded_run, bounded, 'Current snapshot changed retained duration/BLS evidence');

@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-10",
+  "date": "2026-12-21",
   "timezone": "Asia/Shanghai",
-  "source_revision": "65511f1703c82edef959b27accda6aa25e91d8b6",
+  "source_revision": "48b365afd287ee7891f7e09e775e8a74c7e578d6",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -126,7 +126,7 @@
     "pkg/node/inclusion_boundary_test.go": "0b5e8e493433e1a1090eb28a5ed10850d2db20bd20ed8344032438681c040f33",
     "pkg/node/inclusion_build_satisfaction_test.go": "5c6dd18e8e7cb766337e0d8e706f590df28e43d8ea109139f5c334354dcd82c1",
     "pkg/node/inclusion_preexecution_test.go": "5cffb256cd516ed49420b4f555c96457756f79647000aeb1e75f3176b9f0b97d",
-    "pkg/node/node.go": "caff8fb74e199cd63d987c2b30f63c469d40ebac378f6d9e08597ffe3043de96",
+    "pkg/node/node.go": "276dd2def578bee8c376f07909e9227e83a35c71a9a4ab7d36e7e20f93a47b80",
     "pkg/node/sync_runtime.go": "bd0a019155b7b8a3400d21580b66993a86dac6d60e725e15cc3a326dde460bd9",
     "refs/EIPs/EIPS/eip-2718.md": "876de14066ad67c9a1c0a87dc3bd18695325dcfc7d4b8326734de0bc174e4bf4",
     "refs/EIPs/EIPS/eip-2935.md": "3237f773d610420fb50438e690c9317e0f13244cb29f8f8dc357d179f1f89103",
@@ -137,8 +137,8 @@
     "refs/EIPs/EIPS/eip-8141.md": "1c0fe44b0829f587a20c2e7575b55498f579a17b92d683bb73be94395ea16639",
     "refs/EIPs/EIPS/eip-8250.md": "70f7f2d6153e27a109c755a601dbf2e1193063cfb3105a2a5fd0601ecf5a9dc9",
     "refs/EIPs/EIPS/eip-8272.md": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae",
-    "site/scripts/check-export.mjs": "290c2cdb3fc66d4748dd738d6eee42865e1fb902dc83afcef20892fe81cfe1ce",
-    "site/src/app/roadmap/page.tsx": "4caa5279c92899741752de344825a52ce6c55e03b7e9d3f0013b1aa52198aa6b",
+    "site/scripts/check-export.mjs": "aedf519b93141f6a92e3ac6ead84221ec11f3d26e87abc66711dafc524b5ac13",
+    "site/src/app/roadmap/page.tsx": "f0a718c1dd9afcaf0422d67f3933c6c5b8dfff61f9148067beef2a9ea87ed9e1",
     "site/src/components/DevelopmentProgress.tsx": "d8cf933fefd0d71f7b8651d1d47dfe9958e64c4edf5ccc191e4a7b8902527724",
     "site/src/components/HegotaProgress.tsx": "4b257b13a0c32c416b709579cc87dd666073d9ad9750049da1315121ab70d26d",
     "site/src/components/RoadmapTimeline.tsx": "2d100423c9b07be21f30c24c31605c03b90714989cd285d48eef614da1df373c",
@@ -178,7 +178,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "8f808f32b15f3a0d7685ecb8ddd4f7fcead5fa265deaa4b028de4ab44fe57b18",
+  "source_fingerprint_sha256": "465503fb06db33e595c8cbf3a6b005fd53137b757bd780baa2f6f764d7b15266",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -242,9 +242,9 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "7618864734c78578bb30b01c8d052e1ed8153ef41e8ec8968bdbd32c0e5789ef",
+    "log_sha256": "5de8ce180a4c2ed27abea2abb673d91111308ffe916ce412b342169b3e487aaa",
     "named": {
-      "pass": 25296,
+      "pass": 25304,
       "skip": 120
     },
     "packages": {
@@ -252,5 +252,7 @@
       "skip": 21
     },
     "completed_packages": 256
-  }
+  },
+  "native_execution_source": "61f61df1fb4aa840b51c1b6ed6279e66963938e1",
+  "qualification_scope": "The original complete PR 204 log covers the identical package tree. The integrated site files passed a fresh static build and export verification."
 }

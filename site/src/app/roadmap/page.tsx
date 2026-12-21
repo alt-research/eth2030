@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import LaterProofWork from '@/components/LaterProofWork';
 import officialScope from '@/data/official-glamsterdam.json';
@@ -8,6 +9,12 @@ import RemainingRoadmapWork from '@/components/RemainingRoadmapWork';
 import { type Layer } from '@/data/eips';
 import { hegotaQualification, roadmapStages, roadmapStatuses, roadmapStatusNames, roadmapLayer, roadmapProgress, groupRoadmapNodes } from '@/lib/roadmap';
 import styles from './roadmap.module.css';
+
+export const metadata: Metadata = {
+  title: 'Ethereum L1 Strawmap Implementation Roadmap — ETH2030',
+  description: 'Track implementation progress, verification evidence and remaining work across the Ethereum L1 Strawmap.',
+  alternates: { canonical: '/roadmap/' },
+};
 
 const layerNames: Record<Layer, string> = { CL: 'Consensus layer', DL: 'Data layer', EL: 'Execution layer', cross: 'Cross-layer' };
 const layerClasses: Record<Layer, string> = { CL: styles.cl, DL: styles.dl, EL: styles.el, cross: styles.cross };

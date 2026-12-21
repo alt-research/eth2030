@@ -5,6 +5,7 @@ import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 export const metadata: Metadata = {
   title: 'Privacy Policy — ETH2030',
   description: 'Privacy Policy for the ETH2030 website.',
+  alternates: { canonical: '/privacy/' },
 };
 
 export default function PrivacyPage() {

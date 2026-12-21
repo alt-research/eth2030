@@ -1,3 +1,10 @@
+## EIP-8288 master integration (2026-12-21)
+
+- [x] Confirm the four merge commits and the disposition of PRs 202, 203 and 205.
+- [x] Preserve master site updates and the image workflow alongside the full SDK022 runtime and audit tree.
+- [x] Compare tracked blobs and source receipts, exclude Public8288 and run bounded regressions.
+- [x] Document validation and prepare the master review branch.
+
 ## Silver two second genesis
 
 - [x] Reproduce the old partial read against the stricter audit.
@@ -39,6 +46,7 @@
 - [x] Specify an isolated profile, canonical bytes, validation, compatibility and release conditions.
 - [x] Generate reproducible public fixtures and check independent client and guest implementations.
 - [x] Run offline checks and legacy regressions, document outcomes and commit only P0 work.
+
 
 ## GPU service pipeline and third-party protocol (2026-12-10)
 

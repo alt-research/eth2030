@@ -8,8 +8,8 @@
 ## Post-merge P0 joint qualification
 
 - [x] Match the GitHub merge to the reviewed source tree.
-- [ ] Reclaim rebuildable storage on the Silver host and verify history retention.
+- [x] Reclaim rebuildable storage on the Silver host and verify history retention.
 - [ ] Trace Silver session transitions and test recovery without relaxing the strict audit.
-- [ ] Check deployed GPU service hashes, isolation, pinned inputs and both live routes.
+- [x] Check deployed GPU service hashes, isolation, pinned inputs and both live routes.
 - [ ] Capture sparse, staggered and irregular 32,768-user runs with separate signers.
 - [ ] Reconcile finality, duties, live aggregation deadlines and device traces.

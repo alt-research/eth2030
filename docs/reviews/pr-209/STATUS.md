@@ -30,3 +30,11 @@ The 125 Public8288 Python tests passed. The evidence checker suite also passed a
 ## Release scope
 
 Public admission remains on hold. The [operator guide](../../operations/public8288-devnet.en.md) covers the independent client, public genesis, signer custody, peer and infrastructure checks. The live CUDA recovery and handoff tests require separate routes. No devnet, live GPU campaign or signing service was launched in this review. The [joint qualification](../public8288-joint.md) remains separate.
+
+## Post-merge P0 rerun
+
+GitHub merged #209 as `6a7a12403e67b84787236f9daabd80002f6cd149`. The tree matches the reviewed `7abf5725`. The private campaign `cuda-p0-6a7a1240` uses the merge as its EL source, the existing v6 service `020d0412c51e32bd374d0659f29e8b89d0728979`, the existing Lighthouse build and the unchanged P0 package. The relay change is in the separate Silver worktree at `327f5699f` with stricter receipt checks at `bab9747ea`. No protocol lock or network default was changed.
+
+Two old Cargo build caches on the 2080 Ti host were reclaimed, increasing root space from 12 to 34 GiB. The run uses the separate /project volume with 236 GiB available at staging. The Silver VM data disk was expanded to 60 GiB. Fresh 192-key sets were generated for two independent Silver windows. The first manifest covers 8,448 previous signing files.
+
+Both P40 coordinator and worker executable hashes matched the pinned v6 profile. The four live Linux relay executables matched `5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75`. TestPublicPairLiveRecovery and TestPublicPairLiveHandoff passed on the merge, and the four Silver preflight proofs verified. The first 64 slots passed strict reconciliation with 384 positions, 384 PTC publications and no sequence reset. This checkpoint does not qualify the joint campaign.

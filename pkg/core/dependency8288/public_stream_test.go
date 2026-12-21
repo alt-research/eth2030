@@ -94,3 +94,25 @@ func TestStreamRejectCancelExpire(t *testing.T) {
 		t.Fatal("failed retry", e)
 	}
 }
+
+func TestStreamDeadlineAndDegradation(t *testing.T) {
+	a, _, l := streamFixture(t)
+	healthy := a.estimate(l[:8], nil, nil, [6]int{}, 8)
+	if !healthy.fits(2400*time.Millisecond) || healthy.fits(1800*time.Millisecond) {
+		t.Fatal("unbounded window", healthy)
+	}
+	if a.estimate(l[:9], nil, nil, [6]int{}, 9).fits(3 * time.Second) {
+		t.Fatal("over limit")
+	}
+	a.pair.limitedUntil = time.Now().Add(time.Minute)
+	if a.pair.limit(time.Now()) != reducedUnits {
+		t.Fatal("lost backpressure")
+	}
+	if more, err := a.streamPart(context.Background(), l, nil); err != nil || more {
+		t.Fatal("prepared under pressure")
+	}
+	a.pair.stream = nil
+	if a.estimate(l[:8], nil, nil, [6]int{}, 8).fits(3 * time.Second) {
+		t.Fatal("changed legacy ceiling")
+	}
+}

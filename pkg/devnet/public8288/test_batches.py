@@ -132,6 +132,17 @@ class BatchTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 submit(lambda *args: wrong, raw, ids, 0)
 
+    def test_capacity_retries_only_definite_rejections(self):
+        refusal = ValueError({"code": -32603, "message": "mode5 wrapper not eligible on current pool state: mode5 active dependency capacity exceeded; retry later"})
+        rpc = Mock(side_effect=[refusal, ["tx"]])
+        self.assertEqual(submit(rpc, "payload", ["tx"], float("inf")), 1)
+        self.assertEqual(rpc.call_args_list[0], rpc.call_args_list[1])
+        for exc in (refusal, TimeoutError(), ValueError({"code": -32603, "message": "unknown"})):
+            rpc = Mock(side_effect=exc)
+            with self.assertRaises(type(exc)):
+                submit(rpc, "payload", ["tx"], 0 if exc is refusal else float("inf"))
+            self.assertEqual(rpc.call_count, 1)
+
     def test_receipt_throttle_and_recovery(self):
         calls = []
         now = [0.]

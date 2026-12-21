@@ -35,6 +35,40 @@ def gpu_jobs(lines, blocks, mode):
     return [int(j["trees"]) for j in jobs]
 
 
+def offer_timings(lines, result):
+    timings = [line.split() for line in lines if line.startswith("bundle GPU ")]
+    bundles = [line.split() for line in lines if line.startswith("bundle ") and not line.startswith("bundle GPU ")]
+    require(len(timings) == len(bundles) == len(result["preparation"]) == 4, "missing offers")
+    require([line for line in lines if line.startswith("three GPU readiness us ")]
+            == [f"three GPU readiness us {result['warm_us']}"] and result["warm_us"] > 0,
+            "missing readiness")
+    for i, (row, fields) in enumerate(zip(result["preparation"], timings)):
+        leaves = row["leaf_us"]
+        require(len(leaves) == 4 and min(*leaves, row["root_us"]) > 0
+                and 0 < row["offer_to_ready_s"] <= result["blocks"][i]["wait"]
+                and fields[2] == str(i) and json.loads(" ".join(fields[3:-2])) == leaves
+                and int(fields[-2]) == row["root_us"] and float(fields[-1]) == row["offer_to_ready_s"]
+                and bundles[i] == ["bundle", str(i), row["bundle_sha256"]], "offer timing mismatch")
+
+
+def execution_timings(lines, blocks, node):
+    schedules = records(lines, "P1 candidate schedule")
+    require(len(schedules) == sum(b["producer"] == node for b in blocks)
+            and all(r.get("fallback") == "false" and r.get("pool") == r.get("kept") == "1024"
+                    for r in schedules), "partial or fallback selection")
+    staged = records(lines, "P0 staged block timing")
+    persistence = []
+    for b in blocks:
+        rows = [r for r in staged if r["blockHash"] == b["hash"] and int(r["blockNumber"]) == b["number"]]
+        require(len(rows) == 1 and int(rows[0]["persist_us"]) >= 0, "missing block persistence")
+        persistence.append(int(rows[0]["persist_us"]))
+    checks = records(lines, "public bundle verification")
+    require(len(checks) == 4 and all(int(r["read_verify_us"]) > 0 and int(r["fifo_us"]) >= 0
+                                     for r in checks), "incomplete local verification")
+    return dict(persist_us=persistence, peer_retries=len(records(lines, "p0dep retrying admission")),
+                candidates=len(schedules), read_verify_us=[int(r["read_verify_us"]) for r in checks])
+
+
 def summary(root, log):
     setup = json.loads((root/"setup.json").read_text())
     result = json.loads((root/"direct.json").read_text())
@@ -47,7 +81,9 @@ def summary(root, log):
     instances = setup["tenant_binding"]["instances"]+[setup["third_instance"]]
     require(len(set(instances)) == 3, "expected three GPU instances")
     checkpoints = result["checkpoints"]
-    require(len(checkpoints) >= 2 and 0 < checkpoints[0]["epoch"] < checkpoints[-1]["epoch"]
+    require(len(checkpoints) >= 2 and 0 < checkpoints[0]["epoch"]
+            and all(a["epoch"] < b["epoch"] and a["slot"] < b["slot"]
+                    for a, b in zip(checkpoints, checkpoints[1:]))
             and len({row["finalized"] for row in checkpoints}) == len(checkpoints)
             and all(int(row["finalized"], 16) for row in checkpoints), "finality did not advance")
     validate(blocks, checkpoints[-1]["epoch"])
@@ -75,6 +111,9 @@ def summary(root, log):
     require(original == blocks and result["admissions_us"] == admissions, "log mismatch")
     lines = log.read_text().splitlines()
     require(any(line.startswith("verified direct blocks ") for line in lines), "unclosed run")
+    offer_timings(lines, result)
+    result["execution"] = [execution_timings((root/f"el{i}.log").read_text().splitlines(), blocks, i)
+                           for i in (1, 2)]
     result["gpu_trees"] = gpu_jobs(lines, blocks, mode)
     result.update({k: setup[k] for k in ("genesis", "genesis_time", "genesis_validators_root",
                   "service", "cuda_worker", "groups_sha256", "sha256", "lookahead_ms")})

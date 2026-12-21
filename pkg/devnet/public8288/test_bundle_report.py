@@ -21,3 +21,28 @@ class ProofBinding(unittest.TestCase):
                         [lines[0].replace("local_hit=false", "local_hit=true")]+lines[1:]):
                 with self.assertRaises(ValueError):
                     gpu_jobs(bad, blocks, mode)
+
+    def test_offer_timings_require_the_logged_inventory(self):
+        from bundle_report import offer_timings
+        data = dict(warm_us=10, preparation=[dict(leaf_us=[1, 2, 3, 4], root_us=5,
+                    offer_to_ready_s=6, bundle_sha256=str(i)) for i in range(4)], blocks=[dict(wait=10)]*4)
+        lines = ["three GPU readiness us 10"]
+        for i in range(4):
+            lines.extend([f"bundle GPU {i} [1, 2, 3, 4] 5 6", f"bundle {i} {i}"])
+        offer_timings(lines, data)
+        for bad in (lines[1:], lines[:-1], lines[:-1]+["bundle 3 4"],
+                    lines[:-2]+["bundle GPU 3 [1, 2, 2, 4] 5 6", lines[-1]]):
+            with self.assertRaises(ValueError):
+                offer_timings(bad, data)
+
+    def test_candidate_and_persistence_binding(self):
+        from bundle_report import execution_timings
+        blocks = [dict(number=i, hash=str(i), producer=1+i%2) for i in range(4)]
+        lines = ["P1 candidate schedule pool=1024 kept=1024 fallback=false"]*2
+        lines.extend(f"P0 staged block timing blockNumber={i} blockHash={i} persist_us=30" for i in range(4))
+        lines.extend(["public bundle verification read_verify_us=500 fifo_us=0"]*4)
+        self.assertEqual(execution_timings(lines, blocks, 1)["persist_us"], [30]*4)
+        for bad in (lines[1:], lines[:-1], lines+[lines[2]], lines[:2]+lines[3:],
+                    [lines[0].replace("kept=1024", "kept=512")]+lines[1:]):
+            with self.assertRaises(ValueError):
+                execution_timings(bad, blocks, 2)

@@ -1496,3 +1496,11 @@ Both full trials completed. The combined release gate remains open. See the [fai
 - [x] Audit standby admission, cancellation, retry classification, startup and same-deadline verification.
 - [x] Exercise joint qualification and evidence binding with fault cases and retained captures.
 - [x] Run local regression checks, record limitations and verify the pushed revision.
+
+## Public8288 P9–P11 offline readiness
+
+- [ ] Inventory public testnet gaps and recheck the P0 boundary.
+- [ ] P9 extend cross-client fixtures and run independent readers offline.
+- [ ] P10 validate Builder tenant isolation and service operations from local records.
+- [ ] P11 build a shareable offline demonstration with explicit evidence limits.
+- [ ] Run local regressions and document remaining live qualification.

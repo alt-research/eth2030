@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	_ "embed"
 	"errors"
 	"fmt"
 	"io"
@@ -16,8 +17,6 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
-
-	"github.com/eth2030/eth2030/research/public8288/fixtures"
 )
 
 const (
@@ -557,8 +556,24 @@ func (c *Client) Ready(ctx context.Context) error {
 	return readyWorkers(ctx, &c.local.worker, c.proofCheck)
 }
 
+// The pinned P0 readiness pair is 16 canonical public claims followed by
+// their v6 proof. Keep the runtime independent of the research package.
+// TestVerifierReadinessVector compares both sections against the source corpus.
+//
+//go:embed readiness.v6
+var readinessV6 string
+
+func readinessVector() ([]byte, []byte, error) {
+	const size = 16 * claimSize
+	data := []byte(readinessV6)
+	if len(data) <= size || fmt.Sprintf("%x", sha256.Sum256(data)) != "00e9ec49b87aae4bf526c937f5388abbc5d2d360d022cf1676054d0081824299" {
+		return nil, nil, errors.New("invalid v6 readiness vector")
+	}
+	return data[:size:size], data[size:], nil
+}
+
 func readyWorkers(ctx context.Context, workers ...*worker) error {
-	claims, proof, err := fixtures.V6()
+	claims, proof, err := readinessVector()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}

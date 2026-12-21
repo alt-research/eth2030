@@ -4,6 +4,8 @@ The [operator guide](docs/operations/public8288-devnet.en.md#6-commission-a-pers
 
 Local verification passed for the EL and block-zero builds, the Public8288 and dependency8288 Go packages, focused node genesis tests and 125 Python tests. The four CLI stages passed with synthetic observations. Offline replay of the sparse and staggered archives independently matched both Fulu headers, CL configurations and genesis validator roots. These checks covered public genesis artifacts only. No services were started, keys created or signing histories changed. SDK022, historical 8288, the P0 pins and network defaults are unchanged.
 
+[Draft #209](https://github.com/alt-research/eth2030/pull/209) exposed a native dependency on research fixtures. The verifier now embeds only the public claims and v6 proof. The P0 byte comparison, native import isolation and EL dependency graph checks passed locally. The current Hegota Group A receipt still differs from 49 source files, including nine already changed on the #204 base. Requalify the final candidate on Linux with the complete normal, race and PQ executions, vet, builds and baseline before updating evidence. The existing receipts and checks remain in place.
+
 Public admission remains on hold. The candidate still needs approved network identities and custody, an authenticated release, external peer and independent-client checks, platform-specific GPU service evidence and completion of the [joint qualification](docs/reviews/public8288-joint.md).
 
 ## 2026-12-21 · Public8288 campaign stopped

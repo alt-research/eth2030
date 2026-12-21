@@ -188,3 +188,62 @@ func TestPublicPairLiveRecovery(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// The primary path deliberately has no socket. Only the configured CUDA
+// partner can produce the exact two-leaf proof. Use no persistent cache.
+func TestPublicPairLiveHandoff(t *testing.T) {
+	route := os.Getenv("P8_HANDOFF_SOCKET")
+	if route == "" {
+		t.Skip("requires the isolated partner CUDA route")
+	}
+	file, err := os.Open(os.Getenv("P3_RECOVERY_GROUPS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	groups, keys, err := readCold(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	txs, err := users(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: filepath.Join(dir, "offline"), Backend: "cuda", Generation: 1, Session: "pip3", Scope: sha256.Sum256(keys)}
+	for i := range cfg.Region {
+		cfg.Region[i] = byte(i)
+	}
+	runner, err := dep.NewPairedPublicRunnerWithCapacity(cfg, route, dir, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer runner.Close()
+	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
+	defer cancel()
+	if err := runner.Ready(ctx); err != nil {
+		t.Fatal(err)
+	}
+	seals, err := admitCold(ctx, runner, groups[:2], txs)
+	if err != nil {
+		t.Fatal(err)
+	}
+	proposal, stop := context.WithTimeout(ctx, 2600*time.Millisecond)
+	defer stop()
+	proof, err := runner.AggregatePublic(proposal, txs[:32], extensions, seals)
+	if err != nil || proposal.Err() != nil || len(proof) == 0 {
+		t.Fatal("handoff", err, proposal.Err())
+	}
+	want, err := claims(txs[:32])
+	if err != nil {
+		t.Fatal(err)
+	}
+	check, err := v6.OpenVerifier(cfg.Package, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer check.Close()
+	if err := check.Verify(ctx, v6.Artifact{Claims: want, Proof: proof}); err != nil {
+		t.Fatal(err)
+	}
+}

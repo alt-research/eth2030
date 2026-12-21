@@ -442,3 +442,61 @@ func (r *Runner) recoverPublicPair(children []v6.Artifact, probe pairProbe) {
 		slog.Info("P3 worker recovery", "wait_us", waited.Microseconds(), "elapsed_us", time.Since(start).Microseconds(), "trees", s.Trees, "success", err == nil && ctx.Err() == nil && s.Trees > 0 && !s.LocalHit && !s.SmallCPU, "error", err)
 	}()
 }
+
+// Permit one proof-only failover on the original proposal deadline. Never
+// redirect ambiguous disconnects, bad proofs, raw records or expired work.
+// Admission is nonblocking and exclusive across cooperating local tenants.
+func (p *publicPair) handoff(ctx context.Context, output []byte, children []v6.Artifact, stats v6.Stats, cause error) ([]byte, v6.Stats, error) {
+	deadline, timed := ctx.Deadline()
+	reason := "dial"
+	if errors.Is(cause, v6.ErrAggregateUnavailable) {
+		reason = "retired"
+	} else if !errors.Is(cause, v6.ErrRouteNotStarted) {
+		return nil, stats, cause
+	}
+	const minimum = pairWorkEstimate + 250*time.Millisecond
+	if !timed || ctx.Err() != nil || time.Until(deadline) < minimum || !RetryPublicPair(cause) ||
+		stats.Trees != 0 || stats.Uploaded != 0 || p.secondary == nil || p.verify == nil {
+		return nil, stats, cause
+	}
+	gate := flock.New(p.lease + ".priority")
+	defer gate.Close()
+	if ok, err := gate.TryLock(); !ok || err != nil {
+		return nil, stats, cause
+	}
+	lease := flock.New(p.lease)
+	defer lease.Close()
+	if ok, err := lease.TryLock(); !ok || err != nil {
+		return nil, stats, cause
+	}
+	start := time.Now()
+	if ctx.Err() != nil || deadline.Sub(start) < minimum || p.limit(start) < reducedUnits {
+		return nil, stats, cause
+	}
+	proof, alt, err := p.secondary(ctx, output, nil, children)
+	if err == nil {
+		if len(proof) == 0 || len(proof) > MaxProofBytes || alt.SmallCPU || alt.Uploaded != 0 || alt.Trees <= 0 {
+			err = v6.ErrInvalidOutput
+		} else if err = p.verify(ctx, v6.Artifact{Claims: output, Proof: proof}); errors.Is(err, v6.ErrRejected) {
+			err = v6.ErrInvalidOutput
+		}
+	}
+	if err == nil {
+		err = ctx.Err()
+	}
+	if err == nil && !time.Now().Before(deadline) {
+		err = context.DeadlineExceeded
+	}
+	digest := ""
+	if err == nil {
+		digest = fmtHash(proof)
+	}
+	slog.Info("P8 paired handoff", "reason", reason, "success", err == nil, "proof_sha256", digest, "trees", alt.Trees, "remaining_us", deadline.Sub(start).Microseconds(), "elapsed_us", time.Since(start).Microseconds(), "error", err)
+	if err != nil {
+		if RetryPublicPair(err) {
+			return nil, alt, cause
+		}
+		return nil, alt, err
+	}
+	return proof, alt, nil
+}

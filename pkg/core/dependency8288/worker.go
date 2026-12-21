@@ -385,7 +385,15 @@ func (r *Runner) Ready(ctx context.Context) error {
 // cannot select a local verifier or prevent verification of received proofs.
 func (r *Runner) VerifierReady(ctx context.Context) error {
 	if r.IsPublic() {
-		return publicError(r.public.Ready(ctx))
+		if err := r.public.Ready(ctx); err != nil {
+			return publicError(err)
+		}
+		if r.PairedPublic() {
+			// Warm the independent local verifier before a timed handoff.
+			// Ready never dials either remote endpoint.
+			return publicError(r.tree.pair.client.Ready(ctx))
+		}
+		return nil
 	}
 	count := 1
 	if r.workers != nil {

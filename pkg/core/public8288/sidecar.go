@@ -25,6 +25,10 @@ var be = binary.BigEndian
 // A worker may have retired before the caller's deadline.
 var ErrAggregateUnavailable = fmt.Errorf("%w: AGG3 status 3", ErrUnavailable)
 
+// ErrRouteNotStarted is reserved for an initial Unix dial failure. A failed
+// reconnect after sending a request cannot establish that no work started.
+var ErrRouteNotStarted = fmt.Errorf("%w: initial dial", ErrUnavailable)
+
 var errProtocol = fmt.Errorf("%w: revision 3 response", ErrUnavailable)
 var errDisconnected = errors.New("sidecar disconnected")
 
@@ -112,7 +116,7 @@ func (s *session) transfer(ctx context.Context, data []byte, more bool) ([]byte,
 func (c *Client) connect(ctx context.Context, mode string) error {
 	con, err := (&net.Dialer{}).DialContext(ctx, "unix", c.cfg.Socket)
 	if err != nil {
-		return fmt.Errorf("%w: dial: %v", ErrUnavailable, err)
+		return fmt.Errorf("%w: %v", ErrRouteNotStarted, err)
 	}
 	s := &session{Conn: con, mode: mode}
 	window := uint32(1)
@@ -263,6 +267,11 @@ func (c *Client) route(ctx context.Context, upload bool, do func(*session) error
 		}
 		if err == nil {
 			return nil
+		}
+		// A disconnected request may already have consumed GPU time.
+		// Never authorize a third submission from a reconnect failure.
+		if attempt != 0 && (errors.Is(err, ErrRouteNotStarted) || errors.Is(err, ErrAggregateUnavailable)) {
+			err = fmt.Errorf("%w: reconnect: %v", ErrUnavailable, err)
 		}
 		c.disconnect()
 		if !errors.Is(err, errDisconnected) {

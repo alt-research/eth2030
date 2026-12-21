@@ -91,7 +91,11 @@ func (p *publicPair) foregroundProof(prove publicProve) publicProve {
 				return nil, v6.Stats{}, ErrUnavailable
 			}
 		}
-		return prove(ctx, output, raw, children)
+		proof, stats, err := prove(ctx, output, raw, children)
+		if err != nil && len(raw) == 0 && len(children) == reducedUnits {
+			return p.handoff(ctx, output, children, stats, err)
+		}
+		return proof, stats, err
 	}
 }
 

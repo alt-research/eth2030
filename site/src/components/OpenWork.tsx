@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { Fragment, type CSSProperties } from 'react';
 import SectionHeading from '@/components/ui/SectionHeading';
-import WorkGlyph from '@/components/WorkGlyph';
+import { workBranch } from '@/lib/workDiagram';
 import { roadmapLayer, roadmapStatusNames } from '@/lib/roadmap';
 import type { openWorkByUpgrade } from '@/lib/filterEntries';
 import styles from './OpenWork.module.css';
@@ -52,23 +52,29 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
               </span>
             </label>
             <ul id={`work-${id}`} aria-label={`${name} open entries`}>
-              {entries.map((entry) => (
-                <li key={entry.id}>
-                  <Link href={`/eips/${entry.id}/`} data-status={entry.status}>
-                    <span className={styles.name}>
-                      {workTitle(entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title)}
-                    </span>
-                    <span className={styles.meta}>
-                      <span>{roadmapLayer(entry)}</span>
-                      {roadmapStatusNames[entry.status]}
-                    </span>
-                    <WorkGlyph id={entry.id} />
-                    <span className={styles.arrow} aria-hidden="true">
-                      ↗
-                    </span>
-                  </Link>
-                </li>
-              ))}
+              {entries.map((entry, index) => {
+                const { left, span, path } = workBranch(index, entries.length);
+                return (
+                  <li
+                    key={entry.id}
+                    className={left ? styles.left : styles.right}
+                    style={{ gridRowEnd: `span ${span}` }}
+                  >
+                    <Link href={`/eips/${entry.id}/`} data-status={entry.status}>
+                      <span className={styles.name}>
+                        {workTitle(entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title)}
+                      </span>
+                      <span className={styles.meta}>
+                        <span>{roadmapLayer(entry)}</span>
+                        {roadmapStatusNames[entry.status]}
+                      </span>
+                      <svg aria-hidden="true" viewBox="0 -135 180 270" preserveAspectRatio="none">
+                        <path vectorEffect="non-scaling-stroke" d={path} />
+                      </svg>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </Fragment>
         ))}

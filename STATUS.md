@@ -1,3 +1,16 @@
+## Open work diagram (2026-12-22)
+
+Replaced the homepage tile grid with a diagram centered on the ETH2030
+mark. Each link highlights its own branch on hover or keyboard focus.
+Small screens show one vertical list. All five upgrade selections retain
+the same tracker order, titles, layer labels, statuses and 29 links.
+
+The production build, eight unit tests and export checks passed. Chrome
+verified both themes at 48 viewport widths, branch alignment, keyboard
+and touch navigation, reduced motion and filtering without JavaScript.
+All 29 detail pages loaded. Automated accessibility checks found no
+violations in any of the five selections.
+
 ## Homepage open work (2026-12-22)
 
 Replaced the wide table with an illustrated grid and a compact list on

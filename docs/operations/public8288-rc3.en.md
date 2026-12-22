@@ -1,6 +1,8 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
-**Private rehearsal only.** Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. A full cross-host run with both execution clients, Lighthouse and the validator clients is still pending. Public admission remains closed.
+**For a continuously running network, follow [the RC3 operator commands](public8288-rc3-operator.en.md) after Sections 1–4.** Section 5 is a finite qualification workload. It shuts down the ELs, BNs and VCs on exit. The persistent deployment uses the same pinned binaries and two paired GPU lanes. It has its own genesis, funding, signing history and service lifecycle.
+
+Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. The operators reported successful live recovery and Mode 1 admission timeouts on two client machines. Full-block qualification remains open. Commission the network with public access closed until the external checks and release approval are complete.
 
 ## Release tags after the merges
 
@@ -346,6 +348,8 @@ PY
 
 ## 5. Check the short rehearsal
 
+**Skip this section for a persistent network.** Continue with [operator startup](public8288-rc3-operator.en.md#2-set-the-client-environment). No batch-count parameter keeps the test launcher alive. The signed qualification corpus is separate from live operator funding.
+
 Use a reviewed, immutable JSONL corpus of 2,048 ordered Mode 1 groups, each with 16 distinct signed users. Record the SHA-256 once and use exactly those bytes for all three trials. An operator who needs a new corpus can generate one in a **separate preparation environment** using the following commands. `groups-p4` expects two distinct CUDA sockets with region bytes `00 01 … 1f`, generation 1 and LIV3. The default alpha and beta grants do not authorize that region. Do not widen their grants to prepare fixtures.
 
 ```bash
@@ -430,6 +434,8 @@ mv "$RUN/pair.tmp" "$RUN/full-inventories.json"
 Require four consecutive 1,024-transaction blocks per mode, positive proof savings, successful peer receipts, waits at most 12 seconds, final Builder calls at most 5 seconds and two advancing finalized checkpoints. Record preparation separately. Keep the complete logs, VC databases and all signing histories. A short pass cannot establish sustained finality.
 
 ## 6. Shutdown and next gate
+
+Only stop infrastructure dedicated to a finished rehearsal. Keep lanes 0 and 1, the tunnel and the four paired Sidecars running if the operator network depends on them. For a chain shutdown, follow [the controlled stop procedure](public8288-rc3-operator.en.md#6-controlled-stop).
 
 After the harness closes, preserve the evidence and credentials under restricted access. Stop the relays on the client host.
 

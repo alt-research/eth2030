@@ -1,3 +1,7 @@
+## Public8288 RC3 persistent operator guide (2026-12-22)
+
+The [continuous devnet procedure](docs/operations/public8288-rc3-operator.en.md) separates first commissioning, startup with the existing slashing databases, optional traffic and controlled shutdown. It uses the pinned binaries and two GPU lanes. Offline command checks covered all six service invocations, local peering arguments, the first-start flag and refusal of missing or inconsistent signing state. Live operation and public access checks are pending. No release tag, runtime or signing history changed.
+
 ## Public8288 deployment after the RC3 merges (2026-12-22)
 
 [Deployment instructions](docs/operations/public8288-rc3.en.md) now distinguish the release tags from the merged branches. Verified all 13 source tags, the operations tag and the published inventory against the original RC3 pins. The single-host full-block trial and the later Silver campaign have different GPU assignments. No runtime or signing state changed. The [GPU rebuild report](docs/reviews/rc3-source/STATUS.md) identifies the missing service history and records a byte-identical RC3 archive from the combined sources.

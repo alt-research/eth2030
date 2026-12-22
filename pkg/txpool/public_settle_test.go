@@ -74,3 +74,15 @@ func TestPublicPairRecoveryWake(t *testing.T) {
 		t.Fatal("recovery blocked shutdown")
 	}
 }
+
+func TestPublicWaitKeepsEarliestArrivalAfterReverseCompletion(t *testing.T) {
+	l := newTxLookup()
+	ids := []types.Hash{{3}, {4}}
+	start := time.Now()
+	l.markPublicAdmission(ids, start.Add(2*time.Second))
+	l.markPublicAdmission(ids[:1], start)
+	l.markPublicAdmission(ids, start.Add(5*time.Second))
+	if !l.publicSince[ids[0]].Equal(start) || !l.publicSince[ids[1]].Equal(start.Add(2*time.Second)) {
+		t.Fatal("arrival time lost")
+	}
+}

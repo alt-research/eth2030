@@ -1,84 +1,30 @@
-## Roadmap stage hover (2026-12-22)
+## Public8288 RC3 private rehearsal (2026-12-22)
 
-Each upgrade now highlights the entire area between dividers on hover or
-keyboard focus. The preview links keep their own hover treatment and the
-stage stays highlighted when expanded. Chrome checks covered all six
-upgrades, both themes, touch, keyboard and reduced motion. The site build,
-static export checks and 17 unit tests passed.
+Use the [single-host GPU guide](docs/operations/public8288-rc3.en.md) and [RC3 inventory](docs/operations/public8288-v6-20261222-rc3.json). Four T4 devices reproduced the registry. The [short check](docs/reviews/rc3/STATUS.md) used three GPU lanes and five Sidecars. Independent CPU verification passed on all three proofs. Start with Public8288 and Lighthouse. Keep Silver and public admission off pending chain acceptance.
 
-## Release gate interactions (2026-12-22)
+## Public8288 RC2 T4 operator supplement (2026-12-22)
 
-The Hegotá release gate rows use one full-width hover and click target.
-The labels stay steady while the background fades. Supporting browsers
-animate opening and closing, with immediate changes for reduced motion.
+The [deployment guide](docs/operations/public8288-devnet.en.md) at `public8288-v6-20261222-rc2-t4-ops` pairs the original RC2 runtime with the [T4 inventory](docs/operations/public8288-v6-20261222-rc2-t4.json). Use the separate four-card worker for private EL calibration only. The three-card mixed release, P0 profile and public admission hold remain unchanged.
 
-Chrome verified the edges, row changes, expansion and collapse, keyboard
-focus and touch input. Both host pages passed the layout and accessibility
-checks. The site build, static export checks and 17 unit tests passed.
+## T4 4,096-signature follow-up (2026-12-22)
 
-## Hegotá verification report (2026-12-22)
+The [four-card comparison](docs/reviews/t4-matrix/4096.md) and [timing receipt](docs/reviews/t4-matrix/latency.json) cover 66 fresh proofs. The warm v6 median fell from 6.633 s to 5.656 s in the tuning grid. The registered retest took 8.878 s on first use and 5.893 s at the warm median. All 66 replies exceeded four seconds. Keep the opt-in candidate separate from Silver and the release registry.
 
-The shared roadmap and homepage report compares required native consumer
-counts for A–E and lists all four open release gates. Each of the seven
-private profiles links to its recorded CI job. Group E tasks and supporting
-evidence expand independently. The original 13 destinations are retained.
+## Four-T4 Revision 3 aggregation trial (2026-12-22)
 
-The production build, static export checks and 17 unit tests passed.
-Chrome checks covered both themes at 140 widths on each page, plus
-keyboard, touch, direct navigation and interaction without JavaScript.
+The [single-host trial](docs/reviews/t4-matrix/STATUS.md) and [receipt](docs/reviews/t4-matrix/receipt.json) cover 73 EL proofs and 123 synthetic Silver requests. The calibrated mixed service used two EL workers per card and one separate Silver card. Three registered 1,024-signature replays returned in 4.558, 2.894 and 2.992 seconds. All 4,096-signature proofs exceeded five seconds. Fifteen host tests passed. RC2, P0, SDK022, legacy 8288, validator histories and default paths remain unchanged. Full devnet acceptance is outstanding.
 
-## Roadmap upgrade summaries (2026-12-22)
+## Public8288 cold aggregation and Silver follow-up (2026-12-22)
 
-The six upgrade summaries now show a goal, the official Glamsterdam
-scope or an estimated year, status counts and the number of open items.
-Sixteen highlights link to representative entries. Expanding a stage
-shows its full list. All 53 entries, tracker labels and targets remain
-unchanged.
+The [review](docs/reviews/rc2-margin/STATUS.md) and [receipt](docs/reviews/rc2-margin/receipt.json) cover eight consecutive 1,024-transaction Mode 1 blocks, a maximum preparation time of 4.505 s and 11.068 s to both ELs. Only 147 ms remained on the slowest admission. Separate concurrent tests with two EL GPUs and one Silver GPU stayed below 8 s for both 2,048-user streams. Staggered saved bytes on all 38 proofs. Sparse saved 601,632 bytes overall with 35 losing proofs.
 
-The site build, 15 unit tests and static export checks passed. Chrome
-checks covered 129 widths in both themes, touch and keyboard navigation,
-direct links, expansion and collapse with and without JavaScript.
+After a first-read failure and a separate aborted boot, the repeat passed 512 Silver slots from genesis with all 3,072 committee positions, 2,048 headers and 3,058 PTC duties. Three peers finalized through epoch 17. A later exchange timed out during shutdown. The new clock and inventory tools are opt-in. RC2, SDK022, legacy behavior, P0 pins and defaults remain unchanged. Public admission remains on hold.
 
-## Roadmap upgrade highlights (2026-12-22)
+## Public8288 post-RC2 lab verification (2026-12-22)
 
-Each collapsed upgrade shows two links with their layer and tracker
-status. Strawmap headliners take priority, with remaining slots filled
-in tracker order. Opening a row replaces its preview with the full list.
-The six upgrades retain all 53 entries and their previous counts.
+The [P0 follow-up](docs/reviews/rc2-p0/STATUS.md) and [measured results](docs/reviews/rc2-p0/receipt.json) cover the public forkchoice refresh, atomic bundle installation and small-batch scheduling changes at `ae9f37a4`. Both modes passed four consecutive 1,024-transaction blocks per mode. The separate sparse replay saved 474,248 bytes across 1,024 transactions with a maximum peer wait of 11.890 s. The concurrent Silver check covered all 1,536 committee positions and 1,532 PTC duties over 256 slots, with three matching nodes through finalized epoch 9.
 
-Chrome verified the two themes at 64 widths, keyboard and touch links,
-fragment navigation, and preview restoration after collapsing a row.
-The production build, export checks and 14 unit tests passed.
-
-## Roadmap resource arrows (2026-12-22)
-
-All three resource links now use an explicit arrow direction. The square
-tail stays fixed while the shaft extends and the tip keeps its shape.
-Hover and keyboard focus now extend the shaft by 25% (about 2.6px on
-desktop), half its previous travel. Timing stays at 230ms out and 160ms back.
-Reduced motion keeps the color feedback with a stationary arrow.
-
-Chrome checks covered both themes at 19 widths, rapid pointer changes,
-keyboard focus, touch links and reduced motion. The production build,
-13 tests and export checks passed.
-
-## Roadmap hierarchy (2026-12-22)
-
-The roadmap compares six upgrades in a connected list. Each segment
-represents one tracker entry. Expand a row to see its scope, status counts
-and links by layer. The verification section keeps Hegotá's private test
-results and outstanding public release gates visible. Remaining work
-shows 29 upgrade entries and two later proposals before supporting records.
-
-The default page height at 1440px fell from 7,622px to 1,686px. Chrome
-verified all 180 main-content link destinations, the original anchors and
-the order of the 53 linked upgrade entries. Checks covered 64 widths in
-both themes, keyboard and touch, reduced motion, native disclosures without
-JavaScript, and navigation from search, home and EIP details. Automated
-accessibility checks passed on mobile and desktop.
-
-The production build, 13 tests, static export and 425 file references
-passed. The existing EIP-7885 documentation matrix note remains.
+Local macOS and Linux builds, focused race checks, Go package tests, go vet, 156 Python tests and a live v6 nonce-conflict rebase passed. The [operator guide](docs/operations/public8288-devnet.en.md) includes CUDA listener checks and 200 ms sampling. RC2 and all default paths remain unchanged. Public launch still requires the full T4 campaigns.
 
 ## Floating return link (2026-12-22)
 

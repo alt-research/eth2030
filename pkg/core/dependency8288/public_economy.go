@@ -280,6 +280,25 @@ func pairedWaitTarget(start time.Time, stamp uint64) time.Duration {
 	return max(PublicPairMinAge, publicWaitTarget-lead-pairedTransitReserve)
 }
 
+// Leave a full second for transit beyond the next four-second proposal.
+// Only complete recursive leaves on a healthy route can borrow that slot.
+// Reprice the entire live set: an unrelated old origin must never wait for
+// a cheaper subset. A fresh proposal can still drain a loss at the bound.
+const publicMergeMargin = time.Second
+
+func deferSmallLoss(c economicChoice, live, limit int, cooling bool, oldest time.Duration, start time.Time, stamp uint64) bool {
+	if cooling || limit != maxColdChildren || c.saved() > 0 || c.due != live || c.claims != live ||
+		c.covered != live || oldest <= 0 || stamp <= uint64(start.Unix()) || stamp > uint64(start.Unix())+4 {
+		return false
+	}
+	if !(live == 16 && c.origins == 1 && c.exact && c.work == 1 ||
+		live == 32 && c.origins == 2 && (c.exact && c.work == 1 || c.work == 2)) {
+		return false
+	}
+	lead := time.Unix(int64(stamp), 0).Sub(start)
+	return oldest < publicWaitTarget-lead-publicMergeMargin
+}
+
 func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
 	keep := make(map[types.Hash]bool)
 	if !r.EconomicPublic() {
@@ -476,6 +495,12 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 				best = c
 			}
 		}
+	}
+	if timed && !r.StreamingPublic() && len(wrappers) == best.origins && len(children) == best.origins &&
+		len(direct.leaves) == 0 && deferSmallLoss(best, len(live), limit, cooling, oldest, start, stamp) &&
+		!slices.ContainsFunc(children, func(a v6.Artifact) bool { return len(a.Claims) != 16*72 }) {
+		slog.Info("P0 deferred small loss", "timestamp", stamp, "claims", best.claims, "margin_ms", publicMergeMargin.Milliseconds(), "age_ms", oldest.Milliseconds(), "estimated_saved", best.saved())
+		best = economicChoice{}
 	}
 	if best.origins > 0 {
 		for _, id := range admitted[:cuts[best.origins-1]] {

@@ -36,6 +36,24 @@ def read(path):
     return load(path)
 
 
+def silver_watch(lines, epoch, root):
+    # The watcher can poll a closed forwarded port after the final snapshot.
+    # Preserve every in-window line, including any malformed JSON or reset.
+    resets = {"[Errno 54] Connection reset by peer", "[Errno 104] Connection reset by peer"}
+    end = len(lines)
+    while end and lines[end-1] in resets:
+        end -= 1
+    if end != len(lines):
+        require(end, "no finality sample before shutdown")
+        _, nodes = json.loads(lines[end-1])
+        require(len(nodes) == 3 and all(
+            len(n) == 7 and n[0] >= epoch*32 and n[2:5] == [epoch, root, "0"]
+            and n[5] is False and n[6] is False for n in nodes
+        ), "reset before healthy finality")
+    require(not any(line in resets for line in lines[:end]), "in-window watcher reset")
+    return lines[:end]
+
+
 def silver(run, lab, evidence, slots):
     # Use the service's raw receipt, committee, VC and PTC reconciler.
     from cuda_audit import reconcile, check_finality, signing
@@ -49,7 +67,9 @@ def silver(run, lab, evidence, slots):
         n, root, _, _ = json.loads(line)
         require(n == i, "nonconsecutive Silver ledger")
         roots[n] = root
-    epochs = check_finality((run/"watch").read_text().splitlines(), roots, end-1)
+    watch = (run/"watch").read_text().splitlines()
+    samples = silver_watch(watch, end, roots[end*32])
+    epochs = check_finality(samples, roots, end-1)
     require(list(epochs) == list(range(2, end+1)), "incomplete Silver finality")
     checkpoints = sorted(int(p.name[6:]) for p in evidence.glob("guards*") if p.name[6:].isdigit())
     require(checkpoints and checkpoints[-1] == slots-1, "missing final signing snapshot")
@@ -122,27 +142,49 @@ def validator_history(root, *, full_blocks=False):
     return dict(validator_fingerprints=sorted(identities), database_sha256=archives)
 
 
-def gpu_samples(evidence, start, end):
-    # nvidia-smi timestamps on the two lab hosts are UTC+8.
-    zone = timezone(timedelta(hours=8))
-    devices = {}
-    for host, expected in (("16", ["Tesla P40"]*2), ("80", ["NVIDIA GeForce RTX 2080 Ti"])):
-        path = evidence/("gpu-10.1.1."+host)
-        samples = [[] for _ in expected]
+def gpu_samples(evidence, start, end, layout="lab", *, direct=False):
+    require(layout in ("lab", "gcp-t4", "gcp-t4-single"), "unknown GPU layout")
+    cloud = layout != "lab"
+    single = layout == "gcp-t4-single"
+    zone = timezone.utc if cloud else timezone(timedelta(hours=8))
+    hosts = (("el", ["Tesla T4"]*2), ("silver", ["Tesla T4"])) if cloud else (
+        ("10.1.1.16", ["Tesla P40"]*2), ("10.1.1.80", ["NVIDIA GeForce RTX 2080 Ti"]))
+    if single:
+        hosts = (("t4", ["Tesla T4"]*3),)
+    devices, identities = {}, {}
+    for host, expected in hosts:
+        path = evidence/("gpu-"+host)
+        indices = [0, 1, 2 if direct else 3] if single else list(range(len(expected)))
+        names = dict(zip(indices, expected))
+        samples = {i: [] for i in indices}
         for line in path.read_text().splitlines():
-            stamp, index, name, busy, memory = line.split(", ")
+            fields = line.split(", ")
+            if cloud:
+                stamp, index, name, busy, memory, uuid = fields
+                require(re.fullmatch(r"GPU-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", uuid),
+                        "missing GPU UUID")
+                lane_id = (host, int(index))
+                require(identities.setdefault(lane_id, uuid) == uuid, "GPU changed during capture")
+            else:
+                stamp, index, name, busy, memory = fields
             i = int(index)
-            require(0 <= i < len(expected) and name == expected[i] and 0 <= int(busy) <= 100,
+            require(i in samples and name == names[i] and 0 <= int(busy) <= 100 and int(memory) >= 0,
                     "unexpected GPU telemetry")
             ts = datetime.strptime(stamp, "%Y/%m/%d %H:%M:%S.%f").replace(tzinfo=zone).timestamp()
             if start <= ts <= end:
                 samples[i].append((ts, int(busy), int(memory)))
-        for i, lane in enumerate(samples):
+        for i, lane in samples.items():
             require(lane and lane[0][0]-start < 10 and end-lane[-1][0] < 10
                     and all(0 < b[0]-a[0] < 10 for a, b in zip(lane, lane[1:]))
                     and any(busy > 0 and memory > 0 for _, busy, memory in lane), "missing GPU activity or gap")
-            devices[f"{expected[i]} #{i}"] = dict(samples=len(lane), peak_utilization=max(v[1] for v in lane),
-                                                peak_memory_mib=max(v[2] for v in lane), sha256=sha(path))
+            label = f"{host} " if cloud else ""
+            device = dict(samples=len(lane), peak_utilization=max(v[1] for v in lane),
+                          peak_memory_mib=max(v[2] for v in lane), sha256=sha(path))
+            if cloud:
+                device["uuid_sha256"] = hashlib.sha256(identities[host, i].encode()).hexdigest()
+            devices[f"{label}{names[i]} #{i}"] = device
+    if cloud:
+        require(len(set(identities.values())) == 3, "duplicate GPU")
     return devices
 
 
@@ -365,9 +407,15 @@ if __name__ == "__main__":
     parser.add_argument("--slots", type=int, required=True)
     parser.add_argument("--source", required=True)
     parser.add_argument("--tenant-plan", type=Path, required=True)
+    parser.add_argument("--gpu-layout", choices=("lab", "gcp-t4", "gcp-t4-single"), default="lab")
     args = parser.parse_args()
     concurrent = silver(args.run, args.lab, args.evidence, args.slots)
     summary = qualify(args.chain, concurrent, args.workload, args.package, args.groups, args.clock, args.source, args.tenant_plan)
+    require((args.gpu_layout == "gcp-t4-single") ==
+            (read(args.chain/"setup.json").get("cuda_worker") == cuda_service.T4_WORKER),
+            "wrong layout for CUDA worker")
     summary["devices"] = gpu_samples(args.evidence, summary["genesis_time"],
-                                     summary["genesis_time"]+32*summary["epochs"][-1])
+                                     summary["genesis_time"]+32*summary["epochs"][-1], args.gpu_layout)
+    if args.gpu_layout != "lab":
+        summary["gpu_layout"] = args.gpu_layout
     print(json.dumps(dict(silver=concurrent, public8288=summary), indent=2, allow_nan=False))

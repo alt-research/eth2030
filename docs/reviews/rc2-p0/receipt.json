@@ -1,0 +1,676 @@
+{
+  "runtime": "ae9f37a4da4ddd9d5cfd3903ab011d71b90c4163",
+  "service": "020d0412c51e32bd374d0659f29e8b89d0728979",
+  "worker": "2554692b7a5804e6b3c32a7a69dcd0b0398972b9",
+  "artifacts": {
+    "el": "923c032480d2e520b1815091ead38b8c4aa8507d9cd6ecb92864fca8fce7588d",
+    "workload": "e07d0949bd19cc20a1e6ac766b25e2db5cc1526827b1f4113f35edf18c323fd0",
+    "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+    "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+    "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+    "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4",
+    "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+    "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7"
+  },
+  "recovery": {
+    "plan_sha256": "42b44f0b6e8a0bca05e7f5a26a600a179f4c504ab3831fc91454a52d73610d60",
+    "source": "ae9f37a4da4ddd9d5cfd3903ab011d71b90c4163",
+    "passed": [
+      "TestPublicPairLiveHandoff",
+      "TestPublicPairLiveRecovery"
+    ]
+  },
+  "full": {
+    "recursive": {
+      "epochs": [
+        2,
+        3
+      ],
+      "blocks": [
+        {
+          "slot": 9,
+          "hash": "0xb786c214c5902e02c9a323c4f73ef7da08f90131b25a02476fda7dd96e8fb99d",
+          "count": 1024,
+          "producer": 2,
+          "proof_bytes": 191936,
+          "aggregate_us": 33303,
+          "wait": 10.770526841573883,
+          "peer_wait": 10.596000000000004
+        },
+        {
+          "slot": 10,
+          "hash": "0x1fd2e82b0da26ccc519ab464c21089169fc35d7589f3752c89b2b69a6b6cec2c",
+          "count": 1024,
+          "producer": 1,
+          "proof_bytes": 192480,
+          "aggregate_us": 33884,
+          "wait": 10.706437859582365,
+          "peer_wait": 10.515999999999998
+        },
+        {
+          "slot": 11,
+          "hash": "0xa25c9d9b851a04afd68f0686973fe5b068fe7b4e3ec23a34cefdabf20d2efd64",
+          "count": 1024,
+          "producer": 2,
+          "proof_bytes": 191360,
+          "aggregate_us": 28897,
+          "wait": 10.735709806584055,
+          "peer_wait": 10.564999999999998
+        },
+        {
+          "slot": 12,
+          "hash": "0xfbdac8aea5b3305230c023e8d478e3702e9fc088bf7983fc732e54a40023551f",
+          "count": 1024,
+          "producer": 1,
+          "proof_bytes": 191968,
+          "aggregate_us": 27331,
+          "wait": 10.66268961057358,
+          "peer_wait": 10.332
+        }
+      ],
+      "admissions_us": [
+        [
+          5220290,
+          7070210,
+          6362628,
+          7064348
+        ],
+        [
+          5111643,
+          6419282,
+          6995863,
+          6387885
+        ]
+      ],
+      "execution": [
+        {
+          "install": [
+            {
+              "lock_us": 3,
+              "stage_us": 262086,
+              "journal_us": 149366,
+              "added": 1024,
+              "handoff_us": 411683
+            },
+            {
+              "lock_us": 41597,
+              "stage_us": 149505,
+              "journal_us": 104432,
+              "added": 1024,
+              "handoff_us": 1932136
+            },
+            {
+              "lock_us": 23806,
+              "stage_us": 153890,
+              "journal_us": 119897,
+              "added": 1024,
+              "handoff_us": 1655093
+            },
+            {
+              "lock_us": 16897,
+              "stage_us": 187785,
+              "journal_us": 118472,
+              "added": 1008,
+              "handoff_us": 2065551
+            }
+          ],
+          "fifo_us": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "persist_us": [
+            703780,
+            337511,
+            691887,
+            210342
+          ],
+          "peer_retries": 0,
+          "candidates": 2,
+          "read_verify_us": [
+            4799585,
+            5132271,
+            4696362,
+            4993238
+          ]
+        },
+        {
+          "install": [
+            {
+              "lock_us": 3,
+              "stage_us": 181779,
+              "journal_us": 112759,
+              "added": 1024,
+              "handoff_us": 294831
+            },
+            {
+              "lock_us": 10555,
+              "stage_us": 147961,
+              "journal_us": 160727,
+              "added": 1024,
+              "handoff_us": 1285222
+            },
+            {
+              "lock_us": 47722,
+              "stage_us": 140045,
+              "journal_us": 104442,
+              "added": 1024,
+              "handoff_us": 2298296
+            },
+            {
+              "lock_us": 3922,
+              "stage_us": 153908,
+              "journal_us": 128005,
+              "added": 1024,
+              "handoff_us": 1310267
+            }
+          ],
+          "fifo_us": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "persist_us": [
+            248695,
+            630423,
+            702599,
+            446785
+          ],
+          "peer_retries": 0,
+          "candidates": 2,
+          "read_verify_us": [
+            4809727,
+            5128545,
+            4690575,
+            5072598
+          ]
+        }
+      ],
+      "preparation": [
+        {
+          "leaf_us": [
+            2732827,
+            3678370,
+            2134372,
+            2035677
+          ],
+          "root_us": 582473,
+          "offer_to_ready_s": 4.7734852885769214,
+          "bundle_sha256": "b5c256c23f135e26cbf3e4427a3aa37c4b9d449974f241c9e99cdb8984933a32"
+        },
+        {
+          "leaf_us": [
+            2514786,
+            2116008,
+            1986761,
+            1726235
+          ],
+          "root_us": 583444,
+          "offer_to_ready_s": 5.101064479575143,
+          "bundle_sha256": "012e3449d90eb5e6922f81b37fd5ce7c413ef00819b991072df69187140cee86"
+        },
+        {
+          "leaf_us": [
+            2855384,
+            2741166,
+            1478056,
+            1456736
+          ],
+          "root_us": 609771,
+          "offer_to_ready_s": 4.664662534574745,
+          "bundle_sha256": "290ab1363e49a35a972eae36d6a8edf21328797b276deef48e4c227a61b0d112"
+        },
+        {
+          "leaf_us": [
+            2776703,
+            2233905,
+            1986320,
+            1616692
+          ],
+          "root_us": 672848,
+          "offer_to_ready_s": 4.967121129579027,
+          "bundle_sha256": "f0a569e041ac5eb26158be333edc655d9ee59c43a0bfe9023128ce8b546da9d1"
+        }
+      ],
+      "capture": {
+        "setup.json": "6447685238a9d981e7aa4c8ca82a1324468008c9e0d6443c9fdfd333547a516b",
+        "direct.json": "fe612431042bf1d1d1d8eb8ef7a0f6e567a735d9735b39e8a201e345d6d491cb",
+        "submissions": "e6c7aad3de1d09c2f955096798382fed6eb2c4492dbe48d3c93d1db45f226262",
+        "el1.log": "525a2ccceea34d926349e7d2981254b8b046a9e9f9b063ecb87eb9d250b385c6",
+        "el2.log": "baec7ce6b8528865c917580f7f21c904c5302e510bea80b8fa31f726cd46337c",
+        "bn1.log": "f6018fc02062819d1aa044eb4726d772b9b654ff506848e1c3ce0962cf7d78e7",
+        "bn2.log": "d65119bedfcf7abb7eabca7ebc8a86e6e3bb01e0fe9634b3504c2d65d61576a0",
+        "launcher": "535baba31fc66643a68f964efe9a9c9df7e74dcf6a76dd07cef59481f6bd3d1c"
+      },
+      "devices": {
+        "Tesla P40 #0": {
+          "samples": 11,
+          "peak_utilization": 73,
+          "peak_memory_mib": 5156,
+          "sha256": "4814a41dc677ab5a8160c5567d5bffa55ec188eb3e32a24a531e67cfc5a48917"
+        },
+        "Tesla P40 #1": {
+          "samples": 11,
+          "peak_utilization": 60,
+          "peak_memory_mib": 5131,
+          "sha256": "4814a41dc677ab5a8160c5567d5bffa55ec188eb3e32a24a531e67cfc5a48917"
+        },
+        "NVIDIA GeForce RTX 2080 Ti #0": {
+          "samples": 11,
+          "peak_utilization": 28,
+          "peak_memory_mib": 9308,
+          "sha256": "26232030ec6b9c961d55cfae81f02c5f9d929fd5224a7fae0dc811b833c8b231"
+        }
+      }
+    },
+    "raw": {
+      "epochs": [
+        2,
+        3
+      ],
+      "blocks": [
+        {
+          "slot": 6,
+          "hash": "0xf97160f2971a8b5f3ece53e797da5c10bc2a6a194250dc8e2043ecda2644af87",
+          "count": 1024,
+          "producer": 2,
+          "proof_bytes": 190944,
+          "aggregate_us": 34115,
+          "wait": 10.734165989648318,
+          "peer_wait": 10.511
+        },
+        {
+          "slot": 7,
+          "hash": "0x81347697179cd85f4e49db88ce79c231d7c07e5fbdfbe7cd56d20355d84eb066",
+          "count": 1024,
+          "producer": 1,
+          "proof_bytes": 192352,
+          "aggregate_us": 30706,
+          "wait": 10.405205080649466,
+          "peer_wait": 10.117999999999999
+        },
+        {
+          "slot": 8,
+          "hash": "0x4af71f7ada7deb69d99c7544912c1d4f2d49c5cdcaa8a63c9b0984a21674219d",
+          "count": 1024,
+          "producer": 2,
+          "proof_bytes": 190144,
+          "aggregate_us": 32822,
+          "wait": 10.217366740645957,
+          "peer_wait": 10.106000000000002
+        },
+        {
+          "slot": 9,
+          "hash": "0xde4979c6b82ee1991a5769e7ddf459da0eedb06937a46d2916098fa6a069aebc",
+          "count": 1024,
+          "producer": 1,
+          "proof_bytes": 192032,
+          "aggregate_us": 29143,
+          "wait": 10.767193083651364,
+          "peer_wait": 10.393999999999998
+        }
+      ],
+      "admissions_us": [
+        [
+          732641,
+          3267145,
+          2488129,
+          2706283
+        ],
+        [
+          660502,
+          2574923,
+          2955875,
+          2635669
+        ]
+      ],
+      "execution": [
+        {
+          "install": [
+            {
+              "lock_us": 2,
+              "stage_us": 151935,
+              "journal_us": 56385,
+              "added": 1024,
+              "handoff_us": 208542
+            },
+            {
+              "lock_us": 13654,
+              "stage_us": 195789,
+              "journal_us": 64867,
+              "added": 1008,
+              "handoff_us": 2774181
+            },
+            {
+              "lock_us": 25646,
+              "stage_us": 161974,
+              "journal_us": 63096,
+              "added": 1024,
+              "handoff_us": 1948004
+            },
+            {
+              "lock_us": 12499,
+              "stage_us": 158080,
+              "journal_us": 65676,
+              "added": 1024,
+              "handoff_us": 2207408
+            }
+          ],
+          "fifo_us": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "persist_us": [
+            630007,
+            688542,
+            217801,
+            699326
+          ],
+          "peer_retries": 0,
+          "candidates": 2,
+          "read_verify_us": [
+            516293,
+            487375,
+            535039,
+            493698
+          ]
+        },
+        {
+          "install": [
+            {
+              "lock_us": 2,
+              "stage_us": 156423,
+              "journal_us": 65864,
+              "added": 1024,
+              "handoff_us": 222451
+            },
+            {
+              "lock_us": 16981,
+              "stage_us": 161210,
+              "journal_us": 70270,
+              "added": 1024,
+              "handoff_us": 2042345
+            },
+            {
+              "lock_us": 15982,
+              "stage_us": 209040,
+              "journal_us": 65802,
+              "added": 1008,
+              "handoff_us": 2443648
+            },
+            {
+              "lock_us": 21937,
+              "stage_us": 156050,
+              "journal_us": 59459,
+              "added": 1024,
+              "handoff_us": 2054653
+            }
+          ],
+          "fifo_us": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "persist_us": [
+            695843,
+            223814,
+            213469,
+            524220
+          ],
+          "peer_retries": 0,
+          "candidates": 2,
+          "read_verify_us": [
+            432623,
+            526788,
+            507082,
+            575789
+          ]
+        }
+      ],
+      "preparation": [
+        {
+          "leaf_us": [
+            2021082,
+            1869535,
+            1481565,
+            1033960
+          ],
+          "root_us": 510685,
+          "offer_to_ready_s": 3.0965394206432393,
+          "bundle_sha256": "9d16256e596b4d7e81a296b8f58815639aefe5a540ef642efd80fc33ee07754e"
+        },
+        {
+          "leaf_us": [
+            1970488,
+            2087533,
+            1408077,
+            1144549
+          ],
+          "root_us": 466997,
+          "offer_to_ready_s": 3.0850504776462913,
+          "bundle_sha256": "066a90428db5fb1a68f0804f7ce8beffd5aed81426bee1c72de77d1c24ea532a"
+        },
+        {
+          "leaf_us": [
+            1944734,
+            1921857,
+            1266117,
+            1069547
+          ],
+          "root_us": 579495,
+          "offer_to_ready_s": 2.9908093466510763,
+          "bundle_sha256": "a7e679e733dcb24bf60a37a03b75b38a80dfbbdcca2ed58cc7396435741d35f0"
+        },
+        {
+          "leaf_us": [
+            1835826,
+            1885337,
+            1304744,
+            1068204
+          ],
+          "root_us": 491089,
+          "offer_to_ready_s": 2.9338444026507204,
+          "bundle_sha256": "05f8c76c6eae430f9df1d952768e996cafa72191edf3116e0cbf8ab37c7fb964"
+        }
+      ],
+      "capture": {
+        "setup.json": "7f76c070e2249bf1f5c400c54d7a649374f50a162f92d1642da6b8586b2d134f",
+        "direct.json": "4febe4ad3ca5d49e617ec52857adbc11336054b093a691320057be40fdaccd62",
+        "submissions": "0e3c2d467993368bf09dfbdb53114ce7697e822791bce82b2f618407813e38ad",
+        "el1.log": "caabdc461ce5478ae052fcdcbb2064ff274a7f8d46679ce280614e1d83496249",
+        "el2.log": "bf47e77642f274140de58222cce5d85ed40574c25c22db6c56d4acec7b871365",
+        "bn1.log": "2e29f9b3621bf8971a7dbfd290eb5ac3572173e6dd1e8efef55c32e0f495dc47",
+        "bn2.log": "ec97928d2671b03a78dfd03a55101965ae4f696f81412fbfc741e7e266b67ce0",
+        "launcher": "4c7a906ce54f5bf4274d7bd28d87fa69537748b2ee4b4d9c4f0641288120dfbd"
+      },
+      "devices": {
+        "Tesla P40 #0": {
+          "samples": 114,
+          "peak_utilization": 100,
+          "peak_memory_mib": 4104,
+          "sha256": "7b5c2157c53f751aa475ec803f1d1f6059a48da1f53502dcc51cd8aed5f05551"
+        },
+        "Tesla P40 #1": {
+          "samples": 114,
+          "peak_utilization": 97,
+          "peak_memory_mib": 4079,
+          "sha256": "7b5c2157c53f751aa475ec803f1d1f6059a48da1f53502dcc51cd8aed5f05551"
+        },
+        "NVIDIA GeForce RTX 2080 Ti #0": {
+          "samples": 113,
+          "peak_utilization": 27,
+          "peak_memory_mib": 8440,
+          "sha256": "2120e4bad3abf7e54836e9af2d7138e813fceb44946e6e62dd1312a2ddc6a2c1"
+        }
+      }
+    }
+  },
+  "sparse_smoke": {
+    "capture": {
+      "setup.json": "7a0658065fb5cd7b35fa0b87309ab6187865744944d9c4e336d4bece164180d9",
+      "el1.log": "117522896bd7db0378c35439433f9ac0cecdf5f252a52f4ce43bfec038455119",
+      "el2.log": "6636937bbc347d3ae629091619bb1c2ea9f05e780bff35db1191e5561056ff68",
+      "bn1.log": "45477b974771e610ddedbb2b498cc4600f4784d4255f6321e0782247633f7f4a",
+      "bn2.log": "7ca7aa3dd5e4c95fa44ed9d7aa740221119e43576d7391b2c162a9cf56790d85",
+      "submissions": "9d4a4a2e2423105f5072625413b21fb4e9091af1b115ea84a8f227c31fdfc972",
+      "canonical": "79a7b83dc85065975e9f2627a74109fd01e996c8bbe817af8dc572739a848969"
+    },
+    "genesis_time": 1797911617,
+    "validators": 32,
+    "groups": 64,
+    "users": 1024,
+    "proof_blocks": 29,
+    "epochs": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "sessions": [
+      {
+        "producer": 1,
+        "configured": "pip3",
+        "effective_sessions": {
+          "PIP3": 0,
+          "LIV3": 12
+        },
+        "handoffs": 0
+      },
+      {
+        "producer": 2,
+        "configured": "liv3",
+        "effective_sessions": {
+          "PIP3": 0,
+          "LIV3": 4
+        },
+        "handoffs": 0
+      }
+    ],
+    "raw_bytes": 5781504,
+    "proof_bytes": 5307256,
+    "by_signatures": {
+      "16": {
+        "blocks": 10,
+        "saved_bytes": -776416
+      },
+      "32": {
+        "blocks": 3,
+        "saved_bytes": -8056
+      },
+      "48": {
+        "blocks": 16,
+        "saved_bytes": 1258720
+      }
+    },
+    "peer_ms": {
+      "count": 1024,
+      "p50": 3932.934,
+      "p95": 7932.935,
+      "max": 11890.169,
+      "over_8s": 48,
+      "over_12s": 0
+    },
+    "aggregate_us": {
+      "p95": 1321894,
+      "maximum": 1379868
+    },
+    "builder_us": {
+      "p95": 1345361,
+      "maximum": 1403150
+    },
+    "deferred": 3,
+    "retry_exhaustion": 0,
+    "optional_failures": 0,
+    "sample": {
+      "slot": 3,
+      "block": "0x8dea106a3bac9e47c3a3ac061cd0f2cafd3aa145989ed84243343d658abe9eca",
+      "beacon_root": "0x0b63b872ac40d9374d1fc648b1731df6d489766a9507f3b2b864da5ee7b75619",
+      "proof_sha256": "548d1e29a7c6129b77e94c1270673d25610e59222ab955d17a094d0de9cd20a5",
+      "commitment": "0x462ffbcd1a89fe6b22578ddf2e9cf8da3624cbfd54ae67b677fdaa32985de9e8",
+      "sample_sha256": "c8b7044ae4c510b9a8e33b9fbf29506f1e7975d109f8050eec9f32e1b75fe251"
+    },
+    "report_sha256": "be00e479561f9471ca9ecd7a6bf3062e685547c63c636adc5ca2e7e31d3b20ce",
+    "clock": {
+      "changes": [],
+      "sha256": "ca96eb883cec22b0e8b7e3e75e88766ced464fbf16a39f8e6656ffac94b9ff77"
+    },
+    "gpus": {
+      "Tesla P40 #0": {
+        "samples": 111,
+        "peak_utilization": 57,
+        "peak_memory_mib": 3020,
+        "sha256": "4b1fea208e3a313eb6cb8c7b7ed4f1e6d680ebf2d85230488a74d1e8488c6ff3"
+      },
+      "Tesla P40 #1": {
+        "samples": 111,
+        "peak_utilization": 44,
+        "peak_memory_mib": 2999,
+        "sha256": "4b1fea208e3a313eb6cb8c7b7ed4f1e6d680ebf2d85230488a74d1e8488c6ff3"
+      },
+      "NVIDIA GeForce RTX 2080 Ti #0": {
+        "samples": 111,
+        "peak_utilization": 2,
+        "peak_memory_mib": 7262,
+        "sha256": "453463c7c68e4811703d8ba1a09423b0e45e39f07c13f0e6291cd917d3e99e9c"
+      }
+    },
+    "silver": {
+      "genesis": 1797911555,
+      "slots": 256,
+      "positions": 1536,
+      "blocks": 258,
+      "cuda": {
+        "replies": 256,
+        "trees": 256,
+        "reconnect_slots": [],
+        "slowest_ms": 190.789,
+        "minimum_margin_ms": 143.573,
+        "adjustment_ms": [
+          62,
+          73
+        ]
+      },
+      "duties": {
+        "genesis_complete_us": 835225,
+        "latest_complete_us": 835225,
+        "max_preferences_per_slot": 2,
+        "aggregate_headers": 1024,
+        "payload_publications": 1532
+      },
+      "latest_ack_us": {
+        "Attestations": 579538,
+        "AggregateHeaders": 1577434,
+        "PayloadAttestations": 1622531
+      },
+      "final_epoch": 9,
+      "finalized": "0x3ace233a3e2ee487bbdb207c1b5b1a204c0a88b0f5993cbe7d63ce1fbcc1b558",
+      "signing_records": 1344,
+      "ptc_expected": 1532,
+      "ledger_sha256": "c446d4f1d425391cb947207d3a7a37533231565947f5689459ee242b921bc5ea"
+    }
+  },
+  "silver_guard_files_checked_during_run": 9600,
+  "arm64_geth": {
+    "geth-clean": "d4524a5460fc09252488137a9e67a57b17c18c1f6a23795a3b3d62a5bf969c6f",
+    "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c"
+  },
+  "scope": "Private post-RC2 lab smoke on two P40s and one RTX 2080 Ti. Full public qualification pending.",
+  "inventory_sha256": "4c72cf0a046d676601bfcc7271febcb0214a74eed4143037a4dc95d31ce33815",
+  "baseline_tag": "public8288-v6-20261222-rc2",
+  "first_raw_run": {
+    "outcome": "Closed four blocks, failed paired telemetry. No positive GPU utilization sample on P40 lane 0 at a two-second interval.",
+    "summary_sha256": "0011df071c1d1d9f8bd3b2d5a528f532c9143eaf543a6573770dbf84f1c10530",
+    "max_wait": 10.684674744232325
+  },
+  "timing_report_commit": "0165c88f",
+  "watch_report_commit": "b020e51f",
+  "watch_sha256": "370a0df5237369d3031ed7b631d7bda25518884e71296ecbfdbdca52f3395044",
+  "terminal_resets": 3
+}

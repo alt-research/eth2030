@@ -96,7 +96,7 @@ Old captures lack the new sample and cannot qualify the new binaries.
 
 3. Use a fresh working directory and fresh validator keys for each chain. Use the
    same signed public corpus, EL and CL builds for all trials. Keep paired mixed
-   settings, both tenants reduced, 2,048 groups, 185 s lead and the same CPU split.
+   settings, the RC2 adaptive policy with no fixed reductions, 2,048 groups, 185 s lead and the same CPU split.
    Unset unused arrival variables. Start the host clock trace and two-second GPU
    telemetry before genesis. Keep Silver active for the whole EL finality window.
    Two full EL trials fit in the original 7,168-slot Silver schedule. Use a fresh
@@ -120,8 +120,7 @@ step is reported separately. Absence of a step cannot establish real step recove
    archives for the read-only history check. The registry must match the 23/9
    partition assigned at genesis and each validator must have attested. Retain the original Silver guards,
    numbered guard and ledger snapshots, final ledger, watch, receipts, PTC and VC
-   logs, stopped guards and before/after signing manifests. GPU files follow the
-   P6 CSV layout with host timestamps in UTC+8. Use trusted local builds and the
+   logs, stopped guards and before/after signing manifests. For the [GCP T4 layout](../operations/public8288-devnet.en.md#gcp-hardware-and-capture-policy), supply UTC traces with UUIDs in `gpu-el` and `gpu-silver` and append `--gpu-layout gcp-t4` to the qualification command. Historical P6 traces use UTC+8 and the default lab checker. Use trusted local builds and the
    matching service audit module. Use a host that can execute the exact workload
 binary from the capture. Keep both the workload and NuGet package hashes bound
 to the trial. Run once per completed trial from `pkg`.

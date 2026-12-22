@@ -20,10 +20,11 @@ import (
 )
 
 type directResult struct {
-	Bundle []byte
-	IDs    [][]types.Hash
-	LeafUS [4]int64
-	RootUS int64
+	Bundle    []byte
+	IDs       [][]types.Hash
+	LeafUS    [4]int64
+	RootUS    int64
+	ServiceUS int64
 }
 
 type proveDirect func(context.Context, []byte, []byte, []v6.Artifact) ([]byte, v6.Stats, error)
@@ -92,38 +93,60 @@ func fullBlock(ctx context.Context, lanes [3]proveDirect, txs []*types.Transacti
 	}
 	children := make([]v6.Artifact, 4)
 	g, job := errgroup.WithContext(ctx)
-	for lane, prove := range lanes {
+	// On the dedicated recursive lane the second job can verify its
+	// inputs while the first owns the GPU. Results are ordered by range,
+	// never by completion time. Raw mode keeps its serial lane contract.
+	leaf := func(i int) error {
+		start := time.Now()
+		part := output[i*256*72:][:256*72]
+		var records []byte
+		var childrenIn []v6.Artifact
+		if len(inputs) > 0 {
+			childrenIn = inputs[i*16:][:16:16]
+		} else {
+			records = raw[i*256*5718:][:256*5718]
+		}
+		proof, _, e := lanes[min(i, 2)](job, part, records, childrenIn)
+		if e != nil {
+			return fmt.Errorf("leaf %d: %w", i, e)
+		}
+		if len(proof) == 0 {
+			return dep.ErrRejected
+		}
+		result.LeafUS[i] = time.Since(start).Microseconds()
+		children[i] = v6.Artifact{Claims: part, Proof: proof}
+		return nil
+	}
+	for i := range 3 {
 		g.Go(func() error {
-			for i := lane; i < 4; i++ {
-				start := time.Now()
-				part := output[i*256*72:][:256*72]
-				var records []byte
-				var childrenIn []v6.Artifact
-				if len(inputs) > 0 {
-					childrenIn = inputs[i*16:][:16]
-				} else {
-					records = raw[i*256*5718:][:256*5718]
-				}
-				proof, _, e := prove(job, part, records, childrenIn)
-				if e != nil {
-					return fmt.Errorf("leaf %d: %w", i, e)
-				}
-				result.LeafUS[i] = time.Since(start).Microseconds()
-				children[i] = v6.Artifact{Claims: part, Proof: proof}
-				if lane != 2 {
-					break
-				}
+			if err := leaf(i); err != nil {
+				return err
+			}
+			if i == 2 && len(inputs) == 0 {
+				return leaf(3)
 			}
 			return nil
 		})
+	}
+	if len(inputs) > 0 {
+		g.Go(func() error { return leaf(3) })
 	}
 	if err = g.Wait(); err != nil {
 		return result, err
 	}
 	start := time.Now()
+	if err = ctx.Err(); err != nil {
+		return result, err
+	}
 	b.Proof, _, err = lanes[2](ctx, output, nil, children)
 	if err != nil {
 		return result, fmt.Errorf("root: %w", err)
+	}
+	if err = ctx.Err(); err != nil {
+		return result, err
+	}
+	if len(b.Proof) == 0 {
+		return result, dep.ErrRejected
 	}
 	result.RootUS = time.Since(start).Microseconds()
 	if len(origins) > 0 {
@@ -139,13 +162,17 @@ func readOrigins(in io.Reader) ([]byte, [][]byte, []*types.Transaction, error) {
 	decoder := json.NewDecoder(io.LimitReader(in, 128<<20))
 	var keys []byte
 	var origins [][]byte
-	for i := range 256 {
+	for i := range 512 {
 		var row struct {
 			Kind          string
 			First         int
 			Keys, Wrapper []byte
 		}
-		if decoder.Decode(&row) != nil || row.Kind != "leaf" || row.First != 16*i || len(row.Keys) != 16*36 || len(row.Wrapper) == 0 || len(row.Wrapper) > dep.PublicWrapperBytes {
+		err := decoder.Decode(&row)
+		if err == io.EOF && i == 256 {
+			break
+		}
+		if err != nil || row.Kind != "leaf" || row.First != 16*i || len(row.Keys) != 16*36 || len(row.Wrapper) == 0 || len(row.Wrapper) > dep.PublicWrapperBytes {
 			return nil, nil, nil, dep.ErrRejected
 		}
 		keys = append(keys, row.Keys...)
@@ -204,7 +231,7 @@ func direct(ctx context.Context, args []string, recursive bool) error {
 		if slices.Contains(args[3:3+i], sock) {
 			return fmt.Errorf("duplicate lane")
 		}
-		c, e := v6.New(v6.Config{Package: args[1], Backend: "cuda", Scope: sha256.Sum256(keys), Region: [32]byte(region), Generation: 1, Socket: sock, Session: "pip3", SingleAttemptAGG3: true})
+		c, e := v6.New(v6.Config{Package: args[1], Backend: "cuda", Scope: sha256.Sum256(keys), Region: [32]byte(region), Generation: 1, Socket: sock, Session: "pip3", SingleAttemptAGG3: true, ConcurrentRecursive: recursive})
 		if e != nil {
 			return e
 		}
@@ -242,6 +269,7 @@ func direct(ctx context.Context, args []string, recursive bool) error {
 		if _, err = io.ReadFull(os.Stdin, make([]byte, 1)); err != nil {
 			return err
 		}
+		started := time.Now()
 		job, cancel := context.WithTimeout(ctx, 10*time.Second)
 		var batch []byte
 		var wrappers [][]byte
@@ -255,6 +283,7 @@ func direct(ctx context.Context, args []string, recursive bool) error {
 		if e != nil {
 			return e
 		}
+		res.ServiceUS = time.Since(started).Microseconds()
 		if err = out.Encode(res); err != nil {
 			return err
 		}

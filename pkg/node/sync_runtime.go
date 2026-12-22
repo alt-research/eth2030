@@ -67,8 +67,7 @@ func (n *Node) applyExecutionTarget(target syncbeacon.ExecutionTarget) error {
 	if err := n.blockchain.ApplyForkchoice(target.Head, target.Safe, target.Finalized); err != nil {
 		return err
 	}
-	n.txPool.SetForkRules(n.blockchain.Config(), n.blockchain.CurrentBlock().Time())
-	n.txPool.Reset(n.blockchain.State(), n.blockchain.CurrentBlock().Header())
+	n.txPool.RefreshForkchoice(n.blockchain.Config(), n.blockchain.State(), n.blockchain.CurrentBlock().Header())
 	n.restorePrivatePQReorgWitnesses(oldHead, n.blockchain.CurrentBlock())
 	n.restorePublic8288(oldHead, n.blockchain.CurrentBlock())
 	return nil

@@ -67,7 +67,24 @@ def execution_timings(lines, blocks, node):
     checks = records(lines, "public bundle verification")
     require(len(checks) == 4 and all(int(r["read_verify_us"]) > 0 and int(r["fifo_us"]) >= 0
                                      for r in checks), "incomplete local verification")
-    return dict(persist_us=persistence, peer_retries=len(records(lines, "p0dep retrying admission")),
+    detail = {}
+    installs = records(lines, "public bundle install")
+    handoffs = records(lines, "public bundle handoff")
+    # Older RC2 logs contain only the read and FIFO samples. New bundles
+    # publish exactly one successful installation and handoff in FIFO order.
+    if installs or handoffs:
+        require(len(installs) == len(handoffs) == 4, "incomplete installation trace")
+        detail["install"] = []
+        for install, handoff in zip(installs, handoffs):
+            sample = {k: int(install.get(k, -1)) for k in ("lock_us", "stage_us", "journal_us", "added")}
+            elapsed = int(handoff.get("elapsed_us", -1))
+            require(min(sample.values()) >= 0 and sample["added"] <= 1024
+                    and elapsed >= sum(sample[k] for k in ("lock_us", "stage_us", "journal_us")),
+                    "inconsistent installation trace")
+            sample["handoff_us"] = elapsed
+            detail["install"].append(sample)
+    return dict(**detail, fifo_us=[int(r["fifo_us"]) for r in checks],
+                persist_us=persistence, peer_retries=len(records(lines, "p0dep retrying admission")),
                 candidates=len(schedules), read_verify_us=[int(r["read_verify_us"]) for r in checks])
 
 

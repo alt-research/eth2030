@@ -42,6 +42,17 @@ class ProofBinding(unittest.TestCase):
         lines.extend(f"P0 staged block timing blockNumber={i} blockHash={i} persist_us=30" for i in range(4))
         lines.extend(["public bundle verification read_verify_us=500 fifo_us=0"]*4)
         self.assertEqual(execution_timings(lines, blocks, 1)["persist_us"], [30]*4)
+        install = "public bundle install lock_us=2 stage_us=12 journal_us=6 added=1008"
+        handoff = "public bundle handoff elapsed_us=20"
+        trace = [install, handoff]*4
+        report = execution_timings(lines+trace, blocks, 1)
+        self.assertEqual(report["install"][3]["added"], 1008)
+        self.assertEqual(report["fifo_us"], [0]*4)
+        for broken in (trace[:-1], trace[1:], trace+[install],
+                       [install.replace("1008", "1025")]+trace[1:],
+                       trace[:-1]+[handoff.replace("20", "19")]):
+            with self.assertRaises(ValueError):
+                execution_timings(lines+broken, blocks, 1)
         for bad in (lines[1:], lines[:-1], lines+[lines[2]], lines[:2]+lines[3:],
                     [lines[0].replace("kept=1024", "kept=512")]+lines[1:]):
             with self.assertRaises(ValueError):

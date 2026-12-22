@@ -1,0 +1,112 @@
+{
+  "source": "73f316b1287634f6ec3eed21ba10e64c260ee3e8",
+  "tested_pkg_tree": "8c8ded49bf2d11b61e129faa4248de44174c6558",
+  "go": "go version go1.26.11 linux/amd64",
+  "inputs": 4159,
+  "source_fingerprint_sha256": "9414beec52f1b1dba68a67f8842b1d87da82e0dde0a4e82e1ae4faa33eddfeca",
+  "events": {
+    "full": {
+      "log_sha256": "3cae26324b2f30668e855fabc55c3771b63f9aa908a88a86fb9969bc52c60a20",
+      "named": {
+        "pass": 27464,
+        "skip": 48
+      },
+      "packages": {
+        "pass": 239,
+        "skip": 23
+      },
+      "completed_packages": 262
+    },
+    "race": {
+      "log_sha256": "0370d4942c8a448fb6cb38169d8d172a3eb2780e7fbde7196e7142e88a020503",
+      "named": {
+        "pass": 27464,
+        "skip": 48
+      },
+      "packages": {
+        "pass": 239,
+        "skip": 23
+      },
+      "completed_packages": 262
+    },
+    "pq": {
+      "log_sha256": "1b76b83414d9591e436a8dedb9f25185ae478217bf71caca4232ecda69cd80a7",
+      "named": {
+        "pass": 233
+      },
+      "packages": {
+        "pass": 8
+      },
+      "completed_packages": 8
+    },
+    "sender-native": {
+      "log_sha256": "61e484e2739d10b4a127090c9aa3872965ae8721b097446be3c8704b5c560feb",
+      "named": {
+        "pass": 8
+      },
+      "packages": {
+        "pass": 1
+      },
+      "completed_packages": 1
+    },
+    "m0-m1": {
+      "log_sha256": "7a82791a2e2c31c7187f8a32dcf4a68729bbcde543506cc8e6cdace82d38eaaf",
+      "named": {
+        "pass": 86
+      },
+      "packages": {
+        "pass": 2
+      },
+      "completed_packages": 2
+    },
+    "m1-native": {
+      "log_sha256": "eee2904f3e38e848709d4d41919ea61689bea10c6dbdc6ca27392cf9d5e09c01",
+      "named": {
+        "pass": 257
+      },
+      "packages": {
+        "pass": 7
+      },
+      "completed_packages": 7
+    },
+    "queue.initial": {
+      "log_sha256": "3dfe05599c590e7cecfc8362405702425875aea49e8b719e8ed99291ed573375",
+      "named": {
+        "pass": 5
+      },
+      "packages": {
+        "pass": 1
+      },
+      "completed_packages": 1
+    }
+  },
+  "prior_attempts": {
+    "full": [
+      "3a0a26ec8a0bf4701165f0cdfb20f5367cfbbda9910813be1e6cdb8a5b4e0ab1"
+    ],
+    "race": [],
+    "pq": []
+  },
+  "sha256": {
+    "tested-inputs.json": "be0208b6ba31437d44c4e961078b474e1856e038717741cf10e5b0cbe21f49ee",
+    "eth2030": "375746219378cba2453469a9017a03b4ac844bd52102aac4d1b0abe00158dfb0",
+    "eth2030-geth": "63c1389385b1a0c81692bd7ec0858a80eac5e35388e61c71c994db687fc30306",
+    "baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "m0-m1-result.json": "15379271c57c300ec61250dbb621adce735c30499f5e08caf0fa808dae285455"
+  },
+  "python_checks": {
+    "checker_regressions": 182,
+    "log_sha256": "a04b2ae03accfb7e99ff144dee1188117f058cdaa8bf76bd2f8ca051dc550d28",
+    "optimized_mode": {
+      "checker_regressions": 182,
+      "log_sha256": "a9868eea308d3ea1d0cc2c386b267ff7e7542b642bfdf13bcad065576a4f581c"
+    },
+    "runtime": {
+      "python": "3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]",
+      "os": "Linux",
+      "architecture": "x86_64"
+    }
+  },
+  "archive_sha256": "742b6721baa7b6c7133eb532fb391b4493b79e516d336f7c1b60c43b520ebe08"
+}

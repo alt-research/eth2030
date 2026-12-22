@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
   "timezone": "Asia/Shanghai",
-  "source_revision": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+  "source_revision": "73f316b1287634f6ec3eed21ba10e64c260ee3e8",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -125,11 +125,11 @@
     "pkg/txpool/dependency_8504.go": "de738d3e49f6adc108a38d4ffa72e92aad7da225382242c8ce1d7cef45be42cf",
     "pkg/txpool/dependency_8504_test.go": "ed1c0a68c2f891d469ffb9e7230fd9ad6c4275f3e9c7855815381147218a6572",
     "pkg/txpool/dependency_blob_8504_test.go": "2c9656d23f8cf5ce4214c51b4ba323c9744c89cd6d1dadd0ea28352ceea27a5c",
-    "pkg/txpool/frame_8141.go": "b62631927263f53e298a431474062a255aed4685b3ab04fea3ea5c8429abc5f1",
+    "pkg/txpool/frame_8141.go": "7a6aca0e55bc2a7d3e20340036bf901354c6458450ac0c8190be30c0b561ead3",
     "pkg/txpool/frame_expiry.go": "349dd6cc180a95b11679b7f9ec1c2637843d4b569111ff0b32e847d70a0ae1d7",
     "pkg/txpool/migration_8298.go": "647c76dd8462d7537b9ffcbdef5c9f3c8880fefec441b541b65b6cd2f0f2c17e",
     "pkg/txpool/migration_8298_test.go": "a715a7a5c4b45a9c24e516d6fbf7569b9e110bdb80c27f357a04b3e4584416ed",
-    "pkg/txpool/txpool.go": "aa6980ead6f3b00d062c26db184a0db19323997e053991c1bc150b9602f45502",
+    "pkg/txpool/txpool.go": "2dcdced00e979d8e6c25c39f759e1f2410695b7533bd828aec8028d0f8704275",
     "pkg/zkvm/dependency_8504_test.go": "41beac2e240287bb5485c987de0741316873faf809f455dc43340e1a28517e2c",
     "pkg/zkvm/guest.go": "6547800575ced680f1a3321d871d19684511d8f8fb51c922f9bf5d8c50a47171",
     "pkg/zkvm/stf.go": "a449b53f4783aa7c26e011a47bcb8293a45ec5c7b4a614b958fae4827701c9a0",
@@ -155,7 +155,7 @@
     "tools/hegota/generate_d_pq_wallet.py": "57a9d1fa7fe1caf3c7a6fe73305d11ba76751f500e463a91b770b364e0d7ceab",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b"
   },
-  "source_fingerprint_sha256": "2c20330459bffa8b357478750c8d61ff0e2f287278d310c4c068ff7f7b959c30",
+  "source_fingerprint_sha256": "212d5630bde5480dd2cd31ffea63306cedb33a46b1f360cc6a953e81d4b29916",
   "passed_tests": {
     "github.com/eth2030/eth2030/bal::TestCodeAdoption8298CanonicalWireAndAvailability": "pass",
     "github.com/eth2030/eth2030/core/block::TestDependency8504NativeBuildImportInvalidControlsAndRestart": "pass",
@@ -214,15 +214,15 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
+    "log_sha256": "3cae26324b2f30668e855fabc55c3771b63f9aa908a88a86fb9969bc52c60a20",
     "named": {
-      "pass": 25540,
-      "skip": 125
+      "pass": 27464,
+      "skip": 48
     },
     "packages": {
-      "pass": 238,
+      "pass": 239,
       "skip": 23
     },
-    "completed_packages": 261
+    "completed_packages": 262
   }
 }

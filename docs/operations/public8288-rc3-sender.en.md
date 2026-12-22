@@ -81,6 +81,8 @@ For a source build, use a separate checkout containing the sender commit or copy
 )
 ```
 
+The Sender 1 archive digest above applies to the distributed artifact. Its Linux binary was reproduced by cross-compiling from Darwin arm64. A native Linux rebuild produced a different digest with the same Go version. Record your build host, toolchain and binary digest separately. See the [reproduction results](../reviews/pr-222/STATUS.md). Never bypass the archive checksum when installing the published kit.
+
 ## Provision once
 
 Skip this section when reopening an existing vault. Use one writer and one directory per allocation. Never initialize a second live copy. Store the password separately, with owner-only access. Back up the password and the latest stopped vault separately. An old backup can predate a submitted wrapper.

@@ -51,7 +51,7 @@ export default function FeaturesGrid() {
   return (
     <section id="features" className={styles.research}>
       <header className={styles.cover}>
-        <SectionHeading number="02" title="Protocol research" />
+        <SectionHeading number="03" title="Protocol research" />
         <ResearchDiagram />
         <Link href="/pq-roadmap/">
           Post-quantum research notes <span aria-hidden="true">↗</span>

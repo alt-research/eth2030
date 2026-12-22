@@ -1,0 +1,33 @@
+.setup {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:1.5rem;
+  background:var(--yellow);
+  color:var(--carbon);
+  padding:clamp(2rem,4.25vw,4rem) var(--inset) 1.6rem;
+  position:relative;
+  isolation:isolate;
+}
+.setup::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:repeating-linear-gradient(115deg,currentColor 0 3px,transparent 3px 10px);
+  mask:linear-gradient(to right,#0005,transparent 18%,transparent 82%,#0005);
+}
+.setup header { display:grid; justify-items:center; gap:1rem; text-align:center }
+.setup h2 { font-size:clamp(3.5rem,7.7vw,6.5rem); line-height:.86; letter-spacing:-.035em }
+.setup h2 span { margin-top:.44rem }
+.setup header p { text-wrap:balance; line-height:1.45 }
+.setup > a { display:flex; gap:.6rem; align-items:center; min-height:2.75rem; font-weight:600; text-decoration:underline; text-underline-offset:.22em }
+.setup > a:hover { text-decoration-thickness:2px }
+.setup > a:focus-visible { outline-color:currentColor }
+.setup > a span { font:1.35rem/1 var(--sans) }
+@media(max-width:720px) {
+  .setup { gap:1.25rem; padding:2rem .8rem .95rem }
+  .setup::before { mask:linear-gradient(to bottom,#0004,transparent 1.35rem) }
+  .setup h2 { font-size:clamp(2.75rem,14vw,3.5rem) }
+  .setup header p { font-size:.94rem; max-width:42ch }
+}

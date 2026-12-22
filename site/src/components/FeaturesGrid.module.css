@@ -50,9 +50,9 @@
   .links a { min-height:2.75rem; display:flex; align-items:center; gap:.3em }
 }
 @media(max-width:600px){
-  .cover { display:flex; align-items:start; gap:.5rem; padding-bottom:.65rem }
-  .diagram { display:none }
-  .cover a { width:100% }
+  .cover { grid-template-columns:1fr 40%; gap:.6rem; padding-bottom:.65rem }
+  .diagram { grid-area:1/2 }
+  .cover a { width:100%; grid-column:1/-1; border-top:1px solid }
   .studies details > summary { grid-template-columns:1fr auto; gap:.25rem .9rem; padding-block:1.1rem }
   .spec { grid-column:1; font-size:.82rem; color:var(--result) }
   .studies summary::after { grid-area:1/2/3/3 }

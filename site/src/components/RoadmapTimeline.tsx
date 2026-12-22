@@ -4,66 +4,64 @@ import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
 import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
-import { roadmapStages, roadmapProgress } from '@/lib/roadmap';
+import type { roadmapStages, roadmapProgress } from '@/lib/roadmap';
 import { STRAWMAP_URL } from '@/lib/constants';
 import styles from './RoadmapTimeline.module.css';
 
-const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
-const glamsterdam = upgrades[0];
+type Upgrade = { stage: (typeof roadmapStages)[number] } & ReturnType<typeof roadmapProgress>;
 
-export default function RoadmapTimeline() {
+export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
   return (
     <section id="roadmap" className={styles.roadmap}>
-      <div className={styles.overview}>
+      <header className={styles.overview}>
         <SectionHeading number="01" title="Upgrade progress" />
-        <div>
-          <strong className={styles.total}>
-            {glamsterdam.counts.complete}
-            <span>/</span>
-            {glamsterdam.entries.length}
-          </strong>
-          <p>Glamsterdam core EIPs labelled Complete in ETH2030</p>
-        </div>
+        <Link className={styles.map} href="/roadmap/">
+          Full roadmap <span aria-hidden="true">↗</span>
+        </Link>
         <Link href="/eips/" className={styles.tracker}>
           EIP Progress Tracker <span aria-hidden="true">→</span>
         </Link>
-      </div>
-      <ul className={styles.forks} aria-label="Share of entries labelled complete by upgrade">
-        {upgrades.map(({ stage, completePercentage }) => (
+      </header>
+      <ol className={styles.forks} aria-label="ETH2030 entries labelled Complete by upgrade">
+        {upgrades.map(({ stage, counts, entries, completePercentage }) => (
           <li key={stage.id}>
             <Link
               href={`/roadmap/#fork-${stage.id}`}
               data-scope={stage.id === 'glamsterdam' ? 'official-core' : 'project-planning'}
               data-phase={stage.id}
             >
-              <b>{stage.name}</b>
+              <b>
+                {stage.name} <span aria-hidden="true">↗</span>
+              </b>
               <span className={styles.description}>{stage.heading}</span>
+              <span className={styles.stat}>
+                <strong>
+                  {counts.complete}
+                  <span>/{entries.length}</span>
+                </strong>
+                <span
+                  className={styles.percentage}
+                  role="img"
+                  aria-label={
+                    completePercentage === null
+                      ? 'No mapped tracker entries'
+                      : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : 'mapped tracker entries'} labelled complete`
+                  }
+                >
+                  {completePercentage === null ? '—' : `${completePercentage}%`}
+                </span>
+              </span>
               <span className={styles.track} aria-hidden="true">
                 <i style={{ width: `${completePercentage ?? 0}%` }} />
-              </span>
-              <strong
-                role="img"
-                aria-label={
-                  completePercentage === null
-                    ? 'No mapped tracker entries'
-                    : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : 'mapped tracker entries'} labelled complete`
-                }
-              >
-                {completePercentage === null ? '—' : `${completePercentage}%`}
-              </strong>
-              <span className={styles.arrow} aria-hidden="true">
-                ↗
               </span>
             </Link>
           </li>
         ))}
-      </ul>
-      <div className={styles.key}>
-        <span>Glamsterdam follows EIP-7773. Later upgrades are project estimates.</span>
-        <Link href="/roadmap/">
-          Full roadmap <span aria-hidden="true">→</span>
-        </Link>
-      </div>
+      </ol>
+      <p className={styles.key}>
+        Entries labelled Complete in ETH2030. Glamsterdam follows EIP-7773. Later upgrades are project
+        estimates.
+      </p>
       <details className={`disclosure ${styles.reports}`}>
         <summary>
           <span>Scope and verification</span>
@@ -77,9 +75,6 @@ export default function RoadmapTimeline() {
               EF Strawmap ↗
             </a>
           </p>
-          <Link className="underline" href="/roadmap/#remaining-work">
-            Remaining work →
-          </Link>
         </div>
         <details className="disclosure">
           <summary>Glamsterdam core EIPs and references</summary>

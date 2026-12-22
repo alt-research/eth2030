@@ -2,8 +2,14 @@ import type { Metadata } from 'next';
 import Hero from '@/components/Hero';
 import FeaturesGrid from '@/components/FeaturesGrid';
 import RoadmapTimeline from '@/components/RoadmapTimeline';
+import OpenWork from '@/components/OpenWork';
 import GettingStarted from '@/components/GettingStarted';
 import { GITHUB_URL, SITE_URL } from '@/lib/constants';
+import { roadmapProgress, roadmapStages } from '@/lib/roadmap';
+import { openWorkByUpgrade } from '@/lib/filterEntries';
+
+const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
+const openWork = openWorkByUpgrade(upgrades);
 
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
@@ -40,7 +46,8 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <Hero />
-      <RoadmapTimeline />
+      <RoadmapTimeline upgrades={upgrades} />
+      <OpenWork {...openWork} />
       <FeaturesGrid />
       <GettingStarted />
     </main>

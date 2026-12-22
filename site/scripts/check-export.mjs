@@ -356,10 +356,14 @@ function sectionById(html, id) {
   throw new Error(`Unclosed section ${id}`);
 }
 const homepageRoadmap = sectionById(home, 'roadmap');
+const homepageWork = sectionById(home, 'open-work');
 const homepageStudies = sectionById(home, 'features');
 const homepageSetup = sectionById(home, 'getting-started');
-assert.ok(home.indexOf(homepageRoadmap) < home.indexOf(homepageStudies) && home.indexOf(homepageStudies) < home.indexOf(homepageSetup),
-  'Homepage should lead with upgrade progress, followed by research and setup');
+const homeSections = [homepageRoadmap, homepageWork, homepageStudies, homepageSetup];
+const sectionPositions = homeSections.map(section => home.indexOf(section));
+assert.deepEqual(sectionPositions, sectionPositions.toSorted((a,b) => a-b), 'Check homepage reading order');
+assert.match(homepageWork, /href="\/roadmap\/#remaining-work"/);
+assert.equal([...homepageWork.matchAll(/<input[^>]*\schecked\b/g)].length, 1, 'One upgrade must be selected');
 assert.doesNotMatch(homepageRoadmap + homepageStudies, /<details\b[^>]*\sopen\b/, 'Secondary information should start collapsed');
 assert.match(homepageRoadmap, /<summary>.*?Scope and verification.*?Public release gates remain open.*?<\/summary>/);
 const studies = [...homepageStudies.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)].map(match => match[1]);
@@ -393,7 +397,7 @@ const pqaiMoved = readFileSync(new URL('../out/pqai/index.html', import.meta.url
 assert.match(pqaiMoved, /http-equiv="refresh" content="0; url=https:\/\/pqtracker\.xyz\//, '/pqai/ must redirect to pqtracker.xyz');
 assert.match(home, /href="\/eips\/"[^>]*>EIP Progress Tracker/);
 assert.match(homepageRoadmap, /href="\/roadmap\/"/);
-assert.doesNotMatch(homepageRoadmap, /data-status="complete"/, 'Homepage work list contains a complete entry');
+assert.doesNotMatch(homepageWork, /data-status="complete"/, 'Homepage work list contains a complete entry');
 for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.equal(home.split(`href="/roadmap/#fork-${fork}"`).length - 1, 1, `Expected one homepage link for ${fork}`);
   assert.ok(homepageRoadmap.includes(`data-phase="${fork}"`), `Missing homepage card for ${fork}`);
@@ -402,6 +406,14 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const homeCard = homepageRoadmap.match(new RegExp(`<a[^>]*data-phase="${fork}"[^>]*>(.*?)</a>`, 's'))?.[1];
   const detailCard = roadmap.match(new RegExp(`<article[^>]*id="fork-${fork}"[^>]*>(.*?)</article>`, 's'))?.[1];
   assert.ok(homeCard && detailCard, `Missing rendered cards for ${fork}`);
+  const entries = fork === 'glamsterdam' ? glamsterdamMapped : EIPS.filter(e => remappedFork(e) === fork && e.strawmap);
+  const open = entries.filter(e => e.status !== 'complete');
+  const fraction = `${entries.length - open.length}/${entries.length}`;
+  assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
+  const workList = homepageWork.match(new RegExp(`<ul id="work-${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1];
+  assert.equal(homepageWork.includes(`aria-controls="work-${fork}"`), open.length > 0, `Incorrect upgrade filter for ${fork}`);
+  const links = [...(workList ?? '').matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
+  assert.deepEqual(links, open.map(entry => entry.id), `Homepage open work differs from tracker for ${fork}`);
   const percentage = html => html.match(/aria-label="(\d+)% of (?:mapped tracker entries|officially scheduled core EIPs) (?:are )?labelled complete"/)?.[1] ?? null;
   assert.notEqual(percentage(homeCard), null, `Missing tracker percentage for ${fork}`);
   assert.equal(percentage(homeCard), percentage(detailCard), `Homepage/detail percentage mismatch for ${fork}`);

@@ -1,3 +1,19 @@
+## Homepage section layouts (2026-12-22)
+
+Added a single comparison of all six upgrades with counts and percentages.
+Open work uses the same scoped tracker data and shows one upgrade at a time.
+The five upgrades with outstanding entries have 29 detail links in total.
+All 77 previous homepage destinations remain available. Research retains
+its expandable evidence and now includes the diagram on small screens.
+Setup uses a centered terminal with the original three commands.
+
+The production build, six unit tests, export checks and 425 file references
+passed. The existing EIP-7885 matrix note remains. Chrome checked the five
+upgrade selections at 32 widths in both themes and loaded all 29 linked
+pages. Keyboard, simulated touch, native selection without JavaScript, copy
+actions and links into collapsed sections passed. Automated accessibility
+checks reported no violations on nine routes.
+
 ## Favicon cache refresh (2026-12-22)
 
 The static build now versions browser and touch icon URLs by file content.

@@ -1,3 +1,14 @@
+## Roadmap upgrade highlights (2026-12-22)
+
+Each collapsed upgrade shows two links with their layer and tracker
+status. Strawmap headliners take priority, with remaining slots filled
+in tracker order. Opening a row replaces its preview with the full list.
+The six upgrades retain all 53 entries and their previous counts.
+
+Chrome verified the two themes at 64 widths, keyboard and touch links,
+fragment navigation, and preview restoration after collapsing a row.
+The production build, export checks and 14 unit tests passed.
+
 ## Roadmap resource arrows (2026-12-22)
 
 All three resource links now use an explicit arrow direction. The square

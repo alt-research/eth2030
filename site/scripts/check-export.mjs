@@ -425,6 +425,13 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.ok(detailCard.includes(`href="#fork-${fork}"`), `Missing direct link for ${fork}`);
   const detailLinks = [...detailCard.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
   assert.deepEqual(detailLinks.sort(), entries.map(entry => entry.id).sort(), `Roadmap entry links differ from tracker for ${fork}`);
+  const highlights = roadmap.match(new RegExp(`<ul[^>]*data-highlights="${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1] ?? '';
+  const previews = [...highlights.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
+  assert.equal(new Set(previews).size, Math.min(entries.length, 2), `Missing upgrade highlights for ${fork}`);
+  assert.ok(previews.every(id => detailLinks.includes(id)), `Highlight outside the scope of ${fork}`);
+  for (const headliner of entries.filter(entry => entry.strawmap?.headliner).slice(0, 2)) {
+    assert.ok(previews.includes(headliner.id), `Missing ${headliner.id} in ${fork} highlights`);
+  }
   const open = entries.filter(e => e.status !== 'complete');
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);

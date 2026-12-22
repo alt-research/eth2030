@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import { upgradeHighlights } from '@/lib/filterEntries';
 import {
   type roadmapStages,
   type roadmapProgress,
@@ -90,7 +91,7 @@ function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) 
   });
 }
 
-export default function Upgrade({ stage, entries, counts, completePercentage }: UpgradeProps) {
+function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
   const named = stage.name !== stage.glyph;
   const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
@@ -168,5 +169,38 @@ export default function Upgrade({ stage, entries, counts, completePercentage }: 
         <LayerList entries={entries} stage={stage} />
       </article>
     </details>
+  );
+}
+
+export default function Upgrade(props: UpgradeProps) {
+  const highlights = upgradeHighlights(props.entries);
+  const byLayer = layers.flatMap(([layer]) => highlights.filter((entry) => roadmapLayer(entry) === layer));
+
+  return (
+    <div className={styles.stage}>
+      <UpgradeDetails {...props} />
+      {highlights.length > 0 && (
+        <ul
+          className={styles.highlights}
+          aria-label={`${props.stage.name} highlights`}
+          data-highlights={props.stage.id}
+        >
+          {byLayer.map((entry) => (
+            <li key={entry.id}>
+              <Link href={`/eips/${entry.id}/`}>
+                <span className={styles.code}>{roadmapLayer(entry)}</span>
+                <strong>{entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title}</strong>
+                {entry.number && <span className={styles.number}>EIP-{entry.number}</span>}
+                <span className={styles.state}>
+                  <i style={{ background: STATUS_META[entry.status].color }} />
+                  {roadmapStatusNames[entry.status]}
+                </span>
+                <LinkArrow />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

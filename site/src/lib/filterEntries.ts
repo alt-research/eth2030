@@ -4,6 +4,13 @@ export type Filters = { layer: Layer | 'all'; status: Status | 'all'; query: str
 
 export const allEntries: Filters = { layer: 'all', status: 'all', query: '' };
 
+// Prefer the Strawmap headliners and fill any free slot in tracker order.
+export function upgradeHighlights(entries: EipEntry[]) {
+  const headliners = entries.filter((entry) => entry.strawmap?.headliner);
+  const others = entries.filter((entry) => !entry.strawmap?.headliner);
+  return [...headliners, ...others].slice(0, 2);
+}
+
 type Phase = { stage: Pick<ForkInfo, 'id' | 'name'>; entries: EipEntry[] };
 
 // The full roadmap retains phases with zero pending labels to show their scope.

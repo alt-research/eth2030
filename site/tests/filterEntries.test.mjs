@@ -7,7 +7,19 @@ import {
   openWorkByUpgrade,
   pendingByPhase,
   statusTotals,
+  upgradeHighlights,
 } from '../src/lib/filterEntries.ts';
+
+test('upgrade highlights prefer headliners without reordering the full tracker', () => {
+  const other = { id: 'other' };
+  const first = { id: 'first', strawmap: { headliner: true } };
+  const second = { id: 'second', strawmap: { headliner: true } };
+  const entries = Object.freeze([other, first, second]);
+  assert.deepEqual(upgradeHighlights(entries), [first, second]);
+  assert.deepEqual(upgradeHighlights([other, first]), [first, other]);
+  assert.deepEqual(upgradeHighlights([other]), [other]);
+  assert.deepEqual(upgradeHighlights([]), []);
+});
 
 test('open work keeps the chart order and placement, excluding completed entries and empty upgrades', () => {
   const done = { id: 'done', status: 'complete' };

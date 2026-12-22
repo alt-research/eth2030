@@ -2,8 +2,8 @@
 
 - [x] Reproduce the public-01 symptom with the actual node and Engine fork choice.
 - [x] Align header and body lookup for both tags, including missing markers, reorg and restart.
-- [ ] Run regression, build, race and Hegota checks and retain the previous receipts.
-- [ ] Publish the tested branch against master without changing the running devnet.
+- [x] Run regression, build, race and Hegota checks and retain the previous receipts.
+- [x] Publish the tested branch against master without changing the running devnet.
 
 ## RC3 sender cadence and small batches
 

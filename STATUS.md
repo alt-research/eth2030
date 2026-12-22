@@ -1,3 +1,14 @@
+## Roadmap resource arrows (2026-12-22)
+
+All three resource links now use an explicit arrow direction. The square
+tail stays fixed while the shaft extends and the tip keeps its shape.
+Hover and keyboard focus extend the arrow in 230ms. It retracts in 160ms.
+Reduced motion keeps the color feedback with a stationary arrow.
+
+Chrome checks covered both themes at 19 widths, rapid pointer changes,
+keyboard focus, touch links and reduced motion. The production build,
+13 tests and export checks passed.
+
 ## Roadmap hierarchy (2026-12-22)
 
 The roadmap compares six upgrades in a connected list. Each segment

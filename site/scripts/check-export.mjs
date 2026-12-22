@@ -392,6 +392,13 @@ for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up
 for (const icon of ['arrow-right.svg', 'arrow-up-right.svg']) {
   assert.ok(existsSync(new URL(`../out/${icon}`, import.meta.url)), `Missing link icon ${icon}`);
 }
+const resources = roadmap.match(/<nav aria-label="Roadmap resources">(.*?)<\/nav>/s)?.[1] ?? '';
+const resourceLinks = [...resources.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+assert.equal(resourceLinks.length, 3, 'Missing roadmap resource link');
+for (const [, href, link] of resourceLinks) {
+  const arrow = link.match(/<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/s)?.[1] ?? '';
+  assert.match(arrow, /<rect\b.*?<g\b.*?<path\b.*?<path\b/s, `Missing fixed dot, shaft or tip for ${href}`);
+}
 assert.match(homepageHero, /href="\/roadmap\/"/);
 assert.match(pq, /stub rather than a real signature check/);
 assert.doesNotMatch(home + pq, /65\/65|26\/26 gaps|100% EF State Tests|Live on Sepolia &amp; Mainnet/);

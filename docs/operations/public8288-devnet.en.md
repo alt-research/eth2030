@@ -1,6 +1,6 @@
 # Deploy a new Public8288 devnet
 
-**GCP deployment target** — use **three dedicated NVIDIA T4 GPUs of the same specification**, with two for EL and one for Silver during mixed operation. The [RC2 field report](../reviews/rc2-trial/STATUS.md) covers the separate P40 and RTX lab run. A GCP result requires a new capture on T4 hardware.
+**GCP deployment target** — use **three dedicated NVIDIA T4 GPUs of the same specification**, with two for EL and one for Silver during mixed operation. The [RC2 field report](../reviews/rc2-trial/STATUS.md) covers the separate P40 and RTX lab run. The [post-RC2 follow-up](../reviews/rc2-p0/STATUS.md) records the head refresh and economic scheduling fixes on a separate revision. A GCP result requires a new capture on T4 hardware.
 
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 

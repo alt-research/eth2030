@@ -1,3 +1,9 @@
+## Public8288 post-RC2 lab verification (2026-12-22)
+
+The [P0 follow-up](docs/reviews/rc2-p0/STATUS.md) and [measured results](docs/reviews/rc2-p0/receipt.json) cover the public forkchoice refresh, atomic bundle installation and small-batch scheduling changes at `ae9f37a4`. Both modes passed four consecutive 1,024-transaction blocks per mode. The separate sparse replay saved 474,248 bytes across 1,024 transactions with a maximum peer wait of 11.890 s. The concurrent Silver check covered all 1,536 committee positions and 1,532 PTC duties over 256 slots, with three matching nodes through finalized epoch 9.
+
+Local macOS and Linux builds, focused race checks, Go package tests, go vet, 156 Python tests and a live v6 nonce-conflict rebase passed. The [operator guide](docs/operations/public8288-devnet.en.md) includes CUDA listener checks and 200 ms sampling. RC2 and all default paths remain unchanged. Public launch still requires the full T4 campaigns.
+
 ## ETH2030 page-by-page visual review (2026-12-21)
 
 Reviewed the homepage, roadmap, tracker, 93 EIP pages, 56 feature pages,

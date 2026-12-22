@@ -1,3 +1,12 @@
+## Site logo colors (2026-12-22)
+
+Reused the original four logo paths in cyan and acid yellow with a dark
+outline. The header and browser tab share the SVG. Updated the PNG logo,
+touch icon, social image and 16, 32 and 48 px ICO fallback.
+
+The production build, export checks and five unit tests passed. Chrome
+decoded all icon formats and verified header fit at 13 widths in both themes.
+
 ## Homepage reading order (2026-12-22)
 
 Combined the two upgrade summaries into one chart directly below the hero.

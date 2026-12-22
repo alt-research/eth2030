@@ -92,7 +92,7 @@ a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; 
 .bar-in, .mark, .menu-in, .btn, .crumb, .foot nav { display:flex; align-items:center; gap:.5rem }
 .bar-in { min-height:54px }
 .mark { font-size:1.26rem; font-weight:720; letter-spacing:-.055em; margin-right:1.2rem }
-.mark i { width:1rem; height:1.1rem; background:repeating-linear-gradient(110deg,var(--fg) 0 3px,transparent 3px 5px) }
+.mark i { flex:none; width:1.2em; height:1.2em; background:url('/logo.svg') center / contain no-repeat }
 .menu { margin-right:auto }
 .menu-in a { padding:.45rem .62rem; font:.8rem/1.35 var(--mono); letter-spacing:.065em; text-transform:uppercase }
 .menu-in a:hover, .btn:hover { background:var(--panel); color:var(--result); border-color:currentColor }

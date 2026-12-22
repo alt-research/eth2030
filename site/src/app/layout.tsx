@@ -18,7 +18,10 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'ETH2030' }],
   icons: {
-    icon: '/favicon.ico',
+    icon: [
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/logo.svg', sizes: 'any', type: 'image/svg+xml' },
+    ],
     apple: '/apple-touch-icon.png',
   },
   openGraph: {

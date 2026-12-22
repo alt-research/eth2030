@@ -467,6 +467,10 @@ function checkPages(dir) {
   }
 }
 checkPages(new URL('../out/', import.meta.url));
+for (const [rel, file] of [['icon', 'logo.svg'], ['icon', 'favicon.ico'], ['apple-touch-icon', 'apple-touch-icon.png']]) {
+  assert.ok(home.includes(`rel="${rel}" href="/${file}"`), `Missing site icon link for ${file}`);
+  assert.ok(existsSync(new URL(`../out/${file}`, import.meta.url)), `Missing exported icon ${file}`);
+}
 const shareImage = new URL('og-image.png', SITE_URL).href;
 assert.ok(home.includes(`property="og:image" content="${shareImage}"`), 'Open Graph image must use the public site URL');
 assert.ok(home.includes(`name="twitter:image" content="${shareImage}"`), 'Social card image must use the public site URL');

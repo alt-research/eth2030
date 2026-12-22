@@ -1,0 +1,108 @@
+import unittest
+
+from bundle_report import gpu_jobs
+
+
+class ProofBinding(unittest.TestCase):
+    def test_required_calls_and_replay(self):
+        blocks = [dict(digest=str(i)) for i in range(4)]
+        def line(i, uploaded=0):
+            return (f"P0 aggregation timing success=true ops=AGG3 small_cpu=false remote_hit=false "
+                    f"local_hit=false trees=5 uploaded={uploaded} proof_sha256={i}")
+        for mode in (0, 1):
+            lines = [line("probe")]*3
+            for i in range(4):
+                lines.extend([line("leaf", 0 if mode else 256)]*4+[line(i)])
+            self.assertEqual(gpu_jobs(lines, blocks, mode), [5]*23)
+            with self.assertRaises(ValueError):
+                gpu_jobs(lines, blocks, 1-mode)
+            for bad in (lines[:-1], lines+[line(3)], lines[:-1]+[line("wrong")],
+                        [lines[0].replace("trees=5", "trees=0")]+lines[1:],
+                        [lines[0].replace("local_hit=false", "local_hit=true")]+lines[1:]):
+                with self.assertRaises(ValueError):
+                    gpu_jobs(bad, blocks, mode)
+
+    def test_offer_timings_require_the_logged_inventory(self):
+        from bundle_report import offer_timings
+        data = dict(warm_us=10, preparation=[dict(leaf_us=[1, 2, 3, 4], root_us=5,
+                    offer_to_ready_s=6, bundle_sha256=str(i)) for i in range(4)], blocks=[dict(wait=10)]*4)
+        lines = ["three GPU readiness us 10"]
+        for i in range(4):
+            lines.extend([f"bundle GPU {i} [1, 2, 3, 4] 5 6", f"bundle {i} {i}"])
+        offer_timings(lines, data)
+        for bad in (lines[1:], lines[:-1], lines[:-1]+["bundle 3 4"],
+                    lines[:-2]+["bundle GPU 3 [1, 2, 2, 4] 5 6", lines[-1]]):
+            with self.assertRaises(ValueError):
+                offer_timings(bad, data)
+
+    def test_candidate_and_persistence_binding(self):
+        from bundle_report import execution_timings
+        blocks = [dict(number=i, hash=str(i), producer=1+i%2) for i in range(4)]
+        lines = ["P1 candidate schedule pool=1024 kept=1024 fallback=false"]*2
+        lines.extend(f"P0 staged block timing blockNumber={i} blockHash={i} persist_us=30" for i in range(4))
+        lines.extend(["public bundle verification read_verify_us=500 fifo_us=0"]*4)
+        self.assertEqual(execution_timings(lines, blocks, 1)["persist_us"], [30]*4)
+        for bad in (lines[1:], lines[:-1], lines+[lines[2]], lines[:2]+lines[3:],
+                    [lines[0].replace("kept=1024", "kept=512")]+lines[1:]):
+            with self.assertRaises(ValueError):
+                execution_timings(bad, blocks, 2)
+
+    def test_two_modes_same_build_fresh_validators(self):
+        from bundle_report import pair
+        from cuda_service import AGGREGATE_SPEED, POLICY_HASHES, POLICY_WORKER
+        import json
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import patch
+
+        hashes = dict.fromkeys(("el", "workload", "lighthouse", "lcli", "profile.json", "v6.proof"), "fixture")
+        hashes.update(POLICY_HASHES)
+        with tempfile.TemporaryDirectory() as temp, patch("bundle_report.gpu_samples", return_value={}):
+            dirs = [Path(temp)/str(i) for i in range(2)]
+            for i, directory in enumerate(dirs):
+                directory.mkdir()
+                row = dict(mode=i, source="EL", service=AGGREGATE_SPEED, cuda_worker=POLICY_WORKER,
+                           sha256=hashes, blocks=[dict(wait=10)], offsets=[1], genesis_time=3,
+                           genesis_validators_root=i, signing=dict(validator_fingerprints=list(range(i*32, (i+1)*32))))
+                (directory/"summary.json").write_text(json.dumps(row))
+            self.assertEqual([r["mode"] for r in pair(reversed(dirs))["runs"]], [0, 1])
+            for changed in (dict(mode=0), dict(source="other"), dict(sha256=dict(hashes, el="different")),
+                            dict(signing=dict(validator_fingerprints=list(range(31, 63))))):
+                (dirs[1]/"summary.json").write_text(json.dumps(dict(row, **changed)))
+                with self.assertRaises(ValueError):
+                    pair(dirs)
+
+    def test_full_block_genesis_identity(self):
+        import tempfile
+        from pathlib import Path
+        from bundle_report import check_genesis, sha
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            net = root/"network"
+            net.mkdir()
+            state = net/"genesis.ssz"
+            state.write_bytes((123).to_bytes(8, "little")+bytes([1])*32)
+            config = net/"config.yaml"
+            config.write_text("test")
+            el = root/"genesis.json"
+            el.write_text('{"gasLimit":"0x3938700"}')
+            setup = dict(genesis_time=123, genesis_validators_root="0x"+"01"*32,
+                         sha256={p.name: sha(p) for p in (state, config, el)})
+            check_genesis(root, setup)
+            for changed in (dict(genesis_time=124), dict(genesis_validators_root="0x"+"02"*32)):
+                with self.assertRaises(ValueError):
+                    check_genesis(root, dict(setup, **changed))
+            el.write_text('{"gasLimit":"0x1c9c380"}')
+            for _ in range(2):
+                with self.assertRaises(ValueError):
+                    check_genesis(root, setup)
+                setup["sha256"][el.name] = sha(el)
+
+    def test_wait_is_bound_to_both_els_log(self):
+        from bundle_report import check_observations
+        result = dict(blocks=[dict(number=i, count=1024, wait=11.5) for i in range(4)])
+        lines = [f"both ELs {i} 1024 11.5" for i in range(4)]
+        check_observations(lines, result)
+        for bad in (lines[:-1], lines[::-1], lines[:-1]+["both ELs 3 1024 13.4"]):
+            with self.assertRaises(ValueError):
+                check_observations(bad, result)

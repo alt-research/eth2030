@@ -144,8 +144,18 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 		defer r.tree.foreground()()
 	}
 	prove := r.public.Prove
+	var primaryPair, routeFailed bool
 	if r.PairedPublic() {
-		prove = r.tree.pair.foregroundProof(prove)
+		prove = r.tree.pair.foregroundProof(func(job context.Context, out, raw []byte, inputs []v6.Artifact) ([]byte, v6.Stats, error) {
+			proof, stats, err := r.public.Prove(job, out, raw, inputs)
+			// Observe the primary before a successful secondary can mask a
+			// route failure. Never turn an ambiguous reply into a retry.
+			routeFailed = routeFailed || errors.Is(err, v6.ErrRouteNotStarted) ||
+				errors.Is(err, v6.ErrAggregateUnavailable) || errors.Is(err, v6.ErrAggregateUnconfirmed)
+			primaryPair = err == nil && len(inputs) == reducedUnits && len(raw) == 0 &&
+				stats.Trees > 0 && !stats.SmallCPU && !stats.LocalHit && !stats.RemoteHit
+			return proof, stats, err
+		})
 	}
 	start := time.Now()
 	proof, err := aggregateWithTree(ctx, output, records, children, prove, r.tree)
@@ -156,8 +166,8 @@ func (r *Runner) AggregatePublic(ctx context.Context, txs []*types.Transaction, 
 			// branch or already-expired candidate must not create work.
 			recoverable := err != nil && ctx.Err() != context.Canceled && RetryPublicPair(err) &&
 				(!now.Before(end) || errors.Is(err, v6.ErrAggregateUnavailable))
-			if err == nil || recoverable {
-				r.tree.pair.observeFinal(now, now.Sub(start), end.Sub(start), recoverable)
+			if ctx.Err() != context.Canceled && (err == nil || recoverable || routeFailed) {
+				r.tree.pair.observeFinal(now, now.Sub(start), end.Sub(start), recoverable || routeFailed, primaryPair && err == nil)
 			}
 			if recoverable {
 				r.recoverPublicPair(children, r.public.RecoverPair)

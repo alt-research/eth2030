@@ -97,6 +97,26 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(h["state_root"], LOCAL["stateRoot"])
         self.assertEqual(h["gas_limit"], "30000000")
 
+    @patch("launch.block_zero", return_value=LOCAL)
+    def test_opt_in_full_blocks_must_match_all_stages(self, _):
+        data = op.genesis(FUNDING, full_blocks=True)
+        spec = json.loads(data)
+        self.assertEqual(spec.pop("gasLimit"), hex(60_000_000))
+        self.assertEqual(dict(spec, gasLimit="0x1C9C380"), json.loads(self.data))
+        self.assertEqual(op.header(data, LOCAL)["gas_limit"], "60000000")
+        a = rpc(LOCAL)
+        b = {"result": dict(a["result"], gasLimit=hex(60_000_000))}
+        self.assertEqual(op.check_el(None, data, [b, b]), LOCAL)
+        for inputs, observations in ((data, [a, b]), (self.data, [b, b])):
+            with self.assertRaises(ValueError):
+                op.check_el(None, inputs, observations)
+        files = op.release(data, self.state, LOCAL, STAMP)
+        op.publish(self.bundle, files)
+        args = (self.bundle, op.digest(files[op.MANIFEST]), FUNDING, None, STAMP)
+        self.assertEqual(op.verify(*args, full_blocks=True), LOCAL["hash"])
+        with self.assertRaises(ValueError):
+            op.verify(*args)
+
     def test_changed_inputs(self):
         op.publish(self.bundle, self.files)
         with patch("launch.block_zero", return_value=LOCAL):

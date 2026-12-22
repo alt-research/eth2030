@@ -98,7 +98,7 @@ func TestPreparedSelectionTelemetry(t *testing.T) {
 
 func TestVerifierReadinessVector(t *testing.T) {
 	_, want := corpus(t)
-	claims, proof, err := readinessVector()
+	claims, proof, err := ReadinessVector()
 	if err != nil || !bytes.Equal(claims, want) || !bytes.Equal(proof, fixture(t, "v6.proof")) {
 		t.Fatal("readiness vector does not match the P0 corpus", err)
 	}

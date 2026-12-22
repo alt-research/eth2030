@@ -14,8 +14,8 @@ func TestP6StageThinPair(t *testing.T) {
 	tree := testPairTree(t)
 	r := &Runner{tree: tree}
 	now := time.Now()
-	if tree.warmPairs(leaves[:2], now) {
-		t.Fatal("healthy lane spent speculative budget")
+	if !tree.warmPairs(leaves[:2], now) {
+		t.Fatal("healthy lane skipped eligible preparation")
 	}
 	tree.pair.lowCapacity = true
 	if tree.warmPairs([]v6.Artifact{leaves[0], leaves[0]}, now) || tree.warmPairs(leaves[:1], now) {
@@ -124,5 +124,34 @@ func TestP6SlowAdmission(t *testing.T) {
 	}
 	if len(pick(stamp, 249)) != 0 || len(pick(700, 1000)) != 0 {
 		t.Fatal("deadline or stale branch bypass")
+	}
+}
+
+func TestAdaptivePairForegroundCause(t *testing.T) {
+	_, _, leaves, _, _ := economicGasFixture(t)
+	for _, foreground := range []bool{true, false} {
+		tree := testPairTree(t)
+		ctx, cancel := context.WithCancel(context.Background())
+		var job uint64
+		var why error
+		_, err := tree.prepare(ctx, nil, leaves[:3], func(attempt context.Context, _, _ []byte, _ []v6.Artifact) ([]byte, v6.Stats, error) {
+			job = v6.PairJob(attempt)
+			if foreground {
+				release := tree.foreground()
+				defer release()
+			} else {
+				cancel()
+			}
+			why = context.Cause(attempt)
+			return nil, v6.Stats{}, attempt.Err()
+		})
+		cancel()
+		if err == nil || job == 0 || len(tree.nodes) != 0 || (why == v6.ErrPairPreempted) != foreground {
+			t.Fatal(foreground, why, err, job)
+		}
+		stats, err := tree.prepare(context.Background(), nil, leaves[:3], pairProof)
+		if err != nil || stats.Trees != 1 || len(tree.compact(leaves[:3], true)) != 2 {
+			t.Fatal("retry", err, stats)
+		}
 	}
 }

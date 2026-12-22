@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import cuda_service
 import tenant_binding as binding
 import tenant_recovery
 from tenant_ops import emit, load
@@ -37,6 +38,22 @@ class RouteBinding(unittest.TestCase):
     def bind(self):
         return binding.bind(self.plan, self.root, self.sessions)
 
+    def test_explicit_worker_binding(self):
+        worker = cuda_service.POLICY_WORKER
+        with self.assertRaises(ValueError):
+            binding.bind(self.plan, self.root, self.sessions, worker=worker)
+        self.plan = self.root / "candidate"
+        emit(dict(self.policy, cuda_worker=worker), None, self.plan, self.root, self.root)
+        with self.assertRaises(ValueError):
+            self.bind()
+        with patch.object(binding, "handshake", side_effect=lambda path, *args: path.stem.encode() * 16):
+            _, evidence = binding.bind(self.plan, self.root, self.sessions, worker=worker)
+        binding.check_archive(self.plan, self.sessions, evidence, worker=worker)
+        with self.assertRaises(ValueError):
+            binding.check_archive(self.plan, self.sessions, evidence)
+        with self.assertRaises(ValueError):
+            binding.check_archive(self.plan, self.sessions, evidence, legacy_cap=True, worker=worker)
+
     def test_launch_flags(self):
         with patch.object(
             binding, "handshake", side_effect=lambda path, *args: path.stem.encode() * 16
@@ -49,6 +66,7 @@ class RouteBinding(unittest.TestCase):
         self.assertEqual(probe.call_count, 12)
         self.assertEqual(sum(call.args[-1] for call in probe.call_args_list), 4)
         for i, args in enumerate(flags):
+            self.assertNotIn("--public8288.pair-low-capacity", args)
             t = self.policy["tenants"][i]
             for key, value in {
                 "generation": str(i + 5),
@@ -61,6 +79,20 @@ class RouteBinding(unittest.TestCase):
         self.assertNotIn("alpha", str(evidence))
         with self.assertRaises(ValueError):
             binding.check_binding(dict(evidence, instances=["a" * 64] * 2))
+
+    def test_fixed_cap_archive_only(self):
+        policy, plan, _ = binding.read_plan(self.plan, self.root, self.sessions)
+        registry = load(self.plan / "routes.json")
+        for b in plan["builders"].values():
+            b["el_flags"].insert(3, "--public8288.pair-low-capacity")
+        (self.plan / "plan.json").write_text(json.dumps(plan))
+        evidence = dict(revision=policy["revision"], instances=["a"*64, "b"*64],
+                        plan_sha256=binding.digest([policy, registry, plan]))
+        binding.check_archive(self.plan, self.sessions, evidence, legacy_cap=True)
+        with self.assertRaises(ValueError):
+            binding.check_archive(self.plan, self.sessions, evidence)
+        with self.assertRaises(ValueError):
+            binding.read_plan(self.plan, self.root, self.sessions)
 
     def test_recovery_plan(self):
         package = self.root / "local"

@@ -319,17 +319,17 @@ func TestPublicPairCrashLease(t *testing.T) {
 func TestPublicPairSlowRouteLimit(t *testing.T) {
 	p := testPairTree(t).pair
 	now := time.Now()
-	p.observeFinal(now, 1650*time.Millisecond, 1800*time.Millisecond, false)
-	p.observeFinal(now, 1900*time.Millisecond, 2400*time.Millisecond, false)
+	p.observeFinal(now, 1650*time.Millisecond, 1800*time.Millisecond, false, false)
+	p.observeFinal(now, 1900*time.Millisecond, 2400*time.Millisecond, false, false)
 	if p.limit(now) != maxColdChildren {
 		t.Fatal("healthy route capped")
 	}
-	p.observeFinal(now, 2050*time.Millisecond, 2400*time.Millisecond, false)
+	p.observeFinal(now, 2050*time.Millisecond, 2400*time.Millisecond, false, false)
 	if p.limit(now) != 2 || p.limit(now.Add(90*time.Second)) != maxColdChildren {
 		t.Fatal("headroom or recovery")
 	}
 	now = now.Add(time.Hour)
-	p.observeFinal(now, 0, 0, true)
+	p.observeFinal(now, 0, 0, true, false)
 	if p.limit(now) != 2 {
 		t.Fatal("missed timeout")
 	}

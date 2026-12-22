@@ -1,0 +1,40 @@
+{
+  "source": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+  "tested_pkg_tree": "bc6a17dde26545d5ce76e0951256237c22f92761",
+  "upstream_base": "6a7a12403e67b84787236f9daabd80002f6cd149",
+  "inputs": 4091,
+  "go": "go version go1.26.11 linux/amd64",
+  "summaries": {
+    "full": {
+      "test_pass": 25540,
+      "package_pass": 238,
+      "package_skip": 23,
+      "test_skip": 125
+    },
+    "race": {
+      "test_pass": 25540,
+      "package_pass": 238,
+      "package_skip": 23,
+      "test_skip": 125
+    },
+    "pq": {
+      "test_pass": 233,
+      "package_pass": 8
+    }
+  },
+  "sha256": {
+    "tested-inputs.json": "59c19ce45dd9cac1c9170ebc0241b02bf7f3072a502ed612a0723ae28f66427b",
+    "full.jsonl": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
+    "race.jsonl": "c7886d607c5161f80fe7b2ae3b2d60cc64408bbe2a4e3d2723d9c69a3f7c0f60",
+    "pq.jsonl": "9b2e074d718f154b6526474fd01a1b31b81bd4c439f8abfbde0d1f1c041c1878",
+    "eth2030": "22fe8155082a75b2f83d8ff24cb6342d9387cff97d953c978661f94396b0c6b3",
+    "eth2030-geth": "f2b8fd2f2cba9328a99dc5b2e3baa96cbebfc02026e5676444c871f2d67c95b4",
+    "baseline.json": "cdc8e4193cf98987edb7da22f04d8fc2efdc41004bb75ecd9ca574cd2dbd1b5b",
+    "vet.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "concurrency": {
+    "full": 6,
+    "race": 11,
+    "pq": 3
+  }
+}

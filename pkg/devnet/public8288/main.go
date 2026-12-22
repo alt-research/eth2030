@@ -13,6 +13,12 @@ import (
 )
 
 func main() {
+	if len(os.Args) == 8 && (os.Args[1] == "direct" || os.Args[1] == "recursive") {
+		if err := direct(context.Background(), os.Args[2:], os.Args[1] == "recursive"); err != nil {
+			panic(err)
+		}
+		return
+	}
 	if len(os.Args) == 6 && os.Args[1] == "groups-p4" {
 		n, err := strconv.Atoi(os.Args[5])
 		if err != nil {

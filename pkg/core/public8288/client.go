@@ -332,7 +332,17 @@ func (c *Client) Prepare(ctx context.Context, records []byte) (stats Stats, err 
 // Prove takes a caller-derived, strictly sorted, exact selection. Supersets
 // require recursion. A lost ticket is repaired from caller-owned input only.
 func (c *Client) Prove(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
-	return c.prove(ctx, output, records, children, false)
+	return c.prove(ctx, output, records, children, false, false)
+}
+
+// ProveCold sends one bounded leaf directly to AGG3. A single-use
+// inventory needs neither PRE3 tickets nor a selective bitmap. Keep
+// the ordinary local input checks and independent output verification.
+func (c *Client) ProveCold(ctx context.Context, output, records []byte, children []Artifact) ([]byte, Stats, error) {
+	if c.cfg.Backend != "cuda" || len(records) != 256*recordSize || len(children) != 0 || len(output) != 256*claimSize {
+		return nil, Stats{}, ErrBounds
+	}
+	return c.prove(ctx, output, records, nil, false, true)
 }
 
 // RecoverPair exercises the actual CUDA worker after a missed deadline.
@@ -354,11 +364,11 @@ func (c *Client) RecoverPair(ctx context.Context, output []byte, children []Arti
 		return Stats{}, err
 	}
 	defer probe.Close()
-	_, stats, err := probe.prove(ctx, output, nil, children, true)
+	_, stats, err := probe.prove(ctx, output, nil, children, true, false)
 	return stats, err
 }
 
-func (c *Client) prove(ctx context.Context, output, records []byte, children []Artifact, recovery bool) (proof []byte, stats Stats, err error) {
+func (c *Client) prove(ctx context.Context, output, records []byte, children []Artifact, recovery, cold bool) (proof []byte, stats Stats, err error) {
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
 	t := &selectionTrace{start: time.Now(), prepared: "none"}
@@ -368,7 +378,13 @@ func (c *Client) prove(ctx context.Context, output, records []byte, children []A
 		if recovery {
 			stage = "recovery"
 		}
-		defer func() { t.report(stage, c.cfg.Session, records, proof, stats, err) }()
+		if !recovery && PairJob(ctx) != 0 {
+			t.job, stage = PairJob(ctx), "prepare"
+		}
+		defer func() {
+			t.preempted = t.job != 0 && err == context.Canceled && context.Cause(ctx) == ErrPairPreempted
+			t.report(stage, c.cfg.Session, records, proof, stats, err)
+		}()
 	}
 	if len(output) == 0 {
 		return nil, stats, ErrRejected
@@ -421,7 +437,7 @@ func (c *Client) prove(ctx context.Context, output, records []byte, children []A
 	}
 	start = time.Now()
 	switch {
-	case len(children) > 0:
+	case cold || len(children) > 0:
 		proof, err = c.aggregate(ctx, output, records, children, &stats)
 	case len(records) < gpuMin*recordSize:
 		stats.SmallCPU = true
@@ -563,7 +579,8 @@ func (c *Client) Ready(ctx context.Context) error {
 //go:embed readiness.v6
 var readinessV6 string
 
-func readinessVector() ([]byte, []byte, error) {
+// ReadinessVector returns a fresh copy of the pinned public v6 startup pair.
+func ReadinessVector() ([]byte, []byte, error) {
 	const size = 16 * claimSize
 	data := []byte(readinessV6)
 	if len(data) <= size || fmt.Sprintf("%x", sha256.Sum256(data)) != "00e9ec49b87aae4bf526c937f5388abbc5d2d360d022cf1676054d0081824299" {
@@ -573,7 +590,7 @@ func readinessVector() ([]byte, []byte, error) {
 }
 
 func readyWorkers(ctx context.Context, workers ...*worker) error {
-	claims, proof, err := readinessVector()
+	claims, proof, err := ReadinessVector()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}

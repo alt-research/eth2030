@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from batches import STRESS_GAS
 from cuda_service import AGGREGATE_SPEED
 from qualification import CORPUS, genesis_validators
 from signed import wallet
@@ -42,10 +43,12 @@ def hexbytes(value, width):
     return bytes.fromhex(value[2:])
 
 
-def genesis(funding):
+def genesis(funding, *, full_blocks=False):
     """Extend the pinned predeploys with explicitly funded operator accounts only."""
     require(type(funding) is dict and funding, "empty operator allocation")
     spec = load(CORPUS / "genesis.json")
+    if full_blocks:
+        spec["gasLimit"] = hex(STRESS_GAS)
     used = set()
     for address, entry in funding.items():
         hexbytes(address, 20)
@@ -203,7 +206,7 @@ def publish(directory, files):
             f.write(value)
 
 
-def verify(directory, expected, funding, binary, timestamp, beacons=None):
+def verify(directory, expected, funding, binary, timestamp, beacons=None, *, full_blocks=False):
     require(not directory.is_symlink() and directory.is_dir(), "invalid bundle directory")
     entries = {p.relative_to(directory).as_posix(): p for p in directory.rglob("*")}
     names = {*network_files(b""), "consensus/genesis.ssz", "consensus", MANIFEST}
@@ -212,7 +215,7 @@ def verify(directory, expected, funding, binary, timestamp, beacons=None):
                     for n, p in entries.items()), "unexpected bundle content")
     raw = entries[MANIFEST].read_bytes()
     require(digest(raw) == expected, "manifest digest differs from the authenticated release")
-    data = genesis(funding)
+    data = genesis(funding, full_blocks=full_blocks)
     local = block_zero(binary, data)
     state = entries["consensus/genesis.ssz"].read_bytes()
     files = release(data, state, local, timestamp)
@@ -236,6 +239,8 @@ def main():
     sub = parser.add_subparsers(dest="action", required=True)
     for name in ("prepare", "header", "pack", "verify"):
         cli = sub.add_parser(name)
+        cli.add_argument("--full-blocks", action="store_true",
+                         help="use the 60M full-block genesis, only for a newly agreed network")
         cli.add_argument("--funding", required=True, type=Path)
         if name != "prepare":
             cli.add_argument("--blockzero", required=True, type=Path)
@@ -255,11 +260,11 @@ def main():
     funding = load(args.funding)
     if args.action == "verify":
         beacons = observations(args.beacons) if args.beacons else None
-        block = verify(args.bundle, args.manifest_sha256, funding, args.blockzero, args.time, beacons)
+        block = verify(args.bundle, args.manifest_sha256, funding, args.blockzero, args.time, beacons, full_blocks=args.full_blocks)
         print("Bundle verified against block", block)
         print("Both beacon observations match" if beacons else "Live beacon observations pending")
         return
-    data = genesis(funding)
+    data = genesis(funding, full_blocks=args.full_blocks)
     if args.action == "prepare":
         publish(args.out, network_files(data))
         return

@@ -90,13 +90,14 @@ def genesis_validators(state):
     return keys
 
 
-def validator_history(root):
+def validator_history(root, *, full_blocks=False):
     # Only consume stopped, checkpointed archives. An immutable SQLite URI
     # must never be used to inspect live WAL-backed data.
     identities, archives = set(), []
     validators = genesis_validators((root/"network/genesis.ssz").read_bytes())
     # run.py partitions the sorted keystore directory names exactly once.
-    for index, expected in ((1, validators[:23]), (2, validators[23:])):
+    split = 16 if full_blocks else 23
+    for index, expected in ((1, validators[:split]), (2, validators[split:])):
         path = root/f"vc{index}/validators/slashing_protection.sqlite"
         require(path.is_file() and not any(Path(str(path)+s).exists() for s in ("-wal", "-journal")),
                 "need stopped checkpointed validator archive")
@@ -154,9 +155,15 @@ def validate_setup(setup):
             and setup["service"] == cuda_service.AGGREGATE_SPEED
             and hashes["profile.json"] == sha(CORPUS/"profile.json")
             and hashes["v6.proof"] == sha(CORPUS/"fixtures/v6.proof"), "unexpected P0 profile or GPU bundle")
+    if "cuda_worker" in setup:
+        require(setup.get("capacity_policy") == "adaptive", "worker requires adaptive plan")
+    reduced = setup.get("reduced_tenants")
+    require((setup.get("capacity_policy") == "adaptive" and reduced == [])
+            or ("capacity_policy" not in setup and reduced == [1, 2]
+                and all(type(i) is int for i in reduced)), "unexpected paired capacity policy")
     require(all(setup.get(k) is True for k in ("paired", "scheduled", "economic", "mixed", "fresh_test_keys"))
             and setup["users"] == 32768 and setup["preload"] is False
-            and setup["reduced_tenants"] == [1, 2] and setup["lookahead_ms"] == 3000
+            and setup["lookahead_ms"] == 3000
             and setup["wave"] == 0 and setup["mode"] == 1, "incomplete paired trial")
     require(re.fullmatch("[a-f0-9]{40}", setup["el_commit"]) and
             all(re.fullmatch("[a-f0-9]{64}", s) for s in [setup["groups_sha256"], *hashes.values()]),
@@ -235,6 +242,13 @@ def timing(blocks, key):
     return dict(p95=values[math.ceil(len(values)*.95)-1], maximum=values[-1])
 
 
+def adaptive_limits(group):
+    limits = [b["plan"].get("unit_limit") for b in group]
+    require(all(type(n) is int and n in (0, 2, 5) for n in limits)
+            and 5 in limits, "missing adaptive full-capacity window")
+    return dict(normal=limits.count(5), reduced=limits.count(2), probing=limits.count(0))
+
+
 def summarize(result, setup, concurrent):
     pattern = validate_setup(setup)
     blocks = result["blocks"]
@@ -249,9 +263,14 @@ def summarize(result, setup, concurrent):
         tenants[i] = dict(configured=setup["sessions"][i-1], blocks=len(group),
                           users=sum(b["signatures"] for b in group), aggregates=len(calls),
                           aggregate_us=timing(calls, "aggregate_us"), builder_us=timing(group, "builder_us"))
+        if setup.get("capacity_policy") == "adaptive":
+            tenants[i]["capacity_blocks"] = adaptive_limits(group)
+    artifacts = ("el", "lighthouse", "workload", "profile.json")
+    if "cuda_worker" in setup:
+        artifacts += tuple(cuda_service.POLICY_HASHES)
     return dict(pattern=pattern, seed=setup.get("arrival_seed"), gas=setup["mixed_gas"],
                 profile=setup["profile"], service=setup["service"], source=setup["el_commit"],
-                binaries={k: setup["sha256"][k] for k in ("el", "lighthouse", "workload", "profile.json")},
+                binaries={k: setup["sha256"][k] for k in artifacts},
                 corpus=setup["groups_sha256"], genesis=result["genesis"], genesis_time=result["genesis_time"],
                 beacon_genesis=setup["genesis_validators_root"], users=result["users"],
                 epochs=[2, result["epochs"][-1]], finalized=result["finalized"],
@@ -313,7 +332,8 @@ def check_handoffs(lines, producer, blocks, configured, tenant=None):
 def qualify(root, concurrent, workload, package, groups, clock, source, tenant_plan):
     setup = read(root/"setup.json")
     validate_setup(setup)
-    check_archive(tenant_plan, setup["sessions"], setup.get("tenant_binding"))
+    check_archive(tenant_plan, setup["sessions"], setup.get("tenant_binding"),
+                  legacy_cap=bool(setup["reduced_tenants"]), worker=setup.get("cuda_worker"))
     check_receipt(read(tenant_plan/"recovery.json"), setup["tenant_binding"], source)
     require(setup["el_commit"] == source, "different EL revision")
     require(sha(root/"network/config.yaml") == setup["sha256"]["config.yaml"] == sha(Path(__file__).with_name("config.yaml")),

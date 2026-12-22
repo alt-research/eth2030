@@ -368,7 +368,13 @@ func (pool *TxPool) fitsBytes(tx *types.Transaction, from types.Address) bool {
 		if pool.senderOf(pending) == from && samePoolIdentity(pending, tx) {
 			continue
 		}
-		part := transactionPoolBytes(pending)
+		part, ok := pool.stageSizes[pending]
+		if !ok {
+			part = transactionPoolBytes(pending)
+			if pool.stageSizes != nil {
+				pool.stageSizes[pending] = part
+			}
+		}
 		if part > limit-size {
 			return false
 		}
@@ -444,6 +450,9 @@ func (pool *TxPool) ValidateFrameForBuild(tx *types.Transaction, db state.StateD
 func (pool *TxPool) FrameBuildResult(hash types.Hash, approved bool) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.frameBuildResultLocked(hash, approved)
+}
+func (pool *TxPool) frameBuildResultLocked(hash types.Hash, approved bool) {
 	tx := pool.lookup.Get(hash)
 	if tx == nil || !isCanonicalFrame8141(tx) {
 		return

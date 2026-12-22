@@ -3,6 +3,7 @@ package public8288
 import (
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"log/slog"
 	"sync/atomic"
@@ -72,7 +73,27 @@ func (c *Client) beginFinal(ctx context.Context, records []byte, direct bool) st
 }
 
 type traceKey struct{}
+
+// ErrPairPreempted marks speculative pair work displaced by a foreground
+// selection. It never changes the result returned to the caller.
+var ErrPairPreempted = errors.New("pair preparation displaced by foreground")
+
+type pairKey struct{}
+
+var nextPair atomic.Uint64
+
+func WithPairPreparation(ctx context.Context) context.Context {
+	return context.WithValue(ctx, pairKey{}, nextPair.Add(1))
+}
+
+func PairJob(ctx context.Context) uint64 {
+	id, _ := ctx.Value(pairKey{}).(uint64)
+	return id
+}
+
 type selectionTrace struct {
+	job                                         uint64
+	preempted                                   bool
 	prep                                        *preparation
 	start                                       time.Time
 	wait, gate, validate, cache, remote, verify time.Duration
@@ -110,7 +131,7 @@ func (t *selectionTrace) report(stage, configured string, records, proof []byte,
 	if err == nil && len(proof) > 0 {
 		digest = hashString(proof)
 	}
-	slog.Info("P0 aggregation timing", "stage", stage, "configured", configured, "session", t.mode,
+	slog.Info("P0 aggregation timing", "stage", stage, "configured", configured, "session", t.mode, "job", t.job, "preempted", t.preempted,
 		"snapshot", hashString(records), "proof_sha256", digest, "success", err == nil,
 		"decision", t.decision, "prepared", t.prepared, "remote_hit", stats.RemoteHit,
 		"local_hit", stats.LocalHit, "small_cpu", stats.SmallCPU, "trees", stats.Trees,

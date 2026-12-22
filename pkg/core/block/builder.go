@@ -352,7 +352,7 @@ func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, a
 	// Partition transactions into non-conflicting groups for parallel execution
 	// observability (gigagas parallel path, M+ roadmap). The groups are not yet
 	// executed in parallel — the partition informs future scheduling decisions.
-	if len(allSorted) > 0 {
+	if len(allSorted) > 0 && slog.Default().Enabled(ctx, slog.LevelDebug) {
 		depGraph := execution.NewDependencyGraph(allSorted, nil)
 		txGroups := depGraph.Partition(4) // up to 4 parallel groups
 		slog.Debug("tx dependency partition",
@@ -367,6 +367,29 @@ func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, a
 	// receipt trie root) alongside the inline receipt accumulator below.
 	recGen := execution.NewReceiptGenerator(execution.DefaultReceiptGeneratorConfig())
 
+	// A burst can persist a full journal between each pair of pool locks.
+	// Snapshot only homogeneous public candidates, retaining the real state,
+	// per-transaction execution checks and the final live membership check.
+	executor := b
+	if scheduled && !skip && len(allSorted) > 0 && len(attrs.InclusionListTxs) == 0 && dependency8288.LocalXMSSRunner(b.dependency8288Runner).StreamingPublic() {
+		if source, ok := b.txPool.(interface{ PublicExecutionView() (TxPoolReader, func()) }); ok {
+			public := true
+			for _, tx := range allSorted {
+				f, ok := tx.Inner().(*types.FrameTx8141)
+				if !ok || !f.IsPublic8288() || !f.HasDependencyFrames8288() {
+					public = false
+					break
+				}
+			}
+			if public {
+				candidate := *b
+				view, flush := source.PublicExecutionView()
+				defer flush()
+				candidate.txPool = view
+				executor = &candidate
+			}
+		}
+	}
 	queue := newInclusionQueue(attrs.InclusionListTxs, allSorted, b.txPool, b.dependencyInclusionPolicy(header.Time, ilSources))
 	for candidate, ok := queue.next(); ok; candidate, ok = queue.next() {
 		if err := ctx.Err(); err != nil {
@@ -407,7 +430,7 @@ func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, a
 
 		// Public-pool candidates get the exact candidate state/slot context.
 		// Inclusion-list/private transactions use the independent consensus path.
-		if policy, ok := b.txPool.(interface {
+		if policy, ok := executor.txPool.(interface {
 			ValidateFrameForBuild(*types.Transaction, state.StateDB, *types.Header) error
 			FrameBuildResult(types.Hash, bool)
 		}); ok && !candidate.inclusion {
@@ -452,7 +475,7 @@ func (b *BlockBuilder) buildAttempt(ctx context.Context, parent *types.Header, a
 		// Try to apply the transaction.
 		snap := statedb.Snapshot()
 		gpBefore := *gp
-		receipt, used, err := b.applyCandidate(ctx, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), ilSources)
+		receipt, used, err := executor.applyCandidate(ctx, getHash, statedb, header, tx, gp, execution.BalTrackerOrNil(tracker), ilSources)
 		if err != nil {
 			// Transaction failed: revert and skip it.
 			statedb.RevertToSnapshot(snap)

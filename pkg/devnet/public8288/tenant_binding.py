@@ -15,7 +15,7 @@ def digest(obj):
     ).hexdigest()
 
 
-def _read(directory, sessions, tls=None):
+def _read(directory, sessions, tls=None, *, legacy_cap=False):
     policy = load(directory / "policy.json")
     plan = load(directory / "plan.json")
     registry = load(directory / "routes.json")
@@ -25,6 +25,12 @@ def _read(directory, sessions, tls=None):
     if tls is None:
         # A closed archive has the original policy and registry, never the TLS directory.
         expected[1]["certificates_checked"] = True
+        if legacy_cap:
+            # Only reconstruct the exact archived RC1 plan. Live launches
+            # always validate against the current adaptive flags.
+            for builder in expected[1]["builders"].values():
+                flags = builder["el_flags"]
+                flags.insert(flags.index("--public8288.backend"), "--public8288.pair-low-capacity")
     require(digest([registry, plan]) == digest(expected), "stale or altered deployment")
     tenants = policy["tenants"]
     require(
@@ -43,9 +49,11 @@ def read_plan(directory, tls, sessions):
     return _read(directory, sessions, tls)
 
 
-def check_archive(directory, sessions, binding):
+def check_archive(directory, sessions, binding, *, legacy_cap=False, worker=None):
     check_binding(binding)
-    policy, _, sha = _read(directory, sessions)
+    require(not (worker and legacy_cap), "legacy plan cannot use policy worker")
+    policy, _, sha = _read(directory, sessions, legacy_cap=legacy_cap)
+    require(policy.get("cuda_worker") == worker, "archive worker mismatch")
     require(
         sha == binding["plan_sha256"] and policy["revision"] == binding["revision"],
         "wrong captured tenant plan",
@@ -77,8 +85,9 @@ def handshake(path, tenant, backend, grant):
         return s.instance
 
 
-def bind(directory, tls, sessions, backend="cuda"):
+def bind(directory, tls, sessions, backend="cuda", *, worker=None):
     policy, plan, binding = read_plan(directory, tls, sessions)
+    require(policy.get("cuda_worker") == worker, "tenant worker mismatch")
     instances, seen, args = {}, set(), []
     for index, t in enumerate(policy["tenants"]):
         builder = plan["builders"][t["name"]]

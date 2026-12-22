@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"maps"
+	"os"
 	"sort"
 	"time"
 
@@ -62,6 +63,14 @@ func (pool *TxPool) AdmitPeerDependencyWrapper(ctx context.Context, raw []byte, 
 
 func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend, peer bool) (*dependency8288.VerifiedWrapper, error) {
 	pool.mu.Lock()
+	// A complete local public origin is already sealed. Do not queue a
+	// duplicate native verification or race the head while acknowledging it.
+	if peer && pool.publicRunner.StreamingPublic() && ctx.Err() == nil {
+		if w := pool.matchPublicOriginLocked(raw); w != nil {
+			pool.mu.Unlock()
+			return w.AsPeerInput()
+		}
+	}
 	if pool.mode5Admission == nil {
 		pool.mode5Admission = make(chan struct{}, 2)
 	}
@@ -93,9 +102,28 @@ func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, nati
 }
 
 func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
-	transactions, err := verified.Transactions()
-	if err != nil {
-		return nil, err
+	return pool.installVerifiedGroup(ctx, []*dependency8288.VerifiedWrapper{verified}, generation, persist)
+}
+
+// Stage all origins against a single head and persist once. No reader can
+// observe a partial group, including when a late transaction conflicts.
+func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
+	var transactions []*types.Transaction
+	var ids []types.Hash
+	var origins []*dependency8288.VerifiedWrapper
+	for _, w := range group {
+		batch, err := w.Transactions()
+		if err != nil {
+			return nil, err
+		}
+		transactions = append(transactions, batch...)
+		ids = append(ids, w.IDs()...)
+		for range batch {
+			origins = append(origins, w)
+		}
+	}
+	if len(ids) == 0 {
+		return nil, dependency8288.ErrRejected
 	}
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
@@ -105,9 +133,19 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	if generation != pool.headGeneration {
 		return nil, ErrDependencyHeadChanged
 	}
+	// Peer admission can change the inventory without changing the head
+	// while we decode the group outside the lock. The read-side check is
+	// only a fast path. Never replace a different live origin here.
+	if len(group) > 1 && !pool.bundleFitsLocked(group) {
+		return nil, errBundleChanged
+	}
 	staged := pool.stageMode5Locked()
+	if len(group) > 1 {
+		staged.stageSizes = make(map[*types.Transaction]uint64, len(ids))
+	}
 	added := 0
-	for _, tx := range transactions {
+	for i, tx := range transactions {
+		verified := origins[i]
 		// A duplicate P0 announcement must not replace local proving
 		// material or downgrade its scheduling provenance.
 		if pool.publicRunner != nil && verified.IsPeerInput() && staged.lookup.Get(tx.Hash()) != nil && staged.lookup.mode5Wrappers[tx.Hash()] != nil {
@@ -117,18 +155,18 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		if staged.lookup.Get(tx.Hash()) != nil {
 			continue
 		}
-		if err = staged.addLocked(tx, false); err != nil {
+		if err := staged.addLocked(tx, false); err != nil {
 			return nil, err
 		}
 		added++
 	}
-	for _, id := range verified.IDs() {
+	for _, id := range ids {
 		if staged.lookup.Get(id) == nil {
 			return nil, errors.New("wrapper transactions conflict or exceed atomic capacity")
 		}
 	}
-	if added == 0 && pool.publicRunner != nil && verified.IsPeerInput() {
-		return verified.IDs(), nil
+	if added == 0 && pool.publicRunner != nil && len(group) == 1 && group[0].IsPeerInput() {
+		return ids, nil
 	}
 	limit := dependency8288.MaxWrapperTransactions
 	if pool.publicRunner.ScheduledPublic() {
@@ -158,12 +196,17 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 		if err != nil {
 			return nil, err
 		}
+		// Respect cancellation during staging, but once persistence starts
+		// a successful durable commit must also become visible in memory.
+		if len(group) > 1 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
 		if err = pool.mode5Persist(records); err != nil {
 			return nil, err
 		}
 	}
 	if pool.publicRunner.PairedPublic() {
-		staged.lookup.markPublicAdmission(verified.IDs(), time.Now())
+		staged.lookup.markPublicAdmission(ids, time.Now())
 	}
 	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
 	if pool.publicWake != nil {
@@ -177,7 +220,7 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 	}
 	metrics.TxPoolPending.Set(int64(len(pool.pending)))
 	metrics.TxPoolQueued.Set(int64(len(pool.queue)))
-	return verified.IDs(), nil
+	return ids, nil
 }
 
 // Lock order is pool then journal; journal loading must release its own mutex
@@ -328,6 +371,11 @@ func waitPublicPreparation(ctx context.Context, wake <-chan struct{}, retry time
 }
 
 func (pool *TxPool) RunPublic8288(ctx context.Context) {
+	if path := os.Getenv("ETH2030_PUBLIC8288_BUNDLE_SOCKET"); path != "" && pool.publicRunner.StreamingPublic() {
+		done := make(chan struct{})
+		go func() { defer close(done); pool.publicIngress(ctx, path) }()
+		defer func() { <-done }()
+	}
 	var retry time.Duration
 	for {
 		fresh, ok := waitPublicPreparation(ctx, pool.publicWake, retry)
@@ -341,7 +389,9 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			quiet, limit := 350*time.Millisecond, 4*time.Second
 			if pool.publicRunner.PairedPublic() {
 				pool.mu.RLock()
-				if pool.frameNumber == 0 {
+				if pool.publicRunner.StreamingPublic() && pool.frameNumber > 0 {
+					quiet, limit = 20*time.Millisecond, 60*time.Millisecond
+				} else if pool.frameNumber == 0 {
 					// Let initial RPC and gossip bursts settle together. This
 					// only delays speculative work, never a foreground proof.
 					quiet, limit = 1200*time.Millisecond, 15*time.Second
@@ -353,13 +403,41 @@ func (pool *TxPool) RunPublic8288(ctx context.Context) {
 			}
 		}
 		pool.mu.RLock()
+		stream := pool.publicRunner.StreamingPublic() && pool.frameNumber > 0
 		ids := make([]types.Hash, 0, len(pool.lookup.mode5Wrappers))
 		for id := range pool.lookup.mode5Wrappers {
 			ids = append(ids, id)
 		}
 		pool.mu.RUnlock()
 		sort.Slice(ids, func(i, j int) bool { return bytes.Compare(ids[i][:], ids[j][:]) < 0 })
-		snapshot, e := pool.Public8288Inputs(ids)
+		var snapshot []*dependency8288.VerifiedWrapper
+		var e error
+		var ages map[types.Hash]time.Duration
+		if stream {
+			snapshot, ages, e = pool.Public8288TimedInputs(ids)
+		} else {
+			snapshot, e = pool.Public8288Inputs(ids)
+		}
+		if stream && e == nil && len(snapshot) > 5 {
+			// A mined prefix may have removed the first ID of an origin.
+			// Use the oldest remaining ID, as in the foreground planner.
+			age := make(map[*dependency8288.VerifiedWrapper]time.Duration, len(snapshot))
+			for _, w := range snapshot {
+				for _, id := range w.IDs() {
+					age[w] = max(age[w], ages[id])
+				}
+			}
+			sort.SliceStable(snapshot, func(i, j int) bool { return age[snapshot[i]] > age[snapshot[j]] })
+			more, err := pool.publicRunner.PrepareStream(ctx, snapshot)
+			if more {
+				retry = 80 * time.Millisecond
+			}
+			if err != nil && !errors.Is(err, context.Canceled) {
+				slog.Warn("P8 preparation failed", "error", err)
+				retry = 0
+			}
+			continue
+		}
 		if e == nil && pool.publicRunner.PairedPublic() && len(snapshot) >= 2 && len(snapshot) <= 4 &&
 			!pool.pairedWaveFits(ids, time.Now()) {
 			continue
@@ -533,4 +611,59 @@ func (pool *TxPool) pairedWaveFits(ids []types.Hash, now time.Time) bool {
 		gap = min(gap, b.ExecutionReservation-floor)
 	}
 	return limit >= gap
+}
+
+// PublicBuildView pins the validation policy and immutable proof handles
+// during one candidate execution. Never use the view for admission, pending
+// selection or final proof lookup. Reconcile local policy outcomes once, in
+// order, for the same live wrapper and head only.
+func (pool *TxPool) PublicBuildView() (*TxPool, func(types.Hash, bool), func()) {
+	pool.mu.RLock()
+	view := &TxPool{config: pool.config, frameTime: pool.frameTime, frameConfig: pool.frameConfig, publicRunner: pool.publicRunner, lookup: newTxLookup()}
+	view.lookup.mode5Wrappers = maps.Clone(pool.lookup.mode5Wrappers)
+	generation := pool.headGeneration
+	pool.mu.RUnlock()
+	type result struct {
+		hash     types.Hash
+		approved bool
+	}
+	var outcomes []result
+	record := func(hash types.Hash, approved bool) { outcomes = append(outcomes, result{hash, approved}) }
+	return view, record, func() {
+		if len(outcomes) == 0 {
+			return
+		}
+		pool.mu.Lock()
+		defer pool.mu.Unlock()
+		if pool.headGeneration != generation {
+			return
+		}
+		for _, item := range outcomes {
+			if w := view.lookup.mode5Wrappers[item.hash]; w != nil && w == pool.lookup.mode5Wrappers[item.hash] {
+				pool.frameBuildResultLocked(item.hash, item.approved)
+			}
+		}
+		outcomes = nil
+	}
+}
+
+// PublicRelayOrder preserves local FIFO within a burst without exporting
+// timestamps, modifying wire bytes or holding the pool while forwarding.
+// A partial origin inherits the oldest still-live member's arrival.
+func (pool *TxPool) PublicRelayOrder(groups map[*dependency8288.VerifiedWrapper][]types.Hash) []*dependency8288.VerifiedWrapper {
+	order := make([]*dependency8288.VerifiedWrapper, 0, len(groups))
+	earliest := make(map[*dependency8288.VerifiedWrapper]time.Time, len(groups))
+	pool.mu.RLock()
+	for origin, ids := range groups {
+		order = append(order, origin)
+		for _, id := range ids {
+			t := pool.lookup.publicSince[id]
+			if !t.IsZero() && (earliest[origin].IsZero() || t.Before(earliest[origin])) {
+				earliest[origin] = t
+			}
+		}
+	}
+	pool.mu.RUnlock()
+	sort.Slice(order, func(i, j int) bool { return earliest[order[i]].Before(earliest[order[j]]) })
+	return order
 }

@@ -2,7 +2,7 @@
 
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 
-**Release status on 21 December 2026** — private rehearsal is available. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.
+**RC2 under review** — the [PR 212 launch review](../reviews/pr-212/STATUS.md) separates the recorded [four-block test](#four-consecutive-full-blocks) from the new candidate that still requires a live rerun. Keep the [closed-run evidence](../reviews/pr-209/full-inventories.json) with this guide. The original RC1 inventory describes an earlier build. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.
 
 There are two deployments. First run a disposable, isolated replica to check the binaries and GPU routes. Then create a **different genesis** for the operator network. The rehearsal runner owns its subprocesses and stops them on exit. A persistent network needs separate service units, a reviewed allocation and an agreed validator registry.
 
@@ -10,19 +10,82 @@ There are two deployments. First run a disposable, isolated replica to check the
 
 ## 1. Freeze the release
 
-Record these values in the operator manifest. Use repositories or signed source bundles containing the exact Git objects. A branch tip can move. The CUDA launcher also needs the Git objects for its pinned dependencies.
+Use **public8288-v6-20261222-rc2** for a private rehearsal. Fetch the [deployment guide and inventory](https://github.com/alt-research/eth2030/tree/public8288-v6-20261222-rc2-ops/docs/operations) from the eth2030 `-ops` tag. The [RC2 inventory](public8288-v6-20261222-rc2.json) identifies the annotated tag object, commit and selected input digests for each role. Authenticate the inventory digest separately with the release coordinator. These annotated tags carry no signature.
+
+Use the unsuffixed tag in [eth2030](https://github.com/alt-research/eth2030) for the EL, in [Lighthouse](https://github.com/alt-research/lighthouse) for the CL and in **alt-research/leanVM-gpu** for the coordinator and Sidecar. The GPU repository requires read access. Keep its code and artifacts private. The additional GPU tags pin the CUDA worker, both Silver trees and Git objects read by the build scripts. The `-p0-service` tag preserves the offline reference. The [RC1 inventory](public8288-v6-20261221-rc1.json) and older `pq8288-devnet-*` images are historical.
+
+Keep the operations checkout separate from the runtime. Live recovery and the trial report bind the EL commit. Build every process in a campaign from the same inventory and save its platform, toolchain and actual executable digest.
 
 | Component | Rehearsal pin or constraint |
 | --- | --- |
-| Historical rehearsal EL and workload | `02a6983c1bea1e488480784e609e3d2c26d232fd` |
+| PR 212 EL, workload, operator CLI and reports | `b56a78bee2a80f01aa18efe30cae6e4c6142bbc2` (RC2 runtime) |
+| EL and workload used for the recorded four-block runs | `07ca60cd2ca4909726d67d0289df3531e5800081` (exact object, untagged) |
+| Original closed-run report script | `c5874f9354aabf1cf699803c6634ad8bc33d4b81`, offline only |
+| Historical RC1 EL | `6a7a12403e67b84787236f9daabd80002f6cd149` ([#209](https://github.com/alt-research/eth2030/pull/209)) |
 | Lighthouse and lcli | `61e72a585211ebd75ed4d1596380ffa41f8412e9`, minimal preset |
-| leanVM-gpu Revision 3 coordinator, Sidecar and worker source | `020d0412c51e32bd374d0659f29e8b89d0728979`, CUDA profile **6** |
+| leanVM-gpu Revision 3 coordinator, Sidecar and historical RC1 worker | `020d0412c51e32bd374d0659f29e8b89d0728979`, CUDA profile **6** |
+| Full-block CUDA worker | `2554692b7a5804e6b3c32a7a69dcd0b0398972b9`, `-cuda-worker`, Linux policy bundle, same profile 6 guest |
 | Verifier | `Ethereum.LeanPq/0.23.0-beta.3`, SHA-256 checked below |
 | EL and CL profile | `eth2030-8288-p0-v6`, explicit opt-in on both clients |
 | EL chain ID, EL network ID, CL deposit chain and network IDs | `8288002` |
 | Consensus | BLS, Gloas at epoch 0, fork version `0x82880006`, 4 s slots, 8 slots per epoch |
-| Reference topology | Two ELs, two beacon nodes, 32 BLS validators in disjoint sets of 23 and 9 |
-| Concurrent Silver trial | Independent 2 s chain with 192 validators and a third GPU |
+| Reference topology | Two ELs, two beacon nodes, 32 BLS validators split 16/16 for full blocks and 23/9 for the long trial |
+| Concurrent Silver trial | Independent 2 s chain with 192 validators, three beacon nodes and a third GPU |
+| Silver CUDA coordinator and protocol 9 worker | leanVM-gpu `f24687517f9a1b7ddf9a1a93e279560c3e49dde1` (`-silver-fleet`) |
+| Silver clock bridge and receipt audit | leanVM-gpu `bab9747eaff758a302a853f22bee21f5e8b1902e` (`-silver-tools`) |
+
+Run this once per host in Bash with Git, Python 3 and sha256sum. Use a fresh source directory. A shallow fetch still needs every listed tag because the worker builds use `git archive` on other commits. Keep the shared leanVM-gpu Git directory while its detached worktrees exist. The build separately downloads the upstream leanVM revision recorded in the inventory.
+
+```bash
+set -euo pipefail
+umask 077
+export RC=public8288-v6-20261222-rc2
+export SRC=/srv/src
+mkdir -p "$SRC"
+fetch_release() {
+  local name=$1 suffix repo="$SRC/$1"
+  shift
+  local refs=()
+  for suffix in "" "$@"; do
+    refs+=("refs/tags/$RC$suffix:refs/tags/$RC$suffix")
+  done
+  mkdir "$repo"
+  git init -q "$repo"
+  git -C "$repo" remote add origin "https://github.com/alt-research/$name.git"
+  git -C "$repo" fetch --no-tags --depth=1 origin "${refs[@]}"
+}
+fetch_release eth2030 -ops
+fetch_release lighthouse
+fetch_release leanVM-gpu -cuda-worker -silver-fleet -silver-tools \
+  -v6-pcs -v7-source -cuda-donor -xmss9 -p0-service
+git -C "$SRC/eth2030" rev-parse --verify "refs/tags/$RC-ops^{tag}"
+git -C "$SRC/eth2030" show "refs/tags/$RC-ops:docs/operations/$RC.json" > "$SRC/$RC.json"
+printf '%s  %s\n' 4c72cf0a046d676601bfcc7271febcb0214a74eed4143037a4dc95d31ce33815 "$SRC/$RC.json" | sha256sum -c -
+python3 -B - "$SRC" "$RC" <<'PY'
+from pathlib import Path
+import hashlib, json, subprocess, sys
+root, rc = Path(sys.argv[1]), sys.argv[2]
+pins = json.loads((root / (rc + ".json")).read_text())
+for role, pin in pins["sources"].items():
+    repo = root / pin["repository"].split("/")[-1]
+    git = ["git", "-C", str(repo)]
+    ref = "refs/tags/" + pin["tag"]
+    for kind, key in [("tag", "tag_object"), ("commit", "commit")]:
+        rev = ref + "^{" + kind + "}"
+        if subprocess.check_output(git + ["rev-parse", "--verify", rev], text=True).strip() != pin[key]:
+            raise SystemExit("unexpected " + kind + " for " + role)
+    for path, digest in pin.get("sha256", {}).items():
+        data = subprocess.check_output(git + ["show", ref + ":" + path])
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit("content mismatch for " + role + "/" + path)
+    if role == repo.name:
+        subprocess.run(git + ["checkout", "--detach", pin["commit"]], check=True)
+    elif role in ("cuda-worker", "silver-fleet", "silver-tools"):
+        subprocess.run(git + ["worktree", "add", "--detach", str(root / role), pin["commit"]], check=True)
+    print(role, pin["commit"])
+PY
+cd "$SRC/eth2030"
+```
 
 The [P0 decision](../designs/eip8288-public-p0.md) pins [EIP-8141](https://github.com/ethereum/EIPs/blob/17e50434e1fa956e166e6904da52d7d704b8ed87/EIPS/eip-8141.md) and [EIP-8288](https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md). The experimental 90-byte dependency, extended `HASCLAIM` and `p0dep/1` capability require matching clients. Use the [P0 profile](../../pkg/research/public8288/profile.json) for the guest, statement and verifier pins. Its original service reference and offline metadata remain frozen. The qualified CUDA deployment override is checked separately by [cuda_service.py](../../pkg/devnet/public8288/cuda_service.py). Do not substitute v7, 6-port, SDK022 or the earlier 8288 protocol. Leave existing networks and fork defaults untouched.
 
@@ -33,10 +96,10 @@ Lighthouse enforces both deposit IDs and the Gloas version. Leave Heze, EIP-8483
 | Machine | Responsibilities | Interfaces |
 | --- | --- | --- |
 | GPU host | Two independent v6 coordinators, one visible GPU and one prover slot each. The rehearsal used two Tesla P40s. | Bind to loopback on TCP 9445 and 9446. Forward both ports over an authenticated private link. |
-| Builder and client host | Four Sidecars, two eth2030 processes with local verifiers, two Lighthouse BNs, two VCs. Both Builders share a local admission directory. | Private Unix sockets per tenant and lane. Pair each BN with its own Engine endpoint. |
+| Builder and client host | Four Sidecars plus one extra relay and the RTX worker for full blocks, two eth2030 processes with local verifiers, two Lighthouse BNs, two VCs. Both Builders share a local admission directory. | Private Unix sockets per tenant and lane. Pair each BN with its own Engine endpoint. |
 | Silver host and VM | Optional for a standalone P0 deployment. Required for the joint performance claim. The rehearsal used a dedicated RTX 2080 Ti on the client host and a separate Silver VM. | Independent network, clocks, signer storage and GPU route. |
 
-An application submits a signed wrapper to an EL. The peer EL receives it over `p0dep/1`. The Builder selects transactions, requests a proof for the exact selection and verifies the result locally. The other client verifies the payload and proof on import. Match the peer's **gossip envelope import** and finalized block before reporting inclusion. A GPU receipt alone establishes neither.
+For standard ingress an application submits a signed wrapper to an EL. The peer EL receives it over `p0dep/1`. The Builder selects transactions, requests a proof for the exact selection and verifies the result locally. The other client verifies the payload and proof on import. Match the peer's **gossip envelope import** and finalized block before reporting inclusion. A GPU receipt alone establishes neither.
 
 Keep RPC, Engine, beacon administration, validator APIs, mTLS identities, worker sockets and the admission directory private. Permit only the assigned peer transports between operators. Put any public RPC behind a separate rate-limited gateway with an explicit method list. A rehearsal uses loopback-only administration, disabled discovery and test-only RPC settings. Never forward its admin ports.
 
@@ -44,7 +107,7 @@ Use persistent volumes for EL stores, journals, beacon data, VC databases and si
 
 ## 3. Prepare the client host
 
-The historical rehearsal revision predates the [launch tool](../../pkg/devnet/public8288/launch.py). For a new network, set `EL_REVISION` to the full reviewed commit containing the tool and the matching client. Authenticate it independently from the release notes. No signed public release is available yet. For offline review, use the exact candidate commit under review.
+Use the RC2 EL revision throughout this procedure. Start a fresh run directory for each campaign and retain the staging inventory with its evidence. Keep all earlier data directories and signing histories intact.
 
 Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout. Set `CL`, `SERVICE` and `NUPKG` to absolute paths to the pinned Lighthouse checkout, the clean leanVM-gpu checkout and the verifier archive. Use a fresh, short, private path on the data volume. Keep it after shutdown.
 
@@ -52,7 +115,9 @@ Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout.
 set -euo pipefail
 umask 077
 export EL="$PWD" RUN=/srv/p0/run-01
-export CL=/srv/src/lighthouse SERVICE=/srv/src/leanVM-gpu
+export EL_REVISION=b56a78bee2a80f01aa18efe30cae6e4c6142bbc2
+export SILVER_SOURCE="$SRC/silver-tools"
+export CL="$SRC/lighthouse" SERVICE="$SRC/leanVM-gpu"
 export NUPKG=/srv/artifacts/ethereum.leanpq.0.23.0-beta.3.nupkg
 export BUILD="$RUN/build" DEV="$EL/pkg/devnet/public8288"
 export S3_CUDA_REVISION=020d0412c51e32bd374d0659f29e8b89d0728979
@@ -60,9 +125,12 @@ test "$(git -C "$EL" rev-parse HEAD)" = "${EL_REVISION:?set the reviewed EL comm
 test -f "$DEV/launch.py"
 test "$(git -C "$CL" rev-parse HEAD)" = 61e72a585211ebd75ed4d1596380ffa41f8412e9
 test "$(git -C "$SERVICE" rev-parse HEAD)" = "$S3_CUDA_REVISION"
-for repo in "$EL" "$CL" "$SERVICE"; do git -C "$repo" diff --quiet HEAD; done
+for repo in "$EL" "$CL" "$SERVICE"; do
+  test -z "$(git -C "$repo" status --porcelain --untracked-files=normal)"
+done
 test ! -e "$RUN"
 mkdir -p "$BUILD" "$RUN/rt/"{alpha,beta,admission}
+cp "$SRC/$RC.json" "$RUN/"
 cd "$EL/pkg"
 python3 - "$NUPKG" <<'PY'
 from pathlib import Path
@@ -89,20 +157,45 @@ go test -mod=readonly -count=1 ./node -run Public8288
 (cd "$DEV" && python3 -B -m unittest discover)
 ```
 
-Use Go 1.26.8, the checked-out Rust toolchains, Python 3, OpenSSL, Git, systemd, `taskset` and the native dependencies of each pinned build. Run the [cross-client kit](../../pkg/research/public8288/INTEROP.md) on the actual release candidates. Archive the independent client's revision and receipt. A second copy of eth2030 cannot supply this independent result.
+The historical RC1 EL and workload were cross-built with Go 1.26.8 for Linux amd64 with `CGO_ENABLED=0` and `-buildvcs=false`. The commands above build locally. Record each build environment and digest separately.
+
+The RC2 Linux receipt used Go 1.26.11. The macOS staging check used Go 1.26.8. Record the exact compiler for each build. Use the checked-out Rust toolchains, Python 3, OpenSSL, Git, systemd, `taskset` and the native dependencies of each pinned build. Run the [cross-client kit](../../pkg/research/public8288/INTEROP.md) on the actual release candidates. Archive the independent client's revision and receipt. A second copy of eth2030 cannot supply this independent result.
 
 ## 4. Provision the GPU lanes and tenants
 
-On the GPU host, use the same pinned service checkout and build for the installed GPUs. Check that the CUDA toolchain supports the devices. On the client host build the Sidecar for its own OS and architecture.
+Use these settings on **both hosts** before generating a tenant plan. The [adaptive trial](../reviews/pr-209/adaptive-pairs.md) uses one coordinator revision and a separate CUDA worker revision. Keep the same pairing for the long RC2 campaign. Leave the historical fixed capacity override unset.
 
 ```bash
-# GPU host, from the pinned leanVM-gpu checkout
-nvidia-smi --query-gpu=index,uuid,name,driver_version --format=csv
-for profile in 6 7; do scripts/gpu-prover --backend cuda build "$profile"; done
-python3 -B gpu/protocols/check.py --backend cuda --profiles 6 7
-test -s target/protocols/cuda-qualified.json
-cargo build --release --locked --manifest-path services/Cargo.toml -p leanvm-profiles
-sha256sum services/target/release/leanvm-profiles target/protocols/6/cuda/profile-prover
+export SERVICE="$SRC/leanVM-gpu" WORKER="$SRC/cuda-worker"
+export S3_CUDA_REVISION=020d0412c51e32bd374d0659f29e8b89d0728979
+export S3_CUDA_WORKER=2554692b7a5804e6b3c32a7a69dcd0b0398972b9
+export CUDA_ROOT="$WORKER/target/protocols-v6-policy"
+unset S3_PAIR_LOW_CAPACITY
+test "$(git -C "$SERVICE" rev-parse HEAD)" = "$S3_CUDA_REVISION"
+test "$(git -C "$WORKER" rev-parse HEAD)" = "$S3_CUDA_WORKER"
+```
+
+Build the coordinator and policy worker on the GPU host. For the three-lane short trial, also provision the same qualified Linux bundle on the client host. Confirm the CUDA toolchain covers every device. Qualify on each GPU model. Profile 7 supplies a foreign guest for the CPU comparison and rejection tests. Serve **only profile 6** to the EL.
+
+```bash
+nvidia-smi --query-gpu=index,uuid,name,driver_version,pcie.link.width.current --format=csv
+(
+  cd "$SERVICE"
+  cargo build --release --locked --manifest-path services/Cargo.toml -p leanvm-profiles
+)
+(
+  cd "$WORKER"
+  unset LEANVM_CUDA_NATIVE LEANVM_CUDA_ARCH
+  export LEANVM_V6_CUDA_POLICY=1
+  for profile in 6 7; do
+    scripts/gpu-prover --backend cpu build "$profile"
+    scripts/gpu-prover --backend cuda build "$profile"
+  done
+  export CUDA_VISIBLE_DEVICES=0 LEANVM_GPU_REPORT=1
+  python3 -B gpu/protocols/check.py --backend cuda --profiles 6 7 --compare-cpu
+)
+sha256sum "$SERVICE/services/target/release/leanvm-profiles" \
+  "$CUDA_ROOT/6/cuda/profile-prover" "$CUDA_ROOT/cuda-qualified.json"
 ```
 
 ```bash
@@ -114,9 +207,21 @@ file "$(command -v leanvm-sidecar)"
 sha256sum "$(command -v leanvm-sidecar)" > "$RUN/relay.sha256"
 ```
 
-The qualifier writes `cuda-qualified.json` only after checking at least two profiles. Profile 7 provides a foreign guest for this check. Serve **only profile 6** on this devnet.
+Collect the Linux coordinator, worker, relay and qualification registry as `leanvm-profiles`, `profile-prover`, `leanvm-sidecar` and `cuda-qualified.json` in `/srv/artifacts/cuda-v6-policy` on the client. Compare every file with `required_cuda_policy_sha256` and the live executables with the plan. A rebuild can produce different bytes. Stop on any mismatch and obtain the qualified bundle or review a new release. Keep the original digests and registry intact. The historical macOS relay and ordinary CUDA registry cannot satisfy this check.
 
-The reference capture bundle contains `leanvm-profiles`, `profile-prover`, `leanvm-sidecar` and `cuda-qualified.json`. Obtain it from the operator responsible for qualification. Verify its hashes against `SPEED_HASHES`. The historical Sidecar is a macOS ARM64 binary. A Linux relay built from the same pinned source was used in the rehearsal. Record the actual executable hash on each host separately, including `/proc/<pid>/exe` on Linux. Require a reviewed platform-specific release manifest before public deployment. A matching reference bundle cannot attest a different running executable.
+```bash
+# Client host
+export SILVER_8288_CUDA_BUNDLE=/srv/artifacts/cuda-v6-policy
+python3 -B - "$SRC/$RC.json" "$SILVER_8288_CUDA_BUNDLE" <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+for name, digest in json.loads(Path(sys.argv[1]).read_text())["required_cuda_policy_sha256"].items():
+    if hashlib.sha256((Path(sys.argv[2]) / name).read_bytes()).hexdigest() != digest:
+        raise SystemExit("wrong policy artifact " + name)
+PY
+```
+
+Use one worker and one slot per P40. The example packs witness transfers on the narrow lane only. Confirm the actual PCIe order before using these settings. In the long campaign the third card stays available to Silver. For the short trial it runs a third profile 6 worker on the client host. Stop that worker before starting Silver. Bind the same worker revision to the policy and the launcher. Rebuild the plan after changing either. Keep the RC1 binaries and archive intact.
 
 For an isolated rehearsal only, create temporary test identities. For a persistent deployment use operator-issued identities, a matching server name, unique tenant regions and an explicit certificate rotation policy. The first client fingerprint in each grant identifies the active certificate.
 
@@ -127,10 +232,12 @@ mv tls/client tls/alpha
 mv tls/client2 tls/beta
 export S3_TENANT_PLAN="$RUN/plan" S3_TENANT_TLS="$RUN/tls"
 python3 - "$DEV/tenants.example.json" <<'PY'
-import hashlib, json, ssl, sys
+import hashlib, json, os, secrets, ssl, sys
 from pathlib import Path
 policy = json.loads(Path(sys.argv[1]).read_text())
+policy["cuda_worker"] = os.environ["S3_CUDA_WORKER"]
 for t in policy["tenants"]:
+    t["region"] = secrets.token_hex(32)
     cert = (Path("tls") / t["name"] / "cert.pem").read_text()
     t["certificates"] = [hashlib.sha256(ssl.PEM_cert_to_DER_cert(cert)).hexdigest()]
 with open("policy.json", "x") as out:
@@ -147,15 +254,25 @@ Run one coordinator per GPU from the GPU working directory. Set `SERVICE` there 
 ```bash
 # GPU host, in the private directory containing plan.json and routes.json
 python3 - "$SERVICE" <<'PY'
-import json, os, subprocess, sys
+import hashlib, json, os, subprocess, sys
 from pathlib import Path
 repo = Path(sys.argv[1]).resolve()
-for i, lane in enumerate(json.load(open("plan.json"))["services"]):
+plan = json.load(open("plan.json"))
+root = Path(os.environ["CUDA_ROOT"])
+for path in (repo/"services/target/release/leanvm-profiles",
+             root/"6/cuda/profile-prover", root/"cuda-qualified.json"):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != plan["binaries"][path.name]:
+        raise SystemExit(f"deployed artifact differs from plan: {path.name}")
+for i, lane in enumerate(plan["services"]):
+    tuning = ["LEANVM_GPU_POOL_MB=3072", "LEANVM_GPU_PIN_POOL_MB=512",
+               "LEANVM_GPU_PIN=auto", "LEANVM_GPU_REPORT=1",
+               f"LEANVM_GPU_PACK_WITNESS={int(i == 0)}"]
     subprocess.run(["systemd-run", "--user", "--unit=p0-lane"+str(i),
         "--working-directory="+os.getcwd(), "-p", "UMask=0077",
-        "env", "CUDA_VISIBLE_DEVICES="+lane["CUDA_VISIBLE_DEVICES"],
+        "-p", "CPUAffinity="+["2 3 4 10 11 12", "5 6 7 13 14 15"][i],
+        "env", "RAYON_NUM_THREADS=5", "CUDA_VISIBLE_DEVICES="+lane["CUDA_VISIBLE_DEVICES"], *tuning,
         str(repo/"services/target/release/leanvm-profiles"), *lane["argv"][1:],
-        "--root", str(repo/"target/protocols")], check=True)
+        "--root", str(root)], check=True)
 PY
 journalctl --user -u p0-lane0 -u p0-lane1 -n 30 --no-pager
 ```
@@ -172,19 +289,24 @@ Launch the generated relay arguments from the directory containing `tls/`. Each 
 ```bash
 cd "$RUN"
 python3 - "$(command -v leanvm-sidecar)" <<'PY'
-import json, os, subprocess, sys
-for name, tenant in json.load(open("plan/plan.json"))["builders"].items():
+import hashlib, json, os, subprocess, sys
+from pathlib import Path
+plan = json.load(open("plan/plan.json"))
+if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != plan["binaries"]["leanvm-sidecar"]:
+    raise SystemExit("wrong Linux sidecar")
+for name, tenant in plan["builders"].items():
     for i, args in enumerate(tenant["relays"]):
         subprocess.run(["systemd-run", "--user", f"--unit=p0-{name}-{i}",
             "--working-directory="+os.getcwd(), "-p", "UMask=0077",
-            sys.argv[1], *args[1:]], check=True)
+            "-p", "CPUAffinity=6 7 14 15", sys.argv[1], *args[1:]], check=True)
 PY
 export PYTHONPATH="$SERVICE/services/profiles:$DEV"
 python3 -B - "$S3_TENANT_PLAN" "$S3_TENANT_TLS" <<'PY'
 from pathlib import Path
-import sys
+import os, sys
 from tenant_binding import bind
-_, binding = bind(Path(sys.argv[1]), Path(sys.argv[2]), ["pip3","liv3"])
+_, binding = bind(Path(sys.argv[1]), Path(sys.argv[2]), ["pip3","liv3"],
+                  worker=os.environ["S3_CUDA_WORKER"])
 print(binding)
 PY
 ```
@@ -192,6 +314,111 @@ PY
 Stop here on any failure. Binding checks the certificate fingerprints, four different sockets, two service instances, allowed grants, cross-tenant rejection and generation mismatch. Correlate each worker PID with an actual GPU UUID. Restore the private tunnel before investigating verifier errors if all four sockets fail together.
 
 ## 5. Run an isolated qualification chain
+
+### Four consecutive full blocks
+
+On 21 December 2026 UTC both short trials at `07ca60cd` produced four consecutive blocks of 1,024 transactions. The producers alternated 1, 2, 1, 2. Both ELs checked every receipt and retained the same proof. See [per-block results, binary hashes, validator archive fingerprints and GPU samples](../reviews/pr-209/full-inventories.json).
+
+| Input | Slots | Max offer to proof | Max Builder final call | Max dual EL wait | Max peer envelope wait | Proof savings | Finalized epochs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Mode 0 | 6–9 | 3.093 s | 35.214 ms | 11.048 s | 10.833 s | 96.69% | 2 → 3 |
+| Mode 1 | 12–15 | 5.340 s | 29.107 ms | 11.044 s | 10.801 s | 96.68% | 2 → 3 |
+
+Mode 0 starts with signed users. Mode 1 starts with signed groups of 16 and existing group proofs. Both trials used resident workers, fresh client state and one readiness job on each worker before the first offer. In the recorded trials, startup of the next chain overlapped finality observation of the previous one. The full-block offers ran in separate windows. Each block required fresh subtree and root work. Savings compare proof bytes with 5,646 raw signature bytes per user. They exclude wrapper transport, transaction data and other block fields.
+
+The longest Mode 1 preparation took more than 5 s including queueing. The proposal reused the exact verified root. The tightest local admission took 7.365 s against a 7.5 s deadline. Keep that margin visible. Four consecutive slots establish a short burst only. The long Silver campaign and the [public release checklist](#public-release-checklist) remain open.
+
+Use the short trial to test Builder scheduling and peer inclusion with three real CUDA devices. Reserve both P40s and one RTX 2080 Ti for EL. Keep Silver off this third device. Both producers receive the same private order flow through local Unix sockets. The first tenant pays for all three routes. This topology measures two independent EL verifications and two block producers. Both use the same client implementation. It does not qualify public RPC ingress, independent tenant fairness or Silver duties.
+
+Use the Linux policy bundle from section 4. On the client host set `CUDA_ROOT` to the qualified registry of the separate worker checkout. Set `SILVER_8288_CUDA_BUNDLE` to a directory with the four exact policy artifacts. Keep the server identity in `$RUN/tls/server` for this loopback worker. Use the same route grants on all three workers. Verify that 9447 is free and the selected GPU is idle.
+
+```bash
+cd "$RUN"
+export SILVER_8288_CUDA_BUNDLE=/srv/artifacts/cuda-v6-policy
+export CUDA_ROOT="$WORKER/target/protocols-v6-policy"
+python3 -B - "$SILVER_8288_CUDA_BUNDLE" "$SERVICE" "$CUDA_ROOT" <<'PY'
+import hashlib, os, sys
+from pathlib import Path
+from cuda_service import bundle_hashes
+bundle, service, root = map(Path, sys.argv[1:])
+hashes = bundle_hashes(os.environ["S3_CUDA_REVISION"], os.environ["S3_CUDA_WORKER"])
+for path in [*(bundle/name for name in hashes), service/"services/target/release/leanvm-profiles",
+             root/"6/cuda/profile-prover", root/"cuda-qualified.json"]:
+    if hashlib.sha256(path.read_bytes()).hexdigest() != hashes[path.name]:
+        raise SystemExit(f"wrong CUDA artifact {path}")
+PY
+systemd-run --user --unit=p0-rtx --working-directory="$RUN" -p UMask=0077 \
+  -p CPUAffinity="6 7 14 15" env RAYON_NUM_THREADS=3 CUDA_VISIBLE_DEVICES=0 \
+  LEANVM_GPU_POOL_MB=3072 LEANVM_GPU_PIN_POOL_MB=512 LEANVM_GPU_PIN=auto \
+  LEANVM_GPU_REPORT=1 LEANVM_GPU_PACK_WITNESS=1 \
+  "$SERVICE/services/target/release/leanvm-profiles" --backend cuda --profiles 6 \
+  --routes plan/routes.json --identity tls/server --listen 127.0.0.1:9447 \
+  --gpu-slots 1 --workers-per-profile 1 --max-sessions 8 --peer-jobs 8 \
+  --peer-rate 4096 --peer-burst 16384 --upload-credits 16 --root "$CUDA_ROOT"
+journalctl --user -u p0-rtx -n 20 --no-pager
+```
+
+Wait for profile 6 readiness, then start the fifth relay. Compare the live coordinator, child prover and relay hashes to the plan on both hosts. Start a per-device trace on each host before invoking the trial. For example, record `nvidia-smi --query-gpu=timestamp,index,name,utilization.gpu,memory.used --format=csv,noheader,nounits -lms 250` in separate private files. Record each host's UTC offset.
+
+```bash
+systemd-run --user --unit=p0-alpha-2 --working-directory="$RUN" -p UMask=0077 \
+  -p CPUAffinity="6 7 14 15" "$SILVER_8288_CUDA_BUNDLE/leanvm-sidecar" \
+  --socket "$RUN/rt/alpha/2.sock" --max-sessions 4 --upstream 127.0.0.1:9447 \
+  --server-name aggregator.test --identity tls/alpha
+```
+
+Prepare the public signed bytes once. For Mode 1 use the first 256 complete groups of the approved 2,048-group corpus described in the following section. Keep the original order. Mode 0 takes a binary file with 4,096 sorted keys and their signatures. Generation time is outside the offer clock. Never reuse a validator data directory or sign the same user input again to replay a benchmark.
+
+```bash
+cd "$EL/pkg"
+test -S "$RUN/rt/alpha/2.sock"
+# Omit generation if an approved signed file is already available.
+python3 -B "$DEV/users.py" "$BUILD" 4096 "$RUN/signed4096"
+head -n 256 "$RUN/groups.jsonl" > "$RUN/recursive256"
+test "$(wc -l < "$RUN/recursive256")" -eq 256
+sha256sum "$RUN/signed4096" "$RUN/recursive256" > "$RUN/short-inputs.sha256"
+```
+
+Run each command in its own fresh directory. Keep paths short for the local sockets. The harness stops both EL/CL pairs and both VCs on exit. Preserve the complete directory, console log and device samples. Use a new name on retry.
+
+```bash
+run_full_blocks() (
+  set -euo pipefail
+  cd "$EL/pkg"
+  local mode=$1 input=$2 port=$3 dest="$RUN/$4"
+  mkdir -m 700 "$dest"
+  unset S3_STAGGERED S3_ARRIVAL_SEED S3_MIXED_GAS S3_PAIR_LOW_CAPACITY S3_PAIR_DIR
+  unset SILVER_8288_RELAYS SILVER_8288_REORG S3_SESSION_CONTROL
+  unset ETH2030_PUBLIC8288_STREAM_DIR ETH2030_PUBLIC8288_BUNDLE_SOCKET
+  export TZ=UTC S3_BUNDLE_MODE="$mode" S3_MODE1_GROUPS="$input"
+  export S3_DIRECT_SOCKET="$RUN/rt/alpha/2.sock" S3_STREAM=1 S3_BLOCK_STRESS=1
+  export S3_MODE1_WAVE=mixed S3_MODE1_PRELOAD=0 SILVER_8288_BATCHES=256
+  export S3_SESSIONS=pip3,liv3 S3_SCHEDULED=1 S3_ECONOMIC=1 S3_FRESH_TEST_KEYS=1
+  export P3_GENESIS_LEAD=98 P3_PORT_OFFSET="$port" P3_RUN_DIRECTORY="$dest" TMPDIR="$dest"
+  export S3_CL_CPUS=0,1,8,9 S3_LOCAL_THREADS=2 GOMAXPROCS=2
+  systemd-run --user --scope -p MemoryHigh=14G -p MemoryMax=16G -p MemorySwapMax=0 \
+    -p TasksMax=2048 taskset -c 0-5,8-13 python3 -Bu "$DEV/run.py" "$BUILD" "$SERVICE" \
+    2>&1 | tee "$dest.log"
+  local runs=("$dest"/public8288-*/setup.json)
+  test "${#runs[@]}" -eq 1
+  PYTHONPATH="$DEV:$PYTHONPATH" python3 -B "$DEV/bundle_report.py" "${runs[0]%/*}" "$dest.log" > "$dest/summary.tmp"
+  mv "$dest/summary.tmp" "$dest/summary.json"
+)
+run_full_blocks 1 "$RUN/recursive256" 2210 recursive
+run_full_blocks 0 "$RUN/signed4096" 2010 raw
+```
+
+After both runs stop, keep the closed VC databases alongside the logs. A live WAL or journal fails the check. For the lab topology, copy each run's two complete UTC+8 device traces into that run's directory as `gpu-10.1.1.16` (P40 pair) and `gpu-10.1.1.80` (RTX). The hardware-specific checker requires activity on all three cards from the first offer through observation of the last payload, matching binaries and disjoint 32-validator registries. Preserve each unmodified trace, including its start and end.
+
+```bash
+PYTHONPATH="$DEV:$PYTHONPATH" python3 -B "$DEV/bundle_report.py" \
+  --pair "$RUN/recursive" "$RUN/raw" > "$RUN/pair.tmp"
+mv "$RUN/pair.tmp" "$RUN/full-inventories.json"
+```
+
+Require three distinct instances, three fresh readiness proofs and twenty fresh AGG3 jobs. Each batch fans out to four 256-claim subtrees. One subtree goes to each P40. The RTX takes two and merges the four results. Reject cache hits and CPU fallback. Match the root digest to the Builder log and canonical payload.
+
+The clock starts 9.5 s before the selected slot, then advances every 4 s even when work queues. The Builder starts 2.1 s before the slot. Each EL verifies 64 wrappers and the exact aggregate before ordered admission. A second inventory can verify while the first awaits a head change. A successful report requires 4,096 unique transactions, consecutive full slots and heights, both producers, successful receipts, matching peer envelopes, waits at most 12 s, each Builder final call at most 5 s and two advancing shared finalized checkpoints. Inspect the separate offer-to-proof times for GPU backlog. The 5 s gate measures the final Builder call only.
 
 ### Obtain the signed input and check failover
 
@@ -220,24 +447,84 @@ mv "$RUN/recovery.tmp" "$S3_TENANT_PLAN/recovery.json"
 
 Require explicit passes for `TestPublicPairLiveRecovery` and `TestPublicPairLiveHandoff`. The receipt binds the plan digest and EL source. A skip, a changed policy or different binaries requires a new check. Preserve the original receipt with its plan.
 
-### Start the workload
+### Prepare the concurrent Silver test
+
+Use the two P40s for EL and reserve the RTX 2080 Ti for the independent Silver chain. Keep protocol 9 and its mTLS identities separate from the v6 grants. Use the dedicated fleet checkout on the Silver GPU host.
+
+```bash
+(
+  cd "$SRC/silver-fleet"
+  python3 -B gpu/silver/build.py --backend cuda 9
+  cargo build --locked --release --manifest-path services/Cargo.toml -p leanvm-profiles
+  sha256sum services/target/release/leanvm-profiles target/protocols/xmss/9/cuda/xmss-worker
+)
+```
+
+Prepare two fresh [pq-silver](https://github.com/gattaca-com/pq-silver/tree/1fcd5ca3720abe8e391fe225ebe7e0d35aea96d8) trees on the Silver build host. The installer checks the original files and the shimvm and leanVM pins before applying the VC scheduler. Apply the wall-clock patch afterwards on both trees. The LFS skip below applies only to upstream end-to-end fixtures. Fetch those separately if running upstream replay tests.
+
+```bash
+export SILVER_SOURCE="$SRC/silver-tools"
+export SILVER="$SRC/pq-silver" PEER="$SRC/pq-silver-peer"
+rev=1fcd5ca3720abe8e391fe225ebe7e0d35aea96d8
+mkdir "$SILVER"
+git init -q "$SILVER"
+git -C "$SILVER" remote add origin https://github.com/gattaca-com/pq-silver.git
+git -C "$SILVER" fetch --depth=1 --no-tags origin "$rev"
+GIT_LFS_SKIP_SMUDGE=1 git -C "$SILVER" checkout --detach "$rev"
+GIT_LFS_SKIP_SMUDGE=1 git -C "$SILVER" worktree add --detach "$PEER" "$rev"
+python3 -B "$SILVER_SOURCE/gpu/silver/install.py" "$SILVER" --pace-vc
+for tree in "$SILVER" "$PEER"; do
+  git -C "$tree" apply "$SILVER_SOURCE/gpu/silver/wall-clock.patch"
+done
+python3 -B - "$SRC/$RC.json" "$SILVER" "$PEER" <<'PY'
+import hashlib, json, subprocess, sys
+from pathlib import Path
+pin = json.loads(Path(sys.argv[1]).read_text())["external"]["pq_silver"]
+for role, tree in zip(("prover", "verifier"), sys.argv[2:]):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", tree, *args], text=True).splitlines()
+    if git("rev-parse", "HEAD") != [pin["commit"]]:
+        raise SystemExit("wrong Silver base")
+    paths = git("diff", "--name-only", "HEAD") + git("ls-files", "--others", "--exclude-standard")
+    actual = {p: hashlib.sha256((Path(tree) / p).read_bytes()).hexdigest() for p in paths}
+    lock = hashlib.sha256((Path(tree) / "Cargo.lock").read_bytes()).hexdigest()
+    if actual != pin["overlay_sha256"][role] or lock != pin["cargo_lock_sha256"]:
+        raise SystemExit("unexpected Silver inputs for " + role)
+PY
+(cd "$SILVER" && cargo build --locked --release -p silver -p silver_vc --bin silver --bin silver-vc)
+(cd "$PEER" && cargo build --locked --release -p silver --bin silver)
+```
+
+Install the verifier build as `silver-peer`. Set `SILVER_FOLLOW_WALL_CLOCK=1` in every Silver beacon node and VC service. Follow `$SILVER_SOURCE/gpu/silver/README.md` for the bridge, preflight and guest clock options. Record `sha256sum /proc/PID/exe` for every process including child workers.
+
+The historical ARM64 geth reports `vcs.modified=true`. The inventory records its binary hash and OCI config digest. Require independently reproduced or approved platform artifacts before admitting operators. Keep these historical Silver results separate from a new RC2 run.
+
+1. Check space separately on the VM host, data disk, root volume and EL data mount. Keep keys, signing guards, WAL files, chain databases and evidence outside build caches. Snapshot the SHA-256 manifest of every prior signing directory before generating independent test identities. Verify the same manifest after stopping the VC.
+2. Use 192 new validator keys per Silver window, with the lab's 0–8191 signing range. Check clock synchronization and record GPU telemetry every two seconds before genesis. Start `clock_trace.py` on the Builder host before the first genesis and keep it alive through the last finalized epoch. Retain UTC+8 GPU timestamps for this hardware-specific audit.
+3. Start the private CUDA bridge with both clock sources when using a VM. Save stdout as `receipts` and stderr separately. Verify the four public preflight proofs and record `startline` before admitting duties. Calibration can wait up to one third of the original budget, capped at 200 ms. Each clock sample still needs a round trip of at most 10 ms. A rejected or timed-out request needs its phase and request digest for investigation. Never replay an ambiguous request to repair a gap.
+4. Run sparse and staggered sequentially inside a 7,168-slot Silver window. Stop and verify the finalized tail, then use a fresh 4,096-slot window for irregular traffic. Each EL trial uses a fresh genesis and disjoint validator keys. Require the full EL finality interval to fall inside its Silver window. If the second trial cannot finish in time, start another fresh window.
+5. Preserve snapshots, peer logs, the duty schedule, ledger, finality watch and raw receipts as listed in the [joint procedure](../reviews/public8288-joint.md#run-order-after-power-on). A missing receipt, unaccounted sequence change, duplicate request digest or changed signing history fails qualification.
+
+### Start the long mixed workload
 
 Set `SILVER_8288_CUDA_BUNDLE` to the verified reference directory. Ensure the client host has both worker CPU sets available. The rehearsal reserved CPUs 6, 7, 14 and 15 for relays and other services outside the chain unit. Start the [joint instrumentation](../reviews/public8288-joint.md#run-order-after-power-on) before genesis if making a mixed-load claim. Silver needs fresh signing guards, a complete ledger, raw receipts and finality coverage over the whole EL interval.
 
 ```bash
 cd "$EL/pkg"
-export SILVER_8288_CUDA_BUNDLE=/srv/artifacts/cuda-v6
+export SILVER_8288_CUDA_BUNDLE=/srv/artifacts/cuda-v6-policy
 python3 -B - "$SILVER_8288_CUDA_BUNDLE" <<'PY'
-import hashlib, sys
+import hashlib, os, sys
 from pathlib import Path
-from cuda_service import SPEED_HASHES
-for name, want in SPEED_HASHES.items():
+import cuda_service
+hashes = cuda_service.bundle_hashes(os.environ["S3_CUDA_REVISION"], os.environ["S3_CUDA_WORKER"])
+for name, want in hashes.items():
     if hashlib.sha256((Path(sys.argv[1])/name).read_bytes()).hexdigest() != want:
         raise SystemExit("unqualified reference artifact " + name)
 PY
-export TRIAL=sparse
+export TRIAL="${TRIAL:-sparse}"
 unset S3_STAGGERED S3_ARRIVAL_SEED S3_PAIR_DIR SILVER_8288_RELAYS S3_SESSION_CONTROL
-unset SILVER_8288_REORG
+unset SILVER_8288_REORG S3_DIRECT_SOCKET S3_BUNDLE_MODE S3_BLOCK_STRESS S3_STREAM
+unset ETH2030_PUBLIC8288_BUNDLE_SOCKET ETH2030_PUBLIC8288_STREAM_DIR
 case "$TRIAL" in
   sparse)    export S3_MIXED_GAS=3000000 ;;
   staggered) export S3_MIXED_GAS=3300000 S3_STAGGERED=1 ;;
@@ -247,10 +534,14 @@ esac
 export P3_RUN_DIRECTORY="$RUN/$TRIAL"
 mkdir "$P3_RUN_DIRECTORY"
 export TMPDIR="$P3_RUN_DIRECTORY" P3_PORT_OFFSET=1850 P3_GENESIS_LEAD=185 TZ=UTC
-export S3_SESSIONS=pip3,liv3 S3_SCHEDULED=1 S3_ECONOMIC=1 S3_PAIR_LOW_CAPACITY=1,2
+export S3_SESSIONS=pip3,liv3 S3_SCHEDULED=1 S3_ECONOMIC=1
+test "$(git -C "$EL" rev-parse HEAD)" = "$EL_REVISION"
+unset S3_PAIR_LOW_CAPACITY
+
 export S3_MODE1_WAVE=mixed S3_MODE1_PRELOAD=0 SILVER_8288_BATCHES=2048
 export S3_CL_CPUS=0,1,8,9 S3_LOCAL_THREADS=2 S3_FRESH_TEST_KEYS=1 GOMAXPROCS=2
-taskset -c 0-5,8-13 python3 -Bu "$DEV/run.py" "$BUILD" "$SERVICE" \
+systemd-run --user --scope -p MemoryHigh=14G -p MemoryMax=16G -p MemorySwapMax=0 \
+  -p TasksMax=2048 taskset -c 0-5,8-13 python3 -Bu "$DEV/run.py" "$BUILD" "$SERVICE" \
   2>&1 | tee "$RUN/$TRIAL.log"
 ```
 
@@ -286,12 +577,15 @@ Use this procedure only after agreeing on the public allocation, peer policy and
 
 Use a new private directory `$PRIVATE` outside the release path. Obtain the approved public account map as `$PRIVATE/funding.json`. Never include secrets, arbitrary code, fixture accounts or rehearsal data. Each member name is a lowercase, 0x-prefixed 20-byte address. Its value contains a positive decimal wei string in `balance`. Add a lowercase, 0x-prefixed 36-byte `public_key` only for a P0 wallet. This installs the fixed [HASCLAIM wallet](../../pkg/devnet/public8288/signed.py). An account with only a balance receives no code. Independently review ownership, key provenance, total funding and account roles. Structural checks cannot establish ownership or prevent reuse of a key from another launch.
 
-The tool preserves the [EL template](../../pkg/research/public8288/genesis.json), system contracts, 30,000,000 gas limit, base fee of 1 wei and the [CL configuration](../../pkg/devnet/public8288/config.yaml). It refuses duplicate JSON members, reserved fixture ranges, replacement of a predeploy and duplicate wallet keys. Both output directories must be new. Use a different working directory for each attempt.
+Choose the gas limit **before** creating block zero. The [EL template](../../pkg/research/public8288/genesis.json) defaults to 30,000,000. A single dependency per transaction costs 30,000 proof gas. At 1,024 transactions this alone consumes 30,720,000 gas, before frame execution and calldata. The measured trials used 60,000,000. To exercise that target in a new operator genesis, set `GAS_PROFILE=(--full-blocks)` in every coordinator and receiver shell. Use `GAS_PROFILE=()` for the historical template. No existing chain should be restaged to change the gas limit. The new block hash requires new CL genesis data, signatures and operator approval. A larger block limit alone cannot reproduce the local three-GPU order flow.
+
+The tool preserves the system contracts, base fee of 1 wei and the [CL configuration](../../pkg/devnet/public8288/config.yaml). It refuses duplicate JSON members, reserved fixture ranges, replacement of a predeploy and duplicate wallet keys. Both output directories must be new. Use a different working directory for each attempt.
 
 ```bash
+GAS_PROFILE=()  # Set to (--full-blocks) only for the agreed 60M genesis.
 export PRIVATE="$RUN/ceremony" NET="$RUN/stage" RELEASE="$RUN/release"
 test -s "$PRIVATE/funding.json"
-python3 -B "$DEV/launch.py" prepare --funding "$PRIVATE/funding.json" --out "$NET"
+python3 -B "$DEV/launch.py" prepare "${GAS_PROFILE[@]}" --funding "$PRIVATE/funding.json" --out "$NET"
 "$BUILD/blockzero" "$NET/genesis.json"
 sha256sum "$NET/genesis.json" "$NET/consensus/config.yaml"
 ```
@@ -310,7 +604,9 @@ openssl rand -hex 32 > "$DATA/engine.jwt"
 ```
 
 ```bash
-# Each EL start. The generated flags include --experimental.public8288
+# Standard operator ingress. Keep the local rehearsal transport disabled.
+unset ETH2030_PUBLIC8288_BUNDLE_SOCKET ETH2030_PUBLIC8288_STREAM_DIR
+# The generated flags include --experimental.public8288
 python3 - "$BUILD" "$DATA" "$NET" "$S3_TENANT_PLAN" "$TENANT" "$PEER_IP" "$EL_BOOTNODES" <<'PY'
 import json, os, sys
 from pathlib import Path
@@ -338,7 +634,7 @@ The pinned `lcli public8288-devnet` generates **fresh random BLS keys locally**.
 Save the complete `eth_getBlockByNumber("0x0", false)` response from each independent EL in `$PRIVATE/el1.json` and `$PRIVATE/el2.json`. Use the query from section 5 with the assigned private ports. Record endpoint provenance separately. Separate files alone cannot prove that two different nodes answered. The offline tool runs the [same genesis loader](../../pkg/node/public8288_genesis.go) as eth2030 and checks both responses against the approved allocation before deriving the Fulu header.
 
 ```bash
-inputs=(--funding "$PRIVATE/funding.json" --blockzero "$BUILD/blockzero")
+inputs=("${GAS_PROFILE[@]}" --funding "$PRIVATE/funding.json" --blockzero "$BUILD/blockzero")
 els=(--el "$PRIVATE/el1.json" "$PRIVATE/el2.json")
 python3 -B "$DEV/launch.py" header "${inputs[@]}" "${els[@]}" --out "$PRIVATE/header.json"
 test ! -e "$PRIVATE/created"
@@ -360,13 +656,13 @@ Each receiver must authenticate the release notes, obtain the approved funding m
 
 ```bash
 export NET="$RELEASE"
-verify=(python3 -B "$DEV/launch.py" verify --funding "$PRIVATE/funding.json"
+verify=(python3 -B "$DEV/launch.py" verify "${GAS_PROFILE[@]}" --funding "$PRIVATE/funding.json"
   --blockzero "$BUILD/blockzero" --bundle "$NET" --time "$GENESIS_TIME"
   --manifest-sha256 "$MANIFEST_SHA256")
 "${verify[@]}"
 ```
 
-Run this BN with `CL_BOOTNODES` set to the assigned ENRs. The example uses the rehearsal's payload lookahead and archive mode. Check the peer and discovery ports against the selected Lighthouse build.
+Run this BN with `CL_BOOTNODES` set to the assigned ENRs. This example uses the standard 3,000 ms lookahead and archive mode. The short local trial used 2,100 ms and subscribed to all subnets on both beacon nodes. Check the peer and discovery ports against the selected Lighthouse build.
 
 ```bash
 export RUST_MIN_STACK=33554432
@@ -422,6 +718,17 @@ if open(sys.argv[2]).read().splitlines() != [json.load(open(sys.argv[1]))["commi
 PY
 ```
 
+To produce a joint report, first run the [per-trial qualification command](../reviews/public8288-joint.md#run-order-after-power-on) with `EL_COMMIT=$EL_REVISION` and the matching Silver capture. Save each successful output as `$RUN/$TRIAL.qualified.json`. Then run the following on the analysis host.
+
+```bash
+cd "$EL/pkg"
+reports=("$RUN/sparse.qualified.json" "$RUN/staggered.qualified.json" "$RUN/irregular.qualified.json")
+python3 -B "$DEV/joint_report.py" "${reports[@]}" > "$RUN/joint.tmp"
+mv "$RUN/joint.tmp" "$RUN/joint.json"
+python3 -B "$DEV/public_results.py" "${reports[@]}" > "$RUN/results.tmp"
+mv "$RUN/results.tmp" "$RUN/results.md"
+```
+
 Use [joint qualification](../reviews/public8288-joint.md) for `qualification.py`, `joint_report.py` and `public_results.py`. Pass the three qualified reports in sparse, staggered, irregular order. The EL-only files above do not contain the required Silver, clock, signing and device evidence. Keep individual negative-savings blocks visible. The baseline is 5,646 bytes per raw signature, excluding transaction transport overhead.
 
 For a persistent network use an operator-approved sender. The request below assumes a complete, locally verified wrapper stored as a single `0x`-prefixed hex string in `$WRAPPER_FILE`. Use only a funded, devnet-specific account. Check for a JSON-RPC error even on HTTP 200.
@@ -444,10 +751,12 @@ PY
 - Rotate tenant certificates with a reviewed successor policy and `tenant_ops.py --prior`. Check old-grant rejection, current grants, distinct instances and both recovery tests before admitting work. Keep prior grant manifests for incident review.
 - If finality stalls, pause admission. Compare clocks, last common finalized root, peer status, Engine verdicts, verifier health, signer ownership and the last successfully imported envelope. Preserve evidence before changing anything. Do not bypass local verification or reset a signing database to regain liveness.
 
-After all clients have exited, stop the rehearsal units explicitly. Use the exact names for this run. Leave unrelated services running.
+After all clients have exited, stop the rehearsal units explicitly. Retire the temporary rehearsal TLS keys on both hosts after the units stop. Preserve signer histories and public certificate fingerprints. Use the exact names for this run. Leave unrelated services running.
 
 ```bash
-# Client host
+# Client host, only if the third lane was launched
+systemctl --user stop p0-alpha-2 p0-rtx
+# Client host, both layouts
 systemctl --user stop p0-alpha-0 p0-alpha-1 p0-beta-0 p0-beta-1
 # Close the dedicated SSH forward. Then on the GPU host
 systemctl --user stop p0-lane0 p0-lane1
@@ -455,13 +764,21 @@ systemctl --user stop p0-lane0 p0-lane1
 
 ## Public release checklist
 
+Record an owner and closed evidence for every item in the [PR 212 launch review](../reviews/pr-212/STATUS.md). Keep public access disabled while the candidate is being qualified.
+
 - [ ] Agree on an isolated network identity, reviewed allocation, fee policy, fork schedule, signer custody and participant distribution. Resolve ID reuse before accepting external transactions.
 - [ ] Publish an authenticated genesis manifest, pinned binaries for each supported platform, peer endpoints, RPC limits, faucet rules, explorer, support channel and incident owner.
 - [ ] Verify a separately maintained client's receipt and full block replay. Exercise external discovery, catch-up, reorg, restart, malformed wrappers and unavailable verifiers.
 - [ ] Confirm both GPU lanes under contention, cancellation and recovery. Verify the live Linux relay hashes independently of the reference bundle.
 - [ ] Complete all three arrival patterns, reproduce the finalized proof sample and reconcile every Silver session, duty, signing archive and device trace. Publish only the reviewed aggregate report.
 
-### Evidence from 21 December 2026
+### RC2 acceptance
+
+See the [test ledger](../reviews/pr-209/STATUS.md) for separate short and long campaigns. RC2 freezes source and records earlier measurements separately. Repeat the full-block and joint campaigns on the tagged EL before external admission. Require each 32,768-user run to finish, all 2,048 groups to reach the peer, no wait above 12 seconds, zero final aggregations above 5 seconds, positive total savings and continuous finality. Staggered also requires positive savings on every proof. Report the final-call latency separately from intervals between batches. Require both tenants, every Silver duty, matching checkpoints, verified signing histories and a successful joint report.
+
+### Historical rehearsal on 21 December 2026
+
+The following results belong to EL `02a6983c1bea1e488480784e609e3d2c26d232fd`. Keep them separate from RC1.
 
 | Check | Observed result |
 | --- | --- |

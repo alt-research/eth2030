@@ -137,6 +137,7 @@ def submit(rpc, raw, tx, deadline):
                     or error.get("message") not in (
                         "mode5 wrapper not eligible on current pool state: Frame public nonce must match the current sender nonce",
                         "mode5 wrapper not eligible on current pool state: mode5 wrapper head generation changed; retry",
+                        "mode5 wrapper not eligible on current pool state: mode5 active dependency capacity exceeded; retry later",
                     )
                     or retries >= 15 or time.monotonic() + .05 >= deadline):
                 raise

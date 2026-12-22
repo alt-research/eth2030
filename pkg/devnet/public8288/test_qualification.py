@@ -28,6 +28,19 @@ class QualificationTests(unittest.TestCase):
                               "v6.proof": q.sha(q.CORPUS/"fixtures/v6.proof"),
                               "lighthouse": "2"*64, "el": "3"*64, "workload": "4"*64})
 
+    def test_experimental_worker_requires_matching_bundle(self):
+        setup = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[],
+                     cuda_worker=cuda_service.POLICY_WORKER,
+                     sha256={**self.setup["sha256"], **cuda_service.POLICY_HASHES})
+        self.assertEqual(q.validate_setup(setup), "sparse")
+        for change in (dict(cuda_worker=None), dict(cuda_worker="unknown"), dict(sha256=self.setup["sha256"]),
+                       dict(service=cuda_service.REVISION), dict(reduced_tenants=[1, 2])):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, **change))
+        del setup["cuda_worker"]
+        with self.assertRaises(ValueError):
+            q.validate_setup(setup)
+
     def test_pinned_setup(self):
         self.assertEqual(q.validate_setup(self.setup), "sparse")
         for change in (dict(users=16384), dict(staggered=True), dict(arrival_seed="2"),
@@ -35,6 +48,24 @@ class QualificationTests(unittest.TestCase):
                        dict(sha256={**self.setup["sha256"], "v6.proof": "0"*64})):
             with self.assertRaises(ValueError):
                 q.validate_setup(dict(self.setup, **change))
+
+    def test_adaptive_capacity_requires_explicit_matching_controls(self):
+        adaptive = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[])
+        self.assertEqual(q.validate_setup(adaptive), "sparse")
+        for change in (dict(reduced_tenants=[]), dict(reduced_tenants=[True, 2]),
+                       dict(capacity_policy="adaptive"), dict(reduced_tenants=[1]),
+                       dict(capacity_policy="fixed", reduced_tenants=[])):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(self.setup, **change))
+
+    def test_capacity_evidence(self):
+        def group(*limits):
+            return [{"plan": {"unit_limit": n}} for n in limits]
+        self.assertEqual(q.adaptive_limits(group(5, 2, 0, 5)),
+                         dict(normal=2, reduced=1, probing=1))
+        for limits in ((), (0, 2), (5, None), (5, 3), (5, False)):
+            with self.assertRaises(ValueError):
+                q.adaptive_limits(group(*limits))
 
     def test_host_trace(self):
         p = self.root/"clock"
@@ -146,6 +177,20 @@ class QualificationTests(unittest.TestCase):
             d[parts[-1]]=bad
             with self.subTest(key=key),self.assertRaises((TypeError,ValueError)):
                 compare(trials)
+
+    def test_worker_bundle_consistency_across_trials(self):
+        trials = self.reports()
+        for trial in trials:
+            b = trial["public8288"]["binaries"]
+            trial["public8288"]["binaries"] = {**b, **cuda_service.POLICY_HASHES}
+        self.assertEqual(compare(trials)["binaries"]["profile-prover"], cuda_service.POLICY_HASHES["profile-prover"])
+        trials[0]["public8288"]["binaries"].update(cuda_service.SPEED_HASHES)
+        with self.assertRaises(ValueError):
+            compare(trials)
+        for trial in trials:
+            trial["public8288"]["binaries"]["profile-prover"] = "0"*64
+        with self.assertRaises(ValueError):
+            compare(trials)
 
     def test_joint_report_excludes_signer_data(self):
         trials = self.reports()

@@ -15,6 +15,18 @@ class PairReportTests(unittest.TestCase):
         self.assertEqual(check([node]), (last, "verified_subtree"))
         after = row(6, inputs="2", claims="32", trees="0", cached="true")
         self.assertEqual(check([after], 3), (first, "aggregate"))
+        first.update(job="2", stage="prepare", preempted="false")
+        last.update(job="0", stage="final", preempted="false")
+        node["job"] = "2"
+        self.assertEqual(check([node]), (last, "verified_subtree"))
+        for wrong in ("0", "1", ""):
+            with self.assertRaises(ValueError):
+                check([dict(node, job=wrong)])
+        first.update(job="0", stage="final")
+        last.update(job="2", stage="prepare")
+        self.assertEqual(check([dict(after, job="2")], 3), (first, "aggregate"))
+        first.update(job="2", stage="prepare")
+        last.update(job="0", stage="final")
         for bad in ([], [node, node], [dict(node, proof_sha256="b"*64)],
                     [dict(node, claims="31")], [dict(node, trees="4")], [after]):
             with self.assertRaises(ValueError):

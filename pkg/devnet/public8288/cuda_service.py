@@ -22,6 +22,25 @@ SPEED_HASHES = {
 BUNDLES = {REVISION: HASHES, AGGREGATE_SPEED: SPEED_HASHES}
 
 
+# Explicit experimental Linux bundle. The coordinator source and P0 guest
+# stay pinned independently of the worker implementation.
+POLICY_WORKER = "2554692b7a5804e6b3c32a7a69dcd0b0398972b9"
+POLICY_HASHES = {
+    **SPEED_HASHES,
+    "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+    "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4",
+    "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+}
+
+
+def bundle_hashes(service, worker=None):
+    if worker is None:
+        return BUNDLES[service]
+    if worker != POLICY_WORKER or service != AGGREGATE_SPEED:
+        raise ValueError("unknown experimental CUDA worker")
+    return POLICY_HASHES
+
+
 def service_revision(value, cuda):
     if value is None:
         return REVISION
@@ -55,6 +74,8 @@ def validate_sessions(sessions, control):
 
 def validate_capture(meta):
     backend = meta.get("backend", "metal")
+    if "cuda_worker" in meta and (backend != "cuda" or meta["cuda_worker"] != POLICY_WORKER):
+        raise ValueError("wrong worker or backend")
     if backend == "metal":
         if meta["service"] != Path(__file__).with_name("silver-service.txt").read_text().strip():
             raise ValueError("wrong Silver service")
@@ -62,7 +83,7 @@ def validate_capture(meta):
     if backend != "cuda" or meta["service"] not in BUNDLES:
         raise ValueError("unknown backend or CUDA service")
     validate_sessions(meta["sessions"], meta.get("session_control"))
-    if any(meta["sha256"].get(k) != v for k, v in BUNDLES[meta["service"]].items()):
+    if any(meta["sha256"].get(k) != v for k, v in bundle_hashes(meta["service"], meta.get("cuda_worker")).items()):
         raise ValueError("wrong deployed CUDA bundle")
 
 

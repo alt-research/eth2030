@@ -25,6 +25,14 @@ def paired_trace(calls, subtrees, timing, count):
         raise ValueError("unbound prepared pair")
     node = nodes[0]
     first, last = calls
+    if any("job" in event for event in (first, last, node)):
+        # A later background cache hit reverses the usual prepare/final order.
+        prep, final = (last, first) if node["cached"] == "true" else (first, last)
+        if (not re.fullmatch(r"[1-9][0-9]*", node.get("job", ""))
+                or prep.get("stage") != "prepare" or prep.get("job") != node["job"]
+                or final.get("stage") != "final" or final.get("job") != "0"
+                or any(x.get("preempted") != "false" for x in calls)):
+            raise ValueError("prepared pair job mismatch")
     if (first["ops"] != "AGG3" or int(first["trees"]) <= 0
             or last["ops"] != '""' or int(last["trees"]) != 0
             or micros(first) >= micros(last)):

@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "timezone": "Asia/Shanghai",
-  "source_revision": "f9f3315623768efc85e386e6205a40217df8d276",
+  "source_revision": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -34,7 +34,7 @@
     "pkg/cmd/hegota-e-fixture/main_test.go": "c162a364679649641b7c0d9bbc544904b3c3280a6e6f8ab0b1202b110d96a3e5",
     "pkg/cmd/hegota-feature-fixture/main.go": "5b68c65a08e8523b3dbd8a67c53d900a42f34bd46031e18c782e69eaca159cbc",
     "pkg/cmd/hegota-feature-fixture/main_test.go": "5ae913012fa788729d7512a6800f8c495105f65c92668a07de750de00f8af46d",
-    "pkg/core/block/builder.go": "fff142be95f17143942948aa5b8e6b5c4c28eb597cf6c8e1659bb9c8882c32da",
+    "pkg/core/block/builder.go": "cc898fbabcc953a021d92ca162137f122ebfd1d173bb28a9c4355c18e35c7950",
     "pkg/core/block/inclusion_cascade_test.go": "792ebe58d08ee11f8722801396cb90f82bbcd58134dd6d37ffcd14a3a8c3cb36",
     "pkg/core/block/inclusion_dimensions_test.go": "0b37c0f5eedcc68af1f2511ea3497b2dbf1f04b8cea09e67dd697e470cc1fc1c",
     "pkg/core/block/inclusion_filter_test.go": "dc63c87c87ee60623601ebb86a8232b44d5cc772a732669ebc9eb9c8f0e11a19",
@@ -51,7 +51,7 @@
     "pkg/core/eips/inclusion_list.go": "1a34f156042223378e7de433090df5b9121d332da7fc0adafcabb6e7d5a7b066",
     "pkg/core/eips/inclusion_selection.go": "e1c94e83aba065e6e717077572e2d2f35d2d47778768eac064950656da348e2c",
     "pkg/core/eips/inclusion_selection_test.go": "ede2957eec680594a75d4c82c800ee68d7fad3b48ed2b739fd5e3e8dc1fb34d0",
-    "pkg/core/execution/frame_8141.go": "99b04ba176a4d5cffd9a09368d03fb28cd8b810f24e1227c04165e2910f0a5c2",
+    "pkg/core/execution/frame_8141.go": "8c47c1617573414cb892c79385759c1a083b364d50c550accb5839b6e2a1c92e",
     "pkg/core/execution/frame_8250.go": "e130028d3a247878bcaafaaf80e9b4060835455e9a6dd3f8ff542fca430cd36a",
     "pkg/core/execution/frame_context_8141.go": "0c3db1e1670b11388a3ac1b9d46ef36ed260215713aa16e27d92277e0209d902",
     "pkg/core/execution/frame_preconditions_8141.go": "9cab626c08985ba5c1e7ce0b6a28a97fe11b72b2f048f224aed7e278bd3e9158",
@@ -99,7 +99,7 @@
     "pkg/focil/profile1_test.go": "7d999cbc9f9160c9f82815f7b2b6278c25d9a429b90d19be1df15352e4d0d751",
     "pkg/focil/vops_reference.go": "ced1a6fdbf8f4dca4bc0e3e712db66380921ed407271c7b77fb1104cd4d25dd8",
     "pkg/focil/vops_reference_test.go": "f56ee813c5b2841535df18e169d9687b9bfe2782faefeec6a12336db7c31cf27",
-    "pkg/node/backend/engine_backend.go": "89096b3cee5d8995f733df3a1d1f5d9b095a5e714f3538d0a2009540a5b39c03",
+    "pkg/node/backend/engine_backend.go": "8f3e97e09fd22dcd21cf1cd19e61fd37c84cf2665c974ca560143751ef5bbd5d",
     "pkg/node/backend/engine_bogota.go": "be449aa76e282a204236add0a02e8697834d843cee8ddfb8bc826afc1a618f75",
     "pkg/node/backend/engine_fcu.go": "f8eaccb8e0738c26504cafa2b8a2a8d1047309797be88d073d2ca83bcccf5e9a",
     "pkg/node/backend/inclusion_ancestry_test.go": "973310e903cc0c448e71502ce885b00adf6f3c92344fad17e446a9b6a3e4d980",
@@ -178,7 +178,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "c91d95a5ecc3bf1fb4101c79962a00537c03b7aa4cd0f09a6acbb3219ab06759",
+  "source_fingerprint_sha256": "4880604c3e0bda8e64c882d14337f2709b76b5485138078ab3dd964f285675dc",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -242,10 +242,10 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "4a11581edc2d7a9f00def7ff3c09be7cd76412bd1aea97b8eddd4c5ea32b235b",
+    "log_sha256": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
     "named": {
-      "pass": 25511,
-      "skip": 122
+      "pass": 25540,
+      "skip": 125
     },
     "packages": {
       "pass": 238,

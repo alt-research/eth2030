@@ -8,7 +8,7 @@ import re
 import ssl
 from pathlib import Path
 
-from cuda_service import AGGREGATE_SPEED, SPEED_HASHES
+from cuda_service import AGGREGATE_SPEED, POLICY_WORKER, bundle_hashes
 
 
 def require(ok, message):
@@ -44,7 +44,11 @@ def fingerprint(value):
 
 
 def validate(policy):
-    fields(policy, "revision service lanes silver_gpu limits tenants revoked retired_regions")
+    keys = "revision service lanes silver_gpu limits tenants revoked retired_regions"
+    if isinstance(policy, dict) and "cuda_worker" in policy:
+        require(policy["cuda_worker"] == POLICY_WORKER, "unknown CUDA worker")
+        keys += " cuda_worker"
+    fields(policy, keys)
     require(policy["service"] == AGGREGATE_SPEED, "wrong service revision")
     number(policy["revision"], 2**64 - 1)
     lanes = policy["lanes"]
@@ -186,7 +190,6 @@ def deployment(policy, cert_dir, runtime):
                 "--experimental.public8288",
                 "--public8288.scheduled",
                 "--public8288.economic",
-                "--public8288.pair-low-capacity",
                 "--public8288.backend",
                 "cuda",
                 "--public8288.session",
@@ -231,7 +234,7 @@ def deployment(policy, cert_dir, runtime):
         "revision": policy["revision"],
         "runtime_dir": str(runtime),
         "service": AGGREGATE_SPEED,
-        "binaries": SPEED_HASHES,
+        "binaries": bundle_hashes(policy["service"], policy.get("cuda_worker")),
         "certificates_checked": cert_dir is not None,
         "services": services,
         "builders": builders,
@@ -246,8 +249,8 @@ def emit(policy, prior, path, cert_dir, runtime=DEFAULT_RUNTIME):
 
 
 def timings(lines, session):
-    samples, alerts = [], set()
-    recoveries = handoffs = hits = 0
+    samples, alerts, validation = [], set(), []
+    recoveries = handoffs = hits = preemptions = 0
     modes = {}
     for line in lines:
         tags = [
@@ -260,6 +263,15 @@ def timings(lines, session):
         require(len(tags) == 1, "ambiguous timing event")
         row = unique([item.split("=", 1) for item in line.split(" error=", 1)[0].split() if "=" in item])
         require(row.get("success") in ("true", "false"), "malformed status")
+        if "preempted" in row:
+            require(row["preempted"] in ("true", "false"), "malformed cancellation")
+        if row.get("preempted") == "true":
+            require(tags[0] == "P0 aggregation timing" and row.get("stage") == "prepare"
+                    and row.get("configured") == session and row["success"] == "false"
+                    and row.get("proof_sha256") == '""' and re.fullmatch(r"[1-9][0-9]*", row.get("job", "")),
+                    "invalid pair preemption")
+            preemptions += 1
+            continue
         if row["success"] != "true":
             alerts.add(tags[0] + " failed")
         if tags[0] == "P3 worker recovery":
@@ -275,6 +287,10 @@ def timings(lines, session):
             modes[mode] = modes.get(mode, 0) + 1
             values = [int(row[key]) for key in ("total_us", "gate_us", "remote_us", "verify_us")]
             require(values[0] > 0 and all(0 <= n <= values[0] for n in values), "bad timing")
+            if "validate_us" in row:
+                duration = int(row["validate_us"])
+                require(0 <= duration <= values[0], "invalid input validation time")
+                validation.append(duration)
             samples.append(values)
         else:
             require(row.get("stage") in ("prepare", "recovery"), "unexpected aggregation stage")
@@ -285,12 +301,16 @@ def timings(lines, session):
     times = {}
     for key, vals in zip(("total", "gate", "remote", "verify"), zip(*samples)):
         times[key] = {"p95": sorted(vals)[math.ceil(0.95 * len(vals)) - 1], "maximum": max(vals)}
+    if validation:
+        times["validate"] = {"p95": sorted(validation)[math.ceil(.95*len(validation))-1],
+                             "maximum": max(validation), "count": len(validation)}
     return {
         "attempts": len(samples),
         "effective_sessions": modes,
         "local_hits": hits,
         "recoveries": recoveries,
         "handoffs": handoffs,
+        **({"pair_preemptions": preemptions} if preemptions else {}),
         "latency_us": times,
         "over_5s": over,
         "alerts": sorted(alerts),

@@ -20,6 +20,7 @@ import (
 // The two clients have separate transport gates and worker lifetimes. Only
 // immutable, locally verified Mode 1 artifacts may cross the second route.
 type publicPair struct {
+	stream      *publicStream
 	lowCapacity bool
 	client      *v6.Client
 	secondary   publicProve
@@ -28,6 +29,7 @@ type publicPair struct {
 
 	health       sync.Mutex
 	limitedUntil time.Time
+	healthyPairs int
 	nextProbe    time.Time
 	probing      bool
 	// Protected by the tree's single preparer reservation.
@@ -80,6 +82,19 @@ func NewPairedPublicRunnerWithCapacity(cfg v6.Config, secondary, dir string, low
 		return nil, err
 	}
 	r.tree.pair = &publicPair{lowCapacity: lowCapacity, client: client, secondary: client.Prove, verify: r.public.VerifyPrepared, lease: filepath.Join(dir, "public8288-preparation.lock")}
+	if base := os.Getenv("ETH2030_PUBLIC8288_STREAM_DIR"); base != "" {
+		info, e := os.Stat(base)
+		if e != nil || !filepath.IsAbs(base) || !info.IsDir() || info.Mode().Perm()&0077 != 0 || lowCapacity {
+			r.Close()
+			return nil, errors.New("streaming requires a private absolute directory and full capacity")
+		}
+		sub := filepath.Join(base, fmt.Sprintf("%x", cfg.Scope))
+		if e = os.MkdirAll(sub, 0700); e != nil {
+			r.Close()
+			return nil, e
+		}
+		r.tree.pair.stream = &publicStream{dir: sub}
+	}
 	return r, nil
 }
 
@@ -123,7 +138,7 @@ func (p *publicPair) admit(ctx context.Context, lease *flock.Flock, recovery boo
 // pair and combine only the two outstanding leaves on the next wake.
 func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
 	if t.pair == nil || t.economy == nil || len(parts) < reducedUnits || len(parts) > 2*reducedUnits ||
-		t.pair.limit(now) != reducedUnits || t.economy.cooling(now) {
+		t.pair.limit(now) == 0 || t.economy.cooling(now) {
 		return false
 	}
 	total := 0
@@ -139,7 +154,7 @@ func (t *publicTree) warmPairs(parts []v6.Artifact, now time.Time) bool {
 	}
 	price := t.economy.price(claims)
 	if len(parts) == reducedUnits {
-		// At the two-input ceiling a third leaf cannot join a cold pair.
+		// An extra leaf may arrive before the next foreground selection.
 		// Precompute a complete, near-break-even pair once. This is useful
 		// even if no third leaf arrives: the due payload can reuse it.
 		// Do not grant the pair an early or unprofitable inclusion.
@@ -232,6 +247,9 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		claims := publicUnion(part)
 		mark := time.Now()
 		attempt, end := context.WithTimeout(ctx, 15*time.Second)
+		if small {
+			attempt = v6.WithPairPreparation(attempt)
+		}
 		proof, s, e := lanes[lane](attempt, claims, nil, part)
 		node := v6.Artifact{Claims: claims, Proof: bytes.Clone(proof)}
 		if e == nil && (len(proof) == 0 || len(proof) > MaxProofBytes) {
@@ -251,7 +269,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		calls++
 		stats.Trees += s.Trees
 		if e != nil {
-			slog.Warn("P3 subtree failed", "lane", lane, "index", index, "error", e)
+			slog.Warn("P3 subtree failed", "job", v6.PairJob(attempt), "lane", lane, "index", index, "error", e)
 			return v6.Artifact{}, e
 		}
 		t.mu.Lock()
@@ -260,7 +278,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 			return v6.Artifact{}, err
 		}
 		t.nodes = append([]v6.Artifact{node}, t.nodes[:min(len(t.nodes), maxPreparedNodes-1)]...)
-		slog.Info("P3 verified subtree", "lane", lane, "index", index, "inputs", len(part), "claims", len(claims)/72, "trees", s.Trees, "cached", s.LocalHit, "proof_sha256", fmtHash(proof), "elapsed_us", time.Since(mark).Microseconds())
+		slog.Info("P3 verified subtree", "job", v6.PairJob(attempt), "lane", lane, "index", index, "inputs", len(part), "claims", len(claims)/72, "trees", s.Trees, "cached", s.LocalHit, "proof_sha256", fmtHash(proof), "elapsed_us", time.Since(mark).Microseconds())
 		return node, nil
 	}
 	// Each lane runs serially. On transport loss drain both, then repair
@@ -275,7 +293,7 @@ func (t *publicTree) preparePaired(parent context.Context, work []v6.Artifact, p
 		deadline, _ := ctx.Deadline()
 		for i := 0; i+1 < len(work); i += 2 {
 			now := time.Now()
-			if t.pair.limit(now) != reducedUnits || now.Before(t.pair.unavailable[0]) ||
+			if t.pair.limit(now) == 0 || now.Before(t.pair.unavailable[0]) ||
 				t.economy.cooling(now) || !canStartPair(deadline.Sub(now)) {
 				slog.Info("P5 pair deferred", "completed", calls, "remaining_us", deadline.Sub(now).Microseconds())
 				return stats, nil
@@ -370,13 +388,44 @@ func RetryPublicPair(err error) bool {
 // down after a near miss and allow a single background CUDA call on an
 // independent deadline after a timeout. Never replay the expired selection
 // into the Builder, hold an Engine request open, or touch the signer.
-func (p *publicPair) observeFinal(now time.Time, elapsed, budget time.Duration, timedOut bool) {
-	if !timedOut && (budget <= 0 || elapsed < pairWorkEstimate || elapsed < budget-budget/6) {
+const pairCooldown = 90 * time.Second
+
+// A cache hit, a handoff or a pre-pressure request cannot establish primary
+// capacity. Let three consecutive on-time primary GPU pairs shorten the
+// cooldown after at least three proposal intervals. Sparse tenants still
+// recover by expiry. The explicit legacy cap always wins.
+func (p *publicPair) observeFinal(now time.Time, elapsed, budget time.Duration, pressure, primaryPair bool) {
+	if p.lowCapacity {
 		return
 	}
 	p.health.Lock()
 	defer p.health.Unlock()
-	p.limitedUntil = now.Add(90 * time.Second)
+	if pressure || budget > 0 && elapsed >= pairWorkEstimate && elapsed >= budget-budget/6 {
+		until := now.Add(pairCooldown)
+		if until.After(p.limitedUntil) {
+			p.limitedUntil = until
+			p.healthyPairs = 0
+			slog.Info("P0 paired capacity reduced", "pressure", pressure, "elapsed_us", elapsed.Microseconds(), "budget_us", budget.Microseconds())
+		}
+		return
+	}
+	if !primaryPair || p.probing || !now.Before(p.limitedUntil) {
+		return
+	}
+	since := p.limitedUntil.Add(-pairCooldown)
+	if now.Add(-elapsed).Before(since) {
+		return
+	}
+	if elapsed <= 0 || elapsed >= pairWorkEstimate || elapsed > budget-budget/3 {
+		p.healthyPairs = 0
+		return
+	}
+	p.healthyPairs++
+	if p.healthyPairs >= 3 && now.Sub(since) >= 12*time.Second {
+		p.limitedUntil = time.Time{}
+		p.healthyPairs = 0
+		slog.Info("P0 paired capacity recovered", "elapsed_us", elapsed.Microseconds())
+	}
 }
 
 func (p *publicPair) limit(now time.Time) int {
@@ -387,6 +436,9 @@ func (p *publicPair) limit(now time.Time) int {
 	}
 	if p.lowCapacity || now.Before(p.limitedUntil) {
 		return reducedUnits
+	}
+	if p.stream != nil {
+		return streamWidth
 	}
 	return maxColdChildren
 }

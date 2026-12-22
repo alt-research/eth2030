@@ -1,0 +1,226 @@
+{
+  "release": "public8288-v6-20261222-rc2",
+  "scope": "private-rehearsal",
+  "profile": "eth2030-8288-p0-v6",
+  "operations_tag": "public8288-v6-20261222-rc2-ops",
+  "sources": {
+    "eth2030": {
+      "repository": "alt-research/eth2030",
+      "tag": "public8288-v6-20261222-rc2",
+      "commit": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+      "tag_object": "c353bd5ea3d969909642d96be72ca454ba16e8e9",
+      "sha256": {
+        "pkg/go.mod": "a3f863ba59a77259f91bb334c26514111f3d837da307122a74a116dd4af8d63a",
+        "pkg/go.sum": "579bc96d5943e44fde656d9f6f344b1892111012abfdb397e766eb2251718af2",
+        "pkg/research/public8288/Cargo.lock": "732098492249c193be5bec732870734d9582fbc1565693a67df67b977bed07e6",
+        "pkg/research/public8288/profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5",
+        "pkg/research/public8288/genesis.json": "a63d915d60343c2cb41727e176436414660ea7cc572dfcef46171af5a75ca998",
+        "pkg/research/public8288/fixtures/v6.proof": "464a3442876c062cc38c704772969d11bebaea56b49199ed5e8d12f9da32133a",
+        "pkg/devnet/public8288/config.yaml": "7c7f47b478e7765b0b67eef6704e1fda12e1c3b05b5eda74cd7d5e167c24f7ad",
+        "pkg/devnet/public8288/cuda_service.py": "56941c345ecb7e18749e5924cfabd1583ea4ac72d258808e16860d2cc2e9fef0"
+      }
+    },
+    "lighthouse": {
+      "repository": "alt-research/lighthouse",
+      "tag": "public8288-v6-20261222-rc2",
+      "commit": "61e72a585211ebd75ed4d1596380ffa41f8412e9",
+      "tag_object": "15a7f9ed96a7130c11cb710c5813bab78efd4e05",
+      "sha256": {
+        "Cargo.lock": "cf0f96ed63a57912da2a16468e5b8d6e1feaa23f44678ab5d956a55ddf6184b3"
+      }
+    },
+    "leanVM-gpu": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2",
+      "commit": "020d0412c51e32bd374d0659f29e8b89d0728979",
+      "tag_object": "3f9b72f831d622ef8b27794353e61ed4b6294f89",
+      "sha256": {
+        "services/Cargo.lock": "7ae13a00f7253291fa1771c7637a987baf6311c769e22082fba335a5f3f9964b"
+      }
+    },
+    "cuda-worker": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-cuda-worker",
+      "commit": "2554692b7a5804e6b3c32a7a69dcd0b0398972b9",
+      "tag_object": "eab0f94f353126b9448f7d73861dbdf15a765aec",
+      "sha256": {
+        "scripts/gpu-prover": "db1dd782c452e4d149b907e596c253e3e321e3835b1020f052c60118e1e612fb",
+        "gpu/protocols/profiles.json": "80679257845f6a5390602ea3592ef1fbd3b634f0c7b823bd332bd646d4d5d5ba",
+        "gpu/protocols/check.py": "0e318bc4a1b1160eaf8399a039cd9fdf1805cdcedfc6c420d0a2ee65ebd34ec5"
+      }
+    },
+    "silver-fleet": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-silver-fleet",
+      "commit": "f24687517f9a1b7ddf9a1a93e279560c3e49dde1",
+      "tag_object": "10a64cdc0ae3b7320e0658d8365db0ebcbc10411",
+      "sha256": {
+        "services/Cargo.lock": "7ae13a00f7253291fa1771c7637a987baf6311c769e22082fba335a5f3f9964b",
+        "gpu/silver/build.py": "f57e63d815b16b01f98c105ce511c09a0f0df7c1d1e6cb00febf168de107dc3d",
+        "gpu/silver/profiles.json": "f1007ecfd26f105564ad24ea93ee006db98a36863bc0e45777cb615a6e4a4962",
+        "scripts/gpu-prover": "3430e9e0485db3a0746ffb64e59b409d07d909111fc6396499b71a8406ea10c7"
+      }
+    },
+    "silver-tools": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-silver-tools",
+      "commit": "bab9747eaff758a302a853f22bee21f5e8b1902e",
+      "tag_object": "19544042f47d34e0102edbcf751b136bf9d2529d",
+      "sha256": {
+        "gpu/silver/install.py": "81470ebb3626ba35d8f4593f49007f7877418003d35ab20067f1d580444823e4",
+        "gpu/silver/wall-clock.patch": "941c6346c454391d823edc71a9607d7f59bda08e95511dc88589f915930a3170",
+        "gpu/silver/cuda_bridge.py": "381bf7bbf2c3b2d5919f098914284468696d4d714472ca68689ab119890816f4",
+        "gpu/silver/cuda_audit.py": "6fa54c66b46a29487194187dd0905326b3d4c2d66cd554eca191b2f688330598",
+        "gpu/silver/audit.py": "e0e1903853edc3a9f1fd6df6f9f73b19f9f0a898e39129466abd144be80181ea"
+      }
+    },
+    "v6-pcs": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-v6-pcs",
+      "commit": "2b33677f5a151eec46bfea10c8a3c9ddadddb951",
+      "tag_object": "36500953872d0141b2ba5d6adc610a1cf8fb6c35"
+    },
+    "v7-source": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-v7-source",
+      "commit": "130fb3541e48abe1fd4b5bc07d759a341149a43b",
+      "tag_object": "3d4efa111e9b7832483a150d4e7ef66b58939e56"
+    },
+    "cuda-donor": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-cuda-donor",
+      "commit": "2c5a2af0d69f66d025ee824c581af7a2c27485dd",
+      "tag_object": "2aeafb1c706ac3befc422d41d51953686a4251a5"
+    },
+    "xmss9": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-xmss9",
+      "commit": "4609b882d00d55aa6e8fd41ce29fdf790b6b7735",
+      "tag_object": "2c73182170c45ce8312d60303502ddd708ea6435"
+    },
+    "p0-service": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-p0-service",
+      "commit": "b4af241c23980a750c070fe83d82e52008378442",
+      "tag_object": "d0aea8c02612f839fd8669757fbf778c3a3c6f9e"
+    }
+  },
+  "external": {
+    "eips": {
+      "8141": "17e50434e1fa956e166e6904da52d7d704b8ed87",
+      "8288": "7188434ff8a816c192663fb8b150ae344ad52fa3",
+      "8437_reference_only": "81a90efc672bdd6130c813d8dae005e5b3a8ce5b",
+      "consensus_specs_reference_only": "d2021d2719235f0df4726a1d330502cb15aa8ea3"
+    },
+    "lean_sphincs": "e03316dff00781c6e11a9ddaba15d3f6b63a87d5",
+    "nuget": "Ethereum.LeanPq/0.23.0-beta.3",
+    "nuget_sha256": "6d209d304bdfab95077ae9b1c426df9b25fea86bb1f37159f6491e391b8cd943",
+    "leanVM": {
+      "version": 6,
+      "guest": "8d75bdc7762686b7002339e5d941c786cbd65e541e48b97baf396225b915d87d",
+      "source": "c61a17c4349fc810cb3715cf6d7ae71a871da365",
+      "upstream": "https://github.com/leanEthereum/leanVM.git",
+      "pcs": "2b33677f5a151eec46bfea10c8a3c9ddadddb951"
+    },
+    "pq_silver": {
+      "repository": "gattaca-com/pq-silver",
+      "commit": "1fcd5ca3720abe8e391fe225ebe7e0d35aea96d8",
+      "cargo_lock_sha256": "cb5532af50763b51aca9c3f61d1f46a3c11fae2e0094c65f4a475dafe8f17192",
+      "shimvm": "bc6b5ac4ce8296007cb74f0958f5382be1e3ef73",
+      "leanVM": "bf2fbc09607809b6f000755e0a2d435c1005b074",
+      "overlay_sha256": {
+        "prover": {
+          "crates/common/src/ticker.rs": "71162929f4eb03a5cc00a31835d79b0a93299ebbd222a4d6fa0101d0c1dc0c16",
+          "crates/common/src/vc_spine.rs": "3983b87f03228424ea1e470b822a25a2612ed950a64f637a3db0b98b5e1f419d",
+          "crates/control/src/cluster/admission.rs": "ae4aab1b6d30fc4919bad7dd9710e185d50100bb96bc7d6e59139ed5537cea78",
+          "crates/leanvm/src/lib.rs": "d51d3b778b53e10d937c609ef8f9511beefa463f03d561040136bb72766ac57b",
+          "crates/leanvm/src/pq_aggregation/merge_planner/mod.rs": "94a900fbb8aff1d7b5d2983e231fee11c57b1e9dd9c7afa3a5f16bc42ffaed9d",
+          "crates/leanvm/src/pq_aggregation/prover_client.rs": "4354d684b05c25141d351a8e4f42e575d1f2c838cc0f1f4480da9b0658d9e9a3",
+          "crates/leanvm/src/xmss_worker.rs": "e36fc472db809e24eb2a8128d286ef7399debbc4a2c48234c28758c46e08b965",
+          "crates/leanvm/src/xmss_worker/planning.rs": "2780bcee167fa8c9da2855338d9a7c2aad53376356dbd4d0de40c7834ef7f298",
+          "crates/leanvm/src/xmss_worker/remote.rs": "bbcdcf0c78208532cd2d405ab11eb5269739ee576d67200ad21f36c64e5a9049",
+          "crates/vc/src/beacon_link/beacon_node.rs": "1c1f232012da8539b61cbc5bdc7ec8f458a7a6f0f16b122ec411f5061a919ac1",
+          "crates/vc/src/beacon_link/mod.rs": "4dc35b49337a8666ff4df5322d62d42144ea6b56cca7d24b62c66147f3517453",
+          "crates/vc/src/beacon_link/requests.rs": "ba10f346a5b79ca19f33aee3d8dd3f955355fb36f0289f77b6d41530236cc574",
+          "crates/vc/src/clock.rs": "7ca368b55f7e7253197356362b3e3cda6146ff558a39658e9e60c2ac88d35185",
+          "crates/vc/src/duties/mod.rs": "dd2a6333bbbc68ca34694d7efff8446c69168cc1d02158040ec3e1c2d8b9c3a3",
+          "crates/vc/src/duties/pacing.rs": "852b913ec63f14a6897b8415fd5bcc9d33bd4f30a664b941bac0f56e46e25949",
+          "crates/vc/src/duties/proposer.rs": "829d78949feb89cf381886c7272a846eef97a86aeddcc528baa2bd2dae5020a9",
+          "crates/vc/src/signer/leaf_guard.rs": "31e3aba47630b04c595274073456be5f7881a209539069a14e486f2b985ea024",
+          "crates/vc/src/signer/tile.rs": "e15f6ee7e15c44a4de2b55372f0730cce5df207a8825e783175aeb65ce50f52a",
+          "crates/vc/src/tile.rs": "2f00b99882a2bf9e6a407a84994156faad7a117a948d945a986e0c753eb40621"
+        },
+        "verifier": {
+          "crates/common/src/ticker.rs": "71162929f4eb03a5cc00a31835d79b0a93299ebbd222a4d6fa0101d0c1dc0c16",
+          "crates/common/src/vc_spine.rs": "3983b87f03228424ea1e470b822a25a2612ed950a64f637a3db0b98b5e1f419d",
+          "crates/control/src/cluster/admission.rs": "ae4aab1b6d30fc4919bad7dd9710e185d50100bb96bc7d6e59139ed5537cea78",
+          "crates/vc/src/beacon_link/beacon_node.rs": "1c1f232012da8539b61cbc5bdc7ec8f458a7a6f0f16b122ec411f5061a919ac1",
+          "crates/vc/src/beacon_link/mod.rs": "4dc35b49337a8666ff4df5322d62d42144ea6b56cca7d24b62c66147f3517453",
+          "crates/vc/src/beacon_link/requests.rs": "ba10f346a5b79ca19f33aee3d8dd3f955355fb36f0289f77b6d41530236cc574",
+          "crates/vc/src/clock.rs": "7ca368b55f7e7253197356362b3e3cda6146ff558a39658e9e60c2ac88d35185",
+          "crates/vc/src/duties/mod.rs": "62c10b96a685437a7201ab3b308a6a561dca1319ff6dd2b1283dd3d2f03f2c46",
+          "crates/vc/src/signer/leaf_guard.rs": "31e3aba47630b04c595274073456be5f7881a209539069a14e486f2b985ea024",
+          "crates/vc/src/signer/tile.rs": "e15f6ee7e15c44a4de2b55372f0730cce5df207a8825e783175aeb65ce50f52a",
+          "crates/vc/src/tile.rs": "2f00b99882a2bf9e6a407a84994156faad7a117a948d945a986e0c753eb40621"
+        }
+      }
+    }
+  },
+  "silver_protocol": {
+    "version": 9,
+    "xmss": [
+      40,
+      40,
+      2264
+    ],
+    "guest": "4dba2746f36bbc3bc5bfd81e6f79e11b187a89ad06a6ccda3a541adda73d9fb6",
+    "source": "4609b882d00d55aa6e8fd41ce29fdf790b6b7735"
+  },
+  "linux_el_build": {
+    "receipt": "docs/reviews/pr-212/RECEIPT.json",
+    "source": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+    "pkg_tree": "bc6a17dde26545d5ce76e0951256237c22f92761",
+    "go": "go version go1.26.11 linux/amd64",
+    "sha256": {
+      "eth2030": "22fe8155082a75b2f83d8ff24cb6342d9387cff97d953c978661f94396b0c6b3",
+      "eth2030-geth": "f2b8fd2f2cba9328a99dc5b2e3baa96cbebfc02026e5676444c871f2d67c95b4"
+    }
+  },
+  "required_cuda_policy_sha256": {
+    "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+    "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+    "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+    "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4"
+  },
+  "historical_only": {
+    "full_blocks_el": "07ca60cd2ca4909726d67d0289df3531e5800081",
+    "full_blocks_clients_sha256": {
+      "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+      "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7"
+    },
+    "rc1_sha256": {
+      "groups.jsonl": "69cf2177f1825d54f0884e4c1b6e6cc248023367ba45cc77de505733864e3e39",
+      "silver-linux-arm64": {
+        "geth": "e6f43956d87bcb867542acb9f14b46537bd8a9656b73adac0f3663b93b60e89c",
+        "silver": "dce2330533bbc42ff29ef53815b8de5c4339831d323c8bb249363041d819e3d0",
+        "silver-peer": "c6988ddcfcbd6515ffda9ff663bf45088dc0f39f85159d6d31bb4c2c48c9a3ea",
+        "silver-vc": "caa2e04e15aca5ed029b8f222fdc4cf1ba4741b393e4e06a2675aa2517ace971"
+      },
+      "silver-cuda-linux-amd64": {
+        "leanvm-profiles": "e623b1c7a1361c61f8edf81bdf756ed563448d68691b0936dcf1fbcd16544190",
+        "xmss-worker": "c21fe6aaf8e18a674b692cb83e479c22aa64b1d3b0d7c3f33852b8981feac05c"
+      },
+      "silver-tools": {
+        "cuda_bridge.py": "381bf7bbf2c3b2d5919f098914284468696d4d714472ca68689ab119890816f4",
+        "cuda_audit.py": "6fa54c66b46a29487194187dd0905326b3d4c2d66cd554eca191b2f688330598",
+        "audit.py": "e0e1903853edc3a9f1fd6df6f9f73b19f9f0a898e39129466abd144be80181ea"
+      }
+    },
+    "silver_geth": {
+      "vcs_revision": "cdc57cb556ea12251971d2a222376ba993d84c96",
+      "vcs_modified": true,
+      "oci_config": "sha256:1e794ed5aba261111192adc8870d1a396406dda2c81c5101ddfb466103669304",
+      "provenance": "Captured Linux arm64 binary only. Source equivalence unverified."
+    }
+  }
+}

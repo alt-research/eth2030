@@ -127,6 +127,10 @@ evidence = {
         ]
     },
 }
+if "S3_CUDA_WORKER" in os.environ:
+    if cuda is None or tenant_plan is None:
+        raise ValueError("experimental CUDA worker requires a signed paired tenant trial")
+    evidence["cuda_worker"] = os.environ["S3_CUDA_WORKER"]
 if cuda is not None:
     if lead != 40:
         evidence["genesis_lead_seconds"] = lead
@@ -148,6 +152,15 @@ def stop(proc):
         proc.wait(timeout=40)
 
 
+batch_file = os.environ.get("S3_MODE1_GROUPS")
+third = os.environ.get("S3_DIRECT_SOCKET")
+bundle_mode = os.environ.get("S3_BUNDLE_MODE", "0")
+if (bundle_mode not in ("0", "1") or ("S3_BUNDLE_MODE" in os.environ and not third)
+        or third and (not batch_file or "S3_BLOCK_STRESS" not in os.environ or "S3_STREAM" not in os.environ
+                      or os.environ.get("TZ") != "UTC")):
+    raise ValueError("bundle mode needs a dedicated UTC full stream")
+
+
 def launch(name, *args):
     print("starting", name, flush=True)
     consensus = name.startswith(("bn", "vc"))
@@ -158,7 +171,9 @@ def launch(name, *args):
             args,
             stdout=f,
             stderr=f,
-            env=dict(os.environ, RAYON_NUM_THREADS=workers.get("RAYON_NUM_THREADS", "4"), RUST_MIN_STACK="33554432"),
+            env=dict(os.environ, **({"ETH2030_PUBLIC8288_BUNDLE_SOCKET": str(root/f"direct-{name[2]}.sock")}
+                                    if third and name in ("el1.log", "el2.log") else {}),
+                     RAYON_NUM_THREADS=workers.get("RAYON_NUM_THREADS", "4"), RUST_MIN_STACK="33554432"),
         )
     stack.callback(stop, proc)
     if cpu_split:
@@ -279,6 +294,8 @@ def link():
 
 def bn(i):
     extra = ["--disable-discovery", "--enr-tcp-port", str(offset + 29100 + i * 10)]
+    if third:
+        extra.append("--subscribe-all-subnets")
     return launch(
         "bn" + str(i) + ".log",
         cl / "lighthouse",
@@ -455,7 +472,6 @@ def vc(i):
     )
 
 
-batch_file = os.environ.get("S3_MODE1_GROUPS")
 scheduled = os.environ.get("S3_SCHEDULED", "0")
 if scheduled not in ("0", "1") or scheduled == "1" and not batch_file:
     raise ValueError("S3_SCHEDULED requires an isolated Mode 1 workload")
@@ -467,14 +483,16 @@ pair_dir = os.environ.get("S3_PAIR_DIR")
 if tenant_plan is not None:
     from tenant_binding import bind
     if (revision != cuda_service.AGGREGATE_SPEED or economic != "1"
-            or os.environ.get("S3_PAIR_LOW_CAPACITY") != "1,2"
+            or "S3_PAIR_LOW_CAPACITY" in os.environ
             or os.environ.get("S3_MODE1_WAVE") != "mixed" or fresh_keys != "1"):
         raise ValueError("incompatible tenant trial controls")
-    tenant_flags, evidence["tenant_binding"] = bind(Path(tenant_plan), Path(tenant_tls), evidence["sessions"])
+    tenant_flags, evidence["tenant_binding"] = bind(Path(tenant_plan), Path(tenant_tls), evidence["sessions"], worker=evidence.get("cuda_worker"))
     pair_dir = tenant_flags[0][tenant_flags[0].index("--public8288.pair-dir") + 1]
 paired = pair_dir is not None
 reduced_tenants = cuda_service.reduced_tenants(os.environ.get("S3_PAIR_LOW_CAPACITY"), paired)
-if reduced_tenants:
+if tenant_plan is not None:
+    evidence["capacity_policy"] = "adaptive"
+if reduced_tenants or tenant_plan is not None:
     evidence["reduced_tenants"] = reduced_tenants
 if paired:
     if (economic != "1" or cuda is None or not soak or not Path(pair_dir).is_absolute()
@@ -524,11 +542,47 @@ with ExitStack() as stack:
             evidence.update(mixed=True)
             if paired:
                 evidence["lookahead_ms"] = batches.scheduled_lookahead_ms(False, paired_stream=True)
-        leaves = [] if wave == 0 or economic == "1" else None
-        keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
-        if leaves is not None:
-            evidence["leaves"] = leaves
-        batches.check_groups(base, keys, groups)
+        if "S3_BLOCK_STRESS" in os.environ:
+            if os.environ["S3_BLOCK_STRESS"] != "1" or tenant_plan is None or lead < 75 or "S3_MIXED_GAS" in os.environ:
+                raise ValueError("block stress requires fresh tenant genesis with dedicated gas and lead")
+            evidence["block_stress"] = True
+            if "S3_STREAM" in os.environ:
+                if os.environ["S3_STREAM"] != "1" or lead < 90:
+                    raise ValueError("live streams require S3_STREAM=1 and at least 90 seconds for both VCs")
+                exchange = root / "public-parts"
+                exchange.mkdir(mode=0o700)
+                os.environ["ETH2030_PUBLIC8288_STREAM_DIR"] = str(exchange)
+                evidence["stream"] = True
+            if not third:
+                batches.stream_offsets(evidence, soak, wave)
+        if third:
+            import direct
+            if not evidence.get("stream") or wave or soak != 256 or not Path(third).is_socket():
+                raise ValueError("direct mode requires four full live inventories and a third relay")
+            from tenant_binding import handshake
+            tenant = json.loads((Path(tenant_plan)/"policy.json").read_text())["tenants"][0]
+            if tenant["session"] != "pip3" or tenant["generation"] != 1:
+                raise ValueError("direct test requires the first tenant on PIP3 generation 1")
+            instance = hashlib.sha256(handshake(Path(third), tenant, "cuda", True)).hexdigest()
+            if instance in evidence["tenant_binding"]["instances"]:
+                raise ValueError("third prover aliases a paired service")
+            evidence["third_instance"] = instance
+            evidence["lookahead_ms"] = 2100
+            evidence["mode"] = int(bundle_mode)
+            if reduced_tenants or any(k in evidence for k in ("arrival_seed", "staggered")):
+                raise ValueError("bundle workload requires full capacity without arrival overrides")
+            if bundle_mode == "1":
+                keys, groups = batches.load_groups(Path(batch_file), soak, extended=True)
+                batches.check_groups(base, keys, groups)
+                groups = [bytes.fromhex(raw[2:]) for _,raw in groups]
+            else:
+                keys = direct.read_keys(Path(batch_file))
+        else:
+            leaves = [] if wave == 0 or economic == "1" else None
+            keys, groups = batches.load_groups(Path(batch_file), soak, extended=wave == 0, leaves=leaves)
+            if leaves is not None:
+                evidence["leaves"] = leaves
+            batches.check_groups(base, keys, groups)
         evidence["groups_sha256"] = sha(Path(batch_file))
     elif soak:
         from signed import signed
@@ -549,6 +603,8 @@ with ExitStack() as stack:
                                                   mixed=evidence.get("mixed", False))
     if batch_file is not None:
         batches.allocate(g, keys, wave, gas=evidence.get("mixed_gas"))
+        if evidence.get("block_stress"):
+            g["gasLimit"] = hex(batches.STRESS_GAS)
     else:
         g["alloc"]["0x" + "00" * 16 + "82880002"] = {
             "balance": "10000000000000000000",
@@ -625,7 +681,7 @@ with ExitStack() as stack:
         for name in ("validators", "secrets"):
             (root / ("vc" + str(i)) / name).mkdir(parents=True)
     for idx, folder in enumerate(sorted((root / "vc/validators").glob("0x*"))):
-        dest = root / ("vc1" if idx < 23 else "vc2")
+        dest = root / ("vc1" if idx < (16 if third else 23) else "vc2")
         folder.rename(dest / "validators" / folder.name)
         (root / "vc/secrets" / folder.name).rename(dest / "secrets" / folder.name)
     primary_bn = bn(1)
@@ -653,7 +709,11 @@ with ExitStack() as stack:
     if batch_file is not None:
         batches.wait_peer(wait, peers, connect)
         batches.require_running(leader, follower, primary_bn, observer, first_vc, second_vc)
-        batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
+        if third:
+            direct.exercise(base, root, t, keys, rpc, bodies, get, head, evidence,
+                            Path(batch_file), tenant_flags[0], third, groups if bundle_mode=="1" else None)
+        else:
+            batches.exercise(base, root, t, groups, keys, rpc, bodies, get, head, evidence, wave)
         sys.exit(0)
     wait(peers)
     if soak and not partition:

@@ -668,3 +668,25 @@ func (r *txPoolReader) Public8288Inputs(ids []types.Hash) ([]*dependency8288.Ver
 func (r *txPoolReader) Public8288TimedInputs(ids []types.Hash) ([]*dependency8288.VerifiedWrapper, map[types.Hash]time.Duration, error) {
 	return r.pool.Public8288TimedInputs(ids)
 }
+
+// Only validation and witness coverage are served by this candidate-local
+// view. Pending, inclusion lists and final lookup keep using the live pool.
+type publicExecutionReader struct {
+	*txPoolReader
+	view   *txpool.TxPool
+	record func(types.Hash, bool)
+}
+
+func (r *txPoolReader) PublicExecutionView() (block.TxPoolReader, func()) {
+	view, record, flush := r.pool.PublicBuildView()
+	return &publicExecutionReader{r, view, record}, flush
+}
+func (r *publicExecutionReader) ValidateFrameForBuild(tx *types.Transaction, db state.StateDB, h *types.Header) error {
+	return r.view.ValidateFrameForBuild(tx, db, h)
+}
+func (r *publicExecutionReader) FrameBuildResult(hash types.Hash, approved bool) {
+	r.record(hash, approved)
+}
+func (r *publicExecutionReader) Dependency8288Coverage(id types.Hash) *dependency8288.Verified {
+	return r.view.Dependency8288Coverage(id)
+}

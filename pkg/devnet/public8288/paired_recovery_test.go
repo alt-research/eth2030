@@ -286,3 +286,82 @@ func TestPublicPairLiveHandoff(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Compare proof-only merges with a fresh local inventory on each pass.
+// Use identical sealed users, counterbalance the order and verify every root.
+func TestPublicPairLiveWidths(t *testing.T) {
+	if os.Getenv("P3_LIVE_WIDTHS") != "1" {
+		t.Skip("requires isolated CUDA route")
+	}
+	f, err := os.Open(os.Getenv("P3_RECOVERY_GROUPS"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	groups, keys, err := readCold(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	txs, err := users(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := v6.Config{Package: os.Getenv("P3_RECOVERY_PACKAGE"), Socket: os.Getenv("P3_RECOVERY_SOCKET"), Backend: "cuda", Session: "liv3", Scope: sha256.Sum256(keys)}
+	if err := configureRecovery(&cfg, os.Getenv("P3_RECOVERY_REGION"), os.Getenv("P3_RECOVERY_GENERATION")); err != nil {
+		t.Fatal(err)
+	}
+	check, err := v6.OpenVerifier(cfg.Package, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer check.Close()
+	for n := 2; n <= 5; n++ {
+		for i, warm := range []bool{false, true, true, false} {
+			if n == 5 && warm {
+				continue
+			}
+			t.Run(strconv.Itoa(n)+"-"+strconv.Itoa(i), func(t *testing.T) {
+				dir := t.TempDir()
+				r, err := dep.NewPairedPublicRunner(cfg, filepath.Join(dir, "unused"), dir)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer r.Close()
+				ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+				defer cancel()
+				if err := r.Ready(ctx); err != nil {
+					t.Fatal(err)
+				}
+				start := (i/2)*16 + n*2
+				inputs, err := admitCold(ctx, r, groups[start:start+n], txs)
+				if err != nil {
+					t.Fatal(err)
+				}
+				users := txs[start*groupSize : (start+n)*groupSize]
+				want, err := claims(users)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var prep time.Duration
+				if warm {
+					mark := time.Now()
+					stats, err := r.PreparePublic(ctx, inputs)
+					prep = time.Since(mark)
+					if err != nil || stats.Trees == 0 || stats.Uploaded != 0 {
+						t.Fatal(stats, err)
+					}
+				}
+				mark := time.Now()
+				proof, err := r.AggregatePublic(ctx, users, extensions, inputs)
+				elapsed := time.Since(mark)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := check.Verify(ctx, v6.Artifact{Claims: want, Proof: proof}); err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("width=%d warm=%t prep_us=%d final_us=%d bytes=%d", n, warm, prep.Microseconds(), elapsed.Microseconds(), len(proof))
+			})
+		}
+	}
+}

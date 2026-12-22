@@ -14,6 +14,20 @@ from soak import submit
 
 
 class BatchTests(unittest.TestCase):
+    def test_isolated_block_stress(self):
+        from batches import stream_offsets
+        cfg = dict(block_stress=True, mixed=True, paired=True)
+        self.assertEqual(stream_offsets(cfg, 64, 0), [-52]*64)
+        self.assertEqual(stream_offsets(cfg, 128, 0), [-52]*64+[8.25]*64)
+        self.assertEqual(stream_offsets(dict(cfg, stream=True), 128, 0), [8.25]*64+[24.25]*64)
+        for delta in (dict(block_stress=False), dict(mixed=False), dict(paired=False), dict(preload=True),
+                      dict(mixed_gas=3300000), dict(arrival_seed="8288"), dict(staggered=True)):
+            with self.assertRaises(ValueError):
+                stream_offsets(dict(cfg, **delta), 64, 0)
+        for count, wave in ((32, 0), (256, 0), (64, 5)):
+            with self.assertRaises(ValueError):
+                stream_offsets(cfg, count, wave)
+
     def test_reject_stale_chain_before_signing(self):
         with socket.socket() as live:
             live.bind(("127.0.0.1", 0))
@@ -117,6 +131,17 @@ class BatchTests(unittest.TestCase):
         for wrong in (ids[::-1], ids[:-1], ids*2):
             with self.assertRaises(ValueError):
                 submit(lambda *args: wrong, raw, ids, 0)
+
+    def test_capacity_retries_only_definite_rejections(self):
+        refusal = ValueError({"code": -32603, "message": "mode5 wrapper not eligible on current pool state: mode5 active dependency capacity exceeded; retry later"})
+        rpc = Mock(side_effect=[refusal, ["tx"]])
+        self.assertEqual(submit(rpc, "payload", ["tx"], float("inf")), 1)
+        self.assertEqual(rpc.call_args_list[0], rpc.call_args_list[1])
+        for exc in (refusal, TimeoutError(), ValueError({"code": -32603, "message": "unknown"})):
+            rpc = Mock(side_effect=exc)
+            with self.assertRaises(type(exc)):
+                submit(rpc, "payload", ["tx"], 0 if exc is refusal else float("inf"))
+            self.assertEqual(rpc.call_count, 1)
 
     def test_receipt_throttle_and_recovery(self):
         calls = []

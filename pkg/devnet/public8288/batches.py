@@ -171,7 +171,21 @@ def irregular_offsets(seed, count):
     return sorted(offset(i) for i in range(count))
 
 
+# A separate laboratory workload. One full scheduled inventory can be
+# prepared before genesis. A second, disjoint inventory arrives on a live head.
+STRESS_GAS = 60_000_000
+
+
 def stream_offsets(setup, count, wave):
+    if "block_stress" in setup:
+        if (setup["block_stress"] is not True or wave or count not in (64, 128)
+                or not setup.get("paired") or not setup.get("mixed")
+                or setup.get("preload") or any(k in setup for k in ("arrival_seed", "staggered", "mixed_gas"))):
+            raise ValueError("block stress requires isolated paired inventories")
+        if setup.get("stream"):
+            # Both inventories hit a moving head, with no genesis preload.
+            return [8.25]*64 + [24.25]*(count-64)
+        return [-52.0]*64 + [8.25]*(count-64)
     if "arrival_seed" in setup:
         if (wave or not setup.get("paired") or not setup.get("mixed")
                 or setup.get("preload") or "staggered" in setup):

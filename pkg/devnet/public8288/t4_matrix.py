@@ -1,0 +1,273 @@
+"""Private single-host T4 calibration. Never changes the production CUDA registry."""
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, closing, contextmanager
+import json
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+from tempfile import TemporaryDirectory, TemporaryFile
+from threading import Event
+import time
+
+from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
+
+SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
+WORKER = "2554692b7a5804e6b3c32a7a69dcd0b0398972b9"
+DONOR = "2c5a2af0d69f66d025ee824c581af7a2c27485dd"
+SILVER = "4dba2746f36bbc3bc5bfd81e6f79e11b187a89ad06a6ccda3a541adda73d9fb6"
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def fingerprint(path):
+    return digest(path.read_bytes())
+
+
+def snapshot(path, revision):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", path, *args], text=True).strip()
+    require(git("rev-parse", "HEAD") == revision and not git("status", "--porcelain", "-uno"),
+            "use a clean pinned service and worker")
+
+
+def validate_builds(root, pins):
+    registry = root / "cuda-qualified.json"
+    builds = json.loads(registry.read_bytes())["builds"]
+    require(set(builds) == {"6", "7"} and builds["6"]["fixture"] == V6_FIXTURE
+            and builds["6"]["gpu_trees"] == {"v6_cuda": DONOR}, "wrong v6 policy")
+    result = {"registry": fingerprint(registry)}
+    for name, guest in GUESTS.items():
+        b = builds[name]
+        require(b["profile"] == pins[name] and pins[name]["guest"] == guest
+                and b["worker"] == "LPW1" and b["backend"] == "cuda"
+                and (b["claim"], b["record"], b["children"]) == (72, 5718, 16), "wrong worker layout")
+        folder = root/name/"cuda"
+        require(fingerprint(folder/"fixture.proof") == b["fixture"], "changed fixture")
+        for filename in ("profile-prover", "liblean_pq_native.so"):
+            value = fingerprint(folder/filename)
+            require(value == b["files"][filename], "changed worker")
+            result[name+"/"+filename] = value
+        reference = root.parent/"protocols"/name/"cpu"
+        meta = json.loads((reference/"build.json").read_bytes())
+        value = fingerprint(reference/"profile-prover")
+        require(meta["profile"] == b["profile"] and meta["backend"] == "cpu"
+                and value == meta["files"]["profile-prover"], "wrong independent verifier")
+        result[name+"/cpu"] = value
+    return result
+
+
+def topology(cards, cores, affinity):
+    require(len(cards) == 4 and len({c[1] for c in cards}) == 4 and
+            all(int(i) == n and uid.startswith("GPU-") and model == "Tesla T4" and cc == "7.5"
+                and int(mem) >= 15000 for n, (i, uid, model, cc, mem) in enumerate(cards)), "expected four T4s")
+    require(set(affinity) == set(range(32)) and len(cores) == 32
+            and len(set(cores[:16])) == 16 and cores[16:] == cores[:16], "unexpected SMT placement")
+    return [digest(c[1].encode()) for c in cards]
+
+
+def host():
+    args = ["nvidia-smi", "--query-gpu=index,uuid,name,compute_cap,memory.total", "--format=csv,noheader,nounits"]
+    cards = [s.split(", ") for s in subprocess.check_output(args, text=True).splitlines()]
+    cores = [int((Path(f"/sys/devices/system/cpu/cpu{i}/topology/core_id")).read_text()) for i in range(32)]
+    return topology(cards, cores, os.sched_getaffinity(0))
+
+
+def peaks(lines):
+    points = [[] for _ in range(4)]
+    for line in lines:
+        i, busy, used = map(int, line.split(","))
+        require(0 <= i < 4 and 0 <= busy <= 100 and 0 <= used <= 15360, "bad GPU sample")
+        points[i].append((busy, used))
+    require(all(rows and any(busy and used for busy, used in rows) for rows in points), "missing GPU activity")
+    return [dict(samples=len(rows), utilization=max(b for b, _ in rows), mib=max(m for _, m in rows))
+            for rows in points]
+
+
+def placement(device, lanes, packing, silver=False):
+    require(device in range(4) and lanes in (1, 2) and packing in ("auto", "0", "1"), "invalid matrix cell")
+    require(not silver or (device == 3 and lanes == 1 and packing == "auto"), "Silver requires a dedicated T4")
+    cores = range(4*device, 4*device+4)
+    cpus = {*cores, *(c+16 for c in cores)}
+    env = dict(CUDA_VISIBLE_DEVICES=str(device), RAYON_NUM_THREADS=str(4//lanes),
+               LEANVM_GPU_PIN="auto", LEANVM_GPU_POOL_MB="3072")
+    if not silver:
+        env.update(LEANVM_GPU_PIN_POOL_MB="512", LEANVM_GPU_LIMIT_MB=str(13312//lanes))
+        if packing != "auto":
+            env["LEANVM_GPU_PACK_WITNESS"] = packing
+    return cpus, env
+
+
+@contextmanager
+def bind(device, lanes, packing, silver=False):
+    cpus, env = placement(device, lanes, packing, silver)
+    before, affinity = os.environ.copy(), os.sched_getaffinity(0)
+    try:
+        for k in before:
+            if k.startswith("LEANVM_GPU_"):
+                del os.environ[k]
+        os.environ.update(env)
+        os.sched_setaffinity(0, cpus)
+        yield
+    finally:
+        os.sched_setaffinity(0, affinity)
+        os.environ.clear()
+        os.environ.update(before)
+
+
+def silver_loop(api, sock, region, cpu, records, stop, ready, rows):
+    """Use the pinned Silver test client format with six fresh public duties every two seconds."""
+    fmt = bytes.fromhex(digest(b"Silver/leanXMSS/9/XMS3/80/2344/16/1,2"))
+    hello = struct.pack(">4sII32s32s32sQI4s", b"OPN3", 3, 9, bytes.fromhex(SILVER), fmt, region, 1, 2, b"XMS3")
+    client = api.Session(sock)
+    with closing(client.socket):
+        ack = client.exchange(hello)
+        require(len(ack) == 156 and ack[:124] == b"ACK3"+hello[4:], "Silver handshake")
+        client.token = ack[124:140]
+        start = time.monotonic()
+        for i in range(len(records)//(6*2344)):
+            target = start+2*i
+            if stop.wait(max(0, target-time.monotonic())):
+                return
+            data = records[i*6*2344:(i+1)*6*2344]
+            body = b"XMS1"+struct.pack("<I", 9)+SILVER.encode()+struct.pack("<III", 1, 6, 0)+data
+            ms = int(1000*(target+1-time.monotonic()))
+            require(ms > 0, "missed Silver offer")
+            before = client.trees
+            ready.set()
+            proof = client.call(b"XAG3", struct.pack(">Q", time.time_ns()//1000000+ms)+body, ms)
+            elapsed = time.monotonic()-target
+            require(0 < elapsed <= 1 and client.trees > before, "late Silver reply or no CUDA work")
+            claims = b"".join(data[j:j+80] for j in range(0, len(data), 2344))
+            subprocess.run([cpu, "verify"], input=struct.pack("<I", 6)+claims+proof,
+                           stdout=subprocess.DEVNULL, check=True, timeout=30)
+            rows.append(dict(slot=i, seconds=elapsed, trees=client.trees-before, proof=digest(proof)))
+        raise RuntimeError("exhausted Silver test data")
+
+
+def exercise(args, api, fleet, lab, root, inputs):
+    mixed = args.layout == "mixed"
+    result, silver = [], []
+    region = os.urandom(32)
+    with ExitStack() as stack:
+        tmp = Path(stack.enter_context(TemporaryDirectory()))
+        tls = tmp/"tls"
+        subprocess.run(["bash", lab.ROOT/"services/test-identity.sh", tls], check=True, stderr=subprocess.DEVNULL)
+        sockets = []
+        for device in range(4):
+            cl = mixed and device == 3
+            lanes = 1 if cl else args.lanes
+            route = ["--region", region.hex()]
+            if cl:
+                route += ["--silver-worker-sha256", "9="+fingerprint(root/"xmss/9/cuda/xmss-worker")]
+            with bind(device, lanes, "auto" if cl else args.pack, cl):
+                address, _, server = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
+                                                      workers_per_profile=lanes)
+                sock = lab.relay(stack, tls/"client", tmp/str(device), address)
+                sockets.append(sock)
+        clients = []
+        for sock in sockets[:3 if mixed else 4]:
+            group = []
+            for _ in range(args.lanes):
+                s = api.Session(sock)
+                stack.enter_context(closing(s.socket))
+                s.open(args.profile, GUESTS[args.profile], region, "cuda", live=True)
+                group.append(s)
+            clients.append(group)
+        if mixed:
+            cpu = root/"xmss/9/cpu/xmss-worker"
+            fixtures = subprocess.check_output([cpu, "fixture", "384"], timeout=90)
+            require(len(fixtures) == 384*2344, "wrong Silver records")
+            stop, ready = Event(), Event()
+            pool = stack.enter_context(ThreadPoolExecutor(1))
+            stack.callback(stop.set)
+            job = pool.submit(silver_loop, api, sockets[3], region, cpu, fixtures, stop, ready, silver)
+            if not ready.wait(5):
+                job.result(timeout=1)
+                raise RuntimeError("Silver start")
+        verifier = root.parent/"protocols"/args.profile/"cpu/profile-prover"
+        for trial in range(args.rounds):
+            for n in args.sizes:
+                records = inputs[:n*api.ROW]
+                if mixed and job.done():
+                    job.result()
+                proof, sample = fleet.aggregate(clients, records, time.monotonic()+30)
+                a, b = tmp/"claims", tmp/"proof"
+                a.write_bytes(api.claims(records, args.profile))
+                b.write_bytes(proof)
+                start = time.monotonic()
+                subprocess.run([verifier, "verify", a, b], check=True, stdout=subprocess.DEVNULL, timeout=60)
+                sample.update(n=n, trial=trial, input_sha256=digest(records), proof_sha256=digest(proof),
+                              proof_bytes=len(proof), verify_s=time.monotonic()-start)
+                result.append(sample)
+                print(n, trial, round(sample["return_s"], 4), flush=True)
+        if mixed:
+            stop.set()
+            job.result()
+            require(silver, "no Silver duty")
+    return result, silver
+
+
+def observed(args, api, fleet, lab, root, inputs):
+    with TemporaryFile(mode="w+") as log:
+        cmd = ["nvidia-smi", "--query-gpu=index,utilization.gpu,memory.used",
+               "--format=csv,noheader,nounits", "-lms", "200"]
+        proc = subprocess.Popen(cmd, stdout=log)
+        try:
+            result, silver = exercise(args, api, fleet, lab, root, inputs)
+            require(proc.poll() is None, "GPU sampler stopped")
+        finally:
+            proc.terminate()
+            proc.wait(timeout=10)
+        log.seek(0)
+        return result, silver, peaks(log)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("home", type=Path)
+    p.add_argument("output", type=Path)
+    p.add_argument("--layout", choices=("el", "mixed"), default="mixed")
+    p.add_argument("--lanes", type=int, choices=(1, 2), default=1)
+    p.add_argument("--profile", choices=GUESTS, default="6")
+    p.add_argument("--pack", choices=("auto", "0", "1"), default="auto")
+    p.add_argument("--sizes", nargs="+", type=int, choices=SIZES, default=SIZES)
+    p.add_argument("--rounds", type=int, choices=range(1, 11), default=3)
+    args = p.parse_args()
+    require(not args.output.exists(), "use a fresh output")
+    home = args.home.resolve()
+    worker, service = home/"worker", home/"service"
+    devices = host()
+    snapshot(service, SERVICE)
+    snapshot(worker, WORKER)
+    sys.path.insert(0, str(worker/"services/profiles"))
+    import client
+    import cuda_fleet
+    import test as lab
+    lab.BIN = service/"services/target/release"
+    root = worker/"target/protocols-v6-policy"
+    inventory = validate_builds(root, client.PINS)
+    for exe in ("leanvm-sidecar", "leanvm-profiles"):
+        inventory[exe] = fingerprint(lab.BIN/exe)
+    if args.layout == "mixed":
+        for kind in ("cpu", "cuda"):
+            inventory["silver/"+kind] = fingerprint(root/"xmss/9"/kind/"xmss-worker")
+    inputs = (home/"records/5718/batch-4096").read_bytes()
+    require(len(inputs) == 4096*5718 and len(set(inputs[i:i+72] for i in range(0,len(inputs),5718))) == 4096,
+            "expected 4096 distinct public records")
+    result, silver, telemetry = observed(args, client, cuda_fleet, lab, root, inputs)
+    require(devices == host(), "changed GPU mapping")
+    require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")
+    summary = dict(devices=devices, telemetry=telemetry, service=SERVICE, worker=WORKER, inventory=inventory, layout=args.layout, profile=args.profile,
+                   lanes=args.lanes, packing=args.pack, samples=result, silver=silver)
+    with args.output.open("x") as f:
+        json.dump(summary, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

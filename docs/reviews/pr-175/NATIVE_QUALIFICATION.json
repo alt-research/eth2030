@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-22",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+  "tested_worktree_base": "73f316b1287634f6ec3eed21ba10e64c260ee3e8",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -30,43 +30,43 @@
   },
   "run": {
     "named": {
-      "pass": 51080,
-      "skip": 250
+      "pass": 54928,
+      "skip": 96
     },
     "packages": {
-      "pass": 476,
+      "pass": 478,
       "skip": 46
     },
-    "completed_packages": 522,
+    "completed_packages": 524,
     "logs": [
-      "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
-      "c7886d607c5161f80fe7b2ae3b2d60cc64408bbe2a4e3d2723d9c69a3f7c0f60"
+      "3cae26324b2f30668e855fabc55c3771b63f9aa908a88a86fb9969bc52c60a20",
+      "0370d4942c8a448fb6cb38169d8d172a3eb2780e7fbde7196e7142e88a020503"
     ]
   },
   "runs": [
     {
-      "log_sha256": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
+      "log_sha256": "3cae26324b2f30668e855fabc55c3771b63f9aa908a88a86fb9969bc52c60a20",
       "named": {
-        "pass": 25540,
-        "skip": 125
+        "pass": 27464,
+        "skip": 48
       },
       "packages": {
-        "pass": 238,
+        "pass": 239,
         "skip": 23
       },
-      "completed_packages": 261
+      "completed_packages": 262
     },
     {
-      "log_sha256": "c7886d607c5161f80fe7b2ae3b2d60cc64408bbe2a4e3d2723d9c69a3f7c0f60",
+      "log_sha256": "0370d4942c8a448fb6cb38169d8d172a3eb2780e7fbde7196e7142e88a020503",
       "named": {
-        "pass": 25540,
-        "skip": 125
+        "pass": 27464,
+        "skip": 48
       },
       "packages": {
-        "pass": 238,
+        "pass": 239,
         "skip": 23
       },
-      "completed_packages": 261
+      "completed_packages": 262
     }
   ],
   "source_files": {
@@ -587,8 +587,8 @@
     "pkg/core/dependency8288/public_builder_test.go": "761295352e9640f81b5a496adfe72e5a1c223bf15346f6f198e4c443c368941b",
     "pkg/core/dependency8288/public_bundle.go": "dec5176f1680165131064623ad92184080528695ca8d19c04675be7eef57ffd5",
     "pkg/core/dependency8288/public_bundle_test.go": "23d9b1b95a46dc31c1a458d5dad6c9b246b856c3f6f47a18d8fd0dff742e090b",
-    "pkg/core/dependency8288/public_capacity_test.go": "20400732721234d4436369d68a798c586f5003b6cee54f09bc5694dab4692ce9",
-    "pkg/core/dependency8288/public_economy.go": "8197f869f3f8742c49cc3da603a0662324ce7b049edc01ca6414d673ae8e3a10",
+    "pkg/core/dependency8288/public_capacity_test.go": "31e8410f296b326cd4bb6f4082159710d9714eecc09bf6f3b57e6d5abcb196e8",
+    "pkg/core/dependency8288/public_economy.go": "6f375a64bf7f5508cb1e8ab0102083918e9e4997d47e791f889ad5aa271945a3",
     "pkg/core/dependency8288/public_economy_test.go": "ff7ea8fb376a1345555320d91a6854195b78aaa851923330b6893b78a1001201",
     "pkg/core/dependency8288/public_frontier.go": "ff0e1881528021797294d236d3eefd3bbba7a2581f5472ffdc1dfbf3585b20d7",
     "pkg/core/dependency8288/public_frontier_test.go": "876b6e0b72595db4cadf1da0a7aa5c07c77d5199b7f5d0f02a79557c1a71d8c8",
@@ -897,8 +897,8 @@
     "pkg/core/pqrequests/requests.go": "874e30fd2b6b6bd6303c973d7774d810d6a9c87520e04c6cf3a59225a3350c16",
     "pkg/core/pqrequests/requests_test.go": "9b46f15247828ff4f619b1eb86797b537e4e41e0239247c7b5200aa8ba4e6486",
     "pkg/core/proof12714/verifier.go": "c92df4502e394155327b8b60f0d07aba93d8439fa118fb722099f62f77532786",
-    "pkg/core/public8288/client.go": "b2a52a2a66927593b2ec7974ae2b71988c5a21b13587428890a4f9a433520682",
-    "pkg/core/public8288/client_test.go": "bda953b5a6a1b704f80e58719a467361ede7303d7e1bed4ae3c9ff953bda486a",
+    "pkg/core/public8288/client.go": "4693eebddaa46d41bd99f32daa52608a6741c117ac053b2c350b0206f90c6a2b",
+    "pkg/core/public8288/client_test.go": "64f321186af9e21d35da3fe852f6901cd5a2b1eaf2ac7d7c2023509a970a73d9",
     "pkg/core/public8288/cold_test.go": "9ba78e3ccbe4043b83098d186adfa509de4041730b0121b4fe35e53533c32652",
     "pkg/core/public8288/integration_test.go": "b08dd0cf6bfd2f5118404e0b0c368730bf369a8901b6a794558041175a9aa615",
     "pkg/core/public8288/live.go": "0132a46e595b20f4b1d50f57438df7f04aba57dc21051bc4f7b0c760bbd0a9ac",
@@ -1811,13 +1811,18 @@
     "pkg/devnet/public8288/cold.go": "84ba94381f5c08a4f33b336261da729af2dc8d376bc699be0fd5b6b846dafb6e",
     "pkg/devnet/public8288/cold_pair.go": "8864732d927ea35a044871947efe3e9b1771367c442043f31bded0060ad30192",
     "pkg/devnet/public8288/cold_test.go": "88b3043d83d8024213f04be06e0f73664b308764ab6ab26ce5d588a9d1caa116",
-    "pkg/devnet/public8288/direct.go": "31877f4cee4736685e3766d4d9a78d8ba6f535770c4b43138c3e4a82261e89d7",
-    "pkg/devnet/public8288/direct_test.go": "79de8a1bc2d47cefbb5582ad29376093276241feb2024735778119bf4169f532",
+    "pkg/devnet/public8288/direct.go": "b3af91292ca3bd2c7277ba66e72e1b613167674af9413550682857cdf5f071ce",
+    "pkg/devnet/public8288/direct_test.go": "06eadb07261997a2e5468e8206c3e58a1f6f130c44576558ab0f07c3e7785440",
     "pkg/devnet/public8288/main.go": "aba5252044f8a1fc16e66f92ec28d70c3b969861b1a46486580740534e20a5d7",
     "pkg/devnet/public8288/paired_groups.go": "605e530a357ce72476259fb99023e0c3ceb3172f1c82ef1615cb17da8f3af530",
     "pkg/devnet/public8288/paired_groups_test.go": "183b1608ad58ceee4a2308b466b8a06f3c2f905ab251c89b78b4af544823a9e5",
     "pkg/devnet/public8288/paired_recovery_test.go": "fe7e847b1b2eefdabda25768cab635369feec00be187a82e5ad550d7ab9fac78",
     "pkg/devnet/public8288/planner_replay_test.go": "385e3855a94f438901d69585b969d8bd480563020046fdd151abe688884ae305",
+    "pkg/devnet/public8288/sender/main.go": "e16f3ee42f513f356ff515681ce62a30a62a0b19e88407b027c50ddbf5965074",
+    "pkg/devnet/public8288/sender/proof.go": "f613c0ab3c40650fe5f8325a98124df1abd275a774daf4e384b86d8278826008",
+    "pkg/devnet/public8288/sender/rpc.go": "1697cb7e1c419431a2da22fa9a04d6046ffae49c37488d446103e328be6693ad",
+    "pkg/devnet/public8288/sender/sender_test.go": "f5d9f0d4eb8df149d8605b9d1f66d7e1cc4ce514c6e3c622f61024f0a77e145b",
+    "pkg/devnet/public8288/sender/wallet.go": "2a2cf2382b9d775026879750c3d87e5c57db95ec3da43f9acb4e1477e57c2e20",
     "pkg/devnet/public8288/signed.go": "808ec42bf7519930d1f6ad0a77fd7a9d1c4c70134adad43703d13d39c005fb59",
     "pkg/devnet/public8288/signed_test.go": "0cb0c6025b90db4631e1b63246d35cdcee65878293423358c6c4ede5bd017af4",
     "pkg/devnet/public8288/sweep.go": "8c222b96900447022a16b78bbf066d547ac4de3c1e8f0365ed4d2ab2c36771f2",
@@ -2303,7 +2308,7 @@
     "pkg/node/backend/deps.go": "6e73175d4389b08b04295080eecd4669deb3cbf2f22e525a4322e4eb29f40796",
     "pkg/node/backend/engine_backend.go": "8f3e97e09fd22dcd21cf1cd19e61fd37c84cf2665c974ca560143751ef5bbd5d",
     "pkg/node/backend/engine_bogota.go": "be449aa76e282a204236add0a02e8697834d843cee8ddfb8bc826afc1a618f75",
-    "pkg/node/backend/engine_fcu.go": "f8eaccb8e0738c26504cafa2b8a2a8d1047309797be88d073d2ca83bcccf5e9a",
+    "pkg/node/backend/engine_fcu.go": "7a35f5ea30297ca01497675bb5510c34eb9a5ee5bfe32bd42a488fc47ab5abb0",
     "pkg/node/backend/engine_payload.go": "705cfa63ecfe5ee45e9ffb5934f6bda09d3b324bebb3cbe0c72128391c99770b",
     "pkg/node/backend/engine_pq8288.go": "fc6d66199250f95af7d05ba70556a1f3bd81a20777529773d21c603e21a7ed49",
     "pkg/node/backend/engine_timeout_test.go": "5ff1e623253cfcf9ad170b85be8d8dc94849886a1c414029177b95fd54668e8a",
@@ -2450,7 +2455,7 @@
     "pkg/node/stark_frames_wiring_test.go": "65df2b1d47eb5d87176e9d4b5c20d4934b8f8d720c4c3d6bb0cbc4a6c4901db0",
     "pkg/node/startup_rollback_test.go": "fdaa11f54e962894b5a706e5d47512ec23efa89a70f736193f7f320ee1b3fd0e",
     "pkg/node/state_history.go": "47b167b0cd498acf50c37faa7b1b70bad75f12e38b5f553d0f88699008bc93d2",
-    "pkg/node/sync_runtime.go": "20fb78575a4d91e3cbda1c0f1678f93f2215779f01479bd64f0fa7fd11639b3c",
+    "pkg/node/sync_runtime.go": "abb7c2302007a95dd087e647ff8a028c4a9c2d9f1f3da394e1a3f2b6eed74346",
     "pkg/node/sync_runtime_test.go": "ed3812e1292d6fc133a38b65091a55ed8351e8033e3a77b736256e78162282cf",
     "pkg/node/system_transitions_integration_test.go": "39321e4d410cafab8c1a6e5fc3b298fa36499242044802200dec55c074a98233",
     "pkg/node/testdata/execution-api-a9e9095c/prepare.go": "d7c595be77d48972a8e58ace7e7828b8ff5ab437f5a2c9c9d54970be1440ec21",
@@ -3164,7 +3169,7 @@
     "pkg/txpool/blobpool/sparse_blobpool.go": "6b9c7400e81423a2c858f69cc30eee4da7dd20a956838c65ddc42b59a22d5e39",
     "pkg/txpool/blobpool/sparse_blobpool_test.go": "0558c079573f387693165c6dc9eb353f00d517ffb77c8f36575a6d52f84756ee",
     "pkg/txpool/blobpool/testhelpers_test.go": "06e2734ba222a02736d631207b1c4495248773ba0e79699e66bcb059a5e16efd",
-    "pkg/txpool/dependency8288.go": "062d2a3fc414f5bfbe401db916cb6e7af3f62fbc6c965906d11883b3eb71ee6f",
+    "pkg/txpool/dependency8288.go": "315cb1ecf209ff1f416e7cd25ed010586bb4b7e9419aa1992c63f647ca2d3f1b",
     "pkg/txpool/dependency8288_frontier_test.go": "225cb64f791fbeccf797e8f47e797d53ac2682e036594993f1e1a67c4da412a1",
     "pkg/txpool/dependency8288_prepare.go": "21517c2379bb8198dca98da02cabbeb7a76d521471818fb9a46df9d276cd8210",
     "pkg/txpool/dependency8288_prepare_test.go": "ba0f6ef7fb592c21ab41046a17a1040327e0653320d70ca0aa2028a024f6acce",
@@ -3189,7 +3194,7 @@
     "pkg/txpool/encrypted/validity_proof_test.go": "1431febf4c525e380433a98d16864a6d4b340cdff11d4f7d8eee60f6ce8dc2ce",
     "pkg/txpool/encrypted/vdf_timer.go": "1a04220bf8a699ea1c6b0de2f5f761bf890a04cec321e284834614d3769d7b95",
     "pkg/txpool/encrypted/vdf_timer_test.go": "0b1f209781e96d65d81487c116d8b46189cd4f30ecf82aeba8a29b3f58f81231",
-    "pkg/txpool/frame_8141.go": "b62631927263f53e298a431474062a255aed4685b3ab04fea3ea5c8429abc5f1",
+    "pkg/txpool/frame_8141.go": "7a6aca0e55bc2a7d3e20340036bf901354c6458450ac0c8190be30c0b561ead3",
     "pkg/txpool/frame_8141_blob_test.go": "0e8f2cb31579bce8843e3aaa2bb2105f7da0c2b1d728168347c400d421140749",
     "pkg/txpool/frame_8141_test.go": "e80a7f7ad3f44cfb4db309d2a8384240b75c6b66cb8133ed0086ae2da7ade20e",
     "pkg/txpool/frame_8250_delta.go": "99e59908bab9415b3f272d1c489e42c9ff488a938aaee0b3d19ac1c72b27587c",
@@ -3241,10 +3246,11 @@
     "pkg/txpool/proof12714_test.go": "bb23fb58e62fee674a64305f8a6f0b53b5fc89c95084cac0c3cf125e59aa8a72",
     "pkg/txpool/proof_claims_test.go": "7665b23c40fe9b1a2f94839d2bef2d9a4fb825eae0fe713b8bc563e175289556",
     "pkg/txpool/public_build_view_test.go": "e5231968e8fc3d91a03abbe5ed44299bbd4accdcdb4f3e82e20891f9cdb34b8a",
-    "pkg/txpool/public_bundle.go": "a02af4d2dd2c0bc0a0e3ea6919d8a76a7b73c92e54cc77e47a3f8c0aad39549f",
-    "pkg/txpool/public_bundle_test.go": "60794d9322dfb904ef2724a936319f43df9d69193eb39231192601abcd6422b2",
+    "pkg/txpool/public_bundle.go": "693dfb83b04ac3b9eef60e49517e2ccf5cc4d5878255b1ab71cf9e68983dbca6",
+    "pkg/txpool/public_bundle_test.go": "f5282f966f58ce30cbd4c0d6c473536e6b035b553d31341cb5439a908b060901",
     "pkg/txpool/public_pair_gas_test.go": "1b91e9ee6701a5fa37b87c18721e71bd29e305796459814dcb70282180ee87d6",
-    "pkg/txpool/public_settle_test.go": "735504dbdc46418082fc387bce52d2577c873c39e0a786d8882c4fad3e17b914",
+    "pkg/txpool/public_rebase_test.go": "35842bb32ff7eeda52ae3d6c73424b6b684d3ce6f044da33ab0355292f3cf026",
+    "pkg/txpool/public_settle_test.go": "89fa076acf01fa3667daa50cab89ec747a0b33b1ae6e93bfe448daeda0a44185",
     "pkg/txpool/reexports.go": "ba270f4b78c6ce3bddcaef8f84796965f8e98536997dddbba79a15c6f8196972",
     "pkg/txpool/reserved_nonce8141_test.go": "c6d5ad937e2ec7170a2febbdb7b7c68b0ae23e33d0a762467979191bee66943e",
     "pkg/txpool/sharding/sharding.go": "6aa609efd4cadb3465f3b038c9429d274bfae82a1f7442f1eacafe4eb4c37606",
@@ -3264,7 +3270,7 @@
     "pkg/txpool/tracking/account_tracker_test.go": "5d674a3643cfcabbba1a143f6ce5d507f56d101285cf6e468c699e0270f5d37e",
     "pkg/txpool/tracking/nonce_tracker.go": "a4ab933cc2a81bb68bbef68d4cfe5e1efa05b27dff043d4435495985e7ae962c",
     "pkg/txpool/tracking/nonce_tracker_test.go": "4a3e55b4dc92660bf59a6d4d6306d5a6611042ae3c52761db1306c0aa070b12f",
-    "pkg/txpool/txpool.go": "aa6980ead6f3b00d062c26db184a0db19323997e053991c1bc150b9602f45502",
+    "pkg/txpool/txpool.go": "2dcdced00e979d8e6c25c39f759e1f2410695b7533bd828aec8028d0f8704275",
     "pkg/txpool/txpool_test.go": "837a8b0af5d6a239552ff8e772a5095b92a2c8e221efeadd7531af8ea5aaedc9",
     "pkg/witness/block_witness.go": "6f6147e3c66dfb4e1d27f8df014a307fba5346d88ef61c71d7747b8ec304b16f",
     "pkg/witness/block_witness_codec.go": "4b8f2d213a88e9af0dad4036de557adae94cb08b5601d356625d41b128753c81",
@@ -3415,7 +3421,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "c10e47b539642df3544db9b634c1659ea3a78519c711202a1ec5d4d467be139b",
+  "source_fingerprint": "2178bf48f20ab65c8d0eae3ff5a67a823cd3a05262696d6e51d658468e95b254",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

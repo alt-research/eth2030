@@ -3351,3 +3351,7 @@ the malformed wrapper before admission. Keep its original public inputs/logs,
 correct the helper against latest8141's explicit frame order, and add independent
 zero-value/malformed-template guards before rerunning real acceptance. No node
 rule, frozen oracle, expected root or prover setting changes.
+
+## PR 222 Linux qualification
+
+[Standalone RC3 sender](docs/reviews/pr-222/STATUS.md) passed the default, race, native PQ and Hegota acceptance suites. The prior qualification is preserved with the review.

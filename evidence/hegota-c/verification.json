@@ -1,7 +1,7 @@
 {
   "date": "2026-12-22",
   "timezone": "Asia/Shanghai",
-  "source_revision": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+  "source_revision": "73f316b1287634f6ec3eed21ba10e64c260ee3e8",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,
@@ -74,7 +74,7 @@
     "pkg/eth/handler.go": "0a79d5d93bd02423962e7713a160e42a64335491d34bf5833b4836578a56ae1f",
     "pkg/eth/sparse_relay.go": "6e10f08503fa40a58fd60fd7e36d704e95d7d95fce933de39bc8e2b1cdda6191",
     "pkg/node/backend/engine_backend.go": "8f3e97e09fd22dcd21cf1cd19e61fd37c84cf2665c974ca560143751ef5bbd5d",
-    "pkg/node/backend/engine_fcu.go": "f8eaccb8e0738c26504cafa2b8a2a8d1047309797be88d073d2ca83bcccf5e9a",
+    "pkg/node/backend/engine_fcu.go": "7a35f5ea30297ca01497675bb5510c34eb9a5ee5bfe32bd42a488fc47ab5abb0",
     "pkg/node/backend/frame_simulation.go": "8352e4b6630a8d07d36acf84f971061d0769ac3737abc341980e5a6401577f60",
     "pkg/node/backend/frame_simulation_rpc_test.go": "9b69315d9c15f9ae108fc35ca702ca346bfb831bec2b07f0021852477f515b2d",
     "pkg/node/backend/frame_simulation_test.go": "7f344cece45dd0b7d486f29d6c50af568ec79a8ea8cf4fafc97d47f26ae95cf3",
@@ -98,7 +98,7 @@
     "pkg/rpc/types/frame_8141_test.go": "5baf81629167e1a7cc9a090a467fda76817849db160c9f36ef4306e5cace81fa",
     "pkg/rpc/types/frame_simulation.go": "5b78e0ffd261a44a7474f07df0982073efc73b5820a9f06ca22c7f63d920bda7",
     "pkg/rpc/types/types.go": "231e088ae7cae8933b4a2092e3e676a1f803ecb2c5adbfe5d229fd6ded488e1d",
-    "pkg/txpool/frame_8141.go": "b62631927263f53e298a431474062a255aed4685b3ab04fea3ea5c8429abc5f1",
+    "pkg/txpool/frame_8141.go": "7a6aca0e55bc2a7d3e20340036bf901354c6458450ac0c8190be30c0b561ead3",
     "pkg/txpool/frame_8141_test.go": "e80a7f7ad3f44cfb4db309d2a8384240b75c6b66cb8133ed0086ae2da7ade20e",
     "pkg/txpool/frame_8250_delta.go": "99e59908bab9415b3f272d1c489e42c9ff488a938aaee0b3d19ac1c72b27587c",
     "pkg/txpool/frame_8250_delta_test.go": "f49ea808c26b562d879ee921f99050a319672f3eb56d85389b74d28d625624c4",
@@ -113,7 +113,7 @@
     "pkg/txpool/frame_signers_8151.go": "e12d304f27af3e4392838f8474976fa67117d68db1b954c2b57b270e6c86aa71",
     "pkg/txpool/frame_signers_8151_test.go": "5e15e2ee9bdb39e46ad0f9ccab5c9a59885897e0d0984bccbd5741cb6fd0110a",
     "pkg/txpool/hegota_activation_test.go": "48a29ebf0c4bd87d337e94fa086e2793c3b019effa0a4bd0dd7464ae6c566bae",
-    "pkg/txpool/txpool.go": "aa6980ead6f3b00d062c26db184a0db19323997e053991c1bc150b9602f45502",
+    "pkg/txpool/txpool.go": "2dcdced00e979d8e6c25c39f759e1f2410695b7533bd828aec8028d0f8704275",
     "refs/EIPs/EIPS/eip-1153.md": "c0e7a2e793f3fa44f048b772a3fb4779199d29b6d240c97e3723ace1e46e1c40",
     "refs/EIPs/EIPS/eip-1474.md": "c7070c73e4399666dbdfc19dff89f3e61c142ffe44fa6798af135312918c59e6",
     "refs/EIPs/EIPS/eip-2718.md": "876de14066ad67c9a1c0a87dc3bd18695325dcfc7d4b8326734de0bc174e4bf4",
@@ -136,7 +136,7 @@
     "tools/hegota/check_c.py": "302a2b8663bcf152af8e4ad49fe6a842154b65bcacb2e83a942544c3966e19bf",
     "tools/hegota/test_group_c.py": "80ac0de707e84d599e17ec0f15bc286daa9b0ffea72487e1dab727a2a456d455"
   },
-  "source_fingerprint_sha256": "a18fc44f887e7ac08d5314fde9b45665119cc8f342ed36b5b2d2debcc4e67b2c",
+  "source_fingerprint_sha256": "d9135efbbde4a389b4790e66e0e9322b4ef0aea950ef5b16e7ade858e7761f19",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/eth2030::TestPR12041FlagSelection": "pass",
     "github.com/eth2030/eth2030/cmd/send-frame::TestMakeFrameEnforcesSponsorPolicyBeforeSigning": "pass",
@@ -246,15 +246,15 @@
     "github.com/eth2030/eth2030/txpool::TestPR12041PoolWithdrawalReservationAndLifecycle": "pass"
   },
   "run": {
-    "log_sha256": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
+    "log_sha256": "3cae26324b2f30668e855fabc55c3771b63f9aa908a88a86fb9969bc52c60a20",
     "named": {
-      "pass": 25540,
-      "skip": 125
+      "pass": 27464,
+      "skip": 48
     },
     "packages": {
-      "pass": 238,
+      "pass": 239,
       "skip": 23
     },
-    "completed_packages": 261
+    "completed_packages": 262
   }
 }

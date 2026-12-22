@@ -1,3 +1,13 @@
+## Floating return link (2026-12-22)
+
+Moved Back to top out of the footer. The arrow stays at the lower right
+after 240px of scrolling. The AltLayer link spans both desktop footer
+rows. Terms and Privacy stay together on mobile.
+
+The production build, export checks and 12 tests passed. Chrome checks
+covered both themes at 40 viewport widths, keyboard and touch navigation,
+and the return to the top with and without reduced motion.
+
 ## Footer spacing (2026-12-22)
 
 Removed the internal rules and reduced the gap above the license and

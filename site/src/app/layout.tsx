@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Metadata } from 'next';
 import Script from 'next/script';
+import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
 import { EIPS } from '@/data/eips';
@@ -100,6 +101,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader items={items} names={names} github={GITHUB_URL} docs={DOCS_URL} />
         {children}
         <SiteFooter />
+        <BackToTop />
       </body>
     </html>
   );

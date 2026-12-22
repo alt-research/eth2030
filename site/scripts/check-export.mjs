@@ -479,9 +479,12 @@ function checkFooter(html, page) {
   const altLayer = footer.match(/<a\b[^>]*href="https:\/\/altlayer\.io\/"[^>]*>(.*?)<\/a>/s)?.[1];
   assert.ok(altLayer?.includes('src="/altlayer.svg"') && altLayer.includes('alt="AltLayer"'),
     'The AltLayer logo must link to the official site on ' + page);
-  for (const href of ['/terms/', '/privacy/', '#top']) {
+  for (const href of ['/terms/', '/privacy/']) {
     assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
   }
+  assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);
+  assert.match(html, /<a\b[^>]*href="#top"[^>]*aria-label="Back to top"/, 'Missing return link on ' + page);
+  assert.ok(html.includes('id="top"'), 'Missing top target on ' + page);
 }
 
 assert.ok(existsSync(new URL('../out/altlayer.svg', import.meta.url)), 'Missing AltLayer logo');

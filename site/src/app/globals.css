@@ -68,6 +68,9 @@ html[data-theme='light'] {
 }
 
 html { background: var(--bg); scroll-padding-top: 4.4rem; }
+@media(max-width:1264px) {
+  html { scroll-padding-bottom:calc(4.5rem + env(safe-area-inset-bottom)) }
+}
 body { font: 1rem/1.55 var(--sans); color:var(--fg); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased }
 ::selection { background: #8af8ef; color: var(--carbon) }
 .wrap { width: min(72rem, 100% - 2 * var(--gutter)); margin-inline:auto }

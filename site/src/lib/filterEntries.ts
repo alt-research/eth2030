@@ -4,16 +4,21 @@ export type Filters = { layer: Layer | 'all'; status: Status | 'all'; query: str
 
 export const allEntries: Filters = { layer: 'all', status: 'all', query: '' };
 
-// Use the same scoped entries as the progress chart, including its fork remappings.
-export function openWorkByUpgrade(upgrades: { stage: Pick<ForkInfo, 'id' | 'name'>; entries: EipEntry[] }[]) {
-  const phases = upgrades
-    .map(({ stage, entries }) => ({
-      id: stage.id,
-      name: stage.name,
-      entries: entries.filter((entry) => entry.status !== 'complete'),
-    }))
-    .filter((phase) => phase.entries.length > 0);
+type Phase = { stage: Pick<ForkInfo, 'id' | 'name'>; entries: EipEntry[] };
+
+// The full roadmap retains phases with zero pending labels to show their scope.
+export function pendingByPhase(upgrades: Phase[]) {
+  const phases = upgrades.map(({ stage, entries }) => ({
+    id: stage.id,
+    name: stage.name,
+    entries: entries.filter((entry) => entry.status !== 'complete'),
+  }));
   return { phases, total: phases.reduce((sum, phase) => sum + phase.entries.length, 0) };
+}
+
+export function openWorkByUpgrade(upgrades: Phase[]) {
+  const { phases, total } = pendingByPhase(upgrades);
+  return { phases: phases.filter((phase) => phase.entries.length > 0), total };
 }
 
 export function filterEntries(entries: EipEntry[], filters: Filters) {

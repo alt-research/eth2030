@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EIPS } from '../src/data/eips.ts';
-import { allEntries, filterEntries, openWorkByUpgrade, statusTotals } from '../src/lib/filterEntries.ts';
+import {
+  allEntries,
+  filterEntries,
+  openWorkByUpgrade,
+  pendingByPhase,
+  statusTotals,
+} from '../src/lib/filterEntries.ts';
 
 test('open work keeps the chart order and placement, excluding completed entries and empty upgrades', () => {
   const done = { id: 'done', status: 'complete' };
@@ -20,6 +26,26 @@ test('open work keeps the chart order and placement, excluding completed entries
       { id: 'k', name: 'K*', entries: [planned] },
     ],
   });
+});
+
+test('the roadmap includes zero-count upgrades and counts later proposals separately', () => {
+  const done = { id: 'done', status: 'complete' };
+  const entry = { id: 'entry', status: 'partial' };
+  const proposal = { id: 'proposal', status: 'functional' };
+  const { phases, total } = pendingByPhase([
+    { stage: { id: 'glamsterdam', name: 'Glamsterdam' }, entries: [done] },
+    { stage: { id: 'i', name: 'I*' }, entries: [entry] },
+    { stage: { id: 'longer', name: 'Later proof proposals' }, entries: [proposal] },
+  ]);
+  assert.equal(total, 2);
+  assert.deepEqual(
+    phases.map(({ id, entries }) => [id, entries]),
+    [
+      ['glamsterdam', []],
+      ['i', [entry]],
+      ['longer', [proposal]],
+    ],
+  );
 });
 
 test('empty filters preserve the complete tracker and its order', () => {

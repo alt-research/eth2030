@@ -1,3 +1,21 @@
+## Roadmap hierarchy (2026-12-22)
+
+The roadmap compares six upgrades in a connected list. Each segment
+represents one tracker entry. Expand a row to see its scope, status counts
+and links by layer. The verification section keeps Hegotá's private test
+results and outstanding public release gates visible. Remaining work
+shows 29 upgrade entries and two later proposals before supporting records.
+
+The default page height at 1440px fell from 7,622px to 1,686px. Chrome
+verified all 180 main-content link destinations, the original anchors and
+the order of the 53 linked upgrade entries. Checks covered 64 widths in
+both themes, keyboard and touch, reduced motion, native disclosures without
+JavaScript, and navigation from search, home and EIP details. Automated
+accessibility checks passed on mobile and desktop.
+
+The production build, 13 tests, static export and 425 file references
+passed. The existing EIP-7885 documentation matrix note remains.
+
 ## Floating return link (2026-12-22)
 
 Moved Back to top out of the footer. The arrow stays at the lower right

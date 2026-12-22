@@ -124,6 +124,11 @@ export function SiteHeader({
 
   const go = (href: string) => {
     setSearch(false);
+    // Native fragment navigation also reveals targets inside closed details.
+    if (href.startsWith(`${location.pathname}#`)) {
+      location.assign(href);
+      return;
+    }
     router.push(href);
   };
 

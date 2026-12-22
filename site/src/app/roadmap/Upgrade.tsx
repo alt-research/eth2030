@@ -1,0 +1,172 @@
+import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
+import { LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import {
+  type roadmapStages,
+  type roadmapProgress,
+  roadmapStatuses,
+  roadmapStatusNames,
+  roadmapLayer,
+  groupRoadmapNodes,
+} from '@/lib/roadmap';
+import styles from './upgrade.module.css';
+
+type UpgradeProps = { stage: (typeof roadmapStages)[number] } & ReturnType<typeof roadmapProgress>;
+
+const layers = [
+  ['CL', 'Consensus layer'],
+  ['DL', 'Data layer'],
+  ['EL', 'Execution layer'],
+  ['cross', 'Cross-layer'],
+] as const;
+
+function Entry({ item, name, official }: { item: EipEntry; name: string; official: boolean }) {
+  const tests = item.tests.length ? 'Tests listed' : 'No tests listed';
+  const status = roadmapStatusNames[item.status];
+  return (
+    <Link
+      href={`/eips/${item.id}/`}
+      data-official-core-eip={official ? (item.number ?? undefined) : undefined}
+      className={styles.entry}
+      title={`${item.title} — ${status} · ${item.implementation.length ? 'Code referenced' : 'No code listed'} · ${tests}`}
+    >
+      <span className={styles.name}>{name}</span>
+      <span className={styles.ref}>
+        {item.number ? `EIP-${item.number}` : 'Research'}
+        {item.id === 'eip-8077' && <small>Tentative map</small>}
+      </span>
+      <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
+        {status}
+      </span>
+      <span className={styles.tests}>{tests}</span>
+      <LinkArrow />
+    </Link>
+  );
+}
+
+function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) {
+  const groups = groupRoadmapNodes(entries).map((group) => ({
+    name: group[0].strawmap?.item ?? group[0].title,
+    layer: roadmapLayer(group[0]),
+    entries: group,
+  }));
+  // Keep the unmapped EF node visible and out of tracker totals.
+  if (stage.id === 'hegota') {
+    groups.push({ name: 'cryptography specs in Lean 4', layer: 'CL', entries: [] });
+  }
+  return layers.map(([layer, label]) => {
+    const items = groups.filter((group) => group.layer === layer);
+    if (!items.length) return null;
+    return (
+      <section key={layer} className={styles.layer}>
+        <h3 style={{ color: LAYER_COLORS[layer] }}>{label}</h3>
+        <div>
+          {items.map((group) => {
+            const first = group.entries[0];
+            if (!first)
+              return (
+                <div className={styles.unmapped} key={group.name}>
+                  {group.name} <span>No tracker entry yet</span>
+                </div>
+              );
+            if (group.entries.length === 1)
+              return (
+                <Entry key={first.id} name={group.name} item={first} official={stage.id === 'glamsterdam'} />
+              );
+            return (
+              <details className={styles.group} key={group.name}>
+                <summary>
+                  {group.name} <small>{group.entries.length} entries</small>
+                </summary>
+                {group.entries.map((item) => (
+                  <Entry key={item.id} name={item.title} item={item} official={stage.id === 'glamsterdam'} />
+                ))}
+              </details>
+            );
+          })}
+        </div>
+      </section>
+    );
+  });
+}
+
+export default function Upgrade({ stage, entries, counts, completePercentage }: UpgradeProps) {
+  const official = stage.id === 'glamsterdam';
+  const named = stage.name !== stage.glyph;
+  const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
+  const label =
+    completePercentage === null
+      ? 'No mapped tracker entries'
+      : `${completePercentage}% of ${official ? 'officially scheduled core EIPs' : 'mapped tracker entries'} are labelled complete`;
+
+  return (
+    <details className={styles.upgrade}>
+      <summary>
+        <span className={styles.route}>
+          <b>{stage.glyph}</b>
+        </span>
+        <span className={styles.title}>
+          <strong>{named ? stage.name : stage.heading}</strong>
+          <span>{named ? stage.heading : stage.description}</span>
+        </span>
+        <span
+          className={styles.chart}
+          role="img"
+          aria-label={statuses.map((s) => `${counts[s]} ${roadmapStatusNames[s]}`).join(', ')}
+        >
+          {statuses.map((status) => (
+            <span
+              key={status}
+              title={`${counts[status]} ${roadmapStatusNames[status]}`}
+              style={{
+                flexGrow: counts[status],
+                backgroundColor: STATUS_META[status].color,
+                backgroundSize: `${100 / counts[status]}% 100%`,
+              }}
+            />
+          ))}
+        </span>
+        <span className={styles.fraction} aria-hidden="true">
+          {counts.complete}
+          <span>/{entries.length}</span>
+        </span>
+        <span className={styles.percent} role="img" aria-label={label}>
+          {completePercentage === null ? '—' : `${completePercentage}%`}
+        </span>
+      </summary>
+      <article
+        id={`fork-${stage.id}`}
+        data-scope={official ? 'official-core' : 'project-planning'}
+        aria-label={`${stage.name} entries`}
+      >
+        <header className={styles.context}>
+          <h3>{official ? 'Official EIP-7773 scope' : 'EF Strawmap · Planning'}</h3>
+          <div className={styles.counts}>
+            {statuses.map((s) => (
+              <span key={s} style={{ color: STATUS_META[s].color }}>
+                {counts[s]} {roadmapStatusNames[s]}
+              </span>
+            ))}
+          </div>
+          <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <path d="m10 8 5-5h4l2 2v4l-5 5m-8-4-5 5v4l2 2h4l5-5m-6 0 8-8" />
+            </svg>
+          </a>
+        </header>
+        <p className={styles.description}>
+          <span>{named ? stage.heading : stage.description}</span>
+          {named && stage.description}
+        </p>
+        <LayerList entries={entries} stage={stage} />
+      </article>
+    </details>
+  );
+}

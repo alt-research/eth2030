@@ -12,6 +12,7 @@ from tempfile import TemporaryDirectory, TemporaryFile
 from threading import Event
 import time
 
+import t4_policy
 from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
 
 SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
@@ -122,6 +123,37 @@ def bind(device, lanes, packing, silver=False):
         os.environ.update(before)
 
 
+@contextmanager
+def resident(cpu, profile):
+    """One independent CPU verifier. Never retry or accept a failed exchange."""
+    env = dict(os.environ, RAYON_NUM_THREADS="3", CUDA_VISIBLE_DEVICES="")
+    with ThreadPoolExecutor(1) as io, subprocess.Popen(
+        [cpu, "serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env
+    ) as proc:
+        try:
+            hello = f"LPW1 {profile} {GUESTS[profile]} 36 36 5646 16 cpu leanSPHINCS rate=2 CHK3,VFY3,AGG3"
+            require(io.submit(proc.stdout.readline, 256).result(30) == (hello+"\n").encode(), "wrong CPU verifier")
+            seq = 0
+
+            def exchange(body):
+                proc.stdin.write(struct.pack(">4sII", b"VFY3", seq, len(body))+body)
+                proc.stdin.flush()
+                return proc.stdout.read(16)
+
+            def verify(body):
+                nonlocal seq
+                reply = io.submit(exchange, body).result(30)
+                require(reply == struct.pack(">4sIII", b"OKW1", seq, 0, 0), "CPU verification failed")
+                seq += 1
+
+            yield verify
+            proc.stdin.close()
+            require(proc.wait(timeout=10) == 0 and not proc.stdout.read(1), "invalid verifier shutdown")
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+
+
 def check_silver(cpu, claims, proof):
     # The reference CLI initializes its verifier on each invocation. Keep
     # those independent audit jobs out of the next two-second offer.
@@ -201,6 +233,8 @@ def exercise(args, api, fleet, lab, root, inputs):
                 s.open(args.profile, GUESTS[args.profile], region, "cuda", live=True)
                 group.append(s)
             clients.append(group)
+        verifier = root.parent/"protocols"/args.profile/"cpu/profile-prover"
+        verify = stack.enter_context(resident(verifier, args.profile)) if args.resident else None
         if mixed:
             cpu = root/"xmss/9/cpu/xmss-worker"
             cache = args.home/"records"/("silver-"+fingerprint(cpu))
@@ -218,20 +252,26 @@ def exercise(args, api, fleet, lab, root, inputs):
             if not ready.wait(5):
                 job.result(timeout=1)
                 raise RuntimeError("Silver start")
-        verifier = root.parent/"protocols"/args.profile/"cpu/profile-prover"
         for trial in range(args.rounds):
             for n in args.sizes:
                 records = inputs[:n*api.ROW]
                 if mixed and job.done():
                     job.result()
                 proof, sample = fleet.aggregate(clients, records, time.monotonic()+30)
-                a, b = tmp/"claims", tmp/"proof"
-                a.write_bytes(api.claims(records, args.profile))
-                b.write_bytes(proof)
                 start = time.monotonic()
-                subprocess.run([verifier, "verify", a, b], check=True, stdout=subprocess.DEVNULL, timeout=60)
+                statement = api.claims(records, args.profile)
+                if verify:
+                    verify(api.blob(statement)+proof)
+                else:
+                    a, b = tmp/"claims", tmp/"proof"
+                    a.write_bytes(statement)
+                    b.write_bytes(proof)
+                    subprocess.run([verifier, "verify", a, b], check=True, stdout=subprocess.DEVNULL, timeout=60)
+                verified = time.monotonic()
                 sample.update(n=n, trial=trial, input_sha256=digest(records), proof_sha256=digest(proof),
-                              proof_bytes=len(proof), verify_s=time.monotonic()-start)
+                              proof_bytes=len(proof), verify_s=verified-start)
+                if args.tune_from:
+                    t4_policy.match(sample, args.profile, args.baseline)
                 result.append(sample)
                 print(n, trial, round(sample["return_s"], 4), flush=True)
         if mixed:
@@ -261,7 +301,10 @@ def main():
     p.add_argument("home", type=Path)
     p.add_argument("output", type=Path)
     p.add_argument("--layout", choices=("el", "mixed"), default="mixed")
-    p.add_argument("--lanes", type=int, choices=(1, 2), default=1)
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--lanes", type=int, choices=(1, 2), default=1)
+    group.add_argument("--tune-from", type=Path, help="select v6 lanes from both three-round auto trials")
+    p.add_argument("--resident", action="store_true", help="reuse the pinned CPU VFY3 worker")
     p.add_argument("--profile", choices=GUESTS, default="6")
     p.add_argument("--pack", choices=("auto", "0", "1"), default="auto")
     p.add_argument("--sizes", nargs="+", type=int, choices=SIZES, default=SIZES)
@@ -285,13 +328,23 @@ def main():
     if args.layout == "mixed":
         for kind in ("cpu", "cuda"):
             inventory["silver/"+kind] = fingerprint(root/"xmss/9"/kind/"xmss-worker")
+    identity = dict(devices=devices, service=SERVICE, worker=WORKER, inventory=inventory)
+    sources = {}
+    if args.tune_from:
+        require(args.profile == "6" and args.pack == "auto", "tuning requires automatic v6")
+        args.baseline = t4_policy.reference()
+        require(fingerprint(Path(client.__file__)) == args.baseline["client_sha256"]
+                and fingerprint(Path(cuda_fleet.__file__)) == args.baseline["fleet_sha256"], "wrong P1 client")
+        args.lanes, sources = t4_policy.choose(args.tune_from, args.layout, args.sizes, identity, args.baseline)
+        print("selected", args.lanes, "workers per EL device", flush=True)
     inputs = (home/"records/5718/batch-4096").read_bytes()
     require(len(inputs) == 4096*5718 and len(set(inputs[i:i+72] for i in range(0,len(inputs),5718))) == 4096,
             "expected 4096 distinct public records")
     result, silver, telemetry = observed(args, client, cuda_fleet, lab, root, inputs)
     require(devices == host(), "changed GPU mapping")
     require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")
-    summary = dict(devices=devices, telemetry=telemetry, service=SERVICE, worker=WORKER, inventory=inventory, layout=args.layout, profile=args.profile,
+    summary = dict(**identity, telemetry=telemetry, layout=args.layout, profile=args.profile,
+                   resident=args.resident, calibration=sources,
                    lanes=args.lanes, packing=args.pack, samples=result, silver=silver)
     with args.output.open("x") as f:
         json.dump(summary, f, indent=2)

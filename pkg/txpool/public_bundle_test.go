@@ -9,6 +9,7 @@ import (
 	"testing/synctest"
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
+	"github.com/eth2030/eth2030/core/execution"
 	"github.com/eth2030/eth2030/core/types"
 )
 
@@ -147,5 +148,38 @@ func TestPublicBundleStagingLimits(t *testing.T) {
 	}
 	if _, err = pool.installPrepared(t.Context(), prepared, pool.headGeneration, true); err != nil || pool.Count() != 3 {
 		t.Fatal("exact byte cap", err)
+	}
+}
+
+func TestBundleIndexSharedResourcesMatchFullScan(t *testing.T) {
+	pool, db := mode5Pool(t)
+	first := mode5PoolTx(t, pool, db, 1, 1, false)
+	second := mode5PoolTx(t, pool, db, 2, 2, false)
+	sender := first.FrameSender()
+	shared := types.Address{19: 0x77}
+	db.AddBalance(shared, big.NewInt(1999999))
+	pool.lookup.Add(first)
+	pool.lookup.framePayers[first.Hash()] = shared
+	idx := &bundleIndex{senders: map[types.Address]bool{sender: true}, payers: map[types.Address]bool{shared: true}, bytes: transactionPoolBytes(first)}
+	for _, index := range []*bundleIndex{nil, idx} {
+		pool.stageIndex = index
+		frame := *second.Inner().(*types.FrameTx8141)
+		validation := &execution.FramePrefixValidation{Payer: shared}
+		if err := pool.validateFrameResources8141(&frame, validation, true); !errors.Is(err, ErrInsufficientFunds) {
+			t.Fatal("lost shared reservation", err)
+		}
+		validation.Payer = second.FrameSender()
+		if err := pool.validateFrameResources8141(&frame, validation, true); err != nil {
+			t.Fatal("independent payer", err)
+		}
+		frame.Sender = sender
+		frame.Nonce++
+		if err := pool.validateFrameResources8141(&frame, validation, true); err == nil || !strings.Contains(err.Error(), "one pending") {
+			t.Fatal("duplicate sender", err)
+		}
+		pool.config.MaxBytes = transactionPoolBytes(first)
+		if !pool.fitsBytes(first, sender) {
+			t.Fatal("replacement charged twice")
+		}
 	}
 }

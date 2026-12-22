@@ -15,3 +15,9 @@ export const SITE_URL = `https://${SITE_HOST}/`;
 export const GITHUB_URL = 'https://github.com/alt-research/eth2030';
 export const DOCS_URL = `${GITHUB_URL}/tree/master/docs`;
 export const STRAWMAP_URL = 'https://strawmap.org/';
+
+export const SITE_MENU = [
+  { href: '/roadmap/', label: 'Roadmap' },
+  { href: '/eips/', label: 'EIPs' },
+  { href: '/pq-roadmap/', label: 'PQ notes' },
+] as const;

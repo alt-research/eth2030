@@ -1,3 +1,16 @@
+## Site footer and AltLayer link (2026-12-22)
+
+Rebuilt the shared footer on the twelve-column grid. It groups site
+navigation and development resources, preserves the research notice
+and license, and links the AltLayer wordmark to https://altlayer.io/.
+The original SVG from https://altlayer.io/logo.svg is served locally.
+The header and footer now use the same list of project pages.
+
+The production build and 11 unit tests passed. Export checks verified
+the footer on 158 pages, excluding the existing PQAI redirects. Chrome
+checks covered both themes, keyboard and touch navigation, the AltLayer
+destination, the return link and the compact 404 layout.
+
 ## Terminal copy feedback (2026-12-22)
 
 Added a cut-corner copy icon to each Get Started command. A successful

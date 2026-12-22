@@ -469,12 +469,25 @@ assert.doesNotMatch(framePage, /2D nonces|TXPARAMLOAD \/ TXPARAMSIZE \/ TXPARAMC
 for (const path of ['pkg/bal/spec_test.go', 'pkg/epbs/validation_test.go', 'pkg/focil/heze/heze_test.go', 'pkg/node/frame_8141_integration_test.go', 'pkg/core/execution/frame_8141.go', recordPath, 'pkg/rollup/execute_test.go', 'pkg/crypto/pqc/pubkey_registry.go']) {
   assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), `Missing evidence: ${path}`);
 }
+function checkFooter(html, page) {
+  const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
+  assert.ok(footer, 'Missing footer on ' + page);
+  const altLayer = footer.match(/<a\b[^>]*href="https:\/\/altlayer\.io\/"[^>]*>(.*?)<\/a>/s)?.[1];
+  assert.ok(altLayer?.includes('src="/altlayer.svg"') && altLayer.includes('alt="AltLayer"'),
+    'The AltLayer logo must link to the official site on ' + page);
+  for (const href of ['/terms/', '/privacy/', '#top']) {
+    assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
+  }
+}
+
+assert.ok(existsSync(new URL('../out/altlayer.svg', import.meta.url)), 'Missing AltLayer logo');
 function checkPages(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
     if (entry.isDirectory()) checkPages(path);
     else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8');
+      if (!path.pathname.includes('/out/pqai/')) checkFooter(html, path.pathname);
       assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030/, `Outdated repository link in ${path.pathname}`);
     }
   }

@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Script from 'next/script';
+import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
 import { EIPS } from '@/data/eips';
 import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
@@ -99,21 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <SiteHeader items={items} names={names} github={GITHUB_URL} docs={DOCS_URL} />
         {children}
-        <div className="wrap site-foot">
-          <footer className="foot">
-            <span>ETH2030 is experimental research software. Not production-ready. Use at your own risk. LGPL-3.0 / GPL-3.0.</span>
-            <nav aria-label="Elsewhere">
-              <Link href="/roadmap/">Roadmap</Link>
-              <Link href="/eips/">EIPs</Link>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">Docs</a>
-              <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noopener noreferrer">Issues</a>
-              <Link href="/terms">Terms</Link>
-              <Link href="/privacy">Privacy</Link>
-              <a href="#top">Back to top ↑</a>
-            </nav>
-          </footer>
-        </div>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -40,8 +40,8 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <Hero />
-      <FeaturesGrid />
       <RoadmapTimeline />
+      <FeaturesGrid />
       <GettingStarted />
     </main>
   );

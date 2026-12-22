@@ -1,16 +1,13 @@
-import type { ReactNode } from 'react';
-
-interface SectionHeadingProps {
+type SectionHeadingProps = {
+  number: string;
   title: string;
-  subtitle?: ReactNode;
-}
+};
 
-/** Left-aligned section head, as on the trackers. */
-export default function SectionHeading({ title, subtitle }: SectionHeadingProps) {
+export default function SectionHeading({ number, title }: SectionHeadingProps) {
   return (
-    <div className="sh">
-      <h2>{title}</h2>
-      {subtitle && <p>{subtitle}</p>}
-    </div>
+    <h2 className="home-heading display">
+      <span aria-hidden="true">{number}</span>
+      {title}
+    </h2>
   );
 }

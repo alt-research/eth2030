@@ -1,25 +1,12 @@
 /* Shared editorial layouts for short research notes and longer evidence records. */
-.studies article, .scope, .setup {
-  display:grid;
-  grid-template-columns:var(--grid);
-  border-top:1px solid var(--line);
-}
-.studies article { padding-block:clamp(1.5rem,2.25vw,2rem); align-items:start }
-.studies article:last-child { border-bottom:1px solid var(--line) }
-.studies header, .scope > div:first-child { grid-column:span 4; padding-right:var(--inset) }
-.studies header .mono { color:var(--accent); margin-bottom:.55rem }
-.studies h3, .report > h3, .report > h2, .scope h3, .report h3.text-lg {
+.scope, .setup { display:grid; grid-template-columns:var(--grid) }
+.scope > div:first-child { grid-column:span 4; padding-right:var(--inset) }
+.report > h3, .report > h2, .scope h3, .report h3.text-lg {
   font:700 clamp(1.65rem,2.35vw,2rem)/1.05 var(--display);
   text-transform:uppercase;
 }
-.studies header + div { grid-column:span 6; padding-right:var(--inset) }
-.studies .sources { grid-column:span 2; display:grid; gap:.6rem; padding-left:var(--inset); border-left:1px solid var(--line); font:.85rem/1.4 var(--mono) }
 .sources a::after { content:' ↗' }
-.copy > p, .studies article p:not(.mono) { color:var(--fg-2); line-height:1.6; font-size:.96rem }
-.studies .mono { line-height:1.6 }
-.studies article p + p:not(.mono) { color:var(--fg-3); font-size:.91rem }
-.studies article p:last-child { text-wrap:pretty }
-.research .copy > p { max-width:94ch }
+.copy > p { color:var(--fg-2); line-height:1.6; font-size:.96rem }
 .report[data-hegota-group-e] { border-top:2px solid var(--fg); margin-top:var(--space) }
 .report [data-hegota-release] { border-left:3px solid var(--signal); background:var(--panel) }
 .report [data-hegota-release] h4 { font-size:1.125rem }
@@ -38,8 +25,23 @@
 .disclosure[open] > summary::after { content:'−' }
 .disclosure > .report { margin:0; border-bottom:0 }
 summary:hover { color:var(--result) }
-.setup { border-bottom:1px solid var(--line) }
-.setup > div:last-child { grid-column:span 4; grid-row:1; margin:0; padding:var(--inset) var(--inset) 1rem 0; line-height:1.6; font-size:.96rem }
+.setup { border:1px solid var(--line-2) }
+.setup header {
+  grid-column:span 4;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:start;
+  gap:1.5rem;
+  padding:var(--inset);
+  background:var(--yellow);
+  color:var(--carbon);
+}
+.setup header p { line-height:1.45; max-width:32ch; text-wrap:pretty }
+.setup header a { font-weight:600; text-decoration:underline; text-underline-offset:.2rem }
+.setup header a:hover { text-decoration-thickness:2px }
+.setup header a:focus-visible { outline-color:currentColor }
 .terminal { grid-column:5/-1; background:var(--panel); font:.9rem/1.65 var(--mono); padding-inline:var(--inset) }
 .command { display:flex; justify-content:space-between; align-items:start; gap:.75rem; padding-block:1rem }
 .command + .command { border-top:1px solid var(--line) }
@@ -51,10 +53,17 @@ summary:hover { color:var(--result) }
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .metrics > div { padding:.8rem }
   .sources a { min-height:2.75rem; display:inline-flex; align-items:center; gap:.25rem }
-  .studies article,.scope,.setup { display:block }
-  .studies header + div { padding:0; margin-top:1rem }
-  .studies .sources,.scope > div + div { padding:0; border:0; margin-top:1rem }
-  .studies .sources { display:flex; gap:1.3rem; flex-wrap:wrap }
+  .scope, .setup { display:block }
+  .scope > div + div { padding:0; border:0; margin-top:1rem }
+  .setup header { gap:.85rem }
+  .setup header p { max-width:45ch }
+  .setup header a { min-height:2.75rem; display:flex; gap:.3rem; align-items:center }
+}
+@media(max-width:600px){
+  .command { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem .8rem; align-items:center; padding-block:.8rem 1rem }
+  .command > div { display:contents }
+  .command button { grid-area:1/2; min-width:4.5rem }
+  .command code { grid-column:1/-1 }
 }
 .page-heading {
   display:grid;

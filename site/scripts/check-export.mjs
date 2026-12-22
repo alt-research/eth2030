@@ -355,7 +355,20 @@ function sectionById(html, id) {
   throw new Error(`Unclosed section ${id}`);
 }
 const homepageRoadmap = sectionById(home, 'roadmap');
-assert.ok(homepageRoadmap, 'Homepage roadmap section is missing');
+const homepageStudies = sectionById(home, 'features');
+const homepageSetup = sectionById(home, 'getting-started');
+assert.ok(home.indexOf(homepageRoadmap) < home.indexOf(homepageStudies) && home.indexOf(homepageStudies) < home.indexOf(homepageSetup),
+  'Homepage should lead with upgrade progress, followed by research and setup');
+assert.doesNotMatch(homepageRoadmap + homepageStudies, /<details\b[^>]*\sopen\b/, 'Secondary information should start collapsed');
+assert.match(homepageRoadmap, /<summary>.*?Scope and verification.*?Public release gates remain open.*?<\/summary>/);
+const studies = [...homepageStudies.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)].map(match => match[1]);
+for (const number of [7928, 7732, 7805, 8141, 8079]) {
+  const study = studies.find(html => html.split('</summary>')[0].includes(`EIP-${number}`));
+  assert.ok(study, `Missing expandable EIP-${number} research summary`);
+  assert.ok(study.includes(`href="https://eips.ethereum.org/EIPS/eip-${number}"`));
+  assert.match(study, /<a [^>]*href="[^"]+">Source<\/a>/);
+  assert.match(study, /<a [^>]*href="[^"]+">Tests<\/a>/);
+}
 assert.match(home, /November 2, 2026/);
 assert.match(home, /Signed Gloas route qualified/);
 assert.match(home, /PR 127 retires unsupported legacy Builder Engine extensions/);
@@ -381,7 +394,7 @@ assert.match(home, /href="\/eips\/"[^>]*>EIP Progress Tracker/);
 assert.match(homepageRoadmap, /href="\/roadmap\/"/);
 assert.doesNotMatch(homepageRoadmap, /data-status="complete"/, 'Homepage work list contains a complete entry');
 for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
-  assert.ok(homepageRoadmap.includes(`href="/roadmap/#fork-${fork}"`), `Missing homepage link for ${fork}`);
+  assert.equal(home.split(`href="/roadmap/#fork-${fork}"`).length - 1, 1, `Expected one homepage link for ${fork}`);
   assert.ok(homepageRoadmap.includes(`data-phase="${fork}"`), `Missing homepage card for ${fork}`);
   assert.ok(roadmap.includes(`id="fork-${fork}"`), `Missing roadmap detail card for ${fork}`);
   assert.ok(tracker.includes(`id="fork-${fork}"`), `Missing tracker section for ${fork}`);

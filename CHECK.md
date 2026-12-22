@@ -1,8 +1,8 @@
 ## 2026-12-22: Homepage reading order
 
-- [ ] Measure the current page and consolidate the repeated upgrade summaries.
-- [ ] Separate progress, research and setup visually. Keep limitations visible and evidence accessible.
-- [ ] Verify default and expanded views, links, copy actions, responsive layouts and the site build.
+- [x] Measure the current page and consolidate the repeated upgrade summaries.
+- [x] Separate progress, research and setup visually. Keep limitations visible and evidence accessible.
+- [x] Verify default and expanded views, links, copy actions, responsive layouts and the site build.
 
 ## 2026-12-21: Route-by-route site review
 

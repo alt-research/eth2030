@@ -1,87 +1,111 @@
+import Link from 'next/link';
 import SectionHeading from '@/components/ui/SectionHeading';
 import { evidence, developmentSnapshot } from '@/lib/data';
 import { GITHUB_URL } from '@/lib/constants';
+import styles from './FeaturesGrid.module.css';
 
 const revision = developmentSnapshot.revision;
-const base = GITHUB_URL;
+
+function ResearchDiagram() {
+  return (
+    <svg
+      className={styles.diagram}
+      viewBox="0 0 320 172"
+      fill="none"
+      stroke="currentColor"
+      aria-hidden="true"
+    >
+      <defs>
+        <g id="research-plane">
+          <path d="M160 8 270 52 160 96 50 52Z" fill="var(--cyan)" strokeWidth="1.5" />
+          {Array.from({ length: 9 }, (_, i) => (
+            <path
+              key={i}
+              d={`M${61 + i * 11} ${48 - i * 4}l110 44 M${259 - i * 11} ${48 - i * 4}l-110 44`}
+              strokeOpacity=".44"
+              strokeWidth=".7"
+            />
+          ))}
+        </g>
+      </defs>
+      <path
+        d="M160 0v172M50 29v110m220 0V29M6 52h308M6 120h308"
+        strokeDasharray="2 4"
+        strokeOpacity=".65"
+      />
+      {[68, 34, 0].map((offset) => (
+        <g key={offset} transform={`translate(0 ${offset})`}>
+          <use href="#research-plane" />
+          <path d="M50 52v5l110 44 110-44v-5L160 96Z" fill="currentColor" />
+        </g>
+      ))}
+      <path d="m160 30 55 22-55 22-55-22Z" fill="currentColor" />
+      <path d="m160 40 30 12-30 12-30-12Z" stroke="var(--cyan)" strokeWidth="2" />
+      <path d="M18 15h51l92 37m142 101h-61l-55-22" strokeWidth="1.6" />
+      <path d="M14 11h8v8h-8zm285 138h8v8h-8z" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function FeaturesGrid() {
   return (
-    <section id="features" className="research">
-      <SectionHeading
-        title="Research you can inspect"
-        subtitle="Selected code and tests, with the limits of this review"
-      />
-      <div className="copy">
-        <p className="text-eth-text/80 text-sm leading-7 mb-8">
-          ETH2030 is an experimental execution client and research codebase. Sources use the stated review
-          revision where shown; other links are pinned to merged revision{' '}
-          <a className="text-eth-teal underline" href={`${base}/commit/${revision}`}>
-            {revision.slice(0, 7)}
-          </a>
-          . The {developmentSnapshot.date} update records the merged Glamsterdam development target and its
-          final source-specific qualification. Later-fork work and production acceptance remain tracked
-          separately.
-        </p>
-        <div className="studies">
-          {evidence.map((item) => (
-            <article key={item.eip}>
-              <header>
-                <p className="mono">{item.qualification}</p>
-                <h3>{item.title}</h3>
-              </header>
-              <div>
-                <p className="text-sm text-eth-text/80 leading-6">{item.summary}</p>
-                <p className="text-sm text-eth-dim leading-6 mt-3">{item.limit}</p>
-                {item.revision && (
-                  <p className="mt-3 text-xs text-eth-dim">
-                    Review source {item.revision.slice(0, 8)} · source-specific evidence
-                  </p>
-                )}
-              </div>
-              <div className="sources">
+    <section id="features" className={styles.research}>
+      <header className={styles.cover}>
+        <SectionHeading number="02" title="Protocol research" />
+        <ResearchDiagram />
+        <Link href="/pq-roadmap/">
+          Post-quantum research notes <span aria-hidden="true">↗</span>
+        </Link>
+      </header>
+      <div className={styles.studies}>
+        {evidence.map((item) => (
+          <details key={item.eip} className="disclosure">
+            <summary>
+              <span className={styles.spec}>{item.spec}</span>
+              <span>{item.title}</span>
+            </summary>
+            <div className={styles.paper}>
+              <strong>{item.qualification}</strong>
+              <p>{item.summary}</p>
+              <p>{item.limit}</p>
+              {item.revision && (
+                <small>Review source {item.revision.slice(0, 8)} · source-specific evidence</small>
+              )}
+              <div className={`copy sources ${styles.links}`}>
+                <a href={`https://eips.ethereum.org/EIPS/eip-${item.eip}`}>Specification</a>
                 <a
-                  className="text-eth-purple underline"
-                  href={`https://eips.ethereum.org/EIPS/eip-${item.eip}`}
-                >
-                  {item.spec}
-                </a>
-                <a
-                  className="text-eth-teal underline"
-                  href={`${base}/${item.code.endsWith('.go') ? 'blob' : 'tree'}/${item.revision ?? revision}/${item.code}`}
+                  href={`${GITHUB_URL}/${item.code.endsWith('.go') ? 'blob' : 'tree'}/${item.revision ?? revision}/${item.code}`}
                 >
                   Source
                 </a>
-                <a
-                  className="text-eth-teal underline"
-                  href={`${base}/blob/${item.revision ?? revision}/${item.test}`}
-                >
-                  Tests
-                </a>
+                <a href={`${GITHUB_URL}/blob/${item.revision ?? revision}/${item.test}`}>Tests</a>
               </div>
-            </article>
-          ))}
-        </div>
-        <p className="mt-8 text-sm text-eth-text/80 leading-7">
-          Independent Geth full/snap late join, authenticated moving-pivot recovery, original-datadir restart
-          and historical state/BAL readback have retained qualification evidence. Longer-duration operation,
-          storage growth and production-scale interoperability remain open. The opt-in 3SF/PQ observer does
-          not replace the external consensus client.{' '}
-          <a className="text-eth-teal underline" href={`${base}/blob/${revision}/docs/track3-node.md`}>
-            Node sync details
-          </a>{' '}
-          ·{' '}
-          <a
-            className="text-eth-teal underline"
-            href={`${base}/blob/${revision}/docs/track3-remaining-acceptance.md`}
-          >
-            Remaining acceptance tests
-          </a>
-        </p>
-        <p className="mt-8 text-sm text-eth-dim leading-7">
-          Unit tests exercise specific code paths; they do not establish protocol conformance, security or
-          cross-client interoperability. The roadmap is broader than the areas reviewed here.
-        </p>
+            </div>
+          </details>
+        ))}
+        <details className={`disclosure ${styles.notes}`}>
+          <summary>Review sources and node sync</summary>
+          <div className={`copy ${styles.paper}`}>
+            <p>
+              Sources use the listed review revision or the merged revision{' '}
+              <a href={`${GITHUB_URL}/commit/${revision}`}>{revision.slice(0, 7)}</a>. The{' '}
+              {developmentSnapshot.date} review covers the merged Glamsterdam development target. Unit tests
+              alone cannot establish protocol conformance, security or cross-client interoperability.
+            </p>
+            <p>
+              Independent Geth full/snap late join, authenticated moving-pivot recovery, original-datadir
+              restart and historical state/BAL readback have retained qualification evidence.
+              Longer-duration operation, storage growth and production-scale interoperability remain open.
+              The opt-in 3SF/PQ observer does not replace the external consensus client.
+            </p>
+            <div className={`sources ${styles.links}`}>
+              <a href={`${GITHUB_URL}/blob/${revision}/docs/track3-node.md`}>Node sync details</a>
+              <a href={`${GITHUB_URL}/blob/${revision}/docs/track3-remaining-acceptance.md`}>
+                Remaining acceptance tests
+              </a>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
   );

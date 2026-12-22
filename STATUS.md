@@ -1,3 +1,19 @@
+## Homepage reading order (2026-12-22)
+
+Combined the two upgrade summaries into one chart directly below the hero.
+The homepage now leads with ETH2030's Glamsterdam completion count, then
+research topics and setup commands. Verification reports and research
+details start collapsed. Release limitations remain visible. The original
+homepage link destinations and project data are unchanged.
+
+Chrome measured 2,030 px of page height at 1,440 px wide (previously 6,828)
+and 3,038 px at 390 px wide (previously 12,873). Checked 23 widths in both
+themes with disclosures closed and open. No overflow was detected. Tested
+keyboard and simulated touch, copy actions and links into collapsed reports.
+Automated accessibility checks passed on the homepage and eight other routes.
+The Node 22 production build, five unit tests, updated export checks and 425
+file references passed. The existing EIP-7885 documentation matrix note remains.
+
 ## ETH2030 page-by-page visual review (2026-12-21)
 
 Reviewed the homepage, roadmap, tracker, 93 EIP pages, 56 feature pages,

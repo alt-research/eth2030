@@ -1,22 +1,21 @@
 import SectionHeading from '@/components/ui/SectionHeading';
 import TerminalBlock from '@/components/ui/TerminalBlock';
+import { DOCS_URL } from '@/lib/constants';
 import { gettingStartedCommands } from '@/lib/data';
 
 export default function GettingStarted() {
   return (
-    <section id="getting-started" className="getting-started">
-      <SectionHeading
-        title="Getting Started"
-        subtitle="Build and explore the code"
-      />
-
-      <div className="setup">
-        <TerminalBlock commands={gettingStartedCommands} />
-
-        <div className="mt-6 text-sm text-eth-dim">
-          Requires Go 1.26.8+. Running an Ethereum node also requires a compatible consensus client; see the project documentation for configuration and current limitations.
-        </div>
-      </div>
+    <section id="getting-started" className="setup">
+      <header className="stripes">
+        <SectionHeading number="03" title="Get started" />
+        <p>
+          Build with <strong>Go 1.26.8+</strong>. To run a node, connect a compatible consensus client.
+        </p>
+        <a href={DOCS_URL}>
+          Setup documentation <span aria-hidden="true">↗</span>
+        </a>
+      </header>
+      <TerminalBlock commands={gettingStartedCommands} />
     </section>
   );
 }

@@ -1,3 +1,7 @@
+## Public8288 RC3 private corpus (2026-12-22)
+
+The [deployment guide](docs/operations/public8288-rc3.en.md#copy-the-private-rc3-files) now stages the original T4 archive with a fixed 32,768-user Mode 1 corpus and a checksum file. The [verification record](docs/reviews/rc3-corpus/STATUS.md) covers 2,048 CPU proof checks, transaction and wrapper reconstruction, paired CUDA recovery and handoff, and local copy tests on T4. Cross-host chain acceptance remains open. The release tags, runtime, original inventory and signing history are unchanged.
+
 ## Public8288 deployment after the RC3 merges (2026-12-22)
 
 [Deployment instructions](docs/operations/public8288-rc3.en.md) now distinguish the release tags from the merged branches. Verified all 13 source tags, the operations tag and the published inventory against the original RC3 pins. The single-host full-block trial and the later Silver campaign have different GPU assignments. No runtime or signing state changed. The [GPU rebuild report](docs/reviews/rc3-source/STATUS.md) identifies the missing service history and records a byte-identical RC3 archive from the combined sources.

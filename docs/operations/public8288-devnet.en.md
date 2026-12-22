@@ -1,6 +1,6 @@
 # Deploy a new Public8288 devnet
 
-**For a new deployment, follow the [RC3 single-host guide](public8288-rc3.en.md).** The [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) supplies the [inventory](public8288-v6-20261222-rc3.json). Use the privately distributed T4 archive or [reproduce its exact bytes from the combined GPU source](public8288-rc3.en.md#rebuild-the-archive-from-the-combined-source). Use the release tags after merging [eth2030 #217](https://github.com/alt-research/eth2030/pull/217) and [leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28). Both merges preserve the release pins.
+**For a new deployment, follow the [RC3 single-host guide](public8288-rc3.en.md).** The [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) supplies the [inventory](public8288-v6-20261222-rc3.json). [Copy the verified archive and the 32,768-user corpus](public8288-rc3.en.md#copy-the-private-rc3-files) from the authorized T4 host. The merged [GPU source](https://github.com/alt-research/leanVM-gpu/pull/29) also supports [rebuilding the archive](public8288-rc3.en.md#rebuild-the-archive-from-the-combined-source). Preserve the RC3 runtime tags.
 
 Start two ELs with Lighthouse and validator clients on the CPU host. Use GPUs 0 and 1 for the paired Builders and add GPU 2 for full blocks. The separate Silver campaign uses GPU 3 with the paired Builders. See [which GPUs to sample](public8288-rc3.en.md#gpu-assignment-and-evidence) before collecting any evidence.
 

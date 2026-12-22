@@ -1,6 +1,8 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
-**Private rehearsal only.** Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). Use the [private copy instructions](#copy-the-private-rc3-files) after verifying the source tags. The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. A full cross-host run with both execution clients, Lighthouse and the validator clients is still pending. Public admission remains closed.
+**Use the [RC3 operator guide](public8288-rc3-operator.en.md) for a persistent network.** Provision new hosts with Sections 1–4. For a running network, keep the existing deployment in place. Section 5 is a finite qualification workload. It shuts down the ELs, BNs and VCs on exit. The persistent deployment uses the same pinned binaries and two paired GPU lanes. It has its own genesis, funding, signing history and service lifecycle.
+
+Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). Use the [private copy instructions](#copy-the-private-rc3-files) after verifying the source tags. The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. The operators reported successful live recovery and Mode 1 admission timeouts on two client machines. Full-block qualification remains open. Commission the network with public access closed until the external checks and release approval are complete.
 
 ## Release tags after the merges
 
@@ -103,7 +105,7 @@ cd "$SRC/eth2030"
 
 ### Copy the private RC3 files
 
-**Use this path for the rehearsal.** The release operator has staged the tested archive, `groups.jsonl` and `SHA256SUMS` together in `$HOME/p0-t4/public8288-v6-20261222-rc3/handoff/` on the source T4 host. These three files are private. Copy only the files listed below. Keep the preparation grants, keys, signer state and intermediate files on the source machine.
+**Copy the runtime archive for both deployment types.** Only the finite rehearsal needs the client corpus and its checksum file. The release operator has staged the tested archive, `groups.jsonl` and `SHA256SUMS` together in `$HOME/p0-t4/public8288-v6-20261222-rc3/handoff/` on the source T4 host. These three files are private. Copy only the files listed below. Keep the preparation grants, keys, signer state and intermediate files on the source machine.
 
 The [verification record](../reviews/rc3-corpus/STATUS.md) covers all 2,048 Mode 1 groups and 32,768 distinct test users. The uncompressed JSONL file has **473,684,678 bytes**. Keep its exact order, encoding and final newline. The inventory's `historical_only.rc1_sha256` entry describes an older corpus.
 
@@ -113,7 +115,7 @@ The [verification record](../reviews/rc3-corpus/STATUS.md) covers all 2,048 Mode
 | `SHA256SUMS` | `d9e041e98c8eb9c9383b0c974093e02fb944d5eb8f2c09e80ace06738c06495d` |
 | `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` | `ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41` |
 
-Run the following block in the section 1 Bash shell on **each destination**. It assumes rsync, a writable `/srv/artifacts` and an SSH alias called `t4` for the authorized source account. If the new VMs lack direct access, have the operator stage the three private files over a trusted channel and set `RC3_SOURCE` to that local directory instead. Use a fresh destination. Resume interrupted rsync commands in the same private staging directory. Keep the digest checks enabled.
+Run the following block in the section 1 Bash shell on **each destination**. It assumes rsync, a writable `/srv/artifacts` and an SSH alias called `t4` for the authorized source account. If the new VMs lack direct access, have the operator stage the required files over a trusted channel and set `RC3_SOURCE` to that local directory instead. Use a fresh destination. Resume interrupted rsync commands in the same private staging directory. Keep the digest checks enabled.
 
 ```bash
 export RC3_SOURCE="${RC3_SOURCE:-t4:p0-t4/$RC/handoff}"
@@ -126,7 +128,7 @@ printf '%s  %s\n' ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c
 ln -T "$HANDOFF/$ARCHIVE_NAME" "/srv/artifacts/$ARCHIVE_NAME"
 ```
 
-Run this additional block **on the client host only**. Verify the checksum file against the published digest before using it. The GPU host only needs the archive.
+For the finite rehearsal, run this additional block **on the client host only**. For a persistent network, skip to [archive installation](#install-the-archive-on-both-hosts). Verify the checksum file against the published digest before using it. The GPU host only needs the archive.
 
 ```bash
 export GROUPS_SHA256=30a0d9f7e81747913317a8b6bcbf22efece3c883d3896fb660598b30d21c30f6
@@ -137,11 +139,11 @@ rsync -t --partial --progress "$RC3_SOURCE/groups.jsonl" "$HANDOFF/"
 test "$(wc -l < "$HANDOFF/groups.jsonl")" -eq 2048
 ```
 
-Continue with [Install the archive on both hosts](#install-the-archive-on-both-hosts). The supplied corpus requires no preparation lanes on either destination. The client still needs its own disposable tenant identities, verifier package and fresh Mode 0 input.
+Continue with [Install the archive on both hosts](#install-the-archive-on-both-hosts). The supplied corpus requires no preparation lanes on either destination. The rehearsal client still needs its own disposable tenant identities, verifier package and fresh Mode 0 input.
 
 ### Rebuild the archive from the combined source
 
-Skip this subsection if you copied the archive. A rebuild still requires the client corpus from the private handoff. GitHub source archives omit the required Git objects. Use an isolated Linux amd64 build account on matching hardware. The reference system used Ubuntu 24.04, a 32-vCPU Intel Xeon, Tesla T4, Ubuntu 620-server drivers, CUDA 12.8.93, Rust 1.100.1 with rustup LLVM tools, Python 3.12, GNU tar 1.35 and gzip 1.12. Keep the existing NVIDIA driver. The pinned CUDA source, CPU controls and v7 comparison build require the staged Git objects from section 1. Provide Cargo dependencies and network access to the pinned upstream v6 source or prepopulate the bare `target/protocols/sources.git` cache in the new worktree.
+Skip this subsection if you copied the archive. For a finite rehearsal, a rebuild still requires the client corpus from the private handoff. GitHub source archives omit the required Git objects. Use an isolated Linux amd64 build account on matching hardware. The reference system used Ubuntu 24.04, a 32-vCPU Intel Xeon, Tesla T4, Ubuntu 620-server drivers, CUDA 12.8.93, Rust 1.100.1 with rustup LLVM tools, Python 3.12, GNU tar 1.35 and gzip 1.12. Keep the existing NVIDIA driver. The pinned CUDA source, CPU controls and v7 comparison build require the staged Git objects from section 1. Provide Cargo dependencies and network access to the pinned upstream v6 source or prepopulate the bare `target/protocols/sources.git` cache in the new worktree.
 
 Rust records absolute source paths in these binaries. Use the build home required by the private recipe. It creates four exclusive staging directories, refuses existing paths and removes only its own temporary sources. Run one rebuild at a time on an idle machine. Do not build in a running deployment. A different compilation path or CPU can change the digest even when all proofs verify.
 
@@ -175,7 +177,7 @@ The recipe builds the coordinator, Sidecar and v6 CUDA prover from the combined 
 
 ### Install the archive on both hosts
 
-If you rebuilt the archive, transfer it through a private channel to `/srv/artifacts/` on each host. On the client, set the three variables from the first copy block, create the handoff directory, place a copy of the verified archive there and run the client-only copy block for the two remaining files. Use `/srv/artifacts/public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` as the destination. Keep RC2 files and existing deployments intact.
+If you rebuilt the archive, transfer it through a private channel to `/srv/artifacts/` on each host. For a finite rehearsal only, set the three variables on the client from the first copy block, create the handoff directory, place a copy of the verified archive there and run the client-only copy block for the two remaining files. Use `/srv/artifacts/public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` as the destination. Keep RC2 files and existing deployments intact.
 
 The inventory digest is `7a857d5f29d8b7a53b6f7c31e187d59bcc79fb8409e91c28cbf3cb6c0f8b162b`. The private archive digest is `ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41`. Both use SHA-256. The next step checks the archive digest and all eleven extracted files before preparing the four-file policy bundle.
 
@@ -265,13 +267,23 @@ go test -mod=readonly -count=1 ./node -run Public8288
 (cd "$DEV" && python3 -B -m unittest discover)
 ```
 
-Create disposable mTLS identities only for this rehearsal. Keep client private keys and the admission directory on the client.
+**Existing deployments** keep their original identities, plan and admission state. Skip the rest of this section when restoring services.
+
+**New persistent networks** need operator-controlled credentials in `$RUN/tls/{alpha,beta,server}` with the same layout and server name (`aggregator.test`) as the plan expects. Keep client private keys and the admission directory on the client.
+
+**Private rehearsals only** can create disposable identities in a fresh run directory with this block.
 
 ```bash
 cd "$RUN"
 bash "$SERVICE/services/test-identity.sh" tls multi
 mv tls/client tls/alpha
 mv tls/client2 tls/beta
+```
+
+For either new deployment, generate the tenant plan once with the selected identities.
+
+```bash
+cd "$RUN"
 export S3_TENANT_PLAN="$RUN/plan" S3_TENANT_TLS="$RUN/tls"
 python3 - "$DEV/tenants.example.json" <<'PY'
 import hashlib, json, os, secrets, ssl, sys
@@ -382,6 +394,8 @@ PY
 
 ## 5. Check the short rehearsal
 
+**Skip this section for a persistent network.** Continue with [operator startup](public8288-rc3-operator.en.md#1-keep-the-infrastructure-running). No batch-count parameter keeps the test launcher alive. The signed qualification corpus is separate from live operator funding.
+
 On the client host, copy the pinned Mode 1 corpus into the fresh run directory. The exclusive copy fails if a previous run already has a corpus. Verify the copied bytes before extracting the first 64 groups for recovery and the first 256 for full blocks. Preserve the full 2,048 groups for all three later trials. Keep the trial grants unchanged.
 
 Run live recovery against idle lanes with the Go toolchain and its dependencies available. The [offline verification instructions](../reviews/rc3-corpus/STATUS.md) describe how to repeat the complete CPU audit without contacting the service.
@@ -460,6 +474,8 @@ mv "$RUN/pair.tmp" "$RUN/full-inventories.json"
 Require four consecutive 1,024-transaction blocks per mode, positive proof savings, successful peer receipts, waits at most 12 seconds, final Builder calls at most 5 seconds and two advancing finalized checkpoints. Record preparation separately. Keep the complete logs, VC databases and all signing histories. A short pass cannot establish sustained finality.
 
 ## 6. Shutdown and next gate
+
+**Skip the shutdown commands below on any host serving a persistent network.** Only stop infrastructure dedicated to a finished rehearsal. Keep lanes 0 and 1, the tunnel and the four paired Sidecars running if the operator network depends on them. For a chain shutdown, follow [the controlled stop procedure](public8288-rc3-operator.en.md#6-controlled-stop).
 
 After the harness closes, preserve the evidence and credentials under restricted access. Stop the relays on the client host.
 

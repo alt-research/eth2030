@@ -1,3 +1,15 @@
+## Terminal copy feedback (2026-12-22)
+
+Added a cut-corner copy icon to each Get Started command. A successful
+clipboard write draws a check on cyan and shows “Copied” for 2.2 seconds.
+Repeated clicks restart the feedback. Reduced motion skips the animation,
+and failed writes keep the manual copy prompt.
+
+The production build, export checks and 11 unit tests passed. Chrome
+verified all three commands, keyboard and touch input, repeat clicks,
+out-of-order results, denied access and reduced motion. The terminal
+fit at 23 widths in both themes without shifting the buttons.
+
 ## Site link arrows (2026-12-22)
 
 Replaced the north-east arrow glyph with a shared SVG. Its square tail

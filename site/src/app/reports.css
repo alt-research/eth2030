@@ -28,12 +28,35 @@ summary:hover { color:var(--result) }
 .terminal { background:#16151a; color:#f5f3ef; width:min(100%,47rem); font:.92rem/1.65 var(--mono); padding:.25rem var(--inset); box-shadow:6px 6px 0 #19181e40 }
 .command { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding-block:1rem }
 .command + .command { border-top:1px solid #454047 }
-.command p { font-size:.82rem; color:#c2bbc6 }
+.command p { font-size:.82rem; color:#c2bbc6; text-wrap:balance }
 .command code { color:#77f7ec; user-select:all }
 .command code::before { content:'$ '; color:#aaa5ae; user-select:none }
-.command button { flex:none; min-width:5rem; max-width:6.5rem; font:500 .8rem/1.25 var(--sans); border-color:#79727e }
+.command button {
+  flex:none;
+  width:6rem;
+  padding:0 .45rem;
+  gap:.45rem;
+  font:600 .83rem/1.2 var(--sans);
+  border-color:#79727e;
+}
+.command button svg { width:1rem; height:1rem; flex:none }
 .command button:hover { background:#312c32; color:#77f7ec }
 .command button:focus-visible { outline-color:#77f7ec }
+.command button[data-copied='true'] {
+  color:#16151a;
+  background:#77f7ec;
+  border-color:#77f7ec;
+  transition:none;
+}
+.command button[data-copied='false'] { font:500 .78rem/1.1 var(--sans); text-wrap:balance }
+@media(prefers-reduced-motion:no-preference) {
+  .command button svg { transition:transform .14s var(--ease) }
+  .command button:active svg { transform:scale(.85) }
+  .command .copy-check { stroke-dasharray:1; animation:draw-check .26s ease-out }
+  .command button[data-copied='true'] span { animation:copy-label .2s var(--ease) }
+}
+@keyframes draw-check { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes copy-label { from { opacity:0; transform:translateY(4px) } }
 @media(max-width:840px) {
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .metrics > div { padding:.8rem }
@@ -45,7 +68,7 @@ summary:hover { color:var(--result) }
   .terminal { font-size:.86rem }
   .command { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem .8rem; align-items:center; padding-block:.8rem 1rem }
   .command > div { display:contents }
-  .command button { grid-area:1/2; min-width:4.5rem }
+  .command button { grid-area:1/2; width:5.5rem }
   .command code { grid-column:1/-1 }
 }
 .page-heading {

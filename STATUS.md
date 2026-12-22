@@ -2,6 +2,8 @@
 
 The opt-in [sender](docs/operations/public8288-rc3-sender.en.md) prepares one encrypted successor concurrently with receipt collection. The previous serial sender waited for both ELs before starting another proof, missing the paired Builder age threshold and often taking three 4-second slots. The new schedule retains the dual-EL confirmation barrier. Sender race tests, Linux build and client-side native tests passed. Release tags, manifest, nodes and signing history are unchanged.
 
+[T4 follow-up and per-group evidence](docs/reviews/rc3-sender/public-01-cadence.md) cover 22 consecutive groups with 352 finalized transactions, each block interval exactly eight seconds. Only the sender was switched. The paired Builder's optional extra wait now recognizes recurring isolated leaves in local tests. This change remains offline. Mean proof size still exceeded 16 raw signatures by 77,706 bytes. The block, dependency and sender package tests and targeted race tests passed.
+
 ## Public8288 deployment after the RC3 merges (2026-12-22)
 
 [Deployment instructions](docs/operations/public8288-rc3.en.md) now distinguish the release tags from the merged branches. Verified all 13 source tags, the operations tag and the published inventory against the original RC3 pins. The single-host full-block trial and the later Silver campaign have different GPU assignments. No runtime or signing state changed. The [GPU rebuild report](docs/reviews/rc3-source/STATUS.md) identifies the missing service history and records a byte-identical RC3 archive from the combined sources.

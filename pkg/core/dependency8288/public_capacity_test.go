@@ -507,3 +507,63 @@ func TestPublicDeferredPairWaitsForProfitOnlyWithTransitMargin(t *testing.T) {
 		})
 	}
 }
+
+func TestPublicSerialLeafEconomics(t *testing.T) {
+	ws, txs, children, _, _ := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	s := r.tree.economy
+	now := time.Now()
+	current := children[0].Claims
+	prev := slices.Clone(current)
+	prev[36]++
+	first := slices.Clone(prev)
+	first[36]++
+	s.recordLeaf(first, now.Add(-16*time.Second))
+	s.recordLeaf(first, now.Add(-8*time.Second))
+	if s.serialLeaf(current, now) {
+		t.Fatal("duplicate build counted twice")
+	}
+	s.recordLeaf(prev, now.Add(-8*time.Second))
+	if !s.serialLeaf(current, now) {
+		t.Fatal("serial cohort not recognized")
+	}
+	for _, bad := range [][]byte{first, prev, children[1].Claims, current[:15*72], nil} {
+		if s.serialLeaf(bad, now) {
+			t.Fatal("stale statement, other keys or subset")
+		}
+	}
+	if s.serialLeaf(current, now.Add(-4*time.Second)) || s.serialLeaf(current, now.Add(25*time.Second)) {
+		t.Fatal("burst or expired history")
+	}
+	pick := func(groups int, age, budget time.Duration, gas uint64) int {
+		ages := map[types.Hash]time.Duration{}
+		for _, id := range ws[0].ids {
+			ages[id] = age
+		}
+		return len(r.PlanPublicTimed(ws[:groups], txs[:16*groups], uint64(time.Now().Unix()+3), gas, time.Now().Add(budget), ages))
+	}
+	if got := pick(1, 4*time.Second, 2*time.Second, 3000000); got != 16 {
+		t.Fatal("extra slot for a due serial leaf", got)
+	}
+	if pick(1, time.Second, 2*time.Second, 3000000) != 0 || pick(1, 4*time.Second, time.Millisecond, 3000000) != 0 || pick(1, 4*time.Second, 2*time.Second, 1) != 0 {
+		t.Fatal("bypassed age, deadline or gas")
+	}
+	if got := pick(3, 4*time.Second, 2700*time.Millisecond, 3000000); got != 48 {
+		t.Fatal("lost profitable wave", got)
+	}
+	ext := types.FrameExtensions{Dependency8288: true, ProofClaimsRevision: types.Public8288Revision, ReservedNonceKeys8141: true, Proof12714: true, ProofClaims: true}
+	if _, err := publicEntries(txs[:16], ext); err != nil {
+		t.Fatal(err)
+	}
+	r.ObservePublicBuild(txs[:16], children[0].Proof, ext)
+	if s.single[1].statement == s.single[0].statement || s.serialLeaf(current, time.Now().Add(8*time.Second)) {
+		t.Fatal("did not observe the verified build")
+	}
+	r.ObservePublicBuild(txs[:16], make([]byte, 80000), ext)
+	if s.single != [2]leafSample{} {
+		t.Fatal("positive saving did not reset history")
+	}
+	if pick(1, 4*time.Second, 2*time.Second, 3000000) != 0 {
+		t.Fatal("cold leaf failed to wait for a merge")
+	}
+}

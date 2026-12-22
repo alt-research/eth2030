@@ -10,7 +10,7 @@ Run `p0-sender` on the **client host**, as the owner of the existing Sidecar soc
 2. On the **Linux amd64 client VM**, [install Sender 1](#install-separately-from-the-runtime). Reuse your current paths, approved manifest and wallet vault. If you only have retained seeds, [import them once](#provision-once). For a new allocation, provision the wallets before commissioning.
 3. On a running network, skip Section 5, genesis preparation and node restarts. [Check and submit](#check-and-submit) one wrapper. Inspect both ELs and finalized checkpoints before enabling continuous traffic. Run only one sender per allocation.
 
-The [RC3 trial](../reviews/rc3-sender/STATUS.md) used two P40 GPUs. Validate your T4 route with the first live wrapper. These instructions leave public RPC admission closed.
+The [original RC3 trial](../reviews/rc3-sender/STATUS.md) used two P40 GPUs. The [public-01 follow-up](../reviews/rc3-sender/public-01-cadence.md) used the optional two-slot sender on T4. Validate your T4 route with the first live wrapper. These instructions leave public RPC admission closed.
 
 ## Choose the allocation before commissioning
 
@@ -150,7 +150,7 @@ Eight seconds is a minimum spacing within this process. Signing, proving, EL adm
 
 ### Optional two-slot pacing for public-01
 
-Use the sender sources in this checkout with the pinned RC3 build tree as described in the source build above. The original sender.1 binary lacks this flag. Use a separate binary path, stop only the old sender, reconcile any pending submission with read-only `resume`, then run `check` with the new binary and the **same** vault, fee, manifest and endpoints. Leave the EL, BN, VC and GPU services running.
+Copy only `pkg/devnet/public8288/sender` from commit `646550e73d521a138b0d599f594954fe69317998` into a disposable copy of the pinned RC3 build tree. Use the source build above with Go 1.26.11 for the tested Linux binary. The original sender.1 binary lacks this flag. Use a separate binary path, stop only the old sender, reconcile any pending submission with read-only `resume`, then run `check` with the new binary and the **same** vault, fee, manifest and endpoints. Leave the EL, BN, VC and GPU services running.
 
 ```bash
 "$CLIENT" send -h 2>&1 | grep -F -- -slot-paced
@@ -158,7 +158,7 @@ Use the sender sources in this checkout with the pinned RC3 build tree as descri
 "$CLIENT" send "${args[@]}" -batches 0 -interval 8s -slot-paced
 ```
 
-This mode requires 16 dedicated wallets and the four-second RC3 paired Builder. Eight seconds is a target on the genesis clock. A delayed launch can correct up to 100 ms on the next cycle. The sender targets +660 ms and skips missed windows after +800 ms. A late import can therefore cost a slot. Do not run both commands for continuous traffic at once.
+This mode requires 16 dedicated wallets and the four-second RC3 paired Builder. Eight seconds is a target on the genesis clock. A delayed launch can correct up to 100 ms on the next cycle. The sender targets +660 ms and skips missed windows after +800 ms. A late import can therefore cost a slot. Use only one continuous sender.
 
 The sender signs and proves one local successor with projected nonces during the previous receipt wait. A `staged` event is private preparation only. It checks successful canonical inclusion on both ELs, then checks the live chain, wallet code, funds, fees, nonces and exact transaction IDs before promoting the sealed stage to a durable submission intent. Only one group can be pending on the network. Measure intervals between `prepared` events, RPC acknowledgements between `accepted` events and actual inclusion using both EL block timestamps. A 16-claim proof can exceed the raw signatures in size.
 

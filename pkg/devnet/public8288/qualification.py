@@ -36,6 +36,24 @@ def read(path):
     return load(path)
 
 
+def silver_watch(lines, epoch, root):
+    # The watcher can poll a closed forwarded port after the final snapshot.
+    # Preserve every in-window line, including any malformed JSON or reset.
+    resets = {"[Errno 54] Connection reset by peer", "[Errno 104] Connection reset by peer"}
+    end = len(lines)
+    while end and lines[end-1] in resets:
+        end -= 1
+    if end != len(lines):
+        require(end, "no finality sample before shutdown")
+        _, nodes = json.loads(lines[end-1])
+        require(len(nodes) == 3 and all(
+            len(n) == 7 and n[0] >= epoch*32 and n[2:5] == [epoch, root, "0"]
+            and n[5] is False and n[6] is False for n in nodes
+        ), "reset before healthy finality")
+    require(not any(line in resets for line in lines[:end]), "in-window watcher reset")
+    return lines[:end]
+
+
 def silver(run, lab, evidence, slots):
     # Use the service's raw receipt, committee, VC and PTC reconciler.
     from cuda_audit import reconcile, check_finality, signing
@@ -49,7 +67,9 @@ def silver(run, lab, evidence, slots):
         n, root, _, _ = json.loads(line)
         require(n == i, "nonconsecutive Silver ledger")
         roots[n] = root
-    epochs = check_finality((run/"watch").read_text().splitlines(), roots, end-1)
+    watch = (run/"watch").read_text().splitlines()
+    samples = silver_watch(watch, end, roots[end*32])
+    epochs = check_finality(samples, roots, end-1)
     require(list(epochs) == list(range(2, end+1)), "incomplete Silver finality")
     checkpoints = sorted(int(p.name[6:]) for p in evidence.glob("guards*") if p.name[6:].isdigit())
     require(checkpoints and checkpoints[-1] == slots-1, "missing final signing snapshot")

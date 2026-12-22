@@ -28,6 +28,23 @@ class QualificationTests(unittest.TestCase):
                               "v6.proof": q.sha(q.CORPUS/"fixtures/v6.proof"),
                               "lighthouse": "2"*64, "el": "3"*64, "workload": "4"*64})
 
+    def test_watch_reset_after_finality_only(self):
+        reset = "[Errno 54] Connection reset by peer"
+        healthy = [357, 10, 9, "root", "0", False, False]
+        last = json.dumps([100, [healthy]*3])
+        lines = ["HTTP Error 503: Service Unavailable", last, reset, reset]
+        self.assertEqual(q.silver_watch(lines, 9, "root"), lines[:2])
+        self.assertEqual(len(lines), 4)
+        for bad in ([reset], [last, reset, last], ["[broken", reset],
+                    [json.dumps([100, [healthy]*2]), reset]):
+            with self.assertRaises(ValueError):
+                q.silver_watch(bad, 9, "root")
+        for index, value in ((0, 287), (2, 8), (3, "other"), (4, "1"), (5, True), (6, True)):
+            node = healthy.copy()
+            node[index] = value
+            with self.assertRaises(ValueError):
+                q.silver_watch([json.dumps([100, [healthy, healthy, node]]), reset], 9, "root")
+
     def test_experimental_worker_requires_matching_bundle(self):
         setup = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[],
                      cuda_worker=cuda_service.POLICY_WORKER,

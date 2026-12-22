@@ -120,9 +120,11 @@ nvidia-smi --query-gpu=index,name,uuid,memory.total,driver_version,pcie.link.wid
 date -u
 test ! -e "$EVIDENCE/gpu-$ROLE"
 TZ=UTC nvidia-smi --query-gpu=timestamp,index,name,utilization.gpu,memory.used,uuid \
-  --format=csv,noheader,nounits -l 2 > "$EVIDENCE/gpu-$ROLE" &
+  --format=csv,noheader,nounits -lms 200 > "$EVIDENCE/gpu-$ROLE" &
 trace_pid=$!
 ```
+
+Sample every 200 ms for short full-block windows on both the lab and T4 layouts. Two-second polling can miss every burst on a lane. If a lane has no activity in the measured window, preserve the failed trace and repeat that mode in a new directory with fresh validators. Keep each device trace tied to the actual run.
 
 Collect `gpu-el` and `gpu-silver` through the last finalized observation, then stop the corresponding sampler with `kill "$trace_pid"`. Use the **reviewed reporting checkout containing this guide** for the T4 commands. Set `REPORT_DEV` to its absolute `pkg/devnet/public8288` directory and keep the matching P0 files from the same repository tree. The original RC2 tags contain the legacy lab checker. Use the reporting checkout that includes the [T4 qualification tests](../../pkg/devnet/public8288/test_qualification.py). Keep `EL`, `DEV`, builds, tenant recovery, genesis and signing data on the tagged runtime. The report checks three distinct UUIDs, stable assignments, activity and sampling gaps below 10 seconds. Archive machine inventory separately. Telemetry alone cannot attribute a proof to a device.
 
@@ -314,7 +316,19 @@ PY
 journalctl --user -u p0-lane0 -u p0-lane1 -n 30 --no-pager
 ```
 
-Wait for both workers to report CUDA profile 6 readiness and both listeners to open. On the client host, use a supervised private tunnel or the following foreground command in a dedicated terminal. Replace `GPU_HOST` with the configured SSH alias.
+Wait for both workers to report CUDA profile 6 readiness and both listeners to open. Check the current systemd invocation for each worker before starting the Sidecars. A worker can take several seconds to initialize CUDA after systemd starts the unit.
+
+```bash
+for i in 0 1; do
+  id=$(systemctl --user show -p InvocationID --value "p0-lane$i.service")
+  test -n "$id"
+  log=$(journalctl --user "_SYSTEMD_INVOCATION_ID=$id" --no-pager -o cat)
+  grep -Fq 'ready profile=6 backend=cuda' <<<"$log" || exit 1
+  grep -Fq "listening 127.0.0.1:$((9445+i))" <<<"$log" || exit 1
+done
+```
+
+On the client host, use a supervised private tunnel or the following foreground command in a dedicated terminal. Replace `GPU_HOST` with the configured SSH alias.
 
 ```bash
 ssh -NT -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 \

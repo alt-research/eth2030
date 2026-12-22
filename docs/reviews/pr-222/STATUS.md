@@ -2,6 +2,12 @@
 
 The original PR failed the same two digest checks as master before adding the sender. This qualification adds the tested sender to the runtime inventory.
 
+## Roadmap integration
+
+[PR 216](https://github.com/alt-research/eth2030/pull/216) changed four website files tracked by Hegota A and E. At `e84a7ffd74b925a00a13077cac993fae92af3438`, the website tree matched master `7e8d8161`. Node 22 passed 18 tests, checked 425 package paths, built the production site and verified the static export. All 60 required Group E tests ran across 11 packages on Darwin arm64 with Go 1.26.8. Including subtests, 128 passed without skips. The normal and optimized Python checks each passed 182 tests.
+
+The [A report](../../../evidence/hegota-a/verification.json) records the website and native log digests separately. The [E report](../../../evidence/hegota-e/verification.json) binds the new website files and targeted Go run. The previous [A](https://github.com/alt-research/eth2030/blob/e84a7ffd74b925a00a13077cac993fae92af3438/evidence/hegota-a/verification.json) and [E](https://github.com/alt-research/eth2030/blob/e84a7ffd74b925a00a13077cac993fae92af3438/evidence/hegota-e/verification.json) reports preserve the original execution evidence. This step leaves the Linux package tree, release pins and signing history unchanged.
+
 ## Review
 
 The sender locks the vault directory, persists a signed intent before the single RPC write, and resumes by reading both canonical receipt sets. Explicit rebroadcast reuses the exact saved bytes after checking both nodes for a transaction, receipt and nonce change. The native tests use temporary wallets and the pinned RC3 package. The operator must keep each wallet exclusive to a single writer.

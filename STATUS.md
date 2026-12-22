@@ -1,3 +1,10 @@
+## Favicon cache refresh (2026-12-22)
+
+The static build now versions browser and touch icon URLs by file content.
+Chrome reused the previous cached artwork in a test with unchanged URLs.
+With the new metadata, the same tab fetched both updated SVG and ICO files.
+The production build, export checks and five unit tests passed.
+
 ## Faceted ETH2030 mark (2026-12-22)
 
 Combined the diagonal cuts with an Ethereum diamond and a lower chevron.

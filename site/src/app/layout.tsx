@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Script from 'next/script';
@@ -7,6 +9,13 @@ import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
 import { roadmapStatusNames } from '@/lib/roadmap';
 import { THEME_INIT } from '@/lib/theme';
 import './globals.css';
+
+// Give browsers a new icon URL only when the exported artwork changes.
+function iconUrl(file: string) {
+  const bytes = readFileSync(`public/${file}`);
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  return `/${file}?v=${version}`;
+}
 
 export const metadata: Metadata = {
   title: 'ETH2030 — Ethereum Client for the L1 Strawmap',
@@ -19,10 +28,10 @@ export const metadata: Metadata = {
   authors: [{ name: 'ETH2030' }],
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
-      { url: '/logo.svg', sizes: 'any', type: 'image/svg+xml' },
+      { url: iconUrl('favicon.ico'), sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: iconUrl('logo.svg'), sizes: 'any', type: 'image/svg+xml' },
     ],
-    apple: '/apple-touch-icon.png',
+    apple: iconUrl('apple-touch-icon.png'),
   },
   openGraph: {
     title: 'ETH2030 — Ethereum Client for the L1 Strawmap',

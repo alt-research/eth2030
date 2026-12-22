@@ -20,7 +20,9 @@ def publish(reports):
         "| Arrival | Initial gas | Proof blocks | No savings | Bytes saved | Max peer wait | Last finalized epoch |",
         "|---|---:|---:|---:|---:|---:|---:|",
     ]
-    if result.get("gpu_layout") == "gcp-t4":
+    if result.get("gpu_layout") == "gcp-t4-single":
+        lines[2:2] = ["One host ran EL on NVIDIA T4 GPUs 0 and 1 and Silver on GPU 3.", ""]
+    elif result.get("gpu_layout") == "gcp-t4":
         lines[2:2] = ["The run used two NVIDIA T4 GPUs for EL and a third T4 for Silver.", ""]
     silver = []
     tenants = []

@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-from cuda_service import AGGREGATE_SPEED, POLICY_HASHES, SPEED_HASHES
+from cuda_service import AGGREGATE_SPEED, POLICY_HASHES, SPEED_HASHES, T4_HASHES
 from tenant_binding import check_binding
 from tenant_ops import load, require
 
@@ -83,8 +83,13 @@ def public_trial(r, silver):
         "inconsistent trial controls",
     )
     devices = r["devices"]
-    if r.get("gpu_layout", "lab") == "gcp-t4":
-        require(set(devices) == {"el Tesla T4 #0", "el Tesla T4 #1", "silver Tesla T4 #0"}, "missing T4")
+    single = r.get("gpu_layout") == "gcp-t4-single"
+    if single or r.get("gpu_layout") == "gcp-t4":
+        expected = ({"t4 Tesla T4 #0", "t4 Tesla T4 #1", "t4 Tesla T4 #3"} if single else
+                    {"el Tesla T4 #0", "el Tesla T4 #1", "silver Tesla T4 #0"})
+        require(set(devices) == expected, "missing T4")
+        if single:
+            require(len({v["sha256"] for v in devices.values()}) == 1, "expected one GPU trace")
         require(len({checked_hash(v.get("uuid_sha256")) for v in devices.values()}) == 3,
                 "expected three distinct T4 devices")
     else:
@@ -186,7 +191,7 @@ def compare(reports):
     trials = [public_trial(r, report["silver"]) for r, report in zip(rows, reports)]
     layout = rows[0].get("gpu_layout", "lab")
     require(all(r.get("gpu_layout", "lab") == layout for r in rows), "mixed GPU layouts")
-    if layout == "gcp-t4":
+    if layout != "lab":
         fleet = [{k: v["uuid_sha256"] for k, v in r["devices"].items()} for r in rows]
         require(all(f == fleet[0] for f in fleet), "changed GPU assignment")
     for key in ("source", "binaries", "service", "corpus", "profile"):
@@ -200,9 +205,10 @@ def compare(reports):
         "wrong profile or service",
     )
     binaries = pick(row["binaries"], "el lighthouse workload profile.json")
-    if any(key in row["binaries"] for key in POLICY_HASHES):
+    if layout == "gcp-t4-single" or any(key in row["binaries"] for key in POLICY_HASHES):
         bundle = {k: row["binaries"].get(k) for k in POLICY_HASHES}
-        require(bundle in (SPEED_HASHES, POLICY_HASHES), "wrong CUDA bundle")
+        allowed = (T4_HASHES,) if layout == "gcp-t4-single" else (SPEED_HASHES, POLICY_HASHES)
+        require(bundle in allowed, "wrong CUDA bundle")
         binaries.update(bundle)
     for value in binaries.values():
         checked_hash(value)

@@ -58,6 +58,76 @@ class QualificationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             q.validate_setup(setup)
 
+    def test_rc3_worker_and_tenant_isolation(self):
+        import tenant_ops
+        setup = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[],
+                     cuda_worker=cuda_service.T4_WORKER,
+                     sha256={**self.setup["sha256"], **cuda_service.T4_HASHES})
+        self.assertEqual(q.validate_setup(setup), "sparse")
+        policy = dict(json.loads(Path(__file__).with_name("tenants.example.json").read_text()),
+                      cuda_worker=cuda_service.T4_WORKER, silver_gpu=3)
+        self.assertEqual(tenant_ops.plan(policy)[1]["binaries"], cuda_service.T4_HASHES)
+        for change in (dict(silver_gpu="separate-host"), dict(silver_gpu=2), dict(lanes=[1, 2]),
+                       dict(cuda_worker="unknown"), dict(cuda_worker=None)):
+            with self.assertRaises(ValueError):
+                tenant_ops.plan(dict(policy, **change))
+        for key, digest in cuda_service.POLICY_HASHES.items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, sha256={**setup["sha256"], key: digest}))
+        for worker in (None, cuda_service.POLICY_WORKER):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, cuda_worker=worker))
+
+    def single_capture(self, path, third, duplicate=False):
+        with (path/"gpu-t4").open("w") as stream:
+            for t in range(0, 21, 2):
+                for i in (0, 1, third):
+                    uid = 1 if duplicate and i == third else i + 1
+                    stream.write(f"1970/01/01 00:00:{t:02d}.000, {i}, Tesla T4, 60, 4000, "
+                                 f"GPU-11111111-2222-3333-4444-{uid:012x}\n")
+
+    def test_rc3_single_host_mixed(self):
+        from public_results import publish
+        self.single_capture(self.root, 3)
+        reports = self.reports()
+        for report in reports:
+            row = report["public8288"]
+            row.update(gpu_layout="gcp-t4-single", devices=q.gpu_samples(self.root, 0, 20, "gcp-t4-single"))
+            row["binaries"].update(cuda_service.T4_HASHES)
+        self.assertIn("Silver on GPU 3", publish(reports))
+        for report in reports:
+            report["public8288"]["binaries"].update(cuda_service.POLICY_HASHES)
+        with self.assertRaisesRegex(ValueError, "wrong CUDA bundle"):
+            compare(reports)
+        for third, duplicate in [(2, False), (3, True)]:
+            self.single_capture(self.root, third, duplicate)
+            with self.assertRaises(ValueError):
+                q.gpu_samples(self.root, 0, 20, "gcp-t4-single")
+
+    def test_rc3_single_host_short(self):
+        from bundle_report import pair
+        paths = [self.root/"raw", self.root/"recursive"]
+        for mode, path in enumerate(paths):
+            path.mkdir()
+            self.single_capture(path, 2)
+            result = dict(mode=mode, genesis_time=0, offsets=[0, 4, 8, 12], blocks=[dict(wait=8, count=1024)]*4,
+                          source="abc", service=cuda_service.AGGREGATE_SPEED,
+                          cuda_worker=cuda_service.T4_WORKER, genesis_validators_root=str(mode),
+                          signing=dict(validator_fingerprints=list(range(mode*32, mode*32+32))),
+                          sha256={**self.setup["sha256"], **cuda_service.T4_HASHES, "lcli": "9"*64})
+            (path/"summary.json").write_text(json.dumps(result))
+        self.assertEqual(len(pair(paths, "gcp-t4-single")["runs"]), 2)
+        with self.assertRaisesRegex(ValueError, "wrong layout"):
+            pair(paths, "gcp-t4")
+        self.single_capture(paths[1], 3)
+        with self.assertRaises(ValueError):
+            pair(paths, "gcp-t4-single")
+        self.single_capture(paths[1], 2)
+        result["sha256"].update(cuda_service.POLICY_HASHES)
+        (paths[1]/"summary.json").write_text(json.dumps(result))
+        with self.assertRaisesRegex(ValueError, "wrong T4 bundle"):
+            pair(paths, "gcp-t4-single")
+
     def test_pinned_setup(self):
         self.assertEqual(q.validate_setup(self.setup), "sparse")
         for change in (dict(users=16384), dict(staggered=True), dict(arrival_seed="2"),

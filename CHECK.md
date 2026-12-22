@@ -1,3 +1,9 @@
+## 2026-12-22: Roadmap hierarchy
+
+- [ ] Compare the existing roadmap with the homepage and record its anchors, entries and destinations.
+- [ ] Consolidate upgrade progress, keep each layer easy to scan and move supporting evidence into disclosures.
+- [ ] Verify direct links, keyboard and touch interactions, light and dark themes, and the production export.
+
 ## 2026-12-22: Homepage section layouts
 
 - [x] Compare all six upgrades in one view and restore the per-stage counts.

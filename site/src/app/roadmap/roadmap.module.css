@@ -33,9 +33,9 @@
 .header a:focus-visible { outline-offset:-5px; outline-color:currentColor }
 @media (prefers-reduced-motion:no-preference) {
   .shaft, .tip { transition:transform .16s var(--ease); transform-origin:0 0 }
-  /* Lengthen the 8-unit shaft by 4 units and keep the rigid tip attached. */
-  .header a:is(:hover,:focus-visible,:active) .shaft { transform:scaleX(1.5) }
-  .header a:is(:hover,:focus-visible,:active) .tip { transform:translateX(4px) }
+  /* Lengthen the 8-unit shaft by 2 units and keep the rigid tip attached. */
+  .header a:is(:hover,:focus-visible,:active) .shaft { transform:scaleX(1.25) }
+  .header a:is(:hover,:focus-visible,:active) .tip { transform:translateX(2px) }
   .header a:is(:hover,:focus-visible,:active) .arrow path { transition-duration:.23s }
 }
 .heading a span { font:1.3rem/1 var(--sans); transition:transform .18s var(--ease) }

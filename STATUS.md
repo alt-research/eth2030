@@ -2,7 +2,8 @@
 
 All three resource links now use an explicit arrow direction. The square
 tail stays fixed while the shaft extends and the tip keeps its shape.
-Hover and keyboard focus extend the arrow in 230ms. It retracts in 160ms.
+Hover and keyboard focus now extend the shaft by 25% (about 2.6px on
+desktop), half its previous travel. Timing stays at 230ms out and 160ms back.
 Reduced motion keeps the color feedback with a stationary arrow.
 
 Chrome checks covered both themes at 19 widths, rapid pointer changes,

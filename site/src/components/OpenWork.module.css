@@ -1,5 +1,3 @@
-.work { border-top:3px solid var(--fg) }
-
 /* Title, upgrade controls and index link share the diagram's 4 / 4 / 4 split. */
 .phases {
   --third:calc(100% / 3);
@@ -23,6 +21,7 @@
   color:var(--bg);
   white-space:nowrap;
 }
+.title h2 { font-size:clamp(2.25rem,3.5vw,3.2rem) }
 .title::before {
   content:'';
   order:1;
@@ -32,7 +31,7 @@
   opacity:.6;
 }
 .total { order:2; font:700 clamp(1.9rem,3vw,2.55rem)/1 var(--display); letter-spacing:-.025em }
-.phases header a, .phases label { border-left:1px solid var(--line); border-bottom:1px solid var(--line) }
+.phases header a, .phases label { border-left:1px solid var(--line); border-block:1px solid var(--line) }
 .phases header a {
   grid-area:1/-2;
   display:flex;
@@ -166,7 +165,7 @@
   .phases header { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; min-height:4.25rem }
   .phases header a { border-bottom:0 }
   .total { font-size:clamp(1.9rem,5vw,2.5rem) }
-  .phases label { grid-row:2; border-top:1px solid var(--line) }
+  .phases label { grid-row:2 }
   .phases label:first-of-type { border-left:0 }
   .phases ul { grid-row:3; margin-top:1rem }
 }
@@ -192,7 +191,7 @@
 @media(max-width:580px){
   .phases header { grid-template-columns:2fr 1fr; min-height:3.9rem }
   .title { gap:.5rem }
-  .title h2 { font-size:clamp(1.64rem,7.8vw,2.1rem); gap:.55rem }
+  .title h2 { font-size:clamp(1.9rem,8.7vw,2.4rem) }
   .title::before, .extra { display:none }
   .total { font-size:1.65rem }
   .phases header a { padding-inline:2.5vw; font-size:clamp(.82rem,4vw,.9rem); gap:.25rem }

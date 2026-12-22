@@ -1,4 +1,3 @@
-import SectionHeading from '@/components/ui/SectionHeading';
 import TerminalBlock from '@/components/ui/TerminalBlock';
 import { DOCS_URL } from '@/lib/constants';
 import { gettingStartedCommands } from '@/lib/data';
@@ -8,7 +7,7 @@ export default function GettingStarted() {
   return (
     <section id="getting-started" className={styles.setup}>
       <header>
-        <SectionHeading number="04" title="Get started" />
+        <h2 className="display">Get started</h2>
         <p>
           Build with <strong>Go 1.26.8+</strong>. To run a node, connect a compatible consensus client.
         </p>

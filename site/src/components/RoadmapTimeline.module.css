@@ -1,6 +1,13 @@
-.roadmap { border-top:3px solid var(--fg) }
-.overview { display:flex; align-items:center; flex-wrap:wrap; gap:1rem 1.8rem; padding-block:1.5rem 2rem }
-.overview h2 { margin-right:auto }
+.overview {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:1rem 1.8rem;
+  padding-bottom:1.25rem;
+  border-bottom:1px solid var(--line-2);
+  margin-bottom:1.5rem;
+}
+.overview h2 { margin-right:auto; font-size:clamp(2.5rem,4vw,3.625rem); letter-spacing:-.025em }
 .overview a { display:flex; align-items:center; gap:.7rem; min-height:2.75rem; font-weight:600 }
 .overview a span { font:1.3rem/1 var(--sans); transition:transform .2s var(--ease) }
 .map:hover { color:var(--result) }
@@ -50,8 +57,8 @@ details.reports { margin:0; border-color:var(--line) }
   .stat { padding-top:.8rem }
 }
 @media(max-width:780px){
-  .overview { padding-block:1.25rem; gap:.85rem 1.3rem }
-  .overview h2 { width:100% }
+  .overview { padding-bottom:1rem; margin-bottom:.75rem; gap:.85rem 1.3rem }
+  .overview h2 { width:100%; font-size:clamp(2.35rem,10.5vw,3rem) }
   .overview a { font-size:.94rem }
 }
 @media(max-width:640px){

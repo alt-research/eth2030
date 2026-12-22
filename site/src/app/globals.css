@@ -81,13 +81,7 @@ a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; 
 .mono { font: .76rem/1.4 var(--mono); text-transform:uppercase; letter-spacing:.05em }
 .display { font:700 clamp(2rem, 4vw, 3.25rem)/.98 var(--display); text-transform:uppercase; letter-spacing:-.02em }
 .stripes::after { content:''; position:absolute; top:0; right:0; width:17%; height:1rem; background:repeating-linear-gradient(115deg,#131519 0 4px,transparent 4px 9px) }
-/* Shared chapter markers anchor each homepage section to the same grid. */
 .home > section + section { margin-top:clamp(3rem,5.6vw,5rem) }
-.home-heading { display:flex; align-items:baseline; gap:.75rem; font-size:clamp(2rem,3vw,2.75rem); text-wrap:balance }
-.home-heading span { flex:none; font:700 .92rem/1 var(--mono); letter-spacing:0; border-top:3px solid; padding-top:.4rem; align-self:flex-start; margin-top:.2em }
-@media(max-width:840px){
-  .home-heading { font-size:clamp(1.9rem,5.5vw,2.7rem) }
-}
 .bar { position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line) }
 .bar-in, .mark, .menu-in, .btn, .crumb, .foot nav { display:flex; align-items:center; gap:.5rem }
 .bar-in { min-height:54px }

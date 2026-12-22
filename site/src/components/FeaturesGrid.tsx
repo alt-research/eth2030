@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import SectionHeading from '@/components/ui/SectionHeading';
 import { evidence, developmentSnapshot } from '@/lib/data';
 import { GITHUB_URL } from '@/lib/constants';
 import styles from './FeaturesGrid.module.css';
@@ -51,7 +50,7 @@ export default function FeaturesGrid() {
   return (
     <section id="features" className={styles.research}>
       <header className={styles.cover}>
-        <SectionHeading number="03" title="Protocol research" />
+        <h2 className="display">Protocol research</h2>
         <ResearchDiagram />
         <Link href="/pq-roadmap/">
           Post-quantum research notes <span aria-hidden="true">↗</span>

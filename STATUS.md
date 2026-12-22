@@ -1,3 +1,15 @@
+## Homepage section headings (2026-12-22)
+
+Removed the four chapter numbers and their decorative rules. The progress
+heading now sits above a thin divider. Open work retains its inverted
+header and count. Research uses a two-line heading on cyan, and the setup
+heading is centered over the terminal.
+
+The production build, eight unit tests and export checks passed. Chrome
+verified all four headings at 42 widths in both themes. Homepage text
+apart from the four numbers and all link destinations matched the previous
+build. Disclosure, copy, upgrade selection and accessibility checks passed.
+
 ## Open work header and links (2026-12-22)
 
 Aligned the title and total, upgrade selector and roadmap link with the

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import SectionHeading from '@/components/ui/SectionHeading';
 import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
 import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
@@ -12,9 +11,9 @@ type Upgrade = { stage: (typeof roadmapStages)[number] } & ReturnType<typeof roa
 
 export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
   return (
-    <section id="roadmap" className={styles.roadmap}>
+    <section id="roadmap">
       <header className={styles.overview}>
-        <SectionHeading number="01" title="Upgrade progress" />
+        <h2 className="display">Upgrade progress</h2>
         <Link className={styles.map} href="/roadmap/">
           Full roadmap <span aria-hidden="true">↗</span>
         </Link>

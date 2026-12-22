@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Fragment, type CSSProperties } from 'react';
-import SectionHeading from '@/components/ui/SectionHeading';
 import { workBranch } from '@/lib/workDiagram';
 import { roadmapLayer, roadmapStatusNames } from '@/lib/roadmap';
 import type { openWorkByUpgrade } from '@/lib/filterEntries';
@@ -17,12 +16,12 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
   if (!phases.length) return null;
   const tabs = phases.map(({ name }) => (name.length > 2 ? '2fr' : '1fr')).join(' ');
   return (
-    <section id="open-work" className={styles.work}>
+    <section id="open-work">
       <fieldset className={styles.phases} style={{ '--tabs': tabs } as CSSProperties}>
         <legend className="sr-only">Show open tracker entries by upgrade</legend>
         <header>
           <div className={styles.title}>
-            <SectionHeading number="02" title="Open work" />
+            <h2 className="display">Open work</h2>
             <span className={styles.total}>
               {total}
               <span className="sr-only"> tracker entries not marked Complete</span>

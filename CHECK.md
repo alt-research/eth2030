@@ -1,3 +1,10 @@
+## Safe and finalized RPC block bodies
+
+- [ ] Reproduce the public-01 symptom with the actual node and Engine fork choice.
+- [ ] Align header and body lookup for both tags, including missing markers, reorg and restart.
+- [ ] Run regression, build, race and Hegota checks and retain the previous receipts.
+- [ ] Publish the tested branch against master without changing the running devnet.
+
 ## RC3 sender cadence and small batches
 
 - [x] Reconcile the 12-second baseline with Builder gates and receipt timing.

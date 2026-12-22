@@ -142,11 +142,40 @@ func nativeMode5NodeRPCAndDurableRecovery(t *testing.T, transport string) {
 			return false
 		}, "independent capability did not negotiate")
 		wait(func() bool { outbound.mu.Lock(); defer outbound.mu.Unlock(); return outbound.known[tx.Hash()] }, "successful wrapper send did not mark known")
-		observer.txPool.Remove(tx.Hash())
+		// The receiver can resolve a queued reference just before removal, then
+		// re-admit the already verified wrapper after removal. Hold the miss
+		// through that one in-flight admission. The peer processes announcements
+		// serially, so the next unresolved reference must trigger recovery.
+		var roundID types.Hash
+		evictions := 0
 		wait(func() bool {
 			outbound.mu.Lock()
 			defer outbound.mu.Unlock()
-			return len(outbound.served) > 0
+			if len(outbound.sent) != 1 || !outbound.known[tx.Hash()] {
+				t.Fatal("expected the original single-transaction round")
+			}
+			if evictions == 0 {
+				roundID = outbound.sent[0].id
+				if outbound.served[roundID] {
+					t.Fatal("unexpected recovery before eviction")
+				}
+			}
+			if outbound.sent[0].id != roundID {
+				t.Fatal("reference round changed during recovery")
+			}
+			// The sender records the request under this lock before sending
+			// the full response. Never evict the recovered transaction.
+			if outbound.served[roundID] {
+				return true
+			}
+			if observer.txPool.Get(tx.Hash()) != nil {
+				if evictions == 2 {
+					t.Fatal("repeated readmission without a recovery request")
+				}
+				observer.txPool.Remove(tx.Hash())
+				evictions++
+			}
+			return false
 		}, "missing hash reference did not request a correlated full wrapper")
 		wait(func() bool { return observer.txPool.Get(tx.Hash()) != nil }, "full wrapper recovery lost aggregate-only transaction")
 		children, rawSignatures, err := observer.txPool.Dependency8288Inputs([]types.Hash{tx.Hash()})

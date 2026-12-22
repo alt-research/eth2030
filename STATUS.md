@@ -1,3 +1,14 @@
+## Hegotá verification report (2026-12-22)
+
+The shared roadmap and homepage report compares required native consumer
+counts for A–E and lists all four open release gates. Each of the seven
+private profiles links to its recorded CI job. Group E tasks and supporting
+evidence expand independently. The original 13 destinations are retained.
+
+The production build, static export checks and 17 unit tests passed.
+Chrome checks covered both themes at 140 widths on each page, plus
+keyboard, touch, direct navigation and interaction without JavaScript.
+
 ## Roadmap upgrade summaries (2026-12-22)
 
 The six upgrade summaries now show a goal, the official Glamsterdam

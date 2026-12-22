@@ -7,17 +7,10 @@
 }
 .sources a::after { margin-left:.25em }
 .copy > p { color:var(--fg-2); line-height:1.6; font-size:.96rem }
-.report[data-hegota-group-e] { border-top:2px solid var(--fg); margin-top:var(--space) }
-.report [data-hegota-release] { border-left:3px solid var(--signal); background:var(--panel) }
-.report [data-hegota-release] h4 { font-size:1.125rem }
 .report { padding-block:var(--inset); margin-block:2rem; border-block:1px solid var(--line); line-height:1.6; font-size:.94rem }
 .scope > div + div { grid-column:span 8; padding-left:var(--inset); border-left:1px solid var(--line) }
 .report :is(h3,h4,h5) { text-wrap:pretty }
 .report .grid > li { border-top:1px solid var(--line); padding-top:.875rem }
-.report [data-hegota-group] > p:first-child,.report [data-hegota-task] > p:first-child { font:.81rem/1.5 var(--mono) }
-.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin-block:1.4rem; border-top:1px solid var(--line); border-left:1px solid var(--line) }
-.metrics > div { display:flex; flex-direction:column-reverse; justify-content:flex-end; padding:1rem; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:var(--panel) }
-.metrics dd { margin:0 0 .5rem; font:700 clamp(2rem,3vw,3rem)/1 var(--display) }
 .disclosure { margin-top:1rem; border-block:1px solid var(--line-2) }
 .disclosure > summary { display:flex; gap:.5rem; justify-content:space-between; align-items:center; min-height:2.75rem; list-style:none; padding-block:1rem; font-weight:700; font-size:1.12rem }
 .disclosure > summary::-webkit-details-marker { display:none }
@@ -58,8 +51,6 @@ summary:hover { color:var(--result) }
 @keyframes draw-check { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 @keyframes copy-label { from { opacity:0; transform:translateY(4px) } }
 @media(max-width:840px) {
-  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
-  .metrics > div { padding:.8rem }
   .sources a { min-height:2.75rem; display:inline-flex; align-items:center }
   .scope { display:block }
   .scope > div + div { padding:0; border:0; margin-top:1rem }

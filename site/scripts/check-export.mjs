@@ -626,9 +626,27 @@ assert.ok(qualificationSection(home));
 assert.equal(qualificationSection(home), qualificationSection(roadmap), 'Home/roadmap Hegota facts diverged');
 for (const html of [home, roadmap]) {
   const section = qualificationSection(html).replaceAll('<!-- -->', '');
-  for (const group of hegota.groups) assert.equal((section.match(new RegExp(`data-hegota-group="${group.id}"`, 'g')) ?? []).length, 1);
-  for (const profile of hegota.profiles) assert.equal((section.match(new RegExp(`data-hegota-profile="${profile.id}"`, 'g')) ?? []).length, 1);
-  for (const gate of hegota.gates) assert.ok(section.includes(`data-hegota-gate="${gate.id}"`));
+  assert.equal((section.match(/data-hegota-group="/g) ?? []).length, hegota.groups.length);
+  assert.equal((section.match(/data-hegota-profile="/g) ?? []).length, hegota.profiles.length);
+  assert.equal((section.match(/data-hegota-gate="/g) ?? []).length, hegota.gates.length);
+  for (const group of hegota.groups) {
+    const summary = section.match(new RegExp(`<details data-hegota-group="${group.id}"[^>]*><summary>(.*?)</summary>`, 's'))?.[1];
+    assert.ok(summary?.includes(group.title), `Missing group ${group.id} disclosure`);
+    assert.ok(summary.includes(`<strong>${group.consumers}<`), `Wrong consumer count for ${group.id}`);
+    assert.ok(section.includes(group.detail), `Missing group ${group.id} coverage`);
+  }
+  for (const profile of hegota.profiles) {
+    const job = hegota.checks.find(check => check.name.endsWith(`(${profile.id})`) && check.link.includes(`/runs/${hegota.networkRun}/job/`));
+    assert.ok(job && section.includes(`data-hegota-profile="${profile.id}"><a href="${job.link}"`), `Missing ${profile.id} job`);
+  }
+  for (const gate of hegota.gates) {
+    assert.ok(section.includes(`<details data-hegota-gate="${gate.id}"`));
+    assert.ok(section.includes(gate.title) && section.includes(gate.detail), `Missing ${gate.id} release boundary`);
+  }
+  assert.equal((section.match(/<details\b[^>]*\sopen\b/g) ?? []).length, 0, 'Hegota details should be opt-in');
+  assert.equal((section.match(/<details data-hegota-task=/g) ?? []).length, 5);
+  assert.match(section, /<details data-hegota-group="E"[^>]*><summary>.*?<\/summary>.*?<h4>Group E implementation detail<\/h4>/s);
+  assert.match(section, /<details[^>]*data-hegota-evidence[^>]*><summary>.*?Test evidence.*?<\/summary>/s);
   for (const claim of ['7/7', '58 / 51', '88', '23/23', '24,380', '124 inventoried optional skips', '11 required producer/consumer cases', 'Public release gates remain open', 'Earlier schema-1 results', 'BeaconBlocksByHead']) assert.ok(section.includes(claim), `Missing source-qualified Hegota disclosure: ${claim}`);
   assert.ok(section.includes('data-hegota-release="blocked"'));
   for (const path of [hegota.localRecord, hegota.auditRecord, hegota.sourceRecord, hegota.testingGuide]) {
@@ -649,4 +667,3 @@ console.log('Merged Hegota A-E profiles, source identities, artifact inventory a
 const updateLink = roadmap.match(/<a href="#hegota-group-e"[^>]*>(.*?)<\/a>/s)?.[1];
 assert.ok(updateLink?.replace(/<[^>]+>/g, '').includes('Hegotá A–E update'), 'Missing Hegotá A–E link');
 assert.ok(roadmap.includes(hegota.reviewed));
-assert.match(qualificationSection(roadmap), /<details[^>]*><summary[^>]*>Group E implementation detail<\/summary>/);

@@ -1,3 +1,15 @@
+## Site link arrows (2026-12-22)
+
+Replaced the north-east arrow glyph with a shared SVG. Its square tail
+echoes the contacts in the Open Work diagram. The icon inherits the link
+color, follows the existing hover motion and stays with the last word of
+wrapping links.
+
+The production build, eight unit tests and export checks passed. Chrome
+checks covered both themes, narrow layouts, keyboard and touch navigation,
+and all five Open Work filters. All 4,304 link destinations across 179
+exported pages matched the previous build.
+
 ## Homepage section headings (2026-12-22)
 
 Removed the four chapter numbers and their decorative rules. The progress

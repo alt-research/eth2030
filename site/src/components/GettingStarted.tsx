@@ -1,3 +1,4 @@
+import LinkArrow from '@/components/ui/LinkArrow';
 import TerminalBlock from '@/components/ui/TerminalBlock';
 import { DOCS_URL } from '@/lib/constants';
 import { gettingStartedCommands } from '@/lib/data';
@@ -14,7 +15,7 @@ export default function GettingStarted() {
       </header>
       <TerminalBlock commands={gettingStartedCommands} />
       <a href={DOCS_URL}>
-        Setup documentation <span aria-hidden="true">↗</span>
+        Setup documentation <LinkArrow />
       </a>
     </section>
   );

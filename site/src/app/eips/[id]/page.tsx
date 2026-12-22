@@ -1,3 +1,4 @@
+import LinkArrow from '@/components/ui/LinkArrow';
 import officialScope from '@/data/official-glamsterdam.json';
 import type { Metadata } from 'next';
 import { Fragment } from 'react';
@@ -143,14 +144,14 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
             <p>
               Scope follows{' '}
               <a className="text-eth-teal underline" href={officialScope.source}>
-                EIP-7773 ↗
+                EIP-7773&nbsp;<LinkArrow />
               </a>
               ; implementation labels retain their reviewed project evidence.{' '}
               <Link
                 className="text-eth-teal underline"
                 href={laterProof ? '/roadmap/#later-proof-work' : '/roadmap/#fork-glamsterdam'}
               >
-                View the current roadmap scope ↗
+                View the current roadmap scope&nbsp;<LinkArrow />
               </Link>
             </p>
           </div>
@@ -193,7 +194,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
         <div className={styles.spec}>
           {e.specUrl && (
             <a href={e.specUrl} target="_blank" rel="noopener noreferrer" className={styles.tag}>
-              {e.specUrl.replace('https://eips.ethereum.org/', 'eips.ethereum.org/')} ↗
+              {e.specUrl.replace('https://eips.ethereum.org/', 'eips.ethereum.org/')}&nbsp;<LinkArrow />
             </a>
           )}
           {e.specStatus && <span className={styles.tag}>upstream status: {e.specStatus}</span>}
@@ -238,7 +239,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
                   className="text-eth-teal underline"
                   href={`${GITHUB_URL}/blob/${e.verificationRevision ?? developmentSnapshot.recordRevision}/${path}`}
                 >
-                  {breakable(path)} ↗
+                  {breakable(path)}&nbsp;<LinkArrow />
                 </a>
               </li>
             ))}

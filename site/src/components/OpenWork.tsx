@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { Fragment, type CSSProperties } from 'react';
 import { workBranch } from '@/lib/workDiagram';
 import { roadmapLayer, roadmapStatusNames } from '@/lib/roadmap';
@@ -31,7 +32,7 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
             <span>
               All <span className={styles.extra}>remaining </span>work
             </span>
-            <span aria-hidden="true">↗</span>
+            <LinkArrow />
           </Link>
         </header>
         {phases.map(({ id, name, entries }, index) => (
@@ -67,7 +68,7 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
                       <span className={styles.meta}>
                         <span className={styles.layer}>{roadmapLayer(entry)}</span>
                         {roadmapStatusNames[entry.status]}
-                        <span className={styles.arrow} aria-hidden="true">↗</span>
+                        <LinkArrow className={styles.arrow} />
                       </span>
                       <svg aria-hidden="true" viewBox="0 -135 180 270" preserveAspectRatio="none">
                         <path vectorEffect="non-scaling-stroke" d={path} />

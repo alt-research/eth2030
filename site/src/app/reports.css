@@ -5,7 +5,7 @@
   font:700 clamp(1.65rem,2.35vw,2rem)/1.05 var(--display);
   text-transform:uppercase;
 }
-.sources a::after { content:' ↗' }
+.sources a::after { margin-left:.25em }
 .copy > p { color:var(--fg-2); line-height:1.6; font-size:.96rem }
 .report[data-hegota-group-e] { border-top:2px solid var(--fg); margin-top:var(--space) }
 .report [data-hegota-release] { border-left:3px solid var(--signal); background:var(--panel) }
@@ -37,7 +37,7 @@ summary:hover { color:var(--result) }
 @media(max-width:840px) {
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .metrics > div { padding:.8rem }
-  .sources a { min-height:2.75rem; display:inline-flex; align-items:center; gap:.25rem }
+  .sources a { min-height:2.75rem; display:inline-flex; align-items:center }
   .scope { display:block }
   .scope > div + div { padding:0; border:0; margin-top:1rem }
 }
@@ -123,7 +123,7 @@ summary:hover { color:var(--result) }
 .notes .sources { grid-column:span 3; display:grid; gap:.7rem; padding-left:var(--inset); border-left:1px solid var(--line); font-size:.95rem }
 .notes li { border-top:1px solid var(--line) }
 .notes li a { display:flex; justify-content:space-between; gap:1rem; padding:.95rem 0 }
-.notes li a::after { content:'↗' }
+.notes li a::after { align-self:center }
 @media(max-width:840px){
   .notes-intro { display:block }
   .notes-intro > p { padding:0; margin-bottom:1.25rem }

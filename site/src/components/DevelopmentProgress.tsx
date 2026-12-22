@@ -1,3 +1,4 @@
+import LinkArrow from '@/components/ui/LinkArrow';
 import { developmentSnapshot } from '@/lib/data';
 import { GITHUB_URL } from '@/lib/constants';
 
@@ -11,7 +12,7 @@ export default function DevelopmentProgress() {
           <h3 className="mt-2 text-lg font-bold text-eth-text">{snapshot.title}</h3>
         </div>
         <a href={`${GITHUB_URL}/pull/${snapshot.pullRequest}`} className="text-sm text-eth-teal underline">
-          Merged PR #{snapshot.pullRequest} ↗
+          Merged PR #{snapshot.pullRequest}&nbsp;<LinkArrow />
         </a>
       </div>
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -30,13 +31,13 @@ export default function DevelopmentProgress() {
           className="text-eth-teal underline"
           href={`${GITHUB_URL}/blob/${snapshot.reviewRevision}/${snapshot.currentCampaign.record}`}
         >
-          Current tuple evidence ↗
+          Current tuple evidence&nbsp;<LinkArrow />
         </a>
       </p>
       <div className="mt-3 flex flex-wrap gap-4 text-sm text-eth-teal">
         {snapshot.currentCampaign.reviews.map((number) => (
           <a key={number} className="underline" href={`${GITHUB_URL}/pull/${number}`}>
-            Merged EL PR #{number} ↗
+            Merged EL PR #{number}&nbsp;<LinkArrow />
           </a>
         ))}
       </div>
@@ -60,7 +61,7 @@ export default function DevelopmentProgress() {
               <p className="text-eth-dim">{gate.detail}</p>
               {'url' in gate && (
                 <a className="text-eth-teal underline" href={gate.url}>
-                  Current evidence ↗
+                  Current evidence&nbsp;<LinkArrow />
                 </a>
               )}
             </li>
@@ -80,7 +81,7 @@ export default function DevelopmentProgress() {
               <p className="text-eth-dim">{item.detail}</p>
               {'url' in item && (
                 <a className="text-eth-teal underline" href={item.url}>
-                  Upstream record ↗
+                  Upstream record&nbsp;<LinkArrow />
                 </a>
               )}
             </li>
@@ -102,11 +103,11 @@ export default function DevelopmentProgress() {
         <div className="mt-2 flex flex-wrap gap-4 text-eth-teal">
           {snapshot.followUp.reviews.map((number) => (
             <a key={number} className="underline" href={`${GITHUB_URL}/pull/${number}`}>
-              PR #{number} ↗
+              PR #{number}&nbsp;<LinkArrow />
             </a>
           ))}
           <a className="underline" href={`${GITHUB_URL}/commit/${snapshot.followUp.revision}`}>
-            Reviewed source {snapshot.followUp.revision.slice(0, 8)} ↗
+            Reviewed source {snapshot.followUp.revision.slice(0, 8)}&nbsp;<LinkArrow />
           </a>
         </div>
       </div>
@@ -129,13 +130,13 @@ export default function DevelopmentProgress() {
         </p>
         <div className="mt-2 flex flex-wrap gap-4 text-eth-teal">
           <a className="underline" href={`${GITHUB_URL}/pull/155`}>
-            FCR EL #155 ↗
+            FCR EL #155&nbsp;<LinkArrow />
           </a>
           <a className="underline" href={`${GITHUB_URL}/pull/156`}>
-            Real proof EL #156 ↗
+            Real proof EL #156&nbsp;<LinkArrow />
           </a>
           <a className="underline" href="https://github.com/jiayaoqijia/lighthouse/pull/17">
-            Durable CL FCR #17 ↗
+            Durable CL FCR #17&nbsp;<LinkArrow />
           </a>
         </div>
       </div>
@@ -148,19 +149,19 @@ export default function DevelopmentProgress() {
           className="underline"
           href={`${GITHUB_URL}/blob/${snapshot.reviewRevision}/${snapshot.stateRecord}`}
         >
-          Reviewed state ↗
+          Reviewed state&nbsp;<LinkArrow />
         </a>
         <a className="underline" href={`${GITHUB_URL}/blob/${snapshot.revision}/${snapshot.latestRecord}`}>
-          Bounded run record ↗
+          Bounded run record&nbsp;<LinkArrow />
         </a>
         <a className="underline" href={snapshot.companion.url}>
-          Merged CL {snapshot.companion.revision.slice(0, 8)} ↗
+          Merged CL {snapshot.companion.revision.slice(0, 8)}&nbsp;<LinkArrow />
         </a>
         <a className="underline" href={`${GITHUB_URL}/blob/${snapshot.recordRevision}/${snapshot.record}`}>
-          Earlier verification record ↗
+          Earlier verification record&nbsp;<LinkArrow />
         </a>
         <a className="underline" href={`${GITHUB_URL}/blob/${snapshot.reviewRevision}/${snapshot.plan}`}>
-          Next steps and source TODOs ↗
+          Next steps and source TODOs&nbsp;<LinkArrow />
         </a>
       </div>
     </aside>

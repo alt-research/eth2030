@@ -75,6 +75,16 @@ main.wrap { margin-top:clamp(1rem, 1.6vw, 1.4rem); min-height: 70vh; overflow-wr
 button, summary { cursor:pointer }
 button:disabled { cursor:default }
 a, button, summary { transition:color .16s, background-color .16s, border-color .16s }
+/* A word joiner lets the browser wrap the last word and its icon together. */
+.link-arrow::before, .sources a::after, .notes li a::after { content:'\2060' }
+.link-arrow, .sources a::after, .notes li a::after {
+  flex:none;
+  letter-spacing:0;
+  padding-inline-end:1em;
+  height:1em;
+  background:currentColor;
+  mask:url('/arrow-up-right.svg') center / 1em 1em no-repeat;
+}
 :focus-visible { outline:2px solid var(--result); outline-offset:3px }
 a.underline, .copy a, .foot a { color:var(--result); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.23em }
 :is(a.underline, .copy a, .foot a):hover { color:var(--fg) }

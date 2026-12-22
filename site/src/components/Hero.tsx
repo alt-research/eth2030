@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, DOCS_URL, STRAWMAP_URL } from '@/lib/constants';
 import ProtocolFigure from './ProtocolFigure';
 import styles from './Hero.module.css';
@@ -68,7 +69,7 @@ export default function Hero() {
           </svg>
           <strong>{title}</strong>
           <small>{text}</small>
-          <span aria-hidden="true">{key === 'roadmap' ? '→' : '↗'}</span>
+          {key === 'roadmap' ? <span aria-hidden="true">→</span> : <LinkArrow />}
         </Link>
       ))}
     </section>

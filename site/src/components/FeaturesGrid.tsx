@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { evidence, developmentSnapshot } from '@/lib/data';
 import { GITHUB_URL } from '@/lib/constants';
 import styles from './FeaturesGrid.module.css';
@@ -53,7 +54,7 @@ export default function FeaturesGrid() {
         <h2 className="display">Protocol research</h2>
         <ResearchDiagram />
         <Link href="/pq-roadmap/">
-          Post-quantum research notes <span aria-hidden="true">↗</span>
+          Post-quantum research notes <LinkArrow />
         </Link>
       </header>
       <div className={styles.studies}>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
 import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
@@ -15,7 +16,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
       <header className={styles.overview}>
         <h2 className="display">Upgrade progress</h2>
         <Link className={styles.map} href="/roadmap/">
-          Full roadmap <span aria-hidden="true">↗</span>
+          Full roadmap <LinkArrow />
         </Link>
         <Link href="/eips/" className={styles.tracker}>
           EIP Progress Tracker <span aria-hidden="true">→</span>
@@ -30,7 +31,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
               data-phase={stage.id}
             >
               <b>
-                {stage.name} <span aria-hidden="true">↗</span>
+                {stage.name} <LinkArrow />
               </b>
               <span className={styles.description}>{stage.heading}</span>
               <span className={styles.stat}>
@@ -71,7 +72,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
             Progress counts reviewed implementation labels. Later stages use the November 2, 2026 EF
             Strawmap and exclude unmapped nodes. I*–L* are placeholders.{' '}
             <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
-              EF Strawmap ↗
+              EF Strawmap&nbsp;<LinkArrow />
             </a>
           </p>
         </div>

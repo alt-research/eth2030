@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ThemeButton } from './ThemeButton';
@@ -165,10 +166,10 @@ export function SiteHeader({
                 </Link>
               ))}
               <a href={github} target="_blank" rel="noopener noreferrer">
-                GitHub ↗
+                GitHub&nbsp;<LinkArrow />
               </a>
               <a href={docs} target="_blank" rel="noopener noreferrer">
-                Docs ↗
+                Docs&nbsp;<LinkArrow />
               </a>
             </div>
           </nav>

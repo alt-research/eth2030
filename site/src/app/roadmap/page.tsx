@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import RemainingDisclosure from '@/components/RemainingDisclosure';
 import PageHeading from '@/components/ui/PageHeading';
 import type { Metadata } from 'next';
@@ -236,7 +237,7 @@ export default function RoadmapPage() {
         <strong>G* → L*</strong>
         <p>Six upgrades. One evolving map.</p>
         <a className="underline" href={source} target="_blank" rel="noreferrer">
-          View the original EF drawing ↗
+          View the original EF drawing&nbsp;<LinkArrow />
         </a>
       </div>
       <div className={styles.intro}>
@@ -290,7 +291,7 @@ export default function RoadmapPage() {
           target="_blank"
           rel="noreferrer"
         >
-          Read project status ↗
+          Read project status&nbsp;<LinkArrow />
         </a>
       </aside>
       <RemainingDisclosure>

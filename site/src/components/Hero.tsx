@@ -1,97 +1,118 @@
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { GITHUB_URL, DOCS_URL } from '@/lib/constants';
+import { GITHUB_URL, DOCS_URL, STRAWMAP_URL } from '@/lib/constants';
 import { roadmapProgress, roadmapStages } from '@/lib/roadmap';
-import styles from './HeroActions.module.css';
+import ProtocolFigure from './ProtocolFigure';
+import styles from './Hero.module.css';
 
-/** Name, one line on what the client is, three ways in, and the share of tracker entries labelled
- *  Complete in each upgrade as a meter list (the same counts as the roadmap cards below). */
+const actions = [
+  {
+    key: 'roadmap',
+    title: 'Roadmap',
+    text: 'Explore our progress',
+    href: '/roadmap/',
+    icon: <path d="M4 4h5v5H4zM15 15h5v5h-5zM6.5 9v8.5H15M14 4h6v6m0-6-8 8" />,
+  },
+  {
+    key: 'github',
+    title: 'GitHub',
+    text: 'Browse the source',
+    href: GITHUB_URL,
+    icon: (
+      <path d="M9 21v-3c-4 1-4-2-6-2m12 5v-4a3 3 0 0 0-1-2c4-.4 6-2 6-6a5 5 0 0 0-1.4-3.5c.4-1 .4-2 0-3-1 0-2.4.5-3.6 1.3a12 12 0 0 0-6 0A8 8 0 0 0 5.4 2.5c-.4 1-.4 2 0 3A5 5 0 0 0 4 9c0 4 2 5.6 6 6a3 3 0 0 0-1 2v2" />
+    ),
+  },
+  {
+    key: 'docs',
+    title: 'Docs',
+    text: 'Build and run',
+    href: DOCS_URL,
+    icon: <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15" />,
+  },
+];
+
 export default function Hero() {
   const forks = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
   const glamsterdam = forks[0];
   return (
-    <section className="wrap" aria-label="ETH2030">
-      <div className="hero">
-        <div>
-          <p className="kicker">
-            <span className="sq" aria-hidden="true">
-              <i className="on" />
-              <i />
-              <i />
-            </span>
-            Ethereum execution client
-          </p>
+    <>
+      <section className={styles.hero} aria-label="ETH2030">
+        <div className={`${styles.title} stripes`}>
+          <p className="mono">Ethereum execution client</p>
           <h1>ETH2030</h1>
-          <p className="dek">
+          <p className={styles.dek}>
             An experimental Ethereum execution client in Go, exploring the{' '}
-            <a href="https://strawmap.org/" target="_blank" rel="noopener noreferrer">
+            <a href={STRAWMAP_URL} target="_blank" rel="noopener noreferrer">
               L1 Strawmap
             </a>{' '}
             through open code, tests and protocol research.
           </p>
-          <div className={styles.actions}>
-            <Link href="/roadmap/" className={styles.action} data-hero-action="roadmap">
-              <span className={styles.label}>
-                <strong>Roadmap</strong>
-                <small>Explore our progress</small>
-              </span>
-              <span className={styles.arrow} aria-hidden="true">
-                →
-              </span>
-            </Link>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className={styles.action} data-hero-action="github">
-              <span className={styles.label}>
-                <strong>GitHub</strong>
-                <small>Browse the source</small>
-              </span>
-              <span className={styles.arrow} aria-hidden="true">
-                ↗
-              </span>
-            </a>
-            <a href={DOCS_URL} target="_blank" rel="noopener noreferrer" className={styles.action} data-hero-action="docs">
-              <span className={styles.label}>
-                <strong>Docs</strong>
-                <small>Build and run</small>
-              </span>
-              <span className={styles.arrow} aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          </div>
-          <p className="hero-note">Experimental research software · not production-ready · Go 1.26.8+</p>
+          <p className={styles.note}>Experimental research software · not production-ready · Go 1.26.8+</p>
         </div>
-
-        <figure className="hm" aria-labelledby="hm-cap">
-          <div className="hm-hero">
-            <b>
-              {glamsterdam.counts.complete}/{glamsterdam.entries.length}
-            </b>
-            <span id="hm-cap">Glamsterdam core EIPs labelled Complete in ETH2030</span>
-          </div>
-          <ul className="hm-rows">
-            {forks.map(({ stage, entries, completePercentage }) => (
-              <li key={stage.id}>
-                <Link href={`/roadmap/#fork-${stage.id}`}>
-                  <span className="hm-name">{stage.name}</span>
-                  <span className="hm-track" aria-hidden="true">
-                    <i style={{ '--w': `${completePercentage ?? 0}%` } as CSSProperties} />
-                  </span>
-                  <span className="hm-fig">{completePercentage === null ? '—' : `${completePercentage}%`}</span>
-                  <span className="sr">
-                    {completePercentage === null
-                      ? 'no mapped entries'
-                      : `of ${entries.length} ${stage.id === 'glamsterdam' ? 'scheduled core EIPs' : 'mapped entries'} labelled Complete`}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <figcaption className="hm-key">
+        <ProtocolFigure />
+        {actions.map(({ key, title, text, href, icon }) => (
+          <Link
+            key={key}
+            href={href}
+            data-hero-action={key}
+            className={styles.action}
+            {...(key === 'roadmap' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.65"
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            >
+              {icon}
+            </svg>
+            <strong>{title}</strong>
+            <small>{text}</small>
+            <span aria-hidden="true">{key === 'roadmap' ? '→' : '↗'}</span>
+          </Link>
+        ))}
+      </section>
+      <section className={styles.progress} aria-labelledby="upgrade-title">
+        <div className={styles.overview}>
+          <h2 id="upgrade-title" className="display">
+            Upgrade progress
+          </h2>
+          <strong>
+            {glamsterdam.counts.complete}
+            <span>/</span>
+            {glamsterdam.entries.length}
+          </strong>
+          <p>Glamsterdam core EIPs labelled Complete in ETH2030</p>
+          <p className={styles.key}>
             Share of each upgrade’s tracker entries labelled Complete. Glamsterdam counts the official
             EIP-7773 core list; later upgrades count project-planning entries.
-          </figcaption>
-        </figure>
-      </div>
-    </section>
+          </p>
+        </div>
+        <ul className={styles.forks}>
+          {forks.map(({ stage, entries, completePercentage }, index) => (
+            <li key={stage.id}>
+              <Link href={`/roadmap/#fork-${stage.id}`}>
+                <span className={styles.index}>0{index + 1}</span>
+                <b>{stage.name}</b>
+                <span className={styles.track} aria-hidden="true">
+                  <i style={{ width: `${completePercentage ?? 0}%` }} />
+                </span>
+                <strong>{completePercentage === null ? '—' : `${completePercentage}%`}</strong>
+                <span className="sr-only">
+                  {completePercentage === null
+                    ? 'no mapped entries'
+                    : `of ${entries.length} ${stage.id === 'glamsterdam' ? 'scheduled core EIPs' : 'mapped entries'} labelled Complete`}
+                </span>
+                <span aria-hidden="true">↗</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
   );
 }

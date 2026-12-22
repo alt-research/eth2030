@@ -6,6 +6,14 @@ const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8')
 const pq = readFileSync(new URL('../out/pq-roadmap/index.html', import.meta.url), 'utf8');
 const tracker = readFileSync(new URL('../out/eips/index.html', import.meta.url), 'utf8');
 const roadmap = readFileSync(new URL('../out/roadmap/index.html', import.meta.url), 'utf8');
+// GitHub Pages serves 404.html at the original URL, so recovery links must be root-relative.
+const missingPage = readFileSync(new URL('../out/404.html', import.meta.url), 'utf8');
+const missingMain = missingPage.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+assert.ok(missingMain, 'Missing 404 page content');
+assert.match(missingMain, /<h1\b[^>]*>.*?404.*?Page not found<\/h1>/s);
+assert.match(missingMain, /href="\/"/);
+assert.match(missingMain, /href="\/eips\/"/);
+
 // Published measurements are checked against retained source-specific inputs.
 const recordPath = 'docs/reviews/glamsterdam-postmerge-20261121/RESULTS.json';
 const readRecord = path => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
@@ -452,6 +460,11 @@ assert.ok(home.includes(`name="twitter:image" content="${shareImage}"`), 'Social
 for (const route of ['privacy', 'terms']) {
   const html = readFileSync(new URL(`../out/${route}/index.html`, import.meta.url), 'utf8');
   assert.ok(html.includes(`href="${SITE_URL}"`), `The ${route} page must link to the public site URL`);
+  const chapters = [...html.matchAll(/<section id="([^"]+)"/g)].map(match => match[1]);
+  assert.ok(chapters.length, `The ${route} page must have sections`);
+  assert.equal(new Set(chapters).size, chapters.length, `Duplicate ${route} section id`);
+  const links = [...html.matchAll(/<a href="#([^"]+)"/g)].map(match => match[1]).filter(id => id !== 'top');
+  assert.deepEqual([...new Set(links)], chapters, `Check the ${route} contents against the section order`);
 }
 const siteWorkflow = readFileSync(new URL('../../.github/workflows/site-check.yml', import.meta.url), 'utf8');
 for (const input of ['docs/reviews/roadmap-remaining-*/**', 'docs/plans/ROADMAP_REMAINING_*.md', 'docs/reviews/development-scope-*/**', 'docs/reviews/remaining-*/**', 'docs/reviews/progress-*/**', 'docs/reviews/diagnostic-threshold-*/**', 'docs/plans/glamsterdam/**']) {

@@ -1,3 +1,17 @@
+## 2026-12-21: Route-by-route site review
+
+- [x] Review main views and every EIP and feature page in Chrome.
+- [x] Tune typography, color, spacing and layout for each reading or lookup task.
+- [x] Check interactions, theme contrast, responsive widths, content parity and production export.
+- [x] Refresh the local screenshot gallery and record verification.
+
+## 2026-12-21: ETH2030 site redesign
+
+- [x] Compare the local PQ Tracker typography, grid, themes and navigation in Chrome.
+- [x] Rebuild the shared shell, homepage, roadmap, EIP index and details, research notes and policies. Preserve ETH2030 content, sources and counts.
+- [x] Check keyboard, touch, reduced motion, theme persistence and deep links in Chrome.
+- [x] Run production build, export checks and UI tests. Record results in STATUS.md.
+
 ## EIP-8288 master integration (2026-12-21)
 
 - [x] Confirm the four merge commits and the disposition of PRs 202, 203 and 205.

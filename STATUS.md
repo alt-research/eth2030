@@ -1,3 +1,47 @@
+## ETH2030 page-by-page visual review (2026-12-21)
+
+Reviewed the homepage, roadmap, tracker, 93 EIP pages, 56 feature pages,
+research notes, both policies and the 404 page. The tracker now previews
+filtered status counts. Feature titles, source paths and upgrade navigation
+have distinct layouts. Added chapter links to both policies. The 155 content
+pages retain their link destinations and project data. Duplicate status
+labels, hidden EIP numbers and repeated feature titles were consolidated.
+
+Local Node 22 production build, five unit tests, export checks and all 425
+file references passed. The verifier still notes EIP-7885 is absent from
+the documentation matrix. Chrome checked 156 pages at ten widths in both
+themes, with no detected overflow. Desktop axe checks reported no violations
+in either theme. Verified all 26 chapter links by keyboard and simulated
+touch, plus tracker filters, search, copy, motion settings and 404 recovery.
+Refreshed the local gallery with 624 full-page screenshots. No deployment.
+
+## ETH2030 missing-page redesign (2026-12-21)
+
+Centered the 404 illustration and added direct links to the homepage and EIP
+index. The Ethereum dial has a short entrance animation and respects reduced
+motion. Unknown nested URLs now match the static error header during hydration.
+
+The Node 22 build, export assertions and three filter tests passed. Chrome
+checks covered twelve viewport sizes, both themes, keyboard and touch links,
+reduced motion, and simulated HTTP 404 responses under multiple paths.
+Valid tracker breadcrumbs and navigation still passed. Verified locally.
+
+## ETH2030 frontend redesign (2026-12-21)
+
+Rebuilt the site with the local PQ Tracker grid, type and palette. The homepage
+adds a pausable Ethereum illustration and segmented upgrade meters. The roadmap
+links mapped nodes to the tracker, which now combines text, layer and status
+filters. Dark is the default and saved theme choices still apply. No execution
+client code, tracker data, review dates or protocol settings changed.
+
+Node 22 production build, the export evidence checks and three filter tests
+passed. Compared the original and new exports across 155 content pages. All
+original main-text word counts were retained or increased and no original link
+target was lost. Local Chrome checks covered keyboard and touch navigation,
+search, theme persistence, motion preferences, deep links and command copying.
+Checked 149 detail pages at 320, 768 and 1280 pixels. Sampled nine routes with
+axe in both themes and checked layout at eleven widths. Verification was local.
+
 ## Public8288 alignment with master (2026-12-21)
 
 [PR 209 qualification and limitations](docs/reviews/pr-209/STATUS.md) · [Execution receipt](docs/reviews/pr-209/RECEIPT.json). After #210, a race in the shared finality pipeline was reproduced and fixed at `f9f33156`. The main default and race suites and the nested PQ module passed on that source. The previous reports and open public release gates remain documented. The Public8288 profile remains opt-in.

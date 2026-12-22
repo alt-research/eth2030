@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           `}
         </Script>
       </head>
-      <body>
+      <body id="top">
         <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <SiteHeader items={items} names={names} github={GITHUB_URL} docs={DOCS_URL} />
         {children}
@@ -98,6 +98,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noopener noreferrer">Issues</a>
               <Link href="/terms">Terms</Link>
               <Link href="/privacy">Privacy</Link>
+              <a href="#top">Back to top ↑</a>
             </nav>
           </footer>
         </div>

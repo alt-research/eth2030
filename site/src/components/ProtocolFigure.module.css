@@ -1,0 +1,48 @@
+.figure {
+  grid-column:span 6;
+  position:relative;
+  display:grid;
+  place-items:center;
+  background:#14141b;
+  overflow:hidden;
+}
+.figure svg { width:100%; height:auto }
+.figure::after {
+  content:'';
+  position:absolute;
+  inset:.7rem;
+  pointer-events:none;
+  background:
+    linear-gradient(#71e8df 0 0) top left / 12px 1px,
+    linear-gradient(#71e8df 0 0) top left / 1px 12px,
+    linear-gradient(#71e8df 0 0) bottom right / 12px 1px,
+    linear-gradient(#71e8df 0 0) bottom right / 1px 12px;
+  background-repeat:no-repeat;
+}
+.crystal {
+  filter:drop-shadow(0 0 9px #32ffe54d);
+  animation:float 5s ease-in-out infinite;
+}
+.trace { stroke-dasharray:15 370; animation:flow 4s linear infinite }
+.orbit { stroke-dasharray:38 9 5 8; animation:spin 7s linear infinite }
+@keyframes float { 50% { transform:translateY(-9px) } }
+@keyframes flow { to { stroke-dashoffset:-385 } }
+@keyframes spin { to { stroke-dashoffset:240 } }
+.pause {
+  appearance:none;
+  position:absolute;
+  top:8px;
+  right:8px;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  color:#c5dddc;
+  cursor:pointer;
+}
+.pause::before { content:''; width:10px; height:12px; border-inline:3px solid }
+.pause:checked::before { width:0; border:7px solid transparent; border-left:10px solid; transform:translateX(4px) }
+.pause:hover { color:#54fff2; background:var(--carbon) }
+.pause:checked ~ svg * { animation-play-state:paused }
+@media(prefers-reduced-motion:reduce){ .pause { display:none } }
+@media(max-width:740px){ .figure { grid-column:1/-1 } .figure svg { max-width:27rem } }

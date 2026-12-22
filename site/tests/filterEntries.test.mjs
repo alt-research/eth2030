@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { EIPS } from '../src/data/eips.ts';
+import { allEntries, filterEntries, statusTotals } from '../src/lib/filterEntries.ts';
+
+test('empty filters preserve the complete tracker and its order', () => {
+  assert.deepEqual(filterEntries(EIPS, allEntries), EIPS);
+});
+
+test('number variants, title and Strawmap label find the same EIP', () => {
+  const bal = EIPS.find((entry) => entry.number === 7928);
+  for (const query of ['7928', ' Eip 7928 ', 'EIP-7928', 'EIP#7928', bal.title, bal.strawmap.item]) {
+    assert.ok(filterEntries(EIPS, { ...allEntries, query }).includes(bal), query);
+  }
+});
+
+test('layer, status and query intersect even when no entries remain', () => {
+  const filters = { layer: 'EL', status: 'complete', query: 'EIP-7928' };
+  assert.deepEqual(
+    filterEntries(EIPS, filters).map((entry) => entry.number),
+    [7928],
+  );
+  assert.deepEqual(filterEntries(EIPS, { ...filters, layer: 'CL' }), []);
+  assert.deepEqual(filterEntries(EIPS, { ...filters, status: 'planned' }), []);
+});
+
+test('status counts respect query and layer while previewing other statuses', () => {
+  const filters = { query: 'EIP 7928', layer: 'EL', status: 'planned' };
+  const { total, counts } = statusTotals(EIPS, filters);
+  assert.equal(total, 1);
+  assert.equal(counts.get('complete'), 1);
+  assert.equal(statusTotals(EIPS, { ...filters, layer: 'CL' }).total, 0);
+  assert.equal(filters.status, 'planned');
+});
+
+test('status counts match each button’s results for the full index and filtered subsets', () => {
+  for (const layer of ['all', 'CL', 'DL', 'EL', 'cross']) {
+    const filters = { ...allEntries, layer };
+    const { total, counts } = statusTotals(EIPS, filters);
+    assert.equal(total, filterEntries(EIPS, filters).length);
+    for (const status of new Set(EIPS.map((entry) => entry.status))) {
+      assert.equal(counts.get(status) ?? 0, filterEntries(EIPS, { ...filters, status }).length);
+    }
+  }
+});

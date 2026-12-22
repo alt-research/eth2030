@@ -1,6 +1,4 @@
-// Theme: <html> carries data-theme ("light" or "dark") once the reader picks one. Until then the
-// site follows the system setting. Kept out of the client components so the server layout can
-// import the init script as a plain string.
+// A saved theme overrides the default dark palette before hydration.
 export const THEME_KEY = 'eth2030-theme';
 
 /** Runs before first paint so a remembered theme does not flash the other one. It goes in as raw

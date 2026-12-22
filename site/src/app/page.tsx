@@ -34,7 +34,7 @@ const structuredData = {
 
 export default function Home() {
   return (
-    <main className="min-h-screen">
+    <main className="wrap home">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}

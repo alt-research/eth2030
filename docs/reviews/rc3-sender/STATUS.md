@@ -49,3 +49,9 @@ go test -count=1 -mod=readonly ./devnet/public8288/... ./core/public8288 ./core/
 ```
 
 All eight sender tests passed under the race detector, including real native import, signatures, small aggregate verification and proof tampering. Other cases cover lock exclusion, encrypted state integrity, fee and nonce checks, foreign manifests, wrong wallet code, partial and inconsistent receipts, orphan and missing transactions, exact-byte rebroadcast and rate limiting.
+
+## Sender 1 distribution
+
+Use the [standalone prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3-sender.1) and the [GCP T4 quick start](../../operations/public8288-rc3-sender.en.md#gcp-t4-quick-start). The archive is `public8288-v6-20261222-rc3-sender.1-linux-amd64.tar.gz` with SHA-256 `3d1d3b6d90f6b4ab0e71af92af189b375c1dab2f927915522f2b71466ae9e239`. It includes the qualified executable, sender sources, license files, a guide link and an internal checksum inventory. The native package, GPU runtime and operator data stay outside this archive.
+
+The release build reproduced the exact executable above. All eight race-enabled tests passed with the pinned native package. The staged archive passed the guide's checksum, installation, help and fresh 16-wallet provisioning steps under a separate Linux amd64 home. This installation check did not restart either node or modify an existing allocation. The independent operator procedure is pinned to `2d183e2e78c79a04a8e5e53a127b57b47592df4b` from [PR 221](https://github.com/alt-research/eth2030/pull/221).

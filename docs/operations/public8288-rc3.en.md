@@ -1,7 +1,5 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
-For funded wallets on an existing operator network, see the [standalone RC3 Mode 1 sender](public8288-rc3-sender.en.md).
-
 **Private rehearsal only.** Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. A full cross-host run with both execution clients, Lighthouse and the validator clients is still pending. Public admission remains closed.
 
 ## Release tags after the merges
@@ -25,6 +23,8 @@ Use `public8288-v6-20261222-rc3` as `$RC`. The table lists the source commits fo
 **Keep the release identities in the table.** The build checkout produces the archive. The client checkout supplies the Revision 3 Python client and its Git tree to `run.py`. Leave `$SERVICE` at the tagged coordinator even when rebuilding. The original RC3 binaries, registry and signed workload checks still apply.
 
 ## GPU assignment and evidence
+
+For persistent GCP T4 traffic, follow the [standalone Sender 1 installation and wallet guide](public8288-rc3-sender.en.md). It uses the paired service on lanes 0 and 1. If the network is already running, skip the finite rehearsal and leave the chain and services in place.
 
 | Machine | Placement |
 | --- | --- |

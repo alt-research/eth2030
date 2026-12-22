@@ -1,3 +1,13 @@
+## Release gate interactions (2026-12-22)
+
+The Hegotá release gate rows use one full-width hover and click target.
+The labels stay steady while the background fades. Supporting browsers
+animate opening and closing, with immediate changes for reduced motion.
+
+Chrome verified the edges, row changes, expansion and collapse, keyboard
+focus and touch input. Both host pages passed the layout and accessibility
+checks. The site build, static export checks and 17 unit tests passed.
+
 ## Hegotá verification report (2026-12-22)
 
 The shared roadmap and homepage report compares required native consumer

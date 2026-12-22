@@ -1,3 +1,9 @@
+## RC3 public-01 two-slot sender (2026-12-22)
+
+The opt-in [sender](docs/operations/public8288-rc3-sender.en.md) prepares one encrypted successor concurrently with receipt collection. The previous serial sender waited for both ELs before starting another proof, missing the paired Builder age threshold and often taking three 4-second slots. The new schedule retains the dual-EL confirmation barrier. Sender race tests, Linux build and client-side native tests passed. Release tags, manifest, nodes and signing history are unchanged.
+
+[T4 follow-up and per-group evidence](docs/reviews/rc3-sender/public-01-cadence.md) cover 22 consecutive groups with 352 finalized transactions, each block interval exactly eight seconds. Only the sender was switched. The paired Builder's optional extra wait now recognizes recurring isolated leaves in local tests. This change remains offline. Mean proof size still exceeded 16 raw signatures by 77,706 bytes. The block, dependency and sender package tests and targeted race tests passed.
+
 ## Public8288 RC3 private corpus (2026-12-22)
 
 The [deployment guide](docs/operations/public8288-rc3.en.md#copy-the-private-rc3-files) now stages the original T4 archive with a fixed 32,768-user Mode 1 corpus and a checksum file. The [verification record](docs/reviews/rc3-corpus/STATUS.md) covers 2,048 CPU proof checks, transaction and wrapper reconstruction, paired CUDA recovery and handoff, and local copy tests on T4. Cross-host chain acceptance remains open. The release tags, runtime, original inventory and signing history are unchanged.
@@ -3365,3 +3371,11 @@ rule, frozen oracle, expected root or prover setting changes.
 The [roadmap integration](docs/reviews/pr-222/STATUS.md#roadmap-integration) revalidated the website and Group E after the master sync.
 
 [Standalone RC3 sender](docs/reviews/pr-222/STATUS.md) passed the default, race, native PQ and Hegota acceptance suites. The prior qualification is preserved with the review.
+
+## PR 223 Linux qualification
+
+The [roadmap integration](docs/reviews/pr-223/STATUS.md#roadmap-integration) revalidated the website and Group E after the master sync.
+
+[Two-slot RC3 sender and paired Builder](docs/reviews/pr-223/STATUS.md) passed the default, race, native PQ and Hegota acceptance suites. The prior qualification is preserved with the review.
+
+The [PR 223 rerun](docs/reviews/pr-223/RLPX_RECEIPT.json) covers the Mode 5 recovery test correction, both real worker transports, the full Linux suites and refreshed Hegota evidence. The initial reports remain [archived](docs/reviews/pr-223/rlpx-history/receipt.json).

@@ -3,6 +3,7 @@ package dependency8288
 import (
 	"bytes"
 	"cmp"
+	"crypto/sha256"
 	"log/slog"
 	"maps"
 	"slices"
@@ -25,6 +26,7 @@ type economicState struct {
 	first     map[types.Hash]uint64
 	sizes     [6]int
 	slowUntil time.Time
+	single    [2]leafSample
 }
 
 func NewEconomicPublicRunner(cfg v6.Config) (*Runner, error) {
@@ -72,6 +74,69 @@ func (s *economicState) observe(count, size int) {
 	}
 }
 
+// A receipt-gated sender cannot supply a second leaf while the first is
+// waiting. Learn only from two distinct, independently verified, loss-making
+// builds for the same 16 keys. This bounded hint never promotes a young or
+// partial leaf. Multiple FCUs for one statement are one observation.
+type leafSample struct {
+	keys      [16][36]byte
+	statement [32]byte
+	at        time.Time
+}
+
+func singleLeaf(claims []byte, at time.Time) (leafSample, bool) {
+	if len(claims) != 16*72 {
+		return leafSample{}, false
+	}
+	var sample leafSample
+	for i := range sample.keys {
+		sample.keys[i] = [36]byte(claims[i*72:])
+		if i > 0 && bytes.Compare(sample.keys[i-1][:], sample.keys[i][:]) >= 0 {
+			return leafSample{}, false
+		}
+	}
+	sample.statement = sha256.Sum256(claims)
+	sample.at = at
+	return sample, true
+}
+
+func (s *economicState) recordLeaf(claims []byte, now time.Time) {
+	x, ok := singleLeaf(claims, now)
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !ok {
+		s.single = [2]leafSample{}
+		return
+	}
+	prev := s.single[1]
+	if prev.statement == x.statement || s.single[0].statement == x.statement {
+		return
+	}
+	s.single = [2]leafSample{prev, x}
+}
+
+func (s *economicState) serialLeaf(claims []byte, now time.Time) bool {
+	x, ok := singleLeaf(claims, now)
+	if !ok {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	statement := x.statement
+	for i := 1; i >= 0; i-- {
+		prev := s.single[i]
+		// Allow a different proposer on intervening slots, but forget
+		// idle cohorts. A burst can still benefit from a merged proof.
+		gap := x.at.Sub(prev.at)
+		if prev.at.IsZero() || prev.keys != x.keys || prev.statement == statement ||
+			gap < publicWaitTarget-pairedTransitReserve || gap > 4*publicWaitTarget {
+			return false
+		}
+		x = prev
+	}
+	return true
+}
+
 // Only a Builder proof that passed the independent block check is a sample.
 // A repeated declaration pays gas again but represents only one signature.
 func (r *Runner) ObservePublicBuild(txs []*types.Transaction, proof []byte, ext types.FrameExtensions) {
@@ -84,6 +149,13 @@ func (r *Runner) ObservePublicBuild(txs []*types.Transaction, proof []byte, ext 
 	}
 	count := len(entries) / 90
 	r.tree.economy.observe(count, len(proof))
+	if r.PairedPublic() && !r.StreamingPublic() {
+		var claims []byte
+		if len(txs) == 16 && count == 16 && len(proof) > count*rawSignatureBytes {
+			claims, _ = v6.Project(entries)
+		}
+		r.tree.economy.recordLeaf(claims, time.Now())
+	}
 	slog.Info("P2 verified economics", "proof_sha256", fmtHash(proof), "claims", count, "proof_bytes", len(proof), "saved_bytes", count*rawSignatureBytes-len(proof))
 }
 
@@ -499,8 +571,12 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 	if timed && !r.StreamingPublic() && len(wrappers) == best.origins && len(children) == best.origins &&
 		len(direct.leaves) == 0 && deferSmallLoss(best, len(live), limit, cooling, oldest, start, stamp) &&
 		!slices.ContainsFunc(children, func(a v6.Artifact) bool { return len(a.Claims) != 16*72 }) {
-		slog.Info("P0 deferred small loss", "timestamp", stamp, "claims", best.claims, "margin_ms", publicMergeMargin.Milliseconds(), "age_ms", oldest.Milliseconds(), "estimated_saved", best.saved())
-		best = economicChoice{}
+		if best.claims == 16 && r.tree.economy.serialLeaf(children[0].Claims, start) {
+			slog.Info("P0 due serial leaf", "timestamp", stamp, "age_ms", oldest.Milliseconds(), "estimated_saved", best.saved())
+		} else {
+			slog.Info("P0 deferred small loss", "timestamp", stamp, "claims", best.claims, "margin_ms", publicMergeMargin.Milliseconds(), "age_ms", oldest.Milliseconds(), "estimated_saved", best.saved())
+			best = economicChoice{}
+		}
 	}
 	if best.origins > 0 {
 		for _, id := range admitted[:cuts[best.origins-1]] {

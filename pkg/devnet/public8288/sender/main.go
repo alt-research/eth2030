@@ -27,6 +27,10 @@ func event(name string, values map[string]any) {
 }
 
 func confirm(ctx context.Context, n network, v *vault, st *state, wait time.Duration) error {
+	return confirmEvery(ctx, n, v, st, wait, time.Second)
+}
+
+func confirmEvery(ctx context.Context, n network, v *vault, st *state, wait, poll time.Duration) error {
 	ctx, cancel := context.WithTimeout(ctx, wait)
 	defer cancel()
 	for {
@@ -50,7 +54,7 @@ func confirm(ctx context.Context, n network, v *vault, st *state, wait time.Dura
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
-		case <-time.After(time.Second):
+		case <-time.After(poll):
 		}
 	}
 }
@@ -76,14 +80,18 @@ func execute(ctx context.Context, args []string) error {
 	small := fs.Bool("allow-small-cpu", false, "opt into the RC3 local prover for fewer than 16 wallets")
 	feeString := fs.String("max-fee", "1000000000", "per-transaction total fee budget in wei")
 	batches := fs.Int("batches", 1, "send: number of wrappers (0 until interrupted)")
-	interval := fs.Duration("interval", 8*time.Second, "send: minimum interval between submissions")
+	interval := fs.Duration("interval", 8*time.Second, "send: minimum interval between submissions (target cadence with -slot-paced)")
 	timeout := fs.Duration("timeout", 90*time.Second, "timeout for each proof or receipt wait")
+	paced := fs.Bool("slot-paced", false, "send: prepare one successor for the 8s RC3 paired-Builder schedule")
 	retry := fs.Bool("rebroadcast", false, "resume: explicitly resubmit identical bytes if all transactions are absent")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
 	if fs.NArg() != 0 || *dir == "" || *pass == "" || *timeout <= 0 || *batches < 0 || *interval <= 0 || *retry && action != "resume" || *input != "" && action != "init" {
 		return errors.New("invalid options; specify -dir and -password-file")
+	}
+	if *paced && (action != "send" || *interval != 8*time.Second) {
+		return errors.New("-slot-paced requires send -interval 8s")
 	}
 	if action != "resume" && *pkg == "" {
 		return errors.New("supply -package")
@@ -162,6 +170,12 @@ func execute(ctx context.Context, args []string) error {
 		return err
 	}
 	defer runner.Close()
+	if *paced {
+		return sendPaced(ctx, n, v, st, runner, *pkg, *digest, genesis, fee, *timeout, *batches, cfg.Session, *manifestFile)
+	}
+	if st.Staged != nil && action == "send" {
+		return errors.New("existing staged wrapper: continue with -slot-paced")
+	}
 	var last time.Time
 	for i := 0; *batches == 0 || i < *batches; i++ {
 		if !last.IsZero() {

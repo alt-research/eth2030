@@ -1,0 +1,487 @@
+{
+  "note": "Actual default/race skip explanations. Optional exclusions are not conformance passes; required native campaigns remain separate.",
+  "full_suite": [
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_1.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_shanghai_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_paris_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_Example_Add11",
+      "reason": "=== RUN   TestEF_Example_Add11\n    fixture_loader_test.go:371: fixture not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExample/add11.json\n--- SKIP: TestEF_Example_Add11 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_Example_SelfBalance",
+      "reason": "=== RUN   TestEF_Example_SelfBalance\n    fixture_loader_test.go:397: directory not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSelfBalance\n--- SKIP: TestEF_Example_SelfBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_DiscoverGeneralStateTests",
+      "reason": "=== RUN   TestEF_DiscoverGeneralStateTests\n    fixture_loader_test.go:426: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_DiscoverGeneralStateTests (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFRunStaticStateTests",
+      "reason": "=== RUN   TestEFRunStaticStateTests\n    fixture_loader_test.go:523: execution-spec-tests state tests not found: ../../../refs/execution-spec-tests/tests/static/state_tests\n--- SKIP: TestEFRunStaticStateTests (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_RegressionGates",
+      "reason": "=== RUN   TestEF_RegressionGates\n    fixture_loader_test.go:550: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_RegressionGates (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethRunnerSmoke",
+      "reason": "=== RUN   TestGethRunnerSmoke\n    geth_runner_test.go:26: go-ethereum test fixtures not available\n--- SKIP: TestGethRunnerSmoke (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethCategorySummary",
+      "reason": "=== RUN   TestGethCategorySummary\n    geth_runner_test.go:95: go-ethereum test fixtures not available\n--- SKIP: TestGethCategorySummary (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethRunnerSingleCategory",
+      "reason": "=== RUN   TestGethRunnerSingleCategory\n    geth_runner_test.go:240: test fixtures not available\n--- SKIP: TestGethRunnerSingleCategory (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCodeCopyTest",
+      "reason": "=== RUN   TestEF_stCodeCopyTest\n=== PAUSE TestEF_stCodeCopyTest\n=== CONT  TestEF_stCodeCopyTest\n    fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest\n--- SKIP: TestEF_stCodeCopyTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stSLoadTest",
+      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stExpectSection",
+      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCallCodes",
+      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryStressTest",
+      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stArgsZeroOneBalance",
+      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stZeroCallsRevert",
+      "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stQuadraticComplexityTest",
+      "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/public8288",
+      "test": "TestLivePairVerifierDrain",
+      "reason": "=== RUN   TestLivePairVerifierDrain\n    pair_drain_test.go:107: requires the P0 native package\n--- SKIP: TestLivePairVerifierDrain (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPairLiveRecovery",
+      "reason": "=== RUN   TestPublicPairLiveRecovery\n    paired_recovery_test.go:87: requires an isolated CUDA test route and 64 public groups\n--- SKIP: TestPublicPairLiveRecovery (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPairLiveHandoff",
+      "reason": "=== RUN   TestPublicPairLiveHandoff\n    paired_recovery_test.go:236: requires the isolated partner CUDA route\n--- SKIP: TestPublicPairLiveHandoff (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPairLiveWidths",
+      "reason": "=== RUN   TestPublicPairLiveWidths\n    paired_recovery_test.go:294: requires isolated CUDA route\n--- SKIP: TestPublicPairLiveWidths (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPlannerReplay",
+      "reason": "=== RUN   TestPublicPlannerReplay\n    planner_replay_test.go:37: requires sealed public groups and archived planner traces\n--- SKIP: TestPublicPlannerReplay (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288/sender",
+      "test": "TestNativeMode1",
+      "reason": "=== RUN   TestNativeMode1\n    sender_test.go:287: set P0_SENDER_NUPKG\n--- SKIP: TestNativeMode1 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288/sender",
+      "test": "TestImportNative",
+      "reason": "=== RUN   TestImportNative\n    sender_test.go:330: set P0_SENDER_NUPKG\n--- SKIP: TestImportNative (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestLoadGenesisFile_Kurtosis",
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis\n    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis_AllocDetails\n    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis_AllocDetails (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNodeWithGenesisFile_Kurtosis",
+      "reason": "=== RUN   TestNodeWithGenesisFile_Kurtosis\n    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestNodeWithGenesisFile_Kurtosis (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeCommitStallDiagnostic",
+      "reason": "=== RUN   TestNativeCommitStallDiagnostic\n    native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage\n--- SKIP: TestNativeCommitStallDiagnostic (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeMatureImportReplay",
+      "reason": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestTrack4LiveDevnet",
+      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/txpool",
+      "test": "TestPublicRebaseLive",
+      "reason": "=== RUN   TestPublicRebaseLive\n    public_rebase_test.go:21: set P0_REBASE_GROUPS and P0_REBASE_PACKAGE for v6 integration\n--- SKIP: TestPublicRebaseLive (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_ExecuteAndProve",
+      "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_VerifyGuestProof",
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProof\n    canonical_executor_test.go:211: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProof (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_VerifyGuestProofTampered",
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProofTampered\n    canonical_executor_test.go:236: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProofTampered (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_ProofStatementConsistency",
+      "reason": "=== RUN   TestCanonExec_ProofStatementConsistency\n    canonical_executor_test.go:337: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ProofStatementConsistency (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_ExecuteSTF",
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTF\n    stf_executor_test.go:103: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTF (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_ExecuteSTFMismatch",
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTFMismatch\n    stf_executor_test.go:145: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTFMismatch (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_VerifySTFProof",
+      "reason": "=== RUN   TestRealSTFExec_VerifySTFProof\n    stf_executor_test.go:212: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_VerifySTFProof (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_FullRoundTrip",
+      "reason": "=== RUN   TestRealSTFExec_FullRoundTrip\n    stf_executor_test.go:354: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_FullRoundTrip (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestZKISABridge_ExecuteZKISA",
+      "reason": "=== RUN   TestZKISABridge_ExecuteZKISA\n    zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestZKISABridge_ExecuteZKISA (0.00s)\n"
+    }
+  ],
+  "race_suite": [
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_0.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_cancun_state_test_tx_type_1.json\n--- SKIP: TestEF_SpecFixtures/chainid_cancun_state_test_tx_type_1.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_shanghai_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_shanghai_state_test_tx_type_0.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json",
+      "reason": "=== RUN   TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json\n    fixture_loader_test.go:343: fixture not found: ../../../refs/execution-spec-tests/src/ethereum_test_specs/tests/fixtures/chainid_paris_state_test_tx_type_0.json\n--- SKIP: TestEF_SpecFixtures/chainid_paris_state_test_tx_type_0.json (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_Example_Add11",
+      "reason": "=== RUN   TestEF_Example_Add11\n    fixture_loader_test.go:371: fixture not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExample/add11.json\n--- SKIP: TestEF_Example_Add11 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_Example_SelfBalance",
+      "reason": "=== RUN   TestEF_Example_SelfBalance\n    fixture_loader_test.go:397: directory not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSelfBalance\n--- SKIP: TestEF_Example_SelfBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_DiscoverGeneralStateTests",
+      "reason": "=== RUN   TestEF_DiscoverGeneralStateTests\n    fixture_loader_test.go:426: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_DiscoverGeneralStateTests (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEFRunStaticStateTests",
+      "reason": "=== RUN   TestEFRunStaticStateTests\n    fixture_loader_test.go:523: execution-spec-tests state tests not found: ../../../refs/execution-spec-tests/tests/static/state_tests\n--- SKIP: TestEFRunStaticStateTests (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_RegressionGates",
+      "reason": "=== RUN   TestEF_RegressionGates\n    fixture_loader_test.go:550: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests\n--- SKIP: TestEF_RegressionGates (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethRunnerSmoke",
+      "reason": "=== RUN   TestGethRunnerSmoke\n    geth_runner_test.go:26: go-ethereum test fixtures not available\n--- SKIP: TestGethRunnerSmoke (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethCategorySummary",
+      "reason": "=== RUN   TestGethCategorySummary\n    geth_runner_test.go:95: go-ethereum test fixtures not available\n--- SKIP: TestGethCategorySummary (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestGethRunnerSingleCategory",
+      "reason": "=== RUN   TestGethRunnerSingleCategory\n    geth_runner_test.go:240: test fixtures not available\n--- SKIP: TestGethRunnerSingleCategory (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stZeroCallsRevert",
+      "reason": "=== RUN   TestEF_stZeroCallsRevert\n=== PAUSE TestEF_stZeroCallsRevert\n=== CONT  TestEF_stZeroCallsRevert\n    fixture_loader_test.go:306: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stZeroCallsRevert\n--- SKIP: TestEF_stZeroCallsRevert (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCallCodes",
+      "reason": "=== RUN   TestEF_stCallCodes\n=== PAUSE TestEF_stCallCodes\n=== CONT  TestEF_stCallCodes\n    fixture_loader_test.go:318: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCallCodes\n--- SKIP: TestEF_stCallCodes (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP150Specific",
+      "reason": "=== RUN   TestEF_stEIP150Specific\n=== PAUSE TestEF_stEIP150Specific\n=== CONT  TestEF_stEIP150Specific\n    fixture_loader_test.go:319: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP150Specific\n--- SKIP: TestEF_stEIP150Specific (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stExpectSection",
+      "reason": "=== RUN   TestEF_stExpectSection\n=== PAUSE TestEF_stExpectSection\n=== CONT  TestEF_stExpectSection\n    fixture_loader_test.go:308: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stExpectSection\n--- SKIP: TestEF_stExpectSection (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stArgsZeroOneBalance",
+      "reason": "=== RUN   TestEF_stArgsZeroOneBalance\n=== PAUSE TestEF_stArgsZeroOneBalance\n=== CONT  TestEF_stArgsZeroOneBalance\n    fixture_loader_test.go:312: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stArgsZeroOneBalance\n--- SKIP: TestEF_stArgsZeroOneBalance (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stQuadraticComplexityTest",
+      "reason": "=== RUN   TestEF_stQuadraticComplexityTest\n=== PAUSE TestEF_stQuadraticComplexityTest\n=== CONT  TestEF_stQuadraticComplexityTest\n    fixture_loader_test.go:314: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stQuadraticComplexityTest\n--- SKIP: TestEF_stQuadraticComplexityTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stSLoadTest",
+      "reason": "=== RUN   TestEF_stSLoadTest\n=== PAUSE TestEF_stSLoadTest\n=== CONT  TestEF_stSLoadTest\n    fixture_loader_test.go:307: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stSLoadTest\n--- SKIP: TestEF_stSLoadTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryStressTest",
+      "reason": "=== RUN   TestEF_stMemoryStressTest\n=== PAUSE TestEF_stMemoryStressTest\n=== CONT  TestEF_stMemoryStressTest\n    fixture_loader_test.go:311: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryStressTest\n--- SKIP: TestEF_stMemoryStressTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stEIP1559",
+      "reason": "=== RUN   TestEF_stEIP1559\n=== PAUSE TestEF_stEIP1559\n=== CONT  TestEF_stEIP1559\n    fixture_loader_test.go:321: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stEIP1559\n--- SKIP: TestEF_stEIP1559 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stCodeCopyTest",
+      "reason": "=== RUN   TestEF_stCodeCopyTest\n=== PAUSE TestEF_stCodeCopyTest\n=== CONT  TestEF_stCodeCopyTest\n    fixture_loader_test.go:305: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stCodeCopyTest\n--- SKIP: TestEF_stCodeCopyTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stStaticCall",
+      "reason": "=== RUN   TestEF_stStaticCall\n=== PAUSE TestEF_stStaticCall\n=== CONT  TestEF_stStaticCall\n    fixture_loader_test.go:322: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stStaticCall\n--- SKIP: TestEF_stStaticCall (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stMemoryTest",
+      "reason": "=== RUN   TestEF_stMemoryTest\n=== PAUSE TestEF_stMemoryTest\n=== CONT  TestEF_stMemoryTest\n    fixture_loader_test.go:320: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stMemoryTest\n--- SKIP: TestEF_stMemoryTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/eftest",
+      "test": "TestEF_stRevertTest",
+      "reason": "=== RUN   TestEF_stRevertTest\n=== PAUSE TestEF_stRevertTest\n=== CONT  TestEF_stRevertTest\n    fixture_loader_test.go:323: EF tests not found: ../../../refs/go-ethereum/tests/testdata/GeneralStateTests/stRevertTest\n--- SKIP: TestEF_stRevertTest (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/core/public8288",
+      "test": "TestLivePairVerifierDrain",
+      "reason": "=== RUN   TestLivePairVerifierDrain\n    pair_drain_test.go:107: requires the P0 native package\n--- SKIP: TestLivePairVerifierDrain (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPairLiveRecovery",
+      "reason": "=== RUN   TestPublicPairLiveRecovery\n    paired_recovery_test.go:87: requires an isolated CUDA test route and 64 public groups\n--- SKIP: TestPublicPairLiveRecovery (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPairLiveHandoff",
+      "reason": "=== RUN   TestPublicPairLiveHandoff\n    paired_recovery_test.go:236: requires the isolated partner CUDA route\n--- SKIP: TestPublicPairLiveHandoff (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPairLiveWidths",
+      "reason": "=== RUN   TestPublicPairLiveWidths\n    paired_recovery_test.go:294: requires isolated CUDA route\n--- SKIP: TestPublicPairLiveWidths (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288",
+      "test": "TestPublicPlannerReplay",
+      "reason": "=== RUN   TestPublicPlannerReplay\n    planner_replay_test.go:37: requires sealed public groups and archived planner traces\n--- SKIP: TestPublicPlannerReplay (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288/sender",
+      "test": "TestNativeMode1",
+      "reason": "=== RUN   TestNativeMode1\n    sender_test.go:287: set P0_SENDER_NUPKG\n--- SKIP: TestNativeMode1 (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/devnet/public8288/sender",
+      "test": "TestImportNative",
+      "reason": "=== RUN   TestImportNative\n    sender_test.go:330: set P0_SENDER_NUPKG\n--- SKIP: TestImportNative (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestLoadGenesisFile_Kurtosis",
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis\n    genesis_loader_test.go:310: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestLoadGenesisFile_Kurtosis_AllocDetails",
+      "reason": "=== RUN   TestLoadGenesisFile_Kurtosis_AllocDetails\n    genesis_loader_test.go:357: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestLoadGenesisFile_Kurtosis_AllocDetails (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNodeWithGenesisFile_Kurtosis",
+      "reason": "=== RUN   TestNodeWithGenesisFile_Kurtosis\n    genesis_loader_test.go:401: kurtosis genesis not found: stat ../devnet/kurtosis/el_cl_genesis_data/genesis.json: no such file or directory\n--- SKIP: TestNodeWithGenesisFile_Kurtosis (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeCommitStallDiagnostic",
+      "reason": "=== RUN   TestNativeCommitStallDiagnostic\n    native_commit_stall_test.go:268: explicit owned commit-stall diagnostic not requested; not liveness coverage\n--- SKIP: TestNativeCommitStallDiagnostic (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestNativeMatureImportReplay",
+      "reason": "=== RUN   TestNativeMatureImportReplay\n    native_import_replay_test.go:216: external mature snapshot not supplied; this is not a pass for the incident replay\n--- SKIP: TestNativeMatureImportReplay (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_ExecuteAndProve",
+      "reason": "=== RUN   TestCanonExec_ExecuteAndProve\n    canonical_executor_test.go:178: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ExecuteAndProve (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_VerifyGuestProof",
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProof\n    canonical_executor_test.go:211: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProof (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_VerifyGuestProofTampered",
+      "reason": "=== RUN   TestCanonExec_VerifyGuestProofTampered\n    canonical_executor_test.go:236: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_VerifyGuestProofTampered (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestCanonExec_ProofStatementConsistency",
+      "reason": "=== RUN   TestCanonExec_ProofStatementConsistency\n    canonical_executor_test.go:337: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestCanonExec_ProofStatementConsistency (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_ExecuteSTF",
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTF\n    stf_executor_test.go:103: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTF (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_ExecuteSTFMismatch",
+      "reason": "=== RUN   TestRealSTFExec_ExecuteSTFMismatch\n    stf_executor_test.go:145: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_ExecuteSTFMismatch (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_VerifySTFProof",
+      "reason": "=== RUN   TestRealSTFExec_VerifySTFProof\n    stf_executor_test.go:212: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_VerifySTFProof (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestRealSTFExec_FullRoundTrip",
+      "reason": "=== RUN   TestRealSTFExec_FullRoundTrip\n    stf_executor_test.go:354: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestRealSTFExec_FullRoundTrip (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/zkvm",
+      "test": "TestZKISABridge_ExecuteZKISA",
+      "reason": "=== RUN   TestZKISABridge_ExecuteZKISA\n    zkisa_bridge_test.go:104: real RISC Zero backend absent; positive proving runs in canonical-proof CI\n--- SKIP: TestZKISABridge_ExecuteZKISA (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/txpool",
+      "test": "TestPublicRebaseLive",
+      "reason": "=== RUN   TestPublicRebaseLive\n    public_rebase_test.go:21: set P0_REBASE_GROUPS and P0_REBASE_PACKAGE for v6 integration\n--- SKIP: TestPublicRebaseLive (0.00s)\n"
+    },
+    {
+      "package": "github.com/eth2030/eth2030/node",
+      "test": "TestTrack4LiveDevnet",
+      "reason": "=== RUN   TestTrack4LiveDevnet\n    track4_integration_test.go:472: set ETH2030_TRACK4_RPC to the two Track 4 devnet RPC URLs\n--- SKIP: TestTrack4LiveDevnet (0.00s)\n"
+    }
+  ]
+}

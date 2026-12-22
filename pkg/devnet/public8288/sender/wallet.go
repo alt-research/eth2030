@@ -43,7 +43,10 @@ type state struct {
 	Wallets  []wallet
 	Manifest string
 	Pending  *submission
-	Next     []uint64
+	// Prepared locally only. This is never a broadcast or a reason to advance Next.
+	Staged      *submission `json:",omitempty"`
+	LastAttempt int64       `json:",omitempty"`
+	Next        []uint64
 }
 
 func hexData(b []byte) string { return "0x" + hex.EncodeToString(b) }

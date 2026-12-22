@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
-  "source_revision": "e84a7ffd74b925a00a13077cac993fae92af3438",
+  "source_revision": "076f3b0101ceab9f280dec726a2938b355fe69d3",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -242,7 +242,7 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "217b83420ef3c89aca27ce65717be4e00f0fbd66c51f95e14829bbf32c279914",
+    "log_sha256": "7119b674383b1700e0bbca42b24fc16e8fd66b7a122c2b0d72caaf18c5d7b9b1",
     "named": {
       "pass": 128
     },

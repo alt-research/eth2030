@@ -1,3 +1,20 @@
+## EIP and feature details (2026-12-22)
+
+The 93 EIPs and 56 features share a responsive detail view. The header
+separates ETH2030 implementation status, layer, tracker group and upstream
+specification. Known gaps precede the implementation checklist. Long lists
+expand in place. Planned entries show their scope without empty file lists.
+Source and test paths open GitHub and can be copied independently. Review
+documents stay pinned to the recorded revision.
+
+The build, static export checks and 22 tests passed. All 1,212 previous
+detail links and 425 recorded paths were accounted for. Chrome layout
+checks covered all 149 entries at ten widths from 320 to 1440 pixels.
+Interaction checks covered navigation, search, keyboard and touch controls,
+clipboard feedback and both themes. Automated accessibility checks on
+eight representative entries found no violations in the main content.
+The verifier still notes that EIP-7885 lacks a documentation matrix row.
+
 ## EIP tracker sources (2026-12-22)
 
 Five source links now open in a compact menu without shifting the search

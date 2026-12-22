@@ -18,12 +18,10 @@ export interface SearchItem {
 
 export function SiteHeader({
   items,
-  names,
   github,
   docs,
 }: {
   items: SearchItem[];
-  names: Record<string, string>;
   github: string;
   docs: string;
 }) {
@@ -135,7 +133,7 @@ export function SiteHeader({
   // GitHub Pages serves the same static 404 at any depth. Unknown URLs must
   // match the exported header, even when they start with a valid section.
   const key = path.split('/').filter(Boolean).join('/');
-  const entry = key.startsWith('eips/') ? names[key] : undefined;
+  const entry = key.startsWith('eips/') && items.some((item) => item.kind === 'EIP' && item.href === `/${key}/`);
 
   return (
     <>
@@ -213,15 +211,6 @@ export function SiteHeader({
           </button>
         </div>
       </header>
-      {entry && (
-        <span className="crumb wrap" aria-label="You are here">
-          <span>
-            <Link href="/eips/">EIPs</Link>
-          </span>
-          <span>{entry}</span>
-        </span>
-      )}
-
       {search && (
         <dialog
           ref={dialog}

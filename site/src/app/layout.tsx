@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 };
 
 /** Everything the header search can find, built at build time from the site's data. */
-function searchIndex(): { items: SearchItem[]; names: Record<string, string> } {
+function searchIndex(): SearchItem[] {
   const items: SearchItem[] = [
     { kind: 'Page', title: 'Home', sub: 'The client, its evidence and the roadmap', href: '/' },
     { kind: 'Page', title: 'Roadmap', sub: 'Six upgrades on the L1 Strawmap, with tracker labels', href: '/roadmap/' },
@@ -71,13 +71,11 @@ function searchIndex(): { items: SearchItem[]; names: Record<string, string> } {
       keys: `${e.id} ${e.number ?? ''} ${e.category}`,
     })),
   ];
-  const names: Record<string, string> = { privacy: 'Privacy', terms: 'Terms' };
-  for (const e of EIPS) names[`eips/${e.id}`] = e.number ? `EIP-${e.number}` : e.title;
-  return { items, names };
+  return items;
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const { items, names } = searchIndex();
+  const items = searchIndex();
   return (
     // The theme script sets data-theme on <html> before React loads, so the attribute can differ.
     <html lang="en" suppressHydrationWarning>
@@ -98,7 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body id="top">
         <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
-        <SiteHeader items={items} names={names} github={GITHUB_URL} docs={DOCS_URL} />
+        <SiteHeader items={items} github={GITHUB_URL} docs={DOCS_URL} />
         {children}
         <SiteFooter />
         <BackToTop />

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import { sourceReference } from '../src/lib/entryFiles.ts';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
 
 const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
@@ -27,7 +28,7 @@ const current = readRecord('docs/reviews/remaining-20261123/CURRENT_STATE.json')
 const accounting = readRecord('docs/reviews/development-scope-20261124/CURRENT_STATE.json');
 const remaining = readRecord('site/src/data/remaining-work.json');
 const officialScope = readRecord('site/src/data/official-glamsterdam.json');
-const { EIPS, forkByName } = await import('../src/data/eips.ts');
+const { EIPS, forkByName, entriesByFork } = await import('../src/data/eips.ts');
 
 const crawlerRules = readFileSync(new URL('../out/robots.txt', import.meta.url), 'utf8');
 assert.match(crawlerRules, /^User-Agent: \*\r?\nAllow: \/$/im);
@@ -462,6 +463,25 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.equal(percentage(homeCard), percentage(detailSummary), `Homepage/detail percentage mismatch for ${fork}`);
 }
 assert.ok(tracker.includes('id="fork-longer"'), 'Missing longer-term tracker section');
+// Check the exported markup, including paths hidden in collapsed lists.
+const detailOrder = entriesByFork().flatMap(group => group.entries);
+for (const [index, entry] of detailOrder.entries()) {
+  const page = readFileSync(new URL(`../out/eips/${entry.id}/index.html`, import.meta.url), 'utf8');
+  const main = page.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+  assert.ok(main, `Missing detail content for ${entry.id}`);
+  for (const [rel, neighbor] of [['prev', detailOrder[index - 1]], ['next', detailOrder[index + 1]]]) {
+    const link = main.match(new RegExp(`<a [^>]*rel="${rel}"[^>]*>`))?.[0];
+    assert.equal(link?.match(/href="([^"]+)"/)?.[1], neighbor && `/eips/${neighbor.id}/`, `${entry.id} ${rel}`);
+  }
+  const links = new Set([...main.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
+  assert.ok(links.has(`/eips/#fork-${entry.fork}`));
+  if (entry.specUrl) assert.ok(links.has(entry.specUrl));
+  if (officialScope.scheduledCore.includes(entry.number)) assert.ok(links.has('/roadmap/#fork-glamsterdam'));
+  for (const file of [...entry.implementation, ...entry.tests]) {
+    assert.ok(links.has(`${GITHUB_URL}/${sourceReference(file).destination}`), `Missing ${file} on ${entry.id}`);
+  }
+}
+
 for (const [id, expected, obsolete] of [
   ['eip-7928', 'BAL header commitment encoded', 'block_access_list_hash header field not yet added'],
   ['eip-7805', 'Inclusion-list gossip validation', 'CL P2P gossip validation rules for ILs'],

@@ -1,3 +1,9 @@
+## 2026-12-22: EIP and feature details
+
+- [x] Inventory page variants, qualification links, code references and existing export checks.
+- [x] Prioritize each entry's identity, status and limitations, keeping long evidence lists accessible.
+- [x] Check all generated details, responsive layouts, navigation, accessibility and the production build.
+
 ## 2026-12-22: EIP tracker
 
 - [x] Check the existing inventory, fork anchors and destinations against the exported site.

@@ -7,7 +7,7 @@
 
 ## 4,096-signature follow-up
 
-- [ ] Trace historical timing boundaries and the pinned worker matrix.
-- [ ] Isolate leaf dispatch, root service time and CPU verification on the four T4s.
-- [ ] Recheck the best compatible settings on the unchanged 4,096 records and CPU verifier.
-- [ ] Archive results and remaining limits.
+- [x] Trace historical timing boundaries and the pinned worker matrix.
+- [x] Isolate leaf dispatch, root service time and CPU verification on the four T4s.
+- [x] Recheck the best compatible settings on the unchanged 4,096 records and CPU verifier.
+- [x] Archive results and remaining limits.

@@ -1,5 +1,7 @@
 # Single-host T4 aggregation trial
 
+The [4,096-signature follow-up](4096.md) covers the independent candidate worker, the historical timing comparison and the six registered replays.
+
 On 2026-12-22 UTC, the four-T4 lab ran the Revision 3 coordinator, Sidecar, CUDA workers, CPU references and load generators locally. The [receipt](receipt.json) records 73 EL proofs, including four v7 controls, and 123 synthetic Silver requests. Every EL replay matched the signed input, proof length and proof digest in the [P1 comparison](../pr-209/p1-gpu-compare.json). Every returned proof passed independent CPU verification. The lab used disposable identities and public fixtures. It never opened a validator signing database.
 
 **Use 1,024 signatures for the next mixed Builder trial.** The registered route returned all three proofs within five seconds, including the first request. All 19 measurements at 4,096 exceeded five seconds. Starting another independent CPU verifier for every proof also consumed about 2.5 seconds outside the GPU timer. A resident LPW1 CPU worker reduced that verification cost to about 33 ms for 1,024 signatures.

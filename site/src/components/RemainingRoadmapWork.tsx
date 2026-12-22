@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import remaining from '@/data/remaining-work.json';
 import { EIPS } from '@/data/eips';
 import { GITHUB_URL } from '@/lib/constants';
@@ -45,7 +46,7 @@ export default function RemainingRoadmapWork() {
               className="text-sm leading-6"
             >
               <a className="text-eth-teal underline" href={item.url}>
-                {item.title} ↗
+                {item.title}&nbsp;<LinkArrow />
               </a>
               <p className="text-eth-dim">
                 {item.state} · target {item.target}
@@ -72,7 +73,7 @@ export default function RemainingRoadmapWork() {
               <p className="font-bold text-eth-text">{item.title}</p>
               <p className="mt-1 text-eth-dim">Target: {item.target}</p>
               <a className="text-eth-teal underline" href={item.url}>
-                {item.label} ↗
+                {item.label}&nbsp;<LinkArrow />
               </a>
             </li>
           ))}
@@ -81,7 +82,7 @@ export default function RemainingRoadmapWork() {
           className="mt-3 inline-block text-sm text-eth-teal underline"
           href={remaining.specificationAuditUrl}
         >
-          Current EIP scope and source-specific validation ↗
+          Current EIP scope and source-specific validation&nbsp;<LinkArrow />
         </a>
       </div>
       <div className="mt-5 grid gap-3 md:grid-cols-2" aria-label="Later-scope workstreams">
@@ -101,7 +102,7 @@ export default function RemainingRoadmapWork() {
             <div className="mt-3 flex flex-wrap gap-x-3 gap-y-2 text-sm text-eth-teal">
               {item.entries.map((id) => (
                 <Link className="underline" key={id} href={`/eips/${id}/`}>
-                  {EIPS.find((entry) => entry.id === id)?.title ?? id} ↗
+                  {EIPS.find((entry) => entry.id === id)?.title ?? id}&nbsp;<LinkArrow />
                 </Link>
               ))}
             </div>
@@ -112,7 +113,7 @@ export default function RemainingRoadmapWork() {
                     className="break-all underline"
                     href={`${GITHUB_URL}/blob/${remaining.reviewedMaster}/${path}`}
                   >
-                    {path} ↗
+                    {path}&nbsp;<LinkArrow />
                   </a>
                 </li>
               ))}
@@ -130,7 +131,7 @@ export default function RemainingRoadmapWork() {
           {remaining.plannedOnly.map((id) => (
             <li key={id} data-planned-work={id}>
               <Link className="underline" href={`/eips/${id}/`}>
-                {EIPS.find((entry) => entry.id === id)?.title ?? id} ↗
+                {EIPS.find((entry) => entry.id === id)?.title ?? id}&nbsp;<LinkArrow />
               </Link>
             </li>
           ))}

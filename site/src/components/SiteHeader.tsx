@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SITE_MENU } from '@/lib/constants';
 import { ThemeButton } from './ThemeButton';
 
 export interface SearchItem {
@@ -13,12 +15,6 @@ export interface SearchItem {
   /** Extra words that should find this item (numbers, aliases). */
   keys?: string;
 }
-
-export const MENU = [
-  { href: '/roadmap/', label: 'Roadmap' },
-  { href: '/eips/', label: 'EIPs' },
-  { href: '/pq-roadmap/', label: 'PQ notes' },
-] as const;
 
 export function SiteHeader({
   items,
@@ -155,7 +151,7 @@ export function SiteHeader({
               <Link href="/" aria-current={path === '/' ? 'page' : undefined}>
                 Home
               </Link>
-              {MENU.map((m) => (
+              {SITE_MENU.map((m) => (
                 <Link
                   key={m.href}
                   href={m.href}
@@ -165,10 +161,10 @@ export function SiteHeader({
                 </Link>
               ))}
               <a href={github} target="_blank" rel="noopener noreferrer">
-                GitHub ↗
+                GitHub&nbsp;<LinkArrow />
               </a>
               <a href={docs} target="_blank" rel="noopener noreferrer">
-                Docs ↗
+                Docs&nbsp;<LinkArrow />
               </a>
             </div>
           </nav>

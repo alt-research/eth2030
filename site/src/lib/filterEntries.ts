@@ -1,8 +1,20 @@
-import type { EipEntry, Layer, Status } from '../data/eips';
+import type { EipEntry, ForkInfo, Layer, Status } from '../data/eips';
 
 export type Filters = { layer: Layer | 'all'; status: Status | 'all'; query: string };
 
 export const allEntries: Filters = { layer: 'all', status: 'all', query: '' };
+
+// Use the same scoped entries as the progress chart, including its fork remappings.
+export function openWorkByUpgrade(upgrades: { stage: Pick<ForkInfo, 'id' | 'name'>; entries: EipEntry[] }[]) {
+  const phases = upgrades
+    .map(({ stage, entries }) => ({
+      id: stage.id,
+      name: stage.name,
+      entries: entries.filter((entry) => entry.status !== 'complete'),
+    }))
+    .filter((phase) => phase.entries.length > 0);
+  return { phases, total: phases.reduce((sum, phase) => sum + phase.entries.length, 0) };
+}
 
 export function filterEntries(entries: EipEntry[], filters: Filters) {
   const query = filters.query

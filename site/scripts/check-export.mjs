@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
@@ -355,7 +356,24 @@ function sectionById(html, id) {
   throw new Error(`Unclosed section ${id}`);
 }
 const homepageRoadmap = sectionById(home, 'roadmap');
-assert.ok(homepageRoadmap, 'Homepage roadmap section is missing');
+const homepageWork = sectionById(home, 'open-work');
+const homepageStudies = sectionById(home, 'features');
+const homepageSetup = sectionById(home, 'getting-started');
+const homeSections = [homepageRoadmap, homepageWork, homepageStudies, homepageSetup];
+const sectionPositions = homeSections.map(section => home.indexOf(section));
+assert.deepEqual(sectionPositions, sectionPositions.toSorted((a,b) => a-b), 'Check homepage reading order');
+assert.match(homepageWork, /href="\/roadmap\/#remaining-work"/);
+assert.equal([...homepageWork.matchAll(/<input[^>]*\schecked\b/g)].length, 1, 'One upgrade must be selected');
+assert.doesNotMatch(homepageRoadmap + homepageStudies, /<details\b[^>]*\sopen\b/, 'Secondary information should start collapsed');
+assert.match(homepageRoadmap, /<summary>.*?Scope and verification.*?Public release gates remain open.*?<\/summary>/);
+const studies = [...homepageStudies.matchAll(/<details\b[^>]*>(.*?)<\/details>/gs)].map(match => match[1]);
+for (const number of [7928, 7732, 7805, 8141, 8079]) {
+  const study = studies.find(html => html.split('</summary>')[0].includes(`EIP-${number}`));
+  assert.ok(study, `Missing expandable EIP-${number} research summary`);
+  assert.ok(study.includes(`href="https://eips.ethereum.org/EIPS/eip-${number}"`));
+  assert.match(study, /<a [^>]*href="[^"]+">Source<\/a>/);
+  assert.match(study, /<a [^>]*href="[^"]+">Tests<\/a>/);
+}
 assert.match(home, /November 2, 2026/);
 assert.match(home, /Signed Gloas route qualified/);
 assert.match(home, /PR 127 retires unsupported legacy Builder Engine extensions/);
@@ -367,8 +385,12 @@ assert.match(home, /Go 1\.26\.8\+/);
 assert.match(home, /Independent Geth full\/snap late join/);
 const homepageHero = home.split('<section')[1]?.split('</section>')[0];
 assert.ok(homepageHero, 'Homepage hero is missing');
-for (const action of ['roadmap', 'github', 'docs']) {
-  assert.match(homepageHero, new RegExp(`data-hero-action="${action}"`), `Missing hero action ${action}`);
+for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up-right', docs: 'up-right' })) {
+  const link = homepageHero.split(`data-hero-action="${action}"`)[1]?.split('</a>')[0];
+  assert.ok(link?.includes(`data-direction="${direction}"`), `Missing ${direction} arrow for ${action}`);
+}
+for (const icon of ['arrow-right.svg', 'arrow-up-right.svg']) {
+  assert.ok(existsSync(new URL(`../out/${icon}`, import.meta.url)), `Missing link icon ${icon}`);
 }
 assert.match(homepageHero, /href="\/roadmap\/"/);
 assert.match(pq, /stub rather than a real signature check/);
@@ -379,15 +401,23 @@ const pqaiMoved = readFileSync(new URL('../out/pqai/index.html', import.meta.url
 assert.match(pqaiMoved, /http-equiv="refresh" content="0; url=https:\/\/pqtracker\.xyz\//, '/pqai/ must redirect to pqtracker.xyz');
 assert.match(home, /href="\/eips\/"[^>]*>EIP Progress Tracker/);
 assert.match(homepageRoadmap, /href="\/roadmap\/"/);
-assert.doesNotMatch(homepageRoadmap, /data-status="complete"/, 'Homepage work list contains a complete entry');
+assert.doesNotMatch(homepageWork, /data-status="complete"/, 'Homepage work list contains a complete entry');
 for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
-  assert.ok(homepageRoadmap.includes(`href="/roadmap/#fork-${fork}"`), `Missing homepage link for ${fork}`);
+  assert.equal(home.split(`href="/roadmap/#fork-${fork}"`).length - 1, 1, `Expected one homepage link for ${fork}`);
   assert.ok(homepageRoadmap.includes(`data-phase="${fork}"`), `Missing homepage card for ${fork}`);
   assert.ok(roadmap.includes(`id="fork-${fork}"`), `Missing roadmap detail card for ${fork}`);
   assert.ok(tracker.includes(`id="fork-${fork}"`), `Missing tracker section for ${fork}`);
   const homeCard = homepageRoadmap.match(new RegExp(`<a[^>]*data-phase="${fork}"[^>]*>(.*?)</a>`, 's'))?.[1];
   const detailCard = roadmap.match(new RegExp(`<article[^>]*id="fork-${fork}"[^>]*>(.*?)</article>`, 's'))?.[1];
   assert.ok(homeCard && detailCard, `Missing rendered cards for ${fork}`);
+  const entries = fork === 'glamsterdam' ? glamsterdamMapped : EIPS.filter(e => remappedFork(e) === fork && e.strawmap);
+  const open = entries.filter(e => e.status !== 'complete');
+  const fraction = `${entries.length - open.length}/${entries.length}`;
+  assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
+  const workList = homepageWork.match(new RegExp(`<ul id="work-${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1];
+  assert.equal(homepageWork.includes(`aria-controls="work-${fork}"`), open.length > 0, `Incorrect upgrade filter for ${fork}`);
+  const links = [...(workList ?? '').matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
+  assert.deepEqual(links, open.map(entry => entry.id), `Homepage open work differs from tracker for ${fork}`);
   const percentage = html => html.match(/aria-label="(\d+)% of (?:mapped tracker entries|officially scheduled core EIPs) (?:are )?labelled complete"/)?.[1] ?? null;
   assert.notEqual(percentage(homeCard), null, `Missing tracker percentage for ${fork}`);
   assert.equal(percentage(homeCard), percentage(detailCard), `Homepage/detail percentage mismatch for ${fork}`);
@@ -443,17 +473,41 @@ assert.doesNotMatch(framePage, /2D nonces|TXPARAMLOAD \/ TXPARAMSIZE \/ TXPARAMC
 for (const path of ['pkg/bal/spec_test.go', 'pkg/epbs/validation_test.go', 'pkg/focil/heze/heze_test.go', 'pkg/node/frame_8141_integration_test.go', 'pkg/core/execution/frame_8141.go', recordPath, 'pkg/rollup/execute_test.go', 'pkg/crypto/pqc/pubkey_registry.go']) {
   assert.ok(existsSync(new URL(`../../${path}`, import.meta.url)), `Missing evidence: ${path}`);
 }
+function checkFooter(html, page) {
+  const footer = html.match(/<footer\b[^>]*>(.*?)<\/footer>/s)?.[1];
+  assert.ok(footer, 'Missing footer on ' + page);
+  const altLayer = footer.match(/<a\b[^>]*href="https:\/\/altlayer\.io\/"[^>]*>(.*?)<\/a>/s)?.[1];
+  assert.ok(altLayer?.includes('src="/altlayer.svg"') && altLayer.includes('alt="AltLayer"'),
+    'The AltLayer logo must link to the official site on ' + page);
+  for (const href of ['/terms/', '/privacy/']) {
+    assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
+  }
+  assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);
+  assert.match(html, /<a\b[^>]*href="#top"[^>]*aria-label="Back to top"/, 'Missing return link on ' + page);
+  assert.ok(html.includes('id="top"'), 'Missing top target on ' + page);
+}
+
+assert.ok(existsSync(new URL('../out/altlayer.svg', import.meta.url)), 'Missing AltLayer logo');
 function checkPages(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
     if (entry.isDirectory()) checkPages(path);
     else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8');
+      if (!path.pathname.includes('/out/pqai/')) checkFooter(html, path.pathname);
       assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030/, `Outdated repository link in ${path.pathname}`);
     }
   }
 }
 checkPages(new URL('../out/', import.meta.url));
+for (const [rel, file] of [['icon', 'logo.svg'], ['icon', 'favicon.ico'], ['apple-touch-icon', 'apple-touch-icon.png']]) {
+  const bytes = readFileSync(new URL(`../out/${file}`, import.meta.url));
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  const link = `rel="${rel}" href="/${file}?v=${version}"`;
+  for (const html of [home, roadmap, tracker, missingPage]) {
+    assert.ok(html.includes(link), `Missing or stale site icon link for ${file}`);
+  }
+}
 const shareImage = new URL('og-image.png', SITE_URL).href;
 assert.ok(home.includes(`property="og:image" content="${shareImage}"`), 'Open Graph image must use the public site URL');
 assert.ok(home.includes(`name="twitter:image" content="${shareImage}"`), 'Social card image must use the public site URL');

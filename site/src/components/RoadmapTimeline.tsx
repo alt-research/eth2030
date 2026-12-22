@@ -1,71 +1,46 @@
-import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import SectionHeading from '@/components/ui/SectionHeading';
+import LinkArrow from '@/components/ui/LinkArrow';
 import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
 import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
-import { roadmapStages, roadmapProgress, roadmapStatusNames } from '@/lib/roadmap';
+import type { roadmapStages, roadmapProgress } from '@/lib/roadmap';
+import { STRAWMAP_URL } from '@/lib/constants';
 import styles from './RoadmapTimeline.module.css';
 
-export default function RoadmapTimeline() {
+type Upgrade = { stage: (typeof roadmapStages)[number] } & ReturnType<typeof roadmapProgress>;
+
+export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
   return (
     <section id="roadmap">
-      <SectionHeading title="The L1 Strawmap" subtitle="Ethereum’s roadmap. ETH2030’s work on it." />
-      <div>
-        <div className={styles.intro}>
-          <p>
-            Glamsterdam follows the official EIP-7773 inclusion list. Later stages retain the November 2,
-            2026 EF Strawmap planning view.
-          </p>
-          <Link href="/roadmap/" className={styles.detailLink}>
-            Explore the full roadmap <span>↗</span>
-          </Link>
-        </div>
-        <OfficialGlamsterdamScope />
-        <p className="mb-5 text-sm text-eth-teal">
-          <Link className="underline" href="/roadmap/#remaining-work">
-            See remaining integration, qualification and research work ↗
-          </Link>
-        </p>
-        <div className={styles.cards} aria-label="Roadmap progress">
-          {roadmapStages.map((stage, index) => {
-            const { entries, counts, completePercentage } = roadmapProgress(stage.id);
-            // Finished EIPs stay out of the homepage's work-in-progress list.
-            const pending = entries.filter((entry) => entry.status !== 'complete');
-            const unique = [
-              ...new Map(pending.map((entry) => [entry.strawmap?.item ?? entry.title, entry])).values(),
-            ];
-            return (
-              <Link
-                href={`/roadmap/#fork-${stage.id}`}
-                key={stage.id}
-                className={styles.card}
-                data-scope={stage.id === 'glamsterdam' ? 'official-core' : 'project-planning'}
-                data-phase={stage.id}
-                style={{ '--complete-pct': completePercentage ?? 0 } as CSSProperties}
-              >
-                <div className={styles.cardHead}>
-                  <span className={styles.glyph} aria-hidden="true">
-                    {stage.glyph}
-                  </span>
-                  <div>
-                    <span className={styles.phaseIndex}>FORK 0{index + 1}</span>
-                    <h3>
-                      {stage.name === stage.glyph ? (
-                        <>
-                          <span className="sr-only">{stage.name} </span>
-                          {stage.heading}
-                        </>
-                      ) : (
-                        stage.name
-                      )}
-                    </h3>
-                  </div>
-                  <span className={styles.arrow}>↗</span>
-                </div>
-                <div
-                  className={styles.progress}
+      <header className={styles.overview}>
+        <h2 className="display">Upgrade progress</h2>
+        <Link className={styles.map} href="/roadmap/">
+          Full roadmap <LinkArrow />
+        </Link>
+        <Link href="/eips/" className={styles.tracker}>
+          EIP Progress Tracker <LinkArrow direction="right" />
+        </Link>
+      </header>
+      <ol className={styles.forks} aria-label="ETH2030 entries labelled Complete by upgrade">
+        {upgrades.map(({ stage, counts, entries, completePercentage }) => (
+          <li key={stage.id}>
+            <Link
+              href={`/roadmap/#fork-${stage.id}`}
+              data-scope={stage.id === 'glamsterdam' ? 'official-core' : 'project-planning'}
+              data-phase={stage.id}
+            >
+              <b>
+                {stage.name} <LinkArrow />
+              </b>
+              <span className={styles.description}>{stage.heading}</span>
+              <span className={styles.stat}>
+                <strong>
+                  {counts.complete}
+                  <span>/{entries.length}</span>
+                </strong>
+                <span
+                  className={styles.percentage}
                   role="img"
                   aria-label={
                     completePercentage === null
@@ -73,69 +48,51 @@ export default function RoadmapTimeline() {
                       : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : 'mapped tracker entries'} labelled complete`
                   }
                 >
-                  <div className={styles.ring}>
-                    <strong>
-                      {completePercentage ?? '—'}
-                      {completePercentage !== null && <small>%</small>}
-                    </strong>
-                  </div>
-                  <div className={styles.progressText}>
-                    <span>
-                      {stage.id === 'glamsterdam' ? 'ETH2030 IMPLEMENTATION' : 'TRACKER COMPLETE'}
-                    </span>
-                    <strong>
-                      {counts.complete} <i>/</i> {entries.length}
-                    </strong>
-                    <small>{stage.id === 'glamsterdam' ? 'scheduled core EIPs' : 'mapped entries'}</small>
-                  </div>
-                </div>
-                <div className={styles.pendingTitle}>
-                  <span>WORK IN THE TRACKER</span>
-                  <span>{pending.length} entries</span>
-                </div>
-                <div className={styles.pending}>
-                  {unique.slice(0, 3).map((entry) => (
-                    <div key={entry.id} data-status={entry.status} className={styles.pendingRow}>
-                      <span>{entry.strawmap?.item ?? entry.title}</span>
-                      <span>{roadmapStatusNames[entry.status]}</span>
-                    </div>
-                  ))}
-                  {unique.length === 0 && (
-                    <p className={styles.empty}>No non-complete mapped entries in this snapshot.</p>
-                  )}
-                </div>
-                <div className={styles.cardFooter}>
-                  <span>
-                    {unique.length > 3 ? `+${unique.length - 3} more nodes` : 'View mapped nodes'}
-                  </span>
-                  <span>FULL ROADMAP ↗</span>
-                </div>
-              </Link>
-            );
-          })}
+                  {completePercentage === null ? '—' : `${completePercentage}%`}
+                </span>
+              </span>
+              <span className={styles.track} aria-hidden="true">
+                <i style={{ width: `${completePercentage ?? 0}%` }} />
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ol>
+      <p className={styles.key}>
+        Entries labelled Complete in ETH2030. Glamsterdam follows EIP-7773. Later upgrades are project
+        estimates.
+      </p>
+      <details className={`disclosure ${styles.reports}`}>
+        <summary>
+          <span>Scope and verification</span>
+          <small>Public release gates remain open</small>
+        </summary>
+        <div className={styles.references}>
+          <p className="copy">
+            Progress counts reviewed implementation labels. Later stages use the November 2, 2026 EF
+            Strawmap and exclude unmapped nodes. I*–L* are placeholders.{' '}
+            <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
+              EF Strawmap&nbsp;<LinkArrow />
+            </a>
+          </p>
         </div>
-        <HegotaProgress />
-        <LaterProofWork />
         <details className="disclosure">
-          <summary className="cursor-pointer text-sm font-bold text-eth-teal">
-            Merged development progress
-          </summary>
+          <summary>Glamsterdam core EIPs and references</summary>
+          <OfficialGlamsterdamScope />
+        </details>
+        <details className="disclosure">
+          <summary>Hegotá private devnets and release gates</summary>
+          <HegotaProgress />
+        </details>
+        <details className="disclosure">
+          <summary>Later proof proposals</summary>
+          <LaterProofWork />
+        </details>
+        <details className="disclosure">
+          <summary>Merged development progress</summary>
           <DevelopmentProgress />
         </details>
-        <p className={styles.note}>
-          Glamsterdam counts reviewed ETH2030 Complete labels against officially scheduled core EIPs. Later
-          stages use project-planning entries; they are not independent conformance or production-readiness
-          measurements. Unmapped EF nodes are excluded. I*–L* are placeholder names.{' '}
-          <a href="https://strawmap.org/" target="_blank" rel="noreferrer">
-            View the EF original ↗
-          </a>
-        </p>
-        <p className={styles.secondary}>
-          <Link href="/eips/">EIP Progress Tracker</Link>
-          <span>·</span>
-          <Link href="/pq-roadmap/">Post-quantum research notes</Link>
-        </p>
-      </div>
+      </details>
     </section>
   );
 }

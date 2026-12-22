@@ -1,7 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EIPS } from '../src/data/eips.ts';
-import { allEntries, filterEntries, statusTotals } from '../src/lib/filterEntries.ts';
+import { allEntries, filterEntries, openWorkByUpgrade, statusTotals } from '../src/lib/filterEntries.ts';
+
+test('open work keeps the chart order and placement, excluding completed entries and empty upgrades', () => {
+  const done = { id: 'done', status: 'complete' };
+  const remapped = { id: 'sample', fork: 'j', status: 'functional' };
+  const planned = { id: 'planned', status: 'planned' };
+  const result = openWorkByUpgrade([
+    { stage: { id: 'glamsterdam', name: 'Glamsterdam' }, entries: [done] },
+    { stage: { id: 'i', name: 'I*' }, entries: [remapped, done] },
+    { stage: { id: 'j', name: 'J*' }, entries: [] },
+    { stage: { id: 'k', name: 'K*' }, entries: [planned] },
+  ]);
+  assert.deepEqual(result, {
+    total: 2,
+    phases: [
+      { id: 'i', name: 'I*', entries: [remapped] },
+      { id: 'k', name: 'K*', entries: [planned] },
+    ],
+  });
+});
 
 test('empty filters preserve the complete tracker and its order', () => {
   assert.deepEqual(filterEntries(EIPS, allEntries), EIPS);

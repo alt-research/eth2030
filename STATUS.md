@@ -22,6 +22,189 @@ The [P0 follow-up](docs/reviews/rc2-p0/STATUS.md) and [measured results](docs/re
 
 Local macOS and Linux builds, focused race checks, Go package tests, go vet, 156 Python tests and a live v6 nonce-conflict rebase passed. The [operator guide](docs/operations/public8288-devnet.en.md) includes CUDA listener checks and 200 ms sampling. RC2 and all default paths remain unchanged. Public launch still requires the full T4 campaigns.
 
+## Floating return link (2026-12-22)
+
+Moved Back to top out of the footer. The arrow stays at the lower right
+after 240px of scrolling. The AltLayer link spans both desktop footer
+rows. Terms and Privacy stay together on mobile.
+
+The production build, export checks and 12 tests passed. Chrome checks
+covered both themes at 40 viewport widths, keyboard and touch navigation,
+and the return to the top with and without reduced motion.
+
+## Footer spacing (2026-12-22)
+
+Removed the internal rules and reduced the gap above the license and
+legal links to 0.5rem. The return arrow is smaller while the touch
+target retains its 44px minimum height. Footer content and links are
+unchanged.
+
+The production build, 11 tests and export checks passed. Chrome verified
+layout and navigation in both themes on desktop and mobile.
+
+## Hero icon entry and exit (2026-12-22)
+
+The background, stroke and fill now switch together when entering or
+leaving a hero link. Only the arrow moves. Chrome checks covered rapid
+pointer and keyboard changes in both themes. The first and settled hover
+frames of the GitHub icon matched pixel for pixel in each theme.
+The build, export checks and 11 tests passed.
+
+## Homepage link arrows and hover feedback (2026-12-22)
+
+Replaced the text arrows on Roadmap and EIP Progress Tracker with a
+horizontal SVG that shares the diagonal arrow's square tail. The three
+hero links now highlight the whole tile, fill their icons and move the
+arrows in the link direction on hover, focus and press.
+
+The production build, export checks and 11 unit tests passed. Chrome
+checks covered 27 viewport widths, both themes, keyboard and touch
+navigation, reduced motion and the original link destinations.
+
+## Site footer and AltLayer link (2026-12-22)
+
+Rebuilt the shared footer on the twelve-column grid. It groups site
+navigation and development resources, preserves the research notice
+and license, and links the AltLayer wordmark to https://altlayer.io/.
+The original SVG from https://altlayer.io/logo.svg is served locally.
+The header and footer now use the same list of project pages.
+
+The production build and 11 unit tests passed. Export checks verified
+the footer on 158 pages, excluding the existing PQAI redirects. Chrome
+checks covered both themes, keyboard and touch navigation, the AltLayer
+destination, the return link and the compact 404 layout.
+
+## Terminal copy feedback (2026-12-22)
+
+Added a cut-corner copy icon to each Get Started command. A successful
+clipboard write draws a check on cyan and shows “Copied” for 2.2 seconds.
+Repeated clicks restart the feedback. Reduced motion skips the animation,
+and failed writes keep the manual copy prompt.
+
+The production build, export checks and 11 unit tests passed. Chrome
+verified all three commands, keyboard and touch input, repeat clicks,
+out-of-order results, denied access and reduced motion. The terminal
+fit at 23 widths in both themes without shifting the buttons.
+
+## Site link arrows (2026-12-22)
+
+Replaced the north-east arrow glyph with a shared SVG. Its square tail
+echoes the contacts in the Open Work diagram. The icon inherits the link
+color, follows the existing hover motion and stays with the last word of
+wrapping links.
+
+The production build, eight unit tests and export checks passed. Chrome
+checks covered both themes, narrow layouts, keyboard and touch navigation,
+and all five Open Work filters. All 4,304 link destinations across 179
+exported pages matched the previous build.
+
+## Homepage section headings (2026-12-22)
+
+Removed the four chapter numbers and their decorative rules. The progress
+heading now sits above a thin divider. Open work retains its inverted
+header and count. Research uses a two-line heading on cyan, and the setup
+heading is centered over the terminal.
+
+The production build, eight unit tests and export checks passed. Chrome
+verified all four headings at 42 widths in both themes. Homepage text
+apart from the four numbers and all link destinations matched the previous
+build. Disclosure, copy, upgrade selection and accessibility checks passed.
+
+## Open work header and links (2026-12-22)
+
+Aligned the title and total, upgrade selector and roadmap link with the
+three four-column sections of the diagram. Each task now has a solid
+background, a link arrow and a cyan contact at the end of its trace.
+On smaller screens, the selector occupies its own row.
+
+The production build, eight unit tests and export checks passed. Chrome
+verified the header, all five upgrades and their connectors at 56 viewport
+widths in both themes. All 29 detail pages loaded. Keyboard, touch, reduced
+motion, filtering without JavaScript and accessibility checks passed.
+
+## Open work diagram (2026-12-22)
+
+Replaced the homepage tile grid with a diagram centered on the ETH2030
+mark. Each link highlights its own branch on hover or keyboard focus.
+Small screens show one vertical list. All five upgrade selections retain
+the same tracker order, titles, layer labels, statuses and 29 links.
+
+The production build, eight unit tests and export checks passed. Chrome
+verified both themes at 48 viewport widths, branch alignment, keyboard
+and touch navigation, reduced motion and filtering without JavaScript.
+All 29 detail pages loaded. Automated accessibility checks found no
+violations in any of the five selections.
+
+## Homepage open work (2026-12-22)
+
+Replaced the wide table with an illustrated grid and a compact list on
+phones. The selected upgrade has an underline. Each entry keeps its title,
+layer, status and detail link together. All 29 entries have distinct line
+drawings and the filter still works without JavaScript.
+
+The production build, six unit tests and export checks passed. Chrome
+checked all five upgrades at 44 viewport widths in both themes. All 29
+detail links loaded. Keyboard navigation, simulated touch, reduced motion
+and the homepage accessibility checks passed.
+
+## Homepage section layouts (2026-12-22)
+
+Added a single comparison of all six upgrades with counts and percentages.
+Open work uses the same scoped tracker data and shows one upgrade at a time.
+The five upgrades with outstanding entries have 29 detail links in total.
+All 77 previous homepage destinations remain available. Research retains
+its expandable evidence and now includes the diagram on small screens.
+Setup uses a centered terminal with the original three commands.
+
+The production build, six unit tests, export checks and 425 file references
+passed. The existing EIP-7885 matrix note remains. Chrome checked the five
+upgrade selections at 32 widths in both themes and loaded all 29 linked
+pages. Keyboard, simulated touch, native selection without JavaScript, copy
+actions and links into collapsed sections passed. Automated accessibility
+checks reported no violations on nine routes.
+
+## Favicon cache refresh (2026-12-22)
+
+The static build now versions browser and touch icon URLs by file content.
+Chrome reused the previous cached artwork in a test with unchanged URLs.
+With the new metadata, the same tab fetched both updated SVG and ICO files.
+The production build, export checks and five unit tests passed.
+
+## Faceted ETH2030 mark (2026-12-22)
+
+Combined the diagonal cuts with an Ethereum diamond and a lower chevron.
+The header follows the selected site theme. The SVG favicon uses the
+browser color scheme. Updated the PNG, ICO, touch icon and social image.
+
+The production build, export checks and five unit tests passed. Chrome
+verified the light and dark SVG colors, all three ICO sizes, header fit at
+13 widths, navigation and automated accessibility checks on nine routes.
+
+## Site logo colors (2026-12-22)
+
+Reused the original four logo paths in cyan and acid yellow with a dark
+outline. The header and browser tab share the SVG. Updated the PNG logo,
+touch icon, social image and 16, 32 and 48 px ICO fallback.
+
+The production build, export checks and five unit tests passed. Chrome
+decoded all icon formats and verified header fit at 13 widths in both themes.
+
+## Homepage reading order (2026-12-22)
+
+Combined the two upgrade summaries into one chart directly below the hero.
+The homepage now leads with ETH2030's Glamsterdam completion count, then
+research topics and setup commands. Verification reports and research
+details start collapsed. Release limitations remain visible. The original
+homepage link destinations and project data are unchanged.
+
+Chrome measured 2,030 px of page height at 1,440 px wide (previously 6,828)
+and 3,038 px at 390 px wide (previously 12,873). Checked 23 widths in both
+themes with disclosures closed and open. No overflow was detected. Tested
+keyboard and simulated touch, copy actions and links into collapsed reports.
+Automated accessibility checks passed on the homepage and eight other routes.
+The Node 22 production build, five unit tests, updated export checks and 425
+file references passed. The existing EIP-7885 documentation matrix note remains.
+
 ## ETH2030 page-by-page visual review (2026-12-21)
 
 Reviewed the homepage, roadmap, tracker, 93 EIP pages, 56 feature pages,

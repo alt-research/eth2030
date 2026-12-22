@@ -1,25 +1,12 @@
 /* Shared editorial layouts for short research notes and longer evidence records. */
-.studies article, .scope, .setup {
-  display:grid;
-  grid-template-columns:var(--grid);
-  border-top:1px solid var(--line);
-}
-.studies article { padding-block:clamp(1.5rem,2.25vw,2rem); align-items:start }
-.studies article:last-child { border-bottom:1px solid var(--line) }
-.studies header, .scope > div:first-child { grid-column:span 4; padding-right:var(--inset) }
-.studies header .mono { color:var(--accent); margin-bottom:.55rem }
-.studies h3, .report > h3, .report > h2, .scope h3, .report h3.text-lg {
+.scope { display:grid; grid-template-columns:var(--grid) }
+.scope > div:first-child { grid-column:span 4; padding-right:var(--inset) }
+.report > h3, .report > h2, .scope h3, .report h3.text-lg {
   font:700 clamp(1.65rem,2.35vw,2rem)/1.05 var(--display);
   text-transform:uppercase;
 }
-.studies header + div { grid-column:span 6; padding-right:var(--inset) }
-.studies .sources { grid-column:span 2; display:grid; gap:.6rem; padding-left:var(--inset); border-left:1px solid var(--line); font:.85rem/1.4 var(--mono) }
-.sources a::after { content:' ↗' }
-.copy > p, .studies article p:not(.mono) { color:var(--fg-2); line-height:1.6; font-size:.96rem }
-.studies .mono { line-height:1.6 }
-.studies article p + p:not(.mono) { color:var(--fg-3); font-size:.91rem }
-.studies article p:last-child { text-wrap:pretty }
-.research .copy > p { max-width:94ch }
+.sources a::after { margin-left:.25em }
+.copy > p { color:var(--fg-2); line-height:1.6; font-size:.96rem }
 .report[data-hegota-group-e] { border-top:2px solid var(--fg); margin-top:var(--space) }
 .report [data-hegota-release] { border-left:3px solid var(--signal); background:var(--panel) }
 .report [data-hegota-release] h4 { font-size:1.125rem }
@@ -38,23 +25,51 @@
 .disclosure[open] > summary::after { content:'−' }
 .disclosure > .report { margin:0; border-bottom:0 }
 summary:hover { color:var(--result) }
-.setup { border-bottom:1px solid var(--line) }
-.setup > div:last-child { grid-column:span 4; grid-row:1; margin:0; padding:var(--inset) var(--inset) 1rem 0; line-height:1.6; font-size:.96rem }
-.terminal { grid-column:5/-1; background:var(--panel); font:.9rem/1.65 var(--mono); padding-inline:var(--inset) }
-.command { display:flex; justify-content:space-between; align-items:start; gap:.75rem; padding-block:1rem }
-.command + .command { border-top:1px solid var(--line) }
-.command p { color:var(--fg-3); font-size:.8rem }
-.command code { color:var(--result); user-select:all }
-.command code::before { content:'$ '; color:var(--fg-3); user-select:none }
-.command button { flex:none; max-width:6.5rem; font:500 .8rem/1.25 var(--sans) }
+.terminal { background:#16151a; color:#f5f3ef; width:min(100%,47rem); font:.92rem/1.65 var(--mono); padding:.25rem var(--inset); box-shadow:6px 6px 0 #19181e40 }
+.command { display:flex; justify-content:space-between; align-items:center; gap:.75rem; padding-block:1rem }
+.command + .command { border-top:1px solid #454047 }
+.command p { font-size:.82rem; color:#c2bbc6; text-wrap:balance }
+.command code { color:#77f7ec; user-select:all }
+.command code::before { content:'$ '; color:#aaa5ae; user-select:none }
+.command button {
+  flex:none;
+  width:6rem;
+  padding:0 .45rem;
+  gap:.45rem;
+  font:600 .83rem/1.2 var(--sans);
+  border-color:#79727e;
+}
+.command button svg { width:1rem; height:1rem; flex:none }
+.command button:hover { background:#312c32; color:#77f7ec }
+.command button:focus-visible { outline-color:#77f7ec }
+.command button[data-copied='true'] {
+  color:#16151a;
+  background:#77f7ec;
+  border-color:#77f7ec;
+  transition:none;
+}
+.command button[data-copied='false'] { font:500 .78rem/1.1 var(--sans); text-wrap:balance }
+@media(prefers-reduced-motion:no-preference) {
+  .command button svg { transition:transform .14s var(--ease) }
+  .command button:active svg { transform:scale(.85) }
+  .command .copy-check { stroke-dasharray:1; animation:draw-check .26s ease-out }
+  .command button[data-copied='true'] span { animation:copy-label .2s var(--ease) }
+}
+@keyframes draw-check { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+@keyframes copy-label { from { opacity:0; transform:translateY(4px) } }
 @media(max-width:840px) {
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .metrics > div { padding:.8rem }
-  .sources a { min-height:2.75rem; display:inline-flex; align-items:center; gap:.25rem }
-  .studies article,.scope,.setup { display:block }
-  .studies header + div { padding:0; margin-top:1rem }
-  .studies .sources,.scope > div + div { padding:0; border:0; margin-top:1rem }
-  .studies .sources { display:flex; gap:1.3rem; flex-wrap:wrap }
+  .sources a { min-height:2.75rem; display:inline-flex; align-items:center }
+  .scope { display:block }
+  .scope > div + div { padding:0; border:0; margin-top:1rem }
+}
+@media(max-width:600px){
+  .terminal { font-size:.86rem }
+  .command { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:.4rem .8rem; align-items:center; padding-block:.8rem 1rem }
+  .command > div { display:contents }
+  .command button { grid-area:1/2; width:5.5rem }
+  .command code { grid-column:1/-1 }
 }
 .page-heading {
   display:grid;
@@ -131,7 +146,7 @@ summary:hover { color:var(--result) }
 .notes .sources { grid-column:span 3; display:grid; gap:.7rem; padding-left:var(--inset); border-left:1px solid var(--line); font-size:.95rem }
 .notes li { border-top:1px solid var(--line) }
 .notes li a { display:flex; justify-content:space-between; gap:1rem; padding:.95rem 0 }
-.notes li a::after { content:'↗' }
+.notes li a::after { align-self:center }
 @media(max-width:840px){
   .notes-intro { display:block }
   .notes-intro > p { padding:0; margin-bottom:1.25rem }

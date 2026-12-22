@@ -1,12 +1,22 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import Script from 'next/script';
+import BackToTop from '@/components/BackToTop';
+import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
 import { EIPS } from '@/data/eips';
 import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
 import { roadmapStatusNames } from '@/lib/roadmap';
 import { THEME_INIT } from '@/lib/theme';
 import './globals.css';
+
+// Give browsers a new icon URL only when the exported artwork changes.
+function iconUrl(file: string) {
+  const bytes = readFileSync(`public/${file}`);
+  const version = createHash('sha256').update(bytes).digest('hex').slice(0, 12);
+  return `/${file}?v=${version}`;
+}
 
 export const metadata: Metadata = {
   title: 'ETH2030 — Ethereum Client for the L1 Strawmap',
@@ -18,8 +28,11 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'ETH2030' }],
   icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-touch-icon.png',
+    icon: [
+      { url: iconUrl('favicon.ico'), sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: iconUrl('logo.svg'), sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: iconUrl('apple-touch-icon.png'),
   },
   openGraph: {
     title: 'ETH2030 — Ethereum Client for the L1 Strawmap',
@@ -87,21 +100,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <SiteHeader items={items} names={names} github={GITHUB_URL} docs={DOCS_URL} />
         {children}
-        <div className="wrap site-foot">
-          <footer className="foot">
-            <span>ETH2030 is experimental research software. Not production-ready. Use at your own risk. LGPL-3.0 / GPL-3.0.</span>
-            <nav aria-label="Elsewhere">
-              <Link href="/roadmap/">Roadmap</Link>
-              <Link href="/eips/">EIPs</Link>
-              <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">GitHub</a>
-              <a href={DOCS_URL} target="_blank" rel="noopener noreferrer">Docs</a>
-              <a href={`${GITHUB_URL}/issues`} target="_blank" rel="noopener noreferrer">Issues</a>
-              <Link href="/terms">Terms</Link>
-              <Link href="/privacy">Privacy</Link>
-              <a href="#top">Back to top ↑</a>
-            </nav>
-          </footer>
-        </div>
+        <SiteFooter />
+        <BackToTop />
       </body>
     </html>
   );

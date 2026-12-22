@@ -1,0 +1,67 @@
+// The diagrams share a 48-unit grid. A new tracker entry gets the block outline by default.
+const block = 'M24 3 43 13 24 23 5 13Z M43 13V35L24 45 5 35V13 M24 23V45';
+const glyphs: Record<string, string> = {
+  'eip-7805':
+    'M4 14 24 4 44 14 24 24Z M4 21 24 31 44 21 M4 28 24 38 44 28 M4 35 24 45 44 35 M15 14 21 17 32 11',
+  'feature-quick-slots':
+    'M24 4A20 20 0 1 1 9 37 M17 5 13 7 M9 10 6 14 M4 19V24 M5 30 6 32 M24 4V9 M44 24H39 M24 44V39 M24 13V24L34 29 M1 12H6 M1 31H10',
+  'feature-pq-registrations':
+    'M4 9H44V26 M27 39H4V9 M4 15H44 M11 26 17 20 23 26 17 32Z M27 22H37 M27 27H32 M31 37H45 M38 30V44',
+  'feature-fast-payload-broadcast':
+    'M16 15 30 8 44 15 30 22Z M16 15V31L30 38 44 31V15 M30 38V22 M5 16H11 M1 23H11 M5 30H11 M23 11.5 37 18.5V25',
+  'feature-transaction-assertions':
+    'M17 6 4 13V35L17 42 M31 6 44 13V35L31 42 M11 16 24 9 37 16 M11 32 24 39 37 32 M14 23 22 30 35 17',
+  'feature-state-asm': block + ' M5 24 24 34 43 24 M14.5 8 33.5 18V40 M33.5 8 14.5 18V40',
+
+  'eip-7864':
+    'M20 3H28V11H20Z M24 11V16 M11 23V16H37V23 M7 23H15V31H7Z M33 23H41V31H33Z M11 31V35H5V42 M11 35H17V42 M37 31V35H31V42 M37 35H43V42 M2 43H8 M14 43H20 M28 43H34 M40 43H46',
+  'feature-pureth-purges':
+    'M3 12 20 4 37 12 20 20Z M3 21 20 29 37 21 M3 30 20 38 27 35 M30 32 42 44 M42 32 30 44',
+  'feature-lean-sphincs-pq-transactions':
+    'M4 30 13 21 22 30 13 39Z M18 25 37 6 43 12 38 17 35 14 31 18 34 21 23 32 M10 30 13 33 16 30 13 27Z M29 39H45L39 33 M45 39 39 45',
+  'feature-decoupled-consensus':
+    'M4 13 15 7 26 13 15 19Z M4 13V26L15 32V19 M26 13V17 M22 28 33 22 44 28 33 34Z M22 28V37L33 43 44 37V28 M33 34V43 M31 8H40V17 M7 34V42H16',
+  'feature-tapered-issuance-burn':
+    'M4 4V44H44 M9 10C15 10 18 34 43 34 M10 23V38 M17 29V38 M24 34V38 M33 12H44L38 18 M44 12 38 6',
+  'feature-distributed-blob-reconstruction':
+    'M5 5H15V15H5Z M19 5H29V15H19Z M5 19H15V29H5Z M5 33H15V43H5Z M19 33H29V43H19Z M33 33H43V43H33Z M33 19H43V29H33Z M21 27 42 6 M21 18V27H30',
+  'feature-leanvm-pq-proofs':
+    'M10 10H38V38H10Z M16 16H32V32H16Z M16 4V10 M24 4V10 M32 4V10 M16 38V44 M24 38V44 M32 38V44 M4 16H10 M4 24H10 M4 32H10 M38 16H44 M38 24H44 M38 32H44 M19 24 23 28 29 21',
+
+  'feature-leanxmss-pq-attestations':
+    'M6 4H31L40 13V44H6Z M31 4V13H40 M12 14H23 M12 21H33 M11 35 18 28 22 35 27 30 34 35',
+  'feature-leanda-pq-sampling':
+    'M5 6H43V42H5Z M5 18H43 M5 30H43 M18 6V42 M30 6V42 M5 18 18 6 M18 30 30 18 M30 42 43 30 M30 18 43 6',
+  'feature-leanpcs-frames':
+    'M4 16V5H16 M32 5H44V16 M44 32V43H32 M16 43H4V32 M12 17H36V31H12Z M17 12H31 M17 36H31',
+  'feature-payload-sampling':
+    'M3 13 19 5 35 13 19 21Z M3 13V30L19 38V21 M35 13V17 M38 30A8 8 0 1 1 22 30 8 8 0 1 1 38 30 M36 36 44 44',
+  'feature-validity-only-partial-state':
+    'M5 14 24 4 43 14 24 24Z M5 14V34L24 44V24 M43 14V23 M29 35 34 40 44 29',
+  'feature-evmify-long-tail-precompiles': 'M15 12 3 24 15 36 M33 12 45 24 33 36 M28 6 20 42',
+  'feature-leancl-stf':
+    'M4 5H17V18H4Z M31 30H44V43H31Z M22 12H38V25 M32 19 38 25 44 19 M26 36H10V23 M4 29 10 23 16 29',
+
+  'feature-mandatory-proofs': 'M24 3 42 10V23Q42 36 24 45 6 36 6 23V10Z M14 22 21 29 34 16 M24 37V41',
+  'feature-decentralized-state':
+    'M20 3H28V11H20Z M3 32H11V40H3Z M37 32H45V40H37Z M20 25H28V33H20Z M24 11V25 M20 30 11 35 M28 30 37 35 M7 28 17 11 M31 11 41 28 M15 39H33',
+
+  'feature-ethp2p-unification':
+    'M3 9H13V19H3Z M35 9H45V19H35Z M19 33H29V43H19Z M13 14H35 M8 19 19 38 M40 19 29 38 M21 20 24 18 27 20V24L24 26 21 24Z',
+  'eip-8079': 'M4 29 24 19 44 29 24 39Z M4 35 24 45 44 35 M24 3V27 M15 12 24 3 33 12 M15 28 24 32 33 28',
+  'feature-1-round-finality': 'M41 18A18 18 0 1 0 41 30 M42 6V18H30 M14 23 21 30 34 17',
+  'feature-attester-proposer-separation':
+    'M3 13 18 5 33 13 18 21Z M15 35 30 27 45 35 30 43Z M3 13V35H10 M45 35V13H38 M7 31 11 35 7 39 M41 9 37 13 41 17',
+  'feature-tech-debt-reset': 'M7 15A19 19 0 1 1 5 26 M7 4V16H19 M17 24H31 M24 17V31',
+  'feature-real-time-cl-asm-proofs': 'M17 10H5V38H17 M31 10H43V38H31 M2 24H15L21 15 27 33 33 24H46',
+  'feature-remove-blob-transactions':
+    'M4 12 19 5 34 12 19 19Z M4 12V29L19 36V19 M34 12V20 M24 33H46 M35 23 45 33 35 43',
+};
+
+export default function WorkGlyph({ id }: { id: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.5">
+      <path d={glyphs[id] ?? block} />
+    </svg>
+  );
+}

@@ -1,3 +1,15 @@
+## Homepage open work (2026-12-22)
+
+Replaced the wide table with an illustrated grid and a compact list on
+phones. The selected upgrade has an underline. Each entry keeps its title,
+layer, status and detail link together. All 29 entries have distinct line
+drawings and the filter still works without JavaScript.
+
+The production build, six unit tests and export checks passed. Chrome
+checked all five upgrades at 44 viewport widths in both themes. All 29
+detail links loaded. Keyboard navigation, simulated touch, reduced motion
+and the homepage accessibility checks passed.
+
 ## Homepage section layouts (2026-12-22)
 
 Added a single comparison of all six upgrades with counts and percentages.

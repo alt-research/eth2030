@@ -1,27 +1,39 @@
 import Link from 'next/link';
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import SectionHeading from '@/components/ui/SectionHeading';
-import { STATUS_META } from '@/data/eips';
+import WorkGlyph from '@/components/WorkGlyph';
 import { roadmapLayer, roadmapStatusNames } from '@/lib/roadmap';
 import type { openWorkByUpgrade } from '@/lib/filterEntries';
 import styles from './OpenWork.module.css';
+
+// Keep terms like “4-slot” together when balancing two lines.
+function workTitle(title: string) {
+  return title.split(/(\S+-\S+)/g).map((part, index) =>
+    part.includes('-') ? <span key={index}>{part}</span> : part,
+  );
+}
 
 export default function OpenWork({ phases, total }: ReturnType<typeof openWorkByUpgrade>) {
   if (!phases.length) return null;
   return (
     <section id="open-work" className={styles.work}>
-      <header>
-        <SectionHeading number="02" title="Open work" />
-        <p>{total} tracker entries not marked Complete</p>
-        <Link href="/roadmap/#remaining-work">
-          <span>
-            All <span className={styles.extra}>remaining </span>work
-          </span>{' '}
-          <span aria-hidden="true">↗</span>
-        </Link>
-      </header>
-      <fieldset className={styles.phases} style={{ gridTemplateColumns: `repeat(${phases.length}, 1fr)` }}>
+      <fieldset className={styles.phases} style={{ '--phase-count': phases.length } as CSSProperties}>
         <legend className="sr-only">Show open tracker entries by upgrade</legend>
+        <header>
+          <div className={styles.title}>
+            <SectionHeading number="02" title="Open work" />
+            <span className={styles.total}>
+              {total}
+              <span className="sr-only"> tracker entries not marked Complete</span>
+            </span>
+          </div>
+          <Link href="/roadmap/#remaining-work">
+            <span>
+              All <span className={styles.extra}>remaining </span>work
+            </span>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </header>
         {phases.map(({ id, name, entries }, index) => (
           <Fragment key={id}>
             <input
@@ -43,13 +55,14 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
               {entries.map((entry) => (
                 <li key={entry.id}>
                   <Link href={`/eips/${entry.id}/`} data-status={entry.status}>
-                    <span className={styles.layer}>{roadmapLayer(entry)}</span>
                     <span className={styles.name}>
-                      {entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title}
+                      {workTitle(entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title)}
                     </span>
-                    <span className={styles.status} style={{ color: STATUS_META[entry.status].color }}>
+                    <span className={styles.meta}>
+                      <span>{roadmapLayer(entry)}</span>
                       {roadmapStatusNames[entry.status]}
                     </span>
+                    <WorkGlyph id={entry.id} />
                     <span className={styles.arrow} aria-hidden="true">
                       ↗
                     </span>

@@ -1,3 +1,7 @@
+## Public8288 RC3 private rehearsal (2026-12-22)
+
+Use the [single-host GPU guide](docs/operations/public8288-rc3.en.md) and [RC3 inventory](docs/operations/public8288-v6-20261222-rc3.json). Four T4 devices reproduced the registry. The [short check](docs/reviews/rc3/STATUS.md) used three GPU lanes and five Sidecars. Independent CPU verification passed on all three proofs. Start with Public8288 and Lighthouse. Keep Silver and public admission off pending chain acceptance.
+
 ## Public8288 RC2 T4 operator supplement (2026-12-22)
 
 The [deployment guide](docs/operations/public8288-devnet.en.md) at `public8288-v6-20261222-rc2-t4-ops` pairs the original RC2 runtime with the [T4 inventory](docs/operations/public8288-v6-20261222-rc2-t4.json). Use the separate four-card worker for private EL calibration only. The three-card mixed release, P0 profile and public admission hold remain unchanged.

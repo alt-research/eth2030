@@ -603,3 +603,55 @@ func TestDebugTraceCall_JSONRoundTrip(t *testing.T) {
 		t.Fatal("want failed=false")
 	}
 }
+
+// Model a safe reorg or a finality advance after resolving the tag. Querying
+// the tag or canonical height again would now select a different block.
+type movedForkchoiceBackend struct {
+	*testutil.MockBackend
+	selected *types.Block
+}
+
+func (b *movedForkchoiceBackend) HeaderByNumber(n BlockNumber) *types.Header {
+	if n == SafeBlockNumber || n == FinalizedBlockNumber {
+		return b.selected.Header()
+	}
+	return b.MockBackend.HeaderByNumber(n)
+}
+
+func (b *movedForkchoiceBackend) BlockByHash(hash types.Hash) *types.Block {
+	if hash == b.selected.Hash() {
+		return b.selected
+	}
+	return b.MockBackend.BlockByHash(hash)
+}
+
+func TestForkchoiceRPCPinsResolvedHash(t *testing.T) {
+	mb := testutil.NewMockBackend()
+	header := mb.Headers[42].Copy()
+	header.Time++
+	tx := types.NewTransaction(&types.LegacyTx{Gas: 21000, GasPrice: big.NewInt(1), Value: big.NewInt(0)})
+	selected := types.NewBlock(header, &types.Body{Transactions: []*types.Transaction{tx}})
+	mb.Blocks[42] = types.NewBlock(mb.Headers[42], nil)
+	mb.Receipts[selected.Hash()] = []*types.Receipt{{BlockHash: selected.Hash(), BlockNumber: big.NewInt(42), TxHash: tx.Hash(), Status: types.ReceiptStatusSuccessful}}
+	api := NewEthAPI(&movedForkchoiceBackend{mb, selected})
+	for _, tag := range []string{"safe", "finalized"} {
+		mb.HistoryOldest = 0
+		resp := callRPC(t, api, "eth_getBlockByNumber", tag, false)
+		blk, ok := resp.Result.(*RPCBlock)
+		if !ok || blk.Hash != selected.Hash().Hex() || len(blk.Transactions) != 1 || blk.Transactions[0] != tx.Hash().Hex() {
+			t.Fatalf("%s body: %+v", tag, resp)
+		}
+		for _, selector := range []any{tag, map[string]string{"blockNumber": tag}} {
+			resp = callRPC(t, api, "eth_getBlockReceipts", selector)
+			rs, ok := resp.Result.([]*RPCReceipt)
+			if !ok || len(rs) != 1 || rs[0].TransactionHash != tx.Hash().Hex() || rs[0].BlockHash != selected.Hash().Hex() {
+				t.Fatalf("%s receipts: %+v", tag, resp)
+			}
+		}
+		mb.HistoryOldest = 43
+		resp = callRPC(t, api, "eth_getBlockByNumber", tag, true)
+		if resp.Error == nil || resp.Error.Code != ErrCodeHistoryPruned {
+			t.Fatalf("%s pruned: %+v", tag, resp)
+		}
+	}
+}

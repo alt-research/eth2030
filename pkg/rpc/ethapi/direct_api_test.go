@@ -591,3 +591,22 @@ func TestFormatTxAsMap_DynamicFee(t *testing.T) {
 		t.Error("missing maxFeePerGas for dynamic fee tx")
 	}
 }
+
+func TestEthDirectAPIForkchoiceHashes(t *testing.T) {
+	mb := testutil.NewMockBackend()
+	tx := types.NewTransaction(&types.LegacyTx{Gas: 21000, GasPrice: big.NewInt(1), Value: big.NewInt(0)})
+	block := types.NewBlock(mb.Headers[42], &types.Body{Transactions: []*types.Transaction{tx}})
+	mb.Blocks[42] = block
+	api := NewEthDirectAPI(mb)
+	for _, tag := range []string{"safe", "finalized", block.Hash().Hex()} {
+		get := api.GetBlockByNumber
+		if tag == block.Hash().Hex() {
+			get = api.GetBlockByHash
+		}
+		body, err := get(tag, false)
+		hashes, ok := body["transactions"].([]string)
+		if err != nil || !ok || len(hashes) != 1 || hashes[0] != tx.Hash().Hex() {
+			t.Fatalf("%s hashes=%v err=%v", tag, hashes, err)
+		}
+	}
+}

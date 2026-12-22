@@ -115,6 +115,14 @@ func TestRPCForkchoiceBlockBodies(t *testing.T) {
 				t.Fatalf("%s tx hash: %v", tag, txs[0])
 			}
 		}
+		var receipts []struct {
+			TransactionHash string
+			BlockHash       string
+		}
+		client.call(t, "eth_getBlockReceipts", &receipts, tag)
+		if len(receipts) != 1 || receipts[0].TransactionHash != tx || receipts[0].BlockHash != want.Hash().Hex() {
+			t.Fatalf("%s receipts=%v", tag, receipts)
+		}
 		var count string
 		client.call(t, "eth_getBlockTransactionCountByNumber", &count, tag)
 		var indexed map[string]any

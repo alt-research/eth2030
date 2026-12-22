@@ -1,7 +1,7 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "timezone": "Asia/Shanghai",
-  "source_revision": "f9f3315623768efc85e386e6205a40217df8d276",
+  "source_revision": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
   "tasks": 8,
   "criteria": 32,
   "selected_profile_consumers_passed": true,
@@ -24,7 +24,7 @@
     "pkg/bal/hash.go": "6658c957ff35ad1c41077fc448b322a836efd791f9c36f8f622d0287e355e81b",
     "pkg/bal/tracker.go": "4852187e93e1dbd5e3b91bb59818e0ebd6a3e00cc48e509d8ac504fb0afabadd",
     "pkg/bal/types.go": "16c7a2213ad164df9b54837d2d604f891f86253469ea5ff7dec18b96cb11e769",
-    "pkg/core/block/builder.go": "fff142be95f17143942948aa5b8e6b5c4c28eb597cf6c8e1659bb9c8882c32da",
+    "pkg/core/block/builder.go": "cc898fbabcc953a021d92ca162137f122ebfd1d173bb28a9c4355c18e35c7950",
     "pkg/core/block/dependency_8504_integration_test.go": "70fd339c18b77febded8e7a2a96b53cd35965f3ceb1163ced3c04792cea0b509",
     "pkg/core/block/validator.go": "b800b0b1498700781ea3e71b6d44b9afeb573de125bba6365072b606775ac260",
     "pkg/core/chain/blockchain.go": "498b220115687acc1dd1844e2a8c95293285109c8f69644308db63c551024d3f",
@@ -41,7 +41,7 @@
     "pkg/core/execution/assertion_events_7906_test.go": "45a2678fb7435446ea2bec424b2cc42d75cca2e176c44aa2185f87fa21174edc",
     "pkg/core/execution/assertion_paymaster_7906_test.go": "57f587d4f04fe533fa33ac0266328c63709ca2c096cde991d66090582077a71b",
     "pkg/core/execution/dependency_wallet_8504_test.go": "49f50f63ee01db900307fc0ebb2e3260b67f460b41677b8573c4d75ee3db79e4",
-    "pkg/core/execution/frame_8141.go": "99b04ba176a4d5cffd9a09368d03fb28cd8b810f24e1227c04165e2910f0a5c2",
+    "pkg/core/execution/frame_8141.go": "8c47c1617573414cb892c79385759c1a083b364d50c550accb5839b6e2a1c92e",
     "pkg/core/execution/frame_8250.go": "e130028d3a247878bcaafaaf80e9b4060835455e9a6dd3f8ff542fca430cd36a",
     "pkg/core/execution/migration_8298_test.go": "71411db40fc8db3aad3ed81c8db642401160e0aa4f6cc4c6aa9458594f87fe65",
     "pkg/core/execution/parallel.go": "8fead9573846e7e9e1537f0d95c991204d881177e9462ff97d72f6fe92ee1737",
@@ -102,7 +102,7 @@
     "pkg/internal/testutil/proof8504/canonical-wallet.json": "3d135211dd28feba6c4703dba3dae14d048638619fe271b9490c33d89331291f",
     "pkg/internal/testutil/proof8504/fixture.go": "781915816c2b49b572f15f814c95af0a7ed007e141e96ed552e93c3e52444b14",
     "pkg/internal/testutil/proof8504/vector.json": "e5822582b12064e019110d9ac78e4c31fcf97252b8f0957bb9e92d630359f1f8",
-    "pkg/node/backend/engine_backend.go": "89096b3cee5d8995f733df3a1d1f5d9b095a5e714f3538d0a2009540a5b39c03",
+    "pkg/node/backend/engine_backend.go": "8f3e97e09fd22dcd21cf1cd19e61fd37c84cf2665c974ca560143751ef5bbd5d",
     "pkg/node/backend/engine_bogota.go": "be449aa76e282a204236add0a02e8697834d843cee8ddfb8bc826afc1a618f75",
     "pkg/node/backend/engine_payload.go": "705cfa63ecfe5ee45e9ffb5934f6bda09d3b324bebb3cbe0c72128391c99770b",
     "pkg/node/backend/frame_simulation.go": "8352e4b6630a8d07d36acf84f971061d0769ac3737abc341980e5a6401577f60",
@@ -125,11 +125,11 @@
     "pkg/txpool/dependency_8504.go": "de738d3e49f6adc108a38d4ffa72e92aad7da225382242c8ce1d7cef45be42cf",
     "pkg/txpool/dependency_8504_test.go": "ed1c0a68c2f891d469ffb9e7230fd9ad6c4275f3e9c7855815381147218a6572",
     "pkg/txpool/dependency_blob_8504_test.go": "2c9656d23f8cf5ce4214c51b4ba323c9744c89cd6d1dadd0ea28352ceea27a5c",
-    "pkg/txpool/frame_8141.go": "28fd88584d404be62f443b634931cd027c44ef3a94836b2c83d236a36411d904",
+    "pkg/txpool/frame_8141.go": "b62631927263f53e298a431474062a255aed4685b3ab04fea3ea5c8429abc5f1",
     "pkg/txpool/frame_expiry.go": "349dd6cc180a95b11679b7f9ec1c2637843d4b569111ff0b32e847d70a0ae1d7",
     "pkg/txpool/migration_8298.go": "647c76dd8462d7537b9ffcbdef5c9f3c8880fefec441b541b65b6cd2f0f2c17e",
     "pkg/txpool/migration_8298_test.go": "a715a7a5c4b45a9c24e516d6fbf7569b9e110bdb80c27f357a04b3e4584416ed",
-    "pkg/txpool/txpool.go": "57546fae5a75a17328836350f6d78565b1f5d13aae1d5bde2984181f3d10e2f3",
+    "pkg/txpool/txpool.go": "aa6980ead6f3b00d062c26db184a0db19323997e053991c1bc150b9602f45502",
     "pkg/zkvm/dependency_8504_test.go": "41beac2e240287bb5485c987de0741316873faf809f455dc43340e1a28517e2c",
     "pkg/zkvm/guest.go": "6547800575ced680f1a3321d871d19684511d8f8fb51c922f9bf5d8c50a47171",
     "pkg/zkvm/stf.go": "a449b53f4783aa7c26e011a47bcb8293a45ec5c7b4a614b958fae4827701c9a0",
@@ -155,7 +155,7 @@
     "tools/hegota/generate_d_pq_wallet.py": "57a9d1fa7fe1caf3c7a6fe73305d11ba76751f500e463a91b770b364e0d7ceab",
     "tools/hegota/test_group_d.py": "664dbc2a53664b2b2247b70c1e30bb5a3d73128d45b7e9894843bb9490fd202b"
   },
-  "source_fingerprint_sha256": "3ce5bc31bf6b6803ee336690ad0af41a460642c66d04357ba0adf8f815ab2085",
+  "source_fingerprint_sha256": "2c20330459bffa8b357478750c8d61ff0e2f287278d310c4c068ff7f7b959c30",
   "passed_tests": {
     "github.com/eth2030/eth2030/bal::TestCodeAdoption8298CanonicalWireAndAvailability": "pass",
     "github.com/eth2030/eth2030/core/block::TestDependency8504NativeBuildImportInvalidControlsAndRestart": "pass",
@@ -214,10 +214,10 @@
     "github.com/eth2030/eth2030/zkvm::TestDependency8504STFBoundariesRejectUnsupportedInputs": "pass"
   },
   "run": {
-    "log_sha256": "4a11581edc2d7a9f00def7ff3c09be7cd76412bd1aea97b8eddd4c5ea32b235b",
+    "log_sha256": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
     "named": {
-      "pass": 25511,
-      "skip": 122
+      "pass": 25540,
+      "skip": 125
     },
     "packages": {
       "pass": 238,

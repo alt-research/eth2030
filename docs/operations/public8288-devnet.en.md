@@ -2,7 +2,7 @@
 
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 
-**Latest private rehearsal** — use the post-RC1 EL pin below for the [four-block test](#four-consecutive-full-blocks). Keep the [closed-run evidence](../reviews/pr-209/full-inventories.json) with this guide. The original `public8288-v6-20261221-rc1` tags and their inventory describe an earlier build. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.
+**Candidate under review** — the [PR 212 launch review](../reviews/pr-212/STATUS.md) separates the recorded [four-block test](#four-consecutive-full-blocks) from the new candidate that still requires a live rerun. Keep the [closed-run evidence](../reviews/pr-209/full-inventories.json) with this guide. The original `public8288-v6-20261221-rc1` tags and their inventory describe an earlier build. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.
 
 There are two deployments. First run a disposable, isolated replica to check the binaries and GPU routes. Then create a **different genesis** for the operator network. The rehearsal runner owns its subprocesses and stops them on exit. A persistent network needs separate service units, a reviewed allocation and an agreed validator registry.
 
@@ -10,7 +10,7 @@ There are two deployments. First run a disposable, isolated replica to check the
 
 ## 1. Freeze the release
 
-The [RC1 source and artifact inventory](public8288-v6-20261221-rc1.json) is an operator reference. Its SHA-256 values describe the captured platform builds. Keep the inventory outside the runtime checkout. The `-ops` tag contains this guide and inventory. For historical RC1 only, the unsuffixed tag selects the exact runtime commit in each of the three source repositories. The two additional Silver tags select separate trees in leanVM-gpu.
+The [RC1 source and artifact inventory](public8288-v6-20261221-rc1.json) is an operator reference. Its SHA-256 values describe the captured platform builds. Keep the inventory outside the runtime checkout. The `-ops` tag contains the historical guide and inventory. For historical RC1 only, the unsuffixed tag selects the exact runtime commit in each of the three source repositories. The two additional Silver tags select separate trees in leanVM-gpu.
 
 Obtain the annotated tags or the exact objects from the release coordinator. Authenticate the inventory separately before using it. A local annotated tag alone cannot establish publisher identity. The historical `pq8288-devnet-*` cloud images use a different release process and do not select this v6 network.
 
@@ -18,8 +18,9 @@ Record these values in the operator manifest. Use repositories or signed source 
 
 | Component | Rehearsal pin or constraint |
 | --- | --- |
-| Full-block EL, workload and launch tools | `07ca60cd2ca4909726d67d0289df3531e5800081` (exact object, untagged) |
-| Closed-run report script | `c5874f9354aabf1cf699803c6634ad8bc33d4b81`, offline only |
+| PR 212 EL, workload, operator CLI and reports | `b56a78bee2a80f01aa18efe30cae6e4c6142bbc2` (untagged candidate) |
+| EL and workload used for the recorded four-block runs | `07ca60cd2ca4909726d67d0289df3531e5800081` (exact object, untagged) |
+| Original closed-run report script | `c5874f9354aabf1cf699803c6634ad8bc33d4b81`, offline only |
 | Historical RC1 EL | `6a7a12403e67b84787236f9daabd80002f6cd149` ([#209](https://github.com/alt-research/eth2030/pull/209)) |
 | Lighthouse and lcli | `61e72a585211ebd75ed4d1596380ffa41f8412e9`, minimal preset |
 | leanVM-gpu Revision 3 coordinator, Sidecar and historical RC1 worker | `020d0412c51e32bd374d0659f29e8b89d0728979`, CUDA profile **6** |
@@ -33,7 +34,7 @@ Record these values in the operator manifest. Use repositories or signed source 
 | Silver CUDA coordinator and protocol 9 worker | leanVM-gpu `f24687517f9a1b7ddf9a1a93e279560c3e49dde1` (`-silver-fleet`) |
 | Silver clock bridge and receipt audit | leanVM-gpu `bab9747eaff758a302a853f22bee21f5e8b1902e` (`-silver-tools`) |
 
-To stage the short trial from local repositories containing the pins and historical tags, start with a new directory and use detached worktrees. Set the three repository variables to absolute paths. The Silver worktrees are required only for concurrent qualification.
+To stage the new candidate from local repositories containing the exact commits, start with a new directory and use detached worktrees. Set the three repository variables to absolute paths. The Silver worktrees are required only for concurrent qualification. The commands resolve authenticated commit IDs directly because local RC1 tags may be absent on a distribution remote.
 
 ```bash
 set -euo pipefail
@@ -43,22 +44,20 @@ export SRC=/srv/src
 mkdir -p "$SRC"
 stage_source() {
   local repo=$1 tag=$2 commit=$3 dir=$4
-  test "$(git -C "$repo" cat-file -t "refs/tags/$tag")" = tag
-  test "$(git -C "$repo" rev-parse "refs/tags/$tag^{commit}")" = "$commit"
+  test "$(git -C "$repo" rev-parse --verify "$commit^{commit}")" = "$commit"
+  if git -C "$repo" show-ref --verify --quiet "refs/tags/$tag"; then
+    test "$(git -C "$repo" cat-file -t "refs/tags/$tag")" = tag
+    test "$(git -C "$repo" rev-parse "refs/tags/$tag^{commit}")" = "$commit"
+  fi
   git -C "$repo" worktree add --detach "$dir" "$commit"
 }
-export EL_REVISION=07ca60cd2ca4909726d67d0289df3531e5800081
+export EL_REVISION=b56a78bee2a80f01aa18efe30cae6e4c6142bbc2
 git -C "$EL_REPO" worktree add --detach "$SRC/eth2030" "$EL_REVISION"
-# Extract the independent report update outside the runtime checkout.
-mkdir "$SRC/offline"
-for tool in bundle_report.py qualification.py; do
-  git -C "$EL_REPO" show "c5874f9354aabf1cf699803c6634ad8bc33d4b81:pkg/devnet/public8288/$tool" > "$SRC/offline/$tool"
-done
 stage_source "$CL_REPO" "$RC" 61e72a585211ebd75ed4d1596380ffa41f8412e9 "$SRC/lighthouse"
 stage_source "$GPU_REPO" "$RC" 020d0412c51e32bd374d0659f29e8b89d0728979 "$SRC/leanVM-gpu"
 stage_source "$GPU_REPO" "$RC-silver-fleet" f24687517f9a1b7ddf9a1a93e279560c3e49dde1 "$SRC/silver-fleet"
 stage_source "$GPU_REPO" "$RC-silver-tools" bab9747eaff758a302a853f22bee21f5e8b1902e "$SRC/silver-tools"
-git -C "$EL_REPO" show "refs/tags/$RC-ops:docs/operations/$RC.json" > "$SRC/$RC.json"
+git -C "$EL_REPO" show "$EL_REVISION:docs/operations/$RC.json" > "$SRC/$RC.json"
 printf '%s  %s\n' 8fd156f8defa07354155cd718d8ff860bd4dda48f675b883061dc202f82a8bc9 "$SRC/$RC.json" | sha256sum -c -
 cd "$SRC/eth2030"
 ```
@@ -83,7 +82,7 @@ Use persistent volumes for EL stores, journals, beacon data, VC databases and si
 
 ## 3. Prepare the client host
 
-Keep `SRC` exported from section 1. Use the same EL commit for builds, live recovery and every trial in one campaign. For historical RC1 reproduction only, replace the EL revision in both shell blocks with the historical merge commit and use the historical worker. Both the recovery receipt and `setup.json` record the Git commit. Keep the operator documentation checkout separate. A documentation-only commit would still change that identity.
+Use the same EL commit for builds, live recovery and every trial in one campaign. For historical RC1 reproduction only, replace the EL revision in both shell blocks with the historical merge commit and use the historical worker. Both the recovery receipt and `setup.json` record the Git commit. Keep the operator documentation checkout separate. A documentation-only commit would still change that identity.
 
 Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout. Set `CL`, `SERVICE` and `NUPKG` to absolute paths to the pinned Lighthouse checkout, the clean leanVM-gpu checkout and the verifier archive. Use a fresh, short, private path on the data volume. Keep it after shutdown.
 
@@ -91,7 +90,7 @@ Run the shell examples with Bash on Linux. Start in the pinned eth2030 checkout.
 set -euo pipefail
 umask 077
 export EL="$PWD" RUN=/srv/p0/run-01
-export EL_REVISION=07ca60cd2ca4909726d67d0289df3531e5800081
+export EL_REVISION=b56a78bee2a80f01aa18efe30cae6e4c6142bbc2
 export SILVER_SOURCE=/srv/src/silver-tools
 export CL=/srv/src/lighthouse SERVICE=/srv/src/leanVM-gpu
 export NUPKG=/srv/artifacts/ethereum.leanpq.0.23.0-beta.3.nupkg
@@ -277,7 +276,7 @@ Stop here on any failure. Binding checks the certificate fingerprints, four diff
 
 ### Four consecutive full blocks
 
-On 21 December 2026 UTC both short trials produced four consecutive blocks of 1,024 transactions. The producers alternated 1, 2, 1, 2. Both ELs checked every receipt and retained the same proof. See [per-block results, binary hashes, validator archive fingerprints and GPU samples](../reviews/pr-209/full-inventories.json).
+On 21 December 2026 UTC both short trials at `07ca60cd` produced four consecutive blocks of 1,024 transactions. The producers alternated 1, 2, 1, 2. Both ELs checked every receipt and retained the same proof. See [per-block results, binary hashes, validator archive fingerprints and GPU samples](../reviews/pr-209/full-inventories.json).
 
 | Input | Slots | Max offer to proof | Max Builder final call | Max dual EL wait | Max peer envelope wait | Proof savings | Finalized epochs |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
@@ -361,7 +360,7 @@ run_full_blocks() (
     2>&1 | tee "$dest.log"
   local runs=("$dest"/public8288-*/setup.json)
   test "${#runs[@]}" -eq 1
-  PYTHONPATH="$DEV:$PYTHONPATH" python3 -B "$SRC/offline/bundle_report.py" "${runs[0]%/*}" "$dest.log" > "$dest/summary.tmp"
+  PYTHONPATH="$DEV:$PYTHONPATH" python3 -B "$DEV/bundle_report.py" "${runs[0]%/*}" "$dest.log" > "$dest/summary.tmp"
   mv "$dest/summary.tmp" "$dest/summary.json"
 )
 run_full_blocks 1 "$RUN/recursive256" 2210 recursive
@@ -371,7 +370,7 @@ run_full_blocks 0 "$RUN/signed4096" 2010 raw
 After both runs stop, keep the closed VC databases alongside the logs. A live WAL or journal fails the check. For the lab topology, copy each run's two complete UTC+8 device traces into that run's directory as `gpu-10.1.1.16` (P40 pair) and `gpu-10.1.1.80` (RTX). The hardware-specific checker requires activity on all three cards from the first offer through observation of the last payload, matching binaries and disjoint 32-validator registries. Preserve each unmodified trace, including its start and end.
 
 ```bash
-PYTHONPATH="$DEV:$PYTHONPATH" python3 -B "$SRC/offline/bundle_report.py" \
+PYTHONPATH="$DEV:$PYTHONPATH" python3 -B "$DEV/bundle_report.py" \
   --pair "$RUN/recursive" "$RUN/raw" > "$RUN/pair.tmp"
 mv "$RUN/pair.tmp" "$RUN/full-inventories.json"
 ```
@@ -495,12 +494,15 @@ Use this procedure only after agreeing on the public allocation, peer policy and
 
 Use a new private directory `$PRIVATE` outside the release path. Obtain the approved public account map as `$PRIVATE/funding.json`. Never include secrets, arbitrary code, fixture accounts or rehearsal data. Each member name is a lowercase, 0x-prefixed 20-byte address. Its value contains a positive decimal wei string in `balance`. Add a lowercase, 0x-prefixed 36-byte `public_key` only for a P0 wallet. This installs the fixed [HASCLAIM wallet](../../pkg/devnet/public8288/signed.py). An account with only a balance receives no code. Independently review ownership, key provenance, total funding and account roles. Structural checks cannot establish ownership or prevent reuse of a key from another launch.
 
-The tool preserves the [EL template](../../pkg/research/public8288/genesis.json), system contracts, 30,000,000 gas limit, base fee of 1 wei and the [CL configuration](../../pkg/devnet/public8288/config.yaml). It refuses duplicate JSON members, reserved fixture ranges, replacement of a predeploy and duplicate wallet keys. Both output directories must be new. Use a different working directory for each attempt.
+Choose the gas limit **before** creating block zero. The [EL template](../../pkg/research/public8288/genesis.json) defaults to 30,000,000. A single dependency per transaction costs 30,000 proof gas. At 1,024 transactions this alone consumes 30,720,000 gas, before frame execution and calldata. The measured trials used 60,000,000. To exercise that target in a new operator genesis, set `GAS_PROFILE=(--full-blocks)` in every coordinator and receiver shell. Use `GAS_PROFILE=()` for the historical template. No existing chain should be restaged to change the gas limit. The new block hash requires new CL genesis data, signatures and operator approval. A larger block limit alone cannot reproduce the local three-GPU order flow.
+
+The tool preserves the system contracts, base fee of 1 wei and the [CL configuration](../../pkg/devnet/public8288/config.yaml). It refuses duplicate JSON members, reserved fixture ranges, replacement of a predeploy and duplicate wallet keys. Both output directories must be new. Use a different working directory for each attempt.
 
 ```bash
+GAS_PROFILE=()  # Set to (--full-blocks) only for the agreed 60M genesis.
 export PRIVATE="$RUN/ceremony" NET="$RUN/stage" RELEASE="$RUN/release"
 test -s "$PRIVATE/funding.json"
-python3 -B "$DEV/launch.py" prepare --funding "$PRIVATE/funding.json" --out "$NET"
+python3 -B "$DEV/launch.py" prepare "${GAS_PROFILE[@]}" --funding "$PRIVATE/funding.json" --out "$NET"
 "$BUILD/blockzero" "$NET/genesis.json"
 sha256sum "$NET/genesis.json" "$NET/consensus/config.yaml"
 ```
@@ -519,7 +521,9 @@ openssl rand -hex 32 > "$DATA/engine.jwt"
 ```
 
 ```bash
-# Each EL start. The generated flags include --experimental.public8288
+# Standard operator ingress. Keep the local rehearsal transport disabled.
+unset ETH2030_PUBLIC8288_BUNDLE_SOCKET ETH2030_PUBLIC8288_STREAM_DIR
+# The generated flags include --experimental.public8288
 python3 - "$BUILD" "$DATA" "$NET" "$S3_TENANT_PLAN" "$TENANT" "$PEER_IP" "$EL_BOOTNODES" <<'PY'
 import json, os, sys
 from pathlib import Path
@@ -547,7 +551,7 @@ The pinned `lcli public8288-devnet` generates **fresh random BLS keys locally**.
 Save the complete `eth_getBlockByNumber("0x0", false)` response from each independent EL in `$PRIVATE/el1.json` and `$PRIVATE/el2.json`. Use the query from section 5 with the assigned private ports. Record endpoint provenance separately. Separate files alone cannot prove that two different nodes answered. The offline tool runs the [same genesis loader](../../pkg/node/public8288_genesis.go) as eth2030 and checks both responses against the approved allocation before deriving the Fulu header.
 
 ```bash
-inputs=(--funding "$PRIVATE/funding.json" --blockzero "$BUILD/blockzero")
+inputs=("${GAS_PROFILE[@]}" --funding "$PRIVATE/funding.json" --blockzero "$BUILD/blockzero")
 els=(--el "$PRIVATE/el1.json" "$PRIVATE/el2.json")
 python3 -B "$DEV/launch.py" header "${inputs[@]}" "${els[@]}" --out "$PRIVATE/header.json"
 test ! -e "$PRIVATE/created"
@@ -569,13 +573,13 @@ Each receiver must authenticate the release notes, obtain the approved funding m
 
 ```bash
 export NET="$RELEASE"
-verify=(python3 -B "$DEV/launch.py" verify --funding "$PRIVATE/funding.json"
+verify=(python3 -B "$DEV/launch.py" verify "${GAS_PROFILE[@]}" --funding "$PRIVATE/funding.json"
   --blockzero "$BUILD/blockzero" --bundle "$NET" --time "$GENESIS_TIME"
   --manifest-sha256 "$MANIFEST_SHA256")
 "${verify[@]}"
 ```
 
-Run this BN with `CL_BOOTNODES` set to the assigned ENRs. The example uses the rehearsal's payload lookahead and archive mode. Check the peer and discovery ports against the selected Lighthouse build.
+Run this BN with `CL_BOOTNODES` set to the assigned ENRs. This example uses the standard 3,000 ms lookahead and archive mode. The short local trial used 2,100 ms and subscribed to all subnets on both beacon nodes. Check the peer and discovery ports against the selected Lighthouse build.
 
 ```bash
 export RUST_MIN_STACK=33554432
@@ -676,6 +680,8 @@ systemctl --user stop p0-lane0 p0-lane1
 ```
 
 ## Public release checklist
+
+Record an owner and closed evidence for every item in the [PR 212 launch review](../reviews/pr-212/STATUS.md). Keep public access disabled while the candidate is being qualified.
 
 - [ ] Agree on an isolated network identity, reviewed allocation, fee policy, fork schedule, signer custody and participant distribution. Resolve ID reuse before accepting external transactions.
 - [ ] Publish an authenticated genesis manifest, pinned binaries for each supported platform, peer endpoints, RPC limits, faucet rules, explorer, support channel and incident owner.

@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-22",
   "timezone": "Asia/Shanghai",
   "revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "mode3_revision": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
@@ -15,7 +15,7 @@
     "pkg/core/config/proof12714.go": "5644fa8909bc4c1fb6ee7447d772280859cb0ee819f52e52bc1a338c6c66a964",
     "pkg/core/config/proof_claims_test.go": "56e9d18dbc50d49ee0e467f395e35af7f0bcd1f98230a8c8727edbc4b10da588",
     "pkg/core/execution/amsterdam_message.go": "d300e8f90e5a4cea338b6b296f362336d035a138c8028d5f5e6612650e1cd9bc",
-    "pkg/core/execution/frame_8141.go": "99b04ba176a4d5cffd9a09368d03fb28cd8b810f24e1227c04165e2910f0a5c2",
+    "pkg/core/execution/frame_8141.go": "8c47c1617573414cb892c79385759c1a083b364d50c550accb5839b6e2a1c92e",
     "pkg/core/execution/processor.go": "2dea9540eb9459b9b82d0507ce1ea24374227a25f9bc2400e41fb8bb0311b2f2",
     "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
     "pkg/core/execution/proof_claims_calls_test.go": "e9d4d29197204c69d1b4b2f2a5081fee2f08a3945b8f0f4e28641c8c08b1e8d6",
@@ -47,7 +47,7 @@
     "pkg/eth/handler.go": "0a79d5d93bd02423962e7713a160e42a64335491d34bf5833b4836578a56ae1f",
     "pkg/eth/protocol_handler.go": "1f048dbc4a5eb2e6d65cf5221cbc8a937ff4e14cd4f08ede712bf148e537549e",
     "pkg/eth/sparse_relay.go": "6e10f08503fa40a58fd60fd7e36d704e95d7d95fce933de39bc8e2b1cdda6191",
-    "pkg/node/backend/engine_backend.go": "89096b3cee5d8995f733df3a1d1f5d9b095a5e714f3538d0a2009540a5b39c03",
+    "pkg/node/backend/engine_backend.go": "8f3e97e09fd22dcd21cf1cd19e61fd37c84cf2665c974ca560143751ef5bbd5d",
     "pkg/node/backend/engine_bogota.go": "be449aa76e282a204236add0a02e8697834d843cee8ddfb8bc826afc1a618f75",
     "pkg/node/frame_8141_integration_test.go": "ff6bcff69c0c59776e99aec5f97ee113d98b42500d86fb2f202b16d18cad9792",
     "pkg/node/genesis_loader.go": "d05fd71f384ba35e0961f594e6711b936038de0617ece56510aff140351cf9dc",
@@ -55,9 +55,9 @@
     "pkg/research/pq8288/integration/node_e2e_test.go": "79e866f9f27cfc024d4503976bc7407e8749496d141e3f326a8bc598620ec748",
     "pkg/research/pq8288/integration/node_fixture_test.go": "b12f641b2fcf1f3f9cff6a638c665e37f32b42fc79a475beca3b5ee0bdacaec7",
     "pkg/research/pq8288/integration/proof_claims_test.go": "df2546427afd459ba611d44e6ad269c2d1b127045fc5140ba774a5a9281ac729",
-    "pkg/txpool/frame_8141.go": "28fd88584d404be62f443b634931cd027c44ef3a94836b2c83d236a36411d904",
+    "pkg/txpool/frame_8141.go": "b62631927263f53e298a431474062a255aed4685b3ab04fea3ea5c8429abc5f1",
     "pkg/txpool/proof_claims_test.go": "7665b23c40fe9b1a2f94839d2bef2d9a4fb825eae0fe713b8bc563e175289556",
-    "pkg/txpool/txpool.go": "57546fae5a75a17328836350f6d78565b1f5d13aae1d5bde2984181f3d10e2f3",
+    "pkg/txpool/txpool.go": "aa6980ead6f3b00d062c26db184a0db19323997e053991c1bc150b9602f45502",
     "specs/hegota/experiments/proof-claims-75fa26cc/eip-8141.md": "36a6a8af100ae864118620a74d744ccfda6972782a061c6f0f9426286f8d0bc3",
     "specs/hegota/experiments/proof-claims-75fa26cc/manifest.json": "0a8f93a7fe55a83983d68235e1f38492bf378bbd9ee7cdbacab6a3d367cf05c6",
     "specs/hegota/experiments/proof-claims-75fa26cc/transaction-hash-vectors.json": "5f61507613fd741165b7a7013dc1831c51526d68649f603408fad222076ef3ac",
@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "15199c1e2e557a0772be5473cbda220ed3295574e39343dcb9caff0a0ee616d4",
+  "main_source_fingerprint": "e227fe2e34db16a13bac4c73a2db31a7c100ed2e5e71f71db0bb0d5583c3293f",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,10 +101,10 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "4a11581edc2d7a9f00def7ff3c09be7cd76412bd1aea97b8eddd4c5ea32b235b",
+      "log_sha256": "9cdd95f388b000b91a710e0c3f24d2398481b6a61ef5fb1a0de40c4287612d4b",
       "named": {
-        "pass": 25511,
-        "skip": 122
+        "pass": 25540,
+        "skip": 125
       },
       "packages": {
         "pass": 238,
@@ -113,10 +113,10 @@
       "completed_packages": 261
     },
     {
-      "log_sha256": "0a2efe058fb9167e26dce05da3e45e46c594ae056e2ef97789e952acb8bff73a",
+      "log_sha256": "c7886d607c5161f80fe7b2ae3b2d60cc64408bbe2a4e3d2723d9c69a3f7c0f60",
       "named": {
-        "pass": 25511,
-        "skip": 122
+        "pass": 25540,
+        "skip": 125
       },
       "packages": {
         "pass": 238,
@@ -125,7 +125,7 @@
       "completed_packages": 261
     },
     {
-      "log_sha256": "a8cfca9368eccd34460067cb39b027d1ae487406eb97d3b1c0a97a643d3ef79a",
+      "log_sha256": "9b2e074d718f154b6526474fd01a1b31b81bd4c439f8abfbde0d1f1c041c1878",
       "named": {
         "pass": 233
       },

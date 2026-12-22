@@ -53,7 +53,8 @@
 .scope summary b { margin-left:auto; color:var(--fg); font-weight:600 }
 .scope summary:hover b { color:var(--result) }
 .scope dl { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--inset); padding-block:.5rem 1rem }
-.scope dt { font-size:1rem; font-weight:600 }
+.scope dt { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .85rem; font-size:1rem; font-weight:600 }
+.scope dt span { font:.84rem/1.4 var(--mono); color:var(--fg-3) }
 .scope dd { margin-top:.35rem; color:var(--fg-2); font-size:.92rem; text-wrap:pretty }
 
 .scope summary::-webkit-details-marker, .evidence > details > summary::-webkit-details-marker { display:none }
@@ -88,6 +89,8 @@
 .record [data-pending-phase] > summary { font-size:.95rem; padding-block:.75rem }
 .record [data-pending-phase] > summary span { margin-left:auto; color:var(--fg-2); font:.9rem/1 var(--mono) }
 .record { border-bottom:1px solid var(--line) }
+.totals { display:flex; flex-wrap:wrap; gap:.3rem 1.25em }
+.totals b { color:var(--fg); font-weight:650 }
 .record > summary { background:var(--panel); letter-spacing:-.015em }
 .record > summary:hover { background:var(--tint) }
 .record > summary small { font-size:.94rem; color:var(--fg-2); font-weight:400; letter-spacing:0 }

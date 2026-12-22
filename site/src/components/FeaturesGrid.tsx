@@ -69,7 +69,12 @@ export default function FeaturesGrid() {
               <p>{item.summary}</p>
               <p>{item.limit}</p>
               {item.revision && (
-                <small>Review source {item.revision.slice(0, 8)} · source-specific evidence</small>
+                <small>
+                  Review source-specific evidence at commit{' '}
+                  <a className="underline" href={`${GITHUB_URL}/commit/${item.revision}`}>
+                    {item.revision.slice(0, 8)}
+                  </a>
+                </small>
               )}
               <div className={`copy sources ${styles.links}`}>
                 <a href={`https://eips.ethereum.org/EIPS/eip-${item.eip}`}>Specification</a>

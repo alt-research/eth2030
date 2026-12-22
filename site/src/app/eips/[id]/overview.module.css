@@ -1,0 +1,233 @@
+.overview {
+  display: grid;
+  grid-template-columns: var(--grid);
+  align-content: center;
+  margin-top: var(--section-gap);
+  border-top: 2px solid var(--fg);
+  border-bottom: 1px solid var(--line);
+}
+.intro,
+.controls {
+  grid-column: 1/5;
+  padding-right: var(--inset);
+}
+.intro {
+  grid-row: 1;
+  padding-block: 1.2rem;
+  align-self: center;
+}
+.intro:has(+ .drawing) {
+  grid-row: 1/3;
+}
+.intro h2 {
+  font-size: clamp(1.95rem, 3.2vw, 2.65rem);
+}
+.overview p {
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.intro p {
+  margin-top: 0.65rem;
+  color: var(--fg-2);
+}
+.controls {
+  grid-row: 2;
+  padding-bottom: 1.15rem;
+}
+.controls p {
+  margin-top: 0.72rem;
+  font-size: 0.92rem;
+  min-height: 4.35em;
+}
+.controls label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-weight: 550;
+}
+.controls label b {
+  color: var(--result);
+  font: 600 1rem/1.2 var(--mono);
+}
+.controls input {
+  display: block;
+  width: 100%;
+  appearance: none;
+  height: 2.25rem;
+  cursor: pointer;
+  background: linear-gradient(to right, var(--result) var(--position), var(--line-2) var(--position))
+    center/100% 0.3rem no-repeat;
+}
+.controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 1.1rem;
+  height: 1.35rem;
+  background: var(--result);
+  border: 2px solid var(--bg);
+  outline: 1px solid var(--result);
+}
+.controls input::-moz-range-thumb {
+  border-radius: 0;
+  width: 1rem;
+  height: 1.25rem;
+  background: var(--result);
+  border: 2px solid var(--bg);
+  outline: 1px solid var(--result);
+}
+.switch {
+  display: flex;
+  border: 1px solid var(--line-2);
+}
+.switch button {
+  flex: 1 0 auto;
+  font-size: 0.91rem;
+  min-height: 2.65rem;
+  font-weight: 600;
+  padding: 0.45rem 0.3rem;
+}
+.switch button + button {
+  border-left: 1px solid var(--line-2);
+}
+.switch button:focus-visible {
+  position: relative;
+  z-index: 1;
+}
+.switch button[aria-pressed='true'] {
+  background: var(--result);
+  color: var(--bg);
+}
+.switch button[aria-pressed='false']:hover {
+  color: var(--result);
+  background: var(--tint);
+}
+.drawing {
+  grid-column: 5/-1;
+  grid-row: 1/3;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 14rem;
+  padding: 1rem 3%;
+  background-color: var(--panel);
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+  --rule: color-mix(in srgb, var(--line) 30%, transparent);
+  background-size: 2rem 2rem;
+  background-position: center;
+}
+.drawing::before,
+.drawing::after {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  position: absolute;
+  background:
+    linear-gradient(var(--fg-3) 0 0) center/100% 1px no-repeat,
+    linear-gradient(var(--fg-3) 0 0) center/1px 100% no-repeat;
+}
+.drawing::before {
+  top: 0.7rem;
+  left: 0.7rem;
+}
+.drawing::after {
+  bottom: 0.7rem;
+  right: 0.7rem;
+}
+.drawing svg {
+  display: block;
+  width: 100%;
+  max-width: 40rem;
+  text-anchor: middle;
+  fill: var(--fg);
+  font: 550 17px var(--sans);
+}
+.drawing .mono {
+  font: 600 16px var(--mono);
+}
+.inverse {
+  fill: var(--bg);
+}
+.value {
+  font: 700 31px var(--display);
+}
+.unit {
+  font: 500 16px var(--mono);
+}
+.trace {
+  stroke: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .transaction {
+    transition: transform 0.24s var(--ease);
+  }
+  .trace {
+    stroke: var(--fg);
+    stroke-width: 3;
+    stroke-dasharray: 11 400;
+    animation: transmit 3.5s linear infinite;
+  }
+}
+@keyframes transmit {
+  to {
+    stroke-dashoffset: -411;
+  }
+}
+@media (max-width: 1080px) {
+  .intro,
+  .controls {
+    grid-column: 1/6;
+  }
+  .drawing {
+    grid-column: 6/-1;
+    padding-inline: 1.5%;
+  }
+}
+@media (max-width: 820px) {
+  .overview {
+    display: flex;
+    flex-direction: column;
+  }
+  .intro,
+  .controls {
+    width: 100%;
+    padding-right: 0;
+  }
+  .intro h2 {
+    font-size: 1.95rem;
+  }
+  .drawing {
+    order: 1;
+    min-height: 0;
+    padding: 1rem 0;
+  }
+  .controls {
+    order: 2;
+    padding: 1rem 0;
+  }
+  .controls p {
+    min-height: 4.35em;
+  }
+  .switch button {
+    min-height: 2.75rem;
+  }
+}
+@media (max-width: 540px) {
+  .drawing::before {
+    top: 0.3rem;
+    left: 0.3rem;
+  }
+  .drawing::after {
+    bottom: 0.3rem;
+    right: 0.3rem;
+  }
+  .drawing svg {
+    font-size: 18px;
+  }
+  .drawing .mono {
+    font-size: 17px;
+  }
+  .switch button {
+    font-size: 0.85rem;
+  }
+}

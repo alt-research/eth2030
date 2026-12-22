@@ -72,7 +72,7 @@ export default function NotFound() {
     <main className={`wrap ${styles.page}`}>
       <ErrorGraphic />
       <h1 className="display">
-        <span className="sr-only">404 · </span>Page not found
+        <span className="sr-only">Error 404. </span>Page not found
       </h1>
       <div className={styles.actions}>
         <Link href="/">

@@ -20,7 +20,8 @@ export default function PQRoadmapPage() {
       <header>
         <div className="mono">
           <Link href="/">← Back to ETH2030</Link>
-          <span>Research notes · November 12, 2026</span>
+          <span>Research notes</span>
+          <time dateTime="2026-11-12">November 12, 2026</time>
         </div>
         <h1 className="display">Post-quantum Ethereum</h1>
         <div className="notes-intro">

@@ -4,6 +4,10 @@ import { EIPS } from '../src/data/eips.ts';
 import {
   allEntries,
   filterEntries,
+  filterUrl,
+  matchContext,
+  normalizeQuery,
+  readFilters,
   openWorkByUpgrade,
   pendingByPhase,
   statusTotals,
@@ -83,7 +87,7 @@ test('empty filters preserve the complete tracker and its order', () => {
 
 test('number variants, title and Strawmap label find the same EIP', () => {
   const bal = EIPS.find((entry) => entry.number === 7928);
-  for (const query of ['7928', ' Eip 7928 ', 'EIP-7928', 'EIP#7928', bal.title, bal.strawmap.item]) {
+  for (const query of ['7928', '#7928', ' Eip 7928 ', 'EIP-7928', 'EIP#7928', bal.title, bal.strawmap.item]) {
     assert.ok(filterEntries(EIPS, { ...allEntries, query }).includes(bal), query);
   }
 });
@@ -116,4 +120,54 @@ test('status counts match each button’s results for the full index and filtere
       assert.equal(counts.get(status) ?? 0, filterEntries(EIPS, { ...filters, status }).length);
     }
   }
+});
+
+test('entry types split the inventory by number and narrow the status totals', () => {
+  const proposals = filterEntries(EIPS, { ...allEntries, kind: 'eip' });
+  const features = filterEntries(EIPS, { ...allEntries, kind: 'feature' });
+  assert.deepEqual(
+    proposals,
+    EIPS.filter((e) => e.number !== null),
+  );
+  assert.deepEqual(
+    features,
+    EIPS.filter((e) => e.number === null),
+  );
+  for (const [kind, subset] of [
+    ['feature', features],
+    ['eip', proposals],
+  ]) {
+    const filters = { ...allEntries, layer: 'CL', status: 'functional' };
+    assert.deepEqual(statusTotals(EIPS, { ...filters, kind }), statusTotals(subset, filters));
+    assert.deepEqual(filterEntries(EIPS, { ...filters, kind }), filterEntries(subset, filters));
+  }
+});
+
+test('tracker URLs restore valid filters and clear stale group anchors without dropping other params', () => {
+  const start = new URL('https://example.org/eips/?ref=map#fork-i');
+  const filters = { kind: 'eip', status: 'functional', layer: 'EL', query: '#7928 & BALs' };
+  const url = filterUrl(start, filters);
+  assert.equal(url.hash, '');
+  assert.deepEqual(readFilters(url.searchParams, ['functional']), filters);
+  assert.equal(filterUrl(url, allEntries).href, 'https://example.org/eips/?ref=map');
+  assert.deepEqual(readFilters(new URLSearchParams('layer=na&status=other&type=invalid'), []), allEntries);
+  assert.equal(readFilters(filterUrl(start, { ...allEntries, query: 'all' }).searchParams, []).query, 'all');
+});
+
+test('search exposes the reason for category and alias matches without repeating visible fields', () => {
+  const entry = EIPS.find((e) => e.number === 7928);
+  assert.equal(matchContext(entry, normalizeQuery('EIP #7928')), undefined);
+  assert.equal(matchContext(entry, normalizeQuery('Block access')), undefined);
+  assert.equal(matchContext(entry, normalizeQuery(entry.category)), entry.category);
+  const alias = { ...entry, strawmap: { item: 'Alternate name' } };
+  assert.equal(matchContext(alias, 'alternate'), alias.strawmap.item);
+});
+
+test('historical entries are discoverable by tracker group and upgrade period', () => {
+  const historical = EIPS.filter((entry) => entry.fork === 'pre');
+  assert.deepEqual(filterEntries(EIPS, { ...allEntries, query: 'Pre-Glamsterdam' }), historical);
+  const query = 'constantinople';
+  const matches = filterEntries(EIPS, { ...allEntries, query });
+  assert.ok(matches.some((entry) => entry.number === 150));
+  assert.equal(matchContext(matches.find((entry) => entry.number === 150), query), 'Frontier–Constantinople');
 });

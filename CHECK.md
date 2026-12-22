@@ -1,3 +1,10 @@
+## 2026-12-22: Homepage section layouts
+
+- [ ] Compare all six upgrades in one view and restore the per-stage counts.
+- [ ] Add a stage selector for outstanding tracker entries, linking to the existing evidence.
+- [ ] Give research and setup distinct layouts while keeping details and commands accessible.
+- [ ] Verify both themes, compact screens, keyboard and touch controls, links, and the production export.
+
 ## 2026-12-22: Homepage reading order
 
 - [x] Measure the current page and consolidate the repeated upgrade summaries.

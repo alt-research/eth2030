@@ -1,3 +1,13 @@
+## Footer spacing (2026-12-22)
+
+Removed the internal rules and reduced the gap above the license and
+legal links to 0.5rem. The return arrow is smaller while the touch
+target retains its 44px minimum height. Footer content and links are
+unchanged.
+
+The production build, 11 tests and export checks passed. Chrome verified
+layout and navigation in both themes on desktop and mobile.
+
 ## Hero icon entry and exit (2026-12-22)
 
 The background, stroke and fill now switch together when entering or

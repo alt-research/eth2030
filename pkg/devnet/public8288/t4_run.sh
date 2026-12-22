@@ -42,5 +42,10 @@ if [[ $mode != calibrate ]]; then
             run "$key" --layout "$layout" --resident --tune-from "$out" --sizes "$size" --rounds "$rounds"
         done
     done
+    # Registered coordinators take shared access to this host and an
+    # exclusive lock on their own device through the launcher.
+    exec 9>&-
+    [[ ! -e "$out/registered.json" && ! -e "$out/registered.log" ]] || exit 1
+    run registered --layout mixed --resident --tune-from "$out" --registered --sizes 1024 --rounds 3
 fi
 echo complete

@@ -154,3 +154,16 @@ class LaunchTests(unittest.TestCase):
             path.write_text('{"routes":[{"profile":"9"},{"profile":"6"}]}')
             with self.assertRaises(ValueError):
                 command(3)
+
+
+class ReportTests(unittest.TestCase):
+    def test_separate_verification_and_deadlines(self):
+        from t4_report import summarize
+        row = dict(n=1024, proof_sha256="proof", input_sha256="records", proof_bytes=100,
+                   leaf_s=4, root_s=1, return_s=5, verify_s=0.04)
+        sample = summarize(dict(lanes=1, samples=[row, dict(row, return_s=5.01)],
+                                telemetry=[dict(mib=100)]*4,
+                                silver=[dict(seconds=0.16, verify_s=2.5, trees=1)]))
+        self.assertEqual(sample["el"]["1024"]["over_5s"], 1)
+        self.assertEqual(sample["silver"]["max_s"], 0.16)
+        self.assertEqual(sample["silver"]["max_verify_s"], 2.5)

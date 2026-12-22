@@ -21,9 +21,9 @@ def match(row, profile, baseline):
         raise ValueError("proof or input differs from P1")
 
 
-def check_trial(run, baseline, rounds):
+def check_trial(run, baseline, rounds, sizes=SIZES):
     rows = run["samples"]
-    if [(r["trial"], r["n"]) for r in rows] != [(t, n) for t in range(rounds) for n in SIZES]:
+    if [(r["trial"], r["n"]) for r in rows] != [(t, n) for t in range(rounds) for n in sizes]:
         raise ValueError("incomplete calibration")
     mixed = run["layout"] == "mixed"
     duties = run["silver"]

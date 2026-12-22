@@ -204,6 +204,30 @@ def silver_loop(api, sock, region, cpu, records, stop, ready, rows):
         raise RuntimeError("exhausted Silver test data")
 
 
+def registered(stack, args, lab, tls, device, region, cl):
+    """Exercise the operator launcher with a temporary, format-specific mTLS grant."""
+    der = subprocess.check_output(["openssl", "x509", "-in", tls/"client/cert.pem", "-outform", "DER"])
+    route = dict(name="test", profile="9" if cl else "6", region=region.hex(), generation=1)
+    client = dict(certificate=digest(der), routes=["test"])
+    path = tls/f"routes-{device}.json"
+    path.write_text(json.dumps(dict(routes=[route], tenants=[dict(name="test", clients=[client])])))
+    cmd = [sys.executable, "-B", Path(__file__).with_name("t4_launch.py"), args.home, args.tune_from,
+           "--layout", args.layout, "--device", str(device), "--port", "0", "--routes", path,
+           "--identity", tls/"server", "--sizes", *map(str, args.sizes)]
+    proc = subprocess.Popen(cmd, start_new_session=True, stderr=subprocess.PIPE, text=True)
+    stack.callback(lab.stop, proc)
+    ready = []
+    for line in proc.stderr:
+        print(line.strip(), flush=True)
+        if line.startswith("ready "):
+            ready.append(line.split()[1])
+        if line.startswith("listening "):
+            expected = ["profile=6", "profile=9"] if cl else ["profile=6"]*args.lanes
+            require(sorted(ready) == expected, "wrong live worker count")
+            return line.split()[1]
+    raise RuntimeError("registered coordinator unavailable")
+
+
 def exercise(args, api, fleet, lab, root, inputs):
     mixed = args.layout == "mixed"
     result, silver = [], []
@@ -216,12 +240,16 @@ def exercise(args, api, fleet, lab, root, inputs):
         for device in range(4):
             cl = mixed and device == 3
             lanes = 1 if cl else args.lanes
-            route = ["--region", region.hex()]
-            if cl:
-                route += ["--silver-worker-sha256", "9="+fingerprint(root/"xmss/9/cuda/xmss-worker")]
+            if args.registered:
+                address = registered(stack, args, lab, tls, device, region, cl)
+            else:
+                route = ["--region", region.hex()]
+                if cl:
+                    route += ["--silver-worker-sha256", "9="+fingerprint(root/"xmss/9/cuda/xmss-worker")]
+                with bind(device, lanes, "auto" if cl else args.pack, cl):
+                    address, _, _ = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
+                                                    workers_per_profile=lanes)
             with bind(device, lanes, "auto" if cl else args.pack, cl):
-                address, _, server = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
-                                                      workers_per_profile=lanes)
                 sock = lab.relay(stack, tls/"client", tmp/str(device), address)
                 sockets.append(sock)
         clients = []
@@ -304,12 +332,14 @@ def main():
     group = p.add_mutually_exclusive_group()
     group.add_argument("--lanes", type=int, choices=(1, 2), default=1)
     group.add_argument("--tune-from", type=Path, help="select v6 lanes from both three-round auto trials")
+    p.add_argument("--registered", action="store_true", help="smoke-test the calibrated coordinator launcher")
     p.add_argument("--resident", action="store_true", help="reuse the pinned CPU VFY3 worker")
     p.add_argument("--profile", choices=GUESTS, default="6")
     p.add_argument("--pack", choices=("auto", "0", "1"), default="auto")
     p.add_argument("--sizes", nargs="+", type=int, choices=SIZES, default=SIZES)
     p.add_argument("--rounds", type=int, choices=range(1, 11), default=3)
     args = p.parse_args()
+    require(not args.registered or args.tune_from, "registered smoke requires calibration")
     require(not args.output.exists(), "use a fresh output")
     home = args.home.resolve()
     worker, service = home/"worker", home/"service"
@@ -344,7 +374,7 @@ def main():
     require(devices == host(), "changed GPU mapping")
     require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")
     summary = dict(**identity, telemetry=telemetry, layout=args.layout, profile=args.profile,
-                   resident=args.resident, calibration=sources,
+                   resident=args.resident, registered=args.registered, calibration=sources,
                    lanes=args.lanes, packing=args.pack, samples=result, silver=silver)
     with args.output.open("x") as f:
         json.dump(summary, f, indent=2)

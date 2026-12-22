@@ -1,6 +1,28 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
-**Private rehearsal only.** Use `public8288-v6-20261222-rc3` for the runtime and `public8288-v6-20261222-rc3-ops` for this guide and the [release inventory](public8288-v6-20261222-rc3.json). Start with Public8288 including Lighthouse and its validator clients. Keep the independent Silver network off. The [release checks](../reviews/rc3/STATUS.md) cover GPU qualification. Block production and sustained finality still need a live chain.
+**Private rehearsal only.** Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. A full cross-host run with both execution clients, Lighthouse and the validator clients is still pending. Public admission remains closed.
+
+## Release tags after the merges
+
+Use `public8288-v6-20261222-rc3` as `$RC`. The table lists the source commits for deployment. The checkout below verifies all 13 inventory entries, including the additional build and test inputs.
+
+| Role | Repository | Tag | Commit prefix |
+| --- | --- | --- | --- |
+| EL, workload, reports | eth2030 | `$RC` | `cfdf6b87b` |
+| Original inventory and release-time guide | eth2030 | `$RC-ops` | `dadc1c535` |
+| Beacon nodes, validator clients and lcli | lighthouse | `$RC` | `61e72a585` |
+| Revision 3 coordinator and Sidecar | leanVM-gpu | `$RC` | `020d0412c` |
+| v6 CUDA worker | leanVM-gpu | `$RC-cuda-worker` | `dc7d0f0c0` |
+| CPU controls and comparison v7 build | leanVM-gpu | `$RC-base-worker` | `2554692b7` |
+| Separate Silver fleet and tools | leanVM-gpu | `$RC-silver-fleet`, `$RC-silver-tools` | `f24687517`, `bab9747ea` |
+
+[eth2030 #217](https://github.com/alt-research/eth2030/pull/217) merged into `master` at `c56bf9c6c`. Its `pkg` tree matches the RC3 runtime. The harness records the exact EL commit, so use the detached runtime checkout for both the recovery receipt and the trial.
+
+[leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28) merged the v6 worker into `gpu-agg` at `52bda0495`. That commit lacks the earlier coordinator, Silver device checks and scheduler changes. [GPU PR #29](https://github.com/alt-research/leanVM-gpu/pull/29) combines both histories. The [rebuild procedure](#rebuild-the-archive-from-the-combined-source) below accepts the tested source or its identical merge tree. See [reproduction evidence](../reviews/rc3-source/STATUS.md).
+
+**Keep the release identities in the table.** The build checkout produces the archive. The client checkout supplies the Revision 3 Python client and its Git tree to `run.py`. Leave `$SERVICE` at the tagged coordinator even when rebuilding. The original RC3 binaries, registry and signed workload checks still apply.
+
+## GPU assignment and evidence
 
 | Machine | Placement |
 | --- | --- |
@@ -8,11 +30,20 @@
 | One Linux amd64 client host | No GPU required. Run two ELs, two Lighthouse beacon nodes, two VCs, five local Sidecars and the workload. The example assumes at least 16 vCPUs and enough RAM for a 16 GiB trial plus the OS and builds. |
 | Later mixed rehearsal only | Separate ARM64 Silver client VM. Run its independent protocol 9 service on GPU 3. Stop the direct route on GPU 2 first. |
 
-The normal paired deployment uses **two GPUs**. The short full-block test uses **three**. The four-GPU 4,096-signature calibration must run separately. It did not meet four seconds. Use the [P0 profile](../../pkg/research/public8288/profile.json) with v6, 4-second Gloas slots, chain ID 8288002 and fork version `0x82880006`. Keep the experimental flags explicit. Never reuse funded identities, old validator directories or signing databases for a new genesis.
+| Run | GPU indices on the same host | Evidence |
+| --- | --- | --- |
+| Paired Public8288 service | 0, 1 | Two v6 coordinators and four Sidecars |
+| Full-block trial in sections 4 and 5 | 0, 1, 2 | Five Sidecars and one UTC `gpu-t4` trace for `--pair-t4-single` |
+| Later mixed campaign | 0, 1 for EL and 3 for Silver | Four EL Sidecars and one UTC `gpu-t4` trace for `--gpu-layout gcp-t4-single` |
+| Separate 4,096-signature calibration | 0, 1, 2, 3 for EL | [Service measurements](../reviews/t4-matrix/4096.md) exceeded the four-second target |
+
+Keep Silver off for the full-block trial. The `SILVER_8288_*` environment variables below select the EL workload and artifact bundle. They do not start Silver. Stop the direct lane on GPU 2 before mixed acceptance. The checker requires a trace covering GPUs 0, 1 and 3 only. A simultaneous three-EL-GPU plus one-Silver-GPU run has no RC3 acceptance profile.
+
+Use the [P0 profile](../../pkg/research/public8288/profile.json) with v6, 4-second Gloas slots, chain ID 8288002 and fork version `0x82880006`. Keep the experimental flags explicit. Never reuse funded identities, old validator directories or signing databases for a new genesis.
 
 ## 1. Verify source on both hosts
 
-Use fresh paths, a private directory and Bash. The private GPU repository requires read access. Keep all tag objects, including the build inputs. Authenticate the inventory digest separately. The annotated tags are unsigned.
+Use a fresh, writable source directory and Bash on each host. Keep each host's shell open through the later steps. The private GPU repository requires read access. Keep all tag objects, including the build inputs. Authenticate the inventory digest separately. The annotated tags are unsigned.
 
 ```bash
 set -euo pipefail
@@ -36,7 +67,8 @@ fetch_release eth2030 -ops
 fetch_release lighthouse
 fetch_release leanVM-gpu -cuda-worker -base-worker -worker-tests -silver-fleet -silver-tools \
   -v6-pcs -v7-source -cuda-donor -xmss9 -p0-service
-git -C "$SRC/eth2030" rev-parse --verify "refs/tags/$RC-ops^{tag}"
+test "$(git -C "$SRC/eth2030" rev-parse --verify "refs/tags/$RC-ops^{tag}")" = 87c638be9828bd5da4dd2e5d5cd4f8990c8f62a7
+test "$(git -C "$SRC/eth2030" rev-parse --verify "refs/tags/$RC-ops^{commit}")" = dadc1c5353d49553ab763a08cb68bfe6a357dc70
 git -C "$SRC/eth2030" show "refs/tags/$RC-ops:docs/operations/$RC.json" > "$SRC/$RC.json"
 printf '%s  %s\n' 7a857d5f29d8b7a53b6f7c31e187d59bcc79fb8409e91c28cbf3cb6c0f8b162b "$SRC/$RC.json" | sha256sum -c -
 python3 -B - "$SRC" "$RC" <<'PY'
@@ -44,7 +76,7 @@ from pathlib import Path
 import hashlib, json, subprocess, sys
 root, rc = Path(sys.argv[1]), sys.argv[2]
 pins = json.loads((root / (rc + ".json")).read_text())
-if pins["release"] != rc:
+if pins["release"] != rc or pins["operations_tag"] != rc + "-ops":
     raise SystemExit("wrong release")
 for role, pin in pins["sources"].items():
     repo = root / pin["repository"].split("/")[-1]
@@ -69,9 +101,49 @@ cd "$SRC/eth2030"
 
 ## 2. Stage the exact private runtime
 
-The release operator holds `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` under `$HOME/p0-t4/public8288-v6-20261222-rc3/` on the GPU host. Obtain the archive over an approved private channel and stage it under `/srv/artifacts/` on both hosts. No private binaries are published to the public repository. Keep this directory separate from RC2. The original RC2 Linux digests do not match this build.
+Use the existing verified archive or rebuild it once on the GPU build host. The operator keeps the original `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` under `$HOME/p0-t4/public8288-v6-20261222-rc3/` there. The public release contains only the inventory. GitHub source archives omit the private runtime and Git objects needed to build it.
 
-Run on both hosts. The registry needs both fixture directories even though only profile 6 is served. Do not install a different NVIDIA driver. The reference host uses the Ubuntu 620-server driver and CUDA 12.8. For source rebuilds use rustup's `llvm-objcopy` via `LLVM_OBJCOPY`. Keep the CPU controls and comparison v7 build at the base-worker tag. A different digest requires review and a new inventory.
+### Rebuild the archive from the combined source
+
+Skip this subsection if you already have the verified archive. Use an isolated Linux amd64 build account on matching hardware. The reference system used Ubuntu 24.04, a 32-vCPU Intel Xeon, Tesla T4, Ubuntu 620-server drivers, CUDA 12.8.93, Rust 1.100.1 with rustup LLVM tools, Python 3.12, GNU tar 1.35 and gzip 1.12. Keep the existing NVIDIA driver. The pinned CUDA source, CPU controls and v7 comparison build require the staged Git objects from section 1. Provide Cargo dependencies and network access to the pinned upstream v6 source or prepopulate the bare `target/protocols/sources.git` cache in the new worktree.
+
+Rust records absolute source paths in these binaries. Use the build home required by the private recipe. It creates four exclusive staging directories, refuses existing paths and removes only its own temporary sources. Run one rebuild at a time on an idle machine. Do not build in a running deployment. A different compilation path or CPU can change the digest even when all proofs verify.
+
+```bash
+export GPU_SOURCE=a28d2add8baff7d910074c8464870bda77474070
+export GPU_BUILD="$SRC/rc3-build" OUT="$SRC/rc3-output"
+gpu_git() { git -C "$SRC/leanVM-gpu" "$@"; }
+gpu_git fetch --no-tags --depth=1 origin "$GPU_SOURCE"
+# To build the merged branch after PR 29 lands, set GPU_BUILD_REF=refs/heads/gpu-agg.
+build_rev="$GPU_SOURCE"
+if test -n "${GPU_BUILD_REF:-}"; then
+  gpu_git fetch --no-tags --depth=1 origin "$GPU_BUILD_REF"
+  build_rev=$(gpu_git rev-parse 'FETCH_HEAD^{commit}')
+  test "$(gpu_git rev-parse "$build_rev^{tree}")" = "$(gpu_git rev-parse "$GPU_SOURCE^{tree}")"
+fi
+gpu_git worktree add --detach "$GPU_BUILD" "$build_rev"
+export PATH="$HOME/.cargo/bin:/usr/local/cuda/bin:$PATH"
+export LLVM_OBJCOPY="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-objcopy"
+test -x "$LLVM_OBJCOPY"
+export CARGO_BUILD_JOBS=7 CUDA_VISIBLE_DEVICES=0
+(
+  cd "$GPU_BUILD"
+  python3 -B gpu/protocols/test_rebuild_rc3.py
+  python3 -B gpu/protocols/rebuild_rc3.py "$SRC/$RC.json" "$OUT"
+)
+unset CUDA_VISIBLE_DEVICES
+printf '%s  %s\n' ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41 "$OUT/$RC-linux-amd64-t4.tar.gz" | sha256sum -c -
+```
+
+The recipe builds the coordinator, Sidecar and v6 CUDA prover from the combined checkout. It reads the original CPU and v7 worker source from the base-worker Git object. It verifies the CPU executables, runs paired CPU and CUDA checks for profiles 6 and 7, then compares all eleven installed files and the compressed archive against the original manifest. Only a matching archive is published locally. A failed run needs new worktree and output paths. Retain the logs and investigate mismatches before retrying. Never edit the allowlist to accept a rebuild.
+
+### Install the archive on both hosts
+
+Transfer the exact archive through a private channel to `/srv/artifacts/` on each host. Use `/srv/artifacts/public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` as the destination. Keep RC2 files and existing deployments intact.
+
+The inventory digest is `7a857d5f29d8b7a53b6f7c31e187d59bcc79fb8409e91c28cbf3cb6c0f8b162b`. The private archive digest is `ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41`. Both use SHA-256. The next step checks the archive digest and all eleven extracted files before preparing the four-file policy bundle.
+
+Run on both hosts. The registry needs both fixture directories even though the coordinator serves only profile 6.
 
 ```bash
 export ART=/srv/artifacts/$RC
@@ -284,13 +356,14 @@ python3 -B "$DEV/users.py" "$BUILD" 32768 "$RUN/users.bin"
   < "$RUN/users.bin" > "$RUN/groups.jsonl"
 ```
 
-On the client host place the approved corpus at `$RUN/groups.jsonl`. Verify the operator's digest before extracting the recovery subset. Run live recovery against idle lanes. This command needs the Go toolchain and its module dependencies on the client host.
+On the client host place the approved corpus at `$RUN/groups.jsonl`. Set `GROUPS_SHA256` to the approved corpus digest supplied by the operator before extracting the recovery subset. Run live recovery against idle lanes. This command needs the Go toolchain and its module dependencies on the client host.
 
 ```bash
 cd "$EL/pkg"
 export S3_MODE1_GROUPS="$RUN/groups.jsonl"
 test "$(wc -l < "$S3_MODE1_GROUPS")" -eq 2048
-sha256sum "$S3_MODE1_GROUPS" > "$RUN/corpus.sha256"
+printf '%s  %s\n' "${GROUPS_SHA256:?set the approved corpus SHA-256}" "$S3_MODE1_GROUPS" > "$RUN/corpus.sha256"
+sha256sum -c "$RUN/corpus.sha256"
 head -n 64 "$S3_MODE1_GROUPS" > "$RUN/recovery.jsonl"
 python3 -B "$DEV/tenant_recovery.py" "$S3_TENANT_PLAN" "$S3_TENANT_TLS" \
   "$RUN/recovery.jsonl" "$BUILD/n.nupkg" > "$RUN/recovery.tmp"
@@ -358,13 +431,21 @@ Require four consecutive 1,024-transaction blocks per mode, positive proof savin
 
 ## 6. Shutdown and next gate
 
-Stop the client relays after the harness closes. Close the dedicated tunnel, then stop the GPU units. Preserve the evidence and credentials under restricted access.
+After the harness closes, preserve the evidence and credentials under restricted access. Stop the relays on the client host.
 
 ```bash
 # Client host
 systemctl --user stop p0-alpha-{0,1,2} p0-beta-{0,1}
-# GPU host
+```
+
+Close the dedicated tunnel. On the GPU host stop the three coordinators.
+
+```bash
 systemctl --user stop p0-lane{0,1,2}
 ```
+
+### Separate Silver campaign
+
+The [Silver preparation steps](public8288-devnet.en.md#prepare-the-concurrent-silver-test) describe the independent 2-second network. Use the RC3 Silver source pins above. Keep its identities, signing guards and receipts separate. The v6 runtime archive does not include the protocol 9 service. The previous [T4 service trial](../reviews/t4-matrix/STATUS.md) sent synthetic Silver requests. A live VC and finalized Silver ledger are required for mixed acceptance.
 
 A later mixed trial requires a fresh campaign, only lanes 0 and 1, four paired Sidecars, and the separate Silver VM with protocol 9 on GPU 3. Use one UTC `gpu-t4` trace with `-i 0,1,3` and `qualification.py --gpu-layout gcp-t4-single`. Never relabel RC2 captures. Require all three 32,768-user streams, Silver duties from genesis, continuous finality and independent client validation before considering public admission. Keep the [historical instructions](public8288-devnet.en.md#public-release-checklist) separate.

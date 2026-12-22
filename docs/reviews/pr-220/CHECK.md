@@ -1,4 +1,11 @@
-# EIP tracker and detail review
+# PR #220 EIP tracker and detail review
+
+## Integration with Roadmap PR #216
+
+- [x] Preserve the Hegotá preview correction from the review branch.
+- [x] Compare the site merge with the automatic three-way result.
+- [x] Verify the production build, export, site tests and tracked paths.
+- [x] Keep the root trackers equal to the review base.
 
 ## EIP detail diagrams and evidence
 

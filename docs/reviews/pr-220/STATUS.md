@@ -1,4 +1,14 @@
-# EIP tracker and detail review
+# PR #220 EIP tracker and detail review
+
+## Integration with Roadmap PR #216
+
+The EIP changes at `89d1227b` were integrated with `9882c78a` from
+PR #216. The site matches the automatic three-way merge. The shared
+trackers match the review base, with this review recorded separately.
+All 28 site tests, the production build, static export checks and
+verification of 425 paths passed. EIP-7885 still has no matrix row.
+
+After #216 merges, check this review against master before merging.
 
 ## EIP detail overviews (2026-12-22)
 

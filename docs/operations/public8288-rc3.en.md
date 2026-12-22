@@ -26,6 +26,8 @@ Use `public8288-v6-20261222-rc3` as `$RC`. The table lists the source commits fo
 
 ## GPU assignment and evidence
 
+For persistent GCP T4 traffic, follow the [standalone Sender 1 installation and wallet guide](public8288-rc3-sender.en.md). It uses the paired service on lanes 0 and 1. If the network is already running, skip the finite rehearsal and leave the chain and services in place.
+
 | Machine | Placement |
 | --- | --- |
 | One Linux amd64 GPU host | Four Tesla T4 GPUs, 32 vCPUs, 117 GB RAM. GPU 0 and 1 serve the paired Builders. GPU 2 handles the extra direct route during the full-block trial. Reserve GPU 3 for later Silver. |

@@ -4,9 +4,16 @@ export type Filters = { layer: Layer | 'all'; status: Status | 'all'; query: str
 
 export const allEntries: Filters = { layer: 'all', status: 'all', query: '' };
 
-// Keep the Strawmap headliners first, then illustrate the stage goal with
-// examples from this upgrade only. Small stages still show up to two links.
-export function upgradeHighlights(entries: EipEntry[], examples: string[] = []) {
+export type HighlightOptions = {
+  examples?: string[];
+  highlightIds?: string[];
+};
+
+export function upgradeHighlights(entries: EipEntry[], { examples = [], highlightIds }: HighlightOptions = {}) {
+  // Explicit previews must never backfill from an older Strawmap snapshot.
+  if (highlightIds) return entries.filter((entry) => highlightIds.includes(entry.id)).slice(0, 4);
+
+  // Otherwise prefer headliners, then examples, then fill up to two links.
   const selected = new Set(entries.filter((entry) => entry.strawmap?.headliner));
   for (const id of examples) {
     const entry = entries.find((item) => item.id === id);

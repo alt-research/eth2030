@@ -430,8 +430,16 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.ok(previews.length >= Math.min(entries.length, 2) && previews.length <= 4, `Unexpected highlight count for ${fork}`);
   assert.equal(new Set(previews).size, previews.length, `Repeated upgrade highlight for ${fork}`);
   assert.ok(previews.every(id => detailLinks.includes(id)), `Highlight outside the scope of ${fork}`);
-  for (const headliner of entries.filter(entry => entry.strawmap?.headliner).slice(0, 4)) {
-    assert.ok(previews.includes(headliner.id), `Missing ${headliner.id} in ${fork} highlights`);
+  if (fork === 'hegota') {
+    assert.deepEqual(previews, ['eip-8141', 'feature-pq-registrations']);
+    assert.match(detailSummary, /Frame transactions and post-quantum key registration for validators and builders/);
+    assert.doesNotMatch(detailSummary, /FOCIL|inclusion lists|quick slots|six-second|6-sec/i);
+    assert.match(highlights, />Frame transactions<\/strong>/);
+    assert.match(highlights, />cross<\/span><strong>Post-quantum key registration<\/strong>/);
+  } else {
+    for (const headliner of entries.filter(entry => entry.strawmap?.headliner).slice(0, 4)) {
+      assert.ok(previews.includes(headliner.id), `Missing ${headliner.id} in ${fork} highlights`);
+    }
   }
   const open = entries.filter(e => e.status !== 'complete');
   const fraction = `${entries.length - open.length}/${entries.length}`;

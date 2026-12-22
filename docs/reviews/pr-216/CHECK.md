@@ -1,5 +1,11 @@
 # PR #216 roadmap review
 
+## Hegotá scope review
+
+- [x] Compare the pinned EIP-8081 with the December 11 scheduling update.
+- [x] Limit the summary and previews to Frame transactions and post-quantum key registration.
+- [x] Check the rendered links and prevent fallback to declined proposals.
+
 ## Merge with master
 
 - [x] Preserve the shared trackers from master and move the roadmap records here.

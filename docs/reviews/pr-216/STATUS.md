@@ -1,5 +1,23 @@
 # PR #216 roadmap review
 
+## Hegotá preview correction (2026-12-22)
+
+The [review](https://github.com/alt-research/eth2030/pull/216#discussion_r5014285796)
+identified a scheduling change since the November Strawmap. The
+[December 11 revision of EIP-8081](https://github.com/ethereum/EIPs/blob/c4f09a4fa8e12556072091e93746f3af99767eff/EIPS/eip-8081.md)
+declines FOCIL and Quick Slots. The collapsed preview now links only to
+Frame transactions and post-quantum key registration for validators
+and builders. Registration spans both layers under
+[EIP-8483](https://eips.ethereum.org/EIPS/eip-8483).
+The six stages now show 15 preview links in total. The 53 tracker entries
+and counts are unchanged. [Issue #213](https://github.com/alt-research/eth2030/issues/213)
+tracks the wider fork and detail page updates.
+
+On Node 22 all 18 tests, the production build, static export checks and
+425 path checks passed. The EIP-7885 matrix note remains. Chrome showed
+no overflow in the summary or previews at 15 widths from 320 to 1440 px.
+Both links returned HTTP 200 and the previews reappeared after collapse.
+
 ## Merge verification (2026-12-22)
 
 Merged master `c56bf9c6` into PR #216 at `93ab773f`. The only conflict

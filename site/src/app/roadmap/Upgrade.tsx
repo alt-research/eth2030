@@ -176,7 +176,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
 const previewNames: Record<string, string> = {
   'eip-7708': 'ETH transfer logs',
   'eip-7843': 'SLOTNUM',
-  'feature-quick-slots': 'Quick slots',
+  'feature-pq-registrations': 'Post-quantum key registration',
   'eip-8141': 'Frame transactions',
   'eip-7864': 'Partitioned binary tree',
   'eip-7999': 'Multidimensional pricing',
@@ -184,7 +184,7 @@ const previewNames: Record<string, string> = {
 };
 
 export default function Upgrade(props: UpgradeProps) {
-  const highlights = upgradeHighlights(props.entries, props.stage.examples);
+  const highlights = upgradeHighlights(props.entries, props.stage);
   const byLayer = layers.flatMap(([layer]) => highlights.filter((entry) => roadmapLayer(entry) === layer));
 
   return (
@@ -199,7 +199,7 @@ export default function Upgrade(props: UpgradeProps) {
         >
           {byLayer.map((entry) => (
             <li key={entry.id}>
-              <Link href={`/eips/${entry.id}/`} title={entry.title}>
+              <Link href={`/eips/${entry.id}/`} title={entry.number ? entry.title : previewNames[entry.id] ?? entry.title}>
                 <span className={styles.code}>{roadmapLayer(entry)}</span>
                 <strong>
                   {previewNames[entry.id] ?? (entry.number ? entry.strawmap?.item : null) ?? entry.title}

@@ -137,7 +137,7 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
   );
 }
 
-export default function EipTracker({ children }: { children: ReactNode }) {
+export default function EipTracker({ sources, children }: { sources: ReactNode; children: ReactNode }) {
   const [filters, setFilters] = useState(allEntries);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -202,7 +202,7 @@ export default function EipTracker({ children }: { children: ReactNode }) {
           </button>
         ))}
       </div>
-      {children}
+      {sources}
       <div ref={results} className={styles.results}>
         <div className={styles.controls} role="search" aria-label="Filter entries">
           <label className={styles.search}>
@@ -328,7 +328,10 @@ export default function EipTracker({ children }: { children: ReactNode }) {
                   </header>
                   {fork.id === 'glamsterdam' && (
                     <p className={styles.official}>
-                      {fork.year}
+                      {/* Native fragment navigation reveals the report inside the homepage disclosures. */}
+                      <a href="/#glamsterdam-scope">
+                        {fork.year} <LinkArrow />
+                      </a>
                       <Link href="/roadmap/#fork-glamsterdam">
                         {core.counts.complete}/{core.entries.length} core EIPs complete <LinkArrow />
                       </Link>
@@ -355,6 +358,7 @@ export default function EipTracker({ children }: { children: ReactNode }) {
           </div>
         )}
       </div>
+      {!filtering && children}
     </>
   );
 }

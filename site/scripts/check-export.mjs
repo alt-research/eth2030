@@ -314,6 +314,13 @@ assert.match(home, /Informational references/);
 assert.ok(home.includes(officialScope.sourceSnapshot));
 for (const number of officialScope.networking) assert.ok(home.includes(`data-official-network-eip="${number}"`));
 for (const item of officialScope.informational) assert.ok(home.includes(`data-official-info-eip="${item.number}"`));
+// The tracker links to the full homepage report without embedding it above the filters.
+assert.match(home, /id="glamsterdam-scope"[^>]*data-official-glamsterdam="true"/);
+assert.match(tracker, /href="\/#glamsterdam-scope"/);
+assert.doesNotMatch(tracker, /data-official-glamsterdam="true"/);
+assert.match(tracker, /popovertarget="tracker-sources"/i);
+const trackerSources = tracker.match(/<nav[^>]*id="tracker-sources"[^>]*>(.*?)<\/nav>/s)?.[1];
+assert.ok(trackerSources?.includes('docs/EIP_SPEC_IMPL.md') && trackerSources.includes('docs/GAP_ANALYSIS.md'));
 assert.doesNotMatch(roadmap, /data-official-glamsterdam="true"|Official upgrade scope/);
 for (const html of [home, roadmap]) {
   assert.match(html, /Later rounds/);

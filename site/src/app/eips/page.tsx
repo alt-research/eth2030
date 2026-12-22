@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
+import LinkArrow from '@/components/ui/LinkArrow';
+import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { EIPS, NORTH_STARS, STRAWMAP_REVISION } from '@/data/eips';
 import EipTracker from './EipTracker';
 import IndexArt from './IndexArt';
@@ -14,46 +15,36 @@ export const metadata: Metadata = {
 
 const eipCount = EIPS.filter((entry) => entry.number !== null).length;
 
-function Scope() {
+const sources = [
+  { label: 'EF Strawmap', href: STRAWMAP_URL, date: STRAWMAP_REVISION },
+  { label: 'EIP matrix', href: `${GITHUB_URL}/blob/master/docs/EIP_SPEC_IMPL.md` },
+  { label: 'Gap analysis', href: `${GITHUB_URL}/blob/master/docs/GAP_ANALYSIS.md` },
+  { label: 'Client code', href: `${GITHUB_URL}/tree/master/pkg` },
+  { label: 'Path checks', href: `${GITHUB_URL}/blob/master/site/scripts/verify-eips.ts` },
+];
+
+function Sources() {
   return (
-    <details className={styles.scope}>
-      <summary>
-        <span>
-          Historical estimates. <span>Current spec conformance requires a separate review.</span>
-        </span>
-        <b>Scope &amp; sources</b>
-      </summary>
-      <div className={styles.guidance}>
-        <div>
-          <h2 className="display">Reading the tracker</h2>
-          <p className="mono">L1 Strawmap · {STRAWMAP_REVISION}</p>
-        </div>
-        <div>
-          <h3>Project groups</h3>
-          <p>
-            The inventory includes historical extensions. Only scheduled core EIPs count towards official
-            Glamsterdam progress. Later proof proposals have no official fork date.
-          </p>
-        </div>
-        <div>
-          <h3>Status sources</h3>
-          <p>
-            Labels come from the traceability matrix, gap analyses and <code>pkg/</code>. The{' '}
-            <code>scripts/verify-eips.ts</code> check covers references and paths only.
-          </p>
-        </div>
-      </div>
-      <div className={styles.stars}>
-        <h3>North stars</h3>
-        {NORTH_STARS.map(({ name, desc }) => (
-          <div key={name}>
-            <b>{name}</b>
-            <span>{desc}</span>
-          </div>
+    <div className={styles.scope}>
+      <p>
+        Historical estimates. <span>Current spec conformance requires a separate review.</span>
+      </p>
+      <button type="button" popoverTarget="tracker-sources">
+        Sources
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d="m2 5 6 6 6-6" />
+        </svg>
+      </button>
+      <nav id="tracker-sources" popover="auto" aria-label="Tracker sources" className={styles.sources}>
+        {sources.map(({ label, href, date }) => (
+          <a key={href} href={href} target="_blank" rel="noreferrer">
+            {label}
+            {date && <small>{date}</small>}
+            <LinkArrow />
+          </a>
         ))}
-      </div>
-      <OfficialGlamsterdamScope />
-    </details>
+      </nav>
+    </div>
   );
 }
 
@@ -72,8 +63,16 @@ export default function EipsPage() {
         </div>
         <IndexArt />
       </header>
-      <EipTracker>
-        <Scope />
+      <EipTracker sources={<Sources />}>
+        <section className={styles.stars}>
+          <h2>North stars</h2>
+          {NORTH_STARS.map(({ name, desc }) => (
+            <div key={name}>
+              <b>{name}</b>
+              <span>{desc}</span>
+            </div>
+          ))}
+        </section>
       </EipTracker>
     </main>
   );

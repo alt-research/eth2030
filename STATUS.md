@@ -1,3 +1,14 @@
+## EIP tracker sources (2026-12-22)
+
+Five source links now open in a compact menu without shifting the search
+field or the results. The Glamsterdam group links to the existing scope
+report on the homepage. North stars follow the unfiltered inventory only.
+
+The static export checks cover the source menu and report destination.
+The production build and all 20 unit tests passed. Chrome checks covered
+both themes, 122 widths, keyboard and touch dismissal, the report link
+and returning to filtered results.
+
 ## EIP tracker navigation and filters (2026-12-22)
 
 The tracker groups all 93 numbered EIPs and 56 features in their original

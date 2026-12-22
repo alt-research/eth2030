@@ -22,22 +22,45 @@
 .stats button[aria-pressed=true]::after { background:var(--accent) }
 .stats button:focus-visible { outline-offset:-4px }
 
-.scope { color:var(--fg-2); font-size:.91rem }
-.scope summary { display:flex; gap:.8rem; align-items:center; padding:1rem 0; line-height:1.4; min-height:2.75rem }
-.scope summary::-webkit-details-marker { display:none }
-.scope b, .scope h3 { color:var(--fg); font-weight:600 }
-.scope summary b { margin-left:auto; white-space:nowrap }
-.scope summary:is(:hover,:focus-visible) { color:var(--fg-2) }
-.scope summary:is(:hover,:focus-visible) b { color:var(--result) }
-.scope summary::after { content:''; flex:none; width:1em; height:1em; background:linear-gradient(currentColor 0 0) center / 100% 2px no-repeat,linear-gradient(currentColor 0 0) center / 2px 100% no-repeat; color:var(--result); transition:transform .2s var(--ease) }
-.scope[open] summary::after { transform:rotate(45deg) scale(.72) }
-.guidance, .stars { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--inset); border-top:1px solid var(--line); padding:var(--inset) 0 }
-.guidance h2 { color:var(--fg); font-size:clamp(1.65rem,2.35vw,2rem); margin-bottom:.65rem }
-.guidance h3 { font-size:1.05rem; margin-bottom:.35rem }
-.stars { grid-template-columns:repeat(6,1fr); background:var(--panel); padding-inline:var(--inset); gap:.75rem }
-.stars h3 { color:var(--accent) }
+.scope { container-type:inline-size; display:flex; align-items:center; justify-content:space-between; gap:.6rem; min-height:3rem; color:var(--fg-2); font-size:.9rem }
+.scope button { display:flex; align-items:center; gap:.55rem; min-height:2.75rem; padding-left:.5rem; color:var(--fg); font-weight:600; anchor-name:--tracker-sources }
+.scope button:focus-visible { outline-offset:0 }
+.scope button svg { width:1rem; color:var(--result); transition:transform .18s var(--ease) }
+.scope button:is(:hover,:focus-visible), .scope:has(:popover-open) button { color:var(--result) }
+.scope:has(:popover-open) button svg { transform:rotate(180deg) }
+.sources {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  width:max(17rem,200cqi / 7);
+  max-height:calc(100dvh - 2rem);
+  overflow:auto;
+  background:var(--panel);
+  color:var(--fg);
+  border:1px solid var(--line-2);
+  border-top:3px solid var(--result);
+  box-shadow:0 .5rem 1.6rem #0003;
+}
+@supports (position-area:top span-left) {
+  .sources {
+    inset:auto;
+    margin:0 0 .125rem;
+    position-anchor:--tracker-sources;
+    position-area:top span-left;
+    justify-self:end;
+    position-try-fallbacks:flip-block;
+    position-visibility:anchors-visible;
+  }
+}
+.sources a { display:flex; align-items:center; gap:.65rem; min-height:2.75rem; padding:.5rem 1rem; font-size:.92rem; font-weight:550 }
+.sources a + a { border-top:1px solid var(--line) }
+.sources small { font:.78rem/1.3 var(--mono); color:var(--fg-3) }
+.sources a span { margin-left:auto; color:var(--result); font-size:1.05rem }
+.sources a:is(:hover,:focus-visible) { background:var(--tint); color:var(--result); outline-offset:-2px }
+.stars { display:grid; grid-template-columns:repeat(6,1fr); gap:.75rem; margin-top:var(--space); padding:var(--inset); font-size:.91rem; background:var(--panel); color:var(--fg-2) }
+.stars h2 { color:var(--accent); font-weight:600 }
+.stars b { color:var(--fg); font-weight:600 }
 .stars span { display:block }
-.scope :global(.report) { margin:0 }
 
 .controls { display:flex; gap:1rem; align-items:center; position:sticky; top:var(--bar); background:var(--bg); z-index:5; min-height:var(--tools); padding-block:.85rem; border-top:2px solid var(--fg); border-bottom:1px solid var(--line-2) }
 .controls :is(button,select) { height:2.75rem; font-size:.92rem; font-weight:550 }
@@ -83,7 +106,8 @@
 .fork header > span:last-child { margin-left:auto; font:.85rem/1.3 var(--mono) }
 .official { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.25rem; font-size:.9rem; color:var(--fg-2); padding:.65rem .9rem; background:var(--panel) }
 .official a { color:var(--result); font-weight:550 }
-.official a:hover { text-decoration:underline }
+.official a:first-child { color:var(--fg-2); font-weight:500 }
+.official a:hover { text-decoration:underline; text-underline-offset:.2em }
 .row { display:grid; grid-template-columns:5.6rem 1fr 3.2rem 8rem 1.2rem; gap:1.1rem; align-items:center; border-bottom:1px solid var(--line); min-height:3.75rem; padding:.95rem .9rem; line-height:1.35 }
 .id,.layer { font:.86rem/1.4 var(--mono); color:var(--fg-2) }
 .layer { font-size:.81rem; text-transform:uppercase; color:var(--fg-3) }
@@ -133,8 +157,6 @@
 }
 @media(max-width:900px) {
   .tracker { --tools:7.65rem }
-  .guidance { grid-template-columns:repeat(2,1fr) }
-  .guidance > :first-child { grid-column:1/-1 }
   .stars { grid-template-columns:repeat(3,1fr) }
   .controls { display:grid; grid-template-columns:1fr 7rem 7rem 6rem auto; gap:.5rem .75rem; padding-block:.65rem }
   .search { grid-column:1/4 }
@@ -146,7 +168,7 @@
   .reset { grid-area:1/5 }
   .catalogue { display:block }
   .index { display:none }
-  .scope summary span span { display:none }
+  .scope p span { display:none }
   .stats button { font-size:.84rem }
 }
 @media(max-width:720px) {
@@ -160,7 +182,12 @@
   .stats button:nth-child(n+5) { border-top:1px solid var(--line) }
   .stats b { font-size:1.75rem }
   .stats button:first-child b { font-size:2.4rem }
-  .scope summary { padding:.8rem 0; font-size:.87rem }
+  .scope { min-height:2.75rem; font-size:.87rem }
+  .sources { width:100cqi; grid-template-columns:1fr 1fr; margin-block-end:0 }
+  .sources:popover-open { display:grid }
+  .sources a { padding-inline:.75rem; font-size:.87rem; min-height:2.9rem }
+  .sources a:first-child { grid-column:1/-1 }
+  .sources a:nth-child(2n + 3) { border-left:1px solid var(--line) }
   .fork header { gap:.75rem; padding-bottom:.75rem }
   .row { grid-template-columns:4.85rem 1fr 2.5rem 6.5rem 1rem; gap:.5rem }
   .status span { font-size:.84rem }
@@ -183,8 +210,6 @@
   .controls output a { flex-direction:column; gap:.1rem }
   .controls output a span { font-size:.71rem }
   .reset span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
-  .guidance { display:block }
-  .guidance > div + div { margin-top:1rem }
   .stars { grid-template-columns:repeat(2,1fr) }
   .catalogue { padding-top:1.1rem }
   .fork header { flex-wrap:wrap; gap:.5rem .8rem; min-height:0 }
@@ -198,7 +223,7 @@
 @media(max-width:400px) {
   .controls { gap:.45rem .25rem; grid-template-columns:1fr 1fr minmax(6.75rem,1fr) }
   .stats button { font-size:.775rem }
-  .scope summary { gap:.5rem; font-size:.81rem }
+  .scope { font-size:.81rem }
   .fork header { column-gap:.35rem }
   .select select { padding-inline:.45rem 1.35rem; font-size:.825rem }
   .select::after { right:.57rem }

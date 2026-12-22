@@ -10,6 +10,7 @@ export default function OfficialGlamsterdamScope() {
   const pending = entries.filter((entry) => entry.status !== 'complete');
   return (
     <section
+      id="glamsterdam-scope"
       data-official-glamsterdam="true"
       data-official-complete={counts.complete}
       data-official-total={entries.length}

@@ -91,7 +91,7 @@ func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader, previ
 	if err != nil {
 		return err
 	}
-	batch.rules, batch.ext = cfg, ext
+	batch.rules, batch.ext, batch.received = cfg, ext, start
 	waiting := time.Now()
 	for {
 		_, err = pool.installPrepared(ctx, batch, 0, true)

@@ -63,6 +63,7 @@ func (pool *TxPool) AdmitPeerDependencyWrapper(ctx context.Context, raw []byte, 
 }
 
 func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, native dependency8288.NativeBackend, peer bool) (*dependency8288.VerifiedWrapper, error) {
+	received := time.Now()
 	pool.mu.Lock()
 	// A complete local public origin is already sealed. Do not queue a
 	// duplicate native verification or race the head while acknowledging it.
@@ -104,7 +105,7 @@ func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, nati
 		return nil, err
 	}
 	if cfg.IsPublic8288() && verified.SamePublicWire(raw) {
-		batch.rules, batch.ext = cfg, ext
+		batch.rules, batch.ext, batch.received = cfg, ext, received
 	}
 	if _, err = pool.installPrepared(ctx, batch, generation, true); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrDependencyAdmission, err)
@@ -132,6 +133,7 @@ type preparedGroup struct {
 	ids            []types.Hash
 	rules          *config.ChainConfig
 	ext            types.FrameExtensions
+	received       time.Time
 }
 
 func prepareGroup(group []*dependency8288.VerifiedWrapper) (*preparedGroup, error) {
@@ -269,7 +271,13 @@ func (pool *TxPool) installPrepared(ctx context.Context, batch *preparedGroup, g
 		slog.Info("public bundle install", "lock_us", locked.Sub(start).Microseconds(), "stage_us", stagedAt.Sub(locked).Microseconds(), "journal_us", time.Since(stagedAt).Microseconds(), "added", added)
 	}
 	if pool.publicRunner.PairedPublic() {
-		staged.lookup.markPublicAdmission(ids, time.Now())
+		// Validation, pool contention and the journal are part of the
+		// transaction's wait. Never refresh age on a later peer echo.
+		stamp := batch.received
+		if stamp.IsZero() {
+			stamp = time.Now()
+		}
+		staged.lookup.markPublicAdmission(ids, stamp)
 	}
 	pool.lookup, pool.pending, pool.queue = staged.lookup, staged.pending, staged.queue
 	if pool.publicWake != nil {
@@ -549,7 +557,7 @@ func (l *txLookup) markPublicAdmission(ids []types.Hash, now time.Time) {
 		l.publicSince = make(map[types.Hash]time.Time)
 	}
 	for _, id := range ids {
-		if _, ok := l.publicSince[id]; !ok {
+		if first, ok := l.publicSince[id]; !ok || now.Before(first) {
 			l.publicSince[id] = now
 		}
 	}

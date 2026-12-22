@@ -379,22 +379,22 @@ func TestAdaptivePairPressureAndRecovery(t *testing.T) {
 
 func TestPublicExactLeafWaitBudget(t *testing.T) {
 	start := time.Unix(100, 0)
-	c := economicChoice{claims: 16, origins: 1, work: 1, due: 16, proofBytes: 170000, exact: true}
+	c := economicChoice{claims: 16, covered: 16, origins: 1, work: 1, due: 16, proofBytes: 170000, exact: true}
 	for _, tc := range []struct {
 		age        time.Duration
 		stamp      uint64
 		limit      int
 		cool, want bool
 	}{
-		{4649 * time.Millisecond, 103, 5, false, true},
-		{4650 * time.Millisecond, 103, 5, false, false},
+		{3999 * time.Millisecond, 103, 5, false, true},
+		{4000 * time.Millisecond, 103, 5, false, false},
 		{4 * time.Second, 103, 2, false, false},
 		{4 * time.Second, 103, 5, true, false},
 		{4 * time.Second, 100, 5, false, false},
 		{4 * time.Second, 105, 5, false, false},
 		{8 * time.Second, 103, 5, false, false},
 	} {
-		if got := deferExactLeaf(c, 16, tc.limit, tc.cool, tc.age, start, tc.stamp); got != tc.want {
+		if got := deferSmallLoss(c, 16, tc.limit, tc.cool, tc.age, start, tc.stamp); got != tc.want {
 			t.Fatalf("%+v got %t", tc, got)
 		}
 	}
@@ -410,7 +410,7 @@ func TestPublicExactLeafWaitBudget(t *testing.T) {
 		case "tail":
 			other.origins++
 		}
-		if deferExactLeaf(other, 16, 5, false, 4*time.Second, start, 103) {
+		if deferSmallLoss(other, 16, 5, false, 3500*time.Millisecond, start, 103) {
 			t.Fatal(field)
 		}
 	}
@@ -426,7 +426,7 @@ func TestPublicDeferredLeafJoinsWaveOrDrains(t *testing.T) {
 		}
 		return r.PlanPublicTimed(w[:groups], txs[:16*groups], uint64(time.Now().Unix()+3), 3000000, time.Now().Add(2750*time.Millisecond), ages)
 	}
-	if got := pick(1, 4100*time.Millisecond); len(got) != 0 {
+	if got := pick(1, 3800*time.Millisecond); len(got) != 0 {
 		t.Fatal("premature singleton", len(got))
 	}
 	if got := pick(1, 8100*time.Millisecond); len(got) != 16 {
@@ -439,6 +439,39 @@ func TestPublicDeferredLeafJoinsWaveOrDrains(t *testing.T) {
 	for _, id := range w[0].ids {
 		if !got[id] {
 			t.Fatal("lost due leaf")
+		}
+	}
+}
+
+func TestSmallLossPairRejectsTightTransitAndIncompleteCoverage(t *testing.T) {
+	c := economicChoice{claims: 32, covered: 32, origins: 2, work: 2, due: 32, proofBytes: 183000}
+	start := time.Unix(100, 0)
+	if !deferSmallLoss(c, 32, 5, false, 3900*time.Millisecond, start, 103) {
+		t.Fatal("pair should attract a third leaf")
+	}
+	for _, d := range []time.Duration{4 * time.Second, 4362 * time.Millisecond, 4465 * time.Millisecond, 8 * time.Second} {
+		if deferSmallLoss(c, 32, 5, false, d, start, 103) {
+			t.Fatal("insufficient transit budget", d)
+		}
+	}
+	for _, field := range []string{"raw", "profit", "overlap", "prune", "fresh", "origin"} {
+		other := c
+		switch field {
+		case "raw":
+			other.covered = 0
+		case "profit":
+			other.proofBytes = 170000
+		case "overlap":
+			other.claims--
+		case "prune":
+			other.work = 1
+		case "fresh":
+			other.due--
+		case "origin":
+			other.origins++
+		}
+		if deferSmallLoss(other, 32, 5, false, 3900*time.Millisecond, start, 103) {
+			t.Fatal(field)
 		}
 	}
 }

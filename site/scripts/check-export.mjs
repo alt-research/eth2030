@@ -27,7 +27,7 @@ const current = readRecord('docs/reviews/remaining-20261123/CURRENT_STATE.json')
 const accounting = readRecord('docs/reviews/development-scope-20261124/CURRENT_STATE.json');
 const remaining = readRecord('site/src/data/remaining-work.json');
 const officialScope = readRecord('site/src/data/official-glamsterdam.json');
-const { EIPS } = await import('../src/data/eips.ts');
+const { EIPS, forkByName } = await import('../src/data/eips.ts');
 
 const crawlerRules = readFileSync(new URL('../out/robots.txt', import.meta.url), 'utf8');
 assert.match(crawlerRules, /^User-Agent: \*\r?\nAllow: \/$/im);
@@ -427,15 +427,25 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.deepEqual(detailLinks.sort(), entries.map(entry => entry.id).sort(), `Roadmap entry links differ from tracker for ${fork}`);
   const highlights = roadmap.match(new RegExp(`<ul[^>]*data-highlights="${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1] ?? '';
   const previews = [...highlights.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
-  assert.equal(new Set(previews).size, Math.min(entries.length, 2), `Missing upgrade highlights for ${fork}`);
+  assert.ok(previews.length >= Math.min(entries.length, 2) && previews.length <= 4, `Unexpected highlight count for ${fork}`);
+  assert.equal(new Set(previews).size, previews.length, `Repeated upgrade highlight for ${fork}`);
   assert.ok(previews.every(id => detailLinks.includes(id)), `Highlight outside the scope of ${fork}`);
-  for (const headliner of entries.filter(entry => entry.strawmap?.headliner).slice(0, 2)) {
+  for (const headliner of entries.filter(entry => entry.strawmap?.headliner).slice(0, 4)) {
     assert.ok(previews.includes(headliner.id), `Missing ${headliner.id} in ${fork} highlights`);
   }
   const open = entries.filter(e => e.status !== 'complete');
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
-  assert.ok(detailSummary.replace(/<[^>]+>/g, '').includes(fraction), `Missing roadmap completed/total count for ${fork}`);
+  const summaryText = detailSummary.replace(/<[^>]+>/g, '');
+  const scope = fork === 'glamsterdam' ? 'Official · EIP-7773' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
+  assert.ok(summaryText.includes(scope), `Missing upgrade scope or estimated year for ${fork}`);
+  assert.ok(summaryText.includes(`${fraction} Complete`), `Missing roadmap completed/total count for ${fork}`);
+  assert.ok(summaryText.includes(`${open.length} open`), `Incorrect open count for ${fork}`);
+  for (const status of new Set(open.map(entry => entry.status))) {
+    const count = open.filter(entry => entry.status === status).length;
+    const name = status[0].toUpperCase() + status.slice(1);
+    assert.ok(summaryText.includes(`${count} ${name}`), `Missing ${status} count for ${fork}`);
+  }
   const workList = homepageWork.match(new RegExp(`<ul id="work-${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1];
   assert.equal(homepageWork.includes(`aria-controls="work-${fork}"`), open.length > 0, `Incorrect upgrade filter for ${fork}`);
   const links = [...(workList ?? '').matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);

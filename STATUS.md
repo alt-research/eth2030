@@ -1,3 +1,15 @@
+## Roadmap upgrade summaries (2026-12-22)
+
+The six upgrade summaries now show a goal, the official Glamsterdam
+scope or an estimated year, status counts and the number of open items.
+Sixteen highlights link to representative entries. Expanding a stage
+shows its full list. All 53 entries, tracker labels and targets remain
+unchanged.
+
+The site build, 15 unit tests and static export checks passed. Chrome
+checks covered 129 widths in both themes, touch and keyboard navigation,
+direct links, expansion and collapse with and without JavaScript.
+
 ## Roadmap upgrade highlights (2026-12-22)
 
 Each collapsed upgrade shows two links with their layer and tracker

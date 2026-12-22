@@ -5,17 +5,10 @@ import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
 import RemainingRoadmapWork from '@/components/RemainingRoadmapWork';
 import officialScope from '@/data/official-glamsterdam.json';
-import { STATUS_META, STRAWMAP_REVISION } from '@/data/eips';
+import { STRAWMAP_REVISION } from '@/data/eips';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { pendingByPhase } from '@/lib/filterEntries';
-import {
-  hegotaQualification as q,
-  laterProofEntries,
-  roadmapStages,
-  roadmapStatuses,
-  roadmapStatusNames,
-  roadmapProgress,
-} from '@/lib/roadmap';
+import { hegotaQualification as q, laterProofEntries, roadmapStages, roadmapProgress } from '@/lib/roadmap';
 import RoadmapAnchors from './RoadmapAnchors';
 import Upgrade from './Upgrade';
 import RouteArt from './RouteArt';
@@ -29,7 +22,6 @@ export const metadata: Metadata = {
 };
 
 const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
-const statuses = roadmapStatuses.filter((status) => upgrades.some(({ counts }) => counts[status]));
 const inventory = pendingByPhase([
   ...upgrades,
   { stage: { id: 'longer', name: 'Later proof proposals' }, entries: laterProofEntries },
@@ -90,32 +82,39 @@ function UpgradeIndex() {
         <h2 id="upgrades-heading" className="display">
           Upgrades
         </h2>
-        <ul className={styles.legend} aria-label="Tracker labels">
-          {statuses.map((status) => (
-            <li key={status}>
-              <i style={{ backgroundColor: STATUS_META[status].color }} />
-              {roadmapStatusNames[status]}
-            </li>
-          ))}
-        </ul>
+        <p>Progress tracks ETH2030 implementation. Mainnet readiness requires separate checks.</p>
       </header>
       {upgrades.map((upgrade) => (
         <Upgrade key={upgrade.stage.id} {...upgrade} />
       ))}
       <details className={styles.scope}>
         <summary>
-          <span>Each block is one tracker entry. Percentages show the share labelled Complete.</span>
+          <span>Each block is one entry. Years are estimates.</span>
           <b>How to read the map</b>
         </summary>
-        <p className="copy">
-          The EF Strawmap snapshot is dated {STRAWMAP_REVISION}. Glamsterdam counts ETH2030 entries labelled{' '}
-          <strong>Complete</strong> against the twenty core EIPs scheduled in{' '}
-          <a href={officialScope.source}>EIP-7773</a>. Networking and informational references are listed
-          separately. Later stages count only mapped tracker entries. These labels do not establish new
-          latest-spec conformance or public-network readiness. EIP-8025 and canonical guest research are shown
-          in later rounds without an official fork assignment. EF&apos;s roadmap evolves, and I*–L* remain
-          placeholders.
-        </p>
+        <dl className="copy">
+          <div>
+            <dt>Implementation labels</dt>
+            <dd>
+              Percentages show the share marked Complete. Conformance with the latest specs and readiness
+              for public networks require separate checks.
+            </dd>
+          </div>
+          <div>
+            <dt>Glamsterdam</dt>
+            <dd>
+              <a href={officialScope.source}>EIP-7773</a> lists the {officialScope.scheduledCore.length}{' '}
+              scheduled core EIPs. Networking and informational references are tracked separately.
+            </dd>
+          </div>
+          <div>
+            <dt>EF Strawmap · {STRAWMAP_REVISION}</dt>
+            <dd>
+              Later stages count mapped entries only. I*–L* are placeholders. EIP-8025 and canonical guest
+              research have no official fork assignment.
+            </dd>
+          </div>
+        </dl>
       </details>
     </section>
   );

@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import { forkByName, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
 import { upgradeHighlights } from '@/lib/filterEntries';
 import {
   type roadmapStages,
@@ -93,7 +93,7 @@ function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) 
 
 function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
-  const named = stage.name !== stage.glyph;
+  const scope = official ? 'Official · EIP-7773' : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
   const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
   const label =
     completePercentage === null
@@ -107,14 +107,11 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
           <b>{stage.glyph}</b>
         </span>
         <span className={styles.title}>
-          <strong>{named ? stage.name : stage.heading}</strong>
-          <span>{named ? stage.heading : stage.description}</span>
+          <strong>{stage.name !== stage.glyph ? stage.name : stage.heading}</strong>
+          <small>{scope}</small>
         </span>
-        <span
-          className={styles.chart}
-          role="img"
-          aria-label={statuses.map((s) => `${counts[s]} ${roadmapStatusNames[s]}`).join(', ')}
-        >
+        <span className={styles.goal}>{stage.description}</span>
+        <span className={styles.chart} aria-hidden="true">
           {statuses.map((status) => (
             <span
               key={status}
@@ -127,13 +124,27 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             />
           ))}
         </span>
-        <span className={styles.fraction} aria-hidden="true">
-          {counts.complete}
-          <span>/{entries.length}</span>
+        <span className={styles.counts}>
+          <span className={counts.complete ? undefined : 'sr-only'}>
+            <i style={{ background: STATUS_META.complete.color }} />
+            <b>
+              {counts.complete}/{entries.length}
+            </b>{' '}
+            Complete
+          </span>
+          {statuses
+            .filter((status) => status !== 'complete')
+            .map((status) => (
+              <span key={status}>
+                <i style={{ background: STATUS_META[status].color }} />
+                <b>{counts[status]}</b> {roadmapStatusNames[status]}
+              </span>
+            ))}
         </span>
         <span className={styles.percent} role="img" aria-label={label}>
           {completePercentage === null ? '—' : `${completePercentage}%`}
         </span>
+        <span className={styles.open}>{entries.length - counts.complete} open</span>
       </summary>
       <article
         id={`fork-${stage.id}`}
@@ -142,13 +153,6 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
       >
         <header className={styles.context}>
           <h3>{official ? 'Official EIP-7773 scope' : 'EF Strawmap · Planning'}</h3>
-          <div className={styles.counts}>
-            {statuses.map((s) => (
-              <span key={s} style={{ color: STATUS_META[s].color }}>
-                {counts[s]} {roadmapStatusNames[s]}
-              </span>
-            ))}
-          </div>
           <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
             <svg
               viewBox="0 0 24 24"
@@ -162,18 +166,25 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             </svg>
           </a>
         </header>
-        <p className={styles.description}>
-          <span>{named ? stage.heading : stage.description}</span>
-          {named && stage.description}
-        </p>
         <LayerList entries={entries} stage={stage} />
       </article>
     </details>
   );
 }
 
+// Short labels for the preview only. Detail links retain their full EIP titles.
+const previewNames: Record<string, string> = {
+  'eip-7708': 'ETH transfer logs',
+  'eip-7843': 'SLOTNUM',
+  'feature-quick-slots': 'Quick slots',
+  'eip-8141': 'Frame transactions',
+  'eip-7864': 'Partitioned binary tree',
+  'eip-7999': 'Multidimensional pricing',
+  'eip-8079': 'Native rollups',
+};
+
 export default function Upgrade(props: UpgradeProps) {
-  const highlights = upgradeHighlights(props.entries);
+  const highlights = upgradeHighlights(props.entries, props.stage.examples);
   const byLayer = layers.flatMap(([layer]) => highlights.filter((entry) => roadmapLayer(entry) === layer));
 
   return (
@@ -184,12 +195,15 @@ export default function Upgrade(props: UpgradeProps) {
           className={styles.highlights}
           aria-label={`${props.stage.name} highlights`}
           data-highlights={props.stage.id}
+          data-size={highlights.length}
         >
           {byLayer.map((entry) => (
             <li key={entry.id}>
-              <Link href={`/eips/${entry.id}/`}>
+              <Link href={`/eips/${entry.id}/`} title={entry.title}>
                 <span className={styles.code}>{roadmapLayer(entry)}</span>
-                <strong>{entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title}</strong>
+                <strong>
+                  {previewNames[entry.id] ?? (entry.number ? entry.strawmap?.item : null) ?? entry.title}
+                </strong>
                 {entry.number && <span className={styles.number}>EIP-{entry.number}</span>}
                 <span className={styles.state}>
                   <i style={{ background: STATUS_META[entry.status].color }} />

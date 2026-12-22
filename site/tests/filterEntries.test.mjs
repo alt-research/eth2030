@@ -21,6 +21,14 @@ test('upgrade highlights prefer headliners without reordering the full tracker',
   assert.deepEqual(upgradeHighlights([]), []);
 });
 
+test('highlights keep examples in scope, skip duplicates and cap the preview at four', () => {
+  const entries = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, strawmap: { headliner: id === 'd' } }));
+  const ids = (examples) => upgradeHighlights(entries, examples).map((entry) => entry.id);
+  assert.deepEqual(ids(['absent', 'd']), ['d', 'a']);
+  assert.deepEqual(ids(['c', 'b', 'c']), ['d', 'c', 'b']);
+  assert.deepEqual(ids(['b', 'a', 'e', 'c']), ['d', 'b', 'a', 'e']);
+});
+
 test('open work keeps the chart order and placement, excluding completed entries and empty upgrades', () => {
   const done = { id: 'done', status: 'complete' };
   const remapped = { id: 'sample', fork: 'j', status: 'functional' };

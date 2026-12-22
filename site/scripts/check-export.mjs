@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
-import { sourceReference } from '../src/lib/entryFiles.ts';
+import { mechanismFor } from '../src/lib/mechanisms.ts';
+import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
 
 const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
@@ -475,9 +476,20 @@ for (const [index, entry] of detailOrder.entries()) {
   }
   const links = new Set([...main.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
   assert.ok(links.has(`/eips/#fork-${entry.fork}`));
+  const overview = main.match(/<section[^>]*aria-labelledby="overview"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.ok(overview, `Missing Overview for ${entry.id}`);
+  assert.match(overview, /<svg[^>]*role="img"[^>]*aria-label="[^"]+"/);
+  const model = mechanismFor(entry);
+  assert.ok(overview.includes(model.note), `Missing diagram explanation for ${entry.id}`);
+  for (const id of model.related) assert.ok(links.has(`/eips/${id}/`), `Missing ${id} on ${entry.id}`);
+  for (const file of entry.verification ?? []) {
+    const pr = file.match(/^docs\/reviews\/pr-(\d+)\//)?.[1];
+    if (pr) assert.ok(links.has(`${GITHUB_URL}/pull/${pr}`), `Missing review #${pr} on ${entry.id}`);
+  }
   if (entry.specUrl) assert.ok(links.has(entry.specUrl));
   if (officialScope.scheduledCore.includes(entry.number)) assert.ok(links.has('/roadmap/#fork-glamsterdam'));
   for (const file of [...entry.implementation, ...entry.tests]) {
+    assert.ok(main.includes(fileRole(file)), `Missing role for ${file} on ${entry.id}`);
     assert.ok(links.has(`${GITHUB_URL}/${sourceReference(file).destination}`), `Missing ${file} on ${entry.id}`);
   }
 }

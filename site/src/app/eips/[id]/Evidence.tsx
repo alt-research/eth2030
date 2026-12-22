@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
 import { GITHUB_URL } from '@/lib/constants';
 import { developmentSnapshot } from '@/lib/data';
-import { sourceReference } from '@/lib/entryFiles';
+import { fileRole, sourceReference } from '@/lib/entryFiles';
 import type { EipEntry } from '@/data/eips';
 import LinkArrow from '@/components/ui/LinkArrow';
 import CopyButton from '@/components/ui/CopyButton';
@@ -98,10 +98,13 @@ function FileRow({ file }: { file: string }) {
             <path d="M3 1H12L17 6V19H3ZM12 1V6H17M6 10H14M6 14H11" />
           )}
         </svg>
-        <code>
-          {breakable(ref.directory)}
-          <b>{breakable(ref.name)}</b>
-        </code>
+        <span className={styles.subject}>
+          {fileRole(file)}
+          <code>
+            {breakable(ref.directory)}
+            <b>{breakable(ref.name)}</b>
+          </code>
+        </span>
         {ref.pattern && <span className="sr-only">Open containing directory</span>}
         <LinkArrow />
       </a>
@@ -162,8 +165,21 @@ export function Code({ entry }: { entry: EipEntry }) {
   );
 }
 
+// Additional review links are documented in docs/PROGRESS.md and the
+// EIP-8141 tracker note. Qualification folders supply the remaining PR IDs.
+const reviews: Record<string, number[]> = {
+  'eip-7928': [123, 124],
+  'eip-7732': [127],
+  'eip-8141': [61],
+};
+
 export function Qualification({ entry }: { entry: EipEntry }) {
   if (!entry.verification?.length) return null;
+  const pulls = new Set(reviews[entry.id]);
+  for (const path of entry.verification) {
+    const match = path.match(/^docs\/reviews\/pr-(\d+)\//);
+    if (match) pulls.add(Number(match[1]));
+  }
   const revision = entry.verificationRevision ?? developmentSnapshot.recordRevision;
   return (
     <section className={styles.evidence} id="qualification">
@@ -171,6 +187,16 @@ export function Qualification({ entry }: { entry: EipEntry }) {
         <h2 className="display">Qualification evidence</h2>
         <span>{entry.verification.length}</span>
       </header>
+      {pulls.size > 0 && (
+        <div className={styles.pulls}>
+          <span>Pull requests</span>
+          {[...pulls].map((number) => (
+            <a href={`${GITHUB_URL}/pull/${number}`} key={number} target="_blank" rel="noreferrer">
+              #{number} <LinkArrow />
+            </a>
+          ))}
+        </div>
+      )}
       {entry.verification.map((path) => {
         const [group, file] = path.split('/').slice(-2);
         const name = file.slice(0, file.lastIndexOf('.'));

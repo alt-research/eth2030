@@ -1,3 +1,10 @@
+## EIP detail diagrams and evidence
+
+- [x] Review proposal sources and distinguish protocol mechanisms from project evidence.
+- [x] Build concise, accessible mechanism diagrams for the EIP and feature inventory.
+- [x] Connect implementation, gaps, source roles, tests, reviews and technical relationships.
+- [x] Verify content, interactions, responsive layouts and production exports.
+
 ## 2026-12-22: Site text separators
 
 - [x] Locate inline dot separators in site copy, generated styles, search and accessible text.

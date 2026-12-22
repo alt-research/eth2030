@@ -4,6 +4,8 @@ import type { Metadata } from 'next';
 import { STRAWMAP_URL } from '@/lib/constants';
 import { roadmapFork, roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
 import { Code, Qualification, Review, breakable } from './Evidence';
+import { mechanismFor, type Mechanism } from '@/lib/mechanisms';
+import Overview from './Overview';
 import EntryArt from './EntryArt';
 import Link from 'next/link';
 import styles from './entry.module.css';
@@ -29,7 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = e.number !== null ? `EIP-${e.number}: ${e.title}` : e.title;
   return {
     title: `${title} — ETH2030`,
-    description: e.summary ?? `Implementation progress for ${title} in ETH2030.`,
+    description: mechanismFor(e).purpose,
     alternates: { canonical: `/eips/${e.id}/` },
   };
 }
@@ -84,8 +86,8 @@ function EntryNav({ entry }: { entry: EipEntry }) {
   );
 }
 
-function EntryHeader({ entry }: { entry: EipEntry }) {
-  const { number, title, summary, strawmap, layer, status, specUrl, specStatus } = entry;
+function EntryHeader({ entry, purpose }: { entry: EipEntry; purpose: string }) {
+  const { number, title, strawmap, layer, status, specUrl, specStatus } = entry;
   const later = officialScope.laterProofEntries.includes(entry.id);
   return (
     <header>
@@ -100,7 +102,7 @@ function EntryHeader({ entry }: { entry: EipEntry }) {
               {breakable(title)}
             </span>
           </h1>
-          {summary && !entry.implemented?.includes(summary) && <p>{summary}</p>}
+          <p>{purpose}</p>
         </div>
         <EntryArt layer={layer} />
       </div>
@@ -200,6 +202,12 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
             </dd>
           </div>
         )}
+        {entry.summary && !entry.implemented?.includes(entry.summary) && (
+          <div>
+            <dt>Project note</dt>
+            <dd>{entry.summary}</dd>
+          </div>
+        )}
         {completeness !== undefined && (
           <div>
             <dt>Spec completeness estimate</dt>
@@ -216,18 +224,15 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
   );
 }
 
-function Related({ entry }: { entry: EipEntry }) {
-  const related = EIPS.filter(
-    (item) =>
-      item.id !== entry.id && item.fork === entry.fork && (item.number === null) === (entry.number === null),
-  ).slice(0, 6);
+function Related({ entry, model }: { entry: EipEntry; model: Mechanism }) {
+  const related = model.related.map(getEntry).filter((item): item is EipEntry => !!item);
   if (!related.length) return null;
   return (
     <section className={styles.related}>
       <header className={styles.subhead}>
-        <h2 className="display">More in {forkByName[entry.fork].name}</h2>
+        <h2 className="display">Related work</h2>
         <Link href={`/eips/#fork-${entry.fork}`}>
-          View group <Arrow />
+          View {forkByName[entry.fork].name} <Arrow />
         </Link>
       </header>
       <div>
@@ -255,6 +260,7 @@ function Related({ entry }: { entry: EipEntry }) {
 export default async function EipPage({ params }: { params: Promise<{ id: string }> }) {
   const entry = getEntry((await params).id);
   if (!entry) notFound();
+  const model = mechanismFor(entry);
   const plannedOnly =
     entry.status === 'planned' &&
     !entry.implementation.length &&
@@ -266,7 +272,8 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
   return (
     <main className={`wrap ${styles.entry}`}>
       <EntryNav entry={entry} />
-      <EntryHeader entry={entry} />
+      <EntryHeader entry={entry} purpose={model.purpose} />
+      <Overview model={model} />
       <div className={styles.body}>
         {plannedOnly ? (
           <Context entry={entry} planned />
@@ -283,7 +290,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
           </>
         )}
       </div>
-      <Related entry={entry} />
+      <Related entry={entry} model={model} />
     </main>
   );
 }

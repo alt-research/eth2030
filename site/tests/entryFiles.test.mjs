@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EIPS } from '../src/data/eips.ts';
-import { sourceReference } from '../src/lib/entryFiles.ts';
+import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
 
 test('implementation files link directly, directories and test patterns open their tree', () => {
   assert.equal(sourceReference('bal/types.go').destination, 'blob/master/pkg/bal/types.go');
@@ -23,4 +23,17 @@ test('all recorded paths remain copyable and have a concrete repository destinat
       assert.doesNotMatch(ref.destination, /\*/);
     }
   }
+});
+
+test('each source and test path has a purpose distinct within its list', () => {
+  for (const entry of EIPS) {
+    for (const files of [entry.implementation, entry.tests]) {
+      const roles = files.map(fileRole);
+      assert.ok(roles.every(Boolean), entry.id);
+      assert.equal(new Set(roles).size, roles.length, entry.id);
+    }
+  }
+  assert.equal(fileRole('bal/scheduler_pipeline.go'), 'Parallel transaction scheduling');
+  assert.equal(fileRole('bal/*_test.go'), 'Block access lists');
+  assert.equal(fileRole('core/gas/fee.go'), 'Base fee calculation');
 });

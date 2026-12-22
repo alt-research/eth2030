@@ -1,3 +1,21 @@
+## EIP detail overviews (2026-12-22)
+
+All 93 numbered proposals and 56 roadmap features have a short introduction,
+a mechanism diagram and a concise explanation. Six examples let readers
+explore fee allocation, access conflicts, payload timing, inclusion conditions,
+sponsored frames and blob references. The diagrams illustrate protocol ideas.
+Project status, known gaps, implementation notes and pinned reviews retain
+their recorded scope. File rows describe the purpose of the source or test.
+Related links now follow technical relationships across groups. The tracker
+link still opens the full original group.
+
+The production build, static export checks and 27 unit tests passed. All
+425 code paths resolved. The existing EIP-7885 documentation matrix note
+remains informational. Chrome checks covered 149 pages at ten widths from
+320 to 1440 pixels, all six examples with keyboard and touch, both themes,
+copy feedback, navigation, search and disclosures. Automated accessibility
+checks on 12 representative pages found no violations in the main content.
+
 ## Site text separators (2026-12-22)
 
 Replaced 69 inline middle dots in site sources with distinct layer labels,

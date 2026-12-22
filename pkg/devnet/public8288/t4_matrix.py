@@ -97,7 +97,9 @@ def placement(device, lanes, packing, silver=False):
     env = dict(CUDA_VISIBLE_DEVICES=str(device), RAYON_NUM_THREADS=str(4//lanes),
                LEANVM_GPU_PIN="auto", LEANVM_GPU_POOL_MB="3072")
     if not silver:
-        env.update(LEANVM_GPU_PIN_POOL_MB="512", LEANVM_GPU_LIMIT_MB=str(13312//lanes))
+        # The two-limb allocator checks total card usage across processes.
+        # Only the reusable pools are per worker. Leave 2 GiB for the driver.
+        env.update(LEANVM_GPU_PIN_POOL_MB="512", LEANVM_GPU_LIMIT_MB="13312")
         if packing != "auto":
             env["LEANVM_GPU_PACK_WITNESS"] = packing
     return cpus, env
@@ -120,12 +122,30 @@ def bind(device, lanes, packing, silver=False):
         os.environ.update(before)
 
 
+def check_silver(cpu, claims, proof):
+    # The reference CLI initializes its verifier on each invocation. Keep
+    # those independent audit jobs out of the next two-second offer.
+    start = time.monotonic()
+    subprocess.run(["taskset", "-c", "12-15,28-31", cpu, "verify"],
+                   input=struct.pack("<I", 6)+claims+proof, stdout=subprocess.DEVNULL, check=True, timeout=30)
+    return time.monotonic()-start
+
+
+def drain(pending, *, finish=False):
+    while pending and (finish or len(pending) >= 4 or pending[0][0].done()):
+        future, row = pending.pop(0)
+        if not finish and not future.done():
+            raise RuntimeError("Silver audit backlog")
+        row["verify_s"] = future.result()
+
+
 def silver_loop(api, sock, region, cpu, records, stop, ready, rows):
     """Use the pinned Silver test client format with six fresh public duties every two seconds."""
     fmt = bytes.fromhex(digest(b"Silver/leanXMSS/9/XMS3/80/2344/16/1,2"))
     hello = struct.pack(">4sII32s32s32sQI4s", b"OPN3", 3, 9, bytes.fromhex(SILVER), fmt, region, 1, 2, b"XMS3")
     client = api.Session(sock)
-    with closing(client.socket):
+    pending = []
+    with closing(client.socket), ThreadPoolExecutor(2) as auditors:
         ack = client.exchange(hello)
         require(len(ack) == 156 and ack[:124] == b"ACK3"+hello[4:], "Silver handshake")
         client.token = ack[124:140]
@@ -133,20 +153,22 @@ def silver_loop(api, sock, region, cpu, records, stop, ready, rows):
         for i in range(len(records)//(6*2344)):
             target = start+2*i
             if stop.wait(max(0, target-time.monotonic())):
+                drain(pending, finish=True)
                 return
+            drain(pending)
             data = records[i*6*2344:(i+1)*6*2344]
-            body = b"XMS1"+struct.pack("<I", 9)+SILVER.encode()+struct.pack("<III", 1, 6, 0)+data
+            body = b"XMS1"+struct.pack("<I", 9)+SILVER.encode()+struct.pack("<III", 2, 6, 0)+data
             ms = int(1000*(target+1-time.monotonic()))
             require(ms > 0, "missed Silver offer")
             before = client.trees
             ready.set()
             proof = client.call(b"XAG3", struct.pack(">Q", time.time_ns()//1000000+ms)+body, ms)
             elapsed = time.monotonic()-target
-            require(0 < elapsed <= 1 and client.trees > before, "late Silver reply or no CUDA work")
+            require(0 < elapsed <= 1 and client.trees > before, f"Silver elapsed={elapsed:.3f}s trees={client.trees-before}")
             claims = b"".join(data[j:j+80] for j in range(0, len(data), 2344))
-            subprocess.run([cpu, "verify"], input=struct.pack("<I", 6)+claims+proof,
-                           stdout=subprocess.DEVNULL, check=True, timeout=30)
-            rows.append(dict(slot=i, seconds=elapsed, trees=client.trees-before, proof=digest(proof)))
+            row = dict(slot=i, seconds=elapsed, trees=client.trees-before, proof=digest(proof))
+            pending.append((auditors.submit(check_silver, cpu, claims, proof), row))
+            rows.append(row)
         raise RuntimeError("exhausted Silver test data")
 
 
@@ -181,7 +203,13 @@ def exercise(args, api, fleet, lab, root, inputs):
             clients.append(group)
         if mixed:
             cpu = root/"xmss/9/cpu/xmss-worker"
-            fixtures = subprocess.check_output([cpu, "fixture", "384"], timeout=90)
+            cache = args.home/"records"/("silver-"+fingerprint(cpu))
+            if not cache.exists():
+                public = subprocess.check_output([cpu, "fixture", "384"], timeout=90)
+                require(len(public) == 384*2344, "incomplete Silver test fixture")
+                with cache.open("xb") as output:
+                    output.write(public)
+            fixtures = cache.read_bytes()
             require(len(fixtures) == 384*2344, "wrong Silver records")
             stop, ready = Event(), Event()
             pool = stack.enter_context(ThreadPoolExecutor(1))

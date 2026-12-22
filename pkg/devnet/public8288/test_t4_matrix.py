@@ -25,7 +25,7 @@ class T4Tests(unittest.TestCase):
             cpus, env = placement(i, 2, "1")
             self.assertFalse(used & cpus)
             self.assertEqual({c+16 for c in cpus if c<16}, {c for c in cpus if c>=16})
-            self.assertLess(int(env["LEANVM_GPU_LIMIT_MB"])*2, 15360)
+            self.assertEqual(env["LEANVM_GPU_LIMIT_MB"], "13312")
             self.assertEqual(env["LEANVM_GPU_PACK_WITNESS"], "1")
             used.update(cpus)
         self.assertEqual(used, set(range(32)))

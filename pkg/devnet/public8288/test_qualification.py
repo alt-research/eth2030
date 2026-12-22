@@ -143,6 +143,83 @@ class QualificationTests(unittest.TestCase):
                 signing_records=1344,ledger_sha256=digest)))
         return trials
 
+    def gpu_capture(self, *, silver=3, name="Tesla T4", interval=2, idle=False):
+        for host, ids in [("el", [1, 2]), ("silver", [silver])]:
+            with (self.root / ("gpu-" + host)).open("w") as f:
+                for t in range(0, 21, interval):
+                    for i, ident in enumerate(ids):
+                        busy = 0 if idle and host == "silver" else 80
+                        f.write(f"1970/01/01 00:00:{t:02d}.000, {i}, {name}, {busy}, 4096, "
+                                f"GPU-11111111-2222-3333-4444-{ident:012x}\n")
+
+    def test_t4_utc_and_legacy_telemetry(self):
+        self.gpu_capture()
+        capture = q.gpu_samples(self.root, 0, 20, "gcp-t4")
+        self.assertEqual(len(capture), 3)
+        self.assertEqual(capture["silver Tesla T4 #0"]["samples"], 11)
+        for host, names in [("16", ["Tesla P40"]*2), ("80", ["NVIDIA GeForce RTX 2080 Ti"])]:
+            with (self.root / ("gpu-10.1.1." + host)).open("w") as f:
+                for t in range(0, 21, 2):
+                    for i, name in enumerate(names):
+                        f.write(f"1970/01/01 08:00:{t:02d}.000, {i}, {name}, 70, 1024\n")
+        lab = q.gpu_samples(self.root, 0, 20)
+        self.assertEqual(set(lab), set(self.reports()[0]["public8288"]["devices"]))
+        self.assertNotIn("uuid_sha256", lab["Tesla P40 #0"])
+
+    def test_t4_telemetry_rejects_mismatch(self):
+        for args in [dict(silver=1), dict(name="Tesla P40"), dict(interval=10), dict(idle=True)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.gpu_capture(**args)
+                q.gpu_samples(self.root, 0, 20, "gcp-t4")
+        self.gpu_capture()
+        p = self.root/"gpu-el"
+        original = p.read_text()
+        for bad in [original.replace("000000000001", "000000000009", 1),
+                    original.replace("GPU-", "gpu-", 1), original.replace("00:00:", "08:00:")]:
+            p.write_text(bad)
+            with self.assertRaises(ValueError):
+                q.gpu_samples(self.root, 0, 20, "gcp-t4")
+
+    def test_t4_short_pair(self):
+        from bundle_report import pair
+        paths = []
+        for mode in [0, 1]:
+            directory = self.root / str(mode)
+            directory.mkdir()
+            paths.append(directory)
+            with patch.object(self, "root", directory):
+                self.gpu_capture()
+            result = dict(mode=mode, genesis_time=0, offsets=[0], blocks=[dict(wait=20)],
+                          source="abc", service=cuda_service.AGGREGATE_SPEED,
+                          cuda_worker=cuda_service.POLICY_WORKER, genesis_validators_root=str(mode),
+                          signing=dict(validator_fingerprints=list(range(mode*32, mode*32+32))),
+                          sha256=dict.fromkeys(["el", "workload", "lighthouse", "lcli", "profile.json",
+                                                "v6.proof", *cuda_service.POLICY_HASHES], "abc"))
+            (directory/"summary.json").write_text(json.dumps(result))
+        self.assertEqual(len(pair(paths, "gcp-t4")["runs"]), 2)
+        with patch.object(self, "root", paths[1]):
+            self.gpu_capture(silver=4)
+        with self.assertRaisesRegex(ValueError, "changed GPU assignment"):
+            pair(paths, "gcp-t4")
+
+    def test_t4_joint_report(self):
+        from public_results import publish
+        self.gpu_capture()
+        reports = self.reports()
+        for trial in reports:
+            trial["public8288"].update(gpu_layout="gcp-t4", devices=q.gpu_samples(self.root, 0, 20, "gcp-t4"))
+        self.assertEqual(compare(reports)["gpu_layout"], "gcp-t4")
+        public = publish(reports)
+        self.assertIn("NVIDIA T4", public)
+        lane = reports[1]["public8288"]["devices"]["silver Tesla T4 #0"]
+        self.assertNotIn(lane["uuid_sha256"], public)
+        lane["uuid_sha256"] = "a"*64
+        with self.assertRaisesRegex(ValueError, "changed GPU assignment"):
+            compare(reports)
+        reports[1] = self.reports()[1]
+        with self.assertRaisesRegex(ValueError, "mixed GPU layouts"):
+            compare(reports)
+
     def test_public_tables(self):
         from public_results import publish
         trials=self.reports()

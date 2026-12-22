@@ -83,7 +83,13 @@ def public_trial(r, silver):
         "inconsistent trial controls",
     )
     devices = r["devices"]
-    require(set(devices) == {"Tesla P40 #0", "Tesla P40 #1", "NVIDIA GeForce RTX 2080 Ti #0"}, "missing GPU")
+    if r.get("gpu_layout", "lab") == "gcp-t4":
+        require(set(devices) == {"el Tesla T4 #0", "el Tesla T4 #1", "silver Tesla T4 #0"}, "missing T4")
+        require(len({checked_hash(v.get("uuid_sha256")) for v in devices.values()}) == 3,
+                "expected three distinct T4 devices")
+    else:
+        require(r.get("gpu_layout", "lab") == "lab" and
+                set(devices) == {"Tesla P40 #0", "Tesla P40 #1", "NVIDIA GeForce RTX 2080 Ti #0"}, "missing GPU")
     for device in devices.values():
         checked_hash(device["sha256"])
         require(
@@ -178,6 +184,11 @@ def compare(reports):
         "need the three separate arrival patterns",
     )
     trials = [public_trial(r, report["silver"]) for r, report in zip(rows, reports)]
+    layout = rows[0].get("gpu_layout", "lab")
+    require(all(r.get("gpu_layout", "lab") == layout for r in rows), "mixed GPU layouts")
+    if layout == "gcp-t4":
+        fleet = [{k: v["uuid_sha256"] for k, v in r["devices"].items()} for r in rows]
+        require(all(f == fleet[0] for f in fleet), "changed GPU assignment")
     for key in ("source", "binaries", "service", "corpus", "profile"):
         require(all(r[key] == rows[0][key] for r in rows), "mixed build or corpus")
     row = rows[0]
@@ -216,6 +227,7 @@ def compare(reports):
         "corpus": checked_hash(row["corpus"]),
         "profile": row["profile"],
         "trials": trials,
+        **({"gpu_layout": layout} if layout != "lab" else {}),
     }
 
 

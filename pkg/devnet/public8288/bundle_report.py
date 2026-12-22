@@ -150,16 +150,19 @@ def summary(root, log):
     return result
 
 
-def pair(directories):
+def pair(directories, layout="lab"):
     runs = []
     for directory in directories:
         result = json.loads((directory/"summary.json").read_text())
         start = result["genesis_time"]
         end = start + result["offsets"][-1] + result["blocks"][-1]["wait"]
-        result["devices"] = gpu_samples(directory, start+result["offsets"][0], end)
+        result["devices"] = gpu_samples(directory, start+result["offsets"][0], end, layout)
         runs.append(result)
     require(sorted(r["mode"] for r in runs) == [0, 1], "need one trial per mode")
     a, b = runs
+    if layout == "gcp-t4":
+        require(all(d["uuid_sha256"] == b["devices"][k]["uuid_sha256"] for k, d in a["devices"].items()),
+                "changed GPU assignment")
     require(all(a[k] == b[k] for k in ("source", "service", "cuda_worker"))
             and all(a["sha256"][k] == b["sha256"][k] for k in
                     ("el", "workload", "lighthouse", "lcli", "profile.json", "v6.proof",
@@ -171,10 +174,10 @@ def pair(directories):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--pair":
-        output = pair([Path(s) for s in sys.argv[2:]])
+    if len(sys.argv) == 4 and sys.argv[1] in ("--pair", "--pair-t4"):
+        output = pair([Path(s) for s in sys.argv[2:]], "gcp-t4" if sys.argv[1] == "--pair-t4" else "lab")
     elif len(sys.argv) == 3:
         output = summary(Path(sys.argv[1]), Path(sys.argv[2]))
     else:
-        raise SystemExit("expected ROOT LOG or --pair RUN1 RUN2")
+        raise SystemExit("expected ROOT LOG or (--pair | --pair-t4) RUN1 RUN2")
     print(json.dumps(output, indent=2))

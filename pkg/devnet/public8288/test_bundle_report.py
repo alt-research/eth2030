@@ -35,6 +35,23 @@ class ProofBinding(unittest.TestCase):
             with self.assertRaises(ValueError):
                 offer_timings(bad, data)
 
+    def test_extended_open_loop_charges_queueing(self):
+        from bundle_report import offer_timings
+        rows = [dict(leaf_us=[1, 2, 3, 4], root_us=5, service_us=4000000,
+                     offer_to_ready_s=5, bundle_sha256=str(i)) for i in range(8)]
+        data = dict(warm_us=10, preparation=rows, blocks=[dict(wait=10)]*8)
+        lines = ["three GPU readiness us 10"]
+        for i in range(8):
+            lines.extend([f"cold service us {i} 4000000", f"bundle GPU {i} [1, 2, 3, 4] 5 5", f"bundle {i} {i}"])
+        offer_timings(lines, data)
+        for bad in (lines[:-3], lines[:1]+lines[2:], lines+lines[1:2]):
+            with self.assertRaises(ValueError):
+                offer_timings(bad, data)
+        rows[-1]["offer_to_ready_s"] = 5.001
+        lines[-2] += ".001"
+        with self.assertRaisesRegex(ValueError, "late cold"):
+            offer_timings(lines, data)
+
     def test_candidate_and_persistence_binding(self):
         from bundle_report import execution_timings
         blocks = [dict(number=i, hash=str(i), producer=1+i%2) for i in range(4)]

@@ -557,8 +557,8 @@ with ExitStack() as stack:
                 batches.stream_offsets(evidence, soak, wave)
         if third:
             import direct
-            if not evidence.get("stream") or wave or soak != 256 or not Path(third).is_socket():
-                raise ValueError("direct mode requires four full live inventories and a third relay")
+            if not evidence.get("stream") or wave or soak not in ((256, 512) if bundle_mode == "1" else (256,)) or not Path(third).is_socket():
+                raise ValueError("direct mode requires complete live inventories and a third relay")
             from tenant_binding import handshake
             tenant = json.loads((Path(tenant_plan)/"policy.json").read_text())["tenants"][0]
             if tenant["session"] != "pip3" or tenant["generation"] != 1:

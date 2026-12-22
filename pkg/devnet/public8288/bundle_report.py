@@ -1,4 +1,4 @@
-"""Summarize a closed four-payload run without publishing the signed corpus."""
+"""Summarize a closed full-inventory run without publishing the signed corpus."""
 import hashlib
 import json
 import math
@@ -23,7 +23,7 @@ def sha(path):
 
 def gpu_jobs(lines, blocks, mode):
     jobs = records(lines, "P0 aggregation timing")
-    require(len(jobs) == 23, "expected three readiness probes and 20 workload calls")
+    require(len(blocks) in (4, 8) and len(jobs) == 3+5*len(blocks), "incomplete workload calls")
     for job in jobs:
         require(job["success"] == "true" and job["ops"] == "AGG3"
                 and job["small_cpu"] == job["local_hit"] == job["remote_hit"] == "false"
@@ -40,7 +40,17 @@ def gpu_jobs(lines, blocks, mode):
 def offer_timings(lines, result):
     timings = [line.split() for line in lines if line.startswith("bundle GPU ")]
     bundles = [line.split() for line in lines if line.startswith("bundle ") and not line.startswith("bundle GPU ")]
-    require(len(timings) == len(bundles) == len(result["preparation"]) == 4, "missing offers")
+    require(len(timings) == len(bundles) == len(result["preparation"]) == len(result["blocks"])
+            and len(timings) in (4, 8), "missing offers")
+    services = [line.split() for line in lines if line.startswith("cold service us ")]
+    if services or any("service_us" in row for row in result["preparation"]) or len(timings) == 8:
+        require(len(services) == len(timings), "missing service times")
+        for i, (row, fields) in enumerate(zip(result["preparation"], services)):
+            service = row.get("service_us", 0)
+            require(fields == ["cold", "service", "us", str(i), str(service)] and
+                    0 < service <= row["offer_to_ready_s"]*1e6 and
+                    max(row["leaf_us"])+row["root_us"] <= service and
+                    row["offer_to_ready_s"] <= 5, "invalid or late cold preparation")
     require([line for line in lines if line.startswith("three GPU readiness us ")]
             == [f"three GPU readiness us {result['warm_us']}"] and result["warm_us"] > 0,
             "missing readiness")
@@ -65,7 +75,7 @@ def execution_timings(lines, blocks, node):
         require(len(rows) == 1 and int(rows[0]["persist_us"]) >= 0, "missing block persistence")
         persistence.append(int(rows[0]["persist_us"]))
     checks = records(lines, "public bundle verification")
-    require(len(checks) == 4 and all(int(r["read_verify_us"]) > 0 and int(r["fifo_us"]) >= 0
+    require(len(checks) == len(blocks) and all(int(r["read_verify_us"]) > 0 and int(r["fifo_us"]) >= 0
                                      for r in checks), "incomplete local verification")
     detail = {}
     installs = records(lines, "public bundle install")
@@ -73,7 +83,7 @@ def execution_timings(lines, blocks, node):
     # Older RC2 logs contain only the read and FIFO samples. New bundles
     # publish exactly one successful installation and handoff in FIFO order.
     if installs or handoffs:
-        require(len(installs) == len(handoffs) == 4, "incomplete installation trace")
+        require(len(installs) == len(handoffs) == len(blocks), "incomplete installation trace")
         detail["install"] = []
         for install, handoff in zip(installs, handoffs):
             sample = {k: int(install.get(k, -1)) for k in ("lock_us", "stage_us", "journal_us", "added")}
@@ -101,7 +111,7 @@ def check_genesis(root, setup):
 
 def check_observations(lines, result):
     observed = [line.split() for line in lines if line.startswith("both ELs ")]
-    require(len(observed) == len(result["blocks"]) == 4, "missing dual EL observation")
+    require(len(observed) == len(result["blocks"]) in (4, 8), "missing dual EL observation")
     for fields, b in zip(observed, result["blocks"]):
         require(len(fields) == 5 and int(fields[2]) == b["number"] and int(fields[3]) == b["count"]
                 and float(fields[4]) == b["wait"], "dual EL observation mismatch")
@@ -111,8 +121,9 @@ def summary(root, log):
     setup = json.loads((root/"setup.json").read_text())
     result = json.loads((root/"direct.json").read_text())
     mode, blocks = result["mode"], result["blocks"]
+    count = setup["users"]//1024
     require(mode in (0, 1) and mode == setup["mode"] and setup["el_commit"] == result["source"]
-            and setup["stream"] and setup["users"] == 4096 and not setup["preload"], "run identity")
+            and setup["stream"] and setup["users"] in ((4096, 8192) if mode else (4096,)) and not setup["preload"], "run identity")
     require(setup["block_stress"] and setup["scheduled"] and setup["backend"] == "cuda"
             and setup["fresh_test_keys"] and setup["lookahead_ms"] == 2100, "unexpected test profile")
     check_genesis(root, setup)
@@ -127,12 +138,12 @@ def summary(root, log):
                     for a, b in zip(checkpoints, checkpoints[1:]))
             and len({row["finalized"] for row in checkpoints}) == len(checkpoints)
             and all(int(row["finalized"], 16) for row in checkpoints), "finality did not advance")
-    validate(blocks, checkpoints[-1]["epoch"])
+    validate(blocks, checkpoints[-1]["epoch"], count)
     require({b["producer"] for b in blocks} == {1, 2}, "missing second producer")
-    require(len({b["hash"] for b in blocks}) == len({b["digest"] for b in blocks}) == 4,
+    require(len({b["hash"] for b in blocks}) == len({b["digest"] for b in blocks}) == count,
             "repeated block or proof")
     rows = [json.loads(s) for s in (root/"submissions").read_text().splitlines()]
-    require(len(rows) == 256 and len({tx for row in rows for tx in row["tx"]}) == 4096,
+    require(len(rows) == count*64 and len({tx for row in rows for tx in row["tx"]}) == setup["users"],
             "incomplete inventory")
     observed, sent = {}, {}
     for i, b in enumerate(blocks):

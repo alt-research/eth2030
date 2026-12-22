@@ -6,6 +6,7 @@ import (
 	"encoding/binary"
 	"errors"
 	"testing"
+	"time"
 
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	v6 "github.com/eth2030/eth2030/core/public8288"
@@ -124,5 +125,51 @@ func TestWarmLanes(t *testing.T) {
 	}
 	if err := warmLanes(t.Context(), lanes); !errors.Is(err, dep.ErrUnavailable) {
 		t.Fatal("missed required GPU")
+	}
+}
+
+func TestRecursiveOverlapRejectsFailedSibling(t *testing.T) {
+	keys := make([]byte, 1024*36)
+	for i := range 1024 {
+		binary.BigEndian.PutUint32(keys[36*i:], uint32(i+1))
+	}
+	txs, err := users(keys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	origins := make([][]byte, 64)
+	for i := range origins {
+		origins[i], err = dep.EncodePublicWrapper(txs[i*16:][:16], nil, []byte{byte(i)})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	first := make(chan struct{})
+	failed := errors.New("fourth subtree failed")
+	prove := func(ctx context.Context, out, raw []byte, in []v6.Artifact) ([]byte, v6.Stats, error) {
+		if len(in) != 16 {
+			t.Error("merged a partial inventory")
+			return nil, v6.Stats{}, dep.ErrRejected
+		}
+		switch in[0].Proof[0] {
+		case 32:
+			close(first)
+			<-ctx.Done()
+			return nil, v6.Stats{}, ctx.Err()
+		case 48:
+			select {
+			case <-first:
+				return nil, v6.Stats{}, failed
+			case <-ctx.Done():
+				return nil, v6.Stats{}, ctx.Err()
+			}
+		}
+		return []byte{1}, v6.Stats{}, nil
+	}
+	got, err := fullBlock(ctx, [3]proveDirect{prove, prove, prove}, txs, nil, origins)
+	if !errors.Is(err, failed) || got.Bundle != nil {
+		t.Fatal(err)
 	}
 }

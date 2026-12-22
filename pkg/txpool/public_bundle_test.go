@@ -24,6 +24,16 @@ func TestPublicBundleAtomicInstall(t *testing.T) {
 		group = append(group, w)
 		ids = append(ids, tx.Hash())
 	}
+	// A peer can change the pool with no new head in between the initial
+	// fit check and final installation. Do not overwrite that material.
+	if !pool.bundleFitsLocked(group) {
+		t.Fatal("empty inventory should fit")
+	}
+	pool.lookup.mode5Wrappers[ids[0]] = group[1]
+	if _, e := pool.installVerifiedGroup(t.Context(), group, pool.headGeneration, true); !errors.Is(e, errBundleChanged) || pool.lookup.mode5Wrappers[ids[0]] != group[1] {
+		t.Fatal("same-head competing origin was replaced", e)
+	}
+	delete(pool.lookup.mode5Wrappers, ids[0])
 	failed := errors.New("disk")
 	commits := 0
 	pool.SetDependency8288Persistence(func(records []dep.StoredWrapper) error {

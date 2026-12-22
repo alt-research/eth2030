@@ -14,6 +14,8 @@ import (
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 )
 
+var errBundleChanged = errors.New("bundle conflicts with current inventory")
+
 // A private, explicitly enabled ingress for a co-located Builder. Allow one
 // following inventory to verify while its predecessor waits for a head
 // change. Installation and journal writes remain in acceptance order.
@@ -98,7 +100,7 @@ func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader, previ
 		}
 		if fits {
 			_, err = pool.installVerifiedGroup(ctx, group, gen, true)
-			if !errors.Is(err, ErrDependencyHeadChanged) {
+			if !errors.Is(err, ErrDependencyHeadChanged) && !errors.Is(err, errBundleChanged) {
 				return err
 			}
 		}

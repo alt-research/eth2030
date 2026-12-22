@@ -15,7 +15,6 @@ import (
 	dep "github.com/eth2030/eth2030/core/dependency8288"
 	v6 "github.com/eth2030/eth2030/core/public8288"
 	"github.com/eth2030/eth2030/core/types"
-	"github.com/eth2030/eth2030/research/public8288/fixtures"
 	"github.com/ethereum/go-ethereum/rlp"
 	"golang.org/x/sync/errgroup"
 )
@@ -162,7 +161,7 @@ func readOrigins(in io.Reader) ([]byte, [][]byte, []*types.Transaction, error) {
 // Prove a strict subset of the pinned public fixture on each route. This
 // exercises CUDA initialization without preparing any submitted inventory.
 func warmLanes(ctx context.Context, lanes [3]proveDirect) error {
-	claims, proof, err := fixtures.V6()
+	claims, proof, err := v6.ReadinessVector()
 	if err != nil {
 		return err
 	}

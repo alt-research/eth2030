@@ -579,7 +579,8 @@ func (c *Client) Ready(ctx context.Context) error {
 //go:embed readiness.v6
 var readinessV6 string
 
-func readinessVector() ([]byte, []byte, error) {
+// ReadinessVector returns a fresh copy of the pinned public v6 startup pair.
+func ReadinessVector() ([]byte, []byte, error) {
 	const size = 16 * claimSize
 	data := []byte(readinessV6)
 	if len(data) <= size || fmt.Sprintf("%x", sha256.Sum256(data)) != "00e9ec49b87aae4bf526c937f5388abbc5d2d360d022cf1676054d0081824299" {
@@ -589,7 +590,7 @@ func readinessVector() ([]byte, []byte, error) {
 }
 
 func readyWorkers(ctx context.Context, workers ...*worker) error {
-	claims, proof, err := readinessVector()
+	claims, proof, err := ReadinessVector()
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}

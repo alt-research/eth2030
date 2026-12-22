@@ -133,6 +133,12 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 	if generation != pool.headGeneration {
 		return nil, ErrDependencyHeadChanged
 	}
+	// Peer admission can change the inventory without changing the head
+	// while we decode the group outside the lock. The read-side check is
+	// only a fast path. Never replace a different live origin here.
+	if len(group) > 1 && !pool.bundleFitsLocked(group) {
+		return nil, errBundleChanged
+	}
 	staged := pool.stageMode5Locked()
 	if len(group) > 1 {
 		staged.stageSizes = make(map[*types.Transaction]uint64, len(ids))
@@ -189,6 +195,11 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 		records, err := staged.mode5SnapshotLocked()
 		if err != nil {
 			return nil, err
+		}
+		// Respect cancellation during staging, but once persistence starts
+		// a successful durable commit must also become visible in memory.
+		if len(group) > 1 && ctx.Err() != nil {
+			return nil, ctx.Err()
 		}
 		if err = pool.mode5Persist(records); err != nil {
 			return nil, err

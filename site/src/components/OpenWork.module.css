@@ -1,55 +1,82 @@
 .work { border-top:3px solid var(--fg) }
+
+/* Title, upgrade controls and index link share the diagram's 4 / 4 / 4 split. */
 .phases {
+  --third:calc(100% / 3);
+  --pad:clamp(.875rem,1.6vw,1.25rem);
   display:grid;
-  grid-template-columns:1fr repeat(var(--phase-count),max-content) 1fr;
-  align-items:center;
-  gap:2.4rem clamp(1rem,2.2vw,1.7rem);
+  grid-template-columns:var(--third) var(--tabs) var(--third);
+  grid-template-rows:minmax(5rem,auto) auto;
+  row-gap:1.25rem;
   position:relative;
   min-width:0;
-  padding-top:1.5rem;
 }
 .phases header { display:contents }
-.title { grid-area:1/1; display:flex; align-items:flex-start; gap:.5rem; white-space:nowrap }
-.total { color:var(--fg-3); font:.92rem/1 var(--mono); padding-top:.3em }
-.phases header a {
-  grid-area:1/-2;
-  justify-self:end;
+.title {
+  grid-area:1/1;
   display:flex;
   align-items:center;
-  gap:.7rem;
-  min-height:2.75rem;
+  justify-content:space-between;
+  gap:var(--pad);
+  padding-inline:var(--pad);
+  background:var(--fg);
+  color:var(--bg);
   white-space:nowrap;
-  font-weight:600;
 }
-.phases header a:hover { color:var(--result) }
-.phases header a > span[aria-hidden] { font:1.3rem/1 var(--sans) }
+.title::before {
+  content:'';
+  order:1;
+  flex:1;
+  height:1.6rem;
+  background:repeating-linear-gradient(115deg,currentColor 0 2px,transparent 2px 6px);
+  opacity:.6;
+}
+.total { order:2; font:700 clamp(1.9rem,3vw,2.55rem)/1 var(--display); letter-spacing:-.025em }
+.phases header a, .phases label { border-left:1px solid var(--line); border-bottom:1px solid var(--line) }
+.phases header a {
+  grid-area:1/-2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.5rem;
+  padding-inline:var(--pad);
+  background:var(--panel);
+  font-weight:600;
+  font-size:1.06rem;
+  white-space:nowrap;
+}
+.phases header a:hover { color:var(--result); background:var(--tint) }
+.phases header a > span[aria-hidden] { font:1.7rem/1 var(--sans); transition:transform .2s var(--ease) }
 .phases label {
   grid-row:1;
   display:flex;
-  align-items:flex-start;
+  flex-direction:column;
+  align-items:center;
   justify-content:center;
-  gap:.45rem;
-  padding:.7rem .2rem;
-  min-width:2.75rem;
-  min-height:2.75rem;
+  gap:.35rem;
+  padding-block:.7rem;
+  min-width:0;
   white-space:nowrap;
   cursor:pointer;
-  border-bottom:2px solid transparent;
   color:var(--fg-2);
-  font:600 1.1rem/1.2 var(--sans);
-  transition:color .16s,border-color .16s;
+  font:600 clamp(1rem,1.6vw,1.22rem)/1.2 var(--sans);
+  transition:color .16s,background-color .16s;
 }
-.phases label > span { font:.85rem/1.3 var(--mono); color:var(--fg-3) }
-.phases label:hover { color:var(--result); border-color:var(--line-2) }
-.phases input:checked + label { color:var(--accent); border-color:currentColor }
+.phases label > span { font:.9rem/1.2 var(--mono); color:var(--fg-3) }
+.phases label:hover { color:var(--result); background:var(--panel) }
+.phases input:checked + label {
+  background:var(--panel);
+  color:var(--accent);
+  border-bottom-color:currentColor;
+  box-shadow:inset 0 -3px currentColor;
+}
 .phases input:checked + label > span { color:inherit }
-.phases input:focus-visible + label { outline:2px solid var(--result); outline-offset:3px }
+.phases input:focus-visible + label { outline:2px solid var(--result); outline-offset:-4px }
 .phases ul {
-  --branch:15.25%;
   display:none;
   grid-area:2/1/auto/-1;
   position:relative;
-  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-columns:var(--grid);
   grid-auto-flow:dense;
   grid-auto-rows:1fr;
   min-height:13rem;
@@ -67,7 +94,7 @@
   color:var(--result);
 }
 .phases ul::before {
-  width:34%;
+  width:var(--third);
   background:radial-gradient(currentColor .8px,transparent .95px) center / 12px 12px;
   mask:radial-gradient(ellipse,#0004 15%,transparent 72%);
 }
@@ -77,31 +104,34 @@
     linear-gradient(110deg,color-mix(in srgb,currentColor 55%,transparent), transparent 75%);
   mask:url('/logo.svg') center / contain no-repeat;
 }
-.left { grid-column:1; text-align:right }
-.right { grid-column:2 }
+.left { grid-column:1/5; text-align:right }
+.right { grid-column:9/-1 }
+.phases li { display:flex; align-items:center; padding-block:.3125rem }
 .phases li a {
-  width:65.5%;
+  width:100%;
   display:flex;
   flex-direction:column;
   justify-content:center;
-  gap:.45rem;
+  gap:.35rem;
   height:100%;
-  min-height:5.6rem;
-  padding-block:.75rem;
+  min-height:5.4rem;
+  padding:.8rem var(--pad);
+  background:color-mix(in srgb,var(--panel),var(--fg) 3%);
 }
-.right a { margin-left:auto }
-.name { font:600 clamp(1.13rem,1.75vw,1.375rem)/1.2 var(--sans); letter-spacing:-.03em; text-wrap:balance }
+.name { font:600 clamp(1.1rem,1.68vw,1.3rem)/1.2 var(--sans); letter-spacing:-.03em; text-wrap:balance }
 .name span { display:inline-block; max-width:100% }
-.meta { color:var(--fg-3); font:.89rem/1.3 var(--mono) }
-.meta span { color:var(--fg-2); text-transform:uppercase }
-.meta span::after { content:'·'; margin-inline:.7rem }
+.meta { display:flex; align-items:center; color:var(--fg-3); font:.89rem/1.3 var(--mono) }
+.layer { color:var(--fg-2); text-transform:uppercase }
+.layer::after { content:'·'; margin-inline:.7rem }
+.arrow { font:1.12rem/1 var(--sans); margin-left:auto; transition:transform .2s var(--ease),color .2s }
+.left .arrow { order:-1; margin:0 auto 0 0 }
 
-/* Anchor the traces to the list, so they follow the row centers as text wraps. */
+/* The contact sits on the inner edge of the link, at the start of its trace. */
 .phases svg {
   position:absolute;
   top:0;
   right:50%;
-  width:var(--branch);
+  width:calc(var(--third) / 2);
   height:100%;
   pointer-events:none;
   color:var(--result);
@@ -111,45 +141,62 @@
 .phases li a::before {
   content:'';
   position:absolute;
-  width:.44rem;
-  height:.44rem;
+  width:.3rem;
+  height:1.4rem;
   background:var(--result);
   transition:transform .25s var(--ease);
 }
-.left a::before { right:calc(50% + var(--branch) - .22rem) }
-.right a::before { left:calc(50% + var(--branch) - .22rem) }
-.phases li a:is(:hover,:focus-visible) { color:var(--result) }
-.phases li a:is(:hover,:focus-visible)::before { transform:rotate(45deg) scale(1.18) }
+.left a::before { right:calc(100% - var(--third)) }
+.right a::before { left:calc(100% - var(--third)) }
+.phases li a:is(:hover,:focus-visible) { color:var(--result); background:var(--tint) }
+.phases li a:is(:hover,:focus-visible)::before { transform:scaleY(1.6) }
+.phases a:is(:hover,:focus-visible) > span[aria-hidden],
+.phases a:is(:hover,:focus-visible) .arrow { color:var(--result); transform:translate(2px,-2px) }
 .phases li a:is(:hover,:focus-visible) path { opacity:1; animation:trace .48s var(--ease) }
 @keyframes trace { from { stroke-dasharray:0 180 } to { stroke-dasharray:180 180 } }
 .phases ul:has(> li:only-child) { min-height:0 }
-.phases li:only-child { grid-column:1/-1; text-align:center }
-.phases li:only-child a { margin-inline:auto }
+.phases li:only-child { grid-column:5/9 }
 .phases ul:has(> li:only-child)::before, .phases ul:has(> li:only-child)::after,
 .phases li:only-child svg, .phases li:only-child a::before { display:none }
-@media(max-width:980px){
-  .phases { grid-template-columns:repeat(var(--phase-count),1fr); gap:1rem 0 }
-  .phases header { grid-column:1/-1; display:flex; justify-content:space-between; align-items:center; gap:.5rem }
-  .phases label { grid-row:2 }
-  .phases ul { grid-row:3 }
+@media(min-width:741px){
+  .phases ul:has(> li:nth-child(2):last-child) a { height:auto; min-height:8rem }
+}
+@media(max-width:900px){
+  .phases { grid-template-columns:var(--tabs); grid-template-rows:auto auto auto; row-gap:0 }
+  .phases header { grid-column:1/-1; display:grid; grid-template-columns:1fr 1fr; min-height:4.25rem }
+  .phases header a { border-bottom:0 }
+  .total { font-size:clamp(1.9rem,5vw,2.5rem) }
+  .phases label { grid-row:2; border-top:1px solid var(--line) }
+  .phases label:first-of-type { border-left:0 }
+  .phases ul { grid-row:3; margin-top:1rem }
 }
 @media(max-width:740px){
-  .phases { padding-top:1rem; gap:.7rem 0 }
-  .phases header a { font-size:.9rem; gap:.3rem }
-  .extra { display:none }
-  .phases label { gap:.35rem; font-size:.95rem }
+  .phases { --pad:clamp(.6rem,3.3vw,1rem) }
+  .phases header a { font-size:1rem }
   .phases input:checked + label + ul { display:block; min-height:0 }
   .phases ul::before, .phases ul::after, .phases svg { display:none }
-  .phases li { position:relative; text-align:left; padding-left:1.6rem }
-  .phases li::before { content:''; position:absolute; left:.35rem; inset-block:0; width:1px; background:var(--line-2) }
+  .phases li { position:relative; text-align:left; padding:.25rem 0 .25rem 1.1rem }
+  .phases li::before, .phases li::after { content:''; position:absolute; left:1px; background:var(--line-2) }
+  .phases li::before { inset-block:0; width:1px }
   .phases li:first-child::before { top:50% }
   .phases li:last-child::before { bottom:50% }
-  .phases li a { width:100%; min-height:4.8rem; gap:.4rem; padding-right:1.8rem }
-  .phases li a::before { left:.15rem; right:auto; box-shadow:0 0 0 4px var(--bg) }
-  .phases li a::after { content:'↗'; position:absolute; right:0; color:var(--fg-3); font:1.2rem/1 var(--sans) }
+  .phases li::after { height:1px; width:calc(1.1rem - 1px) }
+  .phases li:only-child { padding-left:0 }
+  .phases li:only-child::after { display:none }
+  .phases li a { min-height:4.8rem }
+  .phases li a::before { left:1.1rem; right:auto; width:.23rem }
+  .left .arrow { order:0; margin:0 0 0 auto }
   .name { font-size:1.12rem; text-wrap:pretty }
   .meta { font-size:.84rem }
 }
-@media(max-width:390px){
-  .phases label { flex-direction:column; align-items:center; padding-block:.4rem }
+@media(max-width:580px){
+  .phases header { grid-template-columns:2fr 1fr; min-height:3.9rem }
+  .title { gap:.5rem }
+  .title h2 { font-size:clamp(1.64rem,7.8vw,2.1rem); gap:.55rem }
+  .title::before, .extra { display:none }
+  .total { font-size:1.65rem }
+  .phases header a { padding-inline:2.5vw; font-size:clamp(.82rem,4vw,.9rem); gap:.25rem }
+  .phases header a > span[aria-hidden] { font-size:1.2rem }
+  .phases label { gap:.2rem }
+  .phases label > span { font-size:.84rem }
 }

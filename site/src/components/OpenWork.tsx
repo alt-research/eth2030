@@ -15,9 +15,10 @@ function workTitle(title: string) {
 
 export default function OpenWork({ phases, total }: ReturnType<typeof openWorkByUpgrade>) {
   if (!phases.length) return null;
+  const tabs = phases.map(({ name }) => (name.length > 2 ? '2fr' : '1fr')).join(' ');
   return (
     <section id="open-work" className={styles.work}>
-      <fieldset className={styles.phases} style={{ '--phase-count': phases.length } as CSSProperties}>
+      <fieldset className={styles.phases} style={{ '--tabs': tabs } as CSSProperties}>
         <legend className="sr-only">Show open tracker entries by upgrade</legend>
         <header>
           <div className={styles.title}>
@@ -65,8 +66,9 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
                         {workTitle(entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title)}
                       </span>
                       <span className={styles.meta}>
-                        <span>{roadmapLayer(entry)}</span>
+                        <span className={styles.layer}>{roadmapLayer(entry)}</span>
                         {roadmapStatusNames[entry.status]}
+                        <span className={styles.arrow} aria-hidden="true">↗</span>
                       </span>
                       <svg aria-hidden="true" viewBox="0 -135 180 270" preserveAspectRatio="none">
                         <path vectorEffect="non-scaling-stroke" d={path} />

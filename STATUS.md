@@ -1,3 +1,15 @@
+## Open work header and links (2026-12-22)
+
+Aligned the title and total, upgrade selector and roadmap link with the
+three four-column sections of the diagram. Each task now has a solid
+background, a link arrow and a cyan contact at the end of its trace.
+On smaller screens, the selector occupies its own row.
+
+The production build, eight unit tests and export checks passed. Chrome
+verified the header, all five upgrades and their connectors at 56 viewport
+widths in both themes. All 29 detail pages loaded. Keyboard, touch, reduced
+motion, filtering without JavaScript and accessibility checks passed.
+
 ## Open work diagram (2026-12-22)
 
 Replaced the homepage tile grid with a diagram centered on the ETH2030

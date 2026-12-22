@@ -297,3 +297,70 @@ func TestPublicRecoveryRequiresCUDAAndPair(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckRecursiveTwoLanesAndCancellation(t *testing.T) {
+	children := make([]Artifact, 16)
+	for i := range children {
+		children[i].Proof = []byte{byte(i)}
+	}
+	var seen [2][]byte
+	checker := func(lane int) func(context.Context, Artifact) error {
+		return func(ctx context.Context, a Artifact) error { seen[lane] = append(seen[lane], a.Proof[0]); return nil }
+	}
+	if err := checkRecursive(t.Context(), children, checker(0), checker(1)); err != nil {
+		t.Fatal(err)
+	}
+	for i := range children {
+		if seen[i%2][i/2] != byte(i) {
+			t.Fatal("incorrect lane or skipped proof", seen)
+		}
+	}
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	other := make(chan struct{})
+	stopped := make(chan struct{})
+	err := checkRecursive(ctx, children, func(ctx context.Context, a Artifact) error {
+		select {
+		case <-other:
+			return ErrRejected
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}, func(ctx context.Context, a Artifact) error {
+		close(other)
+		<-ctx.Done()
+		close(stopped)
+		return ctx.Err()
+	})
+	if !errors.Is(err, ErrRejected) {
+		t.Fatal(err)
+	}
+	select {
+	case <-stopped:
+	default:
+		t.Fatal("returned before sibling stopped")
+	}
+}
+
+func TestConcurrentRecursiveRejectsMalformedOrBlockedJob(t *testing.T) {
+	_, claims := corpus(t)
+	c := &Client{validationGate: make(chan struct{}, 1)}
+	c.validationGate <- struct{}{}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	input := []Artifact{{Claims: claims, Proof: []byte{1}}}
+	if err := c.validateInputs(ctx, claims, nil, input, true); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if err := c.validateInputs(ctx, claims, nil, make([]Artifact, 17), true); !errors.Is(err, ErrBounds) {
+		t.Fatal(err)
+	}
+	if err := c.validateInputs(ctx, claims, nil, []Artifact{{Claims: claims[:72], Proof: []byte{1}}}, true); !errors.Is(err, ErrRejected) {
+		t.Fatal("uncovered claim", err)
+	}
+	for _, a := range []Artifact{{Claims: claims}, {Claims: claims[:71], Proof: []byte{1}}, {Claims: claims, Proof: make([]byte, maxProof+1)}} {
+		if err := c.validateInputs(ctx, claims, nil, []Artifact{a}, true); !errors.Is(err, ErrRejected) {
+			t.Fatal(err)
+		}
+	}
+}

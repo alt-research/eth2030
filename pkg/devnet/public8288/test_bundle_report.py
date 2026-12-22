@@ -35,6 +35,23 @@ class ProofBinding(unittest.TestCase):
             with self.assertRaises(ValueError):
                 offer_timings(bad, data)
 
+    def test_extended_open_loop_charges_queueing(self):
+        from bundle_report import offer_timings
+        rows = [dict(leaf_us=[1, 2, 3, 4], root_us=5, service_us=4000000,
+                     offer_to_ready_s=5, bundle_sha256=str(i)) for i in range(8)]
+        data = dict(warm_us=10, preparation=rows, blocks=[dict(wait=10)]*8)
+        lines = ["three GPU readiness us 10"]
+        for i in range(8):
+            lines.extend([f"cold service us {i} 4000000", f"bundle GPU {i} [1, 2, 3, 4] 5 5", f"bundle {i} {i}"])
+        offer_timings(lines, data)
+        for bad in (lines[:-3], lines[:1]+lines[2:], lines+lines[1:2]):
+            with self.assertRaises(ValueError):
+                offer_timings(bad, data)
+        rows[-1]["offer_to_ready_s"] = 5.001
+        lines[-2] += ".001"
+        with self.assertRaisesRegex(ValueError, "late cold"):
+            offer_timings(lines, data)
+
     def test_candidate_and_persistence_binding(self):
         from bundle_report import execution_timings
         blocks = [dict(number=i, hash=str(i), producer=1+i%2) for i in range(4)]
@@ -42,6 +59,17 @@ class ProofBinding(unittest.TestCase):
         lines.extend(f"P0 staged block timing blockNumber={i} blockHash={i} persist_us=30" for i in range(4))
         lines.extend(["public bundle verification read_verify_us=500 fifo_us=0"]*4)
         self.assertEqual(execution_timings(lines, blocks, 1)["persist_us"], [30]*4)
+        install = "public bundle install lock_us=2 stage_us=12 journal_us=6 added=1008"
+        handoff = "public bundle handoff elapsed_us=20"
+        trace = [install, handoff]*4
+        report = execution_timings(lines+trace, blocks, 1)
+        self.assertEqual(report["install"][3]["added"], 1008)
+        self.assertEqual(report["fifo_us"], [0]*4)
+        for broken in (trace[:-1], trace[1:], trace+[install],
+                       [install.replace("1008", "1025")]+trace[1:],
+                       trace[:-1]+[handoff.replace("20", "19")]):
+            with self.assertRaises(ValueError):
+                execution_timings(lines+broken, blocks, 1)
         for bad in (lines[1:], lines[:-1], lines+[lines[2]], lines[:2]+lines[3:],
                     [lines[0].replace("kept=1024", "kept=512")]+lines[1:]):
             with self.assertRaises(ValueError):
@@ -62,15 +90,31 @@ class ProofBinding(unittest.TestCase):
             for i, directory in enumerate(dirs):
                 directory.mkdir()
                 row = dict(mode=i, source="EL", service=AGGREGATE_SPEED, cuda_worker=POLICY_WORKER,
-                           sha256=hashes, blocks=[dict(wait=10)], offsets=[1], genesis_time=3,
+                           sha256=hashes, blocks=[dict(wait=10, count=1024)]*4, offsets=[1, 5, 9, 13], genesis_time=3,
                            genesis_validators_root=i, signing=dict(validator_fingerprints=list(range(i*32, (i+1)*32))))
                 (directory/"summary.json").write_text(json.dumps(row))
             self.assertEqual([r["mode"] for r in pair(reversed(dirs))["runs"]], [0, 1])
-            for changed in (dict(mode=0), dict(source="other"), dict(sha256=dict(hashes, el="different")),
+            for changed in (dict(blocks=row["blocks"]*2, offsets=list(range(8))),
+                            dict(mode=0), dict(source="other"), dict(sha256=dict(hashes, el="different")),
                             dict(signing=dict(validator_fingerprints=list(range(31, 63))))):
                 (dirs[1]/"summary.json").write_text(json.dumps(dict(row, **changed)))
                 with self.assertRaises(ValueError):
                     pair(dirs)
+
+    def test_margins_use_slowest_observation_per_clock(self):
+        from bundle_report import margins
+        trial = dict(blocks=[dict(wait=11, peer_wait=12, aggregate_us=1),
+                             dict(wait=12, peer_wait=11, aggregate_us=45)],
+                     preparation=[dict(offer_to_ready_s=5), dict(offer_to_ready_s=4)],
+                     admissions_us=[[1, 2], [7_499_999, 3]])
+        self.assertEqual(margins(trial), dict(admission=1, preparation=0, builder=4_999_955,
+                                             dual=0, peer=0))
+        # Historical captures retain their original overrun.
+        trial["preparation"][0]["offer_to_ready_s"] = 5.25
+        self.assertEqual(margins(trial)["preparation"], -250_000)
+        for other in ([7_500_001, 1], [0, 1], [1], []):
+            with self.assertRaises(ValueError):
+                margins(dict(trial, admissions_us=[[1, 2], other]))
 
     def test_full_block_genesis_identity(self):
         import tempfile

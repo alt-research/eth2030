@@ -1,3 +1,4 @@
+import type { HighlightOptions } from './filterEntries';
 import qualification from '@/data/hegota-qualification.json';
 import officialScope from '@/data/official-glamsterdam.json';
 import { EIPS, type EipEntry, type ForkId, type Layer, type Status } from '@/data/eips';
@@ -17,13 +18,12 @@ export const hegotaGroupE = {
   ],
 };
 
-type RoadmapStage = {
+type RoadmapStage = HighlightOptions & {
   id: ForkId;
   name: string;
   glyph: string;
   heading: string;
   description: string;
-  examples?: string[];
 };
 
 export const roadmapStages: RoadmapStage[] = [
@@ -34,8 +34,9 @@ export const roadmapStages: RoadmapStage[] = [
   },
   {
     id: 'hegota', name: 'Hegotá', glyph: 'H*', heading: 'Open the protocol',
-    description: 'Improve inclusion and target six-second slots.',
-    examples: ['feature-quick-slots'],
+    description: 'Support Frame transactions and post-quantum key registration for validators and builders.',
+    // EIP-8081 (2026-12-11) supersedes the November Strawmap headliners.
+    highlightIds: ['eip-8141', 'feature-pq-registrations'],
   },
   {
     id: 'i', name: 'I*', glyph: 'I*', heading: 'The next foundations',
@@ -68,6 +69,8 @@ export function roadmapFork(entry: EipEntry): ForkId {
 }
 
 export function roadmapLayer(entry: EipEntry): Layer {
+  // EIP-8483 requests originate on the EL and are recorded on the CL.
+  if (entry.id === 'feature-pq-registrations') return 'cross';
   if (['feature-fast-payload-broadcast', 'feature-ethp2p-unification', 'eip-8077'].includes(entry.id)) return 'EL';
   return entry.layer;
 }

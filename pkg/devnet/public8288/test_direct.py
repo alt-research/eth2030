@@ -20,6 +20,15 @@ class FullBlockTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 choose_window(dict(enumerate(sequence, 4)), owners)
 
+    def test_extended_window_and_finality(self):
+        duties = dict(enumerate("abababababab", 4))
+        self.assertEqual(choose_window(duties, dict(a=1, b=2), 8), (4, [1, 2]*4))
+        blocks = [dict(number=i, slot=i, count=1024, wait=11) for i in range(8, 16)]
+        validate(blocks, 2, 8)
+        for bad, epoch in ((blocks[:4], 2), (blocks, 1), (blocks+[blocks[-1]], 3)):
+            with self.assertRaises(ValueError):
+                validate(bad, epoch, 8)
+
     def test_origin_stream_boundaries(self):
         self.assertEqual(prefix([b"x"]*64), b"PB01"+b"\0\0\0\1x"*64)
         for group in ([b"x"]*63, [b""]*64, [bytes((2 << 20)+1)]*64, [bytes(1 << 18)]*64):

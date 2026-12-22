@@ -17,6 +17,8 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"golang.org/x/sync/errgroup"
 )
 
 const (
@@ -39,14 +41,15 @@ var (
 // Config is explicit. Scope is the chain/fork identity chosen by the caller.
 // A cache directory is optional and must be local to this node.
 type Config struct {
-	Package, Python   string
-	Socket, Backend   string
-	Session           string
-	FreshPipeline     bool // Isolated PIP3 devnet control, never enabled implicitly.
-	SingleAttemptAGG3 bool // Paired proofs with an uncertain outcome cannot be replayed.
-	Generation        uint64
-	Region, Scope     [32]byte
-	CacheDir          string
+	Package, Python     string
+	Socket, Backend     string
+	Session             string
+	ConcurrentRecursive bool // Dedicated cold lane only. Never share these workers with an EL.
+	FreshPipeline       bool // Isolated PIP3 devnet control, never enabled implicitly.
+	SingleAttemptAGG3   bool // Paired proofs with an uncertain outcome cannot be replayed.
+	Generation          uint64
+	Region, Scope       [32]byte
+	CacheDir            string
 }
 
 type Artifact struct{ Claims, Proof []byte }
@@ -55,12 +58,13 @@ type Stats struct {
 	LocalHit, RemoteHit, SmallCPU bool
 }
 type Client struct {
-	cfg       Config
-	prepMu    sync.Mutex
-	preparing *preparation
-	finals    int
-	gate      chan struct{}
-	local     *Verifier
+	cfg            Config
+	prepMu         sync.Mutex
+	preparing      *preparation
+	finals         int
+	gate           chan struct{}
+	validationGate chan struct{}
+	local          *Verifier
 	// Session builds can cancel a native check when forkchoice changes.
 	// Keep that process and its queue away from admission and import.
 	admission, proofCheck *worker
@@ -112,7 +116,7 @@ func ValidSession(mode string) bool {
 }
 
 func New(cfg Config) (*Client, error) {
-	if cfg.FreshPipeline && cfg.Session != "pip3" || !ValidSession(cfg.Session) || cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
+	if cfg.ConcurrentRecursive && (cfg.Session == "" || cfg.Backend != "cuda" || !cfg.SingleAttemptAGG3) || cfg.FreshPipeline && cfg.Session != "pip3" || !ValidSession(cfg.Session) || cfg.Socket == "" || cfg.Scope == [32]byte{} || cfg.Generation == 0 ||
 		(cfg.Backend != "metal" && cfg.Backend != "cuda" && cfg.Backend != "cpu") {
 		return nil, fmt.Errorf("%w: incomplete v6 route", ErrUnavailable)
 	}
@@ -128,6 +132,9 @@ func New(cfg Config) (*Client, error) {
 	}
 	small := worker{lib: local.worker.lib, python: local.worker.python, gate: make(chan struct{}, 1)}
 	c := &Client{cfg: cfg, gate: make(chan struct{}, 1), local: local, small: small}
+	if cfg.ConcurrentRecursive {
+		c.validationGate = make(chan struct{}, 1)
+	}
 	if cfg.Session != "" {
 		lane := func() *worker {
 			return &worker{lib: local.worker.lib, python: local.worker.python, gate: make(chan struct{}, 1)}
@@ -205,6 +212,13 @@ func (w *worker) verify(ctx context.Context, a Artifact) error {
 // validate all material before any cache lookup. A new signature for the
 // same claim never inherits the verdict on its predecessor.
 func (c *Client) validate(ctx context.Context, output, records []byte, children []Artifact) error {
+	return c.validateInputs(ctx, output, records, children, false)
+}
+
+// Only dedicated proof-only clients may validate ahead of the transport.
+// Each child is still checked locally on its original statement. No verdict
+// survives the call and returned roots always pass the independent verifier.
+func (c *Client) validateInputs(ctx context.Context, output, records []byte, children []Artifact, parallel bool) error {
 	n := len(records) / recordSize
 	if n > maxRows || len(output) > maxRows*claimSize || len(children) > 16 || len(children) > 0 && n > 256 {
 		return ErrBounds
@@ -224,7 +238,11 @@ func (c *Client) validate(ctx context.Context, output, records []byte, children 
 		if n > maxRows {
 			return ErrBounds
 		}
-		if err := c.local.Verify(ctx, a); err != nil {
+		if parallel {
+			if len(a.Proof) == 0 || len(a.Proof) > maxProof || !canonical(a.Claims) {
+				return ErrRejected
+			}
+		} else if err := c.local.Verify(ctx, a); err != nil {
 			return err
 		}
 		for i := 0; i < len(a.Claims); i += claimSize {
@@ -236,7 +254,37 @@ func (c *Client) validate(ctx context.Context, output, records []byte, children 
 			return ErrRejected
 		}
 	}
+	if parallel {
+		if len(records) != 0 || len(children) == 0 || c.validationGate == nil {
+			return ErrRejected
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case c.validationGate <- struct{}{}:
+		}
+		defer func() { <-c.validationGate }()
+		return checkRecursive(ctx, children, c.admission.verify, c.proofCheck.verify)
+	}
 	return c.checkRecords(ctx, records)
+}
+
+func checkRecursive(ctx context.Context, children []Artifact, first, second func(context.Context, Artifact) error) error {
+	group, job := errgroup.WithContext(ctx)
+	for lane, verify := range []func(context.Context, Artifact) error{first, second} {
+		group.Go(func() error {
+			for i := lane; i < len(children); i += 2 {
+				if err := job.Err(); err != nil {
+					return err
+				}
+				if err := verify(job, children[i]); err != nil {
+					return err
+				}
+			}
+			return nil
+		})
+	}
+	return group.Wait()
 }
 
 // Only the previous admitted snapshot is retained, keyed by the full signed
@@ -400,17 +448,28 @@ func (c *Client) prove(ctx context.Context, output, records []byte, children []A
 		t.wait = time.Since(t.start)
 		defer func() { c.prepMu.Lock(); c.finals--; c.prepMu.Unlock() }()
 	}
+	overlap := c.cfg.ConcurrentRecursive && !recovery && len(records) == 0 && len(children) > 0
+	if overlap {
+		start := time.Now()
+		err = c.validateInputs(ctx, output, nil, children, true)
+		t.validate = time.Since(start)
+		if err != nil {
+			return nil, stats, err
+		}
+	}
 	start := time.Now()
 	if err := c.acquire(ctx); err != nil {
 		return nil, stats, err
 	}
 	defer c.release()
 	t.gate = time.Since(start)
-	start = time.Now()
-	err = c.validate(ctx, output, records, children)
-	t.validate = time.Since(start)
-	if err != nil {
-		return nil, stats, err
+	if !overlap {
+		start = time.Now()
+		err = c.validate(ctx, output, records, children)
+		t.validate = time.Since(start)
+		if err != nil {
+			return nil, stats, err
+		}
 	}
 	if !recovery {
 		start = time.Now()
@@ -552,9 +611,12 @@ func (c *Client) VerifyPrepared(ctx context.Context, a Artifact) error {
 	return c.local.Verify(ctx, a)
 }
 
-// ReadyForAggregation warms only the local worker used by a proof-only
-// partner. It does not start admission and block verification processes.
+// ReadyForAggregation warms the local workers used by a proof-only
+// partner. Dedicated concurrent lanes check two independent input workers.
 func (c *Client) ReadyForAggregation(ctx context.Context) error {
+	if c.cfg.ConcurrentRecursive {
+		return readyWorkers(ctx, &c.local.worker, c.admission, c.proofCheck)
+	}
 	return readyWorkers(ctx, &c.local.worker)
 }
 

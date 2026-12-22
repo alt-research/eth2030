@@ -8,7 +8,7 @@ import re
 import ssl
 from pathlib import Path
 
-from cuda_service import AGGREGATE_SPEED, POLICY_WORKER, bundle_hashes
+from cuda_service import AGGREGATE_SPEED, T4_WORKER, WORKER_BUNDLES, bundle_hashes
 
 
 def require(ok, message):
@@ -46,7 +46,11 @@ def fingerprint(value):
 def validate(policy):
     keys = "revision service lanes silver_gpu limits tenants revoked retired_regions"
     if isinstance(policy, dict) and "cuda_worker" in policy:
-        require(policy["cuda_worker"] == POLICY_WORKER, "unknown CUDA worker")
+        worker = policy["cuda_worker"]
+        require(isinstance(worker, str) and worker in WORKER_BUNDLES, "unknown CUDA worker")
+        if worker == T4_WORKER:
+            require(policy.get("lanes") == [0, 1] and policy.get("silver_gpu") == 3,
+                    "T4 requires lanes 0 and 1, direct GPU 2 and reserved Silver GPU 3")
         keys += " cuda_worker"
     fields(policy, keys)
     require(policy["service"] == AGGREGATE_SPEED, "wrong service revision")

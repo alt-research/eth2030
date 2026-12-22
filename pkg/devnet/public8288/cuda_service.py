@@ -33,12 +33,23 @@ POLICY_HASHES = {
 }
 
 
+# RC3 uses the separately replayed T4 worker with the same v6 guest.
+T4_WORKER = "dc7d0f0c0d5c1984dafefcc6d301f204c855c349"
+T4_HASHES = {
+    "leanvm-profiles": "22e0be89880802be2f3cea09c198e264517125308ae5deab4e7bb4ec3fd569f9",
+    "leanvm-sidecar": "16034147da5fac5c02071d041b82a442e967894c7a31ca9ebcaa135a5d350b87",
+    "profile-prover": "8bf5d921164b5fa12de0d572d848698b8424b7b2fbc721e643d0b3127350d06f",
+    "cuda-qualified.json": "87de1414fc741c6c483f7805fb3e8884e71669a723dd6285fd3c0507753ab62f"
+}
+WORKER_BUNDLES = {POLICY_WORKER: POLICY_HASHES, T4_WORKER: T4_HASHES}
+
+
 def bundle_hashes(service, worker=None):
     if worker is None:
         return BUNDLES[service]
-    if worker != POLICY_WORKER or service != AGGREGATE_SPEED:
+    if service != AGGREGATE_SPEED or not isinstance(worker, str) or worker not in WORKER_BUNDLES:
         raise ValueError("unknown experimental CUDA worker")
-    return POLICY_HASHES
+    return WORKER_BUNDLES[worker]
 
 
 def service_revision(value, cuda):
@@ -74,7 +85,7 @@ def validate_sessions(sessions, control):
 
 def validate_capture(meta):
     backend = meta.get("backend", "metal")
-    if "cuda_worker" in meta and (backend != "cuda" or meta["cuda_worker"] != POLICY_WORKER):
+    if "cuda_worker" in meta and (backend != "cuda" or meta["cuda_worker"] is None):
         raise ValueError("wrong worker or backend")
     if backend == "metal":
         if meta["service"] != Path(__file__).with_name("silver-service.txt").read_text().strip():

@@ -314,6 +314,8 @@ type TxPool struct {
 	mode5Persist   func([]dependency8288.StoredWrapper) error
 	staging        bool // Private admission candidates cannot publish pool metrics.
 	headGeneration uint64
+	publicHead     *types.Hash
+	stageIndex     *bundleIndex
 	config         Config
 	frameConfig    *config.ChainConfig
 	frameTime      uint64
@@ -361,7 +363,10 @@ func (pool *TxPool) RecordBlock(header *types.Header, txs []*types.Transaction) 
 		return
 	}
 	pool.mu.Lock()
-	pool.headGeneration++
+	if pool.publicHead == nil || *pool.publicHead != header.Hash() {
+		pool.publicHead = nil
+		pool.headGeneration++
+	}
 	if pool.updateHeadFeesLocked(header) {
 		pool.revalidateFrames8141()
 	}
@@ -412,6 +417,10 @@ func (pool *TxPool) updateHeadFeesLocked(header *types.Header) bool {
 func (pool *TxPool) SetForkRules(cfg *config.ChainConfig, time uint64) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.setForkRulesLocked(cfg, time)
+}
+func (pool *TxPool) setForkRulesLocked(cfg *config.ChainConfig, time uint64) {
+	pool.publicHead = nil
 	pool.headGeneration++
 	pool.frameConfig, pool.frameTime = cfg, time
 	pool.config.IsPrague = cfg.IsPrague(time)
@@ -1471,8 +1480,38 @@ func (pool *TxPool) QueuedCount() int {
 func (pool *TxPool) Reset(stateReader StateReader, heads ...*types.Header) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.publicHead = nil
 	pool.headGeneration++
+	pool.resetLocked(stateReader, heads...)
+}
 
+// RefreshForkchoice is shared by sync completion and Engine FCU. A public
+// head binds immutable state, fees and fork rules. Refresh them atomically
+// once, even if a second FCU requests a payload on the same parent.
+func (pool *TxPool) RefreshForkchoice(cfg *config.ChainConfig, reader StateReader, head *types.Header) {
+	if head == nil {
+		pool.Reset(reader)
+		return
+	}
+	if !cfg.IsPublic8288() {
+		pool.SetForkRules(cfg, head.Time)
+		pool.Reset(reader, head)
+		return
+	}
+	hash := head.Hash()
+	pool.mu.Lock()
+	defer pool.mu.Unlock()
+	if pool.frameConfig == cfg && pool.publicHead != nil && *pool.publicHead == hash {
+		return
+	}
+	pool.setForkRulesLocked(cfg, head.Time)
+	pool.resetLocked(reader, head)
+	if hash != (types.Hash{}) && corestate.ReadError(reader) == nil {
+		pool.publicHead = &hash
+	}
+}
+
+func (pool *TxPool) resetLocked(stateReader StateReader, heads ...*types.Header) {
 	pool.state = stateReader
 	if len(heads) > 0 {
 		pool.updateHeadFeesLocked(heads[0])
@@ -1866,6 +1905,7 @@ func (pool *TxPool) evictLowest(baseFee *big.Int) int {
 func (pool *TxPool) SetBaseFee(baseFee *big.Int) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.publicHead = nil
 
 	txpoolLog.Debug("basefee_update",
 		"event", "basefee_update",
@@ -2040,6 +2080,7 @@ func CalldataFloorGas(data []byte, isCreate bool, isGlamsterdan bool, al types.A
 func (pool *TxPool) SetBlobBaseFee(blobBaseFee *big.Int) {
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
+	pool.publicHead = nil
 	pool.blobBaseFee = new(big.Int).Set(blobBaseFee)
 	pool.revalidateFrames8141()
 }

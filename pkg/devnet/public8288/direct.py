@@ -1,4 +1,4 @@
-"""Four live public inventories. Include queueing and proving in first-send latency."""
+"""Four or eight live public inventories. Include queueing and proving in first-send latency."""
 import base64
 import hashlib
 import json
@@ -77,16 +77,18 @@ def audit(base, keys, rows, observed, rpc, bodies, get):
     return result
 
 
-def choose_window(duties, owners):
-    """Prefer alternating producers, then the earliest mixed four-slot window."""
+def choose_window(duties, owners, count=4):
+    """Prefer alternating producers, then the earliest mixed window."""
+    if count not in (4, 8):
+        raise ValueError("unsupported inventory count")
     options = []
-    for slot in range(4, 13):
-        nodes = [owners.get(duties.get(k)) for k in range(slot, slot+4)]
+    for slot in range(4, 17-count):
+        nodes = [owners.get(duties.get(k)) for k in range(slot, slot+count)]
         if set(nodes) == {1, 2}:
             changes = sum(a != b for a, b in zip(nodes, nodes[1:]))
             options.append((-changes, slot, nodes))
     if not options:
-        raise ValueError("no four-slot window with both proposers")
+        raise ValueError("no complete window with both proposers")
     return min(options)[1:]
 
 
@@ -95,7 +97,7 @@ def reconcile(root, blocks, genesis, observed, sent, schedule):
     beacons = [(root/f"bn{i}.log").read_text().splitlines() for i in (1, 2)]
     for lines in logs:
         admissions = records(lines, "public bundle admission")
-        if len(admissions) != 4 or any(a.get("result") != "ok" for a in admissions):
+        if len(admissions) != len(blocks) or any(a.get("result") != "ok" for a in admissions):
             raise ValueError("incomplete bundle admission")
         if any("P1 optional proof unavailable" in x or "p0dep admission retry exhausted" in x for x in lines):
             raise ValueError("missed scheduling deadline or exhausted peer retry")
@@ -117,8 +119,8 @@ def reconcile(root, blocks, genesis, observed, sent, schedule):
     return [[int(r["elapsed_us"]) for r in records(lines, "public bundle admission")] for lines in logs]
 
 
-def validate(blocks, epoch):
-    if (len(blocks) != 4 or any(b["count"] != 1024 or not 0 <= b["wait"] <= 12
+def validate(blocks, epoch, count=4):
+    if (count not in (4, 8) or len(blocks) != count or any(b["count"] != 1024 or not 0 <= b["wait"] <= 12
                                or b["slot"] >= epoch*8 for b in blocks)
             or any(b["slot"] != a["slot"]+1 or b["number"] != a["number"]+1
                    for a, b in zip(blocks, blocks[1:]))):
@@ -128,10 +130,13 @@ def validate(blocks, epoch):
 def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus, flags, third, groups=None):
     def flag(s):
         return flags[flags.index("--public8288."+s)+1]
+    count = len(keys)//1024
+    if len(keys) not in (4096, 8192) or count == 8 and not groups:
+        raise ValueError("unsupported direct inventory")
     public = b"".join(keys)
     evidence.update(users=len(keys), public_keys=public.hex())
     (root/"setup.json").write_text(json.dumps(evidence, indent=2))
-    headers = [prefix(groups[i:i+64]) for i in range(0, 256, 64)] if groups else []
+    headers = [prefix(groups[i:i+64]) for i in range(0, count*64, 64)] if groups else []
     start = time.monotonic() + genesis-time.time()
     rows, observed, received, sent = [], {}, set(), {}
     offer_times, preparation = {}, []
@@ -139,7 +144,7 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
 
     def monitor():
         n = 1
-        while not stopped.is_set() and time.monotonic() < start+first*4+19:
+        while not stopped.is_set() and time.monotonic() < start+(first+count)*4+3:
             a = rpc(1, "eth_getBlockByNumber", hex(n), False)
             b = rpc(2, "eth_getBlockByNumber", hex(n), False) if a else None
             if not b:
@@ -155,7 +160,7 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
                 received.update(ids)
                 observed[n] = a["hash"], ids, max(now-sent[x] for x in ids)
                 print("both ELs", n, len(ids), observed[n][2], flush=True)
-                if len(received) == 4096:
+                if len(received) == len(keys):
                     return
             n += 1
         raise TimeoutError(("live inclusion", len(received)))
@@ -174,11 +179,11 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
         owners = {p.name.lower(): i for i in (1, 2) for p in (root/f"vc{i}/validators").glob("0x*")}
         duties = {int(row["slot"]): row["pubkey"].lower() for epoch in (0, 1)
                   for row in get(1, "validator/duties/proposer/"+str(epoch))}
-        first, schedule = choose_window(duties, owners)
+        first, schedule = choose_window(duties, owners, count)
         print("target slot", first, "producers", schedule, flush=True)
         # The workload is open-loop. Charge queued jobs from their scheduled
         # offer even when the previous response is still being transmitted.
-        offsets = [(first-3+i)*4+2.5 for i in range(4)]
+        offsets = [(first-3+i)*4+2.5 for i in range(count)]
         pending = []
         proofs = [Future() for _ in offsets]
         for proof in proofs:
@@ -199,7 +204,8 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
             job = json.loads(proc.stdout.readline())
             blob = base64.b64decode(job["Bundle"], validate=True)
             elapsed = time.monotonic()-t
-            preparation.append(dict(leaf_us=job["LeafUS"], root_us=job["RootUS"], offer_to_ready_s=elapsed,
+            print("cold service us", i, job["ServiceUS"], flush=True)
+            preparation.append(dict(service_us=job["ServiceUS"], leaf_us=job["LeafUS"], root_us=job["RootUS"], offer_to_ready_s=elapsed,
                                     bundle_sha256=hashlib.sha256(blob).hexdigest()))
             print("bundle GPU", i, job["LeafUS"], job["RootUS"], elapsed, flush=True)
             for ids in job["IDs"]:
@@ -223,7 +229,7 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
         for task in pending:
             task.result()
         watch.result()
-        if proc.wait(timeout=5) or len(sent) != 4096 or received != set(sent):
+        if proc.wait(timeout=5) or len(sent) != len(keys) or received != set(sent):
             raise ValueError("incomplete direct run")
     checkpoints = []
     while time.monotonic() < start+178:
@@ -238,7 +244,7 @@ def exercise(base, root, genesis, keys, rpc, bodies, get, head, evidence, corpus
     else:
         raise TimeoutError("Lighthouse finality")
     blocks = audit(base, public, rows, observed, rpc, bodies, get)
-    validate(blocks, checkpoints[-1]["epoch"])
+    validate(blocks, checkpoints[-1]["epoch"], count)
     if blocks[0]["slot"] != first:
         raise ValueError("unexpected inclusion slot")
     admissions = reconcile(root, blocks, genesis, observed, offer_times, schedule)

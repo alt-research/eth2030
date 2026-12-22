@@ -27,10 +27,19 @@ test('upgrade highlights prefer headliners without reordering the full tracker',
 
 test('highlights keep examples in scope, skip duplicates and cap the preview at four', () => {
   const entries = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, strawmap: { headliner: id === 'd' } }));
-  const ids = (examples) => upgradeHighlights(entries, examples).map((entry) => entry.id);
+  const ids = (examples) => upgradeHighlights(entries, { examples }).map((entry) => entry.id);
   assert.deepEqual(ids(['absent', 'd']), ['d', 'a']);
   assert.deepEqual(ids(['c', 'b', 'c']), ['d', 'c', 'b']);
   assert.deepEqual(ids(['b', 'a', 'e', 'c']), ['d', 'b', 'a', 'e']);
+});
+
+test('explicit Hegotá highlights never backfill from declined Strawmap proposals', () => {
+  const entries = EIPS.filter((entry) => entry.fork === 'hegota' && entry.strawmap);
+  const highlightIds = ['eip-8141', 'feature-pq-registrations'];
+  const preview = (items) => upgradeHighlights(items, { highlightIds }).map((entry) => entry.id);
+  assert.deepEqual(preview(entries), highlightIds);
+  assert.deepEqual(preview(entries.filter((entry) => entry.id !== 'eip-8141')), ['feature-pq-registrations']);
+  assert.deepEqual(preview(entries.filter((entry) => !highlightIds.includes(entry.id))), []);
 });
 
 test('open work keeps the chart order and placement, excluding completed entries and empty upgrades', () => {

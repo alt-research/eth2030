@@ -19,6 +19,7 @@ from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
 SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
 WORKER = "2554692b7a5804e6b3c32a7a69dcd0b0398972b9"
 CANDIDATE = "dc7d0f0c0d5c1984dafefcc6d301f204c855c349"
+STAGED_FLEET = "87f76c4264134572bc065774790a1100b4c55a2105769ff91146bfd17fd5c1ef"
 DONOR = "2c5a2af0d69f66d025ee824c581af7a2c27485dd"
 SILVER = "4dba2746f36bbc3bc5bfd81e6f79e11b187a89ad06a6ccda3a541adda73d9fb6"
 
@@ -253,6 +254,48 @@ def registered(stack, args, lab, tls, device, region, cl):
     raise RuntimeError("registered coordinator unavailable")
 
 
+def load_staged(path):
+    # Execute only the reviewed adapter bytes. Keep the original client, pins
+    # and service modules in the control checkout.
+    from types import ModuleType
+    code = path.read_bytes()
+    require(digest(code) == STAGED_FLEET, "unexpected staged fleet adapter")
+    module = ModuleType("staged_fleet")
+    exec(compile(code, str(path), "exec"), module.__dict__)
+    return module
+
+
+def staged_round(fleet, clients, records, prefixes, deadline, root_device=3):
+    """Start empty every round. Count all leaf work, including work before final selection."""
+    start = time.monotonic()
+    # The fleet sends the root to its last group. Rotate whole device groups
+    # and map telemetry back to physical ordinals before recording the trial.
+    order = [i for i in range(4) if i != root_device] + [root_device]
+    candidate = fleet.V6Candidate([clients[i] for i in order])
+    leaves, stages = [], []
+    done = 0
+    for count in prefixes:
+        stats = candidate.prepare(records[:count*256*5718], deadline)
+        require(stats["reused"] == done and stats["computed"] == list(range(done, count)),
+                "unexpected preparation coverage")
+        leaves.extend(stats["leaves"])
+        stages.append(stats["leaf_s"])
+        done = count
+    selected = time.monotonic()
+    proof, final = candidate.finish(records, deadline)
+    end = time.monotonic()
+    require(final["reused"] == done and final["computed"] == list(range(done, 16)),
+            "unexpected final coverage")
+    leaves.extend(final["leaves"])
+    require(len(leaves) == 16 and all(l["trees"] > 0 for l in leaves) and final["root_trees"] > 0,
+            "missing fresh CUDA work")
+    physical = [dict(leaf, device=order[leaf["device"]]) for leaf in leaves]
+    return proof, dict(leaves=physical, root_device=root_device, root_trees=final["root_trees"], return_s=end-start,
+                       leaf_s=end-start-final["root_s"], root_s=final["root_s"],
+                       prepared=done, stages_s=stages, preparation_s=selected-start,
+                       final_s=end-selected, final_leaf_s=final["leaf_s"])
+
+
 def exercise(args, api, fleet, lab, root, inputs):
     mixed = args.layout == "mixed"
     result, silver = [], []
@@ -310,7 +353,11 @@ def exercise(args, api, fleet, lab, root, inputs):
                 records = inputs[:n*api.ROW]
                 if mixed and job.done():
                     job.result()
-                proof, sample = fleet.aggregate(clients, records, time.monotonic()+30)
+                if args.staged_client:
+                    device = args.root_order[trial % len(args.root_order)]
+                    proof, sample = staged_round(fleet, clients, records, args.prefixes, time.monotonic()+30, device)
+                else:
+                    proof, sample = fleet.aggregate(clients, records, time.monotonic()+30)
                 start = time.monotonic()
                 statement = api.claims(records, args.profile)
                 if verify:
@@ -368,7 +415,16 @@ def main():
                    help="opt in to the separate v6 worker and its CPU placement")
     p.add_argument("--checks", type=int, default=1)
     p.add_argument("--threads", type=int, default=0)
+    p.add_argument("--staged-client", type=Path, help="explicit experimental cuda_fleet.py for registered EL trials")
+    p.add_argument("--prefixes", type=int, nargs="+", help="cumulative whole leaves prepared before final selection")
+    p.add_argument("--root-order", type=int, choices=range(4), nargs="+",
+                   help="repeat this physical device sequence for staged roots")
     args = p.parse_args()
+    if args.staged_client or args.prefixes or args.root_order:
+        require(args.staged_client and args.registered and args.calibrated_4096 and args.prefixes
+                and sorted(set(args.prefixes)) == args.prefixes and 1 <= min(args.prefixes) <= max(args.prefixes) <= 16,
+                "staging requires registered 4096 replay with increasing leaf counts in 1..16")
+    args.root_order = args.root_order or [3]
     args.plan = None
     if args.candidate:
         require(args.layout == "el" and args.profile == "6" and args.resident and not args.tune_from,
@@ -403,7 +459,8 @@ def main():
     identity = dict(devices=devices, service=SERVICE, worker=revision, inventory=inventory)
     sources = {}
     if args.tune_from or args.plan:
-        require(args.profile == "6" and args.pack == "auto", "tuning requires automatic v6")
+        require(args.profile == "6" and (args.pack == "auto" or (args.candidate and args.sizes == [4096])),
+                "only isolated v6 candidate comparisons can override packing")
         args.baseline = t4_policy.reference()
         require(fingerprint(Path(client.__file__)) == args.baseline["client_sha256"]
                 and fingerprint(Path(cuda_fleet.__file__)) == args.baseline["fleet_sha256"], "wrong P1 client")
@@ -418,6 +475,9 @@ def main():
     inputs = (home/"records/5718/batch-4096").read_bytes()
     require(len(inputs) == 4096*5718 and len(set(inputs[i:i+72] for i in range(0,len(inputs),5718))) == 4096,
             "expected 4096 distinct public records")
+    if args.staged_client:
+        cuda_fleet = load_staged(args.staged_client)
+        identity.update(staged_fleet_sha256=STAGED_FLEET, prefixes=args.prefixes, root_order=args.root_order)
     result, silver, telemetry = observed(args, client, cuda_fleet, lab, root, inputs)
     require(devices == host(), "changed GPU mapping")
     require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")

@@ -3361,3 +3361,7 @@ rule, frozen oracle, expected root or prover setting changes.
 ## PR 222 Linux qualification
 
 [Standalone RC3 sender](docs/reviews/pr-222/STATUS.md) passed the default, race, native PQ and Hegota acceptance suites. The prior qualification is preserved with the review.
+
+## PR 223 Linux qualification
+
+[Two-slot RC3 sender and paired Builder](docs/reviews/pr-223/STATUS.md) passed the default, race, native PQ and Hegota acceptance suites. The prior qualification is preserved with the review.

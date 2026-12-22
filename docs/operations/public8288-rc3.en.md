@@ -1,8 +1,8 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
-**For a continuously running network, follow [the RC3 operator commands](public8288-rc3-operator.en.md) after Sections 1–4.** Section 5 is a finite qualification workload. It shuts down the ELs, BNs and VCs on exit. The persistent deployment uses the same pinned binaries and two paired GPU lanes. It has its own genesis, funding, signing history and service lifecycle.
+**Use the [RC3 operator guide](public8288-rc3-operator.en.md) for a persistent network.** Provision new hosts with Sections 1–4. For a running network, keep the existing deployment in place. Section 5 is a finite qualification workload. It shuts down the ELs, BNs and VCs on exit. The persistent deployment uses the same pinned binaries and two paired GPU lanes. It has its own genesis, funding, signing history and service lifecycle.
 
-Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. The operators reported successful live recovery and Mode 1 admission timeouts on two client machines. Full-block qualification remains open. Commission the network with public access closed until the external checks and release approval are complete.
+Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). Use the [private copy instructions](#copy-the-private-rc3-files) after verifying the source tags. The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. The operators reported successful live recovery and Mode 1 admission timeouts on two client machines. Full-block qualification remains open. Commission the network with public access closed until the external checks and release approval are complete.
 
 ## Release tags after the merges
 
@@ -18,9 +18,9 @@ Use `public8288-v6-20261222-rc3` as `$RC`. The table lists the source commits fo
 | CPU controls and comparison v7 build | leanVM-gpu | `$RC-base-worker` | `2554692b7` |
 | Separate Silver fleet and tools | leanVM-gpu | `$RC-silver-fleet`, `$RC-silver-tools` | `f24687517`, `bab9747ea` |
 
-[eth2030 #217](https://github.com/alt-research/eth2030/pull/217) merged into `master` at `c56bf9c6c`. Its `pkg` tree matches the RC3 runtime. The harness records the exact EL commit, so use the detached runtime checkout for both the recovery receipt and the trial.
+[eth2030 #217](https://github.com/alt-research/eth2030/pull/217) merged into `master` at `c56bf9c6c`. The documentation merge [#218](https://github.com/alt-research/eth2030/pull/218) at `f739798f3` also preserves the RC3 `pkg` tree. The harness records the exact EL commit, so use the detached runtime checkout for both the recovery receipt and the trial.
 
-[leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28) merged the v6 worker into `gpu-agg` at `52bda0495`. That commit lacks the earlier coordinator, Silver device checks and scheduler changes. [GPU PR #29](https://github.com/alt-research/leanVM-gpu/pull/29) combines both histories. The [rebuild procedure](#rebuild-the-archive-from-the-combined-source) below accepts the tested source or its identical merge tree. See [reproduction evidence](../reviews/rc3-source/STATUS.md).
+[leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28) merged the v6 worker into `gpu-agg` at `52bda0495`. That commit lacks the earlier coordinator, Silver device checks and scheduler changes. [GPU PR #29](https://github.com/alt-research/leanVM-gpu/pull/29) merged at `2bf7bfce4` and combines both histories. Its tree matches the tested build source. The [rebuild procedure](#rebuild-the-archive-from-the-combined-source) below accepts the tested source or its identical merge tree. See [reproduction evidence](../reviews/rc3-source/STATUS.md).
 
 **Keep the release identities in the table.** The build checkout produces the archive. The client checkout supplies the Revision 3 Python client and its Git tree to `run.py`. Leave `$SERVICE` at the tagged coordinator even when rebuilding. The original RC3 binaries, registry and signed workload checks still apply.
 
@@ -103,11 +103,47 @@ cd "$SRC/eth2030"
 
 ## 2. Stage the exact private runtime
 
-Use the existing verified archive or rebuild it once on the GPU build host. The operator keeps the original `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` under `$HOME/p0-t4/public8288-v6-20261222-rc3/` there. The public release contains only the inventory. GitHub source archives omit the private runtime and Git objects needed to build it.
+### Copy the private RC3 files
+
+**Copy the runtime archive for both deployment types.** Only the finite rehearsal needs the client corpus and its checksum file. The release operator has staged the tested archive, `groups.jsonl` and `SHA256SUMS` together in `$HOME/p0-t4/public8288-v6-20261222-rc3/handoff/` on the source T4 host. These three files are private. Copy only the files listed below. Keep the preparation grants, keys, signer state and intermediate files on the source machine.
+
+The [verification record](../reviews/rc3-corpus/STATUS.md) covers all 2,048 Mode 1 groups and 32,768 distinct test users. The uncompressed JSONL file has **473,684,678 bytes**. Keep its exact order, encoding and final newline. The inventory's `historical_only.rc1_sha256` entry describes an older corpus.
+
+| File | SHA-256 |
+| --- | --- |
+| `groups.jsonl` | `30a0d9f7e81747913317a8b6bcbf22efece3c883d3896fb660598b30d21c30f6` |
+| `SHA256SUMS` | `d9e041e98c8eb9c9383b0c974093e02fb944d5eb8f2c09e80ace06738c06495d` |
+| `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` | `ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41` |
+
+Run the following block in the section 1 Bash shell on **each destination**. It assumes rsync, a writable `/srv/artifacts` and an SSH alias called `t4` for the authorized source account. If the new VMs lack direct access, have the operator stage the required files over a trusted channel and set `RC3_SOURCE` to that local directory instead. Use a fresh destination. Resume interrupted rsync commands in the same private staging directory. Keep the digest checks enabled.
+
+```bash
+export RC3_SOURCE="${RC3_SOURCE:-t4:p0-t4/$RC/handoff}"
+export HANDOFF="/srv/artifacts/$RC-handoff"
+export ARCHIVE_NAME="$RC-linux-amd64-t4.tar.gz"
+mkdir -p /srv/artifacts
+mkdir -m 700 "$HANDOFF"
+rsync -t --partial --progress "$RC3_SOURCE/$ARCHIVE_NAME" "$HANDOFF/"
+printf '%s  %s\n' ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41 "$HANDOFF/$ARCHIVE_NAME" | sha256sum -c -
+ln -T "$HANDOFF/$ARCHIVE_NAME" "/srv/artifacts/$ARCHIVE_NAME"
+```
+
+For the finite rehearsal, run this additional block **on the client host only**. For a persistent network, skip to [archive installation](#install-the-archive-on-both-hosts). Verify the checksum file against the published digest before using it. The GPU host only needs the archive.
+
+```bash
+export GROUPS_SHA256=30a0d9f7e81747913317a8b6bcbf22efece3c883d3896fb660598b30d21c30f6
+rsync -t --partial --progress "$RC3_SOURCE/SHA256SUMS" "$HANDOFF/"
+printf '%s  %s\n' d9e041e98c8eb9c9383b0c974093e02fb944d5eb8f2c09e80ace06738c06495d "$HANDOFF/SHA256SUMS" | sha256sum -c -
+rsync -t --partial --progress "$RC3_SOURCE/groups.jsonl" "$HANDOFF/"
+(cd "$HANDOFF" && sha256sum --strict -c SHA256SUMS)
+test "$(wc -l < "$HANDOFF/groups.jsonl")" -eq 2048
+```
+
+Continue with [Install the archive on both hosts](#install-the-archive-on-both-hosts). The supplied corpus requires no preparation lanes on either destination. The rehearsal client still needs its own disposable tenant identities, verifier package and fresh Mode 0 input.
 
 ### Rebuild the archive from the combined source
 
-Skip this subsection if you already have the verified archive. Use an isolated Linux amd64 build account on matching hardware. The reference system used Ubuntu 24.04, a 32-vCPU Intel Xeon, Tesla T4, Ubuntu 620-server drivers, CUDA 12.8.93, Rust 1.100.1 with rustup LLVM tools, Python 3.12, GNU tar 1.35 and gzip 1.12. Keep the existing NVIDIA driver. The pinned CUDA source, CPU controls and v7 comparison build require the staged Git objects from section 1. Provide Cargo dependencies and network access to the pinned upstream v6 source or prepopulate the bare `target/protocols/sources.git` cache in the new worktree.
+Skip this subsection if you copied the archive. For a finite rehearsal, a rebuild still requires the client corpus from the private handoff. GitHub source archives omit the required Git objects. Use an isolated Linux amd64 build account on matching hardware. The reference system used Ubuntu 24.04, a 32-vCPU Intel Xeon, Tesla T4, Ubuntu 620-server drivers, CUDA 12.8.93, Rust 1.100.1 with rustup LLVM tools, Python 3.12, GNU tar 1.35 and gzip 1.12. Keep the existing NVIDIA driver. The pinned CUDA source, CPU controls and v7 comparison build require the staged Git objects from section 1. Provide Cargo dependencies and network access to the pinned upstream v6 source or prepopulate the bare `target/protocols/sources.git` cache in the new worktree.
 
 Rust records absolute source paths in these binaries. Use the build home required by the private recipe. It creates four exclusive staging directories, refuses existing paths and removes only its own temporary sources. Run one rebuild at a time on an idle machine. Do not build in a running deployment. A different compilation path or CPU can change the digest even when all proofs verify.
 
@@ -116,7 +152,7 @@ export GPU_SOURCE=a28d2add8baff7d910074c8464870bda77474070
 export GPU_BUILD="$SRC/rc3-build" OUT="$SRC/rc3-output"
 gpu_git() { git -C "$SRC/leanVM-gpu" "$@"; }
 gpu_git fetch --no-tags --depth=1 origin "$GPU_SOURCE"
-# To build the merged branch after PR 29 lands, set GPU_BUILD_REF=refs/heads/gpu-agg.
+export GPU_BUILD_REF=2bf7bfce48777e9b04fd0efe449550f38dd93799
 build_rev="$GPU_SOURCE"
 if test -n "${GPU_BUILD_REF:-}"; then
   gpu_git fetch --no-tags --depth=1 origin "$GPU_BUILD_REF"
@@ -141,7 +177,7 @@ The recipe builds the coordinator, Sidecar and v6 CUDA prover from the combined 
 
 ### Install the archive on both hosts
 
-Transfer the exact archive through a private channel to `/srv/artifacts/` on each host. Use `/srv/artifacts/public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` as the destination. Keep RC2 files and existing deployments intact.
+If you rebuilt the archive, transfer it through a private channel to `/srv/artifacts/` on each host. For a finite rehearsal only, set the three variables on the client from the first copy block, create the handoff directory, place a copy of the verified archive there and run the client-only copy block for the two remaining files. Use `/srv/artifacts/public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` as the destination. Keep RC2 files and existing deployments intact.
 
 The inventory digest is `7a857d5f29d8b7a53b6f7c31e187d59bcc79fb8409e91c28cbf3cb6c0f8b162b`. The private archive digest is `ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41`. Both use SHA-256. The next step checks the archive digest and all eleven extracted files before preparing the four-file policy bundle.
 
@@ -231,13 +267,23 @@ go test -mod=readonly -count=1 ./node -run Public8288
 (cd "$DEV" && python3 -B -m unittest discover)
 ```
 
-Create disposable mTLS identities only for this rehearsal. Keep client private keys and the admission directory on the client.
+**Existing deployments** keep their original identities, plan and admission state. Skip the rest of this section when restoring services.
+
+**New persistent networks** need operator-controlled credentials in `$RUN/tls/{alpha,beta,server}` with the same layout and server name (`aggregator.test`) as the plan expects. Keep client private keys and the admission directory on the client.
+
+**Private rehearsals only** can create disposable identities in a fresh run directory with this block.
 
 ```bash
 cd "$RUN"
 bash "$SERVICE/services/test-identity.sh" tls multi
 mv tls/client tls/alpha
 mv tls/client2 tls/beta
+```
+
+For either new deployment, generate the tenant plan once with the selected identities.
+
+```bash
+cd "$RUN"
 export S3_TENANT_PLAN="$RUN/plan" S3_TENANT_TLS="$RUN/tls"
 python3 - "$DEV/tenants.example.json" <<'PY'
 import hashlib, json, os, secrets, ssl, sys
@@ -348,25 +394,19 @@ PY
 
 ## 5. Check the short rehearsal
 
-**Skip this section for a persistent network.** Continue with [operator startup](public8288-rc3-operator.en.md#2-set-the-client-environment). No batch-count parameter keeps the test launcher alive. The signed qualification corpus is separate from live operator funding.
+**Skip this section for a persistent network.** Continue with [operator startup](public8288-rc3-operator.en.md#1-keep-the-infrastructure-running). No batch-count parameter keeps the test launcher alive. The signed qualification corpus is separate from live operator funding.
 
-Use a reviewed, immutable JSONL corpus of 2,048 ordered Mode 1 groups, each with 16 distinct signed users. Record the SHA-256 once and use exactly those bytes for all three trials. An operator who needs a new corpus can generate one in a **separate preparation environment** using the following commands. `groups-p4` expects two distinct CUDA sockets with region bytes `00 01 … 1f`, generation 1 and LIV3. The default alpha and beta grants do not authorize that region. Do not widen their grants to prepare fixtures.
+On the client host, copy the pinned Mode 1 corpus into the fresh run directory. The exclusive copy fails if a previous run already has a corpus. Verify the copied bytes before extracting the first 64 groups for recovery and the first 256 for full blocks. Preserve the full 2,048 groups for all three later trials. Keep the trial grants unchanged.
 
-```bash
-# Optional, on the isolated preparation host with PREP0 and PREP1 set
-cd "$EL/pkg"
-python3 -B "$DEV/users.py" "$BUILD" 32768 "$RUN/users.bin"
-"$BUILD/workload" groups-p4 "$BUILD/n.nupkg" "$PREP0" "$PREP1" 32768 \
-  < "$RUN/users.bin" > "$RUN/groups.jsonl"
-```
-
-On the client host place the approved corpus at `$RUN/groups.jsonl`. Set `GROUPS_SHA256` to the approved corpus digest supplied by the operator before extracting the recovery subset. Run live recovery against idle lanes. This command needs the Go toolchain and its module dependencies on the client host.
+Run live recovery against idle lanes with the Go toolchain and its dependencies available. The [offline verification instructions](../reviews/rc3-corpus/STATUS.md) describe how to repeat the complete CPU audit without contacting the service.
 
 ```bash
 cd "$EL/pkg"
+export GROUPS_SHA256=30a0d9f7e81747913317a8b6bcbf22efece3c883d3896fb660598b30d21c30f6
 export S3_MODE1_GROUPS="$RUN/groups.jsonl"
+( set -C; cat "/srv/artifacts/$RC-handoff/groups.jsonl" > "$S3_MODE1_GROUPS" )
 test "$(wc -l < "$S3_MODE1_GROUPS")" -eq 2048
-printf '%s  %s\n' "${GROUPS_SHA256:?set the approved corpus SHA-256}" "$S3_MODE1_GROUPS" > "$RUN/corpus.sha256"
+printf '%s  %s\n' "$GROUPS_SHA256" "$S3_MODE1_GROUPS" > "$RUN/corpus.sha256"
 sha256sum -c "$RUN/corpus.sha256"
 head -n 64 "$S3_MODE1_GROUPS" > "$RUN/recovery.jsonl"
 python3 -B "$DEV/tenant_recovery.py" "$S3_TENANT_PLAN" "$S3_TENANT_TLS" \
@@ -435,7 +475,7 @@ Require four consecutive 1,024-transaction blocks per mode, positive proof savin
 
 ## 6. Shutdown and next gate
 
-Only stop infrastructure dedicated to a finished rehearsal. Keep lanes 0 and 1, the tunnel and the four paired Sidecars running if the operator network depends on them. For a chain shutdown, follow [the controlled stop procedure](public8288-rc3-operator.en.md#6-controlled-stop).
+**Skip the shutdown commands below on any host serving a persistent network.** Only stop infrastructure dedicated to a finished rehearsal. Keep lanes 0 and 1, the tunnel and the four paired Sidecars running if the operator network depends on them. For a chain shutdown, follow [the controlled stop procedure](public8288-rc3-operator.en.md#6-controlled-stop).
 
 After the harness closes, preserve the evidence and credentials under restricted access. Stop the relays on the client host.
 

@@ -27,7 +27,7 @@ const current = readRecord('docs/reviews/remaining-20261123/CURRENT_STATE.json')
 const accounting = readRecord('docs/reviews/development-scope-20261124/CURRENT_STATE.json');
 const remaining = readRecord('site/src/data/remaining-work.json');
 const officialScope = readRecord('site/src/data/official-glamsterdam.json');
-const { EIPS } = await import('../src/data/eips.ts');
+const { EIPS, forkByName } = await import('../src/data/eips.ts');
 
 const crawlerRules = readFileSync(new URL('../out/robots.txt', import.meta.url), 'utf8');
 assert.match(crawlerRules, /^User-Agent: \*\r?\nAllow: \/$/im);
@@ -392,6 +392,13 @@ for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up
 for (const icon of ['arrow-right.svg', 'arrow-up-right.svg']) {
   assert.ok(existsSync(new URL(`../out/${icon}`, import.meta.url)), `Missing link icon ${icon}`);
 }
+const resources = roadmap.match(/<nav aria-label="Roadmap resources">(.*?)<\/nav>/s)?.[1] ?? '';
+const resourceLinks = [...resources.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+assert.equal(resourceLinks.length, 3, 'Missing roadmap resource link');
+for (const [, href, link] of resourceLinks) {
+  const arrow = link.match(/<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/s)?.[1] ?? '';
+  assert.match(arrow, /<rect\b.*?<g\b.*?<path\b.*?<path\b/s, `Missing fixed dot, shaft or tip for ${href}`);
+}
 assert.match(homepageHero, /href="\/roadmap\/"/);
 assert.match(pq, /stub rather than a real signature check/);
 assert.doesNotMatch(home + pq, /65\/65|26\/26 gaps|100% EF State Tests|Live on Sepolia &amp; Mainnet/);
@@ -411,16 +418,49 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const detailCard = roadmap.match(new RegExp(`<article[^>]*id="fork-${fork}"[^>]*>(.*?)</article>`, 's'))?.[1];
   assert.ok(homeCard && detailCard, `Missing rendered cards for ${fork}`);
   const entries = fork === 'glamsterdam' ? glamsterdamMapped : EIPS.filter(e => remappedFork(e) === fork && e.strawmap);
+  const disclosure = roadmap.match(new RegExp(`<details([^>]*)><summary>((?:(?!</summary>).)*)</summary><article id="fork-${fork}"`, 's'));
+  assert.ok(disclosure, `Missing disclosure for ${fork}`);
+  assert.doesNotMatch(disclosure[1], /\bopen\b/, `${fork} should start collapsed`);
+  const detailSummary = disclosure[2];
+  assert.ok(detailCard.includes(`href="#fork-${fork}"`), `Missing direct link for ${fork}`);
+  const detailLinks = [...detailCard.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
+  assert.deepEqual(detailLinks.sort(), entries.map(entry => entry.id).sort(), `Roadmap entry links differ from tracker for ${fork}`);
+  const highlights = roadmap.match(new RegExp(`<ul[^>]*data-highlights="${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1] ?? '';
+  const previews = [...highlights.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
+  assert.ok(previews.length >= Math.min(entries.length, 2) && previews.length <= 4, `Unexpected highlight count for ${fork}`);
+  assert.equal(new Set(previews).size, previews.length, `Repeated upgrade highlight for ${fork}`);
+  assert.ok(previews.every(id => detailLinks.includes(id)), `Highlight outside the scope of ${fork}`);
+  if (fork === 'hegota') {
+    assert.deepEqual(previews, ['eip-8141', 'feature-pq-registrations']);
+    assert.match(detailSummary, /Frame transactions and post-quantum key registration for validators and builders/);
+    assert.doesNotMatch(detailSummary, /FOCIL|inclusion lists|quick slots|six-second|6-sec/i);
+    assert.match(highlights, />Frame transactions<\/strong>/);
+    assert.match(highlights, />cross<\/span><strong>Post-quantum key registration<\/strong>/);
+  } else {
+    for (const headliner of entries.filter(entry => entry.strawmap?.headliner).slice(0, 4)) {
+      assert.ok(previews.includes(headliner.id), `Missing ${headliner.id} in ${fork} highlights`);
+    }
+  }
   const open = entries.filter(e => e.status !== 'complete');
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
+  const summaryText = detailSummary.replace(/<[^>]+>/g, '');
+  const scope = fork === 'glamsterdam' ? 'Official · EIP-7773' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
+  assert.ok(summaryText.includes(scope), `Missing upgrade scope or estimated year for ${fork}`);
+  assert.ok(summaryText.includes(`${fraction} Complete`), `Missing roadmap completed/total count for ${fork}`);
+  assert.ok(summaryText.includes(`${open.length} open`), `Incorrect open count for ${fork}`);
+  for (const status of new Set(open.map(entry => entry.status))) {
+    const count = open.filter(entry => entry.status === status).length;
+    const name = status[0].toUpperCase() + status.slice(1);
+    assert.ok(summaryText.includes(`${count} ${name}`), `Missing ${status} count for ${fork}`);
+  }
   const workList = homepageWork.match(new RegExp(`<ul id="work-${fork}"[^>]*>(.*?)</ul>`, 's'))?.[1];
   assert.equal(homepageWork.includes(`aria-controls="work-${fork}"`), open.length > 0, `Incorrect upgrade filter for ${fork}`);
   const links = [...(workList ?? '').matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
   assert.deepEqual(links, open.map(entry => entry.id), `Homepage open work differs from tracker for ${fork}`);
   const percentage = html => html.match(/aria-label="(\d+)% of (?:mapped tracker entries|officially scheduled core EIPs) (?:are )?labelled complete"/)?.[1] ?? null;
   assert.notEqual(percentage(homeCard), null, `Missing tracker percentage for ${fork}`);
-  assert.equal(percentage(homeCard), percentage(detailCard), `Homepage/detail percentage mismatch for ${fork}`);
+  assert.equal(percentage(homeCard), percentage(detailSummary), `Homepage/detail percentage mismatch for ${fork}`);
 }
 assert.ok(tracker.includes('id="fork-longer"'), 'Missing longer-term tracker section');
 for (const [id, expected, obsolete] of [
@@ -594,9 +634,27 @@ assert.ok(qualificationSection(home));
 assert.equal(qualificationSection(home), qualificationSection(roadmap), 'Home/roadmap Hegota facts diverged');
 for (const html of [home, roadmap]) {
   const section = qualificationSection(html).replaceAll('<!-- -->', '');
-  for (const group of hegota.groups) assert.equal((section.match(new RegExp(`data-hegota-group="${group.id}"`, 'g')) ?? []).length, 1);
-  for (const profile of hegota.profiles) assert.equal((section.match(new RegExp(`data-hegota-profile="${profile.id}"`, 'g')) ?? []).length, 1);
-  for (const gate of hegota.gates) assert.ok(section.includes(`data-hegota-gate="${gate.id}"`));
+  assert.equal((section.match(/data-hegota-group="/g) ?? []).length, hegota.groups.length);
+  assert.equal((section.match(/data-hegota-profile="/g) ?? []).length, hegota.profiles.length);
+  assert.equal((section.match(/data-hegota-gate="/g) ?? []).length, hegota.gates.length);
+  for (const group of hegota.groups) {
+    const summary = section.match(new RegExp(`<details data-hegota-group="${group.id}"[^>]*><summary>(.*?)</summary>`, 's'))?.[1];
+    assert.ok(summary?.includes(group.title), `Missing group ${group.id} disclosure`);
+    assert.ok(summary.includes(`<strong>${group.consumers}<`), `Wrong consumer count for ${group.id}`);
+    assert.ok(section.includes(group.detail), `Missing group ${group.id} coverage`);
+  }
+  for (const profile of hegota.profiles) {
+    const job = hegota.checks.find(check => check.name.endsWith(`(${profile.id})`) && check.link.includes(`/runs/${hegota.networkRun}/job/`));
+    assert.ok(job && section.includes(`data-hegota-profile="${profile.id}"><a href="${job.link}"`), `Missing ${profile.id} job`);
+  }
+  for (const gate of hegota.gates) {
+    assert.ok(section.includes(`<details data-hegota-gate="${gate.id}"`));
+    assert.ok(section.includes(gate.title) && section.includes(gate.detail), `Missing ${gate.id} release boundary`);
+  }
+  assert.equal((section.match(/<details\b[^>]*\sopen\b/g) ?? []).length, 0, 'Hegota details should be opt-in');
+  assert.equal((section.match(/<details data-hegota-task=/g) ?? []).length, 5);
+  assert.match(section, /<details data-hegota-group="E"[^>]*><summary>.*?<\/summary>.*?<h4>Group E implementation detail<\/h4>/s);
+  assert.match(section, /<details[^>]*data-hegota-evidence[^>]*><summary>.*?Test evidence.*?<\/summary>/s);
   for (const claim of ['7/7', '58 / 51', '88', '23/23', '24,380', '124 inventoried optional skips', '11 required producer/consumer cases', 'Public release gates remain open', 'Earlier schema-1 results', 'BeaconBlocksByHead']) assert.ok(section.includes(claim), `Missing source-qualified Hegota disclosure: ${claim}`);
   assert.ok(section.includes('data-hegota-release="blocked"'));
   for (const path of [hegota.localRecord, hegota.auditRecord, hegota.sourceRecord, hegota.testingGuide]) {
@@ -614,6 +672,6 @@ for (const id of ['eip-7805', 'eip-8141']) {
 }
 assert.doesNotMatch(framePage, /Keyed nonces in newer Geth experiments are a separate protocol variant/);
 console.log('Merged Hegota A-E profiles, source identities, artifact inventory and open gates verified.');
-assert.match(roadmap, /href="#hegota-group-e"[^>]*>.*?HEGOTÁ A–E UPDATE/s);
+const updateLink = roadmap.match(/<a href="#hegota-group-e"[^>]*>(.*?)<\/a>/s)?.[1];
+assert.ok(updateLink?.replace(/<[^>]+>/g, '').includes('Hegotá A–E update'), 'Missing Hegotá A–E link');
 assert.ok(roadmap.includes(hegota.reviewed));
-assert.match(qualificationSection(roadmap), /<details[^>]*><summary[^>]*>Group E implementation detail<\/summary>/);

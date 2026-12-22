@@ -1,10 +1,10 @@
 # Keep the RC3 Public8288 devnet running
 
-**Use the EL, Lighthouse BN and Lighthouse VC binaries as services.** Transaction submission is independent. A quiet network continues producing and finalizing blocks. The Section 5 launcher owns its children and stops them when the workload ends. Changing `SILVER_8288_BATCHES`, using `nohup` or restarting `run.py` would still end the trial or create a different chain. The release's `launch.py` stages and verifies a network. It does not supervise processes.
+**Use the EL, Lighthouse BN and Lighthouse VC binaries as services.** Transaction submission is independent. A quiet network continues producing and finalizing blocks. The [finite rehearsal](public8288-rc3.en.md#5-check-the-short-rehearsal) launcher owns its children and stops them when the workload ends. Changing `SILVER_8288_BATCHES`, using `nohup` or restarting `run.py` would still end the trial or create a different chain. The release's `launch.py` stages and verifies a network. It does not supervise processes.
 
 This is an operator runbook for the [RC3 pins and services](public8288-rc3.en.md). It uses two Builders on one Linux client, a GPU host and a centrally provisioned registry of 32 fresh devnet validators. It assumes no public genesis has previously been issued. For an existing network, use the original release, data directories and validator assignments. **Never run the commissioning steps against an existing chain.** The literal paths below refer to the new network created by this guide.
 
-The 1,024-transaction rehearsal remains unqualified. Running a lightly loaded network does not change that result. Keep the public gateway closed during commissioning. Open access only after operator approval, external peer checks and finality verification. These commands were checked against the pinned sources. A live operator deployment has not been verified.
+The 1,024-transaction rehearsal remains unqualified. Running a lightly loaded network does not change that result. Keep the public gateway closed during commissioning. Open access only after operator approval, external peer checks and finality verification. These commands were checked against the pinned sources. The offline restart tests do not establish live recovery after a host reboot.
 
 ## 1. Keep the infrastructure running
 
@@ -165,7 +165,7 @@ done
 
 Confirm six active services, advancing heads and matching nonzero finalized roots at the same epochs on both BNs. Repeat across at least two finalized advances. Check EL block hashes at a common height, actual `p0dep/1` negotiation, validator duties and peer reachability from another host. A local connection between two nodes on the same VM does not prove external reachability.
 
-Start with zero synthetic traffic. For a first smoke transaction, submit a freshly signed Mode 1 wrapper from the approved funded wallets. The optional sender can offer **one 16-transaction wrapper every eight seconds** (2 transactions per second on average). This is an off-chain sender policy. The four-second slot, admission deadlines, fee rules and consensus checks stay unchanged. Stop on an ambiguous RPC result and reconcile the transaction hashes before retrying. Never cycle the Section 5 corpus or reuse signature state. When the sender exits, all nodes remain up.
+Start with zero synthetic traffic. For a first smoke transaction, submit a freshly signed Mode 1 wrapper from the approved funded wallets. The optional sender can offer **one 16-transaction wrapper every eight seconds** (2 transactions per second on average). This is an off-chain sender policy. The four-second slot, admission deadlines, fee rules and consensus checks stay unchanged. Stop on an ambiguous RPC result and reconcile the transaction hashes before retrying. Keep the signed rehearsal corpus separate. Preserve the live sender vault and all signing history across restarts. When the sender exits, all nodes remain up.
 
 ```bash
 # One submission from the client host. WRAPPER_HEX is one fresh 0x-prefixed wrapper.
@@ -180,7 +180,7 @@ Publish reviewed EL enodes and CL ENRs only after checking both from outside the
 
 ## 6. Controlled stop
 
-Stop the optional sender first. Shut down signers before their beacon nodes, then stop the ELs. Keep the release, plan, observer files, validator keys, all databases and journals. Do not use the Section 5 cleanup procedure on live dependencies.
+Stop the optional sender first. Preserve its vault and reconcile any pending submission on both ELs after recovery, before resuming traffic. Shut down signers before their beacon nodes, then stop the ELs. Keep the release, plan, observer files, validator keys, all databases and journals. Do not use the Section 5 cleanup procedure on live dependencies.
 
 ```bash
 p0_stop

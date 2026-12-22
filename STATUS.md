@@ -1,3 +1,13 @@
+## Faceted ETH2030 mark (2026-12-22)
+
+Combined the diagonal cuts with an Ethereum diamond and a lower chevron.
+The header follows the selected site theme. The SVG favicon uses the
+browser color scheme. Updated the PNG, ICO, touch icon and social image.
+
+The production build, export checks and five unit tests passed. Chrome
+verified the light and dark SVG colors, all three ICO sizes, header fit at
+13 widths, navigation and automated accessibility checks on nine routes.
+
 ## Site logo colors (2026-12-22)
 
 Reused the original four logo paths in cyan and acid yellow with a dark

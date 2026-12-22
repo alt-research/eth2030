@@ -311,6 +311,9 @@ func TestNativeMode1(t *testing.T) {
 	if len(ids) != 2 || len(wire) == 0 {
 		t.Fatal("empty proof")
 	}
+	if !matches(&submission{Wire: wire, IDs: ids, Nonces: []uint64{7, 7}}, txs, []uint64{7, 7}) {
+		t.Fatal("proof IDs do not match canonical transaction IDs")
+	}
 	wire[len(wire)-1] ^= 1
 	if _, err := dep.VerifyWrapper(ctx, wire, extensions, nil, runner); err == nil {
 		t.Fatal("tampered proof")

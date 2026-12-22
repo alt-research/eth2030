@@ -129,7 +129,7 @@ policy=()
 
 `check` validates chain ID 8288002, the exact genesis, profile, local route, wallet code, fee coverage and both canonical nonces. It does not submit a GPU job. One verified `send` exercises the complete route. For beta use `-tenant beta` and swap the two EL URLs. Use two distinct loopback endpoints. Leave the certificate-checked plan and sockets available even for a small batch.
 
-The default `-max-fee 1000000000` is a total budget per transaction in wei. The tip cap is 1 wei per gas. If the base fee exceeds the budget, review the fee and balance before increasing the budget. RC3 maps pending nonce reads to the canonical head. Keep these wallets exclusive to this sender. It reads both heads before signing and again after proving.
+The default `-max-fee 1000000000` is a total budget per transaction in wei. The tip cap is 1 wei per gas. If the base fee exceeds the budget, review the fee and balance before increasing the budget. RC3 maps pending nonce reads to the canonical head. Keep these wallets exclusive to this sender. In the default mode it reads both heads before signing and again after proving.
 
 Expect `ready`, then `prepared`, `accepted` and `included`. For the GPU case require 16 transaction IDs and `els=2` at inclusion. On the client, compare the following outputs twice, allowing several epochs for finality to advance. Both BNs must agree at a common finalized epoch. Stop if either is optimistic or finality stalls.
 
@@ -147,6 +147,22 @@ For optional light traffic, run this foreground command after the first batch su
 ```
 
 Eight seconds is a minimum spacing within this process. Signing, proving, EL admission and receipt waits can reduce throughput. Use a positive `-batches` for bounded traffic. Interrupting the sender leaves the operator network up. Do not configure automatic restart or an external retry loop.
+
+### Optional two-slot pacing for public-01
+
+Use the sender sources in this checkout with the pinned RC3 build tree as described in the source build above. The original sender.1 binary lacks this flag. Use a separate binary path, stop only the old sender, reconcile any pending submission with read-only `resume`, then run `check` with the new binary and the **same** vault, fee, manifest and endpoints. Leave the EL, BN, VC and GPU services running.
+
+```bash
+"$CLIENT" send -h 2>&1 | grep -F -- -slot-paced
+"$CLIENT" check "${args[@]}"
+"$CLIENT" send "${args[@]}" -batches 0 -interval 8s -slot-paced
+```
+
+This mode requires 16 dedicated wallets and the four-second RC3 paired Builder. Eight seconds is a target on the genesis clock. A delayed launch can correct up to 100 ms on the next cycle. The sender targets +660 ms and skips missed windows after +800 ms. A late import can therefore cost a slot. Do not run both commands for continuous traffic at once.
+
+The sender signs and proves one local successor with projected nonces during the previous receipt wait. A `staged` event is private preparation only. It checks successful canonical inclusion on both ELs, then checks the live chain, wallet code, funds, fees, nonces and exact transaction IDs before promoting the sealed stage to a durable submission intent. Only one group can be pending on the network. Measure intervals between `prepared` events, RPC acknowledgements between `accepted` events and actual inclusion using both EL block timestamps. A 16-claim proof can exceed the raw signatures in size.
+
+On interruption use the paced-capable binary for all commands. Reconcile any `pending` group as described below. A remaining local stage survives `resume`. Run `check` and continue with the same `-slot-paced` command. Never downgrade a staged vault, discard a stale stage or rebroadcast it manually. Investigate any mismatch before continuing.
 
 ## Interpret events and recover
 

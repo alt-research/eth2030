@@ -1,3 +1,10 @@
+## RC3 sender cadence and small batches
+
+- [x] Reconcile the 12-second baseline with Builder gates and receipt timing.
+- [x] Stage one successor with an exclusive signer and dual-EL submission barrier.
+- [ ] Test cadence, interrupted state, reorg, fees and small-batch economics.
+- [ ] Switch the sender alone, audit T4, both ELs and finalized ancestry.
+
 ## 2026-12-22: Homepage section layouts
 
 - [x] Compare all six upgrades in one view and restore the per-stage counts.

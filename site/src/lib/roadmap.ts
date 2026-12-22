@@ -1,3 +1,4 @@
+import type { HighlightOptions } from './filterEntries';
 import qualification from '@/data/hegota-qualification.json';
 import officialScope from '@/data/official-glamsterdam.json';
 import { EIPS, type EipEntry, type ForkId, type Layer, type Status } from '@/data/eips';
@@ -17,13 +18,44 @@ export const hegotaGroupE = {
   ],
 };
 
-export const roadmapStages: { id: ForkId; name: string; glyph: string; heading: string; description: string }[] = [
-  { id: 'glamsterdam', name: 'Glamsterdam', glyph: 'G*', heading: 'Scale the execution layer', description: 'Scope follows the official EIP-7773 scheduled core list. ETH2030 implementation labels are counted against that list; networking, informational references and later proof proposals are separate.' },
-  { id: 'hegota', name: 'Hegotá', glyph: 'H*', heading: 'Open the protocol', description: 'Inclusion lists, quick slots and programmable transactions.' },
-  { id: 'i', name: 'I*', glyph: 'I*', heading: 'The next foundations', description: 'Decoupled consensus, binary state and post-quantum research.' },
-  { id: 'j', name: 'J*', glyph: 'J*', heading: 'Towards post-quantum', description: 'Attestations, sampling and proofs for a new security model.' },
-  { id: 'k', name: 'K*', glyph: 'K*', heading: 'Proofs and state', description: 'Mandatory proofs and a path towards decentralized state.' },
-  { id: 'l', name: 'L*', glyph: 'L*', heading: 'The longer horizon', description: 'One-round finality, native rollups and protocol simplification.' },
+type RoadmapStage = HighlightOptions & {
+  id: ForkId;
+  name: string;
+  glyph: string;
+  heading: string;
+  description: string;
+};
+
+export const roadmapStages: RoadmapStage[] = [
+  {
+    id: 'glamsterdam', name: 'Glamsterdam', glyph: 'G*', heading: 'Scale the execution layer',
+    description: 'Split block production roles and track state access.',
+    examples: ['eip-7708', 'eip-7843'],
+  },
+  {
+    id: 'hegota', name: 'Hegotá', glyph: 'H*', heading: 'Open the protocol',
+    description: 'Support Frame transactions and post-quantum key registration for validators and builders.',
+    // EIP-8081 (2026-12-11) supersedes the November Strawmap headliners.
+    highlightIds: ['eip-8141', 'feature-pq-registrations'],
+  },
+  {
+    id: 'i', name: 'I*', glyph: 'I*', heading: 'The next foundations',
+    description: 'Decouple consensus and adopt binary state trees.',
+    examples: ['eip-7864', 'eip-7999'],
+  },
+  {
+    id: 'j', name: 'J*', glyph: 'J*', heading: 'Towards post-quantum',
+    description: 'Test post-quantum attestations and data sampling.',
+  },
+  {
+    id: 'k', name: 'K*', glyph: 'K*', heading: 'Proofs and state',
+    description: 'Require execution proofs and decentralize storage.',
+  },
+  {
+    id: 'l', name: 'L*', glyph: 'L*', heading: 'The longer horizon',
+    description: 'Target one-round finality and support native rollups.',
+    examples: ['feature-1-round-finality'],
+  },
 ];
 
 export const roadmapStatuses: Status[] = ['complete', 'substantial', 'functional', 'partial', 'referenced', 'planned'];
@@ -37,6 +69,8 @@ export function roadmapFork(entry: EipEntry): ForkId {
 }
 
 export function roadmapLayer(entry: EipEntry): Layer {
+  // EIP-8483 requests originate on the EL and are recorded on the CL.
+  if (entry.id === 'feature-pq-registrations') return 'cross';
   if (['feature-fast-payload-broadcast', 'feature-ethp2p-unification', 'eip-8077'].includes(entry.id)) return 'EL';
   return entry.layer;
 }

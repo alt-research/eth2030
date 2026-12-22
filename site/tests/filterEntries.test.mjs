@@ -1,7 +1,42 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { EIPS } from '../src/data/eips.ts';
-import { allEntries, filterEntries, openWorkByUpgrade, statusTotals } from '../src/lib/filterEntries.ts';
+import {
+  allEntries,
+  filterEntries,
+  openWorkByUpgrade,
+  pendingByPhase,
+  statusTotals,
+  upgradeHighlights,
+} from '../src/lib/filterEntries.ts';
+
+test('upgrade highlights prefer headliners without reordering the full tracker', () => {
+  const other = { id: 'other' };
+  const first = { id: 'first', strawmap: { headliner: true } };
+  const second = { id: 'second', strawmap: { headliner: true } };
+  const entries = Object.freeze([other, first, second]);
+  assert.deepEqual(upgradeHighlights(entries), [first, second]);
+  assert.deepEqual(upgradeHighlights([other, first]), [first, other]);
+  assert.deepEqual(upgradeHighlights([other]), [other]);
+  assert.deepEqual(upgradeHighlights([]), []);
+});
+
+test('highlights keep examples in scope, skip duplicates and cap the preview at four', () => {
+  const entries = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id, strawmap: { headliner: id === 'd' } }));
+  const ids = (examples) => upgradeHighlights(entries, { examples }).map((entry) => entry.id);
+  assert.deepEqual(ids(['absent', 'd']), ['d', 'a']);
+  assert.deepEqual(ids(['c', 'b', 'c']), ['d', 'c', 'b']);
+  assert.deepEqual(ids(['b', 'a', 'e', 'c']), ['d', 'b', 'a', 'e']);
+});
+
+test('explicit Hegotá highlights never backfill from declined Strawmap proposals', () => {
+  const entries = EIPS.filter((entry) => entry.fork === 'hegota' && entry.strawmap);
+  const highlightIds = ['eip-8141', 'feature-pq-registrations'];
+  const preview = (items) => upgradeHighlights(items, { highlightIds }).map((entry) => entry.id);
+  assert.deepEqual(preview(entries), highlightIds);
+  assert.deepEqual(preview(entries.filter((entry) => entry.id !== 'eip-8141')), ['feature-pq-registrations']);
+  assert.deepEqual(preview(entries.filter((entry) => !highlightIds.includes(entry.id))), []);
+});
 
 test('open work keeps the chart order and placement, excluding completed entries and empty upgrades', () => {
   const done = { id: 'done', status: 'complete' };
@@ -20,6 +55,26 @@ test('open work keeps the chart order and placement, excluding completed entries
       { id: 'k', name: 'K*', entries: [planned] },
     ],
   });
+});
+
+test('the roadmap includes zero-count upgrades and counts later proposals separately', () => {
+  const done = { id: 'done', status: 'complete' };
+  const entry = { id: 'entry', status: 'partial' };
+  const proposal = { id: 'proposal', status: 'functional' };
+  const { phases, total } = pendingByPhase([
+    { stage: { id: 'glamsterdam', name: 'Glamsterdam' }, entries: [done] },
+    { stage: { id: 'i', name: 'I*' }, entries: [entry] },
+    { stage: { id: 'longer', name: 'Later proof proposals' }, entries: [proposal] },
+  ]);
+  assert.equal(total, 2);
+  assert.deepEqual(
+    phases.map(({ id, entries }) => [id, entries]),
+    [
+      ['glamsterdam', []],
+      ['i', [entry]],
+      ['longer', [proposal]],
+    ],
+  );
 });
 
 test('empty filters preserve the complete tracker and its order', () => {

@@ -1,3 +1,16 @@
+## 2026-12-22: Homepage section layouts
+
+- [x] Compare all six upgrades in one view and restore the per-stage counts.
+- [x] Add a stage selector for outstanding tracker entries, linking to the existing evidence.
+- [x] Give research and setup distinct layouts while keeping details and commands accessible.
+- [x] Verify both themes, compact screens, keyboard and touch controls, links, and the production export.
+
+## 2026-12-22: Homepage reading order
+
+- [x] Measure the current page and consolidate the repeated upgrade summaries.
+- [x] Separate progress, research and setup visually. Keep limitations visible and evidence accessible.
+- [x] Verify default and expanded views, links, copy actions, responsive layouts and the site build.
+
 ## 2026-12-21: Route-by-route site review
 
 - [x] Review main views and every EIP and feature page in Chrome.

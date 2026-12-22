@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { laterProofEntries, roadmapStatusNames } from '@/lib/roadmap';
 
 export default function LaterProofWork() {
@@ -21,7 +22,7 @@ export default function LaterProofWork() {
           >
             <Link className="font-bold text-eth-teal underline" href={`/eips/${entry.id}/`}>
               {entry.number ? `EIP-${entry.number} · ` : ''}
-              {entry.title} ↗
+              {entry.title}&nbsp;<LinkArrow />
             </Link>
             <p className="mt-1 text-eth-dim">
               {roadmapStatusNames[entry.status]} · project implementation label

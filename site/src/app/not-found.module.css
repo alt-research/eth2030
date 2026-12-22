@@ -23,8 +23,9 @@ main.page {
   --digit: var(--fg);
 }
 
-.page + :global(.site-foot) :global(.foot) {
+.page + :global(.site-foot) {
   margin-top: 0;
+  --footer-inset: clamp(.875rem, 5svh - 1.375rem, 2rem);
 }
 
 .page::before {
@@ -99,17 +100,15 @@ main.page {
   }
 }
 
-@media (max-height: 730px) {
-  main.page { padding-block: 1.25rem }
+@media (max-height: 940px) {
+  main.page { padding-block: 1rem }
   .graphic { width: min(100%, 76svh); margin-bottom: 1rem }
   .actions { margin-top: 1.25rem }
-  .page + :global(.site-foot) :global(.foot) { padding-block: 1rem }
 }
 
 @media (max-height: 610px) and (max-width: 520px) {
   main.page { padding-block: .75rem }
   .actions { margin-top: 1rem; gap: .5rem }
-  .page + :global(.site-foot) :global(.foot) { gap: .5rem; padding-block: .75rem }
 }
 
 @media (prefers-reduced-motion: no-preference) {

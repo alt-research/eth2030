@@ -2,6 +2,12 @@
 
 This follow-up includes the qualification commit from #222. The additional two-slot sender and Builder sources require a separate test run and fingerprint. Merge #222 first and preserve its history.
 
+## Roadmap integration
+
+[PR 216](https://github.com/alt-research/eth2030/pull/216) changed four website files tracked by Hegota A and E. At `076f3b0101ceab9f280dec726a2938b355fe69d3`, the website tree matched master `7e8d8161`. Node 22 passed 18 tests, checked 425 package paths, built the production site and verified the static export. All 60 required Group E tests ran across 11 packages on Darwin arm64 with Go 1.26.8. Including subtests, 128 passed without skips. The normal and optimized Python checks each passed 182 tests.
+
+The [A report](../../../evidence/hegota-a/verification.json) records the website and native log digests separately. The [E report](../../../evidence/hegota-e/verification.json) binds the new website files and targeted Go run. The previous [A](https://github.com/alt-research/eth2030/blob/076f3b0101ceab9f280dec726a2938b355fe69d3/evidence/hegota-a/verification.json) and [E](https://github.com/alt-research/eth2030/blob/076f3b0101ceab9f280dec726a2938b355fe69d3/evidence/hegota-e/verification.json) reports preserve the original execution evidence. This step leaves the Linux package tree, release pins and signing history unchanged.
+
 ## Current qualification after the RLPx recovery fix
 
 The [amd64 native job](https://github.com/alt-research/eth2030/actions/runs/51091252845/job/157761567998) exposed a race in the Mode 5 test setup. A reference expanded before eviction could put the verified wrapper back in the observer pool. Later references then resolved locally, so the observer had no reason to request recovery.

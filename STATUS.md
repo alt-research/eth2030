@@ -3368,6 +3368,8 @@ rule, frozen oracle, expected root or prover setting changes.
 
 ## PR 223 Linux qualification
 
+The [roadmap integration](docs/reviews/pr-223/STATUS.md#roadmap-integration) revalidated the website and Group E after the master sync.
+
 [Two-slot RC3 sender and paired Builder](docs/reviews/pr-223/STATUS.md) passed the default, race, native PQ and Hegota acceptance suites. The prior qualification is preserved with the review.
 
 The [PR 223 rerun](docs/reviews/pr-223/RLPX_RECEIPT.json) covers the Mode 5 recovery test correction, both real worker transports, the full Linux suites and refreshed Hegota evidence. The initial reports remain [archived](docs/reviews/pr-223/rlpx-history/receipt.json).

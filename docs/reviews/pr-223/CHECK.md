@@ -7,5 +7,5 @@
 
 ## Native RLPx follow-up
 
-- [ ] Keep the observer cache miss active until the exact recovery request is served.
-- [ ] Exercise both worker transports and rerun qualification for the updated test tree.
+- [x] Keep the observer cache miss active until the exact recovery request is served.
+- [x] Exercise both worker transports and rerun qualification for the updated test tree.

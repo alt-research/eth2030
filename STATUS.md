@@ -1,3 +1,11 @@
+## Roadmap stage hover (2026-12-22)
+
+Each upgrade now highlights the entire area between dividers on hover or
+keyboard focus. The preview links keep their own hover treatment and the
+stage stays highlighted when expanded. Chrome checks covered all six
+upgrades, both themes, touch, keyboard and reduced motion. The site build,
+static export checks and 17 unit tests passed.
+
 ## Release gate interactions (2026-12-22)
 
 The Hegotá release gate rows use one full-width hover and click target.

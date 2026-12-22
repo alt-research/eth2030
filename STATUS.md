@@ -1,3 +1,10 @@
+## Hero icon exit (2026-12-22)
+
+Limited the fill transition to entry. Leaving a hero link now clears the
+icon fill when the stroke color changes. Chrome checks in both themes
+confirmed transparent fills from the first exit frame, including rapid
+pointer and keyboard changes. The build, export checks and 11 tests passed.
+
 ## Homepage link arrows and hover feedback (2026-12-22)
 
 Replaced the text arrows on Roadmap and EIP Progress Tracker with a

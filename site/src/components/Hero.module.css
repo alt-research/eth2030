@@ -31,12 +31,17 @@
   transition:none;
 }
 .action + .action { border-left:1px solid var(--line-2) }
-.action svg { flex:none; color:var(--result); transition:fill .18s var(--ease) }
+.action svg { flex:none; color:var(--result) }
 .action small { color:var(--fg-2); font-size:.875rem }
 .action strong { white-space:nowrap; font-size:1.06rem; letter-spacing:-.02em }
 .action span { margin-left:auto; font:1.35rem/1 var(--sans); transition:transform .2s var(--ease) }
 .action:is(:hover,:focus-visible,:active) { background:var(--result); color:var(--bg) }
-.action:is(:hover,:focus-visible,:active) svg { color:inherit; fill:currentColor }
+/* Animate entry only. On exit the fill must clear as the stroke changes color. */
+.action:is(:hover,:focus-visible,:active) svg {
+  color:inherit;
+  fill:currentColor;
+  transition:fill .18s var(--ease);
+}
 .action:is(:hover,:focus-visible,:active) small { color:inherit }
 .action:is(:hover,:focus-visible,:active) span { transform:translate(2px,-2px) }
 .action:is(:hover,:focus-visible,:active) [data-direction='right'] { transform:translateX(3px) }

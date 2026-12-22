@@ -10,7 +10,7 @@
 | The workload imported a research package directly, failing the M1 isolation gate. | Use the existing native known-answer vector for startup. The corpus equality and warm-lane tests still check the proof and all three routes. |
 | The short runs used a 60M gas limit, while the operator template supplies 30M. | At 30,000 proof gas per dependency, 1,024 one-dependency users require at least 30.72M before other costs. The ceremony now offers explicit `--full-blocks` at all four stages. Default genesis bytes remain unchanged. Local block-zero checks with the same allocation produced equal state roots and different block hashes. |
 | A closed report previously trusted the saved wait and the identity of files in the archive. | Match all four waits to the dual EL observations, check the genesis and configuration digests, compare the beacon registry root and time, and require the measured test profile. Both original archives reproduced the published results byte for byte. |
-| Historical tags may only exist in a local checkout. | The [guide](../../operations/public8288-devnet.en.md) uses exact commits and checks the historical tags if present. Publication and independent authentication of the candidate artifacts are separate release tasks. |
+| Historical tags may only exist in a local checkout. | The [guide](../../operations/public8288-devnet.en.md) fetches the RC2 tags and checks both tag objects and resolved commits against the release inventory. Publication and independent authentication of the candidate artifacts are separate release tasks. |
 
 ## What the captures establish
 
@@ -35,3 +35,11 @@ The candidate source is `b56a78bee2a80f01aa18efe30cae6e4c6142bbc2`. Local checks
 [Linux receipt](RECEIPT.json) — Go 1.26.11 on Linux amd64. All 4,091 tested inputs matched the review tree. Default and race executions each completed 261 packages with 25,540 passing events, 125 named skips and 23 packages without tests. The isolated leanvm PQ race run passed 233 events across eight packages without skips. Both binaries reported the tested revision. Vet and the historical baseline passed. The Hegota evidence checks passed 182 tests in both normal and optimized Python. The [previous eleven reports](qualification-history/receipt.json) are archived byte for byte.
 
 The skip inventory includes live CUDA recovery, handoff and width checks. Keep those gates open. No fresh live GPU trial or long campaign is inferred from the Linux suites or the read-only replay of the two previous captures.
+
+## RC2 source distribution
+
+The [RC2 inventory](../../operations/public8288-v6-20261222-rc2.json) binds eleven annotated source tags across eth2030, Lighthouse and leanVM-gpu. The common tag is `public8288-v6-20261222-rc2`. Use the eth2030 `-ops` tag for the guide and manifest. Use the unsuffixed tag for the EL. The CUDA worker, Silver fleet, Silver tools and archived inputs have independent tags in the private GPU repository.
+
+Fresh shallow fetches from the three upstream repositories resolved all eleven source tags. Local staging built the EL, workload and block-zero utility from the fetched EL and passed the public8288 Go devnet tests. The research and dependency Go tests, 151 Python devnet tests, 11 GPU launcher tests and 39 Silver tests passed. Both Silver overlays applied to the pinned upstream checkout and matched the inventory. Cargo metadata resolved for the staged projects. These checks cover source distribution only. The historical Silver geth contains a modified build marker. Its artifact hash cannot establish a clean source build.
+
+Keep external admission on hold pending the platform artifact checks, new live GPU evidence and the launch gates above. No signing histories, credentials or private artifacts are part of the release.

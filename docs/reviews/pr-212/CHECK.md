@@ -6,6 +6,6 @@
 
 ## RC2 distribution
 
-- [ ] Resolve the EL, CL, coordinator, policy worker, Silver and profile source objects from the reviewed evidence.
-- [ ] Publish the reviewed commits and annotated tags without changing existing branches or tags.
-- [ ] Update the guide and inventory, test staging from the remotes and verify every tag target.
+- [x] Resolve the EL, CL, coordinator, policy worker, Silver and profile source objects from the reviewed evidence.
+- [x] Publish the reviewed commits and annotated tags without moving existing tags or default branches.
+- [x] Update the guide and inventory, test staging from the remotes and verify every tag target.

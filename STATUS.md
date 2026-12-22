@@ -1,9 +1,10 @@
-## Hero icon exit (2026-12-22)
+## Hero icon entry and exit (2026-12-22)
 
-Limited the fill transition to entry. Leaving a hero link now clears the
-icon fill when the stroke color changes. Chrome checks in both themes
-confirmed transparent fills from the first exit frame, including rapid
-pointer and keyboard changes. The build, export checks and 11 tests passed.
+The background, stroke and fill now switch together when entering or
+leaving a hero link. Only the arrow moves. Chrome checks covered rapid
+pointer and keyboard changes in both themes. The first and settled hover
+frames of the GitHub icon matched pixel for pixel in each theme.
+The build, export checks and 11 tests passed.
 
 ## Homepage link arrows and hover feedback (2026-12-22)
 

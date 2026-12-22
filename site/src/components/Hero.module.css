@@ -27,7 +27,7 @@
   gap:.75rem;
   border-top:1px solid var(--line-2);
   padding:.95rem var(--inset);
-  /* Switch foreground and background together so the text stays legible. */
+  /* Switch the background, text and icon in one frame. Only the arrow moves. */
   transition:none;
 }
 .action + .action { border-left:1px solid var(--line-2) }
@@ -36,12 +36,7 @@
 .action strong { white-space:nowrap; font-size:1.06rem; letter-spacing:-.02em }
 .action span { margin-left:auto; font:1.35rem/1 var(--sans); transition:transform .2s var(--ease) }
 .action:is(:hover,:focus-visible,:active) { background:var(--result); color:var(--bg) }
-/* Animate entry only. On exit the fill must clear as the stroke changes color. */
-.action:is(:hover,:focus-visible,:active) svg {
-  color:inherit;
-  fill:currentColor;
-  transition:fill .18s var(--ease);
-}
+.action:is(:hover,:focus-visible,:active) svg { color:inherit; fill:currentColor }
 .action:is(:hover,:focus-visible,:active) small { color:inherit }
 .action:is(:hover,:focus-visible,:active) span { transform:translate(2px,-2px) }
 .action:is(:hover,:focus-visible,:active) [data-direction='right'] { transform:translateX(3px) }

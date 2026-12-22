@@ -475,3 +475,35 @@ func TestSmallLossPairRejectsTightTransitAndIncompleteCoverage(t *testing.T) {
 		}
 	}
 }
+
+func TestPublicDeferredPairWaitsForProfitOnlyWithTransitMargin(t *testing.T) {
+	w, txs, _, _, _ := economicGasFixture(t)
+	for _, tc := range []struct {
+		name          string
+		bytes, groups int
+		projected     time.Duration
+		want          int
+	}{
+		{"wait", 183000, 2, 6500 * time.Millisecond, 0},
+		{"drain", 183000, 2, 7300 * time.Millisecond, 32},
+		{"join", 183000, 3, 6500 * time.Millisecond, 48},
+		{"profitable", 175000, 2, 6500 * time.Millisecond, 32},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := &Runner{tree: testPairTree(t)}
+			r.tree.economy.observe(32, tc.bytes)
+			now := time.Now()
+			proposal := now.Truncate(time.Second).Add(3 * time.Second)
+			ages := map[types.Hash]time.Duration{}
+			for _, origin := range w[:2] {
+				for _, id := range origin.ids {
+					ages[id] = tc.projected - proposal.Sub(now)
+				}
+			}
+			picked := r.PlanPublicTimed(w[:tc.groups], txs[:16*tc.groups], uint64(proposal.Unix()), 3300000, now.Add(2750*time.Millisecond), ages)
+			if len(picked) != tc.want {
+				t.Fatalf("picked %d, want %d", len(picked), tc.want)
+			}
+		})
+	}
+}

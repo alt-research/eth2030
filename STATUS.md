@@ -1,3 +1,7 @@
+## Public8288 RC2 T4 operator supplement (2026-12-22)
+
+The [deployment guide](docs/operations/public8288-devnet.en.md) at `public8288-v6-20261222-rc2-t4-ops` pairs the original RC2 runtime with the [T4 inventory](docs/operations/public8288-v6-20261222-rc2-t4.json). Use the separate four-card worker for private EL calibration only. The three-card mixed release, P0 profile and public admission hold remain unchanged.
+
 ## T4 4,096-signature follow-up (2026-12-22)
 
 The [four-card comparison](docs/reviews/t4-matrix/4096.md) and [timing receipt](docs/reviews/t4-matrix/latency.json) cover 66 fresh proofs. The warm v6 median fell from 6.633 s to 5.656 s in the tuning grid. The registered retest took 8.878 s on first use and 5.893 s at the warm median. All 66 replies exceeded four seconds. Keep the opt-in candidate separate from Silver and the release registry.

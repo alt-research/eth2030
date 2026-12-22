@@ -2,7 +2,7 @@
 
 **GCP deployment target** — use **three dedicated NVIDIA T4 GPUs of the same specification**, with two for EL and one for Silver during mixed operation. The [RC2 field report](../reviews/rc2-trial/STATUS.md) covers the separate P40 and RTX lab run. The [post-RC2 follow-up](../reviews/rc2-p0/STATUS.md) records the head refresh and economic scheduling fixes on a separate revision. A GCP result requires a new capture on T4 hardware.
 
-For single-host calibration, see the [four-T4 aggregation trial](../reviews/t4-matrix/STATUS.md). Its per-device launcher, separate experimental registry and synthetic Silver load are for private service testing only. Keep the three-card release plan and its independent admission checks below.
+**Current operator guide** — [public8288-v6-20261222-rc2-t4-ops](https://github.com/alt-research/eth2030/tree/public8288-v6-20261222-rc2-t4-ops/docs/operations). The [optional four-card EL calibration](#optional-four-card-el-calibration) uses a separate worker and registry. Its [4,096-signature results](../reviews/t4-matrix/4096.md) leave the four-second target open. The [earlier mixed service trial](../reviews/t4-matrix/STATUS.md) used synthetic Silver requests. Keep the three-card RC2 rehearsal separate.
 
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 
@@ -14,9 +14,9 @@ There are two deployments. First run a disposable, isolated replica to check the
 
 ## 1. Freeze the release
 
-Use **public8288-v6-20261222-rc2** for a private rehearsal. Fetch the [deployment guide and inventory](https://github.com/alt-research/eth2030/tree/public8288-v6-20261222-rc2-ops/docs/operations) from the eth2030 `-ops` tag. The [RC2 inventory](public8288-v6-20261222-rc2.json) identifies the annotated tag object, commit and selected input digests for each role. Authenticate the inventory digest separately with the release coordinator. These annotated tags carry no signature.
+Use **public8288-v6-20261222-rc2** for a private rehearsal. Use the new [T4 supplement](public8288-v6-20261222-rc2-t4.json) with the original RC2 inventory. The supplement pins the reporting checkout, candidate worker and regression test. The EL, Lighthouse and mixed service runtime pins remain unchanged. The [RC2 inventory](public8288-v6-20261222-rc2.json) identifies the annotated tag object, commit and selected input digests for each role. Authenticate the inventory digest separately with the release coordinator. These annotated tags carry no signature.
 
-Use the unsuffixed tag in [eth2030](https://github.com/alt-research/eth2030) for the EL, in [Lighthouse](https://github.com/alt-research/lighthouse) for the CL and in **alt-research/leanVM-gpu** for the coordinator and Sidecar. The GPU repository requires read access. Keep its code and artifacts private. The additional GPU tags pin the CUDA worker, both Silver trees and Git objects read by the build scripts. The `-p0-service` tag preserves the offline reference. The [RC1 inventory](public8288-v6-20261221-rc1.json) and older `pq8288-devnet-*` images are historical.
+Use the unsuffixed RC2 tag in [eth2030](https://github.com/alt-research/eth2030) for the EL, in [Lighthouse](https://github.com/alt-research/lighthouse) for the CL and in **alt-research/leanVM-gpu** for the coordinator and Sidecar. The GPU repository requires read access. Keep its code and artifacts private. The additional GPU tags pin the CUDA worker, both Silver trees and Git objects read by the build scripts. The `-p0-service` tag preserves the offline reference. The [RC1 inventory](public8288-v6-20261221-rc1.json) and older `pq8288-devnet-*` images are historical.
 
 Keep the operations checkout separate from the runtime. Live recovery and the trial report bind the EL commit. Build every process in a campaign from the same inventory and save its platform, toolchain and actual executable digest.
 
@@ -44,6 +44,7 @@ Run this once per host in Bash with Git, Python 3 and sha256sum. Use a fresh sou
 set -euo pipefail
 umask 077
 export RC=public8288-v6-20261222-rc2
+export T4="$RC-t4"
 export SRC=/srv/src
 mkdir -p "$SRC"
 fetch_release() {
@@ -58,19 +59,26 @@ fetch_release() {
   git -C "$repo" remote add origin "https://github.com/alt-research/$name.git"
   git -C "$repo" fetch --no-tags --depth=1 origin "${refs[@]}"
 }
-fetch_release eth2030 -ops
+fetch_release eth2030 -ops -t4 -t4-ops
 fetch_release lighthouse
-fetch_release leanVM-gpu -cuda-worker -silver-fleet -silver-tools \
+fetch_release leanVM-gpu -t4 -t4-tests -cuda-worker -silver-fleet -silver-tools \
   -v6-pcs -v7-source -cuda-donor -xmss9 -p0-service
 git -C "$SRC/eth2030" rev-parse --verify "refs/tags/$RC-ops^{tag}"
 git -C "$SRC/eth2030" show "refs/tags/$RC-ops:docs/operations/$RC.json" > "$SRC/$RC.json"
 printf '%s  %s\n' 4c72cf0a046d676601bfcc7271febcb0214a74eed4143037a4dc95d31ce33815 "$SRC/$RC.json" | sha256sum -c -
+git -C "$SRC/eth2030" rev-parse --verify "refs/tags/$T4-ops^{tag}"
+git -C "$SRC/eth2030" show "refs/tags/$T4-ops:docs/operations/$T4.json" > "$SRC/$T4.json"
+printf '%s  %s\n' 89902e0fa2bce2e3074a1286b027eb489e2b1b81c7ce1ec12ff410de07aceb64 "$SRC/$T4.json" | sha256sum -c -
 python3 -B - "$SRC" "$RC" <<'PY'
 from pathlib import Path
 import hashlib, json, subprocess, sys
 root, rc = Path(sys.argv[1]), sys.argv[2]
 pins = json.loads((root / (rc + ".json")).read_text())
-for role, pin in pins["sources"].items():
+extra = json.loads((root / (rc + "-t4.json")).read_bytes())
+if (extra["base_release"] != rc or set(extra["sources"]) & set(pins["sources"])
+        or extra["base_inventory_sha256"] != hashlib.sha256((root / (rc + ".json")).read_bytes()).hexdigest()):
+    raise SystemExit("incompatible T4 supplement")
+for role, pin in {**pins["sources"], **extra["sources"]}.items():
     repo = root / pin["repository"].split("/")[-1]
     git = ["git", "-C", str(repo)]
     ref = "refs/tags/" + pin["tag"]
@@ -84,10 +92,11 @@ for role, pin in pins["sources"].items():
             raise SystemExit("content mismatch for " + role + "/" + path)
     if role == repo.name:
         subprocess.run(git + ["checkout", "--detach", pin["commit"]], check=True)
-    elif role in ("cuda-worker", "silver-fleet", "silver-tools"):
+    elif role in ("cuda-worker", "silver-fleet", "silver-tools", "t4-reporting", "t4-worker", "t4-tests"):
         subprocess.run(git + ["worktree", "add", "--detach", str(root / role), pin["commit"]], check=True)
     print(role, pin["commit"])
 PY
+export REPORT_DEV="$SRC/t4-reporting/pkg/devnet/public8288"
 cd "$SRC/eth2030"
 ```
 
@@ -128,7 +137,7 @@ trace_pid=$!
 
 Sample every 200 ms for short full-block windows on both the lab and T4 layouts. Two-second polling can miss every burst on a lane. If a lane has no activity in the measured window, preserve the failed trace and repeat that mode in a new directory with fresh validators. Keep each device trace tied to the actual run.
 
-Collect `gpu-el` and `gpu-silver` through the last finalized observation, then stop the corresponding sampler with `kill "$trace_pid"`. Use the **reviewed reporting checkout containing this guide** for the T4 commands. Set `REPORT_DEV` to its absolute `pkg/devnet/public8288` directory and keep the matching P0 files from the same repository tree. The original RC2 tags contain the legacy lab checker. Use the reporting checkout that includes the [T4 qualification tests](../../pkg/devnet/public8288/test_qualification.py). Keep `EL`, `DEV`, builds, tenant recovery, genesis and signing data on the tagged runtime. The report checks three distinct UUIDs, stable assignments, activity and sampling gaps below 10 seconds. Archive machine inventory separately. Telemetry alone cannot attribute a proof to a device.
+Collect `gpu-el` and `gpu-silver` through the last finalized observation, then stop the corresponding sampler with `kill "$trace_pid"`. Use the **T4 reporting checkout** created by Section 1 and its exported `REPORT_DEV` for T4 reports. Keep the matching P0 files from that checkout. The original RC2 tags contain the legacy lab checker. Use the reporting checkout that includes the [T4 qualification tests](../../pkg/devnet/public8288/test_qualification.py). Keep `EL`, `DEV`, builds, tenant recovery, genesis and signing data on the tagged runtime. The report checks three distinct UUIDs, stable assignments, activity and sampling gaps below 10 seconds. Archive machine inventory separately. Telemetry alone cannot attribute a proof to a device.
 
 For standard ingress an application submits a signed wrapper to an EL. The peer EL receives it over `p0dep/1`. The Builder selects transactions, requests a proof for the exact selection and verifies the result locally. The other client verifies the payload and proof on import. Match the peer's **gossip envelope import** and finalized block before reporting inclusion. A GPU receipt alone establishes neither.
 
@@ -365,6 +374,83 @@ PY
 ```
 
 Stop here on any failure. Binding checks the certificate fingerprints, four different sockets, two service instances, allowed grants, cross-tenant rejection and generation mismatch. Correlate each worker PID with an actual GPU UUID. Restore the private tunnel before investigating verifier errors if all four sockets fail together.
+
+### Optional four-card EL calibration
+
+This is a separate private service experiment. Use a **fresh** Section 1 checkout on the GPU host and proceed directly here. Keep the same Bash session or restore `SRC` and `REPORT_DEV`. The candidate worker deliberately has a different binary and registry from the RC2 three-card deployment. Keep its output out of the RC2 bundle, Silver services and public admission reports. For a mixed rehearsal, skip this section and continue at [Section 5](#5-run-an-isolated-qualification-chain).
+
+| Role | Tag | Commit |
+| --- | --- | --- |
+| eth2030 reporting and calibration tools | `public8288-v6-20261222-rc2-t4` | `86b7e5171ae8ee8075f66f307496159f8f21483a` |
+| leanVM-gpu CUDA v6 worker | `public8288-v6-20261222-rc2-t4` | `dc7d0f0c0d5c1984dafefcc6d301f204c855c349` |
+| leanVM-gpu live regression test only | `public8288-v6-20261222-rc2-t4-tests` | `455a2ded0e59d652e9313918c91fbccc92333ce8` |
+| Revision 3 coordinator and Sidecar | RC2 | `020d0412c51e32bd374d0659f29e8b89d0728979` |
+| Independent CPU v6 and v7 workers and CUDA v7 control | RC2 `-cuda-worker` | `2554692b7a5804e6b3c32a7a69dcd0b0398972b9` |
+
+Use four dedicated Tesla T4 cards with compute capability 7.5, 16 physical cores and 32 visible CPUs with SMT siblings 0–15 and 16–31. The measured VM ran Ubuntu 24.04, driver 620.70.06, CUDA 12.8 and 117 GiB RAM. Keep the Ubuntu driver on this image. Do not install the CUDA repository's `nvidia-open` package. Use rustup's `llvm-objcopy` for profile 6. The build requires the Rust `llvm-tools` component. Stop other GPU jobs and use separate directories for calibration, runtime and signing data.
+
+Run the following on the GPU host after Section 1. Build the independent CPU references and v7 control from the original source. Only the v6 CUDA worker uses the candidate source. Keep the worktrees and their shared Git objects in place.
+
+```bash
+set -euo pipefail
+umask 077
+export PATH="$HOME/.cargo/bin:/usr/local/cuda/bin:$PATH"
+export LLVM_OBJCOPY="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-objcopy"
+test -x "$LLVM_OBJCOPY"
+export LEANVM_V6_CUDA_POLICY=1 CARGO_BUILD_JOBS=8
+unset CUDA_VISIBLE_DEVICES LEANVM_CUDA_NATIVE LEANVM_CUDA_ARCH LEANVM_GPU_PACK_WITNESS
+unset LEANVM_V6_CHILD_CHECKS LEANVM_V6_PROVER_THREADS
+export LAB="$SRC/t4-lab" BASE="$SRC/cuda-worker" CANDIDATE="$SRC/t4-worker"
+mkdir "$LAB"
+ln -s "$SRC/leanVM-gpu" "$LAB/service"
+ln -s "$CANDIDATE" "$LAB/worker"
+(cd "$LAB/service" && cargo build --release --locked --manifest-path services/Cargo.toml -p leanvm-profiles -p leanvm-sidecar)
+(
+  cd "$BASE"
+  for p in 6 7; do scripts/gpu-prover --backend cpu build "$p"; done
+  scripts/gpu-prover --backend cuda build 7
+)
+(
+  cd "$CANDIDATE"
+  mkdir -p target/protocols target/protocols-v6-policy/7/cuda
+  for p in 6 7; do ln -s "$BASE/target/protocols/$p" "target/protocols/$p"; done
+  cp -a "$BASE/target/protocols-v6-policy/7/cuda/"{releases,build.json,current,profile-prover,liblean_pq_native.so} target/protocols-v6-policy/7/cuda/
+  scripts/gpu-prover --backend cuda build 6
+  for gpu in 0 1 2 3; do
+    CUDA_VISIBLE_DEVICES="$gpu" LEANVM_V6_CHILD_CHECKS=4 RAYON_NUM_THREADS=4 \
+      python3 -B gpu/protocols/check.py --backend cuda --profiles 6 7 --compare-cpu
+    sha256sum target/protocols-v6-policy/cuda-qualified.json >> "$LAB/registries.sha256"
+  done
+  test "$(sort -u "$LAB/registries.sha256" | wc -l)" -eq 1
+  RAYON_NUM_THREADS=2 python3 -B services/profiles/records.py "$LAB/records" --backend cpu --profiles 6 --jobs 4
+)
+batch="$LAB/records/5718/batch-4096"
+printf '%s  %s\n' 9ab49093923d4b22760a873a8161f527748831277f53161de00cc6bfdbed3bdc "$batch" | sha256sum -c -
+ln -s "$CANDIDATE/target" "$SRC/t4-tests/target"
+CUDA_VISIBLE_DEVICES=0 python3 -B "$SRC/t4-tests/gpu/protocols/test_v6_children.py" "$batch"
+(cd "$REPORT_DEV" && python3 -B -m unittest test_t4_matrix test_gpu_compare)
+```
+
+Start the comparison in a user service so a slow SSH connection stays outside the timing path. Each run needs a new output directory. The launcher tests five host configurations, then starts fresh loopback coordinators with separate mTLS grants for six registered replays.
+
+```bash
+run="t4-4096-$(date -u +%Y%m%dT%H%M%SZ)"
+export RESULTS="$LAB/$run"
+systemd-run --user --unit="$run" --working-directory="$LAB" -p UMask=0077 \
+  bash "$REPORT_DEV/t4_latency.sh" "$LAB" "$RESULTS"
+journalctl --user -u "$run" -n 20 --no-pager
+```
+
+After the unit succeeds, retain `selected.json`, the five raw trials, `verified.json`, logs and the four registry hashes. Recheck the selected plan with `python3 -B "$REPORT_DEV/t4_latency.py" "$RESULTS"`. A change in device order or inventory requires a fresh calibration. The [T4 inventory](public8288-v6-20261222-rc2-t4.json) records the observed build digests separately from the RC2 allowlist.
+
+For a private operator test, start one coordinator per card on devices 0 through 3 with distinct loopback ports, profile 6 routes and matching Sidecars. Supply your own identity and routes. This example starts the first process in the foreground.
+
+```bash
+python3 -B "$REPORT_DEV/t4_launch.py" "$LAB" "$RESULTS" --calibrated-4096 \
+  --layout el --device 0 --sizes 4096 --port 9445 --identity "$SERVER_IDENTITY" --routes "$EL_ROUTES"
+```
+
+The [December 22 comparison](../reviews/t4-matrix/4096.md) selected two workers per card, all host CPUs, automatic proving threads and eight parallel child checks. Registered replies took 8.878 seconds on first use and 5.893 seconds at the warm median. All 66 measured batches exceeded four seconds. This trial provides no evidence of transaction inclusion, Silver voting or finality. For the separate three-card campaign, return to the original Section 4 bundle and preserve the five-second EL gate.
 
 ## 5. Run an isolated qualification chain
 

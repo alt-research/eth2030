@@ -583,6 +583,16 @@ Install `geth-rc2` as `bin/geth` in the new Silver deployment. This binary match
 4. Run sparse and staggered sequentially inside a 7,168-slot Silver window. Stop and verify the finalized tail, then use a fresh 4,096-slot window for irregular traffic. Each EL trial uses a fresh genesis and disjoint validator keys. Require the full EL finality interval to fall inside its Silver window. If the second trial cannot finish in time, start another fresh window.
 5. Preserve snapshots, peer logs, the duty schedule, ledger, finality watch and raw receipts as listed in the [joint procedure](../reviews/public8288-joint.md#run-order-after-power-on). A missing receipt, unaccounted sequence change, duplicate request digest or changed signing history fails qualification.
 
+#### Silver lab key preflight
+
+Before copying the generated state into the VM or starting any signer, verify the registry against the local public inventory and VRF cache. For this fixed 192-validator Silver profile, the validator key generator and the genesis generator must derive keys for chain ID `7401196`. A generator built for `7401195` produces files of the expected length but different identities. Use the diagnostic checkout containing [silver_inventory.py](../../pkg/devnet/public8288/silver_inventory.py).
+
+```bash
+python3 -B "$DIAGNOSTIC_DEV/silver_inventory.py" "$LAB/meta/genesis.ssz" "$LAB/keys"
+```
+
+On a mismatch, stop before starting the VC. Preserve any existing signing directories and logs. Use a fresh lab directory, new keys and a new genesis for a repeat. The check covers the pinned Silver state layout and VRF root records. It does not attest secret material or replace the signing guards.
+
 #### Optional post-RC2 VM clock diagnostic
 
 Use the pinned Silver tools and a separate checkout of the opt-in [clock launcher](../../pkg/devnet/public8288/silver_clocks.py) at `f0b75dae`. Run this command on the private bridge host for a fresh lab network before preflight. Supply the same arguments as for `cuda_bridge.py`. Each SSH target must accept two independent connections. Use fresh socket and capture paths.

@@ -11,6 +11,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/eth2030/eth2030/core/config"
 	"github.com/eth2030/eth2030/core/dependency8288"
 	"github.com/eth2030/eth2030/core/types"
 	"github.com/eth2030/eth2030/metrics"
@@ -82,7 +83,8 @@ func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, nati
 		return nil, dependency8288.ErrBusy
 	}
 	generation := pool.headGeneration
-	ext := pool.frameConfig.FrameExtensions(pool.frameTime)
+	cfg := pool.frameConfig
+	ext := cfg.FrameExtensions(pool.frameTime)
 	pool.mu.Unlock()
 	defer func() { <-slots }()
 	verified, err := dependency8288.VerifyWrapper(ctx, raw, ext, mode5Resolver{pool}, native)
@@ -95,7 +97,16 @@ func (pool *TxPool) admitDependencyWrapper(ctx context.Context, raw []byte, nati
 			return nil, err
 		}
 	}
-	if _, err = pool.installMode5Verified(ctx, verified, generation, true); err != nil {
+	// P0 verification resolves only complete wire transactions and proof
+	// inputs. State-dependent checks still run in addLocked on the new head.
+	batch, err := prepareGroup([]*dependency8288.VerifiedWrapper{verified})
+	if err != nil {
+		return nil, err
+	}
+	if cfg.IsPublic8288() && verified.SamePublicWire(raw) {
+		batch.rules, batch.ext = cfg, ext
+	}
+	if _, err = pool.installPrepared(ctx, batch, generation, true); err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrDependencyAdmission, err)
 	}
 	return verified, nil
@@ -108,6 +119,22 @@ func (pool *TxPool) installMode5Verified(ctx context.Context, verified *dependen
 // Stage all origins against a single head and persist once. No reader can
 // observe a partial group, including when a late transaction conflicts.
 func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependency8288.VerifiedWrapper, generation uint64, persist bool) ([]types.Hash, error) {
+	batch, err := prepareGroup(group)
+	if err != nil {
+		return nil, err
+	}
+	return pool.installPrepared(ctx, batch, generation, persist)
+}
+
+type preparedGroup struct {
+	group, origins []*dependency8288.VerifiedWrapper
+	transactions   []*types.Transaction
+	ids            []types.Hash
+	rules          *config.ChainConfig
+	ext            types.FrameExtensions
+}
+
+func prepareGroup(group []*dependency8288.VerifiedWrapper) (*preparedGroup, error) {
 	var transactions []*types.Transaction
 	var ids []types.Hash
 	var origins []*dependency8288.VerifiedWrapper
@@ -125,12 +152,23 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 	if len(ids) == 0 {
 		return nil, dependency8288.ErrRejected
 	}
+	return &preparedGroup{group: group, origins: origins, transactions: transactions, ids: ids}, nil
+}
+
+func (pool *TxPool) installPrepared(ctx context.Context, batch *preparedGroup, generation uint64, persist bool) ([]types.Hash, error) {
+	group, origins, transactions, ids := batch.group, batch.origins, batch.transactions, batch.ids
+	start := time.Now()
 	pool.mu.Lock()
 	defer pool.mu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	if generation != pool.headGeneration {
+	if batch.rules != nil {
+		if batch.rules != pool.frameConfig || !batch.rules.IsPublic8288() || !batch.ext.Dependency8288 ||
+			batch.ext.ProofClaimsRevision != types.Public8288Revision || batch.ext != pool.frameConfig.FrameExtensions(pool.frameTime) {
+			return nil, ErrDependencyHeadChanged
+		}
+	} else if generation != pool.headGeneration {
 		return nil, ErrDependencyHeadChanged
 	}
 	// Peer admission can change the inventory without changing the head
@@ -139,8 +177,12 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 	if len(group) > 1 && !pool.bundleFitsLocked(group) {
 		return nil, errBundleChanged
 	}
+	locked := time.Now()
 	staged := pool.stageMode5Locked()
 	if len(group) > 1 {
+		if staged.lookup.Count() == 0 {
+			staged.stageIndex = &bundleIndex{senders: make(map[types.Address]bool, len(ids)), payers: make(map[types.Address]bool, len(ids))}
+		}
 		staged.stageSizes = make(map[*types.Transaction]uint64, len(ids))
 	}
 	added := 0
@@ -155,10 +197,24 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 		if staged.lookup.Get(tx.Hash()) != nil {
 			continue
 		}
+		if len(group) > 1 && i%32 == 0 && ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
 		if err := staged.addLocked(tx, false); err != nil {
 			return nil, err
 		}
 		added++
+		if idx := staged.stageIndex; idx != nil {
+			frame, ok := tx.Inner().(*types.FrameTx8141)
+			payer, hasPayer := staged.lookup.framePayers[tx.Hash()]
+			if !ok || !hasPayer || staged.lookup.Count() != added {
+				staged.stageIndex = nil
+			} else {
+				idx.senders[frame.Sender] = true
+				idx.payers[payer] = true
+				idx.bytes += transactionPoolBytes(tx)
+			}
+		}
 	}
 	for _, id := range ids {
 		if staged.lookup.Get(id) == nil {
@@ -191,6 +247,10 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 			}
 		}
 	}
+	stagedAt := time.Now()
+	if len(group) > 1 && ctx.Err() != nil {
+		return nil, ctx.Err()
+	}
 	if persist && pool.mode5Persist != nil {
 		records, err := staged.mode5SnapshotLocked()
 		if err != nil {
@@ -204,6 +264,9 @@ func (pool *TxPool) installVerifiedGroup(ctx context.Context, group []*dependenc
 		if err = pool.mode5Persist(records); err != nil {
 			return nil, err
 		}
+	}
+	if len(group) > 1 {
+		slog.Info("public bundle install", "lock_us", locked.Sub(start).Microseconds(), "stage_us", stagedAt.Sub(locked).Microseconds(), "journal_us", time.Since(stagedAt).Microseconds(), "added", added)
 	}
 	if pool.publicRunner.PairedPublic() {
 		staged.lookup.markPublicAdmission(ids, time.Now())

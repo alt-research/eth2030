@@ -74,7 +74,8 @@ func (pool *TxPool) publicIngress(ctx context.Context, path string) {
 
 func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader, previous <-chan struct{}) error {
 	pool.mu.RLock()
-	ext := pool.frameConfig.FrameExtensions(pool.frameTime)
+	cfg := pool.frameConfig
+	ext := cfg.FrameExtensions(pool.frameTime)
 	pool.mu.RUnlock()
 	start := time.Now()
 	group, err := pool.publicRunner.ReadPublicBundle(ctx, data, ext)
@@ -86,23 +87,17 @@ func (pool *TxPool) admitPublicBundle(ctx context.Context, data io.Reader, previ
 	if err != nil {
 		return err
 	}
+	batch, err := prepareGroup(group)
+	if err != nil {
+		return err
+	}
+	batch.rules, batch.ext = cfg, ext
+	waiting := time.Now()
 	for {
-		pool.mu.RLock()
-		gen := pool.headGeneration
-		current := pool.frameConfig.FrameExtensions(pool.frameTime)
-		// A peer can deliver some of this exact inventory before the
-		// second Builder finishes native verification. Never wait for those
-		// origins to be mined separately, or overwrite unrelated material.
-		fits := pool.bundleFitsLocked(group)
-		pool.mu.RUnlock()
-		if ext != current {
-			return ErrDependencyHeadChanged
-		}
-		if fits {
-			_, err = pool.installVerifiedGroup(ctx, group, gen, true)
-			if !errors.Is(err, ErrDependencyHeadChanged) && !errors.Is(err, errBundleChanged) {
-				return err
-			}
+		_, err = pool.installPrepared(ctx, batch, 0, true)
+		if !errors.Is(err, errBundleChanged) {
+			slog.Info("public bundle handoff", "elapsed_us", time.Since(waiting).Microseconds(), "result", err)
+			return err
 		}
 		select {
 		case <-ctx.Done():

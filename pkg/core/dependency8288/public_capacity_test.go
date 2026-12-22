@@ -376,3 +376,69 @@ func TestAdaptivePairPressureAndRecovery(t *testing.T) {
 		t.Fatal("legacy override lost")
 	}
 }
+
+func TestPublicExactLeafWaitBudget(t *testing.T) {
+	start := time.Unix(100, 0)
+	c := economicChoice{claims: 16, origins: 1, work: 1, due: 16, proofBytes: 170000, exact: true}
+	for _, tc := range []struct {
+		age        time.Duration
+		stamp      uint64
+		limit      int
+		cool, want bool
+	}{
+		{4649 * time.Millisecond, 103, 5, false, true},
+		{4650 * time.Millisecond, 103, 5, false, false},
+		{4 * time.Second, 103, 2, false, false},
+		{4 * time.Second, 103, 5, true, false},
+		{4 * time.Second, 100, 5, false, false},
+		{4 * time.Second, 105, 5, false, false},
+		{8 * time.Second, 103, 5, false, false},
+	} {
+		if got := deferExactLeaf(c, 16, tc.limit, tc.cool, tc.age, start, tc.stamp); got != tc.want {
+			t.Fatalf("%+v got %t", tc, got)
+		}
+	}
+	for _, field := range []string{"profit", "prune", "partial", "tail"} {
+		other := c
+		switch field {
+		case "profit":
+			other.proofBytes = 100
+		case "prune":
+			other.exact = false
+		case "partial":
+			other.due--
+		case "tail":
+			other.origins++
+		}
+		if deferExactLeaf(other, 16, 5, false, 4*time.Second, start, 103) {
+			t.Fatal(field)
+		}
+	}
+}
+
+func TestPublicDeferredLeafJoinsWaveOrDrains(t *testing.T) {
+	w, txs, _, _, _ := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	ages := map[types.Hash]time.Duration{}
+	pick := func(groups int, d time.Duration) map[types.Hash]bool {
+		for _, id := range w[0].ids {
+			ages[id] = d
+		}
+		return r.PlanPublicTimed(w[:groups], txs[:16*groups], uint64(time.Now().Unix()+3), 3000000, time.Now().Add(2750*time.Millisecond), ages)
+	}
+	if got := pick(1, 4100*time.Millisecond); len(got) != 0 {
+		t.Fatal("premature singleton", len(got))
+	}
+	if got := pick(1, 8100*time.Millisecond); len(got) != 16 {
+		t.Fatal("stranded singleton", len(got))
+	}
+	got := pick(3, 8100*time.Millisecond)
+	if len(got) != 48 {
+		t.Fatal("missed profitable wave", len(got))
+	}
+	for _, id := range w[0].ids {
+		if !got[id] {
+			t.Fatal("lost due leaf")
+		}
+	}
+}

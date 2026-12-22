@@ -280,6 +280,20 @@ func pairedWaitTarget(start time.Time, stamp uint64) time.Duration {
 	return max(PublicPairMinAge, publicWaitTarget-lead-pairedTransitReserve)
 }
 
+// An isolated, locally verified leaf can still join the next wave. Charge
+// one full proposal plus ingress and peer import to the twelve-second cap.
+// Only a healthy full route can do this. A fresh child, a prune, or another
+// live origin needs the ordinary two-second transit reserve.
+func deferExactLeaf(c economicChoice, live, limit int, cooling bool, oldest time.Duration, start time.Time, stamp uint64) bool {
+	const margin = 350 * time.Millisecond
+	if cooling || limit != maxColdChildren || !c.exact || c.origins != 1 || c.work != 1 ||
+		c.saved() > 0 || c.due != live || live != 16 || c.claims != live || oldest <= 0 || stamp <= uint64(start.Unix()) || stamp > uint64(start.Unix())+4 {
+		return false
+	}
+	lead := time.Unix(int64(stamp), 0).Sub(start)
+	return oldest < publicWaitTarget-lead-margin
+}
+
 func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Transaction, stamp, gasLimit uint64, deadline time.Time, ages map[types.Hash]time.Duration) map[types.Hash]bool {
 	keep := make(map[types.Hash]bool)
 	if !r.EconomicPublic() {
@@ -476,6 +490,10 @@ func (r *Runner) PlanPublicTimed(wrappers []*VerifiedWrapper, txs []*types.Trans
 				best = c
 			}
 		}
+	}
+	if timed && !r.StreamingPublic() && len(wrappers) == 1 && deferExactLeaf(best, len(live), limit, cooling, oldest, start, stamp) {
+		slog.Info("P0 deferred loss-making leaf", "timestamp", stamp, "age_ms", oldest.Milliseconds(), "estimated_saved", best.saved())
+		best = economicChoice{}
 	}
 	if best.origins > 0 {
 		for _, id := range admitted[:cuts[best.origins-1]] {

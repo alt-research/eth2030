@@ -3,6 +3,7 @@ package txpool
 import (
 	"context"
 	"errors"
+	"math/big"
 	"strings"
 	"testing"
 	"testing/synctest"
@@ -82,4 +83,69 @@ func TestPublicBundleFailedFollowerCannotOvertake(t *testing.T) {
 			t.Fatal("invalid follower admission", err)
 		}
 	})
+}
+
+func TestPublicHeadRefreshAndSameHeightReorg(t *testing.T) {
+	pool, db := mode5Pool(t)
+	cfg := *pool.frameConfig
+	profile := *cfg.Dependency8288
+	profile.Profile = dep.PublicProfile
+	cfg.Dependency8288 = &profile
+	cfg.Proof12714Revision = types.Public8288Revision
+	head := &types.Header{Time: 100, Number: big.NewInt(12), GasLimit: 60000000, BaseFee: big.NewInt(1)}
+	pool.RefreshForkchoice(&cfg, db, head)
+	gen := pool.headGeneration
+	pool.RecordBlock(head, nil)
+	pool.RefreshForkchoice(&cfg, db, head)
+	if pool.headGeneration != gen {
+		t.Fatal("duplicate FCU invalidated in-flight work")
+	}
+	fork := head.Copy()
+	fork.Root[0] = 1
+	db2 := db.Copy()
+	pool.RefreshForkchoice(&cfg, db2, fork)
+	if pool.headGeneration != gen+1 || pool.state != db2 {
+		t.Fatal("same-height branch reused stale state")
+	}
+	pool.RefreshForkchoice(&cfg, db, head)
+	if pool.headGeneration != gen+2 || pool.state != db {
+		t.Fatal("return branch skipped refresh")
+	}
+	pool.SetBaseFee(big.NewInt(9))
+	pool.RefreshForkchoice(&cfg, db, head)
+	if pool.baseFee.Cmp(head.BaseFee) != 0 || pool.headGeneration != gen+3 {
+		t.Fatal("fee override stayed cached")
+	}
+}
+
+func TestPublicBundleStagingLimits(t *testing.T) {
+	pool, db := mode5Pool(t)
+	var group []*dep.VerifiedWrapper
+	var total uint64
+	for i := byte(1); i <= 3; i++ {
+		tx := mode5PoolTx(t, pool, db, i, i, false)
+		w, err := dep.VerifyWrapper(t.Context(), mode5PoolWrapper(t, tx), pool.frameConfig.FrameExtensions(pool.frameTime), nil, mode5Fault{verify: func() error { return nil }})
+		if err != nil {
+			t.Fatal(err)
+		}
+		group = append(group, w)
+		total += transactionPoolBytes(tx)
+	}
+	prepared, err := prepareGroup(group)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pool.config.MaxBytes = total - 1
+	if _, err = pool.installPrepared(t.Context(), prepared, pool.headGeneration, true); !errors.Is(err, ErrTxPoolFull) || pool.Count() != 0 {
+		t.Fatal("byte cap", err)
+	}
+	pool.config.MaxBytes = total
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err = pool.installPrepared(ctx, prepared, pool.headGeneration, true); !errors.Is(err, context.Canceled) || pool.Count() != 0 {
+		t.Fatal("cancel", err)
+	}
+	if _, err = pool.installPrepared(t.Context(), prepared, pool.headGeneration, true); err != nil || pool.Count() != 3 {
+		t.Fatal("exact byte cap", err)
+	}
 }

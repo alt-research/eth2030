@@ -85,6 +85,7 @@ a, button, summary { transition:color .16s, background-color .16s, border-color 
   background:currentColor;
   mask:url('/arrow-up-right.svg') center / 1em 1em no-repeat;
 }
+.link-arrow[data-direction='right'] { mask-image:url('/arrow-right.svg') }
 :focus-visible { outline:2px solid var(--result); outline-offset:3px }
 a.underline, .copy a { color:var(--result); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.23em }
 :is(a.underline, .copy a):hover { color:var(--fg) }

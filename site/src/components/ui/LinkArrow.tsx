@@ -1,3 +1,14 @@
-export default function LinkArrow({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={className ? `link-arrow ${className}` : 'link-arrow'} />;
+type LinkArrowProps = {
+  className?: string;
+  direction?: 'up-right' | 'right';
+};
+
+export default function LinkArrow({ className, direction }: LinkArrowProps) {
+  return (
+    <span
+      aria-hidden="true"
+      className={className ? `link-arrow ${className}` : 'link-arrow'}
+      data-direction={direction}
+    />
+  );
 }

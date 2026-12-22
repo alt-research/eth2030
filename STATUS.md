@@ -1,3 +1,14 @@
+## Homepage link arrows and hover feedback (2026-12-22)
+
+Replaced the text arrows on Roadmap and EIP Progress Tracker with a
+horizontal SVG that shares the diagonal arrow's square tail. The three
+hero links now highlight the whole tile, fill their icons and move the
+arrows in the link direction on hover, focus and press.
+
+The production build, export checks and 11 unit tests passed. Chrome
+checks covered 27 viewport widths, both themes, keyboard and touch
+navigation, reduced motion and the original link destinations.
+
 ## Site footer and AltLayer link (2026-12-22)
 
 Rebuilt the shared footer on the twelve-column grid. It groups site

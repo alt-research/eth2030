@@ -19,7 +19,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
           Full roadmap <LinkArrow />
         </Link>
         <Link href="/eips/" className={styles.tracker}>
-          EIP Progress Tracker <span aria-hidden="true">→</span>
+          EIP Progress Tracker <LinkArrow direction="right" />
         </Link>
       </header>
       <ol className={styles.forks} aria-label="ETH2030 entries labelled Complete by upgrade">

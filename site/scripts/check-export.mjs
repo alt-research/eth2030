@@ -385,8 +385,12 @@ assert.match(home, /Go 1\.26\.8\+/);
 assert.match(home, /Independent Geth full\/snap late join/);
 const homepageHero = home.split('<section')[1]?.split('</section>')[0];
 assert.ok(homepageHero, 'Homepage hero is missing');
-for (const action of ['roadmap', 'github', 'docs']) {
-  assert.match(homepageHero, new RegExp(`data-hero-action="${action}"`), `Missing hero action ${action}`);
+for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up-right', docs: 'up-right' })) {
+  const link = homepageHero.split(`data-hero-action="${action}"`)[1]?.split('</a>')[0];
+  assert.ok(link?.includes(`data-direction="${direction}"`), `Missing ${direction} arrow for ${action}`);
+}
+for (const icon of ['arrow-right.svg', 'arrow-up-right.svg']) {
+  assert.ok(existsSync(new URL(`../out/${icon}`, import.meta.url)), `Missing link icon ${icon}`);
 }
 assert.match(homepageHero, /href="\/roadmap\/"/);
 assert.match(pq, /stub rather than a real signature check/);

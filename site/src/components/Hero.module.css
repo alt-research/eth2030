@@ -27,15 +27,20 @@
   gap:.75rem;
   border-top:1px solid var(--line-2);
   padding:.95rem var(--inset);
+  /* Switch foreground and background together so the text stays legible. */
+  transition:none;
 }
 .action + .action { border-left:1px solid var(--line-2) }
-.action svg { flex:none; color:var(--result) }
+.action svg { flex:none; color:var(--result); transition:fill .18s var(--ease) }
 .action small { color:var(--fg-2); font-size:.875rem }
 .action strong { white-space:nowrap; font-size:1.06rem; letter-spacing:-.02em }
 .action span { margin-left:auto; font:1.35rem/1 var(--sans); transition:transform .2s var(--ease) }
-.action:hover { background:var(--panel); color:var(--result) }
-.action:hover span { transform:translate(2px,-2px) }
-.action:first-of-type:hover span { transform:translateX(3px) }
+.action:is(:hover,:focus-visible,:active) { background:var(--result); color:var(--bg) }
+.action:is(:hover,:focus-visible,:active) svg { color:inherit; fill:currentColor }
+.action:is(:hover,:focus-visible,:active) small { color:inherit }
+.action:is(:hover,:focus-visible,:active) span { transform:translate(2px,-2px) }
+.action:is(:hover,:focus-visible,:active) [data-direction='right'] { transform:translateX(3px) }
+.action:focus-visible { outline-color:currentColor; outline-offset:-5px }
 @media(max-width:1110px){
   .action small { display:none }
 }

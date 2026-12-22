@@ -1,8 +1,13 @@
 import type { EipEntry, ForkInfo, Layer, Status } from '../data/eips';
 
-export type Filters = { layer: Layer | 'all'; status: Status | 'all'; query: string };
+export type Filters = {
+  layer: Layer | 'all';
+  status: Status | 'all';
+  kind?: 'all' | 'eip' | 'feature';
+  query: string;
+};
 
-export const allEntries: Filters = { layer: 'all', status: 'all', query: '' };
+export const allEntries: Filters = { layer: 'all', status: 'all', kind: 'all', query: '' };
 
 // Keep the Strawmap headliners first, then illustrate the stage goal with
 // examples from this upgrade only. Small stages still show up to two links.
@@ -36,13 +41,29 @@ export function openWorkByUpgrade(upgrades: Phase[]) {
   return { phases: phases.filter((phase) => phase.entries.length > 0), total };
 }
 
-export function filterEntries(entries: EipEntry[], filters: Filters) {
-  const query = filters.query
+export function normalizeQuery(value: string) {
+  return value
     .trim()
     .toLowerCase()
+    .replace(/^#(?=\d)/, 'eip-')
     .replace(/^eip\s*[-#]?\s*(?=\d)/, 'eip-');
+}
+
+// Surface the matching alias or category only when the visible title and ID don't explain the hit.
+export function matchContext(entry: EipEntry, query: string) {
+  const visibleId = entry.number === null ? 'feature' : entry.id;
+  if (!query || visibleId.includes(query) || entry.title.toLowerCase().includes(query)) return;
+  return [entry.strawmap?.item, entry.category, entry.id].find((value) =>
+    value?.toLowerCase().includes(query),
+  );
+}
+
+export function filterEntries(entries: EipEntry[], filters: Filters) {
+  const query = normalizeQuery(filters.query);
+  const { kind = 'all' } = filters;
   return entries.filter(
     (entry) =>
+      (kind === 'all' || kind === (entry.number === null ? 'feature' : 'eip')) &&
       (filters.layer === 'all' || filters.layer === entry.layer) &&
       (filters.status === 'all' || filters.status === entry.status) &&
       (!query ||
@@ -58,4 +79,28 @@ export function statusTotals(entries: EipEntry[], filters: Filters) {
   const counts = new Map<Status, number>();
   for (const { status } of matches) counts.set(status, (counts.get(status) ?? 0) + 1);
   return { total: matches.length, counts };
+}
+
+export const layers = ['CL', 'EL', 'DL', 'cross'] as const;
+
+export function readFilters(params: URLSearchParams, statuses: Status[]): Filters {
+  const kind = params.get('type');
+  return {
+    query: params.get('q') ?? '',
+    kind: kind === 'eip' || kind === 'feature' ? kind : 'all',
+    layer: layers.find((layer) => layer === params.get('layer')) ?? 'all',
+    status: statuses.find((status) => status === params.get('status')) ?? 'all',
+  };
+}
+
+export function filterUrl(url: URL, filters: Filters) {
+  const next = new URL(url);
+  // A filter change starts at the first match, even after jumping to a later group.
+  next.hash = '';
+  const { query, kind = 'all', layer, status } = filters;
+  for (const [key, value] of Object.entries({ q: query, type: kind, layer, status })) {
+    if (key === 'q' ? value === '' : value === 'all') next.searchParams.delete(key);
+    else next.searchParams.set(key, value);
+  }
+  return next;
 }

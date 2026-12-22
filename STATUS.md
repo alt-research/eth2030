@@ -1,3 +1,17 @@
+## EIP tracker navigation and filters (2026-12-22)
+
+The tracker groups all 93 numbered EIPs and 56 features in their original
+order. Status counts update with search, layer and entry type. The sidebar
+shows the current group and its status mix. Narrow layouts use a compact
+group selector. Shared URLs restore filters and group targets. Historical
+Glamsterdam extensions remain distinct from the 20 scheduled core EIPs.
+
+The site build, static export checks and all 20 unit tests passed. The EIP
+verifier found all 425 paths and retained the existing EIP-7885 matrix note.
+Chrome checks covered the 149 detail links, both themes across 122 viewport
+widths, keyboard and touch navigation, reduced motion and returning from a
+detail page with filters applied.
+
 ## Roadmap stage hover (2026-12-22)
 
 Each upgrade now highlights the entire area between dividers on hover or

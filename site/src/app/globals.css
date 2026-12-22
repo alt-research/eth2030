@@ -161,6 +161,3 @@ a.underline, .copy a { color:var(--result); text-decoration:underline; text-deco
 @media(prefers-reduced-motion:reduce){
   *, *::before, *::after { animation:none !important; transition:none !important }
 }
-.fork-links { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1rem }
-.fork-links a { display:flex; align-items:center; min-height:2.75rem; padding:.6rem .8rem; color:var(--fg-2); font:.83rem/1.4 var(--mono); background:var(--panel); border:1px solid var(--line) }
-.fork-links a:hover { border-color:var(--result); color:var(--result) }

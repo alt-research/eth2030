@@ -1,3 +1,9 @@
+## 2026-12-22: EIP tracker
+
+- [x] Check the existing inventory, fork anchors and destinations against the exported site.
+- [x] Make lookup, status comparison and movement between groups easy on desktop and mobile.
+- [x] Verify all entries, filtering, keyboard and touch access, both themes and the production build.
+
 ## 2026-12-22: Hegotá verification report
 
 - [x] Record existing destinations, claims and release boundaries on the shared report.

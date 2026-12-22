@@ -9,7 +9,7 @@ The 1,024-transaction rehearsal remains unqualified. Running a lightly loaded ne
 ## 1. Keep the infrastructure running
 
 - Use the verified RC3 client build and plan from [Sections 1–4](public8288-rc3.en.md#1-verify-source-on-both-hosts). Keep coordinators 0 and 1, the tunnel to 9445 and 9446, and the four paired Sidecars running. Leave the current GPU tuning in place. Lane 2 and alpha/2 are optional for other trials. The operator nodes do not use them. Do not stop shared services or run a stress trial on these lanes during commissioning.
-- Supervise the tunnel independently of the interactive shell. Check `systemctl --user is-active p0-tunnel p0-alpha-{0,1} p0-beta-{0,1}` on the client if those unit names are in use. Check `systemctl --user is-active p0-lane{0,1}` on the GPU host. Use operator-controlled credentials for persistent service. Keep the approved tenant regions and generation. The two Builders share the same local admission directory.
+- Supervise the tunnel independently of the interactive shell. Check each required unit individually on its host. A single `systemctl is-active` call with multiple names can report success when only one is active. Use operator-controlled credentials for persistent service. Keep the approved tenant regions and generation. The two Builders share the same local admission directory.
 - On each host check `loginctl show-user "$USER" -p Linger`. If needed, an administrator can enable the persistent user manager with `sudo loginctl enable-linger "$USER"`. The transient systemd services below survive logout with lingering enabled. **After a host reboot, restore the infrastructure and run the resume procedure.** These commands do not install automatic boot units.
 - Keep one stable advertised IPv4 address, synchronized clocks and persistent storage. The client must own the advertised P2P ports or have one-to-one forwarding. Keep the Engine, HTTP, beacon, admin, signer and GPU endpoints private. The CPU sets assume 16 vCPUs with siblings eight IDs apart. Check `lscpu -e=CPU,SOCKET,CORE` and adjust whole cores if needed.
 
@@ -22,10 +22,14 @@ Reserve 0,1,8,9 for Lighthouse and 6,7,14,15 for the Sidecars and optional traff
 
 ## 2. Set the client environment
 
-Run as the service owner. Start with the RC3 Section 4 shell. Set `RUN` to the directory actually containing the verified build, plan, TLS and live sockets. They may still be under `run-01` even if later test logs are under `run-02`. Keep `P0_HOME` outside all rehearsal directories. Set the advertised address and fee recipient to the approved values.
+Run as the service owner in a fresh Bash session. Use the original paths from RC3 Section 4. Use physical absolute paths without symlinks or trailing slashes. Set `RUN` to the directory actually containing the verified build, plan, TLS and live sockets. They may still be under `run-01` even if later test logs are under `run-02`. Keep `P0_HOME` outside all rehearsal directories. Set the advertised address and fee recipient to the approved values.
 
 ```bash
-export RUN=/srv/p0/run-02
+umask 077
+export SRC=/srv/src RUN=/srv/p0/run-01
+export RC=public8288-v6-20261222-rc3
+export ART=/srv/artifacts/$RC
+export SILVER_8288_CUDA_BUNDLE="$ART/bundle"
 export P0_HOME=/srv/p0/public-01
 export EL="$SRC/eth2030" SERVICE="$SRC/leanVM-gpu"
 export BUILD="$RUN/build" DEV="$EL/pkg/devnet/public8288"
@@ -36,18 +40,30 @@ export PEER_IP="${PEER_IP:?set the advertised client IPv4 address}"
 export FEE_RECIPIENT="${FEE_RECIPIENT:?set the approved 20-byte 0x address}"
 ```
 
-## 3. Load the service commands
-
-Save [rc3-operator.sh](rc3-operator.sh) from this same revision using **Download raw file**. Keep it in a private operator directory outside the pinned RC3 checkout. Use Bash 4.4 or later with jq, curl, OpenSSL, systemd and the tools from the build guide. Review the script before sourcing it. It only defines functions. It does not build new clients, modify the tags or run a benchmark.
+If the Section 4 SSH tunnel is already supervised, keep it. For a new tunnel use the following command **in place of** the foreground SSH command. Supply the approved SSH alias with known host keys and noninteractive authentication available to the user manager after logout. Keep 9447 only if the direct relay is also deployed.
 
 ```bash
+systemd-run --user --collect --unit=p0-tunnel -p Restart=on-failure -p RestartSec=5 \
+  /usr/bin/ssh -NT -o BatchMode=yes -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+  -L 127.0.0.1:9445:127.0.0.1:9445 -L 127.0.0.1:9446:127.0.0.1:9446 \
+  -L 127.0.0.1:9447:127.0.0.1:9447 "${GPU_HOST:?set the GPU SSH alias}"
+```
+
+## 3. Load the service commands
+
+Save [rc3-operator.sh](rc3-operator.sh) from this same revision using **Download raw file**. Keep it in a private operator directory outside the pinned RC3 checkout. Use Bash 4.4 or later with jq, curl, OpenSSL, systemd, util-linux (including `flock`), Python 3 with SQLite and PyYAML (Ubuntu package `python3-yaml`), and the tools from the build guide. Review the script before sourcing it. It only defines functions. It does not build new clients, modify the tags or run a benchmark.
+
+```bash
+python3 -B -c 'import sqlite3, yaml, qualification, tenant_binding'
+command -v flock
 bash -n ./rc3-operator.sh
 source ./rc3-operator.sh
 ```
 
 ## 4. Commission once or resume an existing chain
 
-Run each command separately in the same shell and stop on error. Do not invoke the functions inside conditional commands or pipelines that suppress Bash error handling. Inspect partial starts before retrying.
+Run each command separately in the same shell and stop on error. The functions run in fresh Bash processes. Export every input. Reserve the `p0net-*` unit names for this deployment. Only one operator may control the network at a time. The local directory lock does not fence other machines or copied volumes.
 
 ### New network only
 
@@ -59,31 +75,87 @@ export GENESIS_TIME="${GENESIS_TIME:?set the agreed future Unix timestamp}"
 p0_prepare
 ```
 
-This starts the two ELs and generates one CL genesis. Review the validator assignment and compare the allocation, genesis time, block-zero hash and manifest with the operator release. Distribute only the authenticated `release/` directory and approved peer information. Keep `private/`, the two data directories, JWTs and all signing records private. Never accept the local hash printout as independent authorization.
+This starts the two ELs and generates one CL genesis. Keep the printed digest with the ceremony evidence. The release is at `$P0_HOME/release`. Review the validator assignment and compare the allocation, genesis time, block-zero hash and manifest with the operator release. Distribute only the authenticated `release/` directory and approved peer information. Keep `private/`, the two data directories, JWTs and all signing records private. Never accept the local hash printout as independent authorization. For the key assignment, sort the registry by public key bytes. Alpha owns the first 16 and beta owns the remaining 16.
 
 ```bash
 export MANIFEST_SHA256="${MANIFEST_SHA256:?use the approved release digest}"
 p0_start first
 ```
 
-This starts both BNs, checks both genesis responses and peer counts, then moves the 32 new keystores and secrets into disjoint sets of 16. Initial VC services use `--init-slashing-protection` once and disable automatic restart. They keep running after initialization. If a first start fails, inspect both databases and the assignment before recovery. Never delete a start marker or repeat initialization to work around an error.
+The script checks the pinned build, the tenant grants, both EL and beacon genesis responses and local peer counts. It validates both key sets before moving keys, then creates one `vc-started` marker per signer before requesting `--init-slashing-protection`. Keep those markers permanently. Check that each VC reports 16 enabled validators and no unlock or slashing errors in Section 5. An active systemd process alone cannot establish this.
 
 ### Routine starts and restarts
 
-After a controlled shutdown or reboot, restore both GPU lanes, the tunnel and four Sidecars. Restore Section 2 shell variables, the original `GENESIS_TIME` and the authenticated `MANIFEST_SHA256`. Confirm all old signing processes are fenced and the two complete data volumes are mounted. Use the same absolute paths. Run the following commands from the operator directory.
+1. Before a planned reboot, follow [Section 6](#6-controlled-stop). Retain the most recent reviewed `HISTORY_SHA256` outside the VM along with the chain identity, time, last observed heads and per-signer duty records. Retire prior approvals after each startup. Keep the actual private backups separately.
+2. Fence all old signer instances, including any VM clones. Mount the original volumes at the original paths. Restore the GPU lanes, tunnel and Sidecars as described below. In a fresh client shell repeat Sections 2 and 3 with the same values. Use the original release authorization and the latest approved stopped-state digest. Skip `p0_prepare` and `p0_start first`.
+3. Confirm that all six old `p0net-*` units are gone. Run the commands below, then repeat Section 5 before reopening the gateway.
 
 ```bash
-source ./rc3-operator.sh
+export GENESIS_TIME="${GENESIS_TIME:?set the original approved Unix timestamp}"
+export MANIFEST_SHA256="${MANIFEST_SHA256:?set the authenticated release digest}"
+export HISTORY_SHA256="${HISTORY_SHA256:?set the latest approved stopped-state digest}"
 p0_start resume
 ```
 
-Routine starts reuse both JWTs, the approved release, EL data, beacon stores, validator assignments and slashing databases. They omit `--init-slashing-protection` and use systemd restart on failure. Do not call `p0_prepare`, regenerate keys or point an existing signer at a fresh data directory. For a partial outage, leave healthy signers alone and reconcile the failed unit with its original state before starting it. Avoid running both lifecycle commands for the same chain.
+Resume checks both SQLite databases read-only, the exact enabled registry split, the definitions and local keystore paths, the EL and beacon stores and the approved digest before launching either EL. It checks the signing state again before starting either VC. Resume disables key discovery and omits `--init-slashing-protection`. EL and BN services restart on failure. VCs stay running until stopped or failed. A failed signer requires supervised recovery. Alert on any inactive unit or stalled finality.
+
+### Restoring the transport after a reboot
+
+Reuse the installed archive, TLS identities, plan, runtime directory and admission state. Do not repeat the Section 3 identity ceremony. On the GPU host restore `ART` and `CUDA_ROOT="$ART/cuda"`, then run the [Section 4 lane commands](public8288-rc3.en.md#4-start-the-three-remote-lanes) in the original GPU run directory for missing units only. Restore the tunnel before the client relays. For the full three-lane installation, retain all three forwards and repeat the original five-relay commands after a full client reboot. For a paired-only installation, use the first two lanes and the four relays from the Python loop. Skip alpha/2 and the direct socket checks.
+
+RC3 Sidecars bind new socket paths and can leave old socket files behind. **Only after a client reboot with all relays and nodes stopped**, run this check before relaunching the client relays. It moves only abandoned sockets to a private directory. It leaves the shared admission directory intact. A live listener, an unexpected file or an ambiguous result requires investigation.
+
+```bash
+python3 -B - <<'PY'
+import os, socket, stat, subprocess, tempfile
+from pathlib import Path
+run = Path(os.environ["RUN"])
+units = subprocess.check_output(["systemctl", "--user", "list-units", "--all", "--plain",
+    "--no-legend", "--no-pager", "p0net-*", "p0-alpha-*", "p0-beta-*"])
+if units.strip():
+    raise SystemExit("inspect existing units first")
+stale = []
+for name, count in (("alpha", 3), ("beta", 2)):
+    for i in range(count):
+        p = run/"rt"/name/f"{i}.sock"
+        if not os.path.lexists(p):
+            continue
+        if p.resolve() != p or not stat.S_ISSOCK(p.lstat().st_mode):
+            raise SystemExit(f"unexpected socket path {p}")
+        with socket.socket(socket.AF_UNIX) as probe:
+            probe.settimeout(2)
+            try:
+                probe.connect(str(p))
+            except ConnectionRefusedError:
+                stale.append(p)
+            else:
+                raise SystemExit(f"live relay at {p}")
+if stale:
+    archive = Path(tempfile.mkdtemp(prefix="stopped-relays-", dir=run))
+    for p in stale:
+        p.rename(archive/(p.parent.name+"-"+p.name))
+    print(archive)
+PY
+```
+
+### Interrupted starts and unplanned failures
+
+- If preparation was interrupted before a complete release was issued, preserve the directory and stop for a ceremony review. Never rerun preparation in place.
+- If the release is approved, genesis is still in the future and **neither** VC was attempted, stop any remaining units with `p0_stop`. A partial shutdown returns nonzero without issuing a checkpoint. Verify the units are gone before retrying `p0_start first`. It can complete an interrupted move of the original keys. Once either marker or database exists, do not retry initialization.
+- If a signer fails, close the gateway, stop traffic, fence other instances and coordinate a full stop. Run `p0_stop` if units remain. Preserve all logs, volumes and SQLite sidecars. For a failed resume before either VC started, the previous approval is usable only if the state still matches and no process could have signed.
+- After a crash or partial shutdown, inspect both stopped sets with `p0_inspect` from the Section 3 shell. This is a **candidate digest only**. Reconcile it with independent signing records, latest backups, release identity and incident logs. Include signatures that might never have reached the chain. A matching old snapshot and old digest cannot prove freshness. Only the operator responsible for custody can approve the reconciled state for `p0_start resume`.
+- If either database or marker is missing, a journal or WAL remains, history might have rolled back, or a signer may still exist elsewhere, keep both VCs offline. Preserve the entire original set for operator recovery. Never delete SQLite sidecars, recreate a database, reset a marker or substitute another signer's files. Do not use the chain head alone to reconstruct signing history.
 
 ## 5. Check finality and enable light traffic independently
 
 ```bash
 systemctl --user list-units 'p0net-*'
-journalctl --user -u p0net-el-alpha -u p0net-bn-alpha -u p0net-vc-alpha -n 50 --no-pager
+for name in alpha beta; do
+  for role in el bn vc; do
+    systemctl --user is-active "p0net-$role-$name.service"
+    journalctl --user -u "p0net-$role-$name.service" -n 30 --no-pager
+  done
+done
 for port in 5052 5053; do
   curl -fsS "http://127.0.0.1:$port/eth/v1/node/syncing" | jq .data
   curl -fsS "http://127.0.0.1:$port/eth/v1/beacon/states/head/finality_checkpoints" |
@@ -111,7 +183,9 @@ Publish reviewed EL enodes and CL ENRs only after checking both from outside the
 Stop the optional sender first. Shut down signers before their beacon nodes, then stop the ELs. Keep the release, plan, observer files, validator keys, all databases and journals. Do not use the Section 5 cleanup procedure on live dependencies.
 
 ```bash
-systemctl --user stop p0net-vc-{alpha,beta}.service
-systemctl --user stop p0net-bn-{alpha,beta}.service
-systemctl --user stop p0net-el-{alpha,beta}.service
+p0_stop
 ```
+
+From the Section 3 shell, `p0_stop` stops both VCs, both BNs and both ELs in that order. It leaves the GPU infrastructure running. A complete stop prints per-tenant record counts, latest block slots and attestation target epochs, and a single `HISTORY_SHA256`. The digest covers the release manifest, both JWTs, EL and BN network keys, VC definitions, voting keystores, password files and both slashing databases. It does not hash the full chain stores.
+
+Check for clean exits and compare the records with the last known duties. A pre-genesis database can legitimately have no signatures. Unexpectedly empty or regressed records after live duties require incident review. Retain the reviewed digest off-host and make a consistent encrypted backup of the stopped deployment, including the entire `P0_HOME`. Never copy an active database alone. A failed stop or missing digest requires the interrupted-start procedure.

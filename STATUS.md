@@ -1,6 +1,6 @@
 ## Public8288 RC3 persistent operator guide (2026-12-22)
 
-The [continuous devnet procedure](docs/operations/public8288-rc3-operator.en.md) separates first commissioning, startup with the existing slashing databases, optional traffic and controlled shutdown. It uses the pinned binaries and two GPU lanes. Offline command checks covered all six service invocations, local peering arguments, the first-start flag and refusal of missing or inconsistent signing state. Live operation and public access checks are pending. No release tag, runtime or signing history changed.
+The [continuous devnet procedure](docs/operations/public8288-rc3-operator.en.md) separates first commissioning, startup with the existing slashing databases, optional traffic and controlled shutdown. It uses the pinned binaries and two GPU lanes. The [restart review](docs/reviews/rc3-operator/CHECK.md) added an off-host digest for controlled shutdown, checks for both validator partitions and stopped SQLite histories, a supervised crash procedure and stale Sidecar socket recovery. Offline checks covered the release ceremony, six services, interrupted startup, two resumes and stale or swapped histories. Live operation and public access checks are pending. No release tag, runtime or signing history changed.
 
 ## Public8288 deployment after the RC3 merges (2026-12-22)
 

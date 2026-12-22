@@ -4,7 +4,7 @@ Run `p0-sender` on the **client host**, as the owner of the existing Sidecar soc
 
 ## GCP T4 quick start
 
-[Sender 1 release](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3-sender.1) · [Pinned persistent operator guide](https://github.com/alt-research/eth2030/blob/2d183e2e78c79a04a8e5e53a127b57b47592df4b/docs/operations/public8288-rc3-operator.en.md) · [Qualification evidence](../reviews/rc3-sender/STATUS.md)
+[Sender 1 release](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3-sender.1) · [Pinned persistent operator guide](https://github.com/alt-research/eth2030/blob/f777f4e80d1643f7794694e6e3476b129a669be2/docs/operations/public8288-rc3-operator.en.md) · [Qualification evidence](../reviews/rc3-sender/STATUS.md)
 
 1. Keep the two v6 coordinators on T4 lanes 0 and 1, the private tunnel to 9445 and 9446, and the four paired Sidecars running. Use the existing certificate-checked tenant plan. Keep the RC3 T4 worker at `dc7d0f0c0d5c1984dafefcc6d301f204c855c349` and the coordinator at `020d0412c51e32bd374d0659f29e8b89d0728979`. The sender needs no extra GPU, direct lane, CUDA installation or inbound firewall rule.
 2. On the **Linux amd64 client VM**, [install Sender 1](#install-separately-from-the-runtime). Reuse your current paths, approved manifest and wallet vault. If you only have retained seeds, [import them once](#provision-once). For a new allocation, provision the wallets before commissioning.
@@ -111,7 +111,7 @@ Never send the password, seed file, vault or validator data to the GPU host. The
 
 ## Check and submit
 
-Wait for both ELs and BNs to agree on the chain and for finality to advance. Supply the independently authenticated SHA-256 of this chain's `release/manifest.json`, in lowercase hex without a prefix. The RC3 archive and inventory digests are different. Recreate the environment and arrays on every new shell.
+Wait for both ELs and BNs to agree on the chain and for finality to advance. Supply the independently authenticated SHA-256 of this chain's `release/manifest.json`, in lowercase hex without a prefix. The RC3 archive and inventory digests are different. Recreate the environment and arrays in each new shell. This first block sends no transactions.
 
 ```bash
 export MANIFEST_SHA256="${MANIFEST_SHA256:?set the approved chain manifest digest}"
@@ -125,6 +125,11 @@ args=(-dir "$WALLET" -password-file "$KEY_PASS" -package "$BUILD/n.nupkg"
 policy=()
 # For an existing 1–15 wallet chain only, explicitly select the local prover.
 # policy=(-allow-small-cpu)
+```
+
+**First submission only.** Run the following commands separately and stop on error. For an interrupted sender, go directly to [recovery](#interpret-events-and-recover) with the same vault and compatible binary. Skip this smoke transaction when resuming traffic.
+
+```bash
 "$CLIENT" check "${args[@]}" "${policy[@]}"
 "$CLIENT" send "${args[@]}" "${policy[@]}" -batches 1
 ```
@@ -152,7 +157,7 @@ Eight seconds is a minimum spacing within this process. Signing, proving, EL adm
 
 ### Optional two-slot pacing for public-01
 
-Copy only `pkg/devnet/public8288/sender` from commit `646550e73d521a138b0d599f594954fe69317998` into a disposable copy of the pinned RC3 build tree. Use the source build above with Go 1.26.11 for the tested Linux binary. The original sender.1 binary lacks this flag. Use a separate binary path, stop only the old sender, reconcile any pending submission with read-only `resume`, then run `check` with the new binary and the **same** vault, fee, manifest and endpoints. Leave the EL, BN, VC and GPU services running.
+Copy only `pkg/devnet/public8288/sender` from commit `646550e73d521a138b0d599f594954fe69317998` into a disposable copy of the pinned RC3 build tree. Use the source build above with Go 1.26.11 for the tested Linux binary. The original sender.1 binary lacks this flag. Set `CLIENT` to a separate path for the paced binary. Stop only the old sender. Use the new binary and the **same** vault, fee, manifest and endpoints. If a group is pending, run [`resume` without rebroadcast](#interpret-events-and-recover) before `check`. This polls both ELs and updates the local vault after confirmation. Leave the EL, BN, VC and GPU services running.
 
 ```bash
 "$CLIENT" send -h 2>&1 | grep -F -- -slot-paced
@@ -179,6 +184,6 @@ After an error, interruption or timeout with an unresolved submission, resume us
 "$CLIENT" resume "${args[@]}" -timeout 120s
 ```
 
-This polls the original IDs without signing, proving or submitting again. After inclusion it advances the stored nonce floor. If there is no pending submission, run `check` before continuing. For a partial inclusion, a failed receipt, a nonce regression or disagreement, stop and investigate the two nodes, pool and canonical history. Never delete the vault to clear a pending submission.
+This sender command is independent of the operator’s `p0_start resume` for stopped nodes. It polls the original IDs without signing, proving or submitting again. After inclusion it advances the stored nonce floor. If there is no pending submission, run `check` before continuing. For a partial inclusion, a failed receipt, a nonce regression or disagreement, stop and investigate the two nodes, pool and canonical history. Never delete the vault to clear a pending submission.
 
 Only after independent reconciliation confirms a lost submission, use `"$CLIENT" resume "${args[@]}" -rebroadcast`. The sender requires every transaction and receipt to be absent on both RPCs and all nonces unchanged. It resends the identical persisted bytes once. RPC absence alone cannot establish that a remote pool is empty. Never restore a stale wallet backup while the original writer may still be active.

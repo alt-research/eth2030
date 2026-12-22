@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, closing, contextmanager
+from dataclasses import asdict, dataclass
 import json
 import os
 from pathlib import Path
@@ -17,6 +18,7 @@ from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
 
 SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
 WORKER = "2554692b7a5804e6b3c32a7a69dcd0b0398972b9"
+CANDIDATE = "dc7d0f0c0d5c1984dafefcc6d301f204c855c349"
 DONOR = "2c5a2af0d69f66d025ee824c581af7a2c27485dd"
 SILVER = "4dba2746f36bbc3bc5bfd81e6f79e11b187a89ad06a6ccda3a541adda73d9fb6"
 
@@ -90,6 +92,24 @@ def peaks(lines):
             for rows in points]
 
 
+@dataclass(frozen=True)
+class HostPlan:
+    checks: int = 1
+    threads: int = 0
+    affinity: str = "device"
+
+    def apply(self, device, cpus, env):
+        require(self.affinity in ("device", "root", "shared"), "wrong affinity")
+        if self.affinity == "shared" or (self.affinity == "root" and device == 3):
+            cpus = set(range(32))
+        limit = min(16, len(cpus))
+        require(1 <= self.checks <= limit and 0 <= self.threads <= limit, "invalid host concurrency")
+        env["LEANVM_V6_CHILD_CHECKS"] = str(self.checks)
+        if self.threads:
+            env["LEANVM_V6_PROVER_THREADS"] = str(self.threads)
+        return cpus
+
+
 def placement(device, lanes, packing, silver=False):
     require(device in range(4) and lanes in (1, 2) and packing in ("auto", "0", "1"), "invalid matrix cell")
     require(not silver or (device == 3 and lanes == 1 and packing == "auto"), "Silver requires a dedicated T4")
@@ -107,12 +127,15 @@ def placement(device, lanes, packing, silver=False):
 
 
 @contextmanager
-def bind(device, lanes, packing, silver=False):
+def bind(device, lanes, packing, silver=False, plan=None):
     cpus, env = placement(device, lanes, packing, silver)
+    if plan:
+        require(not silver, "host tuning requires an EL-only fleet")
+        cpus = plan.apply(device, cpus, env)
     before, affinity = os.environ.copy(), os.sched_getaffinity(0)
     try:
         for k in before:
-            if k.startswith("LEANVM_GPU_"):
+            if k.startswith("LEANVM_GPU_") or k in ("LEANVM_V6_CHILD_CHECKS", "LEANVM_V6_PROVER_THREADS"):
                 del os.environ[k]
         os.environ.update(env)
         os.sched_setaffinity(0, cpus)
@@ -214,6 +237,8 @@ def registered(stack, args, lab, tls, device, region, cl):
     cmd = [sys.executable, "-B", Path(__file__).with_name("t4_launch.py"), args.home, args.tune_from,
            "--layout", args.layout, "--device", str(device), "--port", "0", "--routes", path,
            "--identity", tls/"server", "--sizes", *map(str, args.sizes)]
+    if args.calibrated_4096:
+        cmd.append("--calibrated-4096")
     proc = subprocess.Popen(cmd, start_new_session=True, stderr=subprocess.PIPE, text=True)
     stack.callback(lab.stop, proc)
     ready = []
@@ -246,7 +271,7 @@ def exercise(args, api, fleet, lab, root, inputs):
                 route = ["--region", region.hex()]
                 if cl:
                     route += ["--silver-worker-sha256", "9="+fingerprint(root/"xmss/9/cuda/xmss-worker")]
-                with bind(device, lanes, "auto" if cl else args.pack, cl):
+                with bind(device, lanes, "auto" if cl else args.pack, cl, args.plan):
                     address, _, _ = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
                                                     workers_per_profile=lanes)
             with bind(device, lanes, "auto" if cl else args.pack, cl):
@@ -298,7 +323,7 @@ def exercise(args, api, fleet, lab, root, inputs):
                 verified = time.monotonic()
                 sample.update(n=n, trial=trial, input_sha256=digest(records), proof_sha256=digest(proof),
                               proof_bytes=len(proof), verify_s=verified-start)
-                if args.tune_from:
+                if args.tune_from or args.plan:
                     t4_policy.match(sample, args.profile, args.baseline)
                 result.append(sample)
                 print(n, trial, round(sample["return_s"], 4), flush=True)
@@ -338,14 +363,31 @@ def main():
     p.add_argument("--pack", choices=("auto", "0", "1"), default="auto")
     p.add_argument("--sizes", nargs="+", type=int, choices=SIZES, default=SIZES)
     p.add_argument("--rounds", type=int, choices=range(1, 11), default=3)
+    p.add_argument("--calibrated-4096", action="store_true", help="replay the independent EL-only 4096 grid")
+    p.add_argument("--candidate", choices=("device", "root", "shared"),
+                   help="opt in to the separate v6 worker and its CPU placement")
+    p.add_argument("--checks", type=int, default=1)
+    p.add_argument("--threads", type=int, default=0)
     args = p.parse_args()
+    args.plan = None
+    if args.candidate:
+        require(args.layout == "el" and args.profile == "6" and args.resident and not args.tune_from,
+                "candidate requires EL-only v6, resident CPU and explicit lane count")
+        args.plan = HostPlan(args.checks, args.threads, args.candidate)
+        args.plan.apply(0, *placement(0, args.lanes, args.pack))
+    else:
+        require((args.checks, args.threads) == (1, 0), "worker options require --candidate")
+    if args.calibrated_4096:
+        require(args.tune_from and args.layout == "el" and args.resident and tuple(args.sizes) == (4096,),
+                "4096 replay requires EL only, the tuned grid and resident verification")
     require(not args.registered or args.tune_from, "registered smoke requires calibration")
     require(not args.output.exists(), "use a fresh output")
     home = args.home.resolve()
     worker, service = home/"worker", home/"service"
     devices = host()
     snapshot(service, SERVICE)
-    snapshot(worker, WORKER)
+    revision = CANDIDATE if args.plan or args.calibrated_4096 else WORKER
+    snapshot(worker, revision)
     sys.path.insert(0, str(worker/"services/profiles"))
     import client
     import cuda_fleet
@@ -358,13 +400,19 @@ def main():
     if args.layout == "mixed":
         for kind in ("cpu", "cuda"):
             inventory["silver/"+kind] = fingerprint(root/"xmss/9"/kind/"xmss-worker")
-    identity = dict(devices=devices, service=SERVICE, worker=WORKER, inventory=inventory)
+    identity = dict(devices=devices, service=SERVICE, worker=revision, inventory=inventory)
     sources = {}
-    if args.tune_from:
+    if args.tune_from or args.plan:
         require(args.profile == "6" and args.pack == "auto", "tuning requires automatic v6")
         args.baseline = t4_policy.reference()
         require(fingerprint(Path(client.__file__)) == args.baseline["client_sha256"]
                 and fingerprint(Path(cuda_fleet.__file__)) == args.baseline["fleet_sha256"], "wrong P1 client")
+    if args.calibrated_4096:
+        from t4_latency import choose
+        args.plan, sources, selected = choose(args.tune_from, identity, args.baseline)
+        args.lanes = 2
+        print("selected", selected, flush=True)
+    elif args.tune_from:
         args.lanes, sources = t4_policy.choose(args.tune_from, args.layout, args.sizes, identity, args.baseline)
         print("selected", args.lanes, "workers per EL device", flush=True)
     inputs = (home/"records/5718/batch-4096").read_bytes()
@@ -376,6 +424,8 @@ def main():
     summary = dict(**identity, telemetry=telemetry, layout=args.layout, profile=args.profile,
                    resident=args.resident, registered=args.registered, calibration=sources,
                    lanes=args.lanes, packing=args.pack, samples=result, silver=silver)
+    if args.plan:
+        summary["host_plan"] = asdict(args.plan)
     with args.output.open("x") as f:
         json.dump(summary, f, indent=2)
 

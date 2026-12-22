@@ -167,3 +167,53 @@ class ReportTests(unittest.TestCase):
         self.assertEqual(sample["el"]["1024"]["over_5s"], 1)
         self.assertEqual(sample["silver"]["max_s"], 0.16)
         self.assertEqual(sample["silver"]["max_verify_s"], 2.5)
+
+
+class LatencyTests(unittest.TestCase):
+    def test_plan_is_el_only(self):
+        from t4_matrix import HostPlan
+        with patch.object(os, "sched_getaffinity", return_value=set(range(32)), create=True), \
+                patch.object(os, "sched_setaffinity", create=True) as affinity, \
+                patch.dict(os.environ, {"LEANVM_V6_CHILD_CHECKS":"16","LEANVM_V6_PROVER_THREADS":"9"}):
+            with bind(1, 2, "auto"):
+                self.assertNotIn("LEANVM_V6_CHILD_CHECKS", os.environ)
+                self.assertNotIn("LEANVM_V6_PROVER_THREADS", os.environ)
+            with bind(1, 2, "auto", plan=HostPlan(8, 2, "shared")):
+                affinity.assert_called_with(0, set(range(32)))
+                self.assertEqual(os.environ["LEANVM_V6_PROVER_THREADS"], "2")
+                self.assertEqual(os.environ["LEANVM_V6_CHILD_CHECKS"], "8")
+            self.assertEqual(os.environ["LEANVM_V6_CHILD_CHECKS"], "16")
+            with self.assertRaises(ValueError), bind(3, 1, "auto", True, HostPlan()):
+                pass
+            for bad in (HostPlan(9), HostPlan(0), HostPlan(1,-1), HostPlan(2,2,"other")):
+                with self.assertRaises(ValueError), bind(0, 1, "auto", plan=bad):
+                    pass
+
+    def test_compare_requires_fresh_complete_work(self):
+        import json
+        from dataclasses import asdict
+        from t4_matrix import HostPlan
+        import t4_latency
+        import t4_policy
+        baseline = t4_policy.reference()
+        row = next(r for r in baseline["matrix"] if r["n"] == 4096 and r["profile"] == "6")
+        leaves = [dict(trees=5, device=i%4, lane=i%2) for i in range(16)]
+        samples = [dict(row, trial=i, leaves=leaves, leaf_s=4, root_s=2, return_s=6) for i in range(4)]
+        identity = dict(inventory={"cpu":"same"}, devices=["a","b","c","d"])
+        data = dict(**identity, layout="el", profile="6", packing="auto", resident=True,
+                    lanes=2, host_plan=asdict(HostPlan(8,0,"shared")), registered=False, calibration={},
+                    telemetry=[dict(mib=9000, utilization=99)]*4, silver=[], samples=samples)
+
+        def check(**changed):
+            t4_latency.check(json.dumps(dict(data, **changed)), identity, baseline, "shared-8-0-2-4")
+
+        check()
+        for changed in (dict(samples=samples[:3]), dict(inventory={}), dict(host_plan={}),
+                        dict(registered=True), dict(devices=identity["devices"][::-1])):
+            with self.assertRaises(ValueError):
+                check(**changed)
+        for changed in (dict(leaf_s=3), dict(root_s=0), dict(proof_sha256="different"),
+                        dict(leaves=[dict(l,device=0) for l in leaves])):
+            with self.assertRaises(ValueError):
+                check(samples=[dict(samples[0], **changed)]+samples[1:])
+        self.assertEqual(t4_latency.score(samples), (3, 6, 6, 6))

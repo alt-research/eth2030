@@ -47,13 +47,17 @@ def main():
     p.add_argument("--identity", type=Path, required=True)
     p.add_argument("--routes", type=Path, required=True)
     p.add_argument("--port", type=int, required=True)
+    p.add_argument("--calibrated-4096", action="store_true", help="use the separate v6 four-card comparison")
     a = p.parse_args()
+    if a.calibrated_4096 and (a.layout != "el" or tuple(a.sizes) != (4096,)):
+        p.error("4096 host plan requires --layout el --sizes 4096")
     home = a.home.resolve()
     lock(home/".t4-matrix.lock", fcntl.LOCK_SH)
     lock(home/f".t4-{a.device}.lock", fcntl.LOCK_EX)
     service, worker = home/"service", home/"worker"
     matrix.snapshot(service, matrix.SERVICE)
-    matrix.snapshot(worker, matrix.WORKER)
+    revision = matrix.CANDIDATE if a.calibrated_4096 else matrix.WORKER
+    matrix.snapshot(worker, revision)
     sys.path.insert(0, str(worker/"services/profiles"))
     import client
     root = worker/"target/protocols-v6-policy"
@@ -65,11 +69,18 @@ def main():
     if mixed:
         for backend in ("cpu", "cuda"):
             inventory["silver/"+backend] = matrix.fingerprint(root/"xmss/9"/backend/"xmss-worker")
-    identity = dict(service=matrix.SERVICE, worker=matrix.WORKER, devices=matrix.host(), inventory=inventory)
-    lanes, _ = policy.choose(a.results, a.layout, a.sizes, identity, policy.reference())
+    identity = dict(service=matrix.SERVICE, worker=revision, devices=matrix.host(), inventory=inventory)
+    plan = None
+    if a.calibrated_4096:
+        from t4_latency import choose
+        plan, _, selected = choose(a.results, identity, policy.reference())
+        lanes = 2
+        print("selected", selected, flush=True)
+    else:
+        lanes, _ = policy.choose(a.results, a.layout, a.sizes, identity, policy.reference())
     cmd, count, cl = launch_args(binary/"leanvm-profiles", root, inventory, a.device, mixed, lanes,
                                  a.routes.resolve(), a.identity.resolve(), a.port)
-    with matrix.bind(a.device, count, "auto", cl):
+    with matrix.bind(a.device, count, "auto", cl, plan):
         print(f"device={a.device} role={'silver' if cl else 'el'} workers={count}", flush=True)
         os.execv(cmd[0], cmd)
 

@@ -1,10 +1,16 @@
 # Deploy a new Public8288 devnet
 
-**Start new four-T4 deployments with the [RC3 guide](public8288-rc3.en.md) and [RC3 inventory](public8288-v6-20261222-rc3.json).** Use a single GPU server and a CPU client host. Defer Silver until the Public8288 rehearsal passes. Everything below documents the historical RC2 layout and artifact policy.
+**For a new deployment, follow the [RC3 single-host guide](public8288-rc3.en.md).** The [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) supplies the [inventory](public8288-v6-20261222-rc3.json). The private T4 archive is distributed separately. Use the release tags after merging [eth2030 #217](https://github.com/alt-research/eth2030/pull/217) and [leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28). Both merges preserve the release pins.
+
+Start two ELs with Lighthouse and validator clients on the CPU host. Use GPUs 0 and 1 for the paired Builders and add GPU 2 for full blocks. The separate Silver campaign uses GPU 3 with the paired Builders. See [which GPUs to sample](public8288-rc3.en.md#gpu-assignment-and-evidence) before collecting any evidence.
+
+## Historical RC2 deployment
+
+The remaining sections describe the older split-host layout. Keep RC2 binaries, hashes and captures together when replaying historical runs.
 
 **GCP deployment target** — use **three dedicated NVIDIA T4 GPUs of the same specification**, with two for EL and one for Silver during mixed operation. The [RC2 field report](../reviews/rc2-trial/STATUS.md) covers the separate P40 and RTX lab run. The [post-RC2 follow-up](../reviews/rc2-p0/STATUS.md) records the head refresh and economic scheduling fixes on a separate revision. A GCP result requires a new capture on T4 hardware.
 
-**Current operator guide** — [public8288-v6-20261222-rc2-t4-ops](https://github.com/alt-research/eth2030/tree/public8288-v6-20261222-rc2-t4-ops/docs/operations). The [optional four-card EL calibration](#optional-four-card-el-calibration) uses a separate worker and registry. Its [4,096-signature results](../reviews/t4-matrix/4096.md) leave the four-second target open. The [earlier mixed service trial](../reviews/t4-matrix/STATUS.md) used synthetic Silver requests. Keep the three-card RC2 rehearsal separate.
+**Archived RC2 operator guide** — [public8288-v6-20261222-rc2-t4-ops](https://github.com/alt-research/eth2030/tree/public8288-v6-20261222-rc2-t4-ops/docs/operations). The [optional four-card EL calibration](#optional-four-card-el-calibration) uses a separate worker and registry. Its [4,096-signature results](../reviews/t4-matrix/4096.md) leave the four-second target open. The [earlier mixed service trial](../reviews/t4-matrix/STATUS.md) used synthetic Silver requests. Keep the three-card RC2 rehearsal separate.
 
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 

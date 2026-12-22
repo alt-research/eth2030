@@ -18,7 +18,9 @@ Use `public8288-v6-20261222-rc3` as `$RC`. The table lists the source commits fo
 
 [eth2030 #217](https://github.com/alt-research/eth2030/pull/217) merged into `master` at `c56bf9c6c`. Its `pkg` tree matches the RC3 runtime. The harness records the exact EL commit, so use the detached runtime checkout for both the recovery receipt and the trial.
 
-[leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28) merged into `gpu-agg` at `52bda0495`. The v6 prover and fleet client match the measured worker. The coordinator's worker implementation differs from the RC3 service pin, including how it checks Silver GPU work. Keep the tagged coordinator and worker in separate checkouts and deploy the verified private archive. Building every component from the merge commit would change the inputs.
+[leanVM-gpu #28](https://github.com/alt-research/leanVM-gpu/pull/28) merged the v6 worker into `gpu-agg` at `52bda0495`. That commit lacks the earlier coordinator, Silver device checks and scheduler changes. [GPU PR #29](https://github.com/alt-research/leanVM-gpu/pull/29) combines both histories. The [rebuild procedure](#rebuild-the-archive-from-the-combined-source) below accepts the tested source or its identical merge tree. See [reproduction evidence](../reviews/rc3-source/STATUS.md).
+
+**Keep the release identities in the table.** The build checkout produces the archive. The client checkout supplies the Revision 3 Python client and its Git tree to `run.py`. Leave `$SERVICE` at the tagged coordinator even when rebuilding. The original RC3 binaries, registry and signed workload checks still apply.
 
 ## GPU assignment and evidence
 
@@ -99,11 +101,49 @@ cd "$SRC/eth2030"
 
 ## 2. Stage the exact private runtime
 
-The release operator holds `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` under `$HOME/p0-t4/public8288-v6-20261222-rc3/` on the GPU host. Obtain the archive over an approved private channel and stage it under `/srv/artifacts/` on both hosts. No private binaries are published to the public repository. Keep this directory separate from RC2. The original RC2 Linux digests do not match this build. If the archive is missing, request the exact file from the release operator before starting services. The GitHub source archives contain no runtime binaries.
+Use the existing verified archive or rebuild it once on the GPU build host. The operator keeps the original `public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` under `$HOME/p0-t4/public8288-v6-20261222-rc3/` there. The public release contains only the inventory. GitHub source archives omit the private runtime and Git objects needed to build it.
+
+### Rebuild the archive from the combined source
+
+Skip this subsection if you already have the verified archive. Use an isolated Linux amd64 build account on matching hardware. The reference system used Ubuntu 24.04, a 32-vCPU Intel Xeon, Tesla T4, Ubuntu 620-server drivers, CUDA 12.8.93, Rust 1.100.1 with rustup LLVM tools, Python 3.12, GNU tar 1.35 and gzip 1.12. Keep the existing NVIDIA driver. The pinned CUDA source, CPU controls and v7 comparison build require the staged Git objects from section 1. Provide Cargo dependencies and network access to the pinned upstream v6 source or prepopulate the bare `target/protocols/sources.git` cache in the new worktree.
+
+Rust records absolute source paths in these binaries. Use the build home required by the private recipe. It creates four exclusive staging directories, refuses existing paths and removes only its own temporary sources. Run one rebuild at a time on an idle machine. Do not build in a running deployment. A different compilation path or CPU can change the digest even when all proofs verify.
+
+```bash
+export GPU_SOURCE=a28d2add8baff7d910074c8464870bda77474070
+export GPU_BUILD="$SRC/rc3-build" OUT="$SRC/rc3-output"
+gpu_git() { git -C "$SRC/leanVM-gpu" "$@"; }
+gpu_git fetch --no-tags --depth=1 origin "$GPU_SOURCE"
+# To build the merged branch after PR 29 lands, set GPU_BUILD_REF=refs/heads/gpu-agg.
+build_rev="$GPU_SOURCE"
+if test -n "${GPU_BUILD_REF:-}"; then
+  gpu_git fetch --no-tags --depth=1 origin "$GPU_BUILD_REF"
+  build_rev=$(gpu_git rev-parse 'FETCH_HEAD^{commit}')
+  test "$(gpu_git rev-parse "$build_rev^{tree}")" = "$(gpu_git rev-parse "$GPU_SOURCE^{tree}")"
+fi
+gpu_git worktree add --detach "$GPU_BUILD" "$build_rev"
+export PATH="$HOME/.cargo/bin:/usr/local/cuda/bin:$PATH"
+export LLVM_OBJCOPY="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/llvm-objcopy"
+test -x "$LLVM_OBJCOPY"
+export CARGO_BUILD_JOBS=7 CUDA_VISIBLE_DEVICES=0
+(
+  cd "$GPU_BUILD"
+  python3 -B gpu/protocols/test_rebuild_rc3.py
+  python3 -B gpu/protocols/rebuild_rc3.py "$SRC/$RC.json" "$OUT"
+)
+unset CUDA_VISIBLE_DEVICES
+printf '%s  %s\n' ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41 "$OUT/$RC-linux-amd64-t4.tar.gz" | sha256sum -c -
+```
+
+The recipe builds the coordinator, Sidecar and v6 CUDA prover from the combined checkout. It reads the original CPU and v7 worker source from the base-worker Git object. It verifies the CPU executables, runs paired CPU and CUDA checks for profiles 6 and 7, then compares all eleven installed files and the compressed archive against the original manifest. Only a matching archive is published locally. A failed run needs new worktree and output paths. Retain the logs and investigate mismatches before retrying. Never edit the allowlist to accept a rebuild.
+
+### Install the archive on both hosts
+
+Transfer the exact archive through a private channel to `/srv/artifacts/` on each host. Use `/srv/artifacts/public8288-v6-20261222-rc3-linux-amd64-t4.tar.gz` as the destination. Keep RC2 files and existing deployments intact.
 
 The inventory digest is `7a857d5f29d8b7a53b6f7c31e187d59bcc79fb8409e91c28cbf3cb6c0f8b162b`. The private archive digest is `ad563e18f642f38fcb048e601c4737dde47df35d0cd02e53ef049821e51f2c41`. Both use SHA-256. The next step checks the archive digest and all eleven extracted files before preparing the four-file policy bundle.
 
-Run on both hosts. The registry needs both fixture directories even though only profile 6 is served. Do not install a different NVIDIA driver. The reference host uses the Ubuntu 620-server driver and CUDA 12.8. For source rebuilds use rustup's `llvm-objcopy` via `LLVM_OBJCOPY`. Keep the CPU controls and comparison v7 build at the base-worker tag. A different digest requires review and a new inventory.
+Run on both hosts. The registry needs both fixture directories even though the coordinator serves only profile 6.
 
 ```bash
 export ART=/srv/artifacts/$RC

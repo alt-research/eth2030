@@ -1,6 +1,6 @@
 ## Public8288 deployment after the RC3 merges (2026-12-22)
 
-[Deployment instructions](docs/operations/public8288-rc3.en.md) now distinguish the release tags from the merged branches. Verified all 13 source tags, the operations tag and the published inventory against the original RC3 pins. The single-host full-block trial and the later Silver campaign have different GPU assignments. No runtime or signing state changed.
+[Deployment instructions](docs/operations/public8288-rc3.en.md) now distinguish the release tags from the merged branches. Verified all 13 source tags, the operations tag and the published inventory against the original RC3 pins. The single-host full-block trial and the later Silver campaign have different GPU assignments. No runtime or signing state changed. The [GPU rebuild report](docs/reviews/rc3-source/STATUS.md) identifies the missing service history and records a byte-identical RC3 archive from the combined sources.
 
 ## Public8288 RC3 private rehearsal (2026-12-22)
 

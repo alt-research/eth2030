@@ -1,3 +1,7 @@
+## Four-T4 Revision 3 aggregation trial (2026-12-22)
+
+The [single-host trial](docs/reviews/t4-matrix/STATUS.md) and [receipt](docs/reviews/t4-matrix/receipt.json) cover 73 EL proofs and 123 synthetic Silver requests. The calibrated mixed service used two EL workers per card and one separate Silver card. Three registered 1,024-signature replays returned in 4.558, 2.894 and 2.992 seconds. All 4,096-signature proofs exceeded five seconds. Fifteen host tests passed. RC2, P0, SDK022, legacy 8288, validator histories and default paths remain unchanged. Full devnet acceptance is outstanding.
+
 ## Public8288 cold aggregation and Silver follow-up (2026-12-22)
 
 The [review](docs/reviews/rc2-margin/STATUS.md) and [receipt](docs/reviews/rc2-margin/receipt.json) cover eight consecutive 1,024-transaction Mode 1 blocks, a maximum preparation time of 4.505 s and 11.068 s to both ELs. Only 147 ms remained on the slowest admission. Separate concurrent tests with two EL GPUs and one Silver GPU stayed below 8 s for both 2,048-user streams. Staggered saved bytes on all 38 proofs. Sparse saved 601,632 bytes overall with 35 losing proofs.

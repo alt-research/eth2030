@@ -2,6 +2,8 @@
 
 **GCP deployment target** — use **three dedicated NVIDIA T4 GPUs of the same specification**, with two for EL and one for Silver during mixed operation. The [RC2 field report](../reviews/rc2-trial/STATUS.md) covers the separate P40 and RTX lab run. The [post-RC2 follow-up](../reviews/rc2-p0/STATUS.md) records the head refresh and economic scheduling fixes on a separate revision. A GCP result requires a new capture on T4 hardware.
 
+For single-host calibration, see the [four-T4 aggregation trial](../reviews/t4-matrix/STATUS.md). Its per-device launcher, separate experimental registry and synthetic Silver load are for private service testing only. Keep the three-card release plan and its independent admission checks below.
+
 **Audience** — network coordinator, Builder service operators, execution and consensus client operators, and validator operators.
 
 **RC2 under review** — the [PR 212 launch review](../reviews/pr-212/STATUS.md) separates the recorded [four-block test](#four-consecutive-full-blocks) from the new candidate that still requires a live rerun. Keep the [closed-run evidence](../reviews/pr-209/full-inventories.json) with this guide. The original RC1 inventory describes an earlier build. Public admission is on hold. The [release checklist](#public-release-checklist) lists the outstanding work. No public endpoint or faucet is advertised by this guide.

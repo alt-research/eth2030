@@ -1,4 +1,4 @@
-"""Summarize a closed four-payload run without publishing the signed corpus."""
+"""Summarize a closed full-inventory run without publishing the signed corpus."""
 import hashlib
 import json
 import math
@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from batches import STRESS_GAS
-from cuda_service import bundle_hashes
+from cuda_service import T4_WORKER, bundle_hashes
 from direct import validate, reconcile
 from finalized_report import records
 from qualification import gpu_samples, validator_history
@@ -23,7 +23,7 @@ def sha(path):
 
 def gpu_jobs(lines, blocks, mode):
     jobs = records(lines, "P0 aggregation timing")
-    require(len(jobs) == 23, "expected three readiness probes and 20 workload calls")
+    require(len(blocks) in (4, 8) and len(jobs) == 3+5*len(blocks), "incomplete workload calls")
     for job in jobs:
         require(job["success"] == "true" and job["ops"] == "AGG3"
                 and job["small_cpu"] == job["local_hit"] == job["remote_hit"] == "false"
@@ -40,7 +40,17 @@ def gpu_jobs(lines, blocks, mode):
 def offer_timings(lines, result):
     timings = [line.split() for line in lines if line.startswith("bundle GPU ")]
     bundles = [line.split() for line in lines if line.startswith("bundle ") and not line.startswith("bundle GPU ")]
-    require(len(timings) == len(bundles) == len(result["preparation"]) == 4, "missing offers")
+    require(len(timings) == len(bundles) == len(result["preparation"]) == len(result["blocks"])
+            and len(timings) in (4, 8), "missing offers")
+    services = [line.split() for line in lines if line.startswith("cold service us ")]
+    if services or any("service_us" in row for row in result["preparation"]) or len(timings) == 8:
+        require(len(services) == len(timings), "missing service times")
+        for i, (row, fields) in enumerate(zip(result["preparation"], services)):
+            service = row.get("service_us", 0)
+            require(fields == ["cold", "service", "us", str(i), str(service)] and
+                    0 < service <= row["offer_to_ready_s"]*1e6 and
+                    max(row["leaf_us"])+row["root_us"] <= service and
+                    row["offer_to_ready_s"] <= 5, "invalid or late cold preparation")
     require([line for line in lines if line.startswith("three GPU readiness us ")]
             == [f"three GPU readiness us {result['warm_us']}"] and result["warm_us"] > 0,
             "missing readiness")
@@ -65,9 +75,26 @@ def execution_timings(lines, blocks, node):
         require(len(rows) == 1 and int(rows[0]["persist_us"]) >= 0, "missing block persistence")
         persistence.append(int(rows[0]["persist_us"]))
     checks = records(lines, "public bundle verification")
-    require(len(checks) == 4 and all(int(r["read_verify_us"]) > 0 and int(r["fifo_us"]) >= 0
+    require(len(checks) == len(blocks) and all(int(r["read_verify_us"]) > 0 and int(r["fifo_us"]) >= 0
                                      for r in checks), "incomplete local verification")
-    return dict(persist_us=persistence, peer_retries=len(records(lines, "p0dep retrying admission")),
+    detail = {}
+    installs = records(lines, "public bundle install")
+    handoffs = records(lines, "public bundle handoff")
+    # Older RC2 logs contain only the read and FIFO samples. New bundles
+    # publish exactly one successful installation and handoff in FIFO order.
+    if installs or handoffs:
+        require(len(installs) == len(handoffs) == len(blocks), "incomplete installation trace")
+        detail["install"] = []
+        for install, handoff in zip(installs, handoffs):
+            sample = {k: int(install.get(k, -1)) for k in ("lock_us", "stage_us", "journal_us", "added")}
+            elapsed = int(handoff.get("elapsed_us", -1))
+            require(min(sample.values()) >= 0 and sample["added"] <= 1024
+                    and elapsed >= sum(sample[k] for k in ("lock_us", "stage_us", "journal_us")),
+                    "inconsistent installation trace")
+            sample["handoff_us"] = elapsed
+            detail["install"].append(sample)
+    return dict(**detail, fifo_us=[int(r["fifo_us"]) for r in checks],
+                persist_us=persistence, peer_retries=len(records(lines, "p0dep retrying admission")),
                 candidates=len(schedules), read_verify_us=[int(r["read_verify_us"]) for r in checks])
 
 
@@ -84,18 +111,33 @@ def check_genesis(root, setup):
 
 def check_observations(lines, result):
     observed = [line.split() for line in lines if line.startswith("both ELs ")]
-    require(len(observed) == len(result["blocks"]) == 4, "missing dual EL observation")
+    require(len(observed) == len(result["blocks"]) in (4, 8), "missing dual EL observation")
     for fields, b in zip(observed, result["blocks"]):
         require(len(fields) == 5 and int(fields[2]) == b["number"] and int(fields[3]) == b["count"]
                 and float(fields[4]) == b["wait"], "dual EL observation mismatch")
+
+
+def margins(result):
+    """Keep socket, open-loop, final-call and propagation clocks distinct."""
+    blocks = result["blocks"]
+    admissions = result["admissions_us"]
+    require(len(admissions) == 2 and all(len(row) == len(blocks) and
+            all(0 < t <= 7_500_000 for t in row) for row in admissions),
+            "missing or late bundle admission")
+    return dict(admission=7_500_000-max(map(max, admissions)),
+                preparation=5_000_000-math.ceil(1e6*max(p["offer_to_ready_s"] for p in result["preparation"])),
+                builder=5_000_000-max(b["aggregate_us"] for b in blocks),
+                dual=12_000_000-math.ceil(1e6*max(b["wait"] for b in blocks)),
+                peer=12_000_000-math.ceil(1e6*max(b["peer_wait"] for b in blocks)))
 
 
 def summary(root, log):
     setup = json.loads((root/"setup.json").read_text())
     result = json.loads((root/"direct.json").read_text())
     mode, blocks = result["mode"], result["blocks"]
+    count = setup["users"]//1024
     require(mode in (0, 1) and mode == setup["mode"] and setup["el_commit"] == result["source"]
-            and setup["stream"] and setup["users"] == 4096 and not setup["preload"], "run identity")
+            and setup["stream"] and setup["users"] in ((4096, 8192) if mode else (4096,)) and not setup["preload"], "run identity")
     require(setup["block_stress"] and setup["scheduled"] and setup["backend"] == "cuda"
             and setup["fresh_test_keys"] and setup["lookahead_ms"] == 2100, "unexpected test profile")
     check_genesis(root, setup)
@@ -110,12 +152,12 @@ def summary(root, log):
                     for a, b in zip(checkpoints, checkpoints[1:]))
             and len({row["finalized"] for row in checkpoints}) == len(checkpoints)
             and all(int(row["finalized"], 16) for row in checkpoints), "finality did not advance")
-    validate(blocks, checkpoints[-1]["epoch"])
+    validate(blocks, checkpoints[-1]["epoch"], count)
     require({b["producer"] for b in blocks} == {1, 2}, "missing second producer")
-    require(len({b["hash"] for b in blocks}) == len({b["digest"] for b in blocks}) == 4,
+    require(len({b["hash"] for b in blocks}) == len({b["digest"] for b in blocks}) == count,
             "repeated block or proof")
     rows = [json.loads(s) for s in (root/"submissions").read_text().splitlines()]
-    require(len(rows) == 256 and len({tx for row in rows for tx in row["tx"]}) == 4096,
+    require(len(rows) == count*64 and len({tx for row in rows for tx in row["tx"]}) == setup["users"],
             "incomplete inventory")
     observed, sent = {}, {}
     for i, b in enumerate(blocks):
@@ -137,6 +179,7 @@ def summary(root, log):
     require(any(line.startswith("verified direct blocks ") for line in lines), "unclosed run")
     offer_timings(lines, result)
     check_observations(lines, result)
+    result["minimum_margin_us"] = margins(result)
     result["execution"] = [execution_timings((root/f"el{i}.log").read_text().splitlines(), blocks, i)
                            for i in (1, 2)]
     result["gpu_trees"] = gpu_jobs(lines, blocks, mode)
@@ -150,16 +193,27 @@ def summary(root, log):
     return result
 
 
-def pair(directories):
+def pair(directories, layout="lab"):
     runs = []
     for directory in directories:
         result = json.loads((directory/"summary.json").read_text())
         start = result["genesis_time"]
         end = start + result["offsets"][-1] + result["blocks"][-1]["wait"]
-        result["devices"] = gpu_samples(directory, start+result["offsets"][0], end)
+        single = layout == "gcp-t4-single"
+        require(single == (result.get("cuda_worker") == T4_WORKER), "wrong layout for CUDA worker")
+        if single:
+            for key, digest in bundle_hashes(result["service"], T4_WORKER).items():
+                require(result["sha256"].get(key) == digest, "wrong T4 bundle")
+        result["devices"] = gpu_samples(directory, start+result["offsets"][0], end, layout, direct=True)
         runs.append(result)
     require(sorted(r["mode"] for r in runs) == [0, 1], "need one trial per mode")
+    require(all(len(r["blocks"]) == len(r["offsets"]) == 4 and
+                all(b["count"] == 1024 for b in r["blocks"]) for r in runs),
+            "paired comparison requires four full inventories per mode")
     a, b = runs
+    if layout != "lab":
+        require(all(d["uuid_sha256"] == b["devices"][k]["uuid_sha256"] for k, d in a["devices"].items()),
+                "changed GPU assignment")
     require(all(a[k] == b[k] for k in ("source", "service", "cuda_worker"))
             and all(a["sha256"][k] == b["sha256"][k] for k in
                     ("el", "workload", "lighthouse", "lcli", "profile.json", "v6.proof",
@@ -171,10 +225,11 @@ def pair(directories):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 4 and sys.argv[1] == "--pair":
-        output = pair([Path(s) for s in sys.argv[2:]])
+    layouts = {"--pair": "lab", "--pair-t4": "gcp-t4", "--pair-t4-single": "gcp-t4-single"}
+    if len(sys.argv) == 4 and sys.argv[1] in layouts:
+        output = pair([Path(s) for s in sys.argv[2:]], layouts[sys.argv[1]])
     elif len(sys.argv) == 3:
         output = summary(Path(sys.argv[1]), Path(sys.argv[2]))
     else:
-        raise SystemExit("expected ROOT LOG or --pair RUN1 RUN2")
+        raise SystemExit("expected ROOT LOG or (--pair | --pair-t4 | --pair-t4-single) RUN1 RUN2")
     print(json.dumps(output, indent=2))

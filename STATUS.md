@@ -1,3 +1,31 @@
+## Public8288 RC3 private rehearsal (2026-12-22)
+
+Use the [single-host GPU guide](docs/operations/public8288-rc3.en.md) and [RC3 inventory](docs/operations/public8288-v6-20261222-rc3.json). Four T4 devices reproduced the registry. The [short check](docs/reviews/rc3/STATUS.md) used three GPU lanes and five Sidecars. Independent CPU verification passed on all three proofs. Start with Public8288 and Lighthouse. Keep Silver and public admission off pending chain acceptance.
+
+## Public8288 RC2 T4 operator supplement (2026-12-22)
+
+The [deployment guide](docs/operations/public8288-devnet.en.md) at `public8288-v6-20261222-rc2-t4-ops` pairs the original RC2 runtime with the [T4 inventory](docs/operations/public8288-v6-20261222-rc2-t4.json). Use the separate four-card worker for private EL calibration only. The three-card mixed release, P0 profile and public admission hold remain unchanged.
+
+## T4 4,096-signature follow-up (2026-12-22)
+
+The [four-card comparison](docs/reviews/t4-matrix/4096.md) and [timing receipt](docs/reviews/t4-matrix/latency.json) cover 66 fresh proofs. The warm v6 median fell from 6.633 s to 5.656 s in the tuning grid. The registered retest took 8.878 s on first use and 5.893 s at the warm median. All 66 replies exceeded four seconds. Keep the opt-in candidate separate from Silver and the release registry.
+
+## Four-T4 Revision 3 aggregation trial (2026-12-22)
+
+The [single-host trial](docs/reviews/t4-matrix/STATUS.md) and [receipt](docs/reviews/t4-matrix/receipt.json) cover 73 EL proofs and 123 synthetic Silver requests. The calibrated mixed service used two EL workers per card and one separate Silver card. Three registered 1,024-signature replays returned in 4.558, 2.894 and 2.992 seconds. All 4,096-signature proofs exceeded five seconds. Fifteen host tests passed. RC2, P0, SDK022, legacy 8288, validator histories and default paths remain unchanged. Full devnet acceptance is outstanding.
+
+## Public8288 cold aggregation and Silver follow-up (2026-12-22)
+
+The [review](docs/reviews/rc2-margin/STATUS.md) and [receipt](docs/reviews/rc2-margin/receipt.json) cover eight consecutive 1,024-transaction Mode 1 blocks, a maximum preparation time of 4.505 s and 11.068 s to both ELs. Only 147 ms remained on the slowest admission. Separate concurrent tests with two EL GPUs and one Silver GPU stayed below 8 s for both 2,048-user streams. Staggered saved bytes on all 38 proofs. Sparse saved 601,632 bytes overall with 35 losing proofs.
+
+After a first-read failure and a separate aborted boot, the repeat passed 512 Silver slots from genesis with all 3,072 committee positions, 2,048 headers and 3,058 PTC duties. Three peers finalized through epoch 17. A later exchange timed out during shutdown. The new clock and inventory tools are opt-in. RC2, SDK022, legacy behavior, P0 pins and defaults remain unchanged. Public admission remains on hold.
+
+## Public8288 post-RC2 lab verification (2026-12-22)
+
+The [P0 follow-up](docs/reviews/rc2-p0/STATUS.md) and [measured results](docs/reviews/rc2-p0/receipt.json) cover the public forkchoice refresh, atomic bundle installation and small-batch scheduling changes at `ae9f37a4`. Both modes passed four consecutive 1,024-transaction blocks per mode. The separate sparse replay saved 474,248 bytes across 1,024 transactions with a maximum peer wait of 11.890 s. The concurrent Silver check covered all 1,536 committee positions and 1,532 PTC duties over 256 slots, with three matching nodes through finalized epoch 9.
+
+Local macOS and Linux builds, focused race checks, Go package tests, go vet, 156 Python tests and a live v6 nonce-conflict rebase passed. The [operator guide](docs/operations/public8288-devnet.en.md) includes CUDA listener checks and 200 ms sampling. RC2 and all default paths remain unchanged. Public launch still requires the full T4 campaigns.
+
 ## Floating return link (2026-12-22)
 
 Moved Back to top out of the footer. The arrow stays at the lower right

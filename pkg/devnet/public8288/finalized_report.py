@@ -75,7 +75,15 @@ def reconcile(setup, rows, blocks, checkpoints, logs):
     combined = sum(x["groups"] > 1 for x in samples)
     if (not split and not setup.get("mixed")) or not combined:
         raise ValueError("expected cross-group selection and pruning")
+    # Do not hide individual losses behind a positive aggregate byte count.
+    by_size = {}
+    for b in samples:
+        row = by_size.setdefault(str(b["signatures"]), dict(blocks=0, nonpositive=0, saved_bytes=0))
+        row["blocks"] += 1
+        row["nonpositive"] += int(b["saved"] <= 0)
+        row["saved_bytes"] += b["saved"]
     return dict(genesis=setup["genesis"], genesis_time=setup["genesis_time"], wave=setup["wave"],
+                proof_economics=by_size,
                 users=len(owners), epochs=epochs, finalized=checkpoints[-1]["finalized"],
                 split_groups=split, combined_blocks=combined, raw_bytes=len(owners)*5646,
                 proof_bytes=sum(b["size"] for b in blocks), blocks=samples)

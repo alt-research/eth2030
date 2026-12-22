@@ -28,6 +28,23 @@ class QualificationTests(unittest.TestCase):
                               "v6.proof": q.sha(q.CORPUS/"fixtures/v6.proof"),
                               "lighthouse": "2"*64, "el": "3"*64, "workload": "4"*64})
 
+    def test_watch_reset_after_finality_only(self):
+        reset = "[Errno 54] Connection reset by peer"
+        healthy = [357, 10, 9, "root", "0", False, False]
+        last = json.dumps([100, [healthy]*3])
+        lines = ["HTTP Error 503: Service Unavailable", last, reset, reset]
+        self.assertEqual(q.silver_watch(lines, 9, "root"), lines[:2])
+        self.assertEqual(len(lines), 4)
+        for bad in ([reset], [last, reset, last], ["[broken", reset],
+                    [json.dumps([100, [healthy]*2]), reset]):
+            with self.assertRaises(ValueError):
+                q.silver_watch(bad, 9, "root")
+        for index, value in ((0, 287), (2, 8), (3, "other"), (4, "1"), (5, True), (6, True)):
+            node = healthy.copy()
+            node[index] = value
+            with self.assertRaises(ValueError):
+                q.silver_watch([json.dumps([100, [healthy, healthy, node]]), reset], 9, "root")
+
     def test_experimental_worker_requires_matching_bundle(self):
         setup = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[],
                      cuda_worker=cuda_service.POLICY_WORKER,
@@ -40,6 +57,76 @@ class QualificationTests(unittest.TestCase):
         del setup["cuda_worker"]
         with self.assertRaises(ValueError):
             q.validate_setup(setup)
+
+    def test_rc3_worker_and_tenant_isolation(self):
+        import tenant_ops
+        setup = dict(self.setup, capacity_policy="adaptive", reduced_tenants=[],
+                     cuda_worker=cuda_service.T4_WORKER,
+                     sha256={**self.setup["sha256"], **cuda_service.T4_HASHES})
+        self.assertEqual(q.validate_setup(setup), "sparse")
+        policy = dict(json.loads(Path(__file__).with_name("tenants.example.json").read_text()),
+                      cuda_worker=cuda_service.T4_WORKER, silver_gpu=3)
+        self.assertEqual(tenant_ops.plan(policy)[1]["binaries"], cuda_service.T4_HASHES)
+        for change in (dict(silver_gpu="separate-host"), dict(silver_gpu=2), dict(lanes=[1, 2]),
+                       dict(cuda_worker="unknown"), dict(cuda_worker=None)):
+            with self.assertRaises(ValueError):
+                tenant_ops.plan(dict(policy, **change))
+        for key, digest in cuda_service.POLICY_HASHES.items():
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, sha256={**setup["sha256"], key: digest}))
+        for worker in (None, cuda_service.POLICY_WORKER):
+            with self.assertRaises(ValueError):
+                q.validate_setup(dict(setup, cuda_worker=worker))
+
+    def single_capture(self, path, third, duplicate=False):
+        with (path/"gpu-t4").open("w") as stream:
+            for t in range(0, 21, 2):
+                for i in (0, 1, third):
+                    uid = 1 if duplicate and i == third else i + 1
+                    stream.write(f"1970/01/01 00:00:{t:02d}.000, {i}, Tesla T4, 60, 4000, "
+                                 f"GPU-11111111-2222-3333-4444-{uid:012x}\n")
+
+    def test_rc3_single_host_mixed(self):
+        from public_results import publish
+        self.single_capture(self.root, 3)
+        reports = self.reports()
+        for report in reports:
+            row = report["public8288"]
+            row.update(gpu_layout="gcp-t4-single", devices=q.gpu_samples(self.root, 0, 20, "gcp-t4-single"))
+            row["binaries"].update(cuda_service.T4_HASHES)
+        self.assertIn("Silver on GPU 3", publish(reports))
+        for report in reports:
+            report["public8288"]["binaries"].update(cuda_service.POLICY_HASHES)
+        with self.assertRaisesRegex(ValueError, "wrong CUDA bundle"):
+            compare(reports)
+        for third, duplicate in [(2, False), (3, True)]:
+            self.single_capture(self.root, third, duplicate)
+            with self.assertRaises(ValueError):
+                q.gpu_samples(self.root, 0, 20, "gcp-t4-single")
+
+    def test_rc3_single_host_short(self):
+        from bundle_report import pair
+        paths = [self.root/"raw", self.root/"recursive"]
+        for mode, path in enumerate(paths):
+            path.mkdir()
+            self.single_capture(path, 2)
+            result = dict(mode=mode, genesis_time=0, offsets=[0, 4, 8, 12], blocks=[dict(wait=8, count=1024)]*4,
+                          source="abc", service=cuda_service.AGGREGATE_SPEED,
+                          cuda_worker=cuda_service.T4_WORKER, genesis_validators_root=str(mode),
+                          signing=dict(validator_fingerprints=list(range(mode*32, mode*32+32))),
+                          sha256={**self.setup["sha256"], **cuda_service.T4_HASHES, "lcli": "9"*64})
+            (path/"summary.json").write_text(json.dumps(result))
+        self.assertEqual(len(pair(paths, "gcp-t4-single")["runs"]), 2)
+        with self.assertRaisesRegex(ValueError, "wrong layout"):
+            pair(paths, "gcp-t4")
+        self.single_capture(paths[1], 3)
+        with self.assertRaises(ValueError):
+            pair(paths, "gcp-t4-single")
+        self.single_capture(paths[1], 2)
+        result["sha256"].update(cuda_service.POLICY_HASHES)
+        (paths[1]/"summary.json").write_text(json.dumps(result))
+        with self.assertRaisesRegex(ValueError, "wrong T4 bundle"):
+            pair(paths, "gcp-t4-single")
 
     def test_pinned_setup(self):
         self.assertEqual(q.validate_setup(self.setup), "sparse")
@@ -142,6 +229,83 @@ class QualificationTests(unittest.TestCase):
                 finalized=root,ptc_expected=24500,duties=dict(payload_publications=24500,aggregate_headers=16384),
                 signing_records=1344,ledger_sha256=digest)))
         return trials
+
+    def gpu_capture(self, *, silver=3, name="Tesla T4", interval=2, idle=False):
+        for host, ids in [("el", [1, 2]), ("silver", [silver])]:
+            with (self.root / ("gpu-" + host)).open("w") as f:
+                for t in range(0, 21, interval):
+                    for i, ident in enumerate(ids):
+                        busy = 0 if idle and host == "silver" else 80
+                        f.write(f"1970/01/01 00:00:{t:02d}.000, {i}, {name}, {busy}, 4096, "
+                                f"GPU-11111111-2222-3333-4444-{ident:012x}\n")
+
+    def test_t4_utc_and_legacy_telemetry(self):
+        self.gpu_capture()
+        capture = q.gpu_samples(self.root, 0, 20, "gcp-t4")
+        self.assertEqual(len(capture), 3)
+        self.assertEqual(capture["silver Tesla T4 #0"]["samples"], 11)
+        for host, names in [("16", ["Tesla P40"]*2), ("80", ["NVIDIA GeForce RTX 2080 Ti"])]:
+            with (self.root / ("gpu-10.1.1." + host)).open("w") as f:
+                for t in range(0, 21, 2):
+                    for i, name in enumerate(names):
+                        f.write(f"1970/01/01 08:00:{t:02d}.000, {i}, {name}, 70, 1024\n")
+        lab = q.gpu_samples(self.root, 0, 20)
+        self.assertEqual(set(lab), set(self.reports()[0]["public8288"]["devices"]))
+        self.assertNotIn("uuid_sha256", lab["Tesla P40 #0"])
+
+    def test_t4_telemetry_rejects_mismatch(self):
+        for args in [dict(silver=1), dict(name="Tesla P40"), dict(interval=10), dict(idle=True)]:
+            with self.subTest(args=args), self.assertRaises(ValueError):
+                self.gpu_capture(**args)
+                q.gpu_samples(self.root, 0, 20, "gcp-t4")
+        self.gpu_capture()
+        p = self.root/"gpu-el"
+        original = p.read_text()
+        for bad in [original.replace("000000000001", "000000000009", 1),
+                    original.replace("GPU-", "gpu-", 1), original.replace("00:00:", "08:00:")]:
+            p.write_text(bad)
+            with self.assertRaises(ValueError):
+                q.gpu_samples(self.root, 0, 20, "gcp-t4")
+
+    def test_t4_short_pair(self):
+        from bundle_report import pair
+        paths = []
+        for mode in [0, 1]:
+            directory = self.root / str(mode)
+            directory.mkdir()
+            paths.append(directory)
+            with patch.object(self, "root", directory):
+                self.gpu_capture()
+            result = dict(mode=mode, genesis_time=0, offsets=[0, 4, 8, 12], blocks=[dict(wait=8, count=1024)]*4,
+                          source="abc", service=cuda_service.AGGREGATE_SPEED,
+                          cuda_worker=cuda_service.POLICY_WORKER, genesis_validators_root=str(mode),
+                          signing=dict(validator_fingerprints=list(range(mode*32, mode*32+32))),
+                          sha256=dict.fromkeys(["el", "workload", "lighthouse", "lcli", "profile.json",
+                                                "v6.proof", *cuda_service.POLICY_HASHES], "abc"))
+            (directory/"summary.json").write_text(json.dumps(result))
+        self.assertEqual(len(pair(paths, "gcp-t4")["runs"]), 2)
+        with patch.object(self, "root", paths[1]):
+            self.gpu_capture(silver=4)
+        with self.assertRaisesRegex(ValueError, "changed GPU assignment"):
+            pair(paths, "gcp-t4")
+
+    def test_t4_joint_report(self):
+        from public_results import publish
+        self.gpu_capture()
+        reports = self.reports()
+        for trial in reports:
+            trial["public8288"].update(gpu_layout="gcp-t4", devices=q.gpu_samples(self.root, 0, 20, "gcp-t4"))
+        self.assertEqual(compare(reports)["gpu_layout"], "gcp-t4")
+        public = publish(reports)
+        self.assertIn("NVIDIA T4", public)
+        lane = reports[1]["public8288"]["devices"]["silver Tesla T4 #0"]
+        self.assertNotIn(lane["uuid_sha256"], public)
+        lane["uuid_sha256"] = "a"*64
+        with self.assertRaisesRegex(ValueError, "changed GPU assignment"):
+            compare(reports)
+        reports[1] = self.reports()[1]
+        with self.assertRaisesRegex(ValueError, "mixed GPU layouts"):
+            compare(reports)
 
     def test_public_tables(self):
         from public_results import publish

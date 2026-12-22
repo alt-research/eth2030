@@ -1,0 +1,79 @@
+{
+  "release": "public8288-v6-20261222-rc2-t4",
+  "scope": "private-el-only-four-t4-calibration",
+  "operations_tag": "public8288-v6-20261222-rc2-t4-ops",
+  "base_release": "public8288-v6-20261222-rc2",
+  "base_inventory_sha256": "4c72cf0a046d676601bfcc7271febcb0214a74eed4143037a4dc95d31ce33815",
+  "sources": {
+    "t4-reporting": {
+      "repository": "alt-research/eth2030",
+      "tag": "public8288-v6-20261222-rc2-t4",
+      "commit": "86b7e5171ae8ee8075f66f307496159f8f21483a",
+      "tag_object": "66f17370160432d066998a75158d62eae7c79592",
+      "sha256": {
+        "pkg/devnet/public8288/t4_latency.py": "46c76370243748c882b06500eb3cd703116a5415f4277f4070d5a516595e03fc",
+        "pkg/devnet/public8288/t4_latency.sh": "851ae140ca26b7ab6d37300fc0974f0036d8ab1b1a28151cb6d98ef7328e9914",
+        "pkg/devnet/public8288/t4_matrix.py": "9b94b8a138f0a88d7d3afb8c7cb1fae11efc5779fcd7b0f4bd53291c204af877",
+        "pkg/devnet/public8288/t4_launch.py": "ff095bc1ad7469a37b6213d1f2dffe954fbabdac9ac49bfca193c8bf52d05c64",
+        "pkg/devnet/public8288/t4_policy.py": "bf9455fbe7f664031114c7b868937fc89f59f3d80a679872a752ee42b852232b",
+        "pkg/devnet/public8288/t4_report.py": "48dc33eb341177ea348f1632acc97c49a355b18cd759483f70b4fb8af35ba2c0",
+        "pkg/devnet/public8288/t4_run.sh": "824ec3d67c65a6ea73b01d4ff8b2823f182ce6f8155a8bdeab8abb3c9de94b27",
+        "pkg/devnet/public8288/gpu_compare.py": "e5e8d3f4a7e3df8c25c748bedcf3e2657bdbc799e5cf10a9c497d54e4a7212fd",
+        "pkg/devnet/public8288/test_t4_matrix.py": "129e31a71ccb1e90f20775f78889b9a4932e2f5195fa474a15414cc827e29d69",
+        "pkg/devnet/public8288/test_gpu_compare.py": "b3cb3c6d2363e9faffe45ed06a4e1c34b57cee5a35cf959bb16b395416417951",
+        "pkg/devnet/public8288/qualification.py": "ace46b58fb35a8db52b597ab48c79079909b142a196ab614539c0c949a8367e0",
+        "pkg/devnet/public8288/joint_report.py": "d01fc6b0b09088f667b73b52885dabee84936b78a1b4df02e4a6ce7534b75771",
+        "pkg/devnet/public8288/public_results.py": "2853354f646f4099436a00c455b1a4cb6919cd84632c5e6a2b872142e2919847",
+        "pkg/devnet/public8288/bundle_report.py": "846b24cc3cd74582bb14b230ffbd5166560ed5ac99fb9b88f7b607f58405f971",
+        "docs/reviews/pr-209/p1-gpu-compare.json": "70b891e500eeb01602697a1a59bbc07a9ad99f844cbd1561fe9869c1a3265126",
+        "docs/reviews/pr-209/p0-gpu-compare.json": "e53f17a486e4aeb521258fbfbcd21428f1c65b756485e1e53422e43e9e481f37",
+        "docs/reviews/t4-matrix/latency.json": "59ff37ee1a6bfd6c77ec22c23e7ab658d835c5f86d6fcfaccf3721011e358e5d",
+        "docs/reviews/t4-matrix/receipt.json": "e4b64021a6cc4e5198f51ceb4f7993e24feeac33bb2e2ad504e1d6c81cb57d3a",
+        "docs/reviews/rc2-trial/reproduce-geth.sh": "fae58bccd01007b2546b0658241492164a0eaa65fba4a47b3b089ad63a73b9e7",
+        "pkg/research/public8288/profile.json": "fffa3553087ae2f87ca80205f4ab5b0c0ecd8ddd37fa2ae2db37ee6d3ddc94f5"
+      }
+    },
+    "t4-worker": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-t4",
+      "commit": "dc7d0f0c0d5c1984dafefcc6d301f204c855c349",
+      "tag_object": "7221c3ba297ae1b57277d567208d89ec6be121e5",
+      "sha256": {
+        "scripts/gpu-prover": "db1dd782c452e4d149b907e596c253e3e321e3835b1020f052c60118e1e612fb",
+        "gpu/OPTIMIZATIONS.md": "687c54273cf977e4c7977847e62c00c57dd7d7976334d338cceed7d89020f463",
+        "gpu/protocols/prover.rs": "c65f118545f4c7aaf53b1c576054e468f05f30260f508c31846b39c867eacb27",
+        "gpu/protocols/profiles.json": "80679257845f6a5390602ea3592ef1fbd3b634f0c7b823bd332bd646d4d5d5ba",
+        "gpu/protocols/check.py": "0e318bc4a1b1160eaf8399a039cd9fdf1805cdcedfc6c420d0a2ee65ebd34ec5",
+        "services/profiles/client.py": "6be0556cc8fa3361858b638ca9f11f6fde78278fb4b0a6d7f2e45c29823011be",
+        "services/profiles/test.py": "8621eec73e0f7b83b26a75fdd91866c8ed21157c4d4b4640748c232f0a678c01",
+        "services/profiles/cuda_fleet.py": "b34c7d2a6aa4a4af8281aa84b158c6fc42d2aaec4dca075adfc72c86b924499a",
+        "services/profiles/records.py": "bc0897685b4ddf431db9f3881f4c3f54caf93954a03a0a51cb38da72d4118b6f"
+      }
+    },
+    "t4-tests": {
+      "repository": "alt-research/leanVM-gpu",
+      "tag": "public8288-v6-20261222-rc2-t4-tests",
+      "commit": "455a2ded0e59d652e9313918c91fbccc92333ce8",
+      "tag_object": "086b6578c29e388dc72ee25a899ee1ce91d3b19f",
+      "sha256": {
+        "gpu/protocols/test_v6_children.py": "5e645ccaf4b7570ce16cb5bbc2cc62ce26fbe0fad549054702d8430ead6f8f25"
+      }
+    }
+  },
+  "observed_only": {
+    "build_sha256": {
+      "registry": "87de1414fc741c6c483f7805fb3e8884e71669a723dd6285fd3c0507753ab62f",
+      "6/profile-prover": "8bf5d921164b5fa12de0d572d848698b8424b7b2fbc721e643d0b3127350d06f",
+      "6/liblean_pq_native.so": "4b3954f3c151b9d9d551597bd69e3e8d8eca989c87b89639bfcbe17dd0951168",
+      "6/cpu": "1f8d5ffab1409e3c1ae7521fe5b1553f184245e0edb908a847a03e34642a30d1",
+      "7/profile-prover": "c5a923d27db9cffb1d007bb94033143eb8c1cc5e437ed45cab1b5e419044c248",
+      "7/liblean_pq_native.so": "83bbc10e7056feb75919b929ff5d086b5e01c6735959043a1526f0fb0adac78c",
+      "7/cpu": "35c239e7060739c7129d3f7c927ea2446d5d1d1015b53a298b2459355d79ccad",
+      "leanvm-sidecar": "16034147da5fac5c02071d041b82a442e967894c7a31ca9ebcaa135a5d350b87",
+      "leanvm-profiles": "22e0be89880802be2f3cea09c198e264517125308ae5deab4e7bb4ec3fd569f9"
+    },
+    "input_sha256": "9ab49093923d4b22760a873a8161f527748831277f53161de00cc6bfdbed3bdc",
+    "proof_sha256": "402be9614f3454309ec284dc7c72b6d62da321a8ec02152405fbcdefcc1b1299",
+    "proof_bytes": 207416
+  }
+}

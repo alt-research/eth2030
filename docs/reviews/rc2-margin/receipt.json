@@ -1,0 +1,1218 @@
+{
+  "runtime": "6ed14b86768a36cdc75dc85208e56e07bee63d11",
+  "service": "020d0412c51e32bd374d0659f29e8b89d0728979",
+  "worker": "2554692b7a5804e6b3c32a7a69dcd0b0398972b9",
+  "artifacts": {
+    "el": "5cea6a625bc3cf3eb9ee180ba4c6df49151b4618a3d7464c15e9aa27b35dd6be",
+    "workload": "2a332f4093a531f4fd061d6160843e4ecfc4afb258fafcf36af11de0c771a80a",
+    "leanvm-profiles": "0f00ac8c017aa7067dd1cd217291a4e9d1855c1999c5963ebbd1a6a4a6a8708c",
+    "leanvm-sidecar": "5181e9ada34d53e9addc88e5cde39f9826b1fe48a4bc84ae0567d41b823e6a75",
+    "profile-prover": "edc4a88246de30a3dc335377ec39dacae5085d8adc040468d08acb4449290d8d",
+    "cuda-qualified.json": "8d621dbaaa4f104b6a14d3992f957b3476e9d2e41a2768cda491a49305934dd4",
+    "lcli": "8a3716c04110b960d2872679b8692d5473223510b127786b91fc42d68b560cc4",
+    "lighthouse": "66c8a6012dc73a218a8a2e911c9a21a922eab92597c9e4e1c2627524ae72f7d7"
+  },
+  "recovery": {
+    "plan_sha256": "e7766690f4d627307ca57147fd08a9f00ca252c8ece99844d66867464d7b674d",
+    "source": "6ed14b86768a36cdc75dc85208e56e07bee63d11",
+    "passed": [
+      "TestPublicPairLiveHandoff",
+      "TestPublicPairLiveRecovery"
+    ]
+  },
+  "full": {
+    "genesis_time": 1797913228,
+    "genesis": "0x6f6cb73967c163942eb7c2c83a6d6e0ea9c70b78a2a9f55e64a1ae9f1f14565d",
+    "groups_sha256": "838ce8fca5b7e5006c8e0b9c56eaaed1f7cdea9f35ef132f80ecbde39dac198b",
+    "warm_us": 473180,
+    "offsets": [
+      14.5,
+      18.5,
+      22.5,
+      26.5,
+      30.5,
+      34.5,
+      38.5,
+      42.5
+    ],
+    "admissions_us": [
+      [
+        4870030,
+        6235516,
+        6941036,
+        7318156,
+        6476266,
+        7352528,
+        6493261,
+        7175270
+      ],
+      [
+        4868443,
+        7084109,
+        6521297,
+        6579207,
+        7273042,
+        6480244,
+        7291107,
+        6386119
+      ]
+    ],
+    "execution": [
+      {
+        "install": [
+          {
+            "lock_us": 3,
+            "stage_us": 262357,
+            "journal_us": 155083,
+            "added": 1024,
+            "handoff_us": 417612
+          },
+          {
+            "lock_us": 13112,
+            "stage_us": 154494,
+            "journal_us": 99499,
+            "added": 1024,
+            "handoff_us": 1673094
+          },
+          {
+            "lock_us": 43188,
+            "stage_us": 154713,
+            "journal_us": 110696,
+            "added": 1024,
+            "handoff_us": 2988976
+          },
+          {
+            "lock_us": 59601,
+            "stage_us": 158266,
+            "journal_us": 100054,
+            "added": 1024,
+            "handoff_us": 3394959
+          },
+          {
+            "lock_us": 18343,
+            "stage_us": 162225,
+            "journal_us": 120762,
+            "added": 1024,
+            "handoff_us": 2674776
+          },
+          {
+            "lock_us": 15168,
+            "stage_us": 213723,
+            "journal_us": 118736,
+            "added": 1008,
+            "handoff_us": 3419673
+          },
+          {
+            "lock_us": 12926,
+            "stage_us": 150264,
+            "journal_us": 108448,
+            "added": 1024,
+            "handoff_us": 2714188
+          },
+          {
+            "lock_us": 25653,
+            "stage_us": 195378,
+            "journal_us": 80722,
+            "added": 1008,
+            "handoff_us": 3391549
+          }
+        ],
+        "fifo_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "persist_us": [
+          828484,
+          254958,
+          737441,
+          859186,
+          804679,
+          860717,
+          826304,
+          805325
+        ],
+        "peer_retries": 0,
+        "candidates": 4,
+        "read_verify_us": [
+          4445395,
+          4548031,
+          3947119,
+          3917778,
+          3773955,
+          3927812,
+          3773624,
+          3778620
+        ]
+      },
+      {
+        "install": [
+          {
+            "lock_us": 3,
+            "stage_us": 263166,
+            "journal_us": 146090,
+            "added": 1024,
+            "handoff_us": 409475
+          },
+          {
+            "lock_us": 15257,
+            "stage_us": 188946,
+            "journal_us": 116827,
+            "added": 1008,
+            "handoff_us": 2532253
+          },
+          {
+            "lock_us": 20002,
+            "stage_us": 147675,
+            "journal_us": 105277,
+            "added": 1024,
+            "handoff_us": 2565406
+          },
+          {
+            "lock_us": 20325,
+            "stage_us": 158702,
+            "journal_us": 150423,
+            "added": 1024,
+            "handoff_us": 2657013
+          },
+          {
+            "lock_us": 7317,
+            "stage_us": 200235,
+            "journal_us": 100616,
+            "added": 1008,
+            "handoff_us": 3489259
+          },
+          {
+            "lock_us": 16680,
+            "stage_us": 163259,
+            "journal_us": 124975,
+            "added": 1024,
+            "handoff_us": 2550163
+          },
+          {
+            "lock_us": 50477,
+            "stage_us": 150548,
+            "journal_us": 105128,
+            "added": 1024,
+            "handoff_us": 3512182
+          },
+          {
+            "lock_us": 15699,
+            "stage_us": 161721,
+            "journal_us": 130654,
+            "added": 1024,
+            "handoff_us": 2602901
+          }
+        ],
+        "fifo_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "persist_us": [
+          535159,
+          854911,
+          889533,
+          782786,
+          874707,
+          695709,
+          300184,
+          814829
+        ],
+        "peer_retries": 0,
+        "candidates": 4,
+        "read_verify_us": [
+          4452363,
+          4545218,
+          3948515,
+          3916833,
+          3778541,
+          3923849,
+          3773396,
+          3778030
+        ]
+      }
+    ],
+    "preparation": [
+      {
+        "service_us": 4412183,
+        "leaf_us": [
+          2558710,
+          3170636,
+          3819650,
+          2321175
+        ],
+        "root_us": 570973,
+        "offer_to_ready_s": 4.415555794999818,
+        "bundle_sha256": "b5c256c23f135e26cbf3e4427a3aa37c4b9d449974f241c9e99cdb8984933a32"
+      },
+      {
+        "service_us": 4087342,
+        "leaf_us": [
+          2384297,
+          2004565,
+          3507248,
+          1974485
+        ],
+        "root_us": 557996,
+        "offer_to_ready_s": 4.505067922000308,
+        "bundle_sha256": "012e3449d90eb5e6922f81b37fd5ce7c413ef00819b991072df69187140cee86"
+      },
+      {
+        "service_us": 3416493,
+        "leaf_us": [
+          2814656,
+          2735141,
+          2711693,
+          1473151
+        ],
+        "root_us": 578161,
+        "offer_to_ready_s": 3.923281983996276,
+        "bundle_sha256": "290ab1363e49a35a972eae36d6a8edf21328797b276deef48e4c227a61b0d112"
+      },
+      {
+        "service_us": 3888464,
+        "leaf_us": [
+          3171249,
+          2152833,
+          3239593,
+          1614429
+        ],
+        "root_us": 631363,
+        "offer_to_ready_s": 3.8917936910002027,
+        "bundle_sha256": "f0a569e041ac5eb26158be333edc655d9ee59c43a0bfe9023128ce8b546da9d1"
+      },
+      {
+        "service_us": 3331490,
+        "leaf_us": [
+          2400343,
+          1938372,
+          2749374,
+          1369884
+        ],
+        "root_us": 559022,
+        "offer_to_ready_s": 3.334014710999327,
+        "bundle_sha256": "509179a0ccebd60bf911bcfb93423e2a1b93a4642b7be6ec7f41c063cbb179d9"
+      },
+      {
+        "service_us": 3896640,
+        "leaf_us": [
+          2346261,
+          2459567,
+          3332978,
+          2182821
+        ],
+        "root_us": 540502,
+        "offer_to_ready_s": 3.899276957992697,
+        "bundle_sha256": "8f1cbe0e5874ca236378b8555fda27c388a6557d923ca5337c757835b4c8cb72"
+      },
+      {
+        "service_us": 3680132,
+        "leaf_us": [
+          2400233,
+          2136114,
+          3086969,
+          1510245
+        ],
+        "root_us": 564654,
+        "offer_to_ready_s": 3.6825708980031777,
+        "bundle_sha256": "8171333f5eb0aaff368c366afcb697fa6d57b6eb6e7559d2dd7589a39e7dc682"
+      },
+      {
+        "service_us": 3709506,
+        "leaf_us": [
+          2998747,
+          2139047,
+          2622480,
+          1430058
+        ],
+        "root_us": 688553,
+        "offer_to_ready_s": 3.7117771769990213,
+        "bundle_sha256": "2ea868f0172af1ffb57d1f1c298e37033fc85b48158ff1f24342047f99205cd8"
+      }
+    ],
+    "capture": {
+      "setup.json": "9f0f0733fec0747d8f05d04e81d5a88d6c9bae7acaa14ea970f759cb4123761d",
+      "direct.json": "3453c8e87a6af70589a21478406e5748d0ecfe2ab8aba75fce45a5d87d334305",
+      "submissions": "232e7549f0db10ef6f29075cb2234e36269af02d7b09e9cbd65680508901ff72",
+      "el1.log": "2928c4c71a4a1ae2bd9b77ff89d6fd02069278f866ca669538e01ec3476f293f",
+      "el2.log": "c22746e3a07ffc9cae272593fed109421f188905e1976ad4570d77edf64c2595",
+      "bn1.log": "7714a45c516fa3dfcf9f6e33bf05d12cd909e621d006f76ab823ed862ba87ed4",
+      "bn2.log": "28bf64976d7a5f478df0ab61dc5fbfcecb44748444fdff11f3e4d77af0af3e95",
+      "launcher": "e7e49ecc247b6d5af6119ff330dc378239469361e5ec99e22707a5dbe30b6b5a"
+    },
+    "epochs": [
+      2,
+      3
+    ],
+    "blocks": [
+      {
+        "slot": 6,
+        "hash": "0x1e50db567addb0fda2763bbda31865c5bece0e745fbfa5f6ee47060af2b5d2e5",
+        "count": 1024,
+        "producer": 1,
+        "proof_bytes": 191936,
+        "aggregate_us": 31588,
+        "wait": 10.72208935499657,
+        "peer_wait": 10.572
+      },
+      {
+        "slot": 7,
+        "hash": "0xa27f34e61740d8b36e47611c9955bcd0c1fc45d4c22bb5f7f7ae0608fcb5eed7",
+        "count": 1024,
+        "producer": 2,
+        "proof_bytes": 192480,
+        "aggregate_us": 28532,
+        "wait": 10.626163879991509,
+        "peer_wait": 10.224
+      },
+      {
+        "slot": 8,
+        "hash": "0x80a280d4c8e8258dd8cf1a39016aaf6e1c505d1f1f9dedd980fc1468bdbf395a",
+        "count": 1024,
+        "producer": 2,
+        "proof_bytes": 191360,
+        "aggregate_us": 37919,
+        "wait": 11.002123193989974,
+        "peer_wait": 10.817999999999998
+      },
+      {
+        "slot": 9,
+        "hash": "0xdc087413b1ef07ba9e5dc65a74c5afe41efe449ebc37a6844b310a0feb30c21d",
+        "count": 1024,
+        "producer": 1,
+        "proof_bytes": 191968,
+        "aggregate_us": 34026,
+        "wait": 10.946327037992887,
+        "peer_wait": 10.765
+      },
+      {
+        "slot": 10,
+        "hash": "0xe2d7dd439fe4a77512b07dd4e5be59909fd52b6db3c5df988e6444de8d324346",
+        "count": 1024,
+        "producer": 2,
+        "proof_bytes": 191840,
+        "aggregate_us": 42811,
+        "wait": 10.99891169500188,
+        "peer_wait": 10.807000000000002
+      },
+      {
+        "slot": 11,
+        "hash": "0x603cfefd2ed96e0e41ea9df71459a77604c55125595491f68065ac07302efa24",
+        "count": 1024,
+        "producer": 1,
+        "proof_bytes": 192032,
+        "aggregate_us": 29539,
+        "wait": 10.986563009995734,
+        "peer_wait": 10.719000000000001
+      },
+      {
+        "slot": 12,
+        "hash": "0xf7bfa87f8df561a519d861bd336cd8a613bd59ddba065478b93f1cd292fd22f6",
+        "count": 1024,
+        "producer": 2,
+        "proof_bytes": 192480,
+        "aggregate_us": 28379,
+        "wait": 10.877033576995018,
+        "peer_wait": 10.692999999999998
+      },
+      {
+        "slot": 13,
+        "hash": "0x7dbcf7cc44f5ca612d3fe73856bf127f1bcc5402756c18a2942293dd58b290ad",
+        "count": 1024,
+        "producer": 1,
+        "proof_bytes": 191104,
+        "aggregate_us": 27349,
+        "wait": 11.067904910989455,
+        "peer_wait": 10.694000000000003
+      }
+    ],
+    "validators": 32,
+    "summary_sha256": "13c94a239d9ea2add5e53b87005cae87abddd67df0494e12269094234e15a850",
+    "gpu_trees": [
+      4,
+      4,
+      4,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+    ],
+    "minimum_margin_us": {
+      "admission": 147472,
+      "preparation": 494932,
+      "builder": 4957189,
+      "dual": 932095,
+      "peer": 1182000
+    },
+    "replay_sha256": "132162a5235a26bc79bcaaa8a5c0d7c8c8557258288a8c9e132d68b34a0d2a6a",
+    "devices": {
+      "Tesla P40 #0": {
+        "samples": 194,
+        "peak_utilization": 100,
+        "peak_memory_mib": 5120,
+        "sha256": "596d71e5218fff6c4a3d6332c4490a1c84f7d6f9dc8dff6a8ff1ef4168468ea0"
+      },
+      "Tesla P40 #1": {
+        "samples": 194,
+        "peak_utilization": 92,
+        "peak_memory_mib": 5095,
+        "sha256": "596d71e5218fff6c4a3d6332c4490a1c84f7d6f9dc8dff6a8ff1ef4168468ea0"
+      },
+      "NVIDIA GeForce RTX 2080 Ti #0": {
+        "samples": 194,
+        "peak_utilization": 29,
+        "peak_memory_mib": 9764,
+        "sha256": "79197c9a36cbf4898e86374d2a30479b423443ed360c73a84064d7b6fcfd9284"
+      }
+    },
+    "clock": {
+      "changes": [],
+      "sha256": "8cdebadd451b8de5e2ea2cc1e714aa1c5e4a16864b08d1493f4ee371568d68ca"
+    }
+  },
+  "standalone": {
+    "offer_to_ready_s": [
+      4.368337997002527,
+      4.226137970996206,
+      3.5945852610020665,
+      3.780873709998559,
+      3.214810541991028,
+      3.8408772249968024,
+      3.6039525539963506,
+      3.2792655319935875
+    ],
+    "capture": "df6e62316a5d688239fc63472e463900922d372646f31fef935ddddf6e01de68"
+  },
+  "staggered": {
+    "capture": {
+      "setup.json": "cbfbfdf55b9474b4a178f7f24937947ad5322b4152e436f18d92e03204e45c58",
+      "el1.log": "cb01f66430b58d4ef62253d1692f706cc9c7c77e006f7f1198c1743dd5f63852",
+      "el2.log": "f1a3658456609dbd46b7aa0e591d7eb1e9ec27fad867fcf3cbde88c0a8f6ce25",
+      "bn1.log": "e05ce52e2f0762582bd6a8dc1d58be523ea93964fb12aa56d5a638794cc52ad8",
+      "bn2.log": "f91fd456da864c21fbbd7165727688acdeee5b8a4847e035a5778094504d8847",
+      "submissions": "aff04803a881b7953338e198c9e2a65f6d8926cdd56c4dfc5ca72bda7305379f",
+      "canonical": "8e0ce9b514477ea30cc7fdaa9fa3e5e176f6d98c47c26fca4ee3c789c33293d6"
+    },
+    "genesis_time": 1797915090,
+    "validators": 32,
+    "groups": 128,
+    "users": 2048,
+    "proof_blocks": 38,
+    "epochs": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "sessions": [
+      {
+        "producer": 1,
+        "configured": "pip3",
+        "effective_sessions": {
+          "PIP3": 0,
+          "LIV3": 29
+        },
+        "handoffs": 0
+      },
+      {
+        "producer": 2,
+        "configured": "liv3",
+        "effective_sessions": {
+          "PIP3": 0,
+          "LIV3": 9
+        },
+        "handoffs": 0
+      }
+    ],
+    "raw_bytes": 11563008,
+    "proof_bytes": 7417096,
+    "peer_ms": {
+      "count": 2048,
+      "p50": 3945.703,
+      "p95": 7943.612,
+      "max": 7960.715,
+      "over_8s": 0,
+      "over_12s": 0
+    },
+    "aggregate_us": {
+      "p95": 1566456,
+      "maximum": 1734125
+    },
+    "builder_us": {
+      "p95": 1590131,
+      "maximum": 1758460
+    },
+    "deferred": 0,
+    "retry_exhaustion": 0,
+    "optional_failures": 0,
+    "losses": 0,
+    "sample": {
+      "slot": 2,
+      "block": "0x1f0525e5a0afdf8def32619e5f6de8e0d6902ac99a0964fc5309ea6d8bd4ad4e",
+      "beacon_root": "0x09bbdef4f5a4c74d174b3c4e82fa421c6f7719585e412fef2b1dea978d2a2285",
+      "proof_sha256": "b3f2219cea9dce0865edba03361fce4c195460ba2c4bb862cc5581a5cbc8016c",
+      "commitment": "0xb01bd67b85c0964b2b8625ea3f6f4c8e4ef17ee5fac03155b6140a4a1f5c81e4",
+      "sample_sha256": "dc12059f4f09300a657b2f61d4c68aa4dcbd10a68acb4952c4f7f381a7e4c5a8"
+    },
+    "report_sha256": "7f0a98a733e6538768baa7f9fce367a19a5c445ef26b6fce24e4e3b45288cd82",
+    "proof_economics": {
+      "48": {
+        "blocks": 24,
+        "nonpositive": 0,
+        "saved_bytes": 2005696
+      },
+      "64": {
+        "blocks": 14,
+        "nonpositive": 0,
+        "saved_bytes": 2140216
+      }
+    },
+    "replay_sha256": "3fac1180e36ac2952895d7ced2726766f660d0601a0954b13ca4008a9a6f0dad",
+    "devices": {
+      "Tesla P40 #0": {
+        "samples": 2069,
+        "peak_utilization": 69,
+        "peak_memory_mib": 3128,
+        "sha256": "7c49640bbd9db2bab9701125539d671d09e42956b4ca83019937986b4700ec49"
+      },
+      "Tesla P40 #1": {
+        "samples": 2069,
+        "peak_utilization": 59,
+        "peak_memory_mib": 3103,
+        "sha256": "7c49640bbd9db2bab9701125539d671d09e42956b4ca83019937986b4700ec49"
+      },
+      "NVIDIA GeForce RTX 2080 Ti #0": {
+        "samples": 2069,
+        "peak_utilization": 2,
+        "peak_memory_mib": 7384,
+        "sha256": "153a76ff8848280ecbcdb8288b6474a9b6e87ad7703d2d3e22481e1211e4552e"
+      }
+    },
+    "clock": {
+      "changes": [],
+      "sha256": "ddd1563572df53f9e2f4c5417d9af8db5131b3fd683684e4460b1ec0e84f79b6"
+    }
+  },
+  "sparse": {
+    "capture": {
+      "setup.json": "7b952f497f29cea4c38e2281cf926b19a50d6bba2c5016cf3b6ee0d3d0581670",
+      "el1.log": "a961a4f5e7e6c77c3ef559af9c93075d166283f7674519d2864b2ea26c825edb",
+      "el2.log": "74065b21bde040bf00ea77698c60e987251043da12eab22dead98f969886cf3c",
+      "bn1.log": "31d708856807ab17b62eb6b219404b580b9e4ed73963fcb76b28bbf62f4e7f52",
+      "bn2.log": "54ffdc7c2a66e076312a49b2c3ae91d5a616a9eb32a0258cd9aa3311be3de5d0",
+      "submissions": "8ff51f7840783eca22c2b2af002227ab241127b148dadc669a91e0f0e652355d",
+      "canonical": "d7657a728d6d84a519140f259c6bf9a9f8bf4bc2192a8298aad702205652e5c8"
+    },
+    "genesis_time": 1797915526,
+    "validators": 32,
+    "groups": 128,
+    "users": 2048,
+    "proof_blocks": 60,
+    "epochs": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "sessions": [
+      {
+        "producer": 1,
+        "configured": "pip3",
+        "effective_sessions": {
+          "PIP3": 0,
+          "LIV3": 16
+        },
+        "handoffs": 0
+      },
+      {
+        "producer": 2,
+        "configured": "liv3",
+        "effective_sessions": {
+          "PIP3": 0,
+          "LIV3": 9
+        },
+        "handoffs": 0
+      }
+    ],
+    "raw_bytes": 11563008,
+    "proof_bytes": 10961376,
+    "peer_ms": {
+      "count": 2048,
+      "p50": 3942.932,
+      "p95": 7922.921,
+      "max": 7975.934,
+      "over_8s": 0,
+      "over_12s": 0
+    },
+    "aggregate_us": {
+      "p95": 1308484,
+      "maximum": 1812842
+    },
+    "builder_us": {
+      "p95": 1331360,
+      "maximum": 1836554
+    },
+    "deferred": 0,
+    "retry_exhaustion": 0,
+    "optional_failures": 0,
+    "losses": 35,
+    "sample": {
+      "slot": 3,
+      "block": "0x96f681b0bdf95f9e6c176a72c5b440c235dc74dc8620aacc5a95252193e8d7fe",
+      "beacon_root": "0x912ae6e187890f7b79f60d84ab95b9044107d51faf03e63e914d3f37688aed55",
+      "proof_sha256": "548d1e29a7c6129b77e94c1270673d25610e59222ab955d17a094d0de9cd20a5",
+      "commitment": "0x462ffbcd1a89fe6b22578ddf2e9cf8da3624cbfd54ae67b677fdaa32985de9e8",
+      "sample_sha256": "12d6a3c21c79a213038e7f365bb4e561869f65d583fb216f7ce81c685a504685"
+    },
+    "report_sha256": "d5f570f052cf0726d69cc58d3d2adc7f835ad493218ed24db183581cf9d78a05",
+    "proof_economics": {
+      "16": {
+        "blocks": 22,
+        "nonpositive": 22,
+        "saved_bytes": -1711360
+      },
+      "48": {
+        "blocks": 20,
+        "nonpositive": 0,
+        "saved_bytes": 1574400
+      },
+      "32": {
+        "blocks": 13,
+        "nonpositive": 13,
+        "saved_bytes": -27688
+      },
+      "64": {
+        "blocks": 5,
+        "nonpositive": 0,
+        "saved_bytes": 766280
+      }
+    },
+    "replay_sha256": "02b3eaeaf7fa41f96a699d057b7d4daf92a441966af013d160676b6ad31cd9f5",
+    "devices": {
+      "Tesla P40 #0": {
+        "samples": 2228,
+        "peak_utilization": 60,
+        "peak_memory_mib": 3128,
+        "sha256": "7c49640bbd9db2bab9701125539d671d09e42956b4ca83019937986b4700ec49"
+      },
+      "Tesla P40 #1": {
+        "samples": 2228,
+        "peak_utilization": 56,
+        "peak_memory_mib": 3103,
+        "sha256": "7c49640bbd9db2bab9701125539d671d09e42956b4ca83019937986b4700ec49"
+      },
+      "NVIDIA GeForce RTX 2080 Ti #0": {
+        "samples": 2228,
+        "peak_utilization": 2,
+        "peak_memory_mib": 7384,
+        "sha256": "153a76ff8848280ecbcdb8288b6474a9b6e87ad7703d2d3e22481e1211e4552e"
+      }
+    },
+    "clock": {
+      "changes": [],
+      "sha256": "ddd1563572df53f9e2f4c5417d9af8db5131b3fd683684e4460b1ec0e84f79b6"
+    }
+  },
+  "reporting": "126bcf3b",
+  "rc2": "b56a78bee2a80f01aa18efe30cae6e4c6142bbc2",
+  "silver": {
+    "genesis": 1797915027,
+    "slots": 512,
+    "positions": 3072,
+    "blocks": 514,
+    "cuda": {
+      "replies": 512,
+      "trees": 512,
+      "reconnect_slots": [],
+      "slowest_ms": 189.814,
+      "minimum_margin_ms": 106.258,
+      "adjustment_ms": [
+        48,
+        51
+      ]
+    },
+    "duties": {
+      "genesis_complete_us": 869728,
+      "latest_complete_us": 869728,
+      "max_preferences_per_slot": 2,
+      "aggregate_headers": 2048,
+      "payload_publications": 3058
+    },
+    "latest_ack_us": {
+      "Attestations": 616568,
+      "AggregateHeaders": 1573783,
+      "PayloadAttestations": 1622842
+    },
+    "final_epoch": 17,
+    "finalized": "0x338f13c005d5574e64e2cfe77b97ed3ae1503484a056731700ece167a7bb6e04",
+    "signing_records": 1344,
+    "ptc_expected": 3058,
+    "ledger_sha256": "2c5a817c55681f8f77173c0a71223e10dc02500dfbefeca2fda1571a13d8ec50",
+    "guard_checks": [
+      {
+        "slots": 64,
+        "positions": 384,
+        "payload_publications": 383,
+        "ledger_sha256": "faf30fdf68b5e003062e74d9b8292789587594d48e03ee842f702c771c61eedd"
+      },
+      {
+        "slots": 128,
+        "positions": 768,
+        "payload_publications": 765,
+        "ledger_sha256": "db3d37f68d6df466f767da161eab4e2f5136869f7da0213aa8870b983363ade7"
+      },
+      {
+        "slots": 192,
+        "positions": 1152,
+        "payload_publications": 1145,
+        "ledger_sha256": "436cceecc2d426b01b64c6f1b394eabbe377613cde77c1ef5e9692daee49a748"
+      },
+      {
+        "slots": 256,
+        "positions": 1536,
+        "payload_publications": 1526,
+        "ledger_sha256": "45c6271e6f1cc6a4669404326da94ac9538f8f864115f44e42ab427277e71aeb"
+      },
+      {
+        "slots": 320,
+        "positions": 1920,
+        "payload_publications": 1908,
+        "ledger_sha256": "1a9fd1e76e688c36fa2395fe0eaed6d1f1008594081a19df9a8b1ccc0c48b664"
+      },
+      {
+        "slots": 384,
+        "positions": 2304,
+        "payload_publications": 2292,
+        "ledger_sha256": "db0e6a097532edbf174b426cdc1ee9515da082184c4c4eecf9f061c486b5b66a"
+      },
+      {
+        "slots": 448,
+        "positions": 2688,
+        "payload_publications": 2675,
+        "ledger_sha256": "b1378ab72023515cb9b17150d8e505f439350e21f8b03d396f9b7e5b851626ec"
+      },
+      {
+        "slots": 512,
+        "positions": 3072,
+        "payload_publications": 3058,
+        "ledger_sha256": "6be7b255cd7ce307097f11d9a3737dbd67bf441ee100b3288ee0d2d008b0a636"
+      }
+    ],
+    "prior_unchanged": {
+      "files": 9024,
+      "sha256": "92ac843f633999b939b87cb2de09dd8844fd7b473b039e3e6d9bd759b2a98b53"
+    },
+    "volumes_unchanged": {
+      "files": 10176,
+      "sha256": "cf6f3ae843e5a17421b692f02bdaa87670a70bd3107dafd7a99b3311a802e105"
+    },
+    "qualified": true,
+    "sessions": 1,
+    "evidence": {
+      "receipts": "dd5cecd8e01b67bcb81477312b170944a97af567499e428115588f103c167bc5",
+      "watch": "0f89e6c792ec2d53312bfb5d2c0a613210586055cadb0ec1a8c5119a695f6c73",
+      "bridge.err": "69152fb44ebd6dd6079999c01201cc6eb7f014b8ceb4c6d465822a49140332ed",
+      "ptc.json": "5cc90acfd38897857247e386444e4be7e9620e2258fe6fb10a11fd45e93cf174",
+      "bn1.log": "6e4f12453486b15fd3765a802f6db48314933b1b0a649c87de84e0fc19734281",
+      "bn2.log": "07140e8514abc7b57c7d49e5f6e5080c68d6fd1fba80dbcf53e1c43a882ecc77",
+      "bn3.log": "ac5bbb2208397c2c3386910f249e200baae160ea097e9452c7e149119c33de86",
+      "vc.log": "e44c0e8b7adcb168691824eb4b76a581f54a3ae6ef0dbf12f1ea9666690750d0"
+    },
+    "capture_sha256": {
+      "clock.jsonl": "ddd1563572df53f9e2f4c5417d9af8db5131b3fd683684e4460b1ec0e84f79b6",
+      "gpu-10.1.1.16": "7c49640bbd9db2bab9701125539d671d09e42956b4ca83019937986b4700ec49",
+      "gpu-10.1.1.80": "153a76ff8848280ecbcdb8288b6474a9b6e87ad7703d2d3e22481e1211e4552e"
+    }
+  },
+  "shutdown": {
+    "phase": "exchange",
+    "seq": 618,
+    "time_ns": 1797916261015337000,
+    "elapsed_ns": 294299042,
+    "vc_log_end": 1797916258.351933,
+    "probe_completed": true
+  },
+  "baseline": {
+    "staggered": {
+      "capture": {
+        "setup.json": "f4aa1adaddedd7097cad95daa374ded3f71fd1678a60544fdfe850ac936f5f6c",
+        "el1.log": "92f05e5f2f66941a812e08c542fc5469e3a199e74110267299e68466a8204b9c",
+        "el2.log": "5edc468b7efdf3461207f650d3613addf6ab19a30fdfd282e6294372af20ca2d",
+        "bn1.log": "614a09d4d8453eecc0b1f9873fb0082fb4757ba1db2c59d7df0550955ef189d9",
+        "bn2.log": "2bb19dc01b9b5dddea8756235c73c4f52d472435ee2dee4d2448e12fe33d8311",
+        "submissions": "6c65fc8040ed82ee62f3369b1addcd1f358f800a02eb06cab8687270d910603d",
+        "canonical": "e190c3b2e3b54dbfee5902681cc1c0da13b3aff26f7b953cc1b26d1a61385224"
+      },
+      "genesis_time": 1797913418,
+      "validators": 32,
+      "groups": 128,
+      "users": 2048,
+      "proof_blocks": 38,
+      "epochs": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ],
+      "sessions": [
+        {
+          "producer": 1,
+          "configured": "pip3",
+          "effective_sessions": {
+            "PIP3": 0,
+            "LIV3": 27
+          },
+          "handoffs": 0
+        },
+        {
+          "producer": 2,
+          "configured": "liv3",
+          "effective_sessions": {
+            "PIP3": 0,
+            "LIV3": 11
+          },
+          "handoffs": 0
+        }
+      ],
+      "raw_bytes": 11563008,
+      "proof_bytes": 7417096,
+      "peer_ms": {
+        "count": 2048,
+        "p50": 3939.934,
+        "p95": 7940.922,
+        "max": 7965.919,
+        "over_8s": 0,
+        "over_12s": 0
+      },
+      "aggregate_us": {
+        "p95": 1542521,
+        "maximum": 1637481
+      },
+      "builder_us": {
+        "p95": 1566114,
+        "maximum": 1660574
+      },
+      "deferred": 0,
+      "retry_exhaustion": 0,
+      "optional_failures": 0,
+      "losses": 0,
+      "sample": {
+        "slot": 2,
+        "block": "0xff13b250153556816571d17eedcd7ca52d831d0eddad553fa8658899228ea635",
+        "beacon_root": "0x44893bd80fac21d1e06923ac404276864eac8325af0bcbc1fbe0be93c9a44040",
+        "proof_sha256": "b3f2219cea9dce0865edba03361fce4c195460ba2c4bb862cc5581a5cbc8016c",
+        "commitment": "0xb01bd67b85c0964b2b8625ea3f6f4c8e4ef17ee5fac03155b6140a4a1f5c81e4",
+        "sample_sha256": "dc12059f4f09300a657b2f61d4c68aa4dcbd10a68acb4952c4f7f381a7e4c5a8"
+      },
+      "report_sha256": "5170263e2bc3c82e3613fb5e085bc4b07713c89e91280eb7d03ed7cc3f8d1f49",
+      "proof_economics": {
+        "48": {
+          "blocks": 24,
+          "nonpositive": 0,
+          "saved_bytes": 2005696
+        },
+        "64": {
+          "blocks": 14,
+          "nonpositive": 0,
+          "saved_bytes": 2140216
+        }
+      },
+      "replay_sha256": "ea8b0dc9dc244e8a4a5efe862a6f21d1039ec1fdf4f466bc1c909bd79c4f69a1",
+      "devices": {
+        "Tesla P40 #0": {
+          "samples": 2069,
+          "peak_utilization": 71,
+          "peak_memory_mib": 3132,
+          "sha256": "596d71e5218fff6c4a3d6332c4490a1c84f7d6f9dc8dff6a8ff1ef4168468ea0"
+        },
+        "Tesla P40 #1": {
+          "samples": 2069,
+          "peak_utilization": 57,
+          "peak_memory_mib": 3107,
+          "sha256": "596d71e5218fff6c4a3d6332c4490a1c84f7d6f9dc8dff6a8ff1ef4168468ea0"
+        },
+        "NVIDIA GeForce RTX 2080 Ti #0": {
+          "samples": 2069,
+          "peak_utilization": 22,
+          "peak_memory_mib": 7950,
+          "sha256": "79197c9a36cbf4898e86374d2a30479b423443ed360c73a84064d7b6fcfd9284"
+        }
+      },
+      "clock": {
+        "changes": [],
+        "sha256": "8cdebadd451b8de5e2ea2cc1e714aa1c5e4a16864b08d1493f4ee371568d68ca"
+      }
+    },
+    "sparse": {
+      "capture": {
+        "setup.json": "6a722f40d89188fc170cf5118e57c116b8820a56a0c9721878b375f7240252fd",
+        "el1.log": "9541a50c11c84dc5d14655597ebd247a0396f270c4e1c9e49842e3d69c535528",
+        "el2.log": "9e3a2798264fc3f26ba9778c99caa0294fb69508d3e36c9c79f78c94433203d9",
+        "bn1.log": "01d52bf41e17b4a00e6e60891d603b11c4d32d5e2597382dd494b23846f5c080",
+        "bn2.log": "7138974bb59b2e2ec695c21591c91367a4b21e6d8e2a88c54c3b9f28b276521c",
+        "submissions": "6d4f2ecdc05c549149815d625a89c100dba9bbe016e91b9f1e9f331bf9f83932",
+        "canonical": "abfb578e46fb1b0026c4179f0beedeb89cafa5ae8157ffef9a0d2881cb81e861"
+      },
+      "genesis_time": 1797913856,
+      "validators": 32,
+      "groups": 128,
+      "users": 2048,
+      "proof_blocks": 60,
+      "epochs": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ],
+      "sessions": [
+        {
+          "producer": 1,
+          "configured": "pip3",
+          "effective_sessions": {
+            "PIP3": 0,
+            "LIV3": 17
+          },
+          "handoffs": 0
+        },
+        {
+          "producer": 2,
+          "configured": "liv3",
+          "effective_sessions": {
+            "PIP3": 0,
+            "LIV3": 8
+          },
+          "handoffs": 0
+        }
+      ],
+      "raw_bytes": 11563008,
+      "proof_bytes": 10961376,
+      "peer_ms": {
+        "count": 2048,
+        "p50": 3944.932,
+        "p95": 7926.92,
+        "max": 7941.925,
+        "over_8s": 0,
+        "over_12s": 0
+      },
+      "aggregate_us": {
+        "p95": 1401950,
+        "maximum": 1815940
+      },
+      "builder_us": {
+        "p95": 1425136,
+        "maximum": 1839714
+      },
+      "deferred": 0,
+      "retry_exhaustion": 0,
+      "optional_failures": 0,
+      "losses": 35,
+      "sample": {
+        "slot": 3,
+        "block": "0x102137fa6f86d1c2455e6cb7edb3f87f8cf1f0e794d75710ca79929b4fdcc006",
+        "beacon_root": "0xe9c607ad5499db92b55820f0f41632366ecc8362c53ea654f3782e0e2fc6eeaf",
+        "proof_sha256": "548d1e29a7c6129b77e94c1270673d25610e59222ab955d17a094d0de9cd20a5",
+        "commitment": "0x462ffbcd1a89fe6b22578ddf2e9cf8da3624cbfd54ae67b677fdaa32985de9e8",
+        "sample_sha256": "12d6a3c21c79a213038e7f365bb4e561869f65d583fb216f7ce81c685a504685"
+      },
+      "report_sha256": "cae066e2982c1f208f221d8d01d9b991903c79ef7ce8ee59e225230f9bc90ca6",
+      "proof_economics": {
+        "16": {
+          "blocks": 22,
+          "nonpositive": 22,
+          "saved_bytes": -1711360
+        },
+        "48": {
+          "blocks": 20,
+          "nonpositive": 0,
+          "saved_bytes": 1574400
+        },
+        "32": {
+          "blocks": 13,
+          "nonpositive": 13,
+          "saved_bytes": -27688
+        },
+        "64": {
+          "blocks": 5,
+          "nonpositive": 0,
+          "saved_bytes": 766280
+        }
+      },
+      "replay_sha256": "ec6d0a339b9e02d82cbb20a6cfc7b10e1322e3270707b632bc7670cda277ed0a",
+      "devices": {
+        "Tesla P40 #0": {
+          "samples": 2228,
+          "peak_utilization": 68,
+          "peak_memory_mib": 3128,
+          "sha256": "596d71e5218fff6c4a3d6332c4490a1c84f7d6f9dc8dff6a8ff1ef4168468ea0"
+        },
+        "Tesla P40 #1": {
+          "samples": 2228,
+          "peak_utilization": 64,
+          "peak_memory_mib": 3103,
+          "sha256": "596d71e5218fff6c4a3d6332c4490a1c84f7d6f9dc8dff6a8ff1ef4168468ea0"
+        },
+        "NVIDIA GeForce RTX 2080 Ti #0": {
+          "samples": 2228,
+          "peak_utilization": 2,
+          "peak_memory_mib": 8072,
+          "sha256": "79197c9a36cbf4898e86374d2a30479b423443ed360c73a84064d7b6fcfd9284"
+        }
+      },
+      "clock": {
+        "changes": [],
+        "sha256": "8cdebadd451b8de5e2ea2cc1e714aa1c5e4a16864b08d1493f4ee371568d68ca"
+      }
+    },
+    "silver": {
+      "slots": 512,
+      "expected_ptc": 3059,
+      "missing_ptc": [],
+      "missing_attestations": [],
+      "missing_headers": [
+        155
+      ],
+      "missed_first_read": [
+        155
+      ],
+      "missing_inclusion": [],
+      "clock_errors": 4,
+      "ledger_sha256": "c6c48bb71c68dd067ceabfde12807c9477a045d4e97cea01149c380bbb58553b",
+      "genesis": 1797913356,
+      "qualified": false,
+      "reason": "No successful CUDA receipt issued in slot 155. The next session started in slot 156. The first read missed six votes and four AggregateHeaders were not published.",
+      "evidence": {
+        "watch": "a4917b329b091a3c0ebd6d4d853c47c083b13699e344649ec6b0fa18d4c14b0b",
+        "final-ledger": "fb74fd6ec72cbc3d55e2eaf3a55db2e016a1c1efd25741f3b449fe736354b06d",
+        "receipts": "40060b53f3fc2c653b8b686b9737e7244cb272a8e6b5f6c08fadcf250e7f8fd3",
+        "bridge.err": "707719f3147db9574423e72bb270961b25f9ae3741c9126d1e1e9498265836bc",
+        "vc.log": "c9cb03c1bbc8aa0c67988fefb7e7b79a555cde6f4fff4cb37f7b55e35e5e6762",
+        "bn1.log": "d91d7e8f21fed91c8c3ec00bccaf18b0267991276120986fa375a8ff27ed127e",
+        "bn2.log": "e566963c9125a93d641469a6e7076a10b7fb83759b9444b81b3d3fbc80615ecd",
+        "bn3.log": "749d5ac525f359534b495064f385f33cd38602dc489e5e3c08f4a19c4699d3c3",
+        "ptc.json": "75ddc432efa3abfa64d2386c7c0a2a582403824258fd351b143cc0de033537a6"
+      },
+      "finalized_epochs": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ],
+      "signing_records": 1344,
+      "prior_unchanged": {
+        "files": 8640,
+        "sha256": "69485df751189f76f093f5ff6804a315491e70b16bb6c40902532ea1bd19dffa"
+      },
+      "volumes_unchanged": {
+        "files": 9792,
+        "sha256": "86b9a11de198b8183c268eec4574da6fcdbb98096fb7599bd792577d64156dac"
+      }
+    }
+  },
+  "lab_tools": {
+    "launcher": "f0b75dae",
+    "inventory": "e9a4d2a7",
+    "silver_tools": "bab9747eaff758a302a853f22bee21f5e8b1902e",
+    "launcher_sha256": "2b60c15c01421d3a99c25132071eac2689f158d51d47f983c52b972c91d9eb84",
+    "inventory_sha256": "1fa938e629d64ad302daec3266b75ad04f98d334bf08635437472ceeea2f3299"
+  },
+  "aborted_boot": {
+    "qualified": false,
+    "reason": "Wrong lab key derivation chain ID 7401195 for genesis 7401196. RANDAO refusal and head zero. No results counted.",
+    "genesis_sha256": "ef0df209205fb2335791b34b38a9bd5094bc14a2715ca9071058135a37df63f1",
+    "watch_sha256": "24761caf983ff4305f2c915b147e3029274c56dc07de429687d3e66b21284832",
+    "previous_files_checked": 9984
+  }
+}

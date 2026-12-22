@@ -33,6 +33,13 @@ class FinalizedReportTests(unittest.TestCase):
                         self.read()
                     lines.insert(j, element)
 
+    def test_positive_total_still_reports_small_losses_and_break_even(self):
+        for excess in (0, 1):
+            self.blocks[0]["size"] = 16*5646+excess
+            result = self.read()
+            self.assertEqual(result["proof_economics"], {"16": dict(
+                blocks=2, nonpositive=1, saved_bytes=16*5646-50-excess)})
+
     def test_wrong_statement_or_provider(self):
         self.logs[0][-1] = self.logs[0][-1].replace("AGG3", "SEL3")
         with self.assertRaisesRegex(ValueError, "proof-only"):

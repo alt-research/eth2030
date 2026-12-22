@@ -212,7 +212,7 @@ func (pool *TxPool) validateFrameResources8141(frame *types.FrameTx8141, validat
 		reserved.Add(reserved, paymasterProfile.PendingWithdrawal(db, payer))
 	}
 	noncanonical := pay && db.GetCodeSize(payer) > 0 && !canonical
-	if aggregate {
+	if aggregate && (pool.stageIndex == nil || pool.stageIndex.senders[frame.Sender] || pool.stageIndex.payers[payer]) {
 		for hash, pending := range pool.lookup.all {
 			other, ok := pending.Inner().(*types.FrameTx8141)
 			if !ok || other.SameReplayIdentity(frame) {
@@ -355,6 +355,14 @@ func transactionPoolBytes(tx *types.Transaction) uint64 {
 	}
 	return size
 }
+
+// Only valid on a private, initially empty, append-only staging pool.
+// Shared senders/payers use the full replacement and reservation checks.
+type bundleIndex struct {
+	senders, payers map[types.Address]bool
+	bytes           uint64
+}
+
 func (pool *TxPool) fitsBytes(tx *types.Transaction, from types.Address) bool {
 	limit := pool.config.MaxBytes
 	if limit == 0 {
@@ -363,6 +371,9 @@ func (pool *TxPool) fitsBytes(tx *types.Transaction, from types.Address) bool {
 	size := transactionPoolBytes(tx)
 	if size > limit {
 		return false
+	}
+	if idx := pool.stageIndex; idx != nil && !idx.senders[from] {
+		return idx.bytes <= limit-size
 	}
 	for _, pending := range pool.lookup.all {
 		if pool.senderOf(pending) == from && samePoolIdentity(pending, tx) {

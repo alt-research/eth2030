@@ -376,3 +376,134 @@ func TestAdaptivePairPressureAndRecovery(t *testing.T) {
 		t.Fatal("legacy override lost")
 	}
 }
+
+func TestPublicExactLeafWaitBudget(t *testing.T) {
+	start := time.Unix(100, 0)
+	c := economicChoice{claims: 16, covered: 16, origins: 1, work: 1, due: 16, proofBytes: 170000, exact: true}
+	for _, tc := range []struct {
+		age        time.Duration
+		stamp      uint64
+		limit      int
+		cool, want bool
+	}{
+		{3999 * time.Millisecond, 103, 5, false, true},
+		{4000 * time.Millisecond, 103, 5, false, false},
+		{4 * time.Second, 103, 2, false, false},
+		{4 * time.Second, 103, 5, true, false},
+		{4 * time.Second, 100, 5, false, false},
+		{4 * time.Second, 105, 5, false, false},
+		{8 * time.Second, 103, 5, false, false},
+	} {
+		if got := deferSmallLoss(c, 16, tc.limit, tc.cool, tc.age, start, tc.stamp); got != tc.want {
+			t.Fatalf("%+v got %t", tc, got)
+		}
+	}
+	for _, field := range []string{"profit", "prune", "partial", "tail"} {
+		other := c
+		switch field {
+		case "profit":
+			other.proofBytes = 100
+		case "prune":
+			other.exact = false
+		case "partial":
+			other.due--
+		case "tail":
+			other.origins++
+		}
+		if deferSmallLoss(other, 16, 5, false, 3500*time.Millisecond, start, 103) {
+			t.Fatal(field)
+		}
+	}
+}
+
+func TestPublicDeferredLeafJoinsWaveOrDrains(t *testing.T) {
+	w, txs, _, _, _ := economicGasFixture(t)
+	r := &Runner{tree: testPairTree(t)}
+	ages := map[types.Hash]time.Duration{}
+	pick := func(groups int, d time.Duration) map[types.Hash]bool {
+		for _, id := range w[0].ids {
+			ages[id] = d
+		}
+		return r.PlanPublicTimed(w[:groups], txs[:16*groups], uint64(time.Now().Unix()+3), 3000000, time.Now().Add(2750*time.Millisecond), ages)
+	}
+	if got := pick(1, 3800*time.Millisecond); len(got) != 0 {
+		t.Fatal("premature singleton", len(got))
+	}
+	if got := pick(1, 8100*time.Millisecond); len(got) != 16 {
+		t.Fatal("stranded singleton", len(got))
+	}
+	got := pick(3, 8100*time.Millisecond)
+	if len(got) != 48 {
+		t.Fatal("missed profitable wave", len(got))
+	}
+	for _, id := range w[0].ids {
+		if !got[id] {
+			t.Fatal("lost due leaf")
+		}
+	}
+}
+
+func TestSmallLossPairRejectsTightTransitAndIncompleteCoverage(t *testing.T) {
+	c := economicChoice{claims: 32, covered: 32, origins: 2, work: 2, due: 32, proofBytes: 183000}
+	start := time.Unix(100, 0)
+	if !deferSmallLoss(c, 32, 5, false, 3900*time.Millisecond, start, 103) {
+		t.Fatal("pair should attract a third leaf")
+	}
+	for _, d := range []time.Duration{4 * time.Second, 4362 * time.Millisecond, 4465 * time.Millisecond, 8 * time.Second} {
+		if deferSmallLoss(c, 32, 5, false, d, start, 103) {
+			t.Fatal("insufficient transit budget", d)
+		}
+	}
+	for _, field := range []string{"raw", "profit", "overlap", "prune", "fresh", "origin"} {
+		other := c
+		switch field {
+		case "raw":
+			other.covered = 0
+		case "profit":
+			other.proofBytes = 170000
+		case "overlap":
+			other.claims--
+		case "prune":
+			other.work = 1
+		case "fresh":
+			other.due--
+		case "origin":
+			other.origins++
+		}
+		if deferSmallLoss(other, 32, 5, false, 3900*time.Millisecond, start, 103) {
+			t.Fatal(field)
+		}
+	}
+}
+
+func TestPublicDeferredPairWaitsForProfitOnlyWithTransitMargin(t *testing.T) {
+	w, txs, _, _, _ := economicGasFixture(t)
+	for _, tc := range []struct {
+		name          string
+		bytes, groups int
+		projected     time.Duration
+		want          int
+	}{
+		{"wait", 183000, 2, 6500 * time.Millisecond, 0},
+		{"drain", 183000, 2, 7300 * time.Millisecond, 32},
+		{"join", 183000, 3, 6500 * time.Millisecond, 48},
+		{"profitable", 175000, 2, 6500 * time.Millisecond, 32},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			r := &Runner{tree: testPairTree(t)}
+			r.tree.economy.observe(32, tc.bytes)
+			now := time.Now()
+			proposal := now.Truncate(time.Second).Add(3 * time.Second)
+			ages := map[types.Hash]time.Duration{}
+			for _, origin := range w[:2] {
+				for _, id := range origin.ids {
+					ages[id] = tc.projected - proposal.Sub(now)
+				}
+			}
+			picked := r.PlanPublicTimed(w[:tc.groups], txs[:16*tc.groups], uint64(proposal.Unix()), 3300000, now.Add(2750*time.Millisecond), ages)
+			if len(picked) != tc.want {
+				t.Fatalf("picked %d, want %d", len(picked), tc.want)
+			}
+		})
+	}
+}

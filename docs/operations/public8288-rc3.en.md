@@ -1,5 +1,7 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
+For funded wallets on an existing operator network, see the [standalone RC3 Mode 1 sender](public8288-rc3-sender.en.md).
+
 **Private rehearsal only.** Use the [RC3 prerelease](https://github.com/alt-research/eth2030/releases/tag/public8288-v6-20261222-rc3) and its [inventory](public8288-v6-20261222-rc3.json). The [short test](../reviews/rc3/STATUS.md) verified the archive on one GPU host. A full cross-host run with both execution clients, Lighthouse and the validator clients is still pending. Public admission remains closed.
 
 ## Release tags after the merges

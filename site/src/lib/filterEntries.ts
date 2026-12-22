@@ -53,7 +53,7 @@ export function normalizeQuery(value: string) {
 export function matchContext(entry: EipEntry, query: string) {
   const visibleId = entry.number === null ? 'feature' : entry.id;
   if (!query || visibleId.includes(query) || entry.title.toLowerCase().includes(query)) return;
-  return [entry.strawmap?.item, entry.category, entry.id].find((value) =>
+  return [entry.strawmap?.item, entry.category, entry.era, entry.id].find((value) =>
     value?.toLowerCase().includes(query),
   );
 }
@@ -67,7 +67,7 @@ export function filterEntries(entries: EipEntry[], filters: Filters) {
       (filters.layer === 'all' || filters.layer === entry.layer) &&
       (filters.status === 'all' || filters.status === entry.status) &&
       (!query ||
-        [entry.id, entry.title, entry.category, entry.strawmap?.item].some((value) =>
+        [entry.id, entry.title, entry.category, entry.era, entry.strawmap?.item].some((value) =>
           value?.toLowerCase().includes(query),
         )),
   );

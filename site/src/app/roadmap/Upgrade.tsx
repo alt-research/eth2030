@@ -29,7 +29,12 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
       href={`/eips/${item.id}/`}
       data-official-core-eip={official ? (item.number ?? undefined) : undefined}
       className={styles.entry}
-      title={`${item.title} — ${status} · ${item.implementation.length ? 'Code referenced' : 'No code listed'} · ${tests}`}
+      title={[
+        item.title,
+        `ETH2030 marks this entry as ${status}.`,
+        item.implementation.length ? 'Code referenced' : 'No code listed',
+        tests,
+      ].join('\n')}
     >
       <span className={styles.name}>{name}</span>
       <span className={styles.ref}>
@@ -93,7 +98,7 @@ function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) 
 
 function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
-  const scope = official ? 'Official · EIP-7773' : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
+  const scope = official ? 'Official EIP-7773 scope' : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
   const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
   const label =
     completePercentage === null
@@ -152,7 +157,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
         aria-label={`${stage.name} entries`}
       >
         <header className={styles.context}>
-          <h3>{official ? 'Official EIP-7773 scope' : 'EF Strawmap · Planning'}</h3>
+          <h3>{official ? 'Scheduled core EIPs' : 'EF Strawmap estimates'}</h3>
           <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
             <svg
               viewBox="0 0 24 24"

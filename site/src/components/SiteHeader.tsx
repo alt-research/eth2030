@@ -5,12 +5,14 @@ import LinkArrow from '@/components/ui/LinkArrow';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_MENU } from '@/lib/constants';
+import type { Layer } from '@/data/eips';
 import { ThemeButton } from './ThemeButton';
 
 export interface SearchItem {
   kind: 'Page' | 'EIP';
   title: string;
   sub: string;
+  layer?: Layer;
   href: string;
   /** Extra words that should find this item (numbers, aliases). */
   keys?: string;
@@ -106,7 +108,7 @@ export function SiteHeader({
     const scored = items
       .map((i) => {
         const title = i.title.toLowerCase();
-        const hay = `${title} ${i.sub} ${i.keys ?? ''}`.toLowerCase();
+        const hay = [title, i.layer, i.sub, i.keys].filter(Boolean).join(' ').toLowerCase();
         const score = title.startsWith(term) ? 0 : title.includes(term) ? 1 : hay.includes(term) ? 2 : 9;
         return { i, score };
       })
@@ -274,7 +276,10 @@ export function SiteHeader({
                   <span className="lk">{r.kind}</span>
                   <span className="res-t">
                     <b>{r.title}</b>
-                    <small>{r.sub}</small>
+                    <small>
+                      {r.layer && <span className="layer-label">{r.layer}</span>}
+                      {r.sub}
+                    </small>
                   </span>
                 </li>
               ))}

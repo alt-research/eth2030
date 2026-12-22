@@ -1,3 +1,18 @@
+## Site text separators (2026-12-22)
+
+Replaced 69 inline middle dots in site sources with distinct layer labels,
+dates, status fields, reference rows, navigation or plain sentences.
+The 33 historical EIPs retain their group and upgrade period as separate
+searchable fields. AGENTS.md records the rule. The export check scans
+TSX, generated HTML and CSS, including metadata and search data.
+
+The production build, static export checks and all 23 unit tests passed.
+The new check rejected the previous export with dotted categories. The
+revised export retained all 149 detail pages and all 425 code paths.
+Chrome checks covered both themes, widths from 320 to 1440 pixels,
+expanded reports and group, period and layer searches. The existing
+EIP-7885 matrix note remains nonblocking.
+
 ## EIP and feature details (2026-12-22)
 
 The 93 EIPs and 56 features share a responsive detail view. The header

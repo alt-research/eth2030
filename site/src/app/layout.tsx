@@ -66,9 +66,10 @@ function searchIndex(): SearchItem[] {
     ...EIPS.map((e) => ({
       kind: 'EIP' as const,
       title: e.number ? `EIP-${e.number}: ${e.title}` : e.title,
-      sub: `${e.layer} · ${roadmapStatusNames[e.status]}`,
+      layer: e.layer,
+      sub: roadmapStatusNames[e.status],
       href: `/eips/${e.id}/`,
-      keys: `${e.id} ${e.number ?? ''} ${e.category}`,
+      keys: [e.id, e.number, e.category, e.era].filter(Boolean).join(' '),
     })),
   ];
   return items;

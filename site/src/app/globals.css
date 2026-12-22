@@ -122,8 +122,16 @@ a.underline, .copy a { color:var(--result); text-decoration:underline; text-deco
 .results li { display:grid; grid-template-columns:3.5rem 1fr; align-items:baseline; padding:.7rem 1rem; cursor:pointer; border-bottom:1px solid var(--line) }
 .results li[aria-selected=true] { background:var(--panel); box-shadow:inset 3px 0 var(--result); color:var(--result) }
 .results .none { display:block; cursor:default }
-.res-t { display:grid; line-height:1.4 }
-.res-t small { color:var(--fg-2) }
+.res-t { display:grid; gap:.2rem; line-height:1.4; overflow-wrap:anywhere }
+.res-t small { display:flex; align-items:center; gap:.55rem; color:var(--fg-2) }
+.layer-label {
+  padding:.14rem .4rem;
+  background:color-mix(in srgb,var(--fg) 10%,transparent);
+  color:var(--fg-2);
+  font:600 .8125rem/1.15 var(--mono);
+  letter-spacing:.035em;
+  text-transform:uppercase;
+}
 .lk,.search-key { font:.75rem/1.4 var(--mono); color:var(--fg-3) }
 .search-key { padding:.7rem 1rem; border-top:1px solid var(--line) }
 

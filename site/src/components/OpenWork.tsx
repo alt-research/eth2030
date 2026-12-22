@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
+import { STATUS_META } from '@/data/eips';
 import { Fragment, type CSSProperties } from 'react';
 import { workBranch } from '@/lib/workDiagram';
 import { roadmapLayer, roadmapStatusNames } from '@/lib/roadmap';
@@ -66,8 +67,10 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
                         {workTitle(entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title)}
                       </span>
                       <span className={styles.meta}>
-                        <span className={styles.layer}>{roadmapLayer(entry)}</span>
-                        {roadmapStatusNames[entry.status]}
+                        <span className="layer-label">{roadmapLayer(entry)}</span>
+                        <span style={{ color: STATUS_META[entry.status].color }}>
+                          {roadmapStatusNames[entry.status]}
+                        </span>
                         <LinkArrow className={styles.arrow} />
                       </span>
                       <svg aria-hidden="true" viewBox="0 -135 180 270" preserveAspectRatio="none">

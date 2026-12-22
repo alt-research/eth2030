@@ -1,3 +1,9 @@
+## 2026-12-22: Site text separators
+
+- [x] Locate inline dot separators in site copy, generated styles, search and accessible text.
+- [x] Use layout and wording that reflect the meaning of each field and document the rule in AGENTS.md.
+- [x] Add regression coverage and verify the export, responsive layouts and interactions in Chrome.
+
 ## 2026-12-22: EIP and feature details
 
 - [x] Inventory page variants, qualification links, code references and existing export checks.

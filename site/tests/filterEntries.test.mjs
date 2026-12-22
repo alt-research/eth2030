@@ -153,3 +153,12 @@ test('search exposes the reason for category and alias matches without repeating
   const alias = { ...entry, strawmap: { item: 'Alternate name' } };
   assert.equal(matchContext(alias, 'alternate'), alias.strawmap.item);
 });
+
+test('historical entries are discoverable by tracker group and upgrade period', () => {
+  const historical = EIPS.filter((entry) => entry.fork === 'pre');
+  assert.deepEqual(filterEntries(EIPS, { ...allEntries, query: 'Pre-Glamsterdam' }), historical);
+  const query = 'constantinople';
+  const matches = filterEntries(EIPS, { ...allEntries, query });
+  assert.ok(matches.some((entry) => entry.number === 150));
+  assert.equal(matchContext(matches.find((entry) => entry.number === 150), query), 'Frontier–Constantinople');
+});

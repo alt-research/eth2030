@@ -39,14 +39,14 @@ const layers = { CL: 'Consensus', DL: 'Data', EL: 'Execution', cross: 'Cross-lay
 
 function scopeLabel(entry: EipEntry) {
   if (officialScope.laterProofEntries.includes(entry.id))
-    return 'Later proof proposal · not officially scheduled';
+    return 'Later proof proposal, not officially scheduled';
   if (entry.number !== null && officialScope.scheduledCore.includes(entry.number))
     return 'Official Glamsterdam scheduled core';
   if (entry.number !== null && officialScope.networking.includes(entry.number))
-    return 'Official Glamsterdam networking reference · outside core denominator';
+    return 'Glamsterdam networking reference outside the official core count';
   if (officialScope.informational.some((item) => item.number === entry.number))
-    return 'Official Glamsterdam informational reference · outside core denominator';
-  if (entry.fork === 'glamsterdam') return 'Historical project extension · outside official scheduled core';
+    return 'Glamsterdam informational reference outside the official core count';
+  if (entry.fork === 'glamsterdam') return 'Historical project extension outside the official scheduled core';
 }
 
 function Arrow({ back = false }: { back?: boolean }) {
@@ -172,14 +172,14 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
           </div>
         )}
         <div>
-          <dt>Category</dt>
-          <dd>{entry.category}</dd>
+          <dt>{entry.era ? 'Upgrade period' : 'Category'}</dt>
+          <dd>{entry.era ?? entry.category}</dd>
         </div>
         {fork !== 'glamsterdam' && !later && (
           <div>
             <dt>
-              {fork === 'pre' || fork === 'infra' ? 'Coverage' : 'Estimated window'}
-              {scope && ` · ${forkByName[fork].name}`}
+              {fork === 'pre' || fork === 'infra' ? 'Group coverage' : 'Estimated window'}
+              {scope && <small>{forkByName[fork].name}</small>}
             </dt>
             <dd>{forkByName[fork].year}</dd>
           </div>

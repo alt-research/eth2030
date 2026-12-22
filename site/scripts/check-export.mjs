@@ -445,7 +445,7 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
   const summaryText = detailSummary.replace(/<[^>]+>/g, '');
-  const scope = fork === 'glamsterdam' ? 'Official · EIP-7773' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
+  const scope = fork === 'glamsterdam' ? 'Official EIP-7773 scope' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
   assert.ok(summaryText.includes(scope), `Missing upgrade scope or estimated year for ${fork}`);
   assert.ok(summaryText.includes(`${fraction} Complete`), `Missing roadmap completed/total count for ${fork}`);
   assert.ok(summaryText.includes(`${open.length} open`), `Incorrect open count for ${fork}`);
@@ -547,12 +547,31 @@ function checkFooter(html, page) {
 }
 
 assert.ok(existsSync(new URL('../out/altlayer.svg', import.meta.url)), 'Missing AltLayer logo');
+// Include search data, accessible labels and CSS content that a page text scan misses.
+const dotSeparator = /[\u00b7\u2022\u2027\u2219\u22c5\u25cf\u25e6\u30fb]|&(?:middot|bull|bullet|sdot|centerdot|#0*(?:183|8226|8231|8729|8901)|#x0*(?:b7|2022|2027|2219|22c5));|\\(?:u|x)?0*(?:b7|2022|2027|2219|22c5)\b/i;
+function checkSeparators(text, file) {
+  const match = dotSeparator.exec(text);
+  if (match) {
+    const sample = text.slice(Math.max(0, match.index - 35), match.index + 36);
+    assert.fail(`Dot separator in ${file} near "${sample}". See Site UI copy in AGENTS.md.`);
+  }
+}
+
+// Client-only UI such as the search dialog may be absent from the initial HTML.
+const uiSource = new URL('../src/', import.meta.url);
+for (const file of readdirSync(uiSource, { recursive: true })) {
+  if (file.endsWith('.tsx')) checkSeparators(readFileSync(new URL(file, uiSource), 'utf8'), file);
+}
+
 function checkPages(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
     if (entry.isDirectory()) checkPages(path);
-    else if (entry.name.endsWith('.html')) {
+    else if (entry.name.endsWith('.css')) {
+      checkSeparators(readFileSync(path, 'utf8'), path.pathname);
+    } else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8');
+      checkSeparators(html, path.pathname);
       if (!path.pathname.includes('/out/pqai/')) checkFooter(html, path.pathname);
       assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030/, `Outdated repository link in ${path.pathname}`);
     }

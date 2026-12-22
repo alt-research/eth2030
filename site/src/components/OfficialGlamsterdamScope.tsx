@@ -18,17 +18,21 @@ export default function OfficialGlamsterdamScope() {
       className="report scope"
     >
       <div>
-        <p className="mono text-eth-teal">Official upgrade scope · {scope.reviewed}</p>
-        <h3 className="mt-2 text-lg font-bold text-eth-text">{`Glamsterdam · ${counts.complete}/${entries.length} scheduled core EIPs labelled Complete`}</h3>
+        <p className="report-meta mono">
+          Official upgrade scope <span>{scope.reviewed}</span>
+        </p>
+        <h3 className="mt-2 text-lg font-bold text-eth-text">Glamsterdam</h3>
+        <p className="mt-2 font-semibold">{`${counts.complete}/${entries.length} scheduled core EIPs labelled Complete`}</p>
       </div>
       <div>
         <p className="text-eth-dim">
-          Scope:{' '}
+          The official scope follows{' '}
           <a className="text-eth-teal underline" href={scope.source}>
-            EIP-7773&nbsp;<LinkArrow />
-          </a>{' '}
-          · official meta status: {scope.officialStatus}. Completion counts ETH2030 implementation labels, not
-          Ethereum network activation or a new conformance measurement.
+            EIP-7773&nbsp;
+            <LinkArrow />
+          </a>
+          . Its meta status is <strong>{scope.officialStatus}</strong>. Completion counts ETH2030
+          implementation labels. Network activation and current conformance require separate checks.
         </p>
         <p
           data-current-conformance-review={remaining.currentConformanceReview.state}
@@ -36,57 +40,59 @@ export default function OfficialGlamsterdamScope() {
         >
           {remaining.currentConformanceReview.summary}{' '}
           <Link className="text-eth-teal underline" href="/roadmap/#remaining-work">
-            Current correction reviews&nbsp;<LinkArrow />
+            Current correction reviews&nbsp;
+            <LinkArrow />
           </Link>
         </p>
         {pending.length ? (
-          <p className="mt-2 text-eth-dim">
-            Open core label:{' '}
+          <div className="scope-links mt-2">
+            <h4>Open core entries</h4>
             {pending.map((entry) => (
-              <Link key={entry.id} className="text-eth-teal underline" href={`/eips/${entry.id}/`}>
-                EIP-{entry.number} · {entry.title} ({entry.status})&nbsp;<LinkArrow />
+              <Link key={entry.id} href={`/eips/${entry.id}/`}>
+                <code>EIP-{entry.number}</code>
+                <span>
+                  {entry.title} ({entry.status})
+                </span>
+                <LinkArrow />
               </Link>
             ))}
-          </p>
+          </div>
         ) : (
           <p className="mt-2 text-eth-dim">
             All scheduled core entries have reviewed implementation evidence.{' '}
             <Link className="text-eth-teal underline" href="/eips/eip-7495/">
-              EIP-7495 independent qualification&nbsp;<LinkArrow />
+              EIP-7495 independent qualification&nbsp;
+              <LinkArrow />
             </Link>
           </p>
         )}
         <div className="mt-3 border-t border-(--line) pt-3">
-          <p className="font-bold text-eth-text">
-            Networking references · separate from the core denominator
-          </p>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          <h4 className="font-bold">Networking references</h4>
+          <p className="text-sm text-eth-dim">These EIPs are counted separately from the scheduled core.</p>
+          <div className="scope-links mt-2">
             {scope.networking.map((number) => {
               const entry = EIPS.find((item) => item.number === number);
               return (
-                <Link
-                  key={number}
-                  data-official-network-eip={number}
-                  className="text-sm text-eth-teal underline"
-                  href={`/eips/eip-${number}/`}
-                >
-                  EIP-{number} · {entry?.title}&nbsp;<LinkArrow />
+                <Link key={number} data-official-network-eip={number} href={`/eips/eip-${number}/`}>
+                  <code>EIP-{number}</code>
+                  <span>{entry?.title}</span>
+                  <LinkArrow />
                 </Link>
               );
             })}
           </div>
-          <p className="mt-3 font-bold text-eth-text">
-            Informational references · not implementation requirements
-          </p>
-          <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+          <h4 className="mt-4 font-bold">Informational references</h4>
+          <p className="text-sm text-eth-dim">These references add no implementation requirements.</p>
+          <div className="scope-links mt-2">
             {scope.informational.map((item) => (
               <a
                 key={item.number}
                 data-official-info-eip={item.number}
-                className="text-sm text-eth-teal underline"
                 href={`https://eips.ethereum.org/EIPS/eip-${item.number}`}
               >
-                EIP-{item.number} · {item.title}&nbsp;<LinkArrow />
+                <code>EIP-{item.number}</code>
+                <span>{item.title}</span>
+                <LinkArrow />
               </a>
             ))}
           </div>
@@ -95,7 +101,8 @@ export default function OfficialGlamsterdamScope() {
           EIP-8025 and canonical Ethereum guest research are later proposals, excluded from Glamsterdam
           progress. Other fork cards retain project planning labels.{' '}
           <a className="text-eth-teal underline" href={scope.sourceSnapshot}>
-            Pinned official source&nbsp;<LinkArrow />
+            Pinned official source&nbsp;
+            <LinkArrow />
           </a>
         </p>
       </div>

@@ -478,6 +478,17 @@ Require three distinct instances, three fresh readiness proofs and twenty fresh 
 
 The clock starts 9.5 s before the selected slot, then advances every 4 s even when work queues. The Builder starts 2.1 s before the slot. Each EL verifies 64 wrappers and the exact aggregate before ordered admission. A second inventory can verify while the first awaits a head change. A successful report requires 4,096 unique transactions, consecutive full slots and heights, both producers, successful receipts, matching peer envelopes, waits at most 12 s, each Builder final call at most 5 s and two advancing shared finalized checkpoints. Inspect the separate offer-to-proof times for GPU backlog. The 5 s gate measures the final Builder call only.
 
+#### Optional post-RC2 Mode 1 diagnostic
+
+Keep the RC2 checkout and its evidence separate. For the [extended diagnostic](../reviews/rc2-margin/STATUS.md), rebuild the EL and workload at `6ed14b86` in a fresh workspace, bind the run to that full commit, and point `DEV` at that checkout. Use the same pinned CUDA bundle, verifier and approved groups. Keep a separate reporting checkout at `126bcf3b` for the additional timing fields.
+
+1. Prepare a new file with `head -n 512 "$RUN/groups.jsonl" > "$RUN/recursive512"`. Verify the count and record the file digest.
+2. In a separate copy of the shell function above, set `SILVER_8288_BATCHES=512` and invoke only `run_full_blocks 1 "$RUN/recursive512" 2210 recursive8` with unused ports. Collect GPU activity at 200 ms intervals on all three devices. This profile assigns all three GPUs to EL.
+3. Require eight consecutive blocks with 1,024 distinct transactions each, three readiness calls and 40 fresh recursive calls. Keep both EL feeds and the original four-second offer cadence. On this build, the five-second preparation bound starts at each scheduled offer and includes backlog. Continue checking the final Builder call independently.
+4. Replay the closed capture using the reporting checkout's `bundle_report.py` with the run directory containing `setup.json` and the corresponding `recursive8.log`. Inspect `minimum_margin_us` for the two-node admission, preparation, final call, dual observation and peer envelope budgets. Do not pair the eight-block run with the four-block Mode 0 control.
+
+The mixed test uses two EL GPUs and a dedicated Silver GPU. Review `proof_economics` from `finalized_report.py` for each signature count, including break-even and losing blocks. Require every staggered proof to save bytes. A short replay cannot qualify a public release.
+
 ### Obtain the signed input and check failover
 
 Use a reviewed, immutable JSONL corpus of 2,048 ordered Mode 1 groups, each with 16 distinct signed users. Record the SHA-256 once and use exactly those bytes for all three trials. An operator who needs a new corpus can generate one in a **separate preparation environment** using the following commands. `groups-p4` expects two distinct CUDA sockets with region bytes `00 01 … 1f`, generation 1 and LIV3. The default alpha and beta grants do not authorize that region. Do not widen their grants to prepare fixtures.

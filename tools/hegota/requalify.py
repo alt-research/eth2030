@@ -68,6 +68,12 @@ def execution(path, expected_packages=None):
     }, skips
 
 
+def go_host(version):
+    target = re.fullmatch(r'go version .+ ([a-z0-9]+)/([a-z0-9]+)', version)
+    need(target is not None, 'invalid Go version platform')
+    return {'os': target[1], 'architecture': target[2], 'go': version}
+
+
 def verify_inputs(root, manifest):
     need(manifest.get('files'), 'missing tested source inputs')
     paths = set(manifest['files'])
@@ -109,6 +115,7 @@ def main():
     need(history.is_relative_to(ROOT), 'history must remain inside the repository')
     inputs = load(directory/'tested-inputs.json')
     verify_inputs(ROOT, inputs)
+    host = go_host(inputs['go_version'])
     need(inputs.get('packages') and len(set(inputs['packages'])) == len(inputs['packages']), 'complete package inventory missing')
     full, full_run, full_skips = execution(directory/'full.jsonl', inputs['packages'])
     race, race_run, race_skips = execution(directory/'race.jsonl', inputs['packages'])
@@ -149,7 +156,7 @@ def main():
         need((directory/name).is_file() and (directory/output).read_text().strip(), 'binary build/version receipt missing')
         binaries.append({'path_role': role, 'entrypoint': entrypoint, 'sha256': sha(directory/name),
                          'version_output': (directory/output).read_text().strip(),
-                         'run': 'Actual Linux amd64 build and version invocation; tested source inputs are recorded separately.'})
+                         'run': f"Actual {host['os']}/{host['architecture']} build and version invocation with separately recorded source inputs."})
     write(ROOT/reports[0], {'date': stamp, 'source_base_commit': inputs['revision'],
           'source_file_sha256': sources, 'source_fingerprint_sha256': fingerprint, 'binaries': binaries,
           'native_runtime_identity': 'Source-built native node and distinct upstream Geth wrapper; no devnet execution is inferred.',
@@ -183,7 +190,7 @@ def main():
         artifacts.update(sources)
         write(ROOT/reports[1], {'date': stamp, 'timezone': 'Asia/Shanghai', 'source_base_commit': inputs['revision'],
               'source_fingerprint_sha256': fingerprint,
-              'host': {'os': 'linux', 'architecture': 'amd64', 'go': inputs['go_version']},
+              'host': host,
               'build': {'command': 'go build -trimpath -ldflags "-X main.commit='+inputs['revision']+'" (native and upstream wrapper), actual --version', 'exit_code': 0},
               'vet': {'command': 'go vet ./...', 'exit_code': 0, 'log_sha256': sha(directory/'vet.log')},
               'full_suite': full_run, 'race_suite': race_run,

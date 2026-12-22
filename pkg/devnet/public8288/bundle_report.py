@@ -117,6 +117,20 @@ def check_observations(lines, result):
                 and float(fields[4]) == b["wait"], "dual EL observation mismatch")
 
 
+def margins(result):
+    """Keep socket, open-loop, final-call and propagation clocks distinct."""
+    blocks = result["blocks"]
+    admissions = result["admissions_us"]
+    require(len(admissions) == 2 and all(len(row) == len(blocks) and
+            all(0 < t <= 7_500_000 for t in row) for row in admissions),
+            "missing or late bundle admission")
+    return dict(admission=7_500_000-max(map(max, admissions)),
+                preparation=5_000_000-math.ceil(1e6*max(p["offer_to_ready_s"] for p in result["preparation"])),
+                builder=5_000_000-max(b["aggregate_us"] for b in blocks),
+                dual=12_000_000-math.ceil(1e6*max(b["wait"] for b in blocks)),
+                peer=12_000_000-math.ceil(1e6*max(b["peer_wait"] for b in blocks)))
+
+
 def summary(root, log):
     setup = json.loads((root/"setup.json").read_text())
     result = json.loads((root/"direct.json").read_text())
@@ -165,6 +179,7 @@ def summary(root, log):
     require(any(line.startswith("verified direct blocks ") for line in lines), "unclosed run")
     offer_timings(lines, result)
     check_observations(lines, result)
+    result["minimum_margin_us"] = margins(result)
     result["execution"] = [execution_timings((root/f"el{i}.log").read_text().splitlines(), blocks, i)
                            for i in (1, 2)]
     result["gpu_trees"] = gpu_jobs(lines, blocks, mode)
@@ -187,6 +202,9 @@ def pair(directories, layout="lab"):
         result["devices"] = gpu_samples(directory, start+result["offsets"][0], end, layout)
         runs.append(result)
     require(sorted(r["mode"] for r in runs) == [0, 1], "need one trial per mode")
+    require(all(len(r["blocks"]) == len(r["offsets"]) == 4 and
+                all(b["count"] == 1024 for b in r["blocks"]) for r in runs),
+            "paired comparison requires four full inventories per mode")
     a, b = runs
     if layout == "gcp-t4":
         require(all(d["uuid_sha256"] == b["devices"][k]["uuid_sha256"] for k, d in a["devices"].items()),

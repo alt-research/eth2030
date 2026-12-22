@@ -206,7 +206,7 @@ class QualificationTests(unittest.TestCase):
             paths.append(directory)
             with patch.object(self, "root", directory):
                 self.gpu_capture()
-            result = dict(mode=mode, genesis_time=0, offsets=[0], blocks=[dict(wait=20)],
+            result = dict(mode=mode, genesis_time=0, offsets=[0, 4, 8, 12], blocks=[dict(wait=8, count=1024)]*4,
                           source="abc", service=cuda_service.AGGREGATE_SPEED,
                           cuda_worker=cuda_service.POLICY_WORKER, genesis_validators_root=str(mode),
                           signing=dict(validator_fingerprints=list(range(mode*32, mode*32+32))),

@@ -90,15 +90,31 @@ class ProofBinding(unittest.TestCase):
             for i, directory in enumerate(dirs):
                 directory.mkdir()
                 row = dict(mode=i, source="EL", service=AGGREGATE_SPEED, cuda_worker=POLICY_WORKER,
-                           sha256=hashes, blocks=[dict(wait=10)], offsets=[1], genesis_time=3,
+                           sha256=hashes, blocks=[dict(wait=10, count=1024)]*4, offsets=[1, 5, 9, 13], genesis_time=3,
                            genesis_validators_root=i, signing=dict(validator_fingerprints=list(range(i*32, (i+1)*32))))
                 (directory/"summary.json").write_text(json.dumps(row))
             self.assertEqual([r["mode"] for r in pair(reversed(dirs))["runs"]], [0, 1])
-            for changed in (dict(mode=0), dict(source="other"), dict(sha256=dict(hashes, el="different")),
+            for changed in (dict(blocks=row["blocks"]*2, offsets=list(range(8))),
+                            dict(mode=0), dict(source="other"), dict(sha256=dict(hashes, el="different")),
                             dict(signing=dict(validator_fingerprints=list(range(31, 63))))):
                 (dirs[1]/"summary.json").write_text(json.dumps(dict(row, **changed)))
                 with self.assertRaises(ValueError):
                     pair(dirs)
+
+    def test_margins_use_slowest_observation_per_clock(self):
+        from bundle_report import margins
+        trial = dict(blocks=[dict(wait=11, peer_wait=12, aggregate_us=1),
+                             dict(wait=12, peer_wait=11, aggregate_us=45)],
+                     preparation=[dict(offer_to_ready_s=5), dict(offer_to_ready_s=4)],
+                     admissions_us=[[1, 2], [7_499_999, 3]])
+        self.assertEqual(margins(trial), dict(admission=1, preparation=0, builder=4_999_955,
+                                             dual=0, peer=0))
+        # Historical captures retain their original overrun.
+        trial["preparation"][0]["offer_to_ready_s"] = 5.25
+        self.assertEqual(margins(trial)["preparation"], -250_000)
+        for other in ([7_500_001, 1], [0, 1], [1], []):
+            with self.assertRaises(ValueError):
+                margins(dict(trial, admissions_us=[[1, 2], other]))
 
     def test_full_block_genesis_identity(self):
         import tempfile

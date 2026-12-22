@@ -1,3 +1,9 @@
+## Public8288 cold aggregation and Silver follow-up (2026-12-22)
+
+The [review](docs/reviews/rc2-margin/STATUS.md) and [receipt](docs/reviews/rc2-margin/receipt.json) cover eight consecutive 1,024-transaction Mode 1 blocks, a maximum preparation time of 4.505 s and 11.068 s to both ELs. Only 147 ms remained on the slowest admission. Separate concurrent tests with two EL GPUs and one Silver GPU stayed below 8 s for both 2,048-user streams. Staggered saved bytes on all 38 proofs. Sparse saved 601,632 bytes overall with 35 losing proofs.
+
+After a first-read failure and a separate aborted boot, the repeat passed 512 Silver slots from genesis with all 3,072 committee positions, 2,048 headers and 3,058 PTC duties. Three peers finalized through epoch 17. A later exchange timed out during shutdown. The new clock and inventory tools are opt-in. RC2, SDK022, legacy behavior, P0 pins and defaults remain unchanged. Public admission remains on hold.
+
 ## Public8288 post-RC2 lab verification (2026-12-22)
 
 The [P0 follow-up](docs/reviews/rc2-p0/STATUS.md) and [measured results](docs/reviews/rc2-p0/receipt.json) cover the public forkchoice refresh, atomic bundle installation and small-batch scheduling changes at `ae9f37a4`. Both modes passed four consecutive 1,024-transaction blocks per mode. The separate sparse replay saved 474,248 bytes across 1,024 transactions with a maximum peer wait of 11.890 s. The concurrent Silver check covered all 1,536 committee positions and 1,532 PTC duties over 256 slots, with three matching nodes through finalized epoch 9.

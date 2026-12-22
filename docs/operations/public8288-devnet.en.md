@@ -583,6 +583,18 @@ Install `geth-rc2` as `bin/geth` in the new Silver deployment. This binary match
 4. Run sparse and staggered sequentially inside a 7,168-slot Silver window. Stop and verify the finalized tail, then use a fresh 4,096-slot window for irregular traffic. Each EL trial uses a fresh genesis and disjoint validator keys. Require the full EL finality interval to fall inside its Silver window. If the second trial cannot finish in time, start another fresh window.
 5. Preserve snapshots, peer logs, the duty schedule, ledger, finality watch and raw receipts as listed in the [joint procedure](../reviews/public8288-joint.md#run-order-after-power-on). A missing receipt, unaccounted sequence change, duplicate request digest or changed signing history fails qualification.
 
+#### Optional post-RC2 VM clock diagnostic
+
+Use the pinned Silver tools and a separate checkout of the opt-in [clock launcher](../../pkg/devnet/public8288/silver_clocks.py) at `f0b75dae`. Run this command on the private bridge host for a fresh lab network before preflight. Supply the same arguments as for `cuda_bridge.py`. Each SSH target must accept two independent connections. Use fresh socket and capture paths.
+
+```bash
+PYTHONPATH="$SILVER_SOURCE/gpu/silver" python3 -Bu "$DIAGNOSTIC_DEV/silver_clocks.py" \
+  "$BRIDGE_SOCKET" "$RELAY_SOCKET" "$CUDA_HOST" "$PUBLIC_FIXTURE" \
+  --client-clock "$VM_SSH_CONFIG" "$VM_SSH_HOST" > "$LAB/receipts" 2> "$LAB/bridge.err"
+```
+
+Both connections to each target must calibrate before the socket opens. Each request takes the first fresh response per host. The pinned bridge still enforces sample quality, clock projection and the original time budget. Only the SSH clock queries run twice. A stall affecting both paths can still fail a duty. Keep the original `cuda_audit.py` checks on first reads, published headers, receipt sequences and block inclusion. Record a failed window separately even if every vote eventually appears on chain.
+
 ### Start the long mixed workload
 
 Set `SILVER_8288_CUDA_BUNDLE` to the verified reference directory. Ensure the client host has both worker CPU sets available. The rehearsal reserved CPUs 6, 7, 14 and 15 for relays and other services outside the chain unit. Start the [joint instrumentation](../reviews/public8288-joint.md#run-order-after-power-on) before genesis if making a mixed-load claim. Silver needs fresh signing guards, a complete ledger, raw receipts and finality coverage over the whole EL interval.

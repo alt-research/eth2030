@@ -71,3 +71,38 @@ class ProofBinding(unittest.TestCase):
                 (dirs[1]/"summary.json").write_text(json.dumps(dict(row, **changed)))
                 with self.assertRaises(ValueError):
                     pair(dirs)
+
+    def test_full_block_genesis_identity(self):
+        import tempfile
+        from pathlib import Path
+        from bundle_report import check_genesis, sha
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            net = root/"network"
+            net.mkdir()
+            state = net/"genesis.ssz"
+            state.write_bytes((123).to_bytes(8, "little")+bytes([1])*32)
+            config = net/"config.yaml"
+            config.write_text("test")
+            el = root/"genesis.json"
+            el.write_text('{"gasLimit":"0x3938700"}')
+            setup = dict(genesis_time=123, genesis_validators_root="0x"+"01"*32,
+                         sha256={p.name: sha(p) for p in (state, config, el)})
+            check_genesis(root, setup)
+            for changed in (dict(genesis_time=124), dict(genesis_validators_root="0x"+"02"*32)):
+                with self.assertRaises(ValueError):
+                    check_genesis(root, dict(setup, **changed))
+            el.write_text('{"gasLimit":"0x1c9c380"}')
+            for _ in range(2):
+                with self.assertRaises(ValueError):
+                    check_genesis(root, setup)
+                setup["sha256"][el.name] = sha(el)
+
+    def test_wait_is_bound_to_both_els_log(self):
+        from bundle_report import check_observations
+        result = dict(blocks=[dict(number=i, count=1024, wait=11.5) for i in range(4)])
+        lines = [f"both ELs {i} 1024 11.5" for i in range(4)]
+        check_observations(lines, result)
+        for bad in (lines[:-1], lines[::-1], lines[:-1]+["both ELs 3 1024 13.4"]):
+            with self.assertRaises(ValueError):
+                check_observations(bad, result)

@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import sys
 
+from batches import STRESS_GAS
 from cuda_service import bundle_hashes
 from direct import validate, reconcile
 from finalized_report import records
@@ -70,12 +71,34 @@ def execution_timings(lines, blocks, node):
                 candidates=len(schedules), read_verify_us=[int(r["read_verify_us"]) for r in checks])
 
 
+def check_genesis(root, setup):
+    net = root/"network"
+    for path in (root/"genesis.json", net/"genesis.ssz", net/"config.yaml"):
+        require(sha(path) == setup["sha256"][path.name], "changed genesis or configuration")
+    require(int(json.loads((root/"genesis.json").read_text())["gasLimit"], 16) == STRESS_GAS,
+            "wrong full-block gas limit")
+    state = (net/"genesis.ssz").read_bytes()
+    require(len(state) >= 40 and int.from_bytes(state[:8], "little") == setup["genesis_time"]
+            and "0x"+state[8:40].hex() == setup["genesis_validators_root"], "wrong beacon genesis")
+
+
+def check_observations(lines, result):
+    observed = [line.split() for line in lines if line.startswith("both ELs ")]
+    require(len(observed) == len(result["blocks"]) == 4, "missing dual EL observation")
+    for fields, b in zip(observed, result["blocks"]):
+        require(len(fields) == 5 and int(fields[2]) == b["number"] and int(fields[3]) == b["count"]
+                and float(fields[4]) == b["wait"], "dual EL observation mismatch")
+
+
 def summary(root, log):
     setup = json.loads((root/"setup.json").read_text())
     result = json.loads((root/"direct.json").read_text())
     mode, blocks = result["mode"], result["blocks"]
     require(mode in (0, 1) and mode == setup["mode"] and setup["el_commit"] == result["source"]
             and setup["stream"] and setup["users"] == 4096 and not setup["preload"], "run identity")
+    require(setup["block_stress"] and setup["scheduled"] and setup["backend"] == "cuda"
+            and setup["fresh_test_keys"] and setup["lookahead_ms"] == 2100, "unexpected test profile")
+    check_genesis(root, setup)
     hashes = setup["sha256"]
     for name, digest in bundle_hashes(setup["service"], setup.get("cuda_worker")).items():
         require(hashes[name] == digest, "CUDA bundle mismatch")
@@ -113,6 +136,7 @@ def summary(root, log):
     lines = log.read_text().splitlines()
     require(any(line.startswith("verified direct blocks ") for line in lines), "unclosed run")
     offer_timings(lines, result)
+    check_observations(lines, result)
     result["execution"] = [execution_timings((root/f"el{i}.log").read_text().splitlines(), blocks, i)
                            for i in (1, 2)]
     result["gpu_trees"] = gpu_jobs(lines, blocks, mode)

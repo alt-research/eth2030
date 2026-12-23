@@ -233,7 +233,8 @@ def main():
     extra = {}
     if paired:
         logs = [args.output.with_suffix(f".gpu{d}.{i}.log").read_text() for d in range(4) for i in range(2)]
-        extra["batch_cards"] = t4_batch.report("shared", [a+b for a,b in zip(logs[::2],logs[1::2])])
+        cards = [a+b for a,b in zip(logs[::2],logs[1::2])]
+        extra["batch_cards"] = t4_batch.report("shared", cards, openings=counts.get("opened", 0))
         for d, card in enumerate(extra["batch_cards"]):
             leaves = sum(l["gpu"] == d for sample in samples for l in sample["leaves"])
             require(card["leaf"] == leaves and card["root"] == (9 if d == 3 else 0),

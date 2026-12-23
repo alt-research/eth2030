@@ -22,7 +22,7 @@ def configure(mode, tmp, device):
     os.environ.update(T4_TABLES=str(int(mode in ("tables", "shared"))), T4_BATCH_STATS="1")
 
 
-def report(mode, logs):
+def report(mode, logs, *, openings=0):
     cards = []
     owners = set()
     for log in logs:
@@ -49,14 +49,16 @@ def report(mode, logs):
         owners.update(processes)
         cards.append(dict(processes=len(processes), lanes=len(lanes), leaf=work["leaf"], root=work["other"],
                           builds=tables["build"], same=tables["own"], shared=tables["other"]))
-    check(mode, cards)
+    check(mode, cards, openings=openings)
     return cards
 
 
-def check(mode, cards):
+def check(mode, cards, *, openings=0):
     if mode not in MODES or not isinstance(cards, list) or len(cards) != 4:
         raise ValueError("wrong fleet")
-    for card in cards:
+    if type(openings) is not int or openings < 0 or (openings and mode != "shared"):
+        raise ValueError("invalid helper count")
+    for device, card in enumerate(cards):
         if not isinstance(card, dict) or set(card) != {"processes", "lanes", "leaf", "root", "builds", "same", "shared"}:
             raise ValueError("incomplete lane counters")
         if card["processes"] != (1 if mode in ("paired", "shared") else 2) or card["lanes"] != 2:
@@ -69,7 +71,10 @@ def check(mode, cards):
             # The locked v6 policy issues five NTT encodes for each
             # complete LPW1 leaf or root, including the reference request.
             trials = card["builds"] + card["same"] + card["shared"]
-            if trials != 5 * (card["leaf"] + card["root"]):
+            # Only the fixed-root direct test can enable the PCS peer.
+            # GPU 3 sends each upper subtree to GPU 2 for one extra encode.
+            extra = openings if device == 2 else 0
+            if trials != 5 * (card["leaf"] + card["root"]) + extra:
                 raise ValueError("incomplete table measurements")
             if not card["builds"] or not card["same"]:
                 raise ValueError("missing cache activity")

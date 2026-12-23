@@ -78,3 +78,15 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(len(set(k for k, _ in links)), 4)
         for i,(local,remote) in enumerate(links):
             self.assertEqual(links[i^1], (remote,local))
+
+    def test_only_fixed_root_neighbor_accounts_for_extra_encodes(self):
+        logs = self.events("shared")
+        logs[2] += "\ntable|104|22|4|other"
+        with self.assertRaises(ValueError):
+            batch.report("shared", logs)
+        batch.report("shared", logs, openings=1)
+        with self.assertRaises(ValueError):
+            batch.report("shared", logs, openings=2)
+        logs[1],logs[2] = logs[2],logs[1]
+        with self.assertRaises(ValueError):
+            batch.report("shared", logs, openings=1)

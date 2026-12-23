@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "source_base_commit": "d0fa772bcf9ddf70da2fca45248a5f348df615dd",
+  "source_base_commit": "ad29eca9203f527213bcb7988997d41015052dcb",
   "source_file_sha256": {
     ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "86866035fa2d71c57ad538bb7011c134628819287c7d2d67ed054f0013e7199f",
@@ -2231,7 +2231,7 @@
     "pkg/node/backend/blob_cells_availability_test.go": "b4d221109bf7dad306614bbf2598e797575adbc5334124acffcc8bf894a36a3f",
     "pkg/node/backend/blob_proof_version_test.go": "41bb40f81c167a5a6445462162e53a091dbc8cca5c2a674bb5091d97395de0a5",
     "pkg/node/backend/canonical_proof.go": "65a1753a5cd2a6161e66f06f08373026daf6c37e15fe678eae77c4a6c60bd389",
-    "pkg/node/backend/dependency8288.go": "f23f0d8f0bf254a910b43a1ce2cca49b7668b6327e6da2c9c3c71782405ce349",
+    "pkg/node/backend/dependency8288.go": "e46caf4133ed840d8345f71b2ed03d075229cdba62957917a0fb5d63b20814dc",
     "pkg/node/backend/dependency_inclusion_id_test.go": "dbc55f47f4cce070c0a96eebf9baba40597940eb59741e78738e6d2aeb272405",
     "pkg/node/backend/deps.go": "6e73175d4389b08b04295080eecd4669deb3cbf2f22e525a4322e4eb29f40796",
     "pkg/node/backend/engine_backend.go": "8f3e97e09fd22dcd21cf1cd19e61fd37c84cf2665c974ca560143751ef5bbd5d",
@@ -2783,19 +2783,20 @@
     "pkg/rpc/ethapi/calls_test.go": "9ccb21eb0326633c7898851bce8df6d03b8148f17e5c80802756fee18a2d6f4b",
     "pkg/rpc/ethapi/canonical_proof.go": "355b114bff06981239970e98ffd80cb3671d357317bc4a415a226b698755d897",
     "pkg/rpc/ethapi/debug.go": "8a987821bab0f1a6b5b4bbbf39023e42e3e298ec06c66e32bfab5f88bd6a95b3",
-    "pkg/rpc/ethapi/dependency8288.go": "9b7ddb8556356e88ada9860e3b5e62447138663950cea66b2666a7006d7b9b26",
+    "pkg/rpc/ethapi/dependency8288.go": "af978b5a4f8d400716b98a8ad7ffbef24c5ebcb629266b3a0cf7509ef84249ce",
     "pkg/rpc/ethapi/dependency8288_test.go": "833811af1aed17b63e91711852270f4cc71adc696d84f44a7f294b1dd6241db3",
-    "pkg/rpc/ethapi/direct_api.go": "d30751a3e025a61c059162d74d500c62562cdf5a350095e3a516b4559aee3c80",
+    "pkg/rpc/ethapi/direct_api.go": "396a612bccb3c092b8c8220b98b864876795e15e494708e9235c8e3824809ec8",
     "pkg/rpc/ethapi/direct_api_test.go": "17d834bdb64427b856ca06e0e81615e91a601b296de4976f7db9a8f861e60a4d",
-    "pkg/rpc/ethapi/eth_api.go": "4dd34b5ed7a13cd9894dde5df8eff7fc00023e928f8584db7208583c2cf7dcf1",
+    "pkg/rpc/ethapi/eth_api.go": "a191238280bfb7273142a7c8af3dfb8eb9ff7439733453b33196821c01cd40dd",
     "pkg/rpc/ethapi/execution_trace.go": "a3dc7314f2cc9aa7c4d4b7c68922279f4fae744706f048116fc235e1fc671965",
+    "pkg/rpc/ethapi/explorer8288_test.go": "437a8f968c91a1d58d2c27890513e2d4266ff3946fcf7799dedf281029b257d1",
     "pkg/rpc/ethapi/extended_api.go": "d6a39d0ba8b34ce5d27648b1cb61d8a56b16bad98ac550567ef65abf1e1b6c5d",
     "pkg/rpc/ethapi/extended_api_test.go": "e1c9b27ff97c197c915d2f4cd5925a207233a1b0058dec0be4dd257dca31a722",
     "pkg/rpc/ethapi/fee_rewards.go": "adb227478af8d703cfdc6a5d4d97c04561c4de7bec20cb118869e8f5ba682931",
     "pkg/rpc/ethapi/frame_query_test.go": "d55953f8d234dd8311109cad050a54a6cf4e3e18677f25062a4c312f45b0374b",
     "pkg/rpc/ethapi/frame_simulation.go": "8a503b102860afbaa3c3d4f10b75d0984d76ab9ac08b01431a8a05de88fe64d5",
     "pkg/rpc/ethapi/proof.go": "04d94d8cd9981a570a8930f9a7662fbe24146eb5f52dedb2423f798bead8e189",
-    "pkg/rpc/ethapi/read_params.go": "b18fa0df0e755a387821b2ceca326193856b59a5cdaf3a089ea4077eb1ba71a3",
+    "pkg/rpc/ethapi/read_params.go": "f189d06247fdcf1cda3f6b47e0191d5fd70242502dd695afae129a128df356c5",
     "pkg/rpc/ethapi/read_params_test.go": "bc29a073342c6b9546ca409c072a2944fa3fcbc38b668b8c49377c12e3cc29da",
     "pkg/rpc/ethapi/rpc_data_regression_test.go": "fbec397791d470bc18617521a1c87af522130d57812014cf480d17cf5cf21568",
     "pkg/rpc/ethapi/simulate.go": "fa6af0043b6e7a5c1a11e11186b919b1d9a31b89d2599e76af1e97fe9daba87c",
@@ -2866,7 +2867,7 @@
     "pkg/rpc/types/revert.go": "0e11d2d671185757d794299ee42704d193c8ce9aa13740d86305221955c32df0",
     "pkg/rpc/types/simulate.go": "5f16870d977f11aa166eeb99de1e8ee647d21118b40adf86adbd5a594ba67c97",
     "pkg/rpc/types/trace.go": "407b4f18950de05c9c4a95b891c43ae277c4656136e6476698a4c68a4bdd8e2a",
-    "pkg/rpc/types/types.go": "231e088ae7cae8933b4a2092e3e676a1f803ecb2c5adbfe5d229fd6ded488e1d",
+    "pkg/rpc/types/types.go": "8f5c30e12fd5efb621f2e11b42bc76285d78ae87f4185e923865b9a4b691c46a",
     "pkg/rpc/websocket_handler.go": "ca8a4a37e75a5bb016fdbda780341711dc7852d4f1297fa0dbebeebd532c45f3",
     "pkg/rpc/websocket_handler_test.go": "37e3d577a93beec296d6fcdac3cbc0b57c53c0f64c04613aa2533a5f012c33fc",
     "pkg/ssz/bitfield.go": "7c5d9d5e9e6623adb301417815dca02f246f090d39308503d8f64b1d7946fd3a",
@@ -3347,32 +3348,32 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "f8be7bb4a294b785eda4727971601195539f397d878ef3a6153384200da37c89",
+  "source_fingerprint_sha256": "58de507ec6273d054fa6f298b0ac6b8132624caf96ecedf1d1017bf371b39e2d",
   "binaries": [
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "0f782db9a377cbc8ab52688cc5efd8b2a6b5160e6df1316b04afdc2714824954",
-      "version_output": "eth2030 v0.1.0-dev (commit d0fa772bcf9ddf70da2fca45248a5f348df615dd)",
+      "sha256": "351b1446417c7fab115014e65cb04138df9ac3d3508cfa9c5654733c35964dad",
+      "version_output": "eth2030 v0.1.0-dev (commit ad29eca9203f527213bcb7988997d41015052dcb)",
       "run": "Actual darwin/arm64 build and version invocation with separately recorded source inputs."
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "873ac8c9c36691a389dd8eae2882b3d5690fe22fb8d08ce5128be31f1ba849c5",
-      "version_output": "eth2030-geth v0.2.0 (commit d0fa772bcf9ddf70da2fca45248a5f348df615dd)",
+      "sha256": "702c97eb43ca61619fb87f4ddb4713eeba060f686ef8c08d3b652c68871705c4",
+      "version_output": "eth2030-geth v0.2.0 (commit ad29eca9203f527213bcb7988997d41015052dcb)",
       "run": "Actual darwin/arm64 build and version invocation with separately recorded source inputs."
     }
   ],
   "native_runtime_identity": "Source-built native node and distinct upstream Geth wrapper; no devnet execution is inferred.",
   "previous_qualification": {
-    "archive": "docs/reviews/rpc-forkchoice/qualification-history",
+    "archive": "docs/reviews/public8288-explorer/post-226-history",
     "scope": "Unmodified prior reports, including all earlier network evidence."
   },
   "tested_inputs": {
-    "revision": "d0fa772bcf9ddf70da2fca45248a5f348df615dd",
+    "revision": "ad29eca9203f527213bcb7988997d41015052dcb",
     "go_version": "go version go1.26.8 darwin/arm64",
-    "files": 4113,
-    "sha256": "5fc6f053e63bdf8ab312934da5d3bad119f530423eed6469aa2088486ba10e37"
+    "files": 4163,
+    "sha256": "3bfd0de00fa3eb69c4cbecf4d971185859e1f8872d34d5261e32aae4f575ffee"
   }
 }

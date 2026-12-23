@@ -132,7 +132,7 @@ type RPCBlock struct {
 	ExtraData        string   `json:"extraData"`
 	MixHash          string   `json:"mixHash"`
 	Nonce            string   `json:"nonce"`
-	Size             string   `json:"size"`
+	Size             string   `json:"size,omitempty"`
 	BaseFeePerGas    *string  `json:"baseFeePerGas,omitempty"`
 	WithdrawalsRoot  *string  `json:"withdrawalsRoot,omitempty"`
 	BlobGasUsed      *string  `json:"blobGasUsed,omitempty"`
@@ -343,7 +343,7 @@ type RPCBlockWithTxs struct {
 	ExtraData        string            `json:"extraData"`
 	MixHash          string            `json:"mixHash"`
 	Nonce            string            `json:"nonce"`
-	Size             string            `json:"size"`
+	Size             string            `json:"size,omitempty"`
 	BaseFeePerGas    *string           `json:"baseFeePerGas,omitempty"`
 	WithdrawalsRoot  *string           `json:"withdrawalsRoot,omitempty"`
 	BlobGasUsed      *string           `json:"blobGasUsed,omitempty"`
@@ -520,12 +520,23 @@ func FormatAuthorizationList(auths []types.Authorization) []RPCAuthorization {
 	return result
 }
 
+// BlockRLPSize reports the EIP-1474 wire size. A header-only response has
+// no known body size. The separate EIP-8288 proof is not part of block RLP.
+func BlockRLPSize(block *types.Block) string {
+	n, err := block.RLPEncodedSize()
+	if err != nil {
+		return ""
+	}
+	return EncodeUint64(uint64(n))
+}
+
 // FormatBlock converts a block to its JSON-RPC representation.
 // If fullTx is true, returns full transaction objects; otherwise returns tx hashes.
 func FormatBlock(block *types.Block, fullTx bool, blobFees ...*big.Int) interface{} {
 	header := block.Header()
 	if !fullTx {
 		rb := FormatHeader(header)
+		rb.Size = BlockRLPSize(block)
 		// Populate tx hashes from block body.
 		txs := block.Transactions()
 		rb.Transactions = make([]string, len(txs))
@@ -571,7 +582,7 @@ func FormatBlock(block *types.Block, fullTx bool, blobFees ...*big.Int) interfac
 		ExtraData:    EncodeBytes(header.Extra),
 		MixHash:      EncodeHash(header.MixDigest),
 		Nonce:        fmt.Sprintf("0x%016x", header.Nonce),
-		Size:         EncodeUint64(header.Size()),
+		Size:         BlockRLPSize(block),
 		Uncles:       FormatUncleHashes(block.Uncles()),
 	}
 	if header.BaseFee != nil {
@@ -674,7 +685,6 @@ func FormatHeader(h *types.Header) *RPCBlock {
 		ExtraData:    EncodeBytes(h.Extra),
 		MixHash:      EncodeHash(h.MixDigest),
 		Nonce:        fmt.Sprintf("0x%016x", h.Nonce),
-		Size:         EncodeUint64(h.Size()),
 		Transactions: []string{},
 		Uncles:       []string{},
 	}

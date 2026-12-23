@@ -1,8 +1,8 @@
-## Issue #213 — Hegotá scope and Izar
+## Public-01 RC3 explorer
 
-- [x] Check December fork decisions and proposal revisions against project evidence.
-- [x] Align roadmap, tracker, search, related pages and historical profiles.
-- [x] Verify scheduled destinations, navigation, responsive layouts, both themes, tests and export.
+- [x] Preserve historical network behavior and independent fork selection.
+- [x] Implement RC3 explorer coverage and test against pinned and live data.
+- [x] Record reproducible checks and remaining operational boundaries.
 
 ## Safe and finalized RPC block bodies
 

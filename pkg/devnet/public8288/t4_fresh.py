@@ -5,6 +5,10 @@ from pathlib import Path
 from gpu_compare import digest
 
 
+PIPELINE = "5f3a7bc82f7edeab5d0bded1fa226c65a233d686"
+OFFSET_FLEET = "43831cc16739e5969a96ea88884f20ed3d2748d995037d00a8df43cff75eb529"
+PIPELINE_FLEET = "0bf65cecbfca5668efec2f75c051983b7a983f68b7843fe694838f728e586c35"
+PIPELINE_REGISTRY = "a2782afc2e3706d70bc29abd299792f0acbbfae395ac6aee613f31f056a88498"
 WORKLOAD = "ccd0cd64e9f01d5134c7e2786d38e3dc05bc00ebf2b8d00e2533a1aff7e7a083"
 USERS = "79cf83010adce55f3d09ed1cdf0f0001ae188ae255ce9a5ad5dbae9d3b8e2601"
 REVISION = "a781ebba681c48c18c23edf5f19efe1ec01e4145"
@@ -34,7 +38,8 @@ def batches(folder: Path):
 
 
 def check_config(args):
-    if not (args.candidate == "shared" and args.checks == 8 and args.threads == 0 and args.lanes == 2
+    checks = 16 if getattr(args, "pipeline_worker", None) else 8
+    if not (args.candidate == "shared" and args.checks == checks and args.threads == 0 and args.lanes == 2
             and args.pack == "auto" and args.sizes == [4096] and args.rounds == 9):
         raise ValueError("use the pinned 8-session configuration with one reference and eight fresh batches")
 
@@ -53,7 +58,16 @@ def compare(control, candidate):
     import t4_matrix
     import t4_policy
 
-    common = ("devices", "worker", "service", "host_plan", "layout", "profile", "lanes", "packing", "corpus")
+    pipeline = candidate["kernel_worker"] == PIPELINE
+    if pipeline:
+        if ((candidate.get("fleet_sha256"), candidate.get("offset_ms", 0))
+                not in ((PIPELINE_FLEET, 0), (OFFSET_FLEET, 300)) or candidate.get("precheck") != 2
+                or any(row.get("root_device") not in range(4) or not 0 < row.get("root_call_s", 0) <= row["root_s"]
+                       for row in candidate["samples"])):
+            raise ValueError("wrong pipeline measurement")
+    if candidate["host_plan"] != vars(t4_matrix.HostPlan(16 if pipeline else 8, 0, "shared")):
+        raise ValueError("wrong plan")
+    common = ("devices", "worker", "service", "layout", "profile", "lanes", "packing", "corpus")
     if any(control[k] != candidate[k] for k in common):
         raise ValueError("changed service or host")
     if (control["worker"] != t4_matrix.CANDIDATE or control["service"] != t4_matrix.SERVICE
@@ -63,7 +77,8 @@ def compare(control, candidate):
         raise ValueError("unexpected trial configuration")
     baseline = t4_policy.reference()
     reports = []
-    for run, registry, revision in ((control, CONTROL, t4_matrix.CANDIDATE), (candidate, REGISTRY, REVISION)):
+    variant = (candidate, PIPELINE_REGISTRY, PIPELINE) if pipeline else (candidate, REGISTRY, REVISION)
+    for run, registry, revision in ((control, CONTROL, t4_matrix.CANDIDATE), variant):
         rows = run["samples"]
         if (run["kernel_worker"] != revision or run["inventory"]["registry"] != registry
                 or run["inventory"]["6/cpu"] != CPU or not run["resident"] or run["registered"]

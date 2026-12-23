@@ -254,12 +254,12 @@ def registered(stack, args, lab, tls, device, region, cl):
     raise RuntimeError("registered coordinator unavailable")
 
 
-def load_staged(path):
+def load_staged(path, expected=STAGED_FLEET):
     # Execute only the reviewed adapter bytes. Keep the original client, pins
     # and service modules in the control checkout.
     from types import ModuleType
     code = path.read_bytes()
-    require(digest(code) == STAGED_FLEET, "unexpected staged fleet adapter")
+    require(digest(code) == expected, "unexpected staged fleet adapter")
     module = ModuleType("staged_fleet")
     exec(compile(code, str(path), "exec"), module.__dict__)
     return module
@@ -359,7 +359,9 @@ def exercise(args, api, fleet, lab, root, inputs):
                     device = args.root_order[trial % len(args.root_order)]
                     proof, sample = staged_round(fleet, clients, records, args.prefixes, time.monotonic()+30, device)
                 else:
-                    proof, sample = fleet.aggregate(clients, records, time.monotonic()+30)
+                    aggregate = fleet.aggregate_pipeline if args.pipeline_worker else fleet.aggregate
+                    opts = {"offset_ms": 300} if args.offset_client else {}
+                    proof, sample = aggregate(clients, records, time.monotonic()+30, **opts)
                 start = time.monotonic()
                 statement = api.claims(records, args.profile)
                 if verify:
@@ -424,9 +426,13 @@ def main():
     p.add_argument("--root-order", type=int, choices=range(4), nargs="+",
                    help="repeat this physical device sequence for staged roots")
     p.add_argument("--rc3-corpus", type=Path, help="eight disjoint RC3 batches then one P1 reference")
-    p.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
+    variants = p.add_mutually_exclusive_group()
+    variants.add_argument("--pipeline-worker", type=Path, help="isolated v6 CPU prechecks and adaptive root")
+    variants.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
+    p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
     args = p.parse_args()
-    require(not args.sm75_worker or args.rc3_corpus, "SM75 trial requires the signed corpus")
+    require(not args.offset_client or args.pipeline_worker, "offset requires pipeline worker")
+    require(not (args.sm75_worker or args.pipeline_worker) or args.rc3_corpus, "trial requires the signed corpus")
     if args.rc3_corpus:
         import t4_fresh
         t4_fresh.check_config(args)
@@ -463,9 +469,15 @@ def main():
     if args.sm75_worker:
         snapshot(args.sm75_worker, t4_fresh.REVISION)
         root = args.sm75_worker.resolve()/"target/protocols-v6-policy"
+    if args.pipeline_worker:
+        snapshot(args.pipeline_worker, t4_fresh.PIPELINE)
+        root = args.pipeline_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
     if args.rc3_corpus:
-        require(inventory["registry"] == (t4_fresh.REGISTRY if args.sm75_worker else t4_fresh.CONTROL)
+        registry = t4_fresh.REGISTRY if args.sm75_worker else t4_fresh.CONTROL
+        if args.pipeline_worker:
+            registry = t4_fresh.PIPELINE_REGISTRY
+        require(inventory["registry"] == registry
                 and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):
         inventory[exe] = fingerprint(lab.BIN/exe)
@@ -494,6 +506,13 @@ def main():
     if args.rc3_corpus:
         inputs = [*t4_fresh.batches(args.rc3_corpus), inputs]
         identity.update(corpus=t4_fresh.USERS, kernel_worker=t4_fresh.REVISION if args.sm75_worker else revision)
+    if args.pipeline_worker:
+        adapter = args.offset_client or args.pipeline_worker/"services/profiles/cuda_fleet.py"
+        expected = t4_fresh.OFFSET_FLEET if args.offset_client else t4_fresh.PIPELINE_FLEET
+        cuda_fleet = load_staged(adapter, expected)
+        identity.update(kernel_worker=t4_fresh.PIPELINE, fleet_sha256=expected, precheck=2,
+                        offset_ms=300 if args.offset_client else 0)
+        os.environ["T4_PRECHECK"] = "2"
     if args.staged_client:
         cuda_fleet = load_staged(args.staged_client)
         identity.update(staged_fleet_sha256=STAGED_FLEET, prefixes=args.prefixes, root_order=args.root_order)

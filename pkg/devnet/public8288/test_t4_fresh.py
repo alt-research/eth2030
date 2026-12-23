@@ -72,3 +72,26 @@ class FreshTests(unittest.TestCase):
             mutate(broken)
             with self.assertRaises(ValueError):
                 fresh.compare(old, broken)
+
+    def test_pipeline_preserves_pair_checks(self):
+        old, new = self.pair()
+        new.update(kernel_worker=fresh.PIPELINE, fleet_sha256=fresh.PIPELINE_FLEET, precheck=2,
+                   host_plan=vars(matrix.HostPlan(16, 0, "shared")))
+        new["inventory"]["registry"] = fresh.PIPELINE_REGISTRY
+        for row in new["samples"]:
+            row.update(root_device=1, root_call_s=0.9)
+        self.assertEqual(fresh.compare(old, new)["candidate"]["warm"]["return_s"], 2)
+        offset = dict(new, offset_ms=300, fleet_sha256=fresh.OFFSET_FLEET)
+        self.assertEqual(fresh.compare(old, offset)["candidate"]["warm"]["return_s"], 2)
+        with self.assertRaises(ValueError):
+            fresh.compare(old, dict(offset, offset_ms=0))
+        for mutate in (lambda r: r["samples"][1].update(root_device=4),
+                       lambda r: r["samples"][2].update(root_call_s=5),
+                       lambda r: r["samples"][3].update(proof_sha256="wrong"),
+                       lambda r: r.update(fleet_sha256="wrong"),
+                       lambda r: r.update(precheck=1),
+                       lambda r: r["host_plan"].update(checks=8)):
+            broken = copy.deepcopy(new)
+            mutate(broken)
+            with self.assertRaises(ValueError):
+                fresh.compare(old, broken)

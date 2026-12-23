@@ -1,6 +1,6 @@
 ## Public-01 RC3 explorer RPC (2026-12-23)
 
-Fixed the native RPC block size and added an opt-in hash-bound public v6 aggregation history read. [RPC contract, replay and Hegota qualification](docs/reviews/public8288-explorer/STATUS.md) cover 48 public-01 transactions and pinned v6 proof data separately. Public-01 continues running its original binaries.
+Fixed the native RPC block size and added an opt-in hash-bound public v6 aggregation history read. [RPC contract, replay and Hegota qualification](docs/reviews/public8288-explorer/STATUS.md) cover 64 public-01 transactions and pinned v6 proof data separately. Public-01 continues running its original binaries.
 
 ## Safe and finalized RPC block bodies (2026-12-23)
 

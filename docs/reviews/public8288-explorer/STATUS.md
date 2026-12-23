@@ -40,3 +40,9 @@ The tested revision was `ad29eca9203f527213bcb7988997d41015052dcb` with package 
 Both Go runs passed the new explorer regression. The separate LeanVM run covered `pkg/research/pq8288` under `-race -tags leanvm`. Its JSON log SHA-256 was `a801ed2a0a818a345fcf3ac5ac39111de7ddbd3468922339a113a9d67a724f60`. The Hegota checker suite passed 183 tests in normal mode and 183 in optimized mode.
 
 See the [build and suite receipts](../../../evidence/hegota-a/verification.json), [skip explanations](../../../evidence/hegota-a/skipped-tests.json) and [prior report hashes](qualification-history/receipt.json). Skips are excluded from pass counts. The previous 11 reports remain byte-identical in the archive.
+
+## PR #227 review after master integrated #226
+
+The merge at `007290b5` changed four tracked site artifacts in Hegota A and E. The package tree and all tested runtime inputs match `ad29eca9`. The repository qualification tool checked those inputs and reused the recorded full, race and LeanVM runs, binaries, baseline and vet log. It archived the [pre-merge receipts](post-226-history/receipt.json) and ran both 183-test checker modes again. All 29 site tests, the production build and static export checks passed on the merged tree. Both compiled and script-level Hegota checks passed.
+
+A second public RPC read at 06:51 UTC matched 16 successful receipts, transaction IDs and the dependency union for block 15711 (`0x7069c7a7eea0b11c8eeb38239836caa4460584b991f7e8de03560b82cf55e92d`). Local replay returned 3,249 bytes. The deployed RPC still reported 792 and rejected the new method with -32601. This observation does not establish availability of raw proof data.

@@ -16,3 +16,17 @@ class TimingTests(unittest.TestCase):
         rows[2]["root_s"] = 0.5
         with self.assertRaises(ValueError):
             summarize(rows)
+
+    def test_active_clock_filter(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from t4_fusion_receipt import clocks
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"test.gpu"
+            path.write_text("t,0,0,0,0,9,300,405\n")
+            with self.assertRaises(ValueError):
+                clocks(path)
+            with path.open("a") as f:
+                for device in range(4):
+                    f.write(f"t,{device},50,0,0,9,{1000+device},405\n")
+            self.assertEqual(clocks(path), [1000,1001,1002,1003])

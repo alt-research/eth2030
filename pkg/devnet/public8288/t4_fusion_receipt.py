@@ -1,5 +1,6 @@
 """Reconcile offline four-T4 trial reports. No credentials, proof bodies or signed records."""
 import argparse
+import csv
 import json
 from pathlib import Path
 from statistics import median
@@ -103,6 +104,16 @@ def kernels(folder, name):
                 log=fingerprint(log), trace=trace["trace_sha256"], summary=fingerprint(path.with_suffix(".recheck")))
 
 
+def clocks(path):
+    readings = [[] for _ in range(4)]
+    with path.open() as f:
+        for row in csv.reader(f):
+            if len(row) == 8 and int(row[2]) >= 50:
+                readings[int(row[1])].append(int(row[6]))
+    require(all(readings), "missing active clock samples")
+    return [median(card) for card in readings]
+
+
 def collect(folder):
     control = read(folder/"old1.json")
     sha = fingerprint(folder/"old1.json")
@@ -130,6 +141,7 @@ def collect(folder):
         require(run["overlap"]["fusion"] == (None if name == "stock" else name)
                 and not run["overlap"]["wait_us"], "wrong service configuration")
         result["service"][name] = dict(summarize(run["samples"]), service=run["service"],
+            active_sm_mhz=clocks(path.with_suffix(".gpu")), clock_log=fingerprint(path.with_suffix(".gpu")),
             inventory=run["inventory"], telemetry=run["telemetry"], launches=run["overlap"]["launches"],
             source=fingerprint(path))
     return result

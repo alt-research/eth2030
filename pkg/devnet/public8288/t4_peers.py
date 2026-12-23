@@ -5,6 +5,7 @@ import t4_overlap
 import t4_workload
 import t4_split
 import t4_power
+import t4_stream
 from contextlib import ExitStack
 from hashlib import sha256
 import json
@@ -134,15 +135,16 @@ def main():
     p.add_argument("--fusion", choices=("compact", "full"))
     p.add_argument("--work", choices=t4_workload.OPTIONS)
     args = p.parse_args()
+    require((args.work in t4_stream.OPTIONS) == (args.registry == t4_stream.REGISTRY), "need stream worker")
     require((args.work in t4_power.OPTIONS) == (args.registry == t4_power.REGISTRY), "need power worker")
     require(args.work not in t4_split.OPTIONS or args.registry == t4_split.REGISTRY, "need split worker")
-    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_workload.GUARD_REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY)), "need the exact work trial registry")
+    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_workload.GUARD_REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY, t4_stream.REGISTRY)), "need the exact work trial registry")
     require(args.registry != t4_workload.GUARD_REGISTRY or (args.work == "short" and args.modes == ["packed"]),
             "guard is only qualified for short-loop diagnostics")
     require(not args.fusion or args.registry == t4_overlap.REGISTRY, "need fusion worker")
     devices = host()
     require(args.owner != args.helper and len(set(args.modes)) == len(args.modes), "invalid replay configuration")
-    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_workload.GUARD_REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY), "unqualified recursion trial")
+    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_workload.GUARD_REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY, t4_stream.REGISTRY), "unqualified recursion trial")
     require("wide" not in args.modes or args.registry in (TILES_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY), "worker lacks wide split")
     root = args.target/"protocols-v6-policy"
     registry = (root/"cuda-qualified.json").read_bytes()

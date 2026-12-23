@@ -5,6 +5,7 @@ import t4_overlap
 import t4_workload
 import t4_split
 import t4_power
+import t4_stream
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import json
@@ -67,7 +68,7 @@ def request(worker, batch, children=()):
                        wait_ns=after[1]-before[1])
 
 
-def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, generation=0, monitor=None, offsets=None):
+def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, generation=0, monitor=None, offsets=None, ahead=16):
     checks = []
     width = 256*5718
     jobs = [data[i:i+width] for i in range(0, len(data), width)]
@@ -91,7 +92,7 @@ def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, gener
         w, i = active.pop(done)
         proof, leaves[i] = done.result()
         children[i] = blob(statement(jobs[i])) + blob(proof)
-        if early:
+        if early and len(checks)<ahead:
             executor, path = early
             checks.append(executor.submit(t4_overlap.submit, path, generation, i, children[i]))
         if index < len(jobs):
@@ -172,19 +173,25 @@ def main():
     p.add_argument("--work", choices=t4_workload.OPTIONS)
     p.add_argument("--duplex", choices=("duplex","missing"))
     p.add_argument("--placement", choices=("fixed","balance","cap"))
+    p.add_argument("--ahead",type=int,choices=range(1,16))
     args = p.parse_args()
-    require(bool(args.placement) == (args.registry == t4_power.REGISTRY), "power placement needs telemetry")
-    require(not args.duplex or (args.registry in (t4_split.REGISTRY,t4_power.REGISTRY) and args.wide_pcs), "need split PCS worker")
+    streaming = args.registry == t4_stream.REGISTRY
+    require(not args.ahead or (streaming and args.early), "need stream preparation")
+    require(not streaming or (args.early==bool(args.ahead) and args.duplex=="duplex"
+            and args.placement=="fixed" and args.offset_ms==300), "wrong stream setup")
+    require(bool(args.placement) == (streaming or args.registry == t4_power.REGISTRY), "power placement needs telemetry")
+    require(not args.duplex or (args.registry in (t4_split.REGISTRY,t4_power.REGISTRY,t4_stream.REGISTRY) and args.wide_pcs), "need split PCS worker")
+    require((args.work in t4_stream.OPTIONS) == (args.registry == t4_stream.REGISTRY), "need stream worker")
     require((args.work in t4_power.OPTIONS) == (args.registry == t4_power.REGISTRY), "need power worker")
     require(args.work not in t4_split.OPTIONS or args.registry == t4_split.REGISTRY, "need split worker")
-    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY)), "need the exact work trial registry")
+    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY, t4_stream.REGISTRY)), "need the exact work trial registry")
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
     paired = bool(args.fresh_pairs)
-    t4_overlap.check(args.registry, paired, args.fusion, args.wait_us, args.early)
+    t4_overlap.check(args.registry, paired, args.fusion, args.wait_us, args.early and not streaming)
     require(not args.work or paired, "work trial needs nine paired requests")
     if paired:
-        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY) and args.pack_root and args.rounds == 9
+        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY, t4_stream.REGISTRY) and args.pack_root and args.rounds == 9
                 and args.checks == 16 and args.threads == 0 and args.peer in (None, "PCS"),
                 "expected the paired worker and nine trials")
     elif args.pack_root or args.peer:
@@ -233,7 +240,8 @@ def main():
                     if args.fusion:
                         env.update(T4_FUSION=args.fusion, T4_WAIT_US=str(args.wait_us))
                     if paired:
-                        env.pop("T4_PHASES")
+                        if not streaming or d != 3:
+                            env.pop("T4_PHASES")
                         env["T4_PRECHECK"] = "2"
                     env["T4_PACK_ROOT"] = str(int(args.pack_root))
                     env["T4_WIDE_PCS"] = str(int(args.wide_pcs))
@@ -264,7 +272,7 @@ def main():
         for idx, batch in enumerate(inputs):
             baseline = expected if paired and idx < 8 else reference
             offsets = t4_power.delays(args.placement,args.offset_ms,samples[-1] if samples else None) if monitor else None
-            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms, early, idx, monitor, offsets))
+            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms, early, idx, monitor, offsets, args.ahead or 16))
             print(samples[-1]["return_s"], flush=True)
         # Drain the proxies before closing their context owners.
         for group in ([workers[1::2], workers[0::2]] if paired else [workers]):
@@ -295,8 +303,11 @@ def main():
             require(card["leaf"] == leaves and card["root"] == (9 if d == 3 else 0),
                     "worker counters disagree with direct dispatch")
         if args.registry == t4_overlap.REGISTRY:
-            extra["overlap"] = t4_overlap.events(cards, samples, args.fusion, args.wait_us, args.early)
+            extra["overlap"] = t4_overlap.events(cards, samples, args.fusion, args.wait_us, args.early and not streaming)
             t4_overlap.validate(extra["overlap"], extra["batch_cards"])
+        if streaming:
+            extra["ahead"] = args.ahead or 0
+            extra["stream"] = t4_stream.trace(cards[3],samples,args.work,extra["ahead"])
         if args.work:
             extra["work"] = t4_workload.events(args.work, cards, extra["batch_cards"])
         extra["corpus"] = t4_fresh.USERS

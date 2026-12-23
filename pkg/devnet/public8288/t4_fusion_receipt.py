@@ -64,8 +64,8 @@ def direct_samples(folder, name, control, registry):
     cards = [a+b for a,b in zip(logs[::2], logs[1::2])]
     reports = [s for s in "".join(logs).splitlines() if s.startswith("CUDA peer ")]
     if "duplex" in run:
-        import t4_split
-        require(registry in (t4_split.REGISTRY, t4_power.REGISTRY), "wrong root split build")
+        import t4_split, t4_stream
+        require(registry in (t4_split.REGISTRY, t4_power.REGISTRY, t4_stream.REGISTRY), "wrong root split build")
         peer, sums = t4_split.counters(run["duplex"], reports, t4_timeline.peer_counts)
         require(sums == run["sums"], "wrong Keccak telemetry")
         result.update(duplex=run["duplex"], sums=sums)

@@ -1,8 +1,8 @@
 ## Public-01 RC3 explorer
 
-- [ ] Preserve historical network behavior and independent fork selection.
-- [ ] Implement RC3 explorer coverage and test against pinned and live data.
-- [ ] Record reproducible checks and remaining operational boundaries.
+- [x] Preserve historical network behavior and independent fork selection.
+- [x] Implement RC3 explorer coverage and test against pinned and live data.
+- [x] Record reproducible checks and remaining operational boundaries.
 
 ## Safe and finalized RPC block bodies
 

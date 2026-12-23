@@ -3,6 +3,7 @@ import argparse
 import t4_batch
 import t4_overlap
 import t4_workload
+import t4_split
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import json
@@ -157,15 +158,18 @@ def main():
     p.add_argument("--fusion", choices=("full", "compact"))
     p.add_argument("--wait-us", type=int, default=0)
     p.add_argument("--work", choices=t4_workload.OPTIONS)
+    p.add_argument("--duplex", choices=("duplex","missing"))
     args = p.parse_args()
-    require(bool(args.work) == (args.registry == t4_workload.REGISTRY), "need the exact work trial registry")
+    require(not args.duplex or (args.registry == t4_split.REGISTRY and args.wide_pcs), "need split PCS worker")
+    require(args.work not in t4_split.OPTIONS or args.registry == t4_split.REGISTRY, "need split worker")
+    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_split.REGISTRY)), "need the exact work trial registry")
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
     paired = bool(args.fresh_pairs)
     t4_overlap.check(args.registry, paired, args.fusion, args.wait_us, args.early)
     require(not args.work or paired, "work trial needs nine paired requests")
     if paired:
-        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY) and args.pack_root and args.rounds == 9
+        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_split.REGISTRY) and args.pack_root and args.rounds == 9
                 and args.checks == 16 and args.threads == 0 and args.peer in (None, "PCS"),
                 "expected the paired worker and nine trials")
     elif args.pack_root or args.peer:
@@ -221,6 +225,8 @@ def main():
                     if args.peer:
                         env["LEANVM_GPU_REPORT"] = "1"
                         env[f"LEANVM_GPU_{args.peer}_PEER"] = ",".join(links[d if paired else 2*d + lane])
+                    if args.duplex:
+                        t4_split.configure(env, d, links, args.duplex)
                     proc = stack.enter_context(subprocess.Popen([worker, "serve"], env=env, stdin=subprocess.PIPE,
                                                                 stdout=subprocess.PIPE, stderr=log))
                     stack.callback(proc.terminate)
@@ -254,8 +260,12 @@ def main():
     require(not any(s.parent.exists() for s in sockets), "peer listener left behind")
     reports = [line for line in args.output.with_suffix(".log").read_text().splitlines()
                if line.startswith("CUDA peer ")]
-    counts = peer_counts(args.peer, reports, len(links), args.wide_pcs)
     extra = {}
+    if args.duplex:
+        counts, sums = t4_split.counters(args.duplex, reports, peer_counts)
+        extra.update(duplex=args.duplex, sums=sums)
+    else:
+        counts = peer_counts(args.peer, reports, len(links), args.wide_pcs)
     if paired:
         logs = [args.output.with_suffix(f".gpu{d}.{i}.log").read_text() for d in range(4) for i in range(2)]
         cards = [a+b for a,b in zip(logs[::2],logs[1::2])]

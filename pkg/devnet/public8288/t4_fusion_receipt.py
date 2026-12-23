@@ -62,7 +62,14 @@ def direct_samples(folder, name, control, registry):
     require("".join(logs) == path.with_suffix(".log").read_text(), "wrong worker logs")
     cards = [a+b for a,b in zip(logs[::2], logs[1::2])]
     reports = [s for s in "".join(logs).splitlines() if s.startswith("CUDA peer ")]
-    peer = t4_timeline.peer_counts("PCS", reports, 4, True)
+    if "duplex" in run:
+        import t4_split
+        require(registry == t4_split.REGISTRY, "wrong root split build")
+        peer, sums = t4_split.counters(run["duplex"], reports, t4_timeline.peer_counts)
+        require(sums == run["sums"], "wrong Keccak telemetry")
+        result.update(duplex=run["duplex"], sums=sums)
+    else:
+        peer = t4_timeline.peer_counts("PCS", reports, 4, True)
     require(peer == run["peer_counts"] and peer["opened"] == 18 and peer["recovered"] == 0, "PCS changed")
     batch = t4_batch.report("shared", cards, openings=peer["opened"])
     for device, card in enumerate(batch):

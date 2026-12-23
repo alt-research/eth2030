@@ -1,7 +1,10 @@
 """Pinned settings for the private VM indexing and sparse GPU trial."""
+import t4_split
+
 REVISION = "3405ef7b2e6721a38abe9510b89bc67bfdf7d9cc"
 REGISTRY = "f1a3f29f535fc707cc8db04220b84b7a9124f1a6941ad88f06dd0af39cc590fa"
 OPTIONS = {
+    **t4_split.OPTIONS,
     "control": (),
     "plan": ("PLAN",),
     "bulk": ("BULK",),
@@ -15,7 +18,7 @@ OPTIONS = {
 
 
 def configure(env, mode):
-    for key in OPTIONS["all"]:
+    for key in (*OPTIONS["all"], "ROOT_ONLY", "GKR_LINK", "CARRY", "FIVE"):
         env.pop("T4_"+key, None)
     if mode:
         env.update({"T4_"+key: "1" for key in OPTIONS[mode]})

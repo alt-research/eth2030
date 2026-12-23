@@ -5,3 +5,9 @@
 - [x] Keep the six code links, primary sources, PQ Tracker and home navigation available.
 - [x] Test keyboard and touch behavior, static rendering, motion preferences and responsive themes.
 - [x] Verify the site build, exported content and unit tests.
+
+## Shared link arrows
+
+- [ ] Replace masks, text glyphs and page-specific arrows with LinkArrow across the site.
+- [ ] Check all five directions, including hover, exit, keyboard focus and reduced motion.
+- [ ] Verify the production export, link destinations and responsive layouts.

@@ -61,6 +61,7 @@ export function searchAliases(entry: EipEntry) {
   return [
     entry.strawmap?.item,
     entry.category,
+    entry.placement,
     entry.era,
     entry.id,
     entry.legacyId,

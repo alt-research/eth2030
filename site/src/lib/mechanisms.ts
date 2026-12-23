@@ -220,6 +220,12 @@ const proposals: Record<number, Mechanism> = {
     'Existing validators keep their balances and can still switch to execution withdrawal credentials. A skipped deposit cannot fund a new validator.',
     [8015, 6110, 4895],
   ),
+  8558: describe(
+    'A core of large validators and a rotating sample of other validators attest with individual leanXMSS signatures.',
+    ['join', 'Core votes', 'Orbit votes', 'Block'],
+    'Blocks carry each signature directly. The orbit rotates every epoch. Only core votes count toward fork choice and finality.',
+    [8483, 'leanxmss-pq-attestations', 'leanvm-pq-proofs'],
+  ),
   8483: describe(
     'Validators and builders register post-quantum keys through execution layer requests that the consensus layer records.',
     ['flow', 'EL contract', 'Key request', 'CL record'],
@@ -733,7 +739,7 @@ const features: Record<string, Mechanism> = {
     'Validators could sign consensus votes with hash-based signatures.',
     ['join', 'Attestation', 'Signing key', 'Signed vote'],
     'The vote binds a validator to a particular chain view. Receivers check the signature against that validator’s registered key.',
-    [8483, 'return-1m-attesters'],
+    [8558, 8483, 'return-1m-attesters'],
   ),
   'leanda-pq-sampling': describe(
     'Lightweight samples could support data checks with post-quantum commitments.',

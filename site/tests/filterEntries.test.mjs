@@ -214,13 +214,13 @@ test('feature links resolve to one numbered tracker record and nonce proposals s
 
 test('roadmap research follows the 14 December drawing without expanding scheduled Hegotá', () => {
   const groups = {
-    i: ['leanxmss-pq-attestations', 'leanda-pq-sampling', 'leanpcs-frames'],
+    i: [],
     j: [7864, 'pureth-purges', 'decoupled-consensus', 'distributed-blob-reconstruction', 'validity-only-partial-state'],
     k: [7999, 'tapered-issuance-burn', 'payload-sampling', 'evmify-long-tail-precompiles', 'leancl-stf',
       'mandatory-proofs', 'decentralized-state', 'remove-blob-transactions'],
     l: [8079, 'ethp2p-unification', '1-round-finality', 'attester-proposer-separation', 'tech-debt-reset',
       'real-time-cl-asm-proofs'],
-    longer: ['lean-sphincs-pq-transactions', 'leanvm-pq-proofs'],
+    longer: ['lean-sphincs-pq-transactions', 'leanvm-pq-proofs', 'leanxmss-pq-attestations', 'leanda-pq-sampling', 'leanpcs-frames'],
   };
   for (const [fork, ids] of Object.entries(groups)) {
     const expected = ids.map((id) => typeof id === 'number' ? 'eip-' + id : 'feature-' + id);
@@ -236,9 +236,34 @@ test('roadmap research follows the 14 December drawing without expanding schedul
 
 test('research aliases and supporting drafts find the prototype without creating numbered rows', () => {
   for (const [query, id] of [['#8371', 'distributed-blob-reconstruction'], ['RowDAS', 'distributed-blob-reconstruction'],
-    ['#8363', 'tapered-issuance-burn'], ['leanCL STF', 'leancl-stf'], ['PQ Orbit', 'leanxmss-pq-attestations']]) {
+    ['#8363', 'tapered-issuance-burn'], ['leanCL STF', 'leancl-stf'], ['PQ Gasper', 'leanxmss-pq-attestations']]) {
     const matches = filterEntries(EIPS, { ...allEntries, query });
     assert.deepEqual(matches.map((entry) => entry.id), ['feature-' + id]);
     assert.ok(matchContext(matches[0], normalizeQuery(query)));
   }
+});
+
+test('Izar tracks the scheduled Orbit headliner independently of specification and code status', () => {
+  const orbit = getEntry('eip-8558');
+  assert.deepEqual(EIPS.filter((entry) => entry.fork === 'i'), [orbit]);
+  assert.equal(orbit.layer, 'CL');
+  assert.equal(orbit.placement, 'Scheduled for Inclusion');
+  assert.equal(orbit.specStatus, 'Draft');
+  assert.equal(orbit.status, 'planned');
+  assert.deepEqual([...orbit.implementation, ...orbit.tests], []);
+  for (const query of ['Izar', 'PQ Orbit', '#8558', 'EIP 8558', 'Scheduled for Inclusion', orbit.title]) {
+    assert.deepEqual(filterEntries(EIPS, { ...allEntries, query }), [orbit], query);
+  }
+  assert.deepEqual(pendingByPhase([{ stage: { id: 'i', name: 'Izar' }, entries: [orbit] }]).phases[0].entries, [orbit]);
+  for (const number of [7251, 7549]) assert.equal(getEntry('eip-' + number).era, 'Pectra');
+});
+
+test('the aggregation candidate stays separate from Frame transactions and consensus', () => {
+  const candidate = getEntry('eip-8288');
+  assert.equal(candidate.fork, 'j');
+  assert.equal(candidate.placement, 'J* candidate');
+  assert.equal(candidate.specStatus, 'Draft');
+  assert.equal(candidate.status, 'partial');
+  assert.equal(getEntry('eip-8141').fork, 'hegota');
+  assert.deepEqual(filterEntries(EIPS, { ...allEntries, query: 'transaction aggregation' }), [candidate]);
 });

@@ -1,3 +1,4 @@
+import { IzarTransition, TransactionAggregation } from '@/components/IzarTransition';
 import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
 import LinkArrow from '@/components/ui/LinkArrow';
 import officialScope from '@/data/official-glamsterdam.json';
@@ -19,6 +20,8 @@ import {
   getEntry,
   hegotaDecision,
   hegotaSources,
+  izarDecision,
+  pqOrbit,
   reviewedSpecs,
   STRAWMAP_REVISION,
   type EipEntry,
@@ -88,7 +91,7 @@ function EntryHeader({ entry, purpose }: { entry: EipEntry; purpose: string }) {
           <h1>
             <span className={styles.identifier}>
               {number === null ? 'Feature' : `EIP-${number}`}
-              {strawmap?.headliner && <small>★ Headliner</small>}
+              {(strawmap?.headliner || entry.id === pqOrbit.id) && <small>★ Headliner</small>}
             </span>
             <span className={styles.title} data-long={title.length > 35}>
               {breakable(title)}
@@ -138,9 +141,9 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
     : research ? 'Draft placement'
     : fork === 'longer' ? 'Draft reference'
     : 'L1 Strawmap';
-  const decision = entry.hegotaSource && hegotaSources[entry.hegotaSource];
+  const decision = entry.id === pqOrbit.id ? izarDecision : entry.hegotaSource && hegotaSources[entry.hegotaSource];
   const stage = roadmapStages.find(({ id }) => fork === id);
-  let roadmap = stage && (strawmap || decision) ? `fork-${stage.id}` : null;
+  let roadmap = stage && (strawmap || decision || entry.placement) ? `fork-${stage.id}` : null;
   if (fork === 'longer') roadmap = 'fork-longer';
   if (scope) roadmap = later ? 'later-proof-work' : 'fork-glamsterdam';
   return (
@@ -166,10 +169,10 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
               Fork decision
               <a href={decision.url}>{decision.label} <LinkArrow /></a>
             </dt>
-            <dd>{hegotaDecision(entry)} on {decision.date}</dd>
+            <dd>{entry.placement ?? hegotaDecision(entry)} on {decision.date}</dd>
           </div>
         )}
-        {entry.number && (decision || entry.number === 8288) && (
+        {entry.number && entry.hegotaSource && (
           <div>
             <dt>Reviewed specification</dt>
             <dd>
@@ -178,7 +181,7 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
             </dd>
           </div>
         )}
-        {entry.number && (core || research) && (
+        {entry.number && (core || research || entry.placement) && (
           <div>
             <dt>Specification header</dt>
             <dd>
@@ -214,7 +217,13 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
           <dt>{entry.era ? 'Upgrade period' : 'Category'}</dt>
           <dd>{entry.era ?? entry.category}</dd>
         </div>
-        {fork !== 'glamsterdam' && fork !== 'hegota' && !later && (
+        {entry.placement === 'J* candidate' && (
+          <div>
+            <dt>Draft planning window</dt>
+            <dd><TransactionAggregation /></dd>
+          </div>
+        )}
+        {fork !== 'glamsterdam' && fork !== 'hegota' && !later && !entry.placement && (
           <div>
             <dt>
               {fork === 'longer' ? 'Fork assignment' : fork === 'pre' || fork === 'infra' ? 'Group coverage' : 'Estimated window'}
@@ -315,6 +324,12 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
       <EntryNav entry={entry} />
       <EntryHeader entry={entry} purpose={model.purpose} />
       <Overview model={model} />
+      {entry.id === pqOrbit.id && (
+        <section className={styles.context}>
+          <h2 className="display mb-3">Izar transition</h2>
+          <IzarTransition />
+        </section>
+      )}
       {entry.number === 7732 && (
         <section className={styles.context}>
           <h2 className="display mb-3">Glamsterdam schedule and evidence</h2>

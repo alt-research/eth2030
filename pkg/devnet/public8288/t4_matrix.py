@@ -461,7 +461,7 @@ def main():
     p.add_argument("--tiles", action="store_true", help="private 224-thread Keccak and bounded NTT worker")
     p.add_argument("--pack-root", action="store_true", help="pinned recursive worker with packed root upload")
     p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
-    p.add_argument("--work", choices=t4_workload.OPTIONS)
+    p.add_argument("--work", choices=t4_workload.SERVICE_OPTIONS)
     args = p.parse_args()
     require(not args.work or (args.batch == "shared" and not args.fusion and not args.wait_us),
             "isolated work trial requires shared paired lanes")

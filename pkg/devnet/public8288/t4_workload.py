@@ -3,8 +3,7 @@ import t4_split
 
 REVISION = "3405ef7b2e6721a38abe9510b89bc67bfdf7d9cc"
 REGISTRY = "f1a3f29f535fc707cc8db04220b84b7a9124f1a6941ad88f06dd0af39cc590fa"
-OPTIONS = {
-    **t4_split.OPTIONS,
+SERVICE_OPTIONS = {
     "control": (),
     "plan": ("PLAN",),
     "bulk": ("BULK",),
@@ -15,6 +14,7 @@ OPTIONS = {
     "both": ("PLAN", "BULK", "SPARSE"),
     "all": ("PLAN", "BULK", "CHILD_LOOP", "SPARSE"),
 }
+OPTIONS = {**SERVICE_OPTIONS, **t4_split.OPTIONS}
 
 
 def configure(env, mode):

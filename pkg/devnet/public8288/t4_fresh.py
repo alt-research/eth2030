@@ -70,6 +70,8 @@ def compare(control, candidate):
         if candidate.get("batch") != "shared":
             raise ValueError("work trial requires shared worker")
         t4_workload.validate(candidate.get("work"), candidate.get("batch_cards", []))
+        if candidate["work"]["mode"] not in t4_workload.SERVICE_OPTIONS:
+            raise ValueError("direct trial used with old service registry")
     elif "work" in candidate:
         raise ValueError("unexpected work statistics")
     fusion = candidate["kernel_worker"] == t4_overlap.REVISION

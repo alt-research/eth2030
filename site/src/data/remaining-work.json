@@ -7,10 +7,10 @@
   "items": [
     {
       "id": "frame-independent",
-      "phase": "hegota",
+      "phase": "longer",
       "kind": "Qualification",
-      "title": "Independent Frame / FOCIL agreement",
-      "current": "Native paired signed Frame and inclusion-list controls are delivered. The fresh CL used a synchronized EL.",
+      "title": "Historical Frame and FOCIL prototypes",
+      "current": "PR #173 tested historical Frame and Heze inclusion-list profiles on private devnets. The fresh CL used a synchronized EL.",
       "remaining": "Qualify an independent client using the same seven-field Frame/Bogota contract, plus alternate-peer recovery and redundant BN / remote-signer paths.",
       "doneWhen": "Independent state and receipt roots, signed verdicts, late join and restart agree under the adopted contract.",
       "evidence": [
@@ -24,7 +24,7 @@
     },
     {
       "id": "dora-consumers",
-      "phase": "hegota",
+      "phase": "longer",
       "kind": "Integration",
       "title": "Dora production consumers",
       "current": "Decoder and inclusion-list display work do not establish the full production consumer migration.",
@@ -125,12 +125,6 @@
         "feature-1-round-finality"
       ]
     }
-  ],
-  "plannedOnly": [
-    "feature-tapered-issuance-burn",
-    "feature-decentralized-state",
-    "feature-ethp2p-unification",
-    "feature-remove-blob-transactions"
   ],
   "excludedAcceptance": [
     "G-03",

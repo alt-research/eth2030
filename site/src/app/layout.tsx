@@ -5,9 +5,9 @@ import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
-import { EIPS } from '@/data/eips';
+import { EIPS, forkByName, hegotaSources } from '@/data/eips';
 import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
-import { roadmapStatusNames } from '@/lib/roadmap';
+import { roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
 import { THEME_INIT } from '@/lib/theme';
 import './globals.css';
 
@@ -63,13 +63,24 @@ function searchIndex(): SearchItem[] {
     { kind: 'Page', title: 'PQ notes', sub: 'Post-quantum research notes for ETH2030', href: '/pq-roadmap/' },
     { kind: 'Page', title: 'Terms of Service', sub: 'Legal', href: '/terms/' },
     { kind: 'Page', title: 'Privacy Policy', sub: 'Legal', href: '/privacy/' },
+    ...roadmapStages.map((stage) => ({
+      kind: 'Page' as const,
+      title: stage.name,
+      sub: stage.id === 'hegota'
+        ? `${EIPS.filter((entry) => entry.fork === stage.id).length} scheduled as of ${hegotaSources.execution.date}`
+        : stage.description,
+      href: `/roadmap/#fork-${stage.id}`,
+    })),
+    { kind: 'Page', title: forkByName.longer.name, sub: forkByName.longer.year, href: '/roadmap/#fork-longer' },
     ...EIPS.map((e) => ({
       kind: 'EIP' as const,
       title: e.number ? `EIP-${e.number}: ${e.title}` : e.title,
       layer: e.layer,
-      sub: roadmapStatusNames[e.status],
+      group: e.era ?? forkByName[e.fork].name,
+      sub: `${roadmapStatusNames[e.status]} in ETH2030`,
+      legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
       href: `/eips/${e.id}/`,
-      keys: [e.id, e.number, e.category, e.era].filter(Boolean).join(' '),
+      keys: [e.id, e.legacyId, e.number, e.category, e.strawmap?.item].filter(Boolean).join(' '),
     })),
   ];
   return items;

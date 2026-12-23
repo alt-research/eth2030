@@ -5,12 +5,12 @@ import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
 import RemainingRoadmapWork from '@/components/RemainingRoadmapWork';
 import officialScope from '@/data/official-glamsterdam.json';
-import { STRAWMAP_REVISION } from '@/data/eips';
+import { EIPS, forkByName, STRAWMAP_REVISION } from '@/data/eips';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { pendingByPhase } from '@/lib/filterEntries';
-import { hegotaQualification as q, laterProofEntries, roadmapStages, roadmapProgress } from '@/lib/roadmap';
+import { hegotaQualification as q, roadmapStages, roadmapProgress } from '@/lib/roadmap';
 import RoadmapAnchors from './RoadmapAnchors';
-import Upgrade from './Upgrade';
+import Upgrade, { LayerList } from './Upgrade';
 import RouteArt from './RouteArt';
 import styles from './roadmap.module.css';
 
@@ -22,11 +22,12 @@ export const metadata: Metadata = {
 };
 
 const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
+const research = EIPS.filter((entry) => entry.fork === 'longer');
 const inventory = pendingByPhase([
   ...upgrades,
-  { stage: { id: 'longer', name: 'Later proof proposals' }, entries: laterProofEntries },
+  { stage: forkByName.longer, entries: research },
 ]);
-const pendingProofs = inventory.phases.find((phase) => phase.id === 'longer')?.entries.length ?? 0;
+const pendingResearch = inventory.phases.find((phase) => phase.id === 'longer')?.entries.length ?? 0;
 
 function RoadmapHeader() {
   return (
@@ -70,6 +71,19 @@ function UpgradeIndex() {
       {upgrades.map((upgrade) => (
         <Upgrade key={upgrade.stage.id} {...upgrade} />
       ))}
+      <details className="disclosure">
+        <summary>
+          <span>{forkByName.longer.name}</span>
+          <small>{forkByName.longer.year}</small>
+        </summary>
+        <div id="fork-longer" className="pb-4">
+          <p className="mb-4 text-sm text-eth-dim">
+            FOCIL and other proposals remain available for research. Historical prototypes have their own
+            code and test records.
+          </p>
+          <LayerList entries={research} />
+        </div>
+      </details>
       <details className={styles.scope}>
         <summary>
           <span>Each block is one entry. Years are estimates.</span>
@@ -95,7 +109,7 @@ function UpgradeIndex() {
               EF Strawmap <span>{STRAWMAP_REVISION}</span>
             </dt>
             <dd>
-              Later stages count mapped entries only. I*–L* are placeholders. EIP-8025 and canonical guest
+              Later stages count mapped entries only. J*–L* are placeholders. EIP-8025 and canonical guest
               research have no official fork assignment.
             </dd>
           </div>
@@ -120,7 +134,7 @@ function Evidence() {
         <summary>
           <span className="display">Hegotá A–E</span>
           <span>
-            <b>{q.profiles.length}/7</b> Private devnets passed
+            <b>{q.profiles.length}/7</b> Prototype devnets passed
           </span>
           <span>
             <b>{q.checks.length}/23</b> Checks passed
@@ -134,10 +148,10 @@ function Evidence() {
           Remaining work{' '}
           <small className={styles.totals}>
             <span>
-              <b>{inventory.total - pendingProofs}</b> upgrade entries
+              <b>{inventory.total - pendingResearch}</b> upgrade entries
             </span>
             <span>
-              <b>{pendingProofs}</b> later proposals
+              <b>{pendingResearch}</b> research entries
             </span>
           </small>
         </summary>

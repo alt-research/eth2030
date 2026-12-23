@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EIPS } from '../src/data/eips.ts';
+import { EIPS, getEntry, hegotaDecision } from '../src/data/eips.ts';
 import {
   allEntries,
   filterEntries,
@@ -34,11 +34,11 @@ test('highlights keep examples in scope, skip duplicates and cap the preview at 
 });
 
 test('explicit Hegotá highlights never backfill from declined Strawmap proposals', () => {
-  const entries = EIPS.filter((entry) => entry.fork === 'hegota' && entry.strawmap);
-  const highlightIds = ['eip-8141', 'feature-pq-registrations'];
+  const entries = EIPS.filter((entry) => entry.fork === 'hegota');
+  const highlightIds = ['eip-8141', 'eip-8483'];
   const preview = (items) => upgradeHighlights(items, { highlightIds }).map((entry) => entry.id);
   assert.deepEqual(preview(entries), highlightIds);
-  assert.deepEqual(preview(entries.filter((entry) => entry.id !== 'eip-8141')), ['feature-pq-registrations']);
+  assert.deepEqual(preview(entries.filter((entry) => entry.id !== 'eip-8141')), ['eip-8483']);
   assert.deepEqual(preview(entries.filter((entry) => !highlightIds.includes(entry.id))), []);
 });
 
@@ -48,14 +48,14 @@ test('open work keeps the chart order and placement, excluding completed entries
   const planned = { id: 'planned', status: 'planned' };
   const result = openWorkByUpgrade([
     { stage: { id: 'glamsterdam', name: 'Glamsterdam' }, entries: [done] },
-    { stage: { id: 'i', name: 'I*' }, entries: [remapped, done] },
+    { stage: { id: 'i', name: 'Izar' }, entries: [remapped, done] },
     { stage: { id: 'j', name: 'J*' }, entries: [] },
     { stage: { id: 'k', name: 'K*' }, entries: [planned] },
   ]);
   assert.deepEqual(result, {
     total: 2,
     phases: [
-      { id: 'i', name: 'I*', entries: [remapped] },
+      { id: 'i', name: 'Izar', entries: [remapped] },
       { id: 'k', name: 'K*', entries: [planned] },
     ],
   });
@@ -67,7 +67,7 @@ test('the roadmap includes zero-count upgrades and counts later proposals separa
   const proposal = { id: 'proposal', status: 'functional' };
   const { phases, total } = pendingByPhase([
     { stage: { id: 'glamsterdam', name: 'Glamsterdam' }, entries: [done] },
-    { stage: { id: 'i', name: 'I*' }, entries: [entry] },
+    { stage: { id: 'i', name: 'Izar' }, entries: [entry] },
     { stage: { id: 'longer', name: 'Later proof proposals' }, entries: [proposal] },
   ]);
   assert.equal(total, 2);
@@ -170,4 +170,43 @@ test('historical entries are discoverable by tracker group and upgrade period', 
   const matches = filterEntries(EIPS, { ...allEntries, query });
   assert.ok(matches.some((entry) => entry.number === 150));
   assert.equal(matchContext(matches.find((entry) => entry.number === 150), query), 'Frontier–Constantinople');
+});
+
+test('fork searches and pending work match the December Hegotá snapshot', () => {
+  const search = (query) => filterEntries(EIPS, { ...allEntries, query });
+  const scheduled = EIPS.filter((entry) => entry.fork === 'hegota');
+  assert.deepEqual(search('Hegota'), scheduled);
+  assert.deepEqual(search('Hegotá'), scheduled);
+  assert.deepEqual(search('Izar'), EIPS.filter((entry) => entry.fork === 'i'));
+  assert.deepEqual(scheduled.map((e) => e.number).sort(), [7851, 8015, 8141, 8151, 8163, 8365, 8483]);
+  assert.deepEqual(scheduled.filter((e) => e.informational).map((e) => e.number), [8163]);
+  assert.equal(getEntry('eip-8483').layer, 'cross');
+  assert.equal(getEntry('eip-8163').specStatus, 'Review');
+  for (const entry of scheduled) assert.match(hegotaDecision(entry), /^Scheduled for Hegotá/);
+  const { phases } = pendingByPhase([{ stage: { id: 'hegota', name: 'Hegotá' }, entries: scheduled }]);
+  assert.deepEqual(phases[0].entries, scheduled);
+  for (const number of [7805, 7807, 7906, 8077, 8198, 8250, 8272, 8411]) {
+    const entry = getEntry('eip-' + number);
+    assert.equal(entry.fork, 'longer');
+    assert.equal(hegotaDecision(entry), 'Declined for Hegotá');
+    assert.equal(entry.strawmap, undefined);
+    assert.equal(entry.specStatus, 'Draft');
+  }
+  assert.equal(getEntry('eip-7916').fork, 'glamsterdam');
+  assert.equal(getEntry('eip-7916').specStatus, 'Last Call');
+  assert.equal(getEntry('eip-7691').era, 'Pectra');
+  assert.equal(getEntry('eip-7898').specStatus, 'Stagnant');
+});
+
+test('feature links resolve to one numbered tracker record and nonce proposals stay distinct', () => {
+  for (const [slug, number] of [['pq-registrations', 8483], ['quick-slots', 8198],
+    ['transaction-assertions', 7906], ['fast-payload-broadcast', 8411]]) {
+    const entry = getEntry('feature-' + slug);
+    assert.equal(entry, getEntry('eip-' + number));
+    assert.deepEqual(EIPS.filter((e) => e.number === number), [entry]);
+    assert.deepEqual(filterEntries(EIPS, { ...allEntries, query: '#' + number }), [entry]);
+  }
+  for (const [query, number] of [['keyed nonces', 8250], ['recent roots', 8272], ['eth/XX', 8077]]) {
+    assert.deepEqual(filterEntries(EIPS, { ...allEntries, query }).map((e) => e.number), [number]);
+  }
 });

@@ -47,7 +47,7 @@ export function Review({ entry }: { entry: EipEntry }) {
           <section className={styles[key]} key={key} aria-labelledby={key}>
             <header className={styles.subhead}>
               <h2 className="display" id={key}>
-                {gaps ? 'Known gaps' : 'Implemented'}
+                {gaps ? 'Known gaps' : entry.hegotaSource ? 'Tested prototype' : 'Implemented'}
               </h2>
               <span>{items.length}</span>
               {gaps && entry.priority && <b>Priority {entry.priority}</b>}
@@ -159,7 +159,7 @@ export function Code({ entry }: { entry: EipEntry }) {
         );
       })}
       {!tests.length && (
-        <p>No dedicated test files recorded{implementation.length ? ' (covered indirectly)' : ''}.</p>
+        <p>No dedicated test files recorded.</p>
       )}
     </section>
   );
@@ -171,6 +171,7 @@ const reviews: Record<string, number[]> = {
   'eip-7928': [123, 124],
   'eip-7732': [127],
   'eip-8141': [61],
+  'eip-8483': [186],
 };
 
 export function Qualification({ entry }: { entry: EipEntry }) {

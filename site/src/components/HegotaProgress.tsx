@@ -247,7 +247,7 @@ export default function HegotaProgress() {
       id="hegota-group-e"
       data-hegota-group-e="native-review"
       data-hegota-qualification="schema-2"
-      aria-label="Hegotá A–E development qualification and protocol gates"
+      aria-label="Historical Hegotá A–E prototype qualification and protocol gates"
       className={`report ${styles.report}`}
     >
       <div className={styles.review}>
@@ -273,6 +273,10 @@ export default function HegotaProgress() {
         <Source href={evidenceLink(q.auditRecord)}>A–E audit</Source>
         <Source href={evidenceLink(q.testingGuide)}>Reproduce the tests</Source>
       </div>
+      <p className="my-4 text-sm text-eth-dim">
+        These historical prototype results cover Frame and FOCIL profiles at {q.testedRevision.slice(0, 8)}.
+        Core developers declined FOCIL for Hegotá on 10 December 2026. The tests predate the 21 December Frame draft.
+      </p>
       <div className={styles.overview}>
         <Coverage />
         <ReleaseGates />

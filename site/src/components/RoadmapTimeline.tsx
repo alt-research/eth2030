@@ -5,6 +5,7 @@ import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
 import type { roadmapStages, roadmapProgress } from '@/lib/roadmap';
+import { hegotaSources } from '@/data/eips';
 import { STRAWMAP_URL } from '@/lib/constants';
 import styles from './RoadmapTimeline.module.css';
 
@@ -27,7 +28,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
           <li key={stage.id}>
             <Link
               href={`/roadmap/#fork-${stage.id}`}
-              data-scope={stage.id === 'glamsterdam' ? 'official-core' : 'project-planning'}
+              data-scope={stage.id === 'glamsterdam' ? 'official-core' : stage.id === 'hegota' ? 'scheduled' : 'project-planning'}
               data-phase={stage.id}
             >
               <b>
@@ -45,7 +46,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
                   aria-label={
                     completePercentage === null
                       ? 'No mapped tracker entries'
-                      : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : 'mapped tracker entries'} labelled complete`
+                      : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : stage.id === 'hegota' ? 'scheduled items' : 'mapped tracker entries'} labelled complete`
                   }
                 >
                   {completePercentage === null ? '—' : `${completePercentage}%`}
@@ -59,8 +60,8 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
         ))}
       </ol>
       <p className={styles.key}>
-        Entries labelled Complete in ETH2030. Glamsterdam follows EIP-7773. Later upgrades are project
-        estimates.
+        Entries labelled Complete in ETH2030. Glamsterdam follows EIP-7773. Hegotá counts items scheduled by {hegotaSources.execution.date}.
+        Later upgrades use project estimates.
       </p>
       <details className={`disclosure ${styles.reports}`}>
         <summary>
@@ -70,7 +71,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
         <div className={styles.references}>
           <p className="copy">
             Progress counts reviewed implementation labels. Later stages use the November 2, 2026 EF
-            Strawmap and exclude unmapped nodes. I*–L* are placeholders.{' '}
+            Strawmap and exclude unmapped nodes. J*–L* are placeholders.{' '}
             <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
               EF Strawmap&nbsp;<LinkArrow />
             </a>
@@ -81,7 +82,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
           <OfficialGlamsterdamScope />
         </details>
         <details className="disclosure">
-          <summary>Hegotá private devnets and release gates</summary>
+          <summary>Historical Hegotá prototypes and release gates</summary>
           <HegotaProgress />
         </details>
         <details className="disclosure">

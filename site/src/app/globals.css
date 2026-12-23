@@ -123,7 +123,7 @@ a.underline, .copy a { color:var(--result); text-decoration:underline; text-deco
 .results li[aria-selected=true] { background:var(--panel); box-shadow:inset 3px 0 var(--result); color:var(--result) }
 .results .none { display:block; cursor:default }
 .res-t { display:grid; gap:.2rem; line-height:1.4; overflow-wrap:anywhere }
-.res-t small { display:flex; align-items:center; gap:.55rem; color:var(--fg-2) }
+.res-t small { display:flex; flex-wrap:wrap; align-items:center; gap:.15rem .65rem; color:var(--fg-2) }
 .layer-label {
   padding:.14rem .4rem;
   background:color-mix(in srgb,var(--fg) 10%,transparent);

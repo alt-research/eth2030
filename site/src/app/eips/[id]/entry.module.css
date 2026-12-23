@@ -20,7 +20,7 @@ main.entry { margin-top:0 }
 .identifier { display:flex; align-items:center; gap:.7em; font:700 clamp(.95rem,1.55cqi,1.15rem)/1.25 var(--mono); text-transform:uppercase; letter-spacing:.025em }
 .identifier::before { content:''; width:.73em; height:.73em; background:currentColor }
 .identifier small { font-size:.79em; padding-left:.85em; border-left:1px solid currentColor }
-.title { display:block; margin:.85cqi 0 0 -.15cqi; font:700 6.25cqi/.99 var(--display); letter-spacing:-.025em; text-wrap:balance }
+.title { overflow-wrap:anywhere; display:block; margin:.85cqi 0 0 -.15cqi; font:700 6.25cqi/.99 var(--display); letter-spacing:-.025em; text-wrap:balance }
 .title[data-long=true] { font-size:5.3cqi }
 .banner p { margin-top:1.2cqi; font-size:clamp(.98rem,1.56cqi,1.125rem); line-height:1.4; font-weight:500; text-wrap:pretty; max-width:66ch }
 .art { position:absolute; right:-1%; height:100%; width:auto; max-width:34%; pointer-events:none }

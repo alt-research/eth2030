@@ -289,8 +289,12 @@ for (const item of remaining.items) {
   }
 }
 const stages = ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l', 'longer'];
-const remappedFork = entry => entry.id === 'feature-leanvm-pq-proofs' ? 'i' : entry.id === 'feature-ethp2p-unification' ? 'l' : entry.fork;
-const inDisplayedScope = entry => entry.number !== null && officialScope.scheduledCore.includes(entry.number) || entry.strawmap && remappedFork(entry) !== 'glamsterdam' && remappedFork(entry) !== 'longer' && stages.includes(remappedFork(entry)) || officialScope.laterProofEntries.includes(entry.id);
+const hegotaNumbers = [7851, 8015, 8141, 8151, 8163, 8365, 8483];
+const inDisplayedScope = entry => {
+  if (entry.fork === 'glamsterdam') return officialScope.scheduledCore.includes(entry.number);
+  if (entry.fork === 'hegota' || entry.fork === 'longer') return true;
+  return stages.includes(entry.fork) && entry.strawmap;
+};
 const pending = EIPS.filter(entry => inDisplayedScope(entry) && entry.status !== 'complete');
 const glamsterdamMapped = EIPS.filter(entry => entry.number !== null && officialScope.scheduledCore.includes(entry.number));
 const sourceSnapshot = readFileSync(new URL('../../docs/reviews/official-roadmap-scope-20261124/EIP_7773_SOURCE.md', import.meta.url), 'utf8');
@@ -343,15 +347,15 @@ for (const id of officialScope.laterProofEntries) {
 const renderedPending = [...roadmap.matchAll(/data-pending-entry="([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(renderedPending.sort(), pending.map(entry => entry.id).sort(), 'Remaining view omits or duplicates historical non-complete entries');
 for (const phase of stages) {
-  const count = pending.filter(entry => phase === 'glamsterdam' ? entry.number !== null && officialScope.scheduledCore.includes(entry.number) : remappedFork(entry) === phase).length;
+  const count = pending.filter(entry => phase === 'glamsterdam' ? entry.number !== null && officialScope.scheduledCore.includes(entry.number) : entry.fork === phase).length;
   assert.ok(roadmap.includes(`data-pending-phase="${phase}" data-pending-count="${count}"`));
   assert.match(roadmap, new RegExp(`<button[^>]*popovertarget="pending-${phase}"`, 'i'));
   assert.match(roadmap, new RegExp(`id="pending-${phase}" popover="auto"`));
 }
 const planned = pending.filter(entry => entry.status === 'planned');
-assert.deepEqual([...remaining.plannedOnly].sort(), planned.map(entry => entry.id).sort());
+const plannedLinks = [...roadmap.matchAll(/data-planned-work="([^"]+)"/g)].map(match => match[1]);
+assert.deepEqual(plannedLinks.sort(), planned.map(entry => entry.id).sort());
 assert.ok(planned.every(entry => entry.implementation.length === 0 && entry.tests.length === 0), 'Planned-only explanation needs a fresh source review');
-for (const id of remaining.plannedOnly) assert.ok(roadmap.includes(`data-planned-work="${id}"`));
 assert.match(roadmap, /canonical Ethereum STF guest/);
 assert.match(roadmap, /real RV32IM program-execution receipts/);
 assert.match(roadmap, /Native rollup transition\/withdrawal helpers use simulated hash conditions/);
@@ -460,7 +464,7 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const homeCard = homepageRoadmap.match(new RegExp(`<a[^>]*data-phase="${fork}"[^>]*>(.*?)</a>`, 's'))?.[1];
   const detailCard = roadmap.match(new RegExp(`<article[^>]*id="fork-${fork}"[^>]*>(.*?)</article>`, 's'))?.[1];
   assert.ok(homeCard && detailCard, `Missing rendered cards for ${fork}`);
-  const entries = fork === 'glamsterdam' ? glamsterdamMapped : EIPS.filter(e => remappedFork(e) === fork && e.strawmap);
+  const entries = fork === 'glamsterdam' ? glamsterdamMapped : EIPS.filter(e => e.fork === fork && inDisplayedScope(e));
   const disclosure = roadmap.match(new RegExp(`<details([^>]*)><summary>((?:(?!</summary>).)*)</summary><article id="fork-${fork}"`, 's'));
   assert.ok(disclosure, `Missing disclosure for ${fork}`);
   assert.doesNotMatch(disclosure[1], /\bopen\b/, `${fork} should start collapsed`);
@@ -474,8 +478,17 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.equal(new Set(previews).size, previews.length, `Repeated upgrade highlight for ${fork}`);
   assert.ok(previews.every(id => detailLinks.includes(id)), `Highlight outside the scope of ${fork}`);
   if (fork === 'hegota') {
-    assert.deepEqual(previews, ['eip-8141', 'feature-pq-registrations']);
-    assert.match(detailSummary, /Frame transactions and post-quantum key registration for validators and builders/);
+    assert.deepEqual(previews, ['eip-8141', 'eip-8483']);
+    assert.deepEqual(detailLinks, hegotaNumbers.map(n => `eip-${n}`));
+    assert.doesNotMatch(detailCard, /FOCIL|quick slots|Lean 4|Tentative map/i);
+    assert.match(detailCard, /17 December 2026/);
+    assert.match(detailCard, /Informational/);
+    const remainingGroup = roadmap.split('id="pending-hegota"')[1].split('</ul>')[0];
+    const remainingIds = [...remainingGroup.matchAll(/data-pending-entry="([^"]+)"/g)].map(m => m[1]);
+    assert.deepEqual(remainingIds.sort(), detailLinks);
+    const research = roadmap.split('id="fork-longer"')[1].split('</details>')[0];
+    assert.ok(research.includes('href="/eips/eip-7805/"'));
+    assert.match(detailSummary, /Frame transactions, post-quantum account migration, and validator and builder key registration/);
     assert.doesNotMatch(detailSummary, /FOCIL|inclusion lists|quick slots|six-second|6-sec/i);
     assert.match(highlights, />Frame transactions<\/strong>/);
     assert.match(highlights, />cross<\/span><strong>Post-quantum key registration<\/strong>/);
@@ -488,7 +501,7 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
   const summaryText = detailSummary.replace(/<[^>]+>/g, '');
-  const scope = fork === 'glamsterdam' ? 'Official EIP-7773 scope' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
+  const scope = fork === 'glamsterdam' ? 'Official EIP-7773 scope' : fork === 'hegota' ? `${entries.length} scheduled` : `Est. ${forkByName[fork].year.replace('-', '–')}`;
   assert.ok(summaryText.includes(scope), `Missing upgrade scope or estimated year for ${fork}`);
   assert.ok(summaryText.includes(`${fraction} Complete`), `Missing roadmap completed/total count for ${fork}`);
   assert.ok(summaryText.includes(`${open.length} open`), `Incorrect open count for ${fork}`);
@@ -501,7 +514,7 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.equal(homepageWork.includes(`aria-controls="work-${fork}"`), open.length > 0, `Incorrect upgrade filter for ${fork}`);
   const links = [...(workList ?? '').matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
   assert.deepEqual(links, open.map(entry => entry.id), `Homepage open work differs from tracker for ${fork}`);
-  const percentage = html => html.match(/aria-label="(\d+)% of (?:mapped tracker entries|officially scheduled core EIPs) (?:are )?labelled complete"/)?.[1] ?? null;
+  const percentage = html => html.match(/aria-label="(\d+)% of (?:mapped tracker entries|scheduled items|officially scheduled core EIPs) (?:are )?labelled complete"/)?.[1] ?? null;
   assert.notEqual(percentage(homeCard), null, `Missing tracker percentage for ${fork}`);
   assert.equal(percentage(homeCard), percentage(detailSummary), `Homepage/detail percentage mismatch for ${fork}`);
 }
@@ -535,6 +548,23 @@ for (const [index, entry] of detailOrder.entries()) {
     if (pr) assert.ok(links.has(`${GITHUB_URL}/pull/${pr}`), `Missing review #${pr} on ${entry.id}`);
   }
   if (entry.specUrl) assert.ok(links.has(entry.specUrl));
+  if (entry.legacyId) {
+    const legacy = readFileSync(new URL(`../out/eips/${entry.legacyId}/index.html`, import.meta.url), 'utf8');
+    assert.ok(legacy.includes(`rel="canonical" href="${SITE_URL}eips/${entry.id}/"`));
+    assert.equal(legacy.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1], main, entry.legacyId);
+  }
+  if (entry.fork === 'hegota') {
+    assert.ok(links.has('/roadmap/#fork-hegota'));
+    assert.match(main, /Scheduled for Hegotá/);
+    const more = main.split('More in Hegotá')[1].split('</section>')[0];
+    const related = [...more.matchAll(/href="\/eips\/eip-(\d+)\/"/g)].map(m => Number(m[1]));
+    assert.deepEqual(related.sort(), hegotaNumbers.filter(n => n !== entry.number));
+  }
+  if (entry.number === 7805) {
+    assert.ok(links.has('/roadmap/#fork-longer'));
+    assert.match(main.replaceAll('<!-- -->', ''), /Declined for Hegotá on 10 December 2026/);
+    assert.doesNotMatch(main, /Headliner|Scheduled for Hegotá|Hegotá Core/);
+  }
   if (officialScope.scheduledCore.includes(entry.number)) assert.ok(links.has('/roadmap/#fork-glamsterdam'));
   for (const file of [...entry.implementation, ...entry.tests]) {
     assert.ok(main.includes(fileRole(file)), `Missing role for ${file} on ${entry.id}`);
@@ -584,8 +614,12 @@ for (const [id, claim] of [
 const authPage = readFileSync(new URL('../out/eips/eip-7702/index.html', import.meta.url), 'utf8');
 assert.doesNotMatch(authPage, /auth.chain_id validation|s ≤ secp256k1n/);
 
+for (const html of [home, roadmap, tracker]) {
+  assert.match(html, /Izar/);
+  assert.doesNotMatch(html, /I\*|The next foundations/);
+}
 const framePage = readFileSync(new URL('../out/eips/eip-8141/index.html', import.meta.url), 'utf8');
-for (const claim of ['scalar nonce', 'DEPLOY / VERIFY / SENDER', 'cross-frame refills', 'delayed withdrawals', 'synchronized EL', 'Dora production epoch/receipt']) {
+for (const claim of ['SHAKE256', '6,772-byte', 'HASCLAIM', '19ca3abf', 'scalar nonce', 'DEPLOY / VERIFY / SENDER', 'cross-frame refills', 'delayed withdrawals', 'synchronized EL', 'Dora production epoch/receipt']) {
   assert.ok(framePage.includes(claim), `Missing scoped Frame evidence: ${claim}`);
 }
 assert.doesNotMatch(framePage, /2D nonces|TXPARAMLOAD \/ TXPARAMSIZE \/ TXPARAMCOPY|core\/eips\/frame_execution/);

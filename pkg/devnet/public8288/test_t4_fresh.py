@@ -116,3 +116,24 @@ class FreshTests(unittest.TestCase):
         self.assertEqual(fresh.compare(old, tiled)["candidate"]["warm"]["root_s"], 1)
         with self.assertRaises(ValueError):
             fresh.compare(old, dict(tiled, pack_root=False))
+
+    def test_batch_release_and_dispatch(self):
+        import t4_batch
+        old, new = self.pair()
+        new.update(kernel_worker=t4_batch.DUAL, pack_root=True, fleet_sha256=fresh.OFFSET_FLEET,
+                   offset_ms=300, precheck=2, host_plan=vars(matrix.HostPlan(16, 0, "shared")), batch="shared")
+        new["inventory"]["registry"] = t4_batch.DUAL_REGISTRY
+        for row in new["samples"]:
+            row.update(root_device=0, root_call_s=0.75)
+        new["batch_cards"] = [
+            dict(processes=1, lanes=2, leaf=36, root=9 if i == 0 else 0, builds=5, same=85,
+                 shared=135 if i == 0 else 90) for i in range(4)
+        ]
+        self.assertEqual(fresh.compare(old, new)["candidate"]["warm"]["return_s"], 2)
+        with self.assertRaises(ValueError):
+            fresh.compare(old, dict(new, batch="tables"))
+        with self.assertRaises(ValueError):
+            fresh.compare(old, dict(new, batch_cards=new["batch_cards"][::-1]))
+        new["inventory"]["registry"] = t4_batch.WIDE_REGISTRY
+        with self.assertRaises(ValueError):
+            fresh.compare(old, new)

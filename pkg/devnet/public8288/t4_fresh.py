@@ -62,8 +62,19 @@ def compare(control, candidate):
     import t4_matrix
     import t4_policy
 
+    import t4_batch
+    batch = candidate["kernel_worker"] == t4_batch.DUAL
+    if batch:
+        t4_batch.check(candidate.get("batch"), candidate.get("batch_cards", []))
+        for device, card in enumerate(candidate["batch_cards"]):
+            leaves = sum(l["device"] == device for row in candidate["samples"] for l in row["leaves"])
+            roots = sum(row.get("root_device") == device for row in candidate["samples"])
+            if (leaves, roots) != (card["leaf"], card["root"]):
+                raise ValueError("worker counters disagree with dispatch")
+    elif "batch" in candidate or "batch_cards" in candidate:
+        raise ValueError("unqualified batch mode")
     tiles = candidate["kernel_worker"] == TILES
-    recursion = tiles or candidate["kernel_worker"] == RECURSION
+    recursion = batch or tiles or candidate["kernel_worker"] == RECURSION
     if (candidate.get("pack_root", False) is not recursion or control.get("pack_root", False) is not False
             or (recursion and candidate.get("offset_ms") != 300)):
         raise ValueError("wrong root packing configuration")
@@ -89,6 +100,8 @@ def compare(control, candidate):
     variant = (candidate, PIPELINE_REGISTRY, PIPELINE) if pipeline else (candidate, REGISTRY, REVISION)
     if recursion:
         variant = (candidate, TILES_REGISTRY, TILES) if tiles else (candidate, RECURSION_REGISTRY, RECURSION)
+    if batch:
+        variant = (candidate, t4_batch.DUAL_REGISTRY, t4_batch.DUAL)
     for run, registry, revision in ((control, CONTROL, t4_matrix.CANDIDATE), variant):
         rows = run["samples"]
         if (run["kernel_worker"] != revision or run["inventory"]["registry"] != registry

@@ -1,5 +1,6 @@
 """Private LPW1 timeline. Profile directly spawned children separately from service latency."""
 import argparse
+import t4_batch
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import json
@@ -9,6 +10,7 @@ import re
 import secrets
 import struct
 import time
+from tempfile import TemporaryDirectory
 
 import t4_matrix as matrix
 import t4_policy
@@ -92,11 +94,11 @@ def trial(pool, workers, data, verify, reference, offset_ms=0):
     return report
 
 
-def peer_links():
+def peer_links(paired=False):
     # Match one lane with the opposite lane of the neighbouring T4.
     # All sockets belong to this one local trial.
-    names = [secrets.token_hex(16) for _ in range(8)]
-    return [(name, names[index ^ 3]) for index, name in enumerate(names)]
+    names = [secrets.token_hex(16) for _ in range(4 if paired else 8)]
+    return [(name, names[index ^ (1 if paired else 3)]) for index, name in enumerate(names)]
 
 
 def peer_counts(mode, reports, workers, wide=False):
@@ -136,17 +138,24 @@ def main():
     p.add_argument("--checks", type=int, choices=range(1, 17), default=8)
     p.add_argument("--offset-ms", type=int, choices=range(501), default=0)
     p.add_argument("--pack", choices=("auto", "0", "1"), default="auto")
+    p.add_argument("--fresh-pairs", nargs=2, type=Path, metavar=("CORPUS","CONTROL"),
+                   help="eight disjoint full batches with shared contexts, then the P1 reference")
     p.add_argument("--peer", choices=("PCS", "GKR"))
     p.add_argument("--wide-pcs", action="store_true")
     p.add_argument("--pack-root", action="store_true")
     args = p.parse_args()
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
-    if args.pack_root or args.peer:
-        require(args.registry in (t4_fresh.RECURSION_REGISTRY, t4_fresh.TILES_REGISTRY),
+    paired = bool(args.fresh_pairs)
+    if paired:
+        require(args.registry == t4_batch.DUAL_REGISTRY and args.pack_root and args.rounds == 9
+                and args.checks == 16 and args.threads == 0 and args.peer in (None, "PCS"),
+                "expected the paired worker and nine trials")
+    elif args.pack_root or args.peer:
+        require(args.registry in (t4_fresh.RECURSION_REGISTRY, t4_fresh.TILES_REGISTRY, t4_batch.WIDE_REGISTRY),
                 "worker lacks peer or packing support")
-    require(not args.wide_pcs or args.registry == t4_fresh.TILES_REGISTRY, "worker lacks wide split")
-    links = peer_links() if args.peer else []
+    require(paired or not args.wide_pcs or args.registry in (t4_fresh.TILES_REGISTRY, t4_batch.WIDE_REGISTRY), "worker lacks wide split")
+    links = peer_links(paired) if args.peer else []
     devices = matrix.host()
     root = args.target/"protocols-v6-policy"
     cpu = args.target/"protocols/6/cpu/profile-prover"
@@ -158,41 +167,60 @@ def main():
             and matrix.fingerprint(worker) == meta["files"]["profile-prover"], "changed worker")
     data = (args.home/"records/5718/batch-4096").read_bytes()
     reference = t4_policy.reference()
+    inputs = [data]*args.rounds
+    if paired:
+        corpus, control = args.fresh_pairs
+        inputs = [*t4_fresh.batches(corpus), data]
+        expected = t4_batch.reference(control, inputs, devices)
     plan = matrix.HostPlan(args.checks, args.threads, "shared")
     with ExitStack() as stack:
         stage_logs = []
+        if paired:
+            tmp = stack.enter_context(TemporaryDirectory())
         require(not args.output.exists() and not args.output.with_suffix(".log").exists(), "use fresh output")
         verify = stack.enter_context(matrix.resident(cpu, "6"))
+        hello = f"LPW1 6 {GUESTS['6']} 36 36 5646 16 cuda leanSPHINCS rate=2 CHK3,VFY3,AGG3\n"
         workers = []
         for d in range(4):
             for lane in range(2):
                 with matrix.bind(d, 2, args.pack, False, plan):
                     log = stack.enter_context(args.output.with_suffix(f".gpu{d}.{lane}.log").open("x+"))
                     stage_logs.append(log)
+                    if paired:
+                        t4_batch.configure("shared", tmp, d)
                     env = dict(os.environ, LEANVM_TIER="base", LEANVM_GPU="1", T4_PHASES="1")
+                    if paired:
+                        env.pop("T4_PHASES")
+                        env["T4_PRECHECK"] = "2"
                     env["T4_PACK_ROOT"] = str(int(args.pack_root))
                     env["T4_WIDE_PCS"] = str(int(args.wide_pcs))
                     if args.peer:
                         env["LEANVM_GPU_REPORT"] = "1"
-                        env[f"LEANVM_GPU_{args.peer}_PEER"] = ",".join(links[2*d + lane])
+                        env[f"LEANVM_GPU_{args.peer}_PEER"] = ",".join(links[d if paired else 2*d + lane])
                     proc = stack.enter_context(subprocess.Popen([worker, "serve"], env=env, stdin=subprocess.PIPE,
                                                                 stdout=subprocess.PIPE, stderr=log))
                     stack.callback(proc.terminate)
                 workers.append(dict(proc=proc, seq=0, gpu=d, lane=lane))
-        hello = f"LPW1 6 {GUESTS['6']} 36 36 5646 16 cuda leanSPHINCS rate=2 CHK3,VFY3,AGG3\n"
-        for w in workers:
-            require(w["proc"].stdout.readline(256) == hello.encode(), "wrong worker")
+                if paired:
+                    # Finish binding the owner before starting the proxy.
+                    require(proc.stdout.readline(256) == hello.encode(), "wrong worker")
+        if not paired:
+            for w in workers:
+                require(w["proc"].stdout.readline(256) == hello.encode(), "wrong worker")
         sockets = [Path("/tmp/leanvm-"+name)/"socket" for name, _ in links]
         require(all(s.is_socket() for s in sockets), "peer listener missing")
         pool = stack.enter_context(ThreadPoolExecutor(8))
         samples = []
-        for _ in range(args.rounds):
-            samples.append(trial(pool, workers, data, verify, reference, args.offset_ms))
+        for idx, batch in enumerate(inputs):
+            baseline = expected if paired and idx < 8 else reference
+            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms))
             print(samples[-1]["return_s"], flush=True)
-        for w in workers:
-            w["proc"].stdin.close()
-        for w in workers:
-            require(w["proc"].wait(timeout=10) == 0, "worker exit")
+        # Drain the proxies before closing their context owners.
+        for group in ([workers[1::2], workers[0::2]] if paired else [workers]):
+            for w in group:
+                w["proc"].stdin.close()
+            for w in group:
+                require(w["proc"].wait(timeout=10) == 0, "worker exit")
         # A formatted Rust line can span several writes. Never share a log descriptor across workers.
         with args.output.with_suffix(".log").open("x") as combined:
             for log in stage_logs:
@@ -202,8 +230,17 @@ def main():
     reports = [line for line in args.output.with_suffix(".log").read_text().splitlines()
                if line.startswith("CUDA peer ")]
     counts = peer_counts(args.peer, reports, len(links), args.wide_pcs)
+    extra = {}
+    if paired:
+        logs = [args.output.with_suffix(f".gpu{d}.{i}.log").read_text() for d in range(4) for i in range(2)]
+        extra["batch_cards"] = t4_batch.report("shared", [a+b for a,b in zip(logs[::2],logs[1::2])])
+        for d, card in enumerate(extra["batch_cards"]):
+            leaves = sum(l["gpu"] == d for sample in samples for l in sample["leaves"])
+            require(card["leaf"] == leaves and card["root"] == (9 if d == 3 else 0),
+                    "worker counters disagree with direct dispatch")
+        extra["corpus"] = t4_fresh.USERS
     with args.output.open("x") as f:
-        json.dump(dict(devices=devices, registry=args.registry, samples=samples, pack=args.pack,
+        json.dump(dict(**extra, devices=devices, registry=args.registry, samples=samples, pack=args.pack,
                        peer=args.peer, peer_stats=reports, peer_counts=counts, pack_root=args.pack_root, wide_pcs=args.wide_pcs,
                        threads=args.threads, checks=args.checks, offset_ms=args.offset_ms), f)
 

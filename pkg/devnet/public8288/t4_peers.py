@@ -1,5 +1,6 @@
 """Isolated v6 LPW1 stage replay with a trusted optional helper on another GPU."""
 import argparse
+import t4_batch
 from contextlib import ExitStack
 from hashlib import sha256
 import json
@@ -124,8 +125,8 @@ def main():
     args = p.parse_args()
     devices = host()
     require(args.owner != args.helper and len(set(args.modes)) == len(args.modes), "invalid replay configuration")
-    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY), "unqualified recursion trial")
-    require("wide" not in args.modes or args.registry == TILES_REGISTRY, "worker lacks wide split")
+    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY), "unqualified recursion trial")
+    require("wide" not in args.modes or args.registry in (TILES_REGISTRY, t4_batch.WIDE_REGISTRY), "worker lacks wide split")
     root = args.target/"protocols-v6-policy"
     registry = (root/"cuda-qualified.json").read_bytes()
     cpu = args.target/"protocols/6/cpu/profile-prover"

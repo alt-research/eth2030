@@ -14,6 +14,7 @@ from threading import Event
 import time
 
 import t4_policy
+import t4_batch
 from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
 
 SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
@@ -307,6 +308,11 @@ def exercise(args, api, fleet, lab, root, inputs):
         tls = tmp/"tls"
         subprocess.run(["bash", lab.ROOT/"services/test-identity.sh", tls], check=True, stderr=subprocess.DEVNULL)
         sockets = []
+        batch = getattr(args, "batch", None)
+        if batch:
+            # Drain each pipe until its coordinator and workers have exited.
+            readers = stack.enter_context(ThreadPoolExecutor(4))
+            events = []
         for device in range(4):
             cl = mixed and device == 3
             lanes = 1 if cl else args.lanes
@@ -317,8 +323,12 @@ def exercise(args, api, fleet, lab, root, inputs):
                 if cl:
                     route += ["--silver-worker-sha256", "9="+fingerprint(root/"xmss/9/cuda/xmss-worker")]
                 with bind(device, lanes, "auto" if cl else args.pack, cl, args.plan):
-                    address, _, _ = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
-                                                    workers_per_profile=lanes)
+                    if batch:
+                        t4_batch.configure(batch, tmp, device)
+                    address, _, server = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
+                                                         workers_per_profile=lanes)
+                    if batch:
+                        events.append(readers.submit(server.stderr.read))
             with bind(device, lanes, "auto" if cl else args.pack, cl):
                 sock = lab.relay(stack, tls/"client", tmp/str(device), address)
                 sockets.append(sock)
@@ -384,6 +394,8 @@ def exercise(args, api, fleet, lab, root, inputs):
             stop.set()
             job.result()
             require(silver, "no Silver duty")
+    if batch:
+        args.batch_cards = t4_batch.report(batch, [event.result() for event in events])
     return result, silver
 
 
@@ -429,10 +441,12 @@ def main():
     variants = p.add_mutually_exclusive_group()
     variants.add_argument("--pipeline-worker", type=Path, help="isolated v6 CPU prechecks and adaptive root")
     variants.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
+    p.add_argument("--batch", choices=t4_batch.MODES)
     p.add_argument("--tiles", action="store_true", help="private 224-thread Keccak and bounded NTT worker")
     p.add_argument("--pack-root", action="store_true", help="pinned recursive worker with packed root upload")
     p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
     args = p.parse_args()
+    require(not args.batch or (args.pack_root and not args.tiles), "batch requires the original packed root")
     require(not args.tiles or args.pack_root, "tile trial requires packed root")
     require(not args.pack_root or args.offset_client, "packed root requires offset client")
     require(not args.offset_client or args.pipeline_worker, "offset requires pipeline worker")
@@ -477,6 +491,8 @@ def main():
         kernel = t4_fresh.RECURSION if args.pack_root else t4_fresh.PIPELINE
         if args.tiles:
             kernel = t4_fresh.TILES
+        if args.batch:
+            kernel = t4_batch.DUAL
         snapshot(args.pipeline_worker, kernel)
         root = args.pipeline_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
@@ -486,6 +502,8 @@ def main():
             registry = t4_fresh.RECURSION_REGISTRY if args.pack_root else t4_fresh.PIPELINE_REGISTRY
         if args.tiles:
             registry = t4_fresh.TILES_REGISTRY
+        if args.batch:
+            registry = t4_batch.DUAL_REGISTRY
         require(inventory["registry"] == registry
                 and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):
@@ -531,6 +549,8 @@ def main():
     result, silver, telemetry = observed(args, client, cuda_fleet, lab, root, inputs)
     require(devices == host(), "changed GPU mapping")
     require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")
+    if args.batch:
+        identity.update(batch=args.batch, batch_cards=args.batch_cards)
     summary = dict(**identity, telemetry=telemetry, layout=args.layout, profile=args.profile,
                    resident=args.resident, registered=args.registered, calibration=sources,
                    lanes=args.lanes, packing=args.pack, samples=result, silver=silver)

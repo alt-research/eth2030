@@ -293,6 +293,8 @@ const hegotaNumbers = [7851, 8015, 8141, 8151, 8163, 8365, 8483];
 const inDisplayedScope = entry => {
   if (entry.fork === 'glamsterdam') return officialScope.scheduledCore.includes(entry.number);
   if (entry.fork === 'hegota' || entry.fork === 'longer') return true;
+  if (entry.fork === 'i') return entry.number === 8558;
+  if (entry.number === 8288) return entry.fork === 'j';
   return stages.includes(entry.fork) && entry.strawmap;
 };
 const pending = EIPS.filter(entry => inDisplayedScope(entry) && entry.status !== 'complete');
@@ -480,6 +482,42 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.ok(previews.length >= Math.min(entries.length, 2) && previews.length <= 4, `Unexpected highlight count for ${fork}`);
   assert.equal(new Set(previews).size, previews.length, `Repeated upgrade highlight for ${fork}`);
   assert.ok(previews.every(id => detailLinks.includes(id)), `Highlight outside the scope of ${fork}`);
+  if (fork === 'i') {
+    assert.deepEqual(detailLinks, ['eip-8558']);
+    assert.deepEqual(previews, detailLinks);
+    for (const card of [homeCard, detailSummary, highlights]) {
+      assert.ok(card.includes('Post-Quantum Orbit Consensus (EIP-8558)'));
+    }
+    assert.match(detailSummary, /Switch validator consensus to post-quantum signatures with PQ Orbit/);
+    assert.match(detailSummary.replace(/<[^>]+>/g, ''), /0\/1 Complete/);
+    assert.match(detailSummary, /0% of scheduled items/);
+    assert.match(detailCard, /Consensus layer/);
+    assert.doesNotMatch(detailCard, /Execution layer|Data layer/);
+    for (const block of [highlights, detailCard]) {
+      assert.match(block, /Scheduled for Inclusion/);
+      assert.match(block, /Draft/);
+      assert.match(block, /Planned/);
+    }
+    const orbit = readFileSync(new URL('../out/eips/eip-8558/index.html', import.meta.url), 'utf8').split('</main>')[0];
+    assert.ok(orbit.includes('href="/roadmap/#fork-i"'));
+    assert.match(orbit, /Scheduled for Inclusion/);
+    assert.match(orbit, /Upstream EIP<\/span><b>Draft/);
+    assert.match(orbit, /no recorded PQ Orbit implementation or tests/);
+    for (const block of [detailCard, orbit]) {
+      for (const term of ['ACDC #194', 'EIPS/eip-8558', 'pull/6044', 'mainnet activation epoch', 'TBD',
+        'leanXMSS', 'Heze', '1,000 epochs', '8,192 ETH', '0x00', 'pull/6039', 'GossipSub', 'voluntary exits', 'sweep threshold']) {
+        assert.ok(block.includes(term), `Missing Izar transition evidence for ${term}`);
+      }
+    }
+  }
+  if (fork === 'j') {
+    assert.ok(previews.includes('eip-8288'));
+    assert.match(highlights, /EIP-8288 transaction aggregation/);
+    assert.match(highlights.replaceAll('<!-- -->', ''), /J\* candidate pending leanVM readiness/);
+    assert.match(detailCard, /J\* candidate pending leanVM readiness/);
+    assert.match(detailCard, /August 2027 is a planning estimate/);
+    assert.doesNotMatch(detailCard, /Scheduled for Inclusion/);
+  }
   if (fork === 'hegota') {
     assert.deepEqual(previews, ['eip-8141', 'eip-8483']);
     assert.deepEqual(detailLinks, hegotaNumbers.map(n => `eip-${n}`));
@@ -504,7 +542,7 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
   const summaryText = detailSummary.replace(/<[^>]+>/g, '');
-  const scope = fork === 'glamsterdam' ? 'Official EIP-7773 scope' : fork === 'hegota' ? `${entries.length} scheduled` : `Est. ${forkByName[fork].year.replace('-', '–')}`;
+  const scope = fork === 'glamsterdam' ? 'Official EIP-7773 scope' : ['hegota', 'i'].includes(fork) ? `${entries.length} scheduled` : `Est. ${forkByName[fork].year.replace('-', '–')}`;
   assert.ok(summaryText.includes(scope), `Missing upgrade scope or estimated year for ${fork}`);
   assert.ok(summaryText.includes(`${fraction} Complete`), `Missing roadmap completed/total count for ${fork}`);
   assert.ok(summaryText.includes(`${open.length} open`), `Incorrect open count for ${fork}`);
@@ -527,9 +565,14 @@ const trackerRows = new Map(
   [...tracker.matchAll(/<a\b[^>]*href="\/eips\/([^"/?#]+)\/"[^>]*>(.*?)<\/a>/gs)]
     .map(([, id, body]) => [id, body]),
 );
+const izarRow = trackerRows.get('eip-8558');
+for (const label of ['Post-Quantum Orbit Consensus', 'Headliner', 'Scheduled for Inclusion', 'Draft', 'Planned']) {
+  assert.ok(izarRow.includes(label), `Missing Izar tracker label ${label}`);
+}
 const auditedResearch = EIPS.filter((entry) =>
-  (['i', 'j', 'k', 'l'].includes(entry.fork) && entry.strawmap) ||
-  ['feature-lean-sphincs-pq-transactions', 'feature-leanvm-pq-proofs'].includes(entry.id),
+  (['j', 'k', 'l'].includes(entry.fork) && entry.strawmap) ||
+  ['feature-lean-sphincs-pq-transactions', 'feature-leanvm-pq-proofs', 'feature-leanxmss-pq-attestations',
+    'feature-leanda-pq-sampling', 'feature-leanpcs-frames'].includes(entry.id),
 );
 assert.equal(glamsterdamMapped.length + auditedResearch.length, 44);
 const detailOrder = entriesByFork().flatMap(group => group.entries);
@@ -573,7 +616,12 @@ for (const [index, entry] of detailOrder.entries()) {
     assert.match(main.replaceAll('<!-- -->', ''), /Declined for Hegotá on 10 December 2026/);
     assert.doesNotMatch(main, /Headliner|Scheduled for Hegotá|Hegotá Core/);
   }
-  if (glamsterdamMapped.includes(entry) || auditedResearch.includes(entry)) {
+  if (entry.number === 8288) {
+    assert.ok(links.has('/roadmap/#fork-j'));
+    assert.match(main, /J\* candidate pending leanVM readiness/);
+    assert.doesNotMatch(main, /Scheduled for Inclusion/);
+  }
+  if (glamsterdamMapped.includes(entry) || auditedResearch.includes(entry) || entry.number === 8288) {
     const core = glamsterdamMapped.includes(entry);
     const content = main.replaceAll('<!-- -->', '');
     assert.ok(links.has(`/roadmap/#fork-${entry.fork}`), entry.id);
@@ -585,12 +633,13 @@ for (const [index, entry] of detailOrder.entries()) {
       assert.match(content, new RegExp(`Upstream EIP</span><b>${status}</b>`));
     }
     if (!core) {
-      assert.ok(content.includes('14 December 2026') && content.includes(entry.summary), entry.id);
+      if (entry.number !== 8288) assert.ok(content.includes('14 December 2026'), entry.id);
+      assert.ok(content.includes(entry.summary), entry.id);
       for (const n of entry.relatedEips ?? []) assert.ok(links.has(`https://eips.ethereum.org/EIPS/eip-${n}`));
       assert.doesNotMatch(content, /Headliner|ahead of the strawmap slot|Spec completeness estimate/i);
     }
     if (entry.fork !== 'longer') {
-      const group = core ? glamsterdamMapped : auditedResearch.filter((e) => e.fork === entry.fork);
+      const group = core ? glamsterdamMapped : EIPS.filter((e) => e.fork === entry.fork && inDisplayedScope(e));
       const more = content.split(`More in ${forkByName[entry.fork].name}`)[1]?.split('</section>')[0];
       assert.ok(more, entry.id);
       const ids = [...more.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);

@@ -6,9 +6,9 @@ import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
-import { EIPS, forkByName, hegotaSources } from '@/data/eips';
+import { EIPS, forkByName } from '@/data/eips';
 import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
-import { roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
+import { roadmapProgress, roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
 import { THEME_INIT } from '@/lib/theme';
 import './globals.css';
 
@@ -67,8 +67,8 @@ function searchIndex(): SearchItem[] {
     ...roadmapStages.map((stage) => ({
       kind: 'Page' as const,
       title: stage.name,
-      sub: stage.id === 'hegota'
-        ? `${EIPS.filter((entry) => entry.fork === stage.id).length} scheduled as of ${hegotaSources.execution.date}`
+      sub: stage.scheduledOn
+        ? `${roadmapProgress(stage.id).entries.length} scheduled as of ${stage.scheduledOn}`
         : stage.description,
       href: `/roadmap/#fork-${stage.id}`,
     })),
@@ -78,7 +78,9 @@ function searchIndex(): SearchItem[] {
       title: e.number ? `EIP-${e.number}: ${e.title}` : e.title,
       layer: e.layer,
       group: e.era ?? forkByName[e.fork].name,
-      sub: `${roadmapStatusNames[e.status]} in ETH2030`,
+      sub: e.placement
+        ? `${e.placement}. ${e.specStatus} spec. ${roadmapStatusNames[e.status]} in ETH2030.`
+        : `${roadmapStatusNames[e.status]} in ETH2030`,
       legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
       href: `/eips/${e.id}/`,
       keys: [e.number, ...searchAliases(e)].filter(Boolean).join(' '),

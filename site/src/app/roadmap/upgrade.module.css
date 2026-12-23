@@ -91,7 +91,9 @@
   padding:0 var(--inset) 1.15rem var(--rail);
 }
 .upgrade[open] + .highlights { display:none }
+.highlights[data-size="1"] { grid-template-columns:1fr }
 .highlights li { container-type:inline-size }
+.highlights small, .name small { margin-top:.18rem; font-size:.82rem; font-weight:400; color:var(--fg-2) }
 .highlights a {
   display:flex;
   align-items:center;
@@ -209,6 +211,11 @@
 @media (max-width:709px) {
   .highlights:not([data-size="4"]) { grid-template-columns:1fr; gap:2px }
   .highlights:not([data-size="4"]) a { display:flex }
+  .highlights:is([data-highlights="i"],[data-highlights="j"]) a { display:grid; grid-template-columns:auto 1fr auto auto }
+  .highlights:is([data-highlights="i"],[data-highlights="j"]) strong { grid-area:1/1/2/4 }
+  .highlights:is([data-highlights="i"],[data-highlights="j"]) .state { grid-area:2/3/3/5 }
+  .highlights:is([data-highlights="i"],[data-highlights="j"]) .code { grid-area:2/1 }
+  .highlights:is([data-highlights="i"],[data-highlights="j"]) :global(.link-arrow) { grid-area:1/4 }
   .highlights:not([data-size="4"]) .number { display:none }
 }
 @media (max-width:600px) {

@@ -55,7 +55,8 @@ export interface EipEntry {
   id: string;
   /** Keep previous feature URLs working when a proposal gets a numbered page. */
   legacyId?: string;
-  /** Source for scheduling or declining this proposal in the December review. */
+  /** Fork decisions and research candidates are independent of the local implementation label. */
+  placement?: 'Scheduled for Inclusion' | 'J* candidate';
   hegotaSource?: keyof typeof hegotaSources;
   informational?: boolean;
   specSummary?: string;
@@ -110,6 +111,25 @@ export const hegotaSources = {
   execution: { label: 'ACDE #251', date: '17 December 2026', url: `${meetings}/acde/2026-12-17_251/tldr.json` },
 };
 export const decemberUpdate = `${meetings}/acdc/2026-12-22_194/tldr.json`;
+export const izarDecision = { label: 'ACDC #194', date: '22 December 2026', url: decemberUpdate };
+export const pqPlan = 'https://pq.ethereum.org/plan/';
+export const pqOrbit = {
+  id: 'eip-8558',
+  number: 8558,
+  title: 'Post-Quantum Orbit Consensus',
+  layer: 'CL',
+  fork: 'i',
+  category: 'Izar headliner',
+  placement: 'Scheduled for Inclusion',
+  status: 'planned',
+  specStatus: 'Draft',
+  specUrl: 'https://eips.ethereum.org/EIPS/eip-8558',
+  searchTerms: ['PQ Orbit', 'leanXMSS'],
+  implementation: [],
+  tests: [],
+  summary: 'ETH2030 has no recorded PQ Orbit implementation or tests. The existing registration and attestation prototypes do not verify the Izar transition.',
+} satisfies EipEntry;
+
 export const reviewedSpecs = 'https://github.com/ethereum/EIPs/blob/19ca3abf6cd6c1ded15cc53ac2dfc9f414987ab0/EIPS';
 
 export const FORKS: ForkInfo[] = [
@@ -140,8 +160,8 @@ export const FORKS: ForkInfo[] = [
   {
     id: 'i',
     name: 'Izar',
-    year: 'late 2027',
-    headliners: [{ layer: 'CL', item: 'Post-quantum Orbit consensus' }],
+    year: 'Mainnet epoch TBD',
+    headliners: [{ layer: pqOrbit.layer, item: pqOrbit.title }],
   },
   {
     id: 'j',
@@ -1064,8 +1084,10 @@ export const EIPS: EipEntry[] = [
     number: 8288,
     title: 'In-mempool signature and proof aggregation',
     layer: 'EL',
-    fork: 'longer',
-    category: 'Long-term research',
+    fork: 'j',
+    category: 'J* research',
+    placement: 'J* candidate',
+    searchTerms: ['Transaction aggregation', 'leanSPHINCS aggregation'],
     status: 'partial',
     specUrl: spec(8288),
     specStatus: 'Draft',
@@ -1089,7 +1111,9 @@ export const EIPS: EipEntry[] = [
     summary: 'Later optional-proof proposal. Not scheduled in EIP-7773 and not assigned here to an official future fork. Existing witness and real RV32IM proof work does not establish a complete Ethereum STF guest.',
   },
 
-  // Research and tracker entries from Izar through L*. Group by fork, not source order.
+  pqOrbit,
+
+  // Research and historical tracker entries.
   {
     id: 'eip-7999',
     number: 7999,
@@ -1125,8 +1149,8 @@ export const EIPS: EipEntry[] = [
     number: 7885,
     title: 'NTT Precompile (lattice crypto & STARKs)',
     layer: 'EL',
-    fork: 'i',
-    category: 'Izar Core',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'complete',
     completeness: 70,
     priority: 'P2',
@@ -1179,8 +1203,8 @@ export const EIPS: EipEntry[] = [
     number: 7932,
     title: 'PQ Algorithm Registry',
     layer: 'cross',
-    fork: 'i',
-    category: 'Izar PQC Suite',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'referenced',
     specUrl: spec(7932),
     specStatus: 'Draft',
@@ -1192,8 +1216,8 @@ export const EIPS: EipEntry[] = [
     number: 8051,
     title: 'PQ Signature Gas Costs',
     layer: 'cross',
-    fork: 'i',
-    category: 'Izar PQC Suite',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'referenced',
     specUrl: spec(8051),
     specStatus: 'Draft',
@@ -1229,8 +1253,9 @@ export const EIPS: EipEntry[] = [
     number: 7251,
     title: 'Increase MAX_EFFECTIVE_BALANCE (2048 ETH)',
     layer: 'CL',
-    fork: 'i',
-    category: 'Izar Core',
+    fork: 'pre',
+    category: 'Pre-Glamsterdam',
+    era: 'Pectra',
     status: 'complete',
     completeness: 90,
     priority: 'P2',
@@ -1258,8 +1283,9 @@ export const EIPS: EipEntry[] = [
     number: 7549,
     title: 'Attestation Committee Index',
     layer: 'CL',
-    fork: 'i',
-    category: 'Izar Core',
+    fork: 'pre',
+    category: 'Pre-Glamsterdam',
+    era: 'Pectra',
     status: 'complete',
     specUrl: spec(7549),
     specStatus: 'Final',
@@ -1271,8 +1297,8 @@ export const EIPS: EipEntry[] = [
     number: 4762,
     title: 'Verkle Gas Cost Changes',
     layer: 'EL',
-    fork: 'i',
-    category: 'Izar Core',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'complete',
     specUrl: spec(4762),
     specStatus: 'Draft',
@@ -1326,8 +1352,8 @@ export const EIPS: EipEntry[] = [
     number: null,
     title: 'PQC algorithm suite (ML-DSA-65, Dilithium3, Falcon-512, SPHINCS+)',
     layer: 'cross',
-    fork: 'i',
-    category: 'Izar PQC Suite',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'partial',
     implementation: [
       'crypto/pqc/mldsa_signer.go',
@@ -1348,13 +1374,13 @@ export const EIPS: EipEntry[] = [
     id: 'feature-leanxmss-pq-attestations',
     number: null,
     title: 'leanXMSS attestations',
-    searchTerms: ['PQ Orbit', 'PQ Gasper'],
+    searchTerms: ['PQ Gasper'],
     layer: 'CL',
-    fork: 'i',
-    category: 'Izar research',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'referenced',
     strawmap: { item: 'leanXMSS attestations', crossLayer: true },
-    relatedEips: [8558, 8530],
+    relatedEips: [8530],
     implementation: ['consensus/pq/pq_attestation.go', 'consensus/pq/pq_chain_security.go'],
     tests: ['consensus/pq/pq_attestation_test.go'],
     summary: 'The attestation tests exercise Dilithium signatures and a classical fallback. They provide no leanXMSS interoperability evidence. PQ Orbit carries signatures directly while PQ Gasper would need leanVM aggregation.',
@@ -1364,8 +1390,8 @@ export const EIPS: EipEntry[] = [
     number: null,
     title: 'leanDA sampling',
     layer: 'DL',
-    fork: 'i',
-    category: 'Izar research',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'partial',
     strawmap: { item: 'leanDA sampling', crossLayer: true },
     implementation: ['das/pqblob/pq_blob_integrity.go', 'das/sampleopt/'],
@@ -1377,8 +1403,8 @@ export const EIPS: EipEntry[] = [
     number: null,
     title: 'leanPCS and Frame aggregation',
     layer: 'EL',
-    fork: 'i',
-    category: 'Izar research',
+    fork: 'longer',
+    category: 'Long-term research',
     status: 'referenced',
     strawmap: { item: 'leanPCS and Frame aggregation' },
     relatedEips: [8141, 8288],

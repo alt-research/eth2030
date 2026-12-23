@@ -104,6 +104,18 @@ PR #186 tested EIP-8483 contracts at edba685d7f. EIP-8163 is informational.
 | 8365 | Disallow new 0x00 validators | Planned | [EIP-8365](https://eips.ethereum.org/EIPS/eip-8365) |  |  |
 | 8483 | Post-quantum key registration | Partial | [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483) | `core/eips/eip8483.go`, `core/config/pq_registration.go` | `core/eips/eip8483_test.go`, `core/execution/pq_registration_pop_test.go`, `node/pq_registration_integration_test.go` |
 
+## Izar and subsequent research
+
+[ACDC #194](https://github.com/ethereum/pm/blob/master/.github/ACDbot/artifacts/acdc/2026-12-22_194/tldr.json)
+scheduled PQ Orbit for Izar. The [transition plan](https://pq.ethereum.org/plan/)
+places transaction aggregation after Izar on the Orbit path, pending leanVM.
+The statuses below describe local evidence as of 23 December 2026.
+
+| EIP | Title | Status | Spec | Implementation | Tests |
+|-----|-------|--------|------|----------------|-------|
+| 8558 | Post-Quantum Orbit Consensus | Planned | [EIP-8558](https://eips.ethereum.org/EIPS/eip-8558) |  |  |
+| 8288 | In-mempool signature and proof aggregation | Partial | [EIP-8288](https://eips.ethereum.org/EIPS/eip-8288) | `core/types/public8288.go` | `core/vm/public8288_test.go` |
+
 ## Historical proposals and other tracker entries
 
 FOCIL remains long-term research. Its [Heze prototype results](reviews/pr-173/SECOND_DEVNET_AUDIT.md)

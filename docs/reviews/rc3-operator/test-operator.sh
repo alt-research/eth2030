@@ -123,11 +123,15 @@ reject() {
   test "$before" -eq "$(wc -l < calls)"
 }
 
+unset P0_EL_SHA256
+: > calls
+P0_EL_SHA256=bad reject p0_prepare
 p0_prepare
 export MANIFEST_SHA256=$(sha256sum "$P0_HOME/release/manifest.json" | cut -d' ' -f1)
 test "$(wc -l < calls)" -eq 2
 reject p0_prepare
 MANIFEST_SHA256=bad reject p0_start first
+P0_EL_SHA256=bad reject p0_start first
 # Simulate a host reboot before first start and an interrupted key move.
 reject p0_stop
 created=$P0_HOME/private/created
@@ -182,7 +186,39 @@ export HISTORY_SHA256=$(sed -n 's/^HISTORY_SHA256=//p' stop.txt)
 mv "$a" current
 cp old "$a"; reject p0_start resume
 mv current "$a"
+# Upgrade uses the same checked history. A partial install must fail closed.
+revision=c4b7c49ee9a40c4291736555cf913266d01d35df
+mkdir "$P0_HOME/el-upgrade"
+replacement="$P0_HOME/el-upgrade/el-$revision"
+reject p0_start resume
+cat > bin/go <<'SH'
+#!/bin/bash
+[[ $1 == version && $2 == -m && -x "$3" ]] || exit 1
+printf '\tpath\tgithub.com/eth2030/eth2030/cmd/eth2030\n'
+printf '\tbuild\t%s\n' GOOS=linux GOARCH=amd64 "vcs.modified=${DIRTY:-false}" "vcs.revision=${REVISION_OVERRIDE:-c4b7c49ee9a40c4291736555cf913266d01d35df}"
+SH
+chmod +x bin/go
+printf 'new EL' > "$replacement"
+chmod +x "$replacement"
+reject p0_start resume
+export P0_EL_SHA256=$(sha256sum "$replacement" | cut -d' ' -f1)
+p0_check_upgrade "$replacement"
+mv "$replacement" tmp-el
+reject p0_start resume
+ln -s "$RUN/tmp-el" "$replacement"
+reject p0_start resume
+rm "$replacement"
+mv tmp-el "$replacement"
+P0_EL_SHA256=$(printf %064d 0) reject p0_start resume
+REVISION_OVERRIDE=wrong reject p0_start resume
+DIRTY=true reject p0_start resume
+HISTORY_SHA256=bad reject p0_start resume
 p0_start resume
+test "$(grep -Fc -- "$replacement --datadir " calls)" -eq 2
+p0_stop > stop.txt
+export HISTORY_SHA256=$(sed -n 's/^HISTORY_SHA256=//p' stop.txt)
+p0_start resume
+test "$(grep -Fc -- "$replacement --datadir " calls)" -eq 4
 test "$(grep -c -- --init-slashing-protection calls)" -eq 2
 echo 'RC3 operator ceremony, stop, resume and history rejection checks passed'
 

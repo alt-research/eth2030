@@ -1,5 +1,7 @@
 # Keep the RC3 Public8288 devnet running
 
+**Existing public-01 operators** should follow the [EL and gateway upgrade](public01-el-upgrade.en.md) for the Explorer fixes. Keep the original RC3 checkout and release files.
+
 **Use the EL, Lighthouse BN and Lighthouse VC binaries as services.** Transaction submission is independent. A quiet network continues producing and finalizing blocks. The [finite rehearsal](public8288-rc3.en.md#5-check-the-short-rehearsal) launcher owns its children and stops them when the workload ends. Changing `SILVER_8288_BATCHES`, using `nohup` or restarting `run.py` would still end the trial or create a different chain. The release's `launch.py` stages and verifies a network. It does not supervise processes.
 
 This is an operator runbook for the [RC3 pins and services](public8288-rc3.en.md). It uses two Builders on one Linux client, a GPU host and a centrally provisioned registry of 32 fresh devnet validators. It assumes no public genesis has previously been issued. For an existing network, use the original release, data directories and validator assignments. **Never run the commissioning steps against an existing chain.** The literal paths below refer to the new network created by this guide.
@@ -18,7 +20,7 @@ The 1,024-transaction rehearsal remains unqualified. Running a lightly loaded ne
 | alpha | 30303 | 8545 / 8551 | 9000 / 9000 / 9001 | 5052 | 2,3,10,11 |
 | beta | 30304 | 8546 / 8552 | 9010 / 9010 / 9011 | 5053 | 4,5,12,13 |
 
-Reserve 0,1,8,9 for Lighthouse and 6,7,14,15 for the Sidecars and optional traffic. Use the original four-second slots and the paired Builder's 3,000 ms preparation lookahead. The standard new operator allocation has 30M gas. Gas limit is a genesis choice. It is not a live rate limiter.
+Reserve 0,1,8,9 for Lighthouse and 6,7,14,15 for the Sidecars and optional traffic. Use the original four-second slots and the paired Builder's 3,000 ms preparation lookahead. The standard new operator allocation has 30M gas. The 30M allocation sets the genesis gas limit. Public-01 follows the pinned Lighthouse default target of 60M. The EL adjusts gradually under the [EIP-1559 bound](https://eips.ethereum.org/EIPS/eip-1559). Leave the genesis and proposer settings unchanged. Control traffic through the sender.
 
 ## 2. Set the client environment
 

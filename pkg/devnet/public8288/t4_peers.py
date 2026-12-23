@@ -1,6 +1,7 @@
 """Isolated v6 LPW1 stage replay with a trusted optional helper on another GPU."""
 import argparse
 import t4_batch
+import t4_overlap
 from contextlib import ExitStack
 from hashlib import sha256
 import json
@@ -49,8 +50,10 @@ def replay(data, kind):
     return packet[12:16+claims_size], packet[12:]
 
 
-def spawn(stack, log, binary, device, peer, pack, checks):
+def spawn(stack, log, binary, device, peer, pack, checks, fusion=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("LEANVM_", "T4_"))}
+    if fusion:
+        env["T4_FUSION"] = fusion
     env.update(placement(device, 2, "auto")[1])
     env.update(LEANVM_GPU="1", LEANVM_TIER="base", LEANVM_GPU_REPORT="1", T4_PHASES="1",
                T4_PRECHECK="2", T4_PACK_ROOT=str(int(pack)), LEANVM_V6_CHILD_CHECKS=str(checks))
@@ -70,7 +73,7 @@ def spawn(stack, log, binary, device, peer, pack, checks):
     return proc
 
 
-def run(binary, verify, inputs, folder, mode, owner, helper, rounds):
+def run(binary, verify, inputs, folder, mode, owner, helper, rounds, fusion=None):
     a, b = secrets.token_hex(16), secrets.token_hex(16)
     enabled = mode in ("GKR", "PCS", "lost", "wide")
     protocol = "PCS" if mode == "lost" else mode
@@ -79,7 +82,7 @@ def run(binary, verify, inputs, folder, mode, owner, helper, rounds):
     with ExitStack() as stack:
         if enabled:
             aux = spawn(stack, folder/(mode+".helper"), binary, helper, (protocol, b, a), False, 16)
-        proc = spawn(stack, log, binary, owner, (protocol, a, b) if enabled else None, mode != "local", 16)
+        proc = spawn(stack, log, binary, owner, (protocol, a, b) if enabled else None, mode != "local", 16, fusion)
         seq = 0
         for kind in ("single", "root"):
             statement, body = inputs[kind]
@@ -122,11 +125,13 @@ def main():
     p.add_argument("--rounds", type=int, choices=range(2, 11), default=4)
     modes = ("local", "packed", "PCS", "GKR", "lost", "wide")
     p.add_argument("--modes", nargs="+", choices=modes, default=modes[:-1])
+    p.add_argument("--fusion", choices=("compact", "full"))
     args = p.parse_args()
+    require(not args.fusion or args.registry == t4_overlap.REGISTRY, "need fusion worker")
     devices = host()
     require(args.owner != args.helper and len(set(args.modes)) == len(args.modes), "invalid replay configuration")
-    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY), "unqualified recursion trial")
-    require("wide" not in args.modes or args.registry in (TILES_REGISTRY, t4_batch.WIDE_REGISTRY), "worker lacks wide split")
+    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY), "unqualified recursion trial")
+    require("wide" not in args.modes or args.registry in (TILES_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY), "worker lacks wide split")
     root = args.target/"protocols-v6-policy"
     registry = (root/"cuda-qualified.json").read_bytes()
     cpu = args.target/"protocols/6/cpu/profile-prover"
@@ -140,8 +145,8 @@ def main():
     args.output.mkdir(mode=0o700)
     with resident(cpu, "6") as verify:
         for mode in args.modes:
-            result = run(binary, verify, inputs, args.output, mode, args.owner, args.helper, args.rounds)
-            result.update(devices=devices, owner=args.owner, helper=args.helper, registry=args.registry)
+            result = run(binary, verify, inputs, args.output, mode, args.owner, args.helper, args.rounds, args.fusion)
+            result.update(fusion=args.fusion, devices=devices, owner=args.owner, helper=args.helper, registry=args.registry)
             (args.output/(mode+".json")).write_text(json.dumps(result))
             print(mode, result["report"], [round(r["seconds"],3) for r in result["samples"]], flush=True)
 

@@ -137,3 +137,14 @@ class FreshTests(unittest.TestCase):
         new["inventory"]["registry"] = t4_batch.WIDE_REGISTRY
         with self.assertRaises(ValueError):
             fresh.compare(old, new)
+        import t4_overlap
+        new.update(kernel_worker=t4_overlap.REVISION,
+                   overlap=dict(fusion="compact", wait_us=3500, hits=[],
+                                launches=[dict(single=520, pair=10)]+[dict(single=432, pair=0)]*3))
+        with self.assertRaises(ValueError):
+            fresh.compare(old, new)
+        new["inventory"]["registry"] = t4_overlap.REGISTRY
+        self.assertEqual(fresh.compare(old, new)["candidate"]["warm"]["return_s"], 2)
+        new["overlap"]["launches"][0]["single"] -= 1
+        with self.assertRaises(ValueError):
+            fresh.compare(old, new)

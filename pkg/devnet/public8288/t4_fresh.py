@@ -63,7 +63,15 @@ def compare(control, candidate):
     import t4_policy
 
     import t4_batch
-    batch = candidate["kernel_worker"] == t4_batch.DUAL
+    import t4_overlap
+    fusion = candidate["kernel_worker"] == t4_overlap.REVISION
+    if fusion:
+        if candidate.get("batch") != "shared":
+            raise ValueError("fusion requires shared worker")
+        t4_overlap.validate(candidate.get("overlap"), candidate.get("batch_cards", []), service=True)
+    elif "overlap" in candidate:
+        raise ValueError("unexpected reduction report")
+    batch = fusion or candidate["kernel_worker"] == t4_batch.DUAL
     if batch:
         t4_batch.check(candidate.get("batch"), candidate.get("batch_cards", []))
         for device, card in enumerate(candidate["batch_cards"]):
@@ -100,7 +108,9 @@ def compare(control, candidate):
     variant = (candidate, PIPELINE_REGISTRY, PIPELINE) if pipeline else (candidate, REGISTRY, REVISION)
     if recursion:
         variant = (candidate, TILES_REGISTRY, TILES) if tiles else (candidate, RECURSION_REGISTRY, RECURSION)
-    if batch:
+    if fusion:
+        variant = (candidate, t4_overlap.REGISTRY, t4_overlap.REVISION)
+    elif batch:
         variant = (candidate, t4_batch.DUAL_REGISTRY, t4_batch.DUAL)
     for run, registry, revision in ((control, CONTROL, t4_matrix.CANDIDATE), variant):
         rows = run["samples"]

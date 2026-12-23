@@ -1,6 +1,7 @@
 """Private LPW1 timeline. Profile directly spawned children separately from service latency."""
 import argparse
 import t4_batch
+import t4_overlap
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import json
@@ -63,7 +64,8 @@ def request(worker, batch, children=()):
                        wait_ns=after[1]-before[1])
 
 
-def trial(pool, workers, data, verify, reference, offset_ms=0):
+def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, generation=0):
+    checks = []
     width = 256*5718
     jobs = [data[i:i+width] for i in range(0, len(data), width)]
     require(len(jobs) == 16 and len(jobs[-1]) == width, "need 4096 records")
@@ -80,6 +82,9 @@ def trial(pool, workers, data, verify, reference, offset_ms=0):
         w, i = active.pop(done)
         proof, leaves[i] = done.result()
         children[i] = blob(statement(jobs[i])) + blob(proof)
+        if early:
+            executor, path = early
+            checks.append(executor.submit(t4_overlap.submit, path, generation, i, children[i]))
         if index < len(jobs):
             active[pool.submit(request, w, jobs[index])] = w, index
             index += 1
@@ -91,6 +96,10 @@ def trial(pool, workers, data, verify, reference, offset_ms=0):
                   return_s=end-start, verify_s=time.monotonic()-end, input_sha256=digest(data),
                   proof_sha256=digest(proof), proof_bytes=len(proof))
     t4_policy.match(report, "6", reference)
+    if early:
+        times = [f.result() for f in checks]
+        report.update(accepted=sum(t is not None for t in times),
+                      before_barrier=sum(t is not None and t <= merged for t in times))
     return report
 
 
@@ -143,12 +152,16 @@ def main():
     p.add_argument("--peer", choices=("PCS", "GKR"))
     p.add_argument("--wide-pcs", action="store_true")
     p.add_argument("--pack-root", action="store_true")
+    p.add_argument("--early", action="store_true")
+    p.add_argument("--fusion", choices=("full", "compact"))
+    p.add_argument("--wait-us", type=int, default=0)
     args = p.parse_args()
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
     paired = bool(args.fresh_pairs)
+    t4_overlap.check(args.registry, paired, args.fusion, args.wait_us, args.early)
     if paired:
-        require(args.registry == t4_batch.DUAL_REGISTRY and args.pack_root and args.rounds == 9
+        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY) and args.pack_root and args.rounds == 9
                 and args.checks == 16 and args.threads == 0 and args.peer in (None, "PCS"),
                 "expected the paired worker and nine trials")
     elif args.pack_root or args.peer:
@@ -189,6 +202,12 @@ def main():
                     if paired:
                         t4_batch.configure("shared", tmp, d)
                     env = dict(os.environ, LEANVM_TIER="base", LEANVM_GPU="1", T4_PHASES="1")
+                    for flag in ("T4_EARLY", "T4_FUSION", "T4_WAIT_US"):
+                        env.pop(flag, None)
+                    if args.early and d == 3 and lane == 0:
+                        env["T4_EARLY"] = "1"
+                    if args.fusion:
+                        env.update(T4_FUSION=args.fusion, T4_WAIT_US=str(args.wait_us))
                     if paired:
                         env.pop("T4_PHASES")
                         env["T4_PRECHECK"] = "2"
@@ -210,10 +229,11 @@ def main():
         sockets = [Path("/tmp/leanvm-"+name)/"socket" for name, _ in links]
         require(all(s.is_socket() for s in sockets), "peer listener missing")
         pool = stack.enter_context(ThreadPoolExecutor(8))
+        early = (stack.enter_context(ThreadPoolExecutor(4)), Path(tmp)/"card3.early") if args.early else None
         samples = []
         for idx, batch in enumerate(inputs):
             baseline = expected if paired and idx < 8 else reference
-            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms))
+            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms, early, idx))
             print(samples[-1]["return_s"], flush=True)
         # Drain the proxies before closing their context owners.
         for group in ([workers[1::2], workers[0::2]] if paired else [workers]):
@@ -239,6 +259,9 @@ def main():
             leaves = sum(l["gpu"] == d for sample in samples for l in sample["leaves"])
             require(card["leaf"] == leaves and card["root"] == (9 if d == 3 else 0),
                     "worker counters disagree with direct dispatch")
+        if args.registry == t4_overlap.REGISTRY:
+            extra["overlap"] = t4_overlap.events(cards, samples, args.fusion, args.wait_us, args.early)
+            t4_overlap.validate(extra["overlap"], extra["batch_cards"])
         extra["corpus"] = t4_fresh.USERS
     with args.output.open("x") as f:
         json.dump(dict(**extra, devices=devices, registry=args.registry, samples=samples, pack=args.pack,

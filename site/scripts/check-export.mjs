@@ -637,6 +637,16 @@ for (const html of [home, officialCard, builderPage]) {
   assert.match(html, /Sepolia activated on 6 October 2026/);
   assert.match(html, /Hoodi was configured for 15 December 2026 at 19:12:24 UTC/);
   assert.match(html, /epoch 505,600 for 26 January 2027 at 14:40:23 UTC/);
+  const gas = html.split('Block gas target</strong>')[1]?.split('Separate Gloas decision')[0];
+  assert.ok(gas, 'Missing Glamsterdam block gas target');
+  const text = gas.replace(/<[^>]+>/g, '');
+  assert.match(text, /Sepolia and Hoodi use a target of 200 million gas per block \(200M\)/);
+  assert.match(text, /Lodestar, Prysm and Teku set the same default target at Gloas/);
+  assert.match(text, /Operators can override it/);
+  assert.match(text, /live mainnet limit rises gradually as proposers adopt the target/);
+  assert.match(text, /EIP-8261.*informational and falls outside the 20 scheduled core EIPs/);
+  assert.match(text, /EIP-8037 prices each byte of new state/);
+  assert.match(text, /EIP-8038 updates the charges for state access and writes/);
   assert.match(html, /ACDC #194/);
   assert.match(html, /EIP-8560/);
 }

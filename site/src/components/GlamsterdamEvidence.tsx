@@ -24,6 +24,23 @@ export default function GlamsterdamEvidence() {
         sets epoch 505,600 for 26 January 2027 at 14:40:23 UTC.
       </p>
       <p>
+        <strong className="block">Block gas target</strong>
+        <a href="https://blog.ethereum.org/2026/12/01/glamsterdam-hoodi-reschedule">Sepolia and Hoodi</a>{' '}
+        use a target of 200 million gas per block (200M). On mainnet,{' '}
+        <a href="https://github.com/ChainSafe/lodestar/pull/11188">Lodestar</a>,{' '}
+        <a href="https://github.com/OffchainLabs/prysm/pull/18084">Prysm</a> and{' '}
+        <a href="https://github.com/Consensys-Incorporated/teku/pull/11993">Teku</a> set the same default
+        target at Gloas. Operators can override it. The live mainnet limit rises gradually as proposers
+        adopt the target.
+      </p>
+      <p>
+        <a href="https://eips.ethereum.org/EIPS/eip-8261">EIP-8261</a> describes the optional schedule for
+        client defaults. It is informational and falls outside the {scope.scheduledCore.length} scheduled core EIPs.
+        Two core EIPs change what individual operations cost.{' '}
+        <a href="https://eips.ethereum.org/EIPS/eip-8037">EIP-8037</a> prices each byte of new state.{' '}
+        <a href="https://eips.ethereum.org/EIPS/eip-8038">EIP-8038</a> updates the charges for state access and writes.
+      </p>
+      <p>
         <strong className="block">Separate Gloas decision</strong>
         On 22 December, <a href={decemberUpdate}>ACDC #194</a> selected{' '}
         <a href="https://eips.ethereum.org/EIPS/eip-8560">EIP-8560</a> to suspend attester slashings

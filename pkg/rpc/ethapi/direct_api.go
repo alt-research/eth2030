@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	rpcbackend "github.com/eth2030/eth2030/rpc/backend"
+	rpctypes "github.com/eth2030/eth2030/rpc/types"
 	"math"
 	"math/big"
 
@@ -382,6 +383,9 @@ func extractCallArgs(args map[string]interface{}) (from types.Address, to *types
 func formatBlockAsMap(block *types.Block, fullTxs bool, blobFees ...*big.Int) map[string]interface{} {
 	header := block.Header()
 	m := formatHeaderMap(header)
+	if size := rpctypes.BlockRLPSize(block); size != "" {
+		m["size"] = size
+	}
 
 	if fullTxs {
 		txs := block.Transactions()
@@ -455,7 +459,6 @@ func formatHeaderMap(h *types.Header) map[string]interface{} {
 		"extraData":        encodeBytes(h.Extra),
 		"mixHash":          encodeHash(h.MixDigest),
 		"nonce":            fmt.Sprintf("0x%016x", h.Nonce),
-		"size":             encodeUint64(h.Size()),
 	}
 	if h.BaseFee != nil {
 		m["baseFeePerGas"] = encodeBigInt(h.BaseFee)

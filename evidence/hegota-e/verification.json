@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
-  "source_revision": "d0fa772bcf9ddf70da2fca45248a5f348df615dd",
+  "source_revision": "007290b58fedd2126514c22592ed36ef95100646",
   "tasks": 9,
   "criteria": 36,
   "selected_profile_consumers_passed": true,
@@ -137,12 +137,12 @@
     "refs/EIPs/EIPS/eip-8141.md": "1c0fe44b0829f587a20c2e7575b55498f579a17b92d683bb73be94395ea16639",
     "refs/EIPs/EIPS/eip-8250.md": "70f7f2d6153e27a109c755a601dbf2e1193063cfb3105a2a5fd0601ecf5a9dc9",
     "refs/EIPs/EIPS/eip-8272.md": "fb5856ab7b99fdc5fb8f22aed5b1a0aad61e5fcbab26c5779ea857d41c8a10ae",
-    "site/scripts/check-export.mjs": "c981a22df3e95a6a92dec72643f5f4432eb0a9b0368793164b934b91ca361abb",
-    "site/src/app/roadmap/page.tsx": "2c973ac623301ecb150f48c75cdd24b5f40a5bab873414e99c5d6ca526f9da28",
-    "site/src/components/DevelopmentProgress.tsx": "9477fc4881fbad60de655ef58f47d05d831c58d35617ffd1e9a50000856bfc54",
+    "site/scripts/check-export.mjs": "d9fa3dd08f29905f6f43248da99fb97da9f3df1b143b29f62f45d9f13006df28",
+    "site/src/app/roadmap/page.tsx": "82fc77a14374499c54cb712316e36542d927889338fd9ba5e6301702d598cd9c",
+    "site/src/components/DevelopmentProgress.tsx": "8daca472bf382b2fa37f8332623d42ba94bdc295ff39578c1f8ff44fadf497e7",
     "site/src/components/HegotaProgress.tsx": "081a9dfbc5422f4d7dcf819d513ec1eed1443a40aafc87ec8a3360c35cd24852",
     "site/src/components/RoadmapTimeline.tsx": "a20629f15ebcd5afeaba8c832d3f6b947b5b511ef9bd663ea837616236b6956b",
-    "site/src/data/eips.ts": "072c22e7db60689fd9abe2759b321885f772eca30c2387f40285ecb59049bef2",
+    "site/src/data/eips.ts": "1f78c6b0d887e61e4a5ce8a6b3c61ba47f66457e6b281f6b1ae8774709a80ae3",
     "site/src/data/hegota-qualification.json": "da77eaf631f66c55a174f3eba98e8cc733c3206db02d016e147b9c56773b27b5",
     "site/src/lib/data.ts": "b978c5e62917f1f41409a4b33fc89ffae8ce86df0a059df6108623b2956b8267",
     "site/src/lib/roadmap.ts": "20a0b0a9d50e2edd59c59c74beef9b0013607b241e62a9955f0354cfdc0abe00",
@@ -178,7 +178,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "1a0208d94e9239c3866a29015e2838aa38d4e8542bea68f250e398c49d285bf0",
+  "source_fingerprint_sha256": "afca81db943f23f4b56b1be8847ea935ff7fd1094568b2784b43ab20a7c501e3",
   "passed_tests": {
     "github.com/eth2030/eth2030/cmd/hegota-e-fixture::TestGroupEExternalFixtureIsCanonicalAndDomainBound": "pass",
     "github.com/eth2030/eth2030/core/block::TestGroupEBuilderCancellationIsNotAnOmissionExcuse": "pass",
@@ -242,10 +242,10 @@
     "github.com/eth2030/eth2030/node::TestMerged7805PQPoolExecutionSurvivesILExclusion": "pass"
   },
   "run": {
-    "log_sha256": "601ef243813ff3bde4bf675e7f3de41b672192d82a2554fccdb2e8b6be3acf92",
+    "log_sha256": "0837adbdb9fac3b227b037717953510f91d9c38c648d92d7093be88912e62511",
     "named": {
-      "pass": 25563,
-      "skip": 129
+      "pass": 27467,
+      "skip": 49
     },
     "packages": {
       "pass": 239,

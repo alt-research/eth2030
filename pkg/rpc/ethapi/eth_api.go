@@ -102,6 +102,8 @@ func (api *EthAPI) HandleRequest(req *Request) *Response {
 		return api.executionAPI(req).estimateGas(req)
 	case "eth_sendRawTransaction":
 		return api.sendRawTransaction(req)
+	case "eth_getBlockAggregation8288":
+		return api.blockAggregation8288(req)
 	case "eth_sendDependencyWrapper8288":
 		return api.sendDependencyWrapper8288(req)
 	case "eth_sendUserOperation":

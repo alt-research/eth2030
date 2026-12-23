@@ -22,3 +22,14 @@ func (b *RPCBackend) SendDependencyWrapper8288(ctx context.Context, raw []byte) 
 	}
 	return pool.AddDependencyWrapper(ctx, raw, bc.Dependency8288Runner())
 }
+
+// ExplorerProof8288 limits reads to the active public v6 lineage. Never infer
+// the profile from a type byte or a header shared with older 8288 networks.
+func (b *RPCBackend) ExplorerProof8288(block *types.Block) (proof []byte, available, active bool, err error) {
+	bc := b.node.Blockchain()
+	if bc == nil || !bc.Config().IsPublic8288() || !bc.Config().IsDependency8288(block.Time()) {
+		return nil, false, false, nil
+	}
+	proof, available, err = bc.DependencyProof8288(block.Hash())
+	return proof, available, true, err
+}

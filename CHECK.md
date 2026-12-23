@@ -1,3 +1,9 @@
+## Public-01 RC3 explorer
+
+- [x] Preserve historical network behavior and independent fork selection.
+- [x] Implement RC3 explorer coverage and test against pinned and live data.
+- [x] Record reproducible checks and remaining operational boundaries.
+
 ## Safe and finalized RPC block bodies
 
 - [x] Reproduce the public-01 symptom with the actual node and Engine fork choice.

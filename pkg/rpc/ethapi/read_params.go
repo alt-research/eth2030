@@ -30,7 +30,7 @@ func validateReadParams(req *Request) error {
 		if err := fixed(0, 20); err != nil {
 			return err
 		}
-	case "eth_getBlockByHash", "eth_getHeaderByHash", "eth_getTransactionByHash", "eth_getTransactionReceipt", "eth_getTransactionByBlockHashAndIndex", "eth_getBlockTransactionCountByHash", "eth_getUncleCountByBlockHash", "eth_getUncleByBlockHashAndIndex":
+	case "eth_getBlockAggregation8288", "eth_getBlockByHash", "eth_getHeaderByHash", "eth_getTransactionByHash", "eth_getTransactionReceipt", "eth_getTransactionByBlockHashAndIndex", "eth_getBlockTransactionCountByHash", "eth_getUncleCountByBlockHash", "eth_getUncleByBlockHashAndIndex":
 		if err := fixed(0, 32); err != nil {
 			return err
 		}

@@ -1,7 +1,7 @@
 import type { HighlightOptions } from './filterEntries';
 import qualification from '@/data/hegota-qualification.json';
 import officialScope from '@/data/official-glamsterdam.json';
-import { EIPS, forkByName, type EipEntry, type ForkId, type Status } from '@/data/eips';
+import { EIPS, forkByName, izarDecision, hegotaSources, pqOrbit, type EipEntry, type ForkId, type Status } from '@/data/eips';
 
 export const hegotaQualification = qualification;
 
@@ -24,6 +24,7 @@ type RoadmapStage = HighlightOptions & {
   glyph: string;
   heading: string;
   description: string;
+  scheduledOn?: string;
 };
 
 export const roadmapStages: RoadmapStage[] = [
@@ -35,17 +36,19 @@ export const roadmapStages: RoadmapStage[] = [
   {
     id: 'hegota', name: forkByName.hegota.name, glyph: 'H*', heading: 'Frame transactions and key migration',
     description: 'Frame transactions, post-quantum account migration, and validator and builder key registration.',
+    scheduledOn: hegotaSources.execution.date,
     highlightIds: ['eip-8141', 'eip-8483'],
   },
   {
-    id: 'i', name: forkByName.i.name, glyph: 'I', heading: 'Post-quantum consensus',
-    description: 'Explore post-quantum votes, data sampling and Frame aggregation.',
-    examples: ['feature-leanxmss-pq-attestations', 'feature-leanda-pq-sampling'],
+    id: 'i', name: forkByName.i.name, glyph: 'I', heading: `${pqOrbit.title} (EIP-${pqOrbit.number})`,
+    description: 'Switch validator consensus to post-quantum signatures with PQ Orbit.',
+    scheduledOn: izarDecision.date,
+    highlightIds: [pqOrbit.id],
   },
   {
     id: 'j', name: forkByName.j.name, glyph: 'J*', heading: 'Provisional research',
     description: 'Explore binary state trees, partial state and blob recovery.',
-    examples: ['eip-7864', 'feature-distributed-blob-reconstruction'],
+    examples: ['eip-8288', 'eip-7864', 'feature-distributed-blob-reconstruction'],
   },
   {
     id: 'k', name: forkByName.k.name, glyph: 'K*', heading: 'Proofs and state',
@@ -63,9 +66,12 @@ export const roadmapStatuses: Status[] = ['complete', 'substantial', 'functional
 export const roadmapStatusNames: Record<Status, string> = { complete: 'Complete', substantial: 'Substantial', functional: 'Functional', partial: 'Partial', referenced: 'Referenced', planned: 'Planned' };
 
 export function roadmapProgress(fork: ForkId) {
-  const entries = fork === 'glamsterdam'
-    ? EIPS.filter(entry => entry.number !== null && officialScope.scheduledCore.includes(entry.number))
-    : EIPS.filter(entry => entry.fork === fork && (fork === 'hegota' || fork === 'longer' || entry.strawmap));
+  const entries = EIPS.filter((entry) => {
+    if (fork === 'glamsterdam') return entry.number !== null && officialScope.scheduledCore.includes(entry.number);
+    if (entry.fork !== fork) return false;
+    if (fork === 'i') return entry.placement === 'Scheduled for Inclusion';
+    return fork === 'hegota' || fork === 'longer' || entry.placement || entry.strawmap;
+  });
   const counts = Object.fromEntries(roadmapStatuses.map(status => [status, entries.filter(entry => entry.status === status).length])) as Record<Status, number>;
   const completePercentage = entries.length ? Math.round((counts.complete / entries.length) * 100) : null;
   return { entries, counts, completePercentage };

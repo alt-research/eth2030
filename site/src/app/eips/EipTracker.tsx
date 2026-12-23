@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { EIPS, STATUS_META, entriesByFork, hegotaDecision, hegotaSources, type EipEntry } from '@/data/eips';
+import { EIPS, STATUS_META, entriesByFork, hegotaDecision, hegotaSources, pqOrbit, type EipEntry } from '@/data/eips';
 import {
   allEntries,
   filterEntries,
@@ -49,9 +49,15 @@ function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
       <div className={styles.name}>
         <strong>{highlight(entry.title, query)}</strong>
         <div className={styles.tags}>
-          {context && <span>{highlight(context, query)}</span>}
+          {context && context !== entry.placement && <span>{highlight(context, query)}</span>}
+          {entry.placement && (
+            <>
+              <span>{highlight(entry.placement, query)}</span>
+              <span>{entry.specStatus} spec</span>
+            </>
+          )}
           {decision && <span>{decision}</span>}
-          {position?.headliner && <span className={styles.headliner}>★ Headliner</span>}
+          {(position?.headliner || entry.id === pqOrbit.id) && <span className={styles.headliner}>★ Headliner</span>}
           {position?.tag && <span>{position.tag}</span>}
           {position?.crossLayer && <span>Cross-layer</span>}
           {position?.offchain && <span>Offchain</span>}
@@ -321,6 +327,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                     </h2>
                     <span>
                       {fork.id === 'glamsterdam' ? 'Includes project extensions'
+                        : fork.id === 'i' ? fork.year
                         : roadmapStages.some((stage) => stage.id === fork.id) ? `Est. ${fork.year}`
                         : fork.year}
                     </span>
@@ -328,6 +335,12 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
                     </span>
                   </header>
+                  {fork.id === 'i' && (
+                    <p className={styles.official}>
+                      <Link href="/roadmap/#fork-i">Izar transition <LinkArrow /></Link>
+                      The status column tracks ETH2030 implementation.
+                    </p>
+                  )}
                   {fork.id === 'hegota' && (
                     <p className={styles.official}>
                       <Link href="/roadmap/#fork-hegota">

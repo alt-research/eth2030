@@ -28,7 +28,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
           <li key={stage.id}>
             <Link
               href={`/roadmap/#fork-${stage.id}`}
-              data-scope={stage.id === 'glamsterdam' ? 'official-core' : stage.id === 'hegota' ? 'scheduled' : 'project-planning'}
+              data-scope={stage.id === 'glamsterdam' ? 'official-core' : stage.scheduledOn ? 'scheduled' : 'project-planning'}
               data-phase={stage.id}
             >
               <b>
@@ -46,7 +46,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
                   aria-label={
                     completePercentage === null
                       ? 'No mapped tracker entries'
-                      : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : stage.id === 'hegota' ? 'scheduled items' : 'mapped tracker entries'} labelled complete`
+                      : `${completePercentage}% of ${stage.id === 'glamsterdam' ? 'officially scheduled core EIPs' : stage.scheduledOn ? 'scheduled items' : 'mapped tracker entries'} labelled complete`
                   }
                 >
                   {completePercentage === null ? '—' : `${completePercentage}%`}
@@ -61,7 +61,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
       </ol>
       <p className={styles.key}>
         Complete counts ETH2030 implementation tracker labels. Glamsterdam follows EIP-7773. Hegotá counts items scheduled by {hegotaSources.execution.date}.
-        Later upgrades use project estimates.
+        Izar counts the scheduled PQ Orbit proposal. J*–L* show research estimates.
       </p>
       <details className={`disclosure ${styles.reports}`}>
         <summary>
@@ -70,8 +70,8 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
         </summary>
         <div className={styles.references}>
           <p className="copy">
-            Progress counts reviewed implementation labels. Later stages use the {STRAWMAP_REVISION} EF
-            Strawmap and exclude unmapped nodes. J*–L* are placeholders.{' '}
+            Progress counts reviewed implementation labels. J*–L* use the {STRAWMAP_REVISION} EF
+            Strawmap and the draft post-quantum plan. These stages are placeholders.{' '}
             <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
               EF Strawmap&nbsp;<LinkArrow />
             </a>

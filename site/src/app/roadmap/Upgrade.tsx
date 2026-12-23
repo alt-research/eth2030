@@ -1,7 +1,8 @@
+import { IzarTransition, TransactionAggregation } from '@/components/IzarTransition';
 import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { decemberUpdate, STRAWMAP_REVISION, forkByName, hegotaSources, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import { decemberUpdate, STRAWMAP_REVISION, forkByName, hegotaSources, pqOrbit, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
 import { upgradeHighlights } from '@/lib/filterEntries';
 import {
   type roadmapStages,
@@ -37,7 +38,10 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
         tests,
       ].join('\n')}
     >
-      <span className={styles.name}>{name}</span>
+      <span className={styles.name}>
+        {name}
+        {item.placement && <small className="block">{item.placement}. {item.specStatus} spec.</small>}
+      </span>
       <span className={styles.ref}>
         {item.number ? `EIP-${item.number}` : 'Research'}
         {item.informational && <small>Informational</small>}
@@ -88,7 +92,7 @@ export function LayerList({ entries, official = false }: { entries: EipEntry[]; 
 
 function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
-  const scheduled = stage.id === 'hegota';
+  const scheduled = !!stage.scheduledOn;
   const scope = official ? 'Official EIP-7773 scope'
     : scheduled ? `${entries.length} scheduled` : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
   const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
@@ -107,7 +111,10 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
           <strong>{stage.name !== stage.glyph ? stage.name : stage.heading}</strong>
           <small>{scope}</small>
         </span>
-        <span className={styles.goal}>{stage.description}</span>
+        <span className={styles.goal}>
+          {stage.id === 'i' && <strong className="block">{stage.heading}</strong>}
+          {stage.description}
+        </span>
         <span className={styles.chart} aria-hidden="true">
           {statuses.map((status) => (
             <span
@@ -149,7 +156,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
         aria-label={`${stage.name} entries`}
       >
         <header className={styles.context}>
-          <h3>{official ? 'Scheduled core EIPs' : scheduled ? `Scheduled as of ${hegotaSources.execution.date}` : `Draft research placement on ${STRAWMAP_REVISION}`}</h3>
+          <h3>{official ? 'Scheduled core EIPs' : scheduled ? `Scheduled as of ${stage.scheduledOn}` : `Draft research placement on ${STRAWMAP_REVISION}`}</h3>
           <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
             <svg
               viewBox="0 0 24 24"
@@ -164,26 +171,17 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
           </a>
         </header>
         {official && <div className={styles.sources}><GlamsterdamEvidence /></div>}
-        {scheduled && (
+        {stage.id === 'hegota' && (
           <p className={styles.sources}>
             <a href={hegotaSources.meta.url}>EIP-8081</a> lists four items.{' '}
             <a href={hegotaSources.execution.url}>ACDE #251</a> added two account migration proposals
             and the informational opcode reservation. Status labels describe ETH2030 work.
           </p>
         )}
-        {stage.id === 'i' && (
-          <p className={styles.sources}>
-            <a href={hegotaSources.consensus.url}>Izar</a> is the consensus upgrade after Hegotá.{' '}
-            The <a href="https://pq.ethereum.org/updates/">December drawing</a> places PQAI L1 here.
-            The <a href="https://pq.ethereum.org/plan/">transition plan</a> compares{' '}
-            <a href="https://eips.ethereum.org/EIPS/eip-8530">PQ Gasper</a>, which aggregates votes with leanVM,
-            and <a href="https://eips.ethereum.org/EIPS/eip-8558">PQ Orbit</a>, which carries signatures directly.
-            On 22 December, <a href={decemberUpdate}>ACDC #194</a> selected Orbit as the interim headliner.
-            The research below depends on consensus design and leanVM readiness. These rows carry no scheduling commitment.
-          </p>
-        )}
+        {stage.id === 'j' && <div className={styles.sources}><TransactionAggregation /></div>}
         <LayerList entries={entries} official={official} />
-        {scheduled && (
+        {stage.id === 'i' && <div className={styles.sources}><IzarTransition /></div>}
+        {stage.id === 'hegota' && (
           <p className={styles.sources}>
             On <a href={decemberUpdate}>22 December</a>, core developers also scheduled{' '}
             <a href="https://eips.ethereum.org/EIPS/eip-4758">EIP-4758</a> and set the EIP-8483 registration fee
@@ -201,6 +199,7 @@ const previewNames: Record<string, string> = {
   'eip-7928': 'BALs',
   'eip-7708': 'ETH transfer logs',
   'eip-7843': 'SLOTNUM',
+  'eip-8288': 'EIP-8288 transaction aggregation',
   'eip-7864': 'Unified binary tree',
   'eip-7999': 'Multidimensional fees',
   'eip-8079': 'Native rollups',
@@ -225,9 +224,14 @@ export default function Upgrade(props: UpgradeProps) {
               <Link href={`/eips/${entry.id}/`} title={entry.number ? entry.title : previewNames[entry.id] ?? entry.title}>
                 <span className={styles.code}>{entry.layer}</span>
                 <strong>
-                  {previewNames[entry.id] ?? (entry.number ? entry.strawmap?.item : null) ?? entry.title}
+                  {entry.id === pqOrbit.id ? props.stage.heading : previewNames[entry.id] ?? entry.strawmap?.item ?? entry.title}
+                  {entry.placement && (
+                    <small className="block">
+                      {entry.placement}{entry.placement === 'J* candidate' && ' pending leanVM readiness'}. {entry.specStatus} spec.
+                    </small>
+                  )}
                 </strong>
-                {entry.number && <span className={styles.number}>EIP-{entry.number}</span>}
+                {entry.number && !entry.placement && <span className={styles.number}>EIP-{entry.number}</span>}
                 <span className={styles.state}>
                   <i style={{ background: STATUS_META[entry.status].color }} />
                   {roadmapStatusNames[entry.status]}

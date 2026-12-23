@@ -2,7 +2,7 @@ import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
 import PendingStageGrid from './PendingStageGrid';
 import remaining from '@/data/remaining-work.json';
-import { EIPS, hegotaSources } from '@/data/eips';
+import { EIPS, hegotaSources, izarDecision } from '@/data/eips';
 import { GITHUB_URL } from '@/lib/constants';
 import type { pendingByPhase } from '@/lib/filterEntries';
 import { roadmapStatusNames } from '@/lib/roadmap';
@@ -15,7 +15,7 @@ export default function RemainingRoadmapWork({
   const planned = inventory.phases.flatMap(({ entries }) => entries.filter((entry) => entry.status === 'planned'));
   return (
     <section id="remaining-work" aria-labelledby="remaining-work-heading" className="report">
-      <p className="mono text-eth-teal">Hegotá scope as of {hegotaSources.execution.date}</p>
+      <p className="mono text-eth-teal">Hegotá as of {hegotaSources.execution.date} and Izar as of {izarDecision.date}</p>
       <h2 id="remaining-work-heading" className="mt-2 text-xl font-bold text-eth-text">
         Open entries by stage
       </h2>

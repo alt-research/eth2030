@@ -1,6 +1,6 @@
 # EIP tracker integration for master
 
-PR #220 landed on the Roadmap branch after that branch had merged into master. This review brings its merge commit `33190edf` forward on top of #225 at `d6b89de8`. The base for the new review is master at `407c6a6e`. Merge #225 first with a merge commit to retain the shared history.
+PR #220 landed on the Roadmap branch after that branch had merged into master. This review brings its merge commit `33190edf` forward on top of #225 at `d6b89de8`. The base for [#226](https://github.com/alt-research/eth2030/pull/226) at publication was master at `407c6a6e`. Merge #225 first with a merge commit to retain the shared history.
 
 ## Conflict resolution
 

@@ -2,6 +2,7 @@
 import argparse
 import t4_batch
 import t4_overlap
+import t4_workload
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import json
@@ -155,13 +156,16 @@ def main():
     p.add_argument("--early", action="store_true")
     p.add_argument("--fusion", choices=("full", "compact"))
     p.add_argument("--wait-us", type=int, default=0)
+    p.add_argument("--work", choices=t4_workload.OPTIONS)
     args = p.parse_args()
+    require(bool(args.work) == (args.registry == t4_workload.REGISTRY), "need the exact work trial registry")
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
     paired = bool(args.fresh_pairs)
     t4_overlap.check(args.registry, paired, args.fusion, args.wait_us, args.early)
+    require(not args.work or paired, "work trial needs nine paired requests")
     if paired:
-        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY) and args.pack_root and args.rounds == 9
+        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY) and args.pack_root and args.rounds == 9
                 and args.checks == 16 and args.threads == 0 and args.peer in (None, "PCS"),
                 "expected the paired worker and nine trials")
     elif args.pack_root or args.peer:
@@ -204,6 +208,7 @@ def main():
                     env = dict(os.environ, LEANVM_TIER="base", LEANVM_GPU="1", T4_PHASES="1")
                     for flag in ("T4_EARLY", "T4_FUSION", "T4_WAIT_US"):
                         env.pop(flag, None)
+                    t4_workload.configure(env, args.work)
                     if args.early and d == 3 and lane == 0:
                         env["T4_EARLY"] = "1"
                     if args.fusion:
@@ -262,6 +267,8 @@ def main():
         if args.registry == t4_overlap.REGISTRY:
             extra["overlap"] = t4_overlap.events(cards, samples, args.fusion, args.wait_us, args.early)
             t4_overlap.validate(extra["overlap"], extra["batch_cards"])
+        if args.work:
+            extra["work"] = t4_workload.events(args.work, cards, extra["batch_cards"])
         extra["corpus"] = t4_fresh.USERS
     with args.output.open("x") as f:
         json.dump(dict(**extra, devices=devices, registry=args.registry, samples=samples, pack=args.pack,

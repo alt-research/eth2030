@@ -148,3 +148,14 @@ class FreshTests(unittest.TestCase):
         new["overlap"]["launches"][0]["single"] -= 1
         with self.assertRaises(ValueError):
             fresh.compare(old, new)
+        import t4_workload
+        new.pop("overlap")
+        new.update(kernel_worker=t4_workload.REVISION, work=dict(mode="host",
+                   cards=[dict(builds=1, uses=45 if i == 0 else 36, merged=0, retries=0) for i in range(4)]))
+        with self.assertRaises(ValueError):
+            fresh.compare(old,new)
+        new["inventory"]["registry"] = t4_workload.REGISTRY
+        self.assertEqual(fresh.compare(old,new)["candidate"]["warm"]["return_s"],2)
+        new["work"]["cards"][0]["uses"] -= 1
+        with self.assertRaises(ValueError):
+            fresh.compare(old,new)

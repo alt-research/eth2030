@@ -16,6 +16,7 @@ import time
 import t4_policy
 import t4_batch
 import t4_overlap
+import t4_workload
 from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
 
 SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
@@ -328,6 +329,7 @@ def exercise(args, api, fleet, lab, root, inputs):
                         t4_batch.configure(batch, tmp, device)
                         for key in ("T4_WAIT_US", "T4_EARLY", "T4_FUSION"):
                             os.environ.pop(key, None)
+                        t4_workload.configure(os.environ, args.work)
                         if args.fusion and args.fusion != "stock":
                             os.environ.update(T4_FUSION=args.fusion, T4_WAIT_US=str(args.wait_us))
                     address, _, server = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
@@ -402,6 +404,8 @@ def exercise(args, api, fleet, lab, root, inputs):
     if batch:
         logs = [event.result() for event in events]
         args.batch_cards = t4_batch.report(batch, logs)
+        if args.work:
+            args.work_stats = t4_workload.events(args.work, logs, args.batch_cards)
         if args.fusion:
             mode = None if args.fusion == "stock" else args.fusion
             args.overlap = t4_overlap.events(logs, result, mode, args.wait_us, False)
@@ -457,7 +461,10 @@ def main():
     p.add_argument("--tiles", action="store_true", help="private 224-thread Keccak and bounded NTT worker")
     p.add_argument("--pack-root", action="store_true", help="pinned recursive worker with packed root upload")
     p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
+    p.add_argument("--work", choices=t4_workload.OPTIONS)
     args = p.parse_args()
+    require(not args.work or (args.batch == "shared" and not args.fusion and not args.wait_us),
+            "isolated work trial requires shared paired lanes")
     require(not args.fusion or args.batch == "shared", "need shared private worker")
     t4_overlap.check(t4_overlap.REGISTRY, args.batch == "shared",
                      None if args.fusion == "stock" else args.fusion, args.wait_us, False)
@@ -508,6 +515,8 @@ def main():
             kernel = t4_fresh.TILES
         if args.batch:
             kernel = t4_overlap.REVISION if args.fusion else t4_batch.DUAL
+        if args.work:
+            kernel = t4_workload.REVISION
         snapshot(args.pipeline_worker, kernel)
         root = args.pipeline_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
@@ -519,6 +528,8 @@ def main():
             registry = t4_fresh.TILES_REGISTRY
         if args.batch:
             registry = t4_overlap.REGISTRY if args.fusion else t4_batch.DUAL_REGISTRY
+        if args.work:
+            registry = t4_workload.REGISTRY
         require(inventory["registry"] == registry
                 and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):
@@ -566,6 +577,8 @@ def main():
     require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")
     if args.batch:
         identity.update(batch=args.batch, batch_cards=args.batch_cards)
+        if args.work:
+            identity.update(work=args.work_stats)
         if args.fusion:
             identity.update(overlap=args.overlap)
     summary = dict(**identity, telemetry=telemetry, layout=args.layout, profile=args.profile,

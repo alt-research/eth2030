@@ -11,8 +11,8 @@ import subprocess
 import time
 
 from gpu_compare import GUESTS
-from t4_matrix import require, host, fingerprint, placement, resident
-from t4_fresh import CPU
+from t4_matrix import DONOR, require, host, fingerprint, placement, resident
+from t4_fresh import CPU, TILES_REGISTRY, RECURSION_REGISTRY
 from t4_timeline import peer_counts
 
 PROOFS = {
@@ -49,7 +49,7 @@ def replay(data, kind):
 
 
 def spawn(stack, log, binary, device, peer, pack, checks):
-    env = {k:v for k,v in os.environ.items() if not k.startswith(("LEANVM_", "T4_"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("LEANVM_", "T4_"))}
     env.update(placement(device, 2, "auto")[1])
     env.update(LEANVM_GPU="1", LEANVM_TIER="base", LEANVM_GPU_REPORT="1", T4_PHASES="1",
                T4_PRECHECK="2", T4_PACK_ROOT=str(int(pack)), LEANVM_V6_CHILD_CHECKS=str(checks))
@@ -59,7 +59,7 @@ def spawn(stack, log, binary, device, peer, pack, checks):
             env["T4_WIDE_PCS"] = "1"
             mode = "PCS"
         env["LEANVM_GPU_"+mode+"_PEER"] = local+","+other
-    proc = stack.enter_context(subprocess.Popen([binary,"serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    proc = stack.enter_context(subprocess.Popen([binary, "serve"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                                 stderr=stack.enter_context(log.open("xb")), env=env))
     stack.callback(proc.terminate)
     hello = f"LPW1 6 {GUESTS['6']} 36 36 5646 16 cuda leanSPHINCS rate=2 CHK3,VFY3,AGG3\n"
@@ -77,10 +77,10 @@ def run(binary, verify, inputs, folder, mode, owner, helper, rounds):
     samples = []
     with ExitStack() as stack:
         if enabled:
-            aux = spawn(stack, folder/(mode+".helper"), binary, helper, (protocol,b,a), False, 16)
-        proc = spawn(stack, log, binary, owner, (protocol,a,b) if enabled else None, mode != "local", 16)
+            aux = spawn(stack, folder/(mode+".helper"), binary, helper, (protocol, b, a), False, 16)
+        proc = spawn(stack, log, binary, owner, (protocol, a, b) if enabled else None, mode != "local", 16)
         seq = 0
-        for kind in ("single","root"):
+        for kind in ("single", "root"):
             statement, body = inputs[kind]
             for trial in range(rounds):
                 if mode == "lost" and kind == "root" and trial == rounds-1:
@@ -96,7 +96,7 @@ def run(binary, verify, inputs, folder, mode, owner, helper, rounds):
                 seconds = time.monotonic()-start
                 require(len(proof) == size and sha256(proof).hexdigest() == PROOFS[kind], "changed proof")
                 verify(statement+proof)
-                samples.append(dict(stage=kind,trial=trial,seconds=seconds,trees=trees))
+                samples.append(dict(stage=kind, trial=trial, seconds=seconds, trees=trees))
         proc.stdin.close()
         require(proc.wait(timeout=10) == 0, "prover exit")
         if enabled and aux.poll() is None:
@@ -118,27 +118,31 @@ def main():
     p.add_argument("--registry", required=True)
     p.add_argument("--owner", type=int, choices=range(4), default=0)
     p.add_argument("--helper", type=int, choices=range(4), default=1)
-    p.add_argument("--rounds", type=int, choices=range(2,11), default=4)
-    p.add_argument("--modes", nargs="+", choices=("local","packed","PCS","GKR","lost","wide"), default=["local","packed","PCS","GKR","lost"])
+    p.add_argument("--rounds", type=int, choices=range(2, 11), default=4)
+    modes = ("local", "packed", "PCS", "GKR", "lost", "wide")
+    p.add_argument("--modes", nargs="+", choices=modes, default=modes[:-1])
     args = p.parse_args()
     devices = host()
     require(args.owner != args.helper and len(set(args.modes)) == len(args.modes), "invalid replay configuration")
+    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY), "unqualified recursion trial")
+    require("wide" not in args.modes or args.registry == TILES_REGISTRY, "worker lacks wide split")
     root = args.target/"protocols-v6-policy"
     registry = (root/"cuda-qualified.json").read_bytes()
     cpu = args.target/"protocols/6/cpu/profile-prover"
     binary = root/"6/cuda/profile-prover"
     meta = json.loads(registry)["builds"]["6"]
-    require(meta["profile"]["guest"] == GUESTS["6"], "wrong v6 Guest")
-    require(sha256(registry).hexdigest() == args.registry and fingerprint(cpu)==CPU and
-            fingerprint(binary)==meta["files"]["profile-prover"], "worker mismatch")
-    inputs = {k:replay((args.inputs/(k+".in")).read_bytes(), k) for k in PROOFS}
+    require(meta["profile"]["guest"] == GUESTS["6"] and meta["gpu_trees"] == {"v6_cuda": DONOR},
+            "wrong v6 Guest or donor")
+    require(sha256(registry).hexdigest() == args.registry and fingerprint(cpu) == CPU and
+            fingerprint(binary) == meta["files"]["profile-prover"], "worker mismatch")
+    inputs = {k: replay((args.inputs/(k+".in")).read_bytes(), k) for k in PROOFS}
     args.output.mkdir(mode=0o700)
-    with resident(cpu,"6") as verify:
+    with resident(cpu, "6") as verify:
         for mode in args.modes:
             result = run(binary, verify, inputs, args.output, mode, args.owner, args.helper, args.rounds)
-            result.update(devices=devices,owner=args.owner,helper=args.helper,registry=args.registry)
+            result.update(devices=devices, owner=args.owner, helper=args.helper, registry=args.registry)
             (args.output/(mode+".json")).write_text(json.dumps(result))
-            print(mode, result["report"], [round(r["seconds"],3) for r in result["samples"]],flush=True)
+            print(mode, result["report"], [round(r["seconds"],3) for r in result["samples"]], flush=True)
 
 
 if __name__ == "__main__":

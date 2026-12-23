@@ -109,3 +109,10 @@ class FreshTests(unittest.TestCase):
                        dict(inventory=dict(new["inventory"], registry=fresh.PIPELINE_REGISTRY))):
             with self.assertRaises(ValueError):
                 fresh.compare(old, dict(new, **change))
+        tiled = dict(new, kernel_worker=fresh.TILES)
+        with self.assertRaises(ValueError):
+            fresh.compare(old, tiled)
+        tiled["inventory"]["registry"] = fresh.TILES_REGISTRY
+        self.assertEqual(fresh.compare(old, tiled)["candidate"]["warm"]["root_s"], 1)
+        with self.assertRaises(ValueError):
+            fresh.compare(old, dict(tiled, pack_root=False))

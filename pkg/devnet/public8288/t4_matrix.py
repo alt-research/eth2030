@@ -429,9 +429,11 @@ def main():
     variants = p.add_mutually_exclusive_group()
     variants.add_argument("--pipeline-worker", type=Path, help="isolated v6 CPU prechecks and adaptive root")
     variants.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
+    p.add_argument("--tiles", action="store_true", help="private 224-thread Keccak and bounded NTT worker")
     p.add_argument("--pack-root", action="store_true", help="pinned recursive worker with packed root upload")
     p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
     args = p.parse_args()
+    require(not args.tiles or args.pack_root, "tile trial requires packed root")
     require(not args.pack_root or args.offset_client, "packed root requires offset client")
     require(not args.offset_client or args.pipeline_worker, "offset requires pipeline worker")
     require(not (args.sm75_worker or args.pipeline_worker) or args.rc3_corpus, "trial requires the signed corpus")
@@ -473,6 +475,8 @@ def main():
         root = args.sm75_worker.resolve()/"target/protocols-v6-policy"
     if args.pipeline_worker:
         kernel = t4_fresh.RECURSION if args.pack_root else t4_fresh.PIPELINE
+        if args.tiles:
+            kernel = t4_fresh.TILES
         snapshot(args.pipeline_worker, kernel)
         root = args.pipeline_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
@@ -480,6 +484,8 @@ def main():
         registry = t4_fresh.REGISTRY if args.sm75_worker else t4_fresh.CONTROL
         if args.pipeline_worker:
             registry = t4_fresh.RECURSION_REGISTRY if args.pack_root else t4_fresh.PIPELINE_REGISTRY
+        if args.tiles:
+            registry = t4_fresh.TILES_REGISTRY
         require(inventory["registry"] == registry
                 and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):

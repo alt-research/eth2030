@@ -142,6 +142,10 @@ def main():
     args = p.parse_args()
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
+    if args.pack_root or args.peer:
+        require(args.registry in (t4_fresh.RECURSION_REGISTRY, t4_fresh.TILES_REGISTRY),
+                "worker lacks peer or packing support")
+    require(not args.wide_pcs or args.registry == t4_fresh.TILES_REGISTRY, "worker lacks wide split")
     links = peer_links() if args.peer else []
     devices = matrix.host()
     root = args.target/"protocols-v6-policy"

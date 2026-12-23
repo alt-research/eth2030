@@ -5,6 +5,8 @@ from pathlib import Path
 from gpu_compare import digest
 
 
+TILES = "0ff079ea053703d89e509c073b9ca4ddbafb7776"
+TILES_REGISTRY = "c1451e4f80539899d738c67bcffa99ce06a94869b0cd5de3b21179949fa45cd7"
 RECURSION = "ea706bc9ca24d01be1568f6e82d7f6435f23b8d8"
 RECURSION_REGISTRY = "61558ebbba6f5956dc3f4ebbba014411a9b388cc4df23cd8ace9519307986011"
 PIPELINE = "5f3a7bc82f7edeab5d0bded1fa226c65a233d686"
@@ -60,7 +62,8 @@ def compare(control, candidate):
     import t4_matrix
     import t4_policy
 
-    recursion = candidate["kernel_worker"] == RECURSION
+    tiles = candidate["kernel_worker"] == TILES
+    recursion = tiles or candidate["kernel_worker"] == RECURSION
     if (candidate.get("pack_root", False) is not recursion or control.get("pack_root", False) is not False
             or (recursion and candidate.get("offset_ms") != 300)):
         raise ValueError("wrong root packing configuration")
@@ -85,7 +88,7 @@ def compare(control, candidate):
     reports = []
     variant = (candidate, PIPELINE_REGISTRY, PIPELINE) if pipeline else (candidate, REGISTRY, REVISION)
     if recursion:
-        variant = (candidate, RECURSION_REGISTRY, RECURSION)
+        variant = (candidate, TILES_REGISTRY, TILES) if tiles else (candidate, RECURSION_REGISTRY, RECURSION)
     for run, registry, revision in ((control, CONTROL, t4_matrix.CANDIDATE), variant):
         rows = run["samples"]
         if (run["kernel_worker"] != revision or run["inventory"]["registry"] != registry

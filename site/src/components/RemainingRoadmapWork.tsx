@@ -84,8 +84,11 @@ export default function RemainingRoadmapWork({
                   {item.title}&nbsp;
                   <LinkArrow />
                 </a>
-                <p className="text-eth-dim">
-                  {item.state} · target {item.target}
+                <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-eth-dim">
+                  {item.state}{' '}
+                  <span>
+                    Target <code className="text-eth-text">{item.target}</code>
+                  </span>
                 </p>
               </li>
             ))}
@@ -134,8 +137,8 @@ export default function RemainingRoadmapWork({
               className="min-w-0 border border-(--line) p-4"
             >
               <summary className="cursor-pointer text-sm font-bold leading-6 text-eth-text">
-                <span className="text-sm font-normal text-eth-teal">{item.kind} · </span>
-                {item.title}
+                <span className="mono font-normal text-eth-teal">{item.kind}</span>
+                <span className="mt-1 block text-base">{item.title}</span>
                 <span className="mt-2 block text-sm font-normal leading-6 text-eth-dim">
                   {item.remaining}
                 </span>

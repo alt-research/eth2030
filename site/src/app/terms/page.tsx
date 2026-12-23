@@ -1,5 +1,4 @@
 import Policy from '@/components/Policy';
-import Link from 'next/link';
 import type { Metadata } from 'next';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 
@@ -218,16 +217,11 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <Policy title="Terms of Service" updated="November 12, 2026" sections={sections}>
-      <div className="flex flex-wrap gap-3 text-sm">
-        <Link href="/" className="hover:text-eth-purple transition-colors">
-          ETH2030
-        </Link>
-        {' · '}
-        <Link href="/privacy" className="hover:text-eth-purple transition-colors">
-          Privacy Policy
-        </Link>
-      </div>
-    </Policy>
+    <Policy
+      title="Terms of Service"
+      updated="November 12, 2026"
+      sections={sections}
+      related={{ href: '/privacy/', title: 'Privacy Policy' }}
+    />
   );
 }

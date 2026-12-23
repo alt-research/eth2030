@@ -56,7 +56,9 @@ export default function Hero() {
           </a>{' '}
           through code and tests.
         </p>
-        <p className={styles.note}>Experimental software · not production-ready</p>
+        <p className={styles.note}>
+          This experimental software is <strong>not production-ready</strong>.
+        </p>
       </div>
       <ProtocolFigure />
       {actions.map(({ key, title, text, href, icon }) => (

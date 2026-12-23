@@ -5,7 +5,9 @@ import { laterProofEntries, roadmapStatusNames } from '@/lib/roadmap';
 export default function LaterProofWork() {
   return (
     <section id="later-proof-work" aria-label="Later proof proposals" className="report">
-      <p className="mono text-eth-teal">Later rounds · no official fork assignment</p>
+      <p className="report-meta mono">
+        Later rounds <span>No official fork assignment</span>
+      </p>
       <h3 className="mt-2 text-lg font-bold text-eth-text">
         Optional execution proofs and canonical guest research
       </h3>
@@ -21,11 +23,13 @@ export default function LaterProofWork() {
             className="min-w-0 border border-(--line) p-3 text-sm leading-6"
           >
             <Link className="font-bold text-eth-teal underline" href={`/eips/${entry.id}/`}>
-              {entry.number ? `EIP-${entry.number} · ` : ''}
-              {entry.title}&nbsp;<LinkArrow />
+              {entry.number && <span className="mr-2 font-mono font-normal">EIP-{entry.number}</span>}
+              {entry.title}&nbsp;
+              <LinkArrow />
             </Link>
-            <p className="mt-1 text-eth-dim">
-              {roadmapStatusNames[entry.status]} · project implementation label
+            <p className="mt-2 flex flex-wrap items-baseline justify-between gap-x-2 text-eth-dim">
+              Project implementation{' '}
+              <strong className="text-eth-text">{roadmapStatusNames[entry.status]}</strong>
             </p>
             <p className="mt-1 text-eth-dim">
               {entry.number === 8025

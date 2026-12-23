@@ -90,3 +90,9 @@ kurtosis service logs eth2030-devnet el-1-geth-lighthouse 2>&1 | grep -E "WARN|E
 - Other agents may work in the same repo; mind your own business
 - Before big jobs, create checklist in `CHECK.md`
 - Add unit tests for new functionality
+
+## Site UI copy
+
+- Never separate inline text with middle dots, bullets or other dot glyphs. This applies to visible copy, metadata, search results, tooltips, accessible labels and CSS-generated content in `site/`.
+- Express the relationship between fields. Give layers and statuses distinct labels, align dates and counts with their headings, group links in navigation and use natural wording for qualifications. Avoid substituting another punctuation mark everywhere.
+- Preserve normal sentence punctuation, technical notation, real list markers and decorative artwork. Check both themes and narrow screens, then run the site build and `node --experimental-strip-types scripts/check-export.mjs` from `site/`.

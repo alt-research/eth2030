@@ -91,7 +91,9 @@ function UpgradeIndex() {
             </dd>
           </div>
           <div>
-            <dt>EF Strawmap · {STRAWMAP_REVISION}</dt>
+            <dt>
+              EF Strawmap <span>{STRAWMAP_REVISION}</span>
+            </dt>
             <dd>
               Later stages count mapped entries only. I*–L* are placeholders. EIP-8025 and canonical guest
               research have no official fork assignment.
@@ -130,8 +132,13 @@ function Evidence() {
       <details className={styles.record}>
         <summary>
           Remaining work{' '}
-          <small>
-            {inventory.total - pendingProofs} upgrade entries · {pendingProofs} later proposals
+          <small className={styles.totals}>
+            <span>
+              <b>{inventory.total - pendingProofs}</b> upgrade entries
+            </span>
+            <span>
+              <b>{pendingProofs}</b> later proposals
+            </span>
           </small>
         </summary>
         <RemainingRoadmapWork inventory={inventory} />

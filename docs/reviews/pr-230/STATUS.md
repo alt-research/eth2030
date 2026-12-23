@@ -1,6 +1,6 @@
 # Roadmap evidence review for [#214](https://github.com/alt-research/eth2030/issues/214)
 
-Reviewed on 23 December 2026 on top of [#228](https://github.com/alt-research/eth2030/pull/228) at `f3a54047`. All 44 audited page IDs remain available.
+[PR #230](https://github.com/alt-research/eth2030/pull/230) was rebased onto `c4b7c49e` after [#228](https://github.com/alt-research/eth2030/pull/228) merged on 23 December 2026. All 44 audited page IDs remain available.
 
 ## Scope and evidence
 

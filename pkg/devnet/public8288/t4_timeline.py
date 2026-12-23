@@ -171,7 +171,7 @@ def main():
     p.add_argument("--wait-us", type=int, default=0)
     p.add_argument("--work", choices=t4_workload.OPTIONS)
     p.add_argument("--duplex", choices=("duplex","missing"))
-    p.add_argument("--placement", choices=("fixed","balance"))
+    p.add_argument("--placement", choices=("fixed","balance","cap"))
     args = p.parse_args()
     require(bool(args.placement) == (args.registry == t4_power.REGISTRY), "power placement needs telemetry")
     require(not args.duplex or (args.registry in (t4_split.REGISTRY,t4_power.REGISTRY) and args.wide_pcs), "need split PCS worker")

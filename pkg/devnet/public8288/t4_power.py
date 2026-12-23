@@ -128,7 +128,7 @@ def profile(sample):
 def delays(strategy, offset, previous):
     if strategy == "fixed":
         return [offset]*4
-    if strategy != "balance":
+    if strategy not in ("balance","cap"):
         raise ValueError("unknown placement")
     if previous is None:
         return [offset]*4
@@ -138,5 +138,15 @@ def delays(strategy, offset, previous):
     ends = [max(x["start_ns"]+x["elapsed_ns"] for x in previous["leaves"] if x["gpu"] == d)
             for d in range(4)]
     center = median(ends)
+    if strategy == "cap":
+        # Power samples can average below 70 W while many clock samples
+        # show an active cap. Stagger launch bursts without delaying the
+        # last card beyond the baseline. Prioritize the previous tail.
+        order = sorted(range(4),key=lambda d: (-ends[d], d))
+        offsets = [offset]*4
+        for rank,d in enumerate(order):
+            limited = phase[d]["cap"] >= .5 or phase[d]["mw"] >= 63000
+            offsets[d] = (210 if limited else 120) + rank*30
+        return offsets
     return [max(200 if phase[d]["mw"] >= 63000 else 120,
                 min(360,round(offset - 0.6*(ends[d]-center)/1e6))) for d in range(4)]

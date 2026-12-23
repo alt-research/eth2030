@@ -46,10 +46,11 @@ def summarize(rows):
 def direct_samples(folder, name, control, registry):
     path = folder/(name+".json")
     run = read(path)
+    import t4_power
     require(run["devices"] == control["devices"] and run["registry"] == registry
             and run["corpus"] == t4_fresh.USERS and run["checks"] == 16 and run["threads"] == 0
             and run["pack_root"] and run["pack"] == "auto" and run["wide_pcs"] and run["peer"] == "PCS"
-            and run["offset_ms"] == 300, "different worker or dispatch")
+            and (run["offset_ms"] == 300 or (registry == t4_power.REGISTRY and run["offset_ms"] == 180)), "different worker or dispatch")
     rows = run["samples"]
     result = summarize(rows)
     for r, ref in zip(rows, control["samples"]):
@@ -64,7 +65,7 @@ def direct_samples(folder, name, control, registry):
     reports = [s for s in "".join(logs).splitlines() if s.startswith("CUDA peer ")]
     if "duplex" in run:
         import t4_split
-        require(registry == t4_split.REGISTRY, "wrong root split build")
+        require(registry in (t4_split.REGISTRY, t4_power.REGISTRY), "wrong root split build")
         peer, sums = t4_split.counters(run["duplex"], reports, t4_timeline.peer_counts)
         require(sums == run["sums"], "wrong Keccak telemetry")
         result.update(duplex=run["duplex"], sums=sums)

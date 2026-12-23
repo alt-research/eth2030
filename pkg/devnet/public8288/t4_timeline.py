@@ -4,6 +4,7 @@ import t4_batch
 import t4_overlap
 import t4_workload
 import t4_split
+import t4_power
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import ExitStack
 import json
@@ -66,16 +67,22 @@ def request(worker, batch, children=()):
                        wait_ns=after[1]-before[1])
 
 
-def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, generation=0):
+def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, generation=0, monitor=None, offsets=None):
     checks = []
     width = 256*5718
     jobs = [data[i:i+width] for i in range(0, len(data), width)]
     require(len(jobs) == 16 and len(jobs[-1]) == width, "need 4096 records")
     children, leaves = [None]*16, [None]*16
+    wall = time.time_ns()//1000
     start = time.monotonic()
     active = {}
-    for i, w in enumerate(sorted(workers, key=lambda item: item["lane"])):
-        if i == 4 and offset_ms:
+    order = sorted(workers, key=lambda item: item["lane"])
+    if offsets:
+        order[4:] = sorted(order[4:],key=lambda w: offsets[w["gpu"]])
+    for i, w in enumerate(order):
+        if offsets and i >= 4:
+            time.sleep(max(0,start+offsets[w["gpu"]]/1000-time.monotonic()))
+        elif i == 4 and offset_ms:
             time.sleep(max(0, start + offset_ms/1000 - time.monotonic()))
         active[pool.submit(request, w, jobs[i])] = w, i
     index = len(active)
@@ -91,12 +98,17 @@ def trial(pool, workers, data, verify, reference, offset_ms=0, early=None, gener
             active[pool.submit(request, w, jobs[index])] = w, index
             index += 1
     merged = time.monotonic()
+    middle = time.time_ns()//1000
     proof, root = request(workers[-2], data, children)
     end = time.monotonic()
+    stop = time.time_ns()//1000
     verify(blob(statement(data)) + proof)
     report = dict(n=4096, leaves=leaves, root=root, leaf_s=merged-start, root_s=end-merged,
                   return_s=end-start, verify_s=time.monotonic()-end, input_sha256=digest(data),
                   proof_sha256=digest(proof), proof_bytes=len(proof))
+    if monitor:
+        report.update(window_us=[wall,middle,stop],cards=monitor.read(wall,stop),offsets_ms=offsets)
+        t4_power.profile(report)
     t4_policy.match(report, "6", reference)
     if early:
         times = [f.result() for f in checks]
@@ -159,17 +171,20 @@ def main():
     p.add_argument("--wait-us", type=int, default=0)
     p.add_argument("--work", choices=t4_workload.OPTIONS)
     p.add_argument("--duplex", choices=("duplex","missing"))
+    p.add_argument("--placement", choices=("fixed","balance"))
     args = p.parse_args()
-    require(not args.duplex or (args.registry == t4_split.REGISTRY and args.wide_pcs), "need split PCS worker")
+    require(bool(args.placement) == (args.registry == t4_power.REGISTRY), "power placement needs telemetry")
+    require(not args.duplex or (args.registry in (t4_split.REGISTRY,t4_power.REGISTRY) and args.wide_pcs), "need split PCS worker")
+    require((args.work in t4_power.OPTIONS) == (args.registry == t4_power.REGISTRY), "need power worker")
     require(args.work not in t4_split.OPTIONS or args.registry == t4_split.REGISTRY, "need split worker")
-    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_split.REGISTRY)), "need the exact work trial registry")
+    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY)), "need the exact work trial registry")
     require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
     require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
     paired = bool(args.fresh_pairs)
     t4_overlap.check(args.registry, paired, args.fusion, args.wait_us, args.early)
     require(not args.work or paired, "work trial needs nine paired requests")
     if paired:
-        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_split.REGISTRY) and args.pack_root and args.rounds == 9
+        require(args.registry in (t4_batch.DUAL_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_split.REGISTRY, t4_power.REGISTRY) and args.pack_root and args.rounds == 9
                 and args.checks == 16 and args.threads == 0 and args.peer in (None, "PCS"),
                 "expected the paired worker and nine trials")
     elif args.pack_root or args.peer:
@@ -242,9 +257,14 @@ def main():
         pool = stack.enter_context(ThreadPoolExecutor(8))
         early = (stack.enter_context(ThreadPoolExecutor(4)), Path(tmp)/"card3.early") if args.early else None
         samples = []
+        monitor = None
+        if args.placement:
+            monitor = t4_power.Samples()
+            stack.callback(monitor.close)
         for idx, batch in enumerate(inputs):
             baseline = expected if paired and idx < 8 else reference
-            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms, early, idx))
+            offsets = t4_power.delays(args.placement,args.offset_ms,samples[-1] if samples else None) if monitor else None
+            samples.append(trial(pool, workers, batch, verify, baseline, args.offset_ms, early, idx, monitor, offsets))
             print(samples[-1]["return_s"], flush=True)
         # Drain the proxies before closing their context owners.
         for group in ([workers[1::2], workers[0::2]] if paired else [workers]):
@@ -260,7 +280,7 @@ def main():
     require(not any(s.parent.exists() for s in sockets), "peer listener left behind")
     reports = [line for line in args.output.with_suffix(".log").read_text().splitlines()
                if line.startswith("CUDA peer ")]
-    extra = {}
+    extra = {"placement":args.placement} if args.placement else {}
     if args.duplex:
         counts, sums = t4_split.counters(args.duplex, reports, peer_counts)
         extra.update(duplex=args.duplex, sums=sums)

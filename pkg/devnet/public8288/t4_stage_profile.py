@@ -89,7 +89,7 @@ def profile(folder, trace, mode="packed"):
                 if end <= a or start >= b:
                     continue
                 elapsed[name] += min(end,b)-max(start,a)
-                if name in ("skip_sums", "skip_five", "skip_full", "skip_compact", "ntt6", "ntt6_sparse"):
+                if name in ("skip_sums", "skip_five", "skip_groups", "skip_full", "skip_compact", "ntt6", "ntt6_sparse"):
                     config = [regs, shared, x, y]
                     require(launches.setdefault(name, config) == config, "mixed CUDA launches")
             require(elapsed, "no CUDA work in phase")

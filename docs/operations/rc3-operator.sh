@@ -13,6 +13,7 @@ if [[ ${BASH_SOURCE[0]} != "$0" ]]; then
   p0_prepare() { bash "$_p0_operator" prepare "$@"; }
   p0_start()   { bash "$_p0_operator" start "$@"; }
   p0_stop()    { bash "$_p0_operator" stop "$@"; }
+  p0_check_upgrade() { bash "$_p0_operator" check-upgrade "$@"; }
   p0_inspect() { bash "$_p0_operator" inspect "$@"; }
   return 0
 fi
@@ -37,6 +38,38 @@ _, receipt = bind(Path(os.environ["S3_TENANT_PLAN"]), Path(os.environ["S3_TENANT
                   ["pip3", "liv3"], worker=os.environ["S3_CUDA_WORKER"])
 print(receipt)
 PY
+}
+
+# The RC3 checkout and all checksummed clients remain in place. Only the
+# two EL processes may use the reviewed replacement, and only on resume.
+upgrade_revision=c4b7c49ee9a40c4291736555cf913266d01d35df
+p0_verify_binary() {
+  local replacement=$1 metadata setting
+  if [[ ! -f "$replacement" || ! -x "$replacement" || -L "$replacement" ]]; then
+    echo "Expected a regular executable at $replacement" >&2
+    return 1
+  fi
+  [[ "${P0_EL_SHA256:?supply the approved replacement EL digest}" =~ ^[0-9a-f]{64}$ ]] || return 1
+  printf '%s  %s\n' "$P0_EL_SHA256" "$replacement" | sha256sum -c -
+  metadata=$(go version -m "$replacement")
+  grep -Fxq $'\tpath\tgithub.com/eth2030/eth2030/cmd/eth2030' <<< "$metadata"
+  for setting in "vcs.revision=$upgrade_revision" vcs.modified=false GOOS=linux GOARCH=amd64; do
+    grep -Fxq $'\tbuild\t'"$setting" <<< "$metadata"
+  done
+}
+
+p0_select_el() {
+  local dir="$P0_HOME/el-upgrade"
+  el_binary="$BUILD/el"
+  if [[ ! -e "$dir" && ! -L "$dir" && -z "${P0_EL_SHA256+x}" ]]; then
+    return 0
+  fi
+  if [[ "$1" != resume || ! -d "$dir" || -L "$dir" ]]; then
+    echo "An EL upgrade requires resume and a physical $dir directory" >&2
+    return 1
+  fi
+  el_binary="$dir/el-$upgrade_revision"
+  p0_verify_binary "$el_binary"
 }
 
 p0_unit() {
@@ -64,7 +97,7 @@ p0_els() {
       jq -er --arg t "$name" '.builders[$t].el_flags[]' "$S3_TENANT_PLAN/plan.json"
     )
     [[ "${flags[0]:-}" == --experimental.public8288 ]]
-    p0_unit "el-$name" "$cores" on-failure "$BUILD/el" \
+    p0_unit "el-$name" "$cores" on-failure "$el_binary" \
       --datadir "$P0_HOME/$name/el" --override.genesis "$net/genesis.json" \
       --networkid 8288002 --syncmode full --nat "extip:$PEER_IP" \
       --port "$((30303+i))" --discovery.port "$((30303+i))" ${peers[@]+"${peers[@]}"} \
@@ -181,6 +214,7 @@ p0_offline() {
 p0_prepare() {
   p0_offline 'p0net-*.service'
   p0_check
+  p0_select_el prepare
   test "$(cd "$(dirname "$P0_HOME")" && pwd -P)/$(basename "$P0_HOME")" = "$P0_HOME"
   test -s "${FUNDING:?set the approved operator funding JSON path}"
   test "${GENESIS_TIME:?set the agreed future UTC Unix time}" -gt "$(date +%s)"
@@ -318,6 +352,7 @@ p0_start() {
   p0_lock
   p0_offline 'p0net-vc-*.service' 'p0net-bn-*.service'
   p0_check
+  p0_select_el "$1"
   p0_verify
   case "$1" in
     first)
@@ -386,6 +421,10 @@ p0_stop() {
   fi
 }
 
+if [[ $# == 2 && "$1" == check-upgrade ]]; then
+  p0_verify_binary "$2"
+  exit 0
+fi
 case "$*" in
   prepare) p0_prepare ;;
   "start first"|"start resume") p0_start "$2" ;;

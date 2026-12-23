@@ -28,3 +28,7 @@ The seven stage controls under Remaining work open native popovers. The browser 
 ## EIP filter focus
 
 The search input now draws the focus outline inside the existing border. Chrome checks at 320, 390 and 1440 pixels in both themes confirmed a single 2px focus indicator with no geometry change on click or keyboard focus. Filtering, the production build, export checks and all 19 site tests passed.
+
+## Publication
+
+[PR #225](https://github.com/alt-research/eth2030/pull/225) targets master. After integrating `407c6a6e`, the site build, static export checks and 19 site tests passed on Node 22. The EIP verifier checked 149 entries and found all 425 source paths. It flagged the existing EIP-7885 documentation matrix note. The root review trackers match master.

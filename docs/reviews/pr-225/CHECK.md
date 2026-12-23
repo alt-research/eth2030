@@ -11,3 +11,9 @@
 - [x] Replace masks, text glyphs and page-specific arrows with LinkArrow across the site.
 - [x] Check all five directions, including hover, exit, keyboard focus and reduced motion.
 - [x] Verify the production export, link destinations and responsive layouts.
+
+## Roadmap and EIP controls
+
+- [x] Check all seven stage panels without shifting the grid or moving the document.
+- [x] Verify keyboard and pointer focus on the EIP filter in both themes.
+- [x] Run the site checks after integrating master and publish PR #225.

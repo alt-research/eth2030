@@ -112,13 +112,13 @@ def profile(sample):
             for field,_ in FIELDS:
                 series = card[field]
                 if any(not start <= ts < end or type(v) is not int or v < 0
-                       or (field == "busy" and v > 100) for ts,v in series) or any(
+                       or (field == "busy" and v > 100) or (field == "cap" and v > 1) for ts,v in series) or any(
                         a[0] >= b[0] for a,b in zip(series,series[1:])):
                     raise ValueError("bad device sample")
                 values = [v for ts,v in series if low <= ts < high]
                 if not values:
                     raise ValueError("incomplete sampling")
-                row[field] = sum(values)/len(values) if values else None
+                row[field] = sum(values)/len(values)
                 row[field+"_n"] = len(values)
             summaries.append(row)
         stages[label] = summaries

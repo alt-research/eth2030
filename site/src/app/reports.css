@@ -1,14 +1,20 @@
-/* Shared editorial layouts for short research notes and longer evidence records. */
+/* Shared editorial layouts for policy pages and evidence records. */
 .scope { display:grid; grid-template-columns:var(--grid) }
 .scope > div:first-child { grid-column:span 4; padding-right:var(--inset) }
 .report > h3, .report > h2, .scope h3, .report h3.text-lg {
   font:700 clamp(1.65rem,2.35vw,2rem)/1.05 var(--display);
   text-transform:uppercase;
 }
-.sources a::after { margin-left:.25em }
 .copy > p { color:var(--fg-2); line-height:1.6; font-size:.96rem }
 .report { padding-block:var(--inset); margin-block:2rem; border-block:1px solid var(--line); line-height:1.6; font-size:.94rem }
 .scope > div + div { grid-column:span 8; padding-left:var(--inset); border-left:1px solid var(--line) }
+.report-meta { display:flex; flex-wrap:wrap; gap:.35rem 1.25rem; color:var(--result) }
+.report-meta span { color:var(--fg-3) }
+.scope-links { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr)); column-gap:1.25rem }
+.scope-links a { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.65rem; min-height:2.75rem; padding:.55rem .25rem; border-top:1px solid var(--line); font-size:.9rem; line-height:1.35 }
+.scope-links code { font:.8rem/1.35 var(--mono); color:var(--fg-2) }
+.scope-links a > :last-child { color:var(--result) }
+.scope-links a:is(:hover,:focus-visible) { color:var(--result); background:var(--panel) }
 .report :is(h3,h4,h5) { text-wrap:pretty }
 .report .grid > li { border-top:1px solid var(--line); padding-top:.875rem }
 .disclosure { margin-top:1rem; border-block:1px solid var(--line-2) }
@@ -51,7 +57,6 @@ summary:hover { color:var(--result) }
 @keyframes draw-check { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 @keyframes copy-label { from { opacity:0; transform:translateY(4px) } }
 @media(max-width:840px) {
-  .sources a { min-height:2.75rem; display:inline-flex; align-items:center }
   .scope { display:block }
   .scope > div + div { padding:0; border:0; margin-top:1rem }
 }
@@ -107,6 +112,8 @@ summary:hover { color:var(--result) }
 .policy th, .policy td { padding:.75rem .55rem }
 .policy th { background:var(--panel); font-weight:600 }
 .policy li::marker { color:var(--result) }
+.policy-links { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; border-top:1px solid var(--line); padding-top:.65rem }
+.policy-links a { display:flex; gap:.55rem; align-items:center; min-height:2.75rem; font-size:.94rem; font-weight:600 }
 @media(max-width:840px){
   .policy { display:block }
   .policy-index > nav { display:none }
@@ -119,35 +126,4 @@ summary:hover { color:var(--result) }
 @media(max-width:480px){
   .policy th, .policy td { padding:.7rem .3rem }
   .policy table { font-size:.875rem }
-}
-
-.notes header .mono { display:flex; justify-content:space-between; gap:.75rem; flex-wrap:wrap; color:var(--fg-2); border-block:1px solid var(--line-2); padding:.85rem 0 }
-.notes header a { color:var(--result) }
-.notes header a:hover { text-decoration:underline }
-.notes h1 { font-size:min(8.45vw,6.95rem); margin:1.5rem 0 2rem; color:var(--accent) }
-[data-theme='light'] .notes h1 { color:var(--fg); text-decoration:underline; text-decoration-color:var(--yellow); text-decoration-thickness:.115em; text-underline-offset:.035em; text-decoration-skip-ink:none }
-.notes-intro,.notes article { display:grid; grid-template-columns:var(--grid); align-items:start }
-.notes-intro > p { grid-column:span 6; padding-right:var(--inset); font-size:clamp(1.08rem,1.56vw,1.35rem); line-height:1.44; letter-spacing:-.02em; text-wrap:pretty }
-.notes-intro .notice { grid-column:span 6 }
-.notes h2 { margin:var(--space) 0 1.35rem; border-top:2px solid; padding-top:1rem; font-size:clamp(2rem,3.2vw,2.7rem) }
-.notes article { padding:1.65rem 0; border-top:1px solid var(--line); counter-increment:direction }
-.notes article::before { content:counter(direction,decimal-leading-zero); font:700 2.4rem/1 var(--display); color:var(--accent) }
-.notes h3 { grid-column:span 3; padding-right:1rem; font-size:1.35rem; font-weight:700; line-height:1.25; letter-spacing:-.03em; text-wrap:balance }
-.notes article p { grid-column:span 5; color:var(--fg-2); padding-right:var(--inset); line-height:1.65 }
-.notes .sources { grid-column:span 3; display:grid; gap:.7rem; padding-left:var(--inset); border-left:1px solid var(--line); font-size:.95rem }
-.notes li { border-top:1px solid var(--line) }
-.notes li a { display:flex; justify-content:space-between; gap:1rem; padding:.95rem 0 }
-.notes li a::after { align-self:center }
-@media(max-width:840px){
-  .notes-intro { display:block }
-  .notes-intro > p { padding:0; margin-bottom:1.25rem }
-  .notes h3 { grid-column:span 4 }
-  .notes article p, .notes .sources { grid-column:6/-1; padding:0; border:0 }
-  .notes .sources { display:flex; gap:.5rem 1.5rem; flex-wrap:wrap; margin-top:1rem }
-}
-@media(max-width:620px){
-  .notes h1 { font-size:14vw; white-space:normal; text-wrap:balance; margin:1.2rem 0 }
-  .notes article { grid-template-columns:3rem 1fr; row-gap:1rem; align-items:center; padding:1.25rem 0 }
-  .notes h3 { grid-column:2; padding-right:0 }
-  .notes article p, .notes .sources { grid-column:1/-1; margin:0 }
 }

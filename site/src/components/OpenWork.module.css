@@ -45,7 +45,7 @@
   white-space:nowrap;
 }
 .phases header a:hover { color:var(--result); background:var(--tint) }
-.phases header a > span[aria-hidden] { font:1.7rem/1 var(--sans); transition:transform .2s var(--ease) }
+.phases header :global(.link-arrow) { font-size:1.7rem }
 .phases label {
   grid-row:1;
   display:flex;
@@ -119,14 +119,12 @@
 }
 .name { font:600 clamp(1.1rem,1.68vw,1.3rem)/1.2 var(--sans); letter-spacing:-.03em; text-wrap:balance }
 .name span { display:inline-block; max-width:100% }
-.meta { display:flex; align-items:center; color:var(--fg-3); font:.89rem/1.3 var(--mono) }
-.layer { color:var(--fg-2); text-transform:uppercase }
-.layer::after { content:'·'; margin-inline:.7rem }
-.arrow { font:1.12rem/1 var(--sans); margin-left:auto; transition:transform .2s var(--ease),color .2s }
+.meta { display:flex; align-items:center; gap:.6rem; font-size:.9rem; line-height:1.3 }
+.arrow { font-size:1.12rem; color:var(--fg-3); margin-left:auto }
 .left .arrow { order:-1; margin:0 auto 0 0 }
 
 /* The contact sits on the inner edge of the link, at the start of its trace. */
-.phases svg {
+.trace {
   position:absolute;
   top:0;
   right:50%;
@@ -135,8 +133,8 @@
   pointer-events:none;
   color:var(--result);
 }
-.right svg { left:50%; transform:scaleX(-1) }
-.phases path { fill:none; stroke:currentColor; opacity:.5 }
+.right .trace { left:50%; transform:scaleX(-1) }
+.trace path { fill:none; stroke:currentColor; opacity:.5 }
 .phases li a::before {
   content:'';
   position:absolute;
@@ -149,14 +147,13 @@
 .right a::before { left:calc(100% - var(--third)) }
 .phases li a:is(:hover,:focus-visible) { color:var(--result); background:var(--tint) }
 .phases li a:is(:hover,:focus-visible)::before { transform:scaleY(1.6) }
-.phases a:is(:hover,:focus-visible) > span[aria-hidden],
-.phases a:is(:hover,:focus-visible) .arrow { color:var(--result); transform:translate(2px,-2px) }
-.phases li a:is(:hover,:focus-visible) path { opacity:1; animation:trace .48s var(--ease) }
+.phases a:is(:hover,:focus-visible) .arrow { color:var(--result) }
+.phases li a:is(:hover,:focus-visible) .trace path { opacity:1; animation:trace .48s var(--ease) }
 @keyframes trace { from { stroke-dasharray:0 180 } to { stroke-dasharray:180 180 } }
 .phases ul:has(> li:only-child) { min-height:0 }
 .phases li:only-child { grid-column:5/9 }
 .phases ul:has(> li:only-child)::before, .phases ul:has(> li:only-child)::after,
-.phases li:only-child svg, .phases li:only-child a::before { display:none }
+.phases li:only-child .trace, .phases li:only-child a::before { display:none }
 @media(min-width:741px){
   .phases ul:has(> li:nth-child(2):last-child) a { height:auto; min-height:8rem }
 }
@@ -173,7 +170,7 @@
   .phases { --pad:clamp(.6rem,3.3vw,1rem) }
   .phases header a { font-size:1rem }
   .phases input:checked + label + ul { display:block; min-height:0 }
-  .phases ul::before, .phases ul::after, .phases svg { display:none }
+  .phases ul::before, .phases ul::after, .trace { display:none }
   .phases li { position:relative; text-align:left; padding:.25rem 0 .25rem 1.1rem }
   .phases li::before, .phases li::after { content:''; position:absolute; left:1px; background:var(--line-2) }
   .phases li::before { inset-block:0; width:1px }
@@ -195,7 +192,7 @@
   .title::before, .extra { display:none }
   .total { font-size:1.65rem }
   .phases header a { padding-inline:2.5vw; font-size:clamp(.82rem,4vw,.9rem); gap:.25rem }
-  .phases header a > span[aria-hidden] { font-size:1.2rem }
+  .phases header :global(.link-arrow) { font-size:1.2rem }
   .phases label { gap:.2rem }
   .phases label > span { font-size:.84rem }
 }

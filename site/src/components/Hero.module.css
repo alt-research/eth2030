@@ -31,15 +31,13 @@
   transition:none;
 }
 .action + .action { border-left:1px solid var(--line-2) }
-.action svg { flex:none; color:var(--result) }
+.action > svg:first-child { flex:none; color:var(--result) }
 .action small { color:var(--fg-2); font-size:.875rem }
 .action strong { white-space:nowrap; font-size:1.06rem; letter-spacing:-.02em }
-.action span { margin-left:auto; font:1.35rem/1 var(--sans); transition:transform .2s var(--ease) }
+.action :global(.link-arrow) { margin-left:auto; font-size:1.35rem }
 .action:is(:hover,:focus-visible,:active) { background:var(--result); color:var(--bg) }
-.action:is(:hover,:focus-visible,:active) svg { color:inherit; fill:currentColor }
+.action:is(:hover,:focus-visible,:active) > svg:first-child { color:inherit; fill:currentColor }
 .action:is(:hover,:focus-visible,:active) small { color:inherit }
-.action:is(:hover,:focus-visible,:active) span { transform:translate(2px,-2px) }
-.action:is(:hover,:focus-visible,:active) [data-direction='right'] { transform:translateX(3px) }
 .action:focus-visible { outline-color:currentColor; outline-offset:-5px }
 @media(max-width:1110px){
   .action small { display:none }
@@ -48,9 +46,9 @@
   .title { grid-column:1/-1; gap:1rem }
   .action { justify-content:center; gap:.5rem; padding:.9rem .25rem }
   .action strong { font-size:.94rem }
-  .action svg { width:1.12rem; height:1.12rem }
-  .action span { display:none }
+  .action > svg:first-child { width:1.12rem; height:1.12rem }
+  .action :global(.link-arrow) { display:none }
 }
 @media(max-width:360px){
-  .action svg { display:none }
+  .action > svg:first-child { display:none }
 }

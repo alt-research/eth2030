@@ -1,14 +1,15 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import LinkArrow from './ui/LinkArrow';
 
 type PolicyProps = {
   title: string;
   updated: string;
   sections: { id: string; title: string; body: ReactNode }[];
-  children: ReactNode;
+  related: { href: string; title: string };
 };
 
-export default function Policy({ title, updated, sections, children }: PolicyProps) {
+export default function Policy({ title, updated, sections, related }: PolicyProps) {
   const contents = (
     <nav aria-label={`${title} contents`}>
       {sections.map((section, index) => (
@@ -24,7 +25,7 @@ export default function Policy({ title, updated, sections, children }: PolicyPro
       <div className="policy-index">
         <header className="mast stripes">
           <Link href="/" className="mono">
-            ← Back to ETH2030
+            <LinkArrow direction="left" /> Back to ETH2030
           </Link>
           <h1>{title}</h1>
         </header>
@@ -44,7 +45,12 @@ export default function Policy({ title, updated, sections, children }: PolicyPro
             {section.body}
           </section>
         ))}
-        {children}
+        <nav className="policy-links" aria-label="Related pages">
+          <Link href="/">ETH2030</Link>
+          <Link href={related.href}>
+            {related.title} <LinkArrow direction="right" />
+          </Link>
+        </nav>
       </article>
     </main>
   );

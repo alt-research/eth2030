@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import styles from './not-found.module.css';
 
 function ErrorGraphic() {
@@ -72,14 +73,14 @@ export default function NotFound() {
     <main className={`wrap ${styles.page}`}>
       <ErrorGraphic />
       <h1 className="display">
-        <span className="sr-only">404 · </span>Page not found
+        <span className="sr-only">Error 404. </span>Page not found
       </h1>
       <div className={styles.actions}>
         <Link href="/">
-          <span aria-hidden="true">←</span> Back to ETH2030
+          <LinkArrow direction="left" /> Back to ETH2030
         </Link>
         <Link href="/eips/">
-          Browse EIPs <span aria-hidden="true">→</span>
+          Browse EIPs <LinkArrow direction="right" />
         </Link>
       </div>
     </main>

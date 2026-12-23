@@ -1,16 +1,19 @@
 # Dora upgrade for the running ETH2030 public-01 devnet
 
-Deploy the RC3 explorer beside the running network, verify it privately, then switch the explorer reverse proxy. This procedure does not restart the ELs, Lighthouse, validators, sender, GPU workers or gateway. Do not run a genesis ceremony, a workload launcher or a signing command.
+Pull the published RC3 image, stage it beside the running explorer, verify it privately, then switch the explorer reverse proxy. This procedure does not restart the ELs, Lighthouse, validators, sender, GPU workers or gateway. Do not run a genesis ceremony, a workload launcher or a signing command.
 
 | Component | Approved source or expected identity |
 | --- | --- |
-| Dora | [alt-research/dora, eth2030 branch, PR #14](https://github.com/alt-research/dora/pull/14), commit `e537af0ef3d9992ac693fdacc05d01ccffd81858` |
+| Dora | [pq8288-devnet-20261223-rc3](https://github.com/alt-research/dora/tree/pq8288-devnet-20261223-rc3) |
+| Source revision | `3df9cf763fb87b50deac8fc72d4cf180b337e654` |
+| GAR digest | `sha256:367acce1382d3ff1cca17488522b5659110cf360e7bbb5b0dcebfe72c82cd652` |
+| Publication | [Linux amd64 build, smoke test, push and pull by digest](https://github.com/alt-research/dora/actions/runs/51281987609) |
 | Lighthouse | RC3 `61e72a585`, Gloas from epoch 0, fork version `0x82880006` |
 | EL | Existing RC3 `cfdf6b87` for staging. Use [the separate EL upgrade procedure](https://github.com/alt-research/eth2030/blob/202934a400e39688b99170a2f0bfdfd1e928c72a/docs/operations/public01-el-upgrade.en.md) for the full Explorer RPC at `c4b7c49e` |
 | Network | Chain ID `8288002` (`0x7e7702`), profile `eth2030-8288-p0-v6`, four-second slots |
-| Candidate | Linux amd64, systemd unit `dora-public01-e537af0e.service`, private listener `127.0.0.1:18080` |
+| Candidate | Docker container `dora-public01-3df9cf76`, private listener `127.0.0.1:18081` |
 
-This guide uses a source build because a published RC3 Dora image digest has not been confirmed. Do not deploy the December 9 RC2 image for this network. The [Dora technical notes](https://github.com/alt-research/dora/blob/e537af0ef3d9992ac693fdacc05d01ccffd81858/docs/PUBLIC8288_RC3.md) describe the supported profile and proof format.
+The [staging script](run-public01-dora.sh) uses the immutable digest. The old source-built service on port 18080 can stay online. No Go or Node.js build is required on the deployment host. The [Dora technical notes](https://github.com/alt-research/dora/blob/3df9cf763fb87b50deac8fc72d4cf180b337e654/docs/PUBLIC8288_RC3.md) describe the supported profile and proof format.
 
 ## 1. Choose the deployment path
 
@@ -27,152 +30,73 @@ Use a dedicated explorer host with persistent storage and private read access to
 
 The public EL RPC alone cannot deliver signed Lighthouse envelopes. Restrict upstream access to the required read APIs. Never expose Beacon REST, node HTTP, Engine, admin, database or GPU ports publicly. Dora needs no validator files, slashing databases, wallet seeds, sender vault, Engine JWT or GPU credentials.
 
-## 2. Verify the running chain
+## 2. Prepare the deployment shell
 
-Run in a fresh Bash shell as the deployment operator with sudo. Keep this shell for the remaining steps. Use Git, Go 1.26.11, Node.js 22 with npm, a C compiler and build tools, Python 3 with PyYAML, curl, jq, iproute2 and systemd. Check disk space for a second index and the rollback copy. Stop on errors and confirm the current network identity before installing anything.
+Use one fresh Bash session as a non-root operator with local Docker access on Linux x86_64. Use a persistent home directory, a local, rootful Docker daemon with host networking, Google Cloud CLI, curl, jq, iproute2, sha256sum, Python 3 and PyYAML. Check disk space for both indexes. Stop on errors. Use an existing Google Cloud identity with Artifact Registry Reader on the Dora repository.
 
 ```bash
 set -euo pipefail
 umask 077
-export REV=e537af0ef3d9992ac693fdacc05d01ccffd81858
-export SRC="$HOME/dora-src-$REV"
-export UNIT=dora-public01-e537af0e
-export APP="/opt/$UNIT" DATA="/var/lib/$UNIT"
-export BASE=http://127.0.0.1:18080
+export REV=3df9cf763fb87b50deac8fc72d4cf180b337e654
+export UNIT=dora-public01-3df9cf76
+export APP="$HOME/$UNIT" BASE=http://127.0.0.1:18081
+export EVIDENCE="$APP/evidence"
 export PROFILE=eth2030-8288-p0-v6
-export GENESIS=0x877c98ab8270e784505e0b135bba22b1d0db6b12bdd31f3054c18a7e26fecffd
-export VALIDATORS=0x333df897d846f16a4ea7862754dfb0b89934def29c41d607b99dfe8a799936f0
-
-rpc() {
-  curl -fsS --max-time 15 -H 'Content-Type: application/json' \
-    --data "$(jq -cn --arg m "$2" --argjson p "$3" \
-      '{jsonrpc:"2.0",id:1,method:$m,params:$p}')" "http://127.0.0.1:$1" |
-    jq -e 'if .error then error(.error.message) else .result end'
-}
-
-for i in 0 1; do
-  bn="http://127.0.0.1:$((5052+i))"
-  el=$((8545+i))
-  curl -fsS "$bn/eth/v1/beacon/genesis" |
-    jq -e --arg root "$VALIDATORS" '.data | .genesis_validators_root == $root and (.genesis_time|tonumber) == 1797945763'
-  curl -fsS "$bn/eth/v1/config/spec" |
-    jq -e --arg p "$PROFILE" '.data | .CONSENSUS_PROFILE == $p and .GLOAS_FORK_VERSION == "0x82880006" and
-      (.GLOAS_FORK_EPOCH|tonumber) == 0 and (.DEPOSIT_CHAIN_ID|tonumber) == 8288002 and
-      (.DEPOSIT_NETWORK_ID|tonumber) == 8288002'
-  curl -fsS "$bn/eth/v1/node/syncing" | jq -e '.data.is_syncing == false'
-  curl -fsS "$bn/eth/v1/beacon/states/head/finality_checkpoints" | jq -e '.data.finalized'
-  rpc "$el" eth_chainId '[]' | jq -e '. == "0x7e7702"'
-  rpc "$el" eth_getBlockByNumber '["0x0",false]' | jq -e --arg g "$GENESIS" '.hash == $g'
-done
 ```
 
-Compare the two finalized roots at the same epoch. If the probes cross an epoch boundary, repeat them. Require matching nonzero roots and advancing finality. Resolve any identity or synchronization mismatch before continuing.
+The staging script checks both private client pairs before creating any explorer data. It requires the public-01 genesis identities, v6 Gloas configuration, synced beacon nodes and matching nonzero finalized roots at the same epoch. If the probes straddle an epoch boundary, compare the two nodes and retry once they agree.
 
-## 3. Build the exact Dora revision
+## 3. Pull and verify the published image
 
-Build as the operator outside the live data directories. Keep the source and test dependencies until acceptance is complete.
+Obtain the **Dora** `GAR_IMAGE` path from the approved deployment inventory. Its form is `REGION-docker.pkg.dev/PROJECT/REPOSITORY/IMAGE`, without a tag or digest. The repository stores the path privately. Keep the same Docker user for authentication and deployment. If Docker already has a working GAR credential helper, skip the gcloud command.
 
 ```bash
-test ! -e "$SRC"
-git clone --no-checkout --branch eth2030 https://github.com/alt-research/dora.git "$SRC"
-cd "$SRC"
-git checkout --detach "$REV"
-test "$(git rev-parse HEAD)" = "$REV"
-git submodule update --init --recursive
-test "$(git -C go-eth2-client rev-parse HEAD)" = 79989d2591dc7a964990097a1e048db49d4d3890
-test "$(git -C pq-go-eth2-client rev-parse HEAD)" = 10a1cbd13eef796e77fccca1f9ab8cda7f0adaec
-go version
-node --version
-(cd ui-package && npm ci && npm run build)
-go test -mod=readonly -count=1 ./...
-mkdir -p bin
-CGO_ENABLED=1 go build -mod=readonly -buildvcs=true \
-  -ldflags "-X github.com/ethpandaops/dora/utils.BuildVersion=$REV" \
-  -o bin/dora-explorer ./cmd/dora-explorer
-go version -m bin/dora-explorer | grep -F "vcs.revision=$REV"
-sha256sum bin/dora-explorer
+export GAR_IMAGE="${GAR_IMAGE:?set the approved Dora GAR image path}"
+export DIGEST=sha256:367acce1382d3ff1cca17488522b5659110cf360e7bbb5b0dcebfe72c82cd652
+export IMAGE="$GAR_IMAGE@$DIGEST"
+gcloud auth configure-docker "${GAR_IMAGE%%/*}" --quiet
+export SCRIPT="$HOME/run-public01-dora-$REV.sh"
+curl -fsSL --max-time 60 \
+  https://raw.githubusercontent.com/alt-research/eth2030/91250ff6457e0742030afc59dd2d7d462a6f5fa3/docs/operations/run-public01-dora.sh \
+  -o "$SCRIPT"
+printf '%s  %s\n' 097d1340b910d8a51f4c21edf226b98fe9bb6d3b3bc41689b74a8c455a535988 "$SCRIPT" | sha256sum -c -
+bash "$SCRIPT" verify
 ```
 
-Record the binary digest and build logs. The default Go suite skips the live envelope test without explicit endpoints. Section 5 runs it separately.
+The script pulls only the pinned digest, verifies Linux amd64, the source revision and the public v6 profile, then runs the CLI help command without networking. If a pull fails, check the reader identity and repository path. Do not substitute a mutable tag, `latest` or the old RC2 image.
 
-## 4. Install a persistent candidate
-
-Use a fresh directory and service account. The commands deliberately stop if a candidate already exists. Use the same deployment shell and keep the source checkout on the build host. The candidate has its own SQLite, Pebble and in-memory cache. A custom Dora configuration replaces the defaults, so generate it from the full pinned YAML file.
+## 4. Stage the private container
 
 ```bash
-cd "$SRC"
-test ! -e "$APP"
-test ! -e "$DATA"
-test ! -e "/etc/systemd/system/$UNIT.service"
-test -z "$(ss -H -ltn 'sport = :18080')"
-if ! id dora-public01 >/dev/null 2>&1; then
-  sudo useradd --system --user-group --no-create-home --shell /usr/sbin/nologin dora-public01
-fi
-sudo install -d -m 0755 "$APP"
-sudo install -d -o dora-public01 -g dora-public01 -m 0750 "$DATA"
-sudo install -m 0755 bin/dora-explorer "$APP/dora-explorer"
-cmp bin/dora-explorer "$APP/dora-explorer"
-python3 - <<'PY'
-import os, pathlib, yaml
-cfg = yaml.safe_load(pathlib.Path("config/default.config.yml").read_text())
-data = pathlib.Path(os.environ["DATA"])
-cfg["chain"] = dict(cfg.get("chain") or {}, displayName="ETH2030 public-01")
-cfg["server"].update(host="127.0.0.1", port="18080")
-cfg["frontend"].update(enabled=True, siteName="ETH2030 public-01",
-                       publicRpcUrl="https://eth2030-rpc.alt.technology",
-                       debug=False, pprof=False, showSensitivePeerInfos=False)
-cfg["api"]["enabled"] = True
-cfg["rpcProxy"]["enabled"] = False
-for key, port in (("beaconapi", 5052), ("executionapi", 8545)):
-    cfg[key]["endpoints"] = [
-        dict(name=name, url=f"http://127.0.0.1:{port+i}")
-        for i, name in enumerate(("alpha", "beta"))]
-cfg["beaconapi"].update(redisCacheAddr="", redisCachePrefix="public01-e537af0e")
-cfg["executionIndexer"]["enabled"] = True
-cfg["database"]["engine"] = "sqlite"
-cfg["database"]["sqlite"]["file"] = str(data / "explorer.sqlite")
-cfg["blockDb"]["engine"] = "pebble"
-cfg["blockDb"]["pebble"]["path"] = str(data / "blocks.peb")
-with open("bin/public01.yaml", "x") as f:
-    yaml.safe_dump(cfg, f, sort_keys=False)
-PY
-sudo install -o root -g dora-public01 -m 0640 bin/public01.yaml "$APP/public01.yaml"
-sudo tee "/etc/systemd/system/$UNIT.service" >/dev/null <<EOF
-[Unit]
-Description=ETH2030 public-01 Dora $REV
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-User=dora-public01
-Group=dora-public01
-WorkingDirectory=$DATA
-ExecStart=$APP/dora-explorer --config $APP/public01.yaml
-Restart=on-failure
-RestartSec=10
-KillSignal=SIGINT
-TimeoutStopSec=120
-UMask=0027
-NoNewPrivileges=true
-
-[Install]
-WantedBy=multi-user.target
-EOF
-sudo systemd-analyze verify "/etc/systemd/system/$UNIT.service"
-sudo systemctl daemon-reload
-sudo systemctl start "$UNIT"
-sudo systemctl is-active "$UNIT"
-sudo journalctl -u "$UNIT" -n 100 --no-pager
+bash "$SCRIPT" stage
+test "$(docker inspect --format '{{.Config.Image}}' "$UNIT")" = "$IMAGE"
+docker inspect --format '{{.State.Status}} {{.RestartCount}}' "$UNIT"
+docker logs --tail 100 "$UNIT"
+curl -fsS --retry 12 --retry-connrefused --retry-delay 5 "$BASE/pqc" >/dev/null
 ```
 
-Wait for Beacon and execution indexing to advance. Inspect logs for endpoint errors, chain mismatches, database locks and missing payloads. If the endpoints use local forwarders, ensure they are supervised and available after reboot before enabling the explorer at boot.
+Staging checks the pinned default YAML checksum, generates the complete configuration, and starts a new candidate using host networking for the two private client pairs. HTTP binds to loopback. The configuration is mounted read-only. The container writes SQLite and Pebble under `$APP/data`. The script refuses an occupied listener, existing container or existing candidate directory. Preserve those files on retries. Use `docker start "$UNIT"` for an existing stopped candidate after diagnosing the stop. Keep the original deployment and its storage intact.
+
+Wait for both indexers to advance and check the logs for endpoint errors or missing envelopes. The candidate uses SIGINT for shutdown. Automatic restarts stay disabled until acceptance. If using private forwards, arrange their recovery after a host reboot.
 
 ## 5. Compare the same finalized slot on both client pairs
+
+Run this independent comparison on a validation host with Git, Go 1.26.11, a C compiler and the same private client listeners. This tests the two upstream pairs without installing build tools in the container. Clone once and reuse the verified checkout for subsequent slots.
 
 Choose a recent finalized, nonempty slot from the existing 16-transaction sender. Use its **beacon slot**, which can differ from the EL block number. Set `SLOT` to its decimal number in the deployment shell before running this block. Choose a slot strictly before the finalized checkpoint on both BNs. The historical example `15711` is useful only if both sides still retain its envelope. Use a fresh slot after the EL upgrade for release acceptance.
 
 ```bash
+set -euo pipefail
+export REV=3df9cf763fb87b50deac8fc72d4cf180b337e654
+export SRC="$HOME/dora-check-$REV"
+if [[ ! -d "$SRC" ]]; then
+  git clone --branch pq8288-devnet-20261223-rc3 --depth 1 --recurse-submodules \
+    https://github.com/alt-research/dora.git "$SRC"
+fi
 cd "$SRC"
+test "$(git rev-parse HEAD)" = "$REV"
+test "$(git -C go-eth2-client rev-parse HEAD)" = 79989d2591dc7a964990097a1e048db49d4d3890
+test "$(git -C pq-go-eth2-client rev-parse HEAD)" = 10a1cbd13eef796e77fccca1f9ab8cda7f0adaec
 export SLOT="${SLOT:?set a finalized nonempty beacon slot}"
 [[ "$SLOT" =~ ^[0-9]+$ ]]
 for i in 0 1; do
@@ -180,25 +104,26 @@ for i in 0 1; do
   DORA_RC3_EL_URL="http://127.0.0.1:$((8545+i))" \
   DORA_RC3_SLOT="$SLOT" \
   go test -mod=readonly -count=1 -v ./services -run '^TestPublic01LiveEnvelope$' |
-    tee "bin/live-$SLOT-$i.log"
-  grep -q -- '--- PASS: TestPublic01LiveEnvelope' "bin/live-$SLOT-$i.log"
+    tee "live-$SLOT-$i.log"
+  grep -q -- '--- PASS: TestPublic01LiveEnvelope' "live-$SLOT-$i.log"
 done
-grep 'slot=.*proofHash=' "bin/live-$SLOT-"*.log
+grep 'slot=.*proofHash=' "live-$SLOT-"*.log
 ```
 
 Require identical beacon root, EL hash, RLP size, transaction count, claim count, proof length and proof hash. The test compares Lighthouse JSON with SSZ. Stop if either test skips. The old EL can report `pre-upgrade EL summary unavailable`. That is acceptable for private staging only. After the EL upgrade both summaries must match.
 
 ## 6. Verify what the explorer serves
 
-Wait until Dora has indexed the selected slot. Use its canonical beacon root for every lookup. The following checks assume the regular 16-transaction batch. Do not apply those counts to a mixed-mode test block.
+Return to the deployment shell with the same decimal `SLOT` exported. Wait until Dora has indexed the selected slot. Use its canonical beacon root for every lookup. The following checks assume the regular 16-transaction batch. Do not apply those counts to a mixed-mode test block.
 
 ```bash
-cd "$SRC"
+cd "$EVIDENCE"
+export SLOT="${SLOT:?set the same validated beacon slot}"
 ROOT=$(curl -fsS "http://127.0.0.1:5052/eth/v1/beacon/headers/$SLOT" |
   jq -er 'select(.data.canonical == true) | .data.root')
 [[ "$ROOT" =~ ^0x[0-9a-fA-F]{64}$ ]]
 curl -fsS "$BASE/pqc" >/dev/null
-curl -fsS "$BASE/slot/$ROOT/pqc?format=json" -o "bin/view-$SLOT.json"
+curl -fsS "$BASE/slot/$ROOT/pqc?format=json" -o "view-$SLOT.json"
 jq -e --arg r "$ROOT" --arg p "$PROFILE" --argjson s "$SLOT" '
   .profile == $p and .root == $r and .slot == $s and .finalized == true and
   .orphaned == false and .payload_available == true and .payload_canonical == "canonical" and
@@ -207,17 +132,17 @@ jq -e --arg r "$ROOT" --arg p "$PROFILE" --argjson s "$SLOT" '
   .commitments.status == "match" and
   .aggregation.proof_hash == .commitments.committed_proof_hash and
   .aggregation.dependencies_hash == .commitments.committed_dependencies_hash
-' "bin/view-$SLOT.json"
-curl -fsS "$BASE/slot/$ROOT/pqc/proof" -o "bin/proof-$SLOT.bin"
+' "view-$SLOT.json"
+curl -fsS "$BASE/slot/$ROOT/pqc/proof" -o "proof-$SLOT.bin"
 curl -fsS -H 'Accept: application/json' \
   "http://127.0.0.1:5052/eth/v1/beacon/execution_payload_envelopes/$ROOT" \
-  -o "bin/envelope-$SLOT.json"
+  -o "envelope-$SLOT.json"
 python3 - <<'PY'
 import json, os, pathlib
 slot = os.environ["SLOT"]
-view = json.loads(pathlib.Path(f"bin/view-{slot}.json").read_text())
-msg = json.loads(pathlib.Path(f"bin/envelope-{slot}.json").read_text())["data"]["message"]
-proof = pathlib.Path(f"bin/proof-{slot}.bin").read_bytes()
+view = json.loads(pathlib.Path(f"view-{slot}.json").read_text())
+msg = json.loads(pathlib.Path(f"envelope-{slot}.json").read_text())["data"]["message"]
+proof = pathlib.Path(f"proof-{slot}.bin").read_bytes()
 raw = msg["payload"]["dependency_proof"]
 if not (msg["beacon_block_root"] == view["root"] and
         msg["payload"]["block_hash"] == view["execution_hash"] and
@@ -226,7 +151,7 @@ if not (msg["beacon_block_root"] == view["root"] and
     raise SystemExit("Dora and Lighthouse disagree")
 print("Matched", view["execution_hash"], len(proof), "proof bytes")
 PY
-jq -e '.commitments.public_summary == "match"' "bin/view-$SLOT.json"
+jq -e '.commitments.public_summary == "match"' "view-$SLOT.json"
 ```
 
 Open `/pqc`, `/slot/<beacon-root>/pqc` and a linked `/tx/<transaction-hash>` through the candidate. Confirm the BLS consensus context, v6 proof details, transaction frames and proof download. A negative byte delta means the proof adds overhead for this batch. Dora compares commitments. It does not independently verify the aggregate signature or measure GPU execution time.
@@ -234,12 +159,12 @@ Open `/pqc`, `/slot/<beacon-root>/pqc` and a linked `/tx/<transaction-hash>` thr
 ## 7. Switch traffic and retain rollback
 
 1. Verify matching finalized roots again after two further epoch advances. Repeat Sections 5–6 on a second fresh nonempty finalized slot. Check representative older pages and required history on the candidate.
-2. Save the existing proxy configuration. Route only the explorer hostname to `http://127.0.0.1:18080` through the existing TLS reverse proxy. Validate its configuration, reload it and repeat the page and proof checks through the public URL. Keep the EL RPC hostname and method allowlist separate.
-3. Enable startup with `sudo systemctl enable "$UNIT"`. Retain the previous explorer, its database backup and the new build digest, logs, slot roots and comparison results until acceptance is signed off.
+2. Save the existing proxy configuration. Route only the explorer hostname to `http://127.0.0.1:18081` through the existing TLS reverse proxy. Validate its configuration, reload it and repeat the page and proof checks through the public URL. Keep the EL RPC hostname and method allowlist separate.
+3. Enable restarts with `docker update --restart unless-stopped "$UNIT"` and verify Docker starts at boot. Confirm `docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$UNIT"` returns `unless-stopped`. Retain the previous explorer, its database backup and the new build digest, logs, slot roots and comparison results until acceptance is signed off.
 
 ### Rollback
 
-Restore the previous reverse-proxy target first. For a first deployment, close the new route. Then run `sudo systemctl disable --now "$UNIT"` and preserve the candidate logs and data for investigation. Restart the old explorer only with its own compatible database if it was stopped. Do not downgrade a binary against migrated data or restore a chain or signer snapshot.
+Restore the previous reverse-proxy target first. For a first deployment, close the new route. Then run `docker update --restart=no "$UNIT"` followed by `docker stop --time 120 "$UNIT"`. Preserve the candidate logs and data for investigation. Restart the old explorer only with its own compatible database if it was stopped. Do not downgrade a binary against migrated data or restore a chain or signer snapshot.
 
 | Symptom | Operator action |
 | --- | --- |

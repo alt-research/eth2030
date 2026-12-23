@@ -4,9 +4,9 @@
   "tasks": 12,
   "criteria": 36,
   "run": {
-    "log_sha256": "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
+    "log_sha256": "78322bce9713ede6c7b2ffd4f99ee89d48076dd29ae32d3078a5404b8e1e8aa2",
     "named": {
-      "pass": 27476,
+      "pass": 27494,
       "skip": 49
     },
     "packages": {
@@ -15,7 +15,7 @@
     },
     "completed_packages": 263
   },
-  "source_fingerprint_sha256": "e4416bda6e8da559728459e2b93834037aab2dc6f74f36246edacfa21967aeb2",
+  "source_fingerprint_sha256": "19987d5c8991e99a255b293b451f061fa5f494bcccbe43a308d7f9611079cf9d",
   "artifacts": {
     "evidence/hegota-b/deployments.json": "98692332cc4ea5c6c4f2a3b65ba5592eceb44222bb690853153662004bddeefb",
     "pkg/bal/hash_test.go": "c1ee38defd1806d692866386a8e00911ee93177f0959f1b39f7d008c334c5f70",
@@ -46,7 +46,7 @@
     "pkg/core/execution/frame_warmness_test.go": "54c2951401d2ab5079a65d2c51928f3df04eef06169a1bd756d4d03af7893b22",
     "pkg/core/execution/hegota_activation_test.go": "fccbb8ad2341d2ffd310cdb9e2f1277d1db567dd03dde8c86f0bf618196dac65",
     "pkg/core/execution/hegota_semantic_goldens_test.go": "5b5d3541138f7e3da75bac47c067aa6639021f9ec6bdade303ea0ef5c3ea21b2",
-    "pkg/core/execution/processor.go": "2dea9540eb9459b9b82d0507ce1ea24374227a25f9bc2400e41fb8bb0311b2f2",
+    "pkg/core/execution/processor.go": "5e27ca579fe44985f7cc0a4ca8003dcbef1b2f022c1573555cb4b834288beffa",
     "pkg/core/execution/system_transitions_test.go": "fc40b4ceda664a8a0de10901750e5fe2c15fa5043d618f11e26c470db2fcd3c9",
     "pkg/core/types/frame_8141.go": "ee3d0f43a2325776edc3229c576105aa49e6f0c728333f925f33bea76a26cab0",
     "pkg/core/types/frame_8141_fees.go": "9dac8caa196d7891ffd6b4c2192d5b10986c1b8ecfd38f795cd0fe3f037282f1",

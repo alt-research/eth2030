@@ -1553,7 +1553,7 @@ func executeMessage(config *corconfig.ChainConfig, getHash vm.GetHashFunc, state
 
 	// EIP-7706: compute calldata gas cost separately.
 	var calldataGasCost *big.Int
-	if config != nil && config.IsGlamsterdan(header.Time) && header.CalldataExcessGas != nil {
+	if config != nil && config.IsGlamsterdan(header.Time) && header.CalldataExcessGas != nil && options.chargeCalldata(msg) {
 		calldataBaseFee := gas.CalcCalldataBaseFeeFromHeader(header)
 		calldataGas := types.CalldataTokenGas(msg.Data)
 		calldataGasCost = gas.CalldataGasCost(calldataGas, calldataBaseFee)

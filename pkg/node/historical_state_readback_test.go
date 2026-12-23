@@ -29,7 +29,9 @@ func TestRetainedHistoricalHeaderReadsColdStateAndProofs(t *testing.T) {
 			if err := json.Unmarshal(raw, &genesis); err != nil {
 				t.Fatal(err)
 			}
-			if !amsterdam {
+			if amsterdam {
+				genesis["config"].(map[string]any)["glamsterdamTime"] = 0
+			} else {
 				delete(genesis["config"].(map[string]any), "amsterdamTime")
 			}
 			reader := types.Address{19: 0x71}
@@ -99,6 +101,13 @@ func TestRetainedHistoricalHeaderReadsColdStateAndProofs(t *testing.T) {
 			read := func(label string) {
 				t.Helper()
 				var call string
+				for _, selector := range []any{"latest", "0x1", map[string]any{"blockHash": first, "requireCanonical": true}} {
+					args := map[string]any{"to": (types.Address{19: 4}).Hex(), "data": "0x1234"}
+					rpc.call(t, "eth_call", &call, args, selector)
+					if call != "0x1234" {
+						t.Fatalf("%s identity at %v: %s", label, selector, call)
+					}
+				}
 				rpc.call(t, "eth_call", &call, map[string]any{"to": reader.Hex(), "gas": "0x493e0"}, "0x1")
 				expected := big.NewInt(1000000010)
 				if call != types.BytesToHash(expected.Bytes()).Hex() {

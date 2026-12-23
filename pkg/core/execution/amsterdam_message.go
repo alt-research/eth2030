@@ -97,7 +97,7 @@ func applyAmsterdamMessage(cfg *corconfig.ChainConfig, db state.StateDB, header 
 	maximum.Add(maximum, value)
 	maximum.Add(maximum, blobMaxCost)
 	calldataCost := new(big.Int)
-	if cfg.IsGlamsterdan(header.Time) && header.CalldataExcessGas != nil {
+	if cfg.IsGlamsterdan(header.Time) && header.CalldataExcessGas != nil && options.chargeCalldata(msg) {
 		calldataCost = gas.CalldataGasCost(types.CalldataTokenGas(msg.Data), gas.CalcCalldataBaseFeeFromHeader(header))
 		maximum.Add(maximum, calldataCost)
 	}

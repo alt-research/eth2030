@@ -14,9 +14,9 @@
     "pkg/core/config/chain_config_forks.go": "06ff9fa7faf9ba10b0cb916d09cc631c1e2f5a8e8d9c056431c1391232fff8b5",
     "pkg/core/config/proof12714.go": "5644fa8909bc4c1fb6ee7447d772280859cb0ee819f52e52bc1a338c6c66a964",
     "pkg/core/config/proof_claims_test.go": "56e9d18dbc50d49ee0e467f395e35af7f0bcd1f98230a8c8727edbc4b10da588",
-    "pkg/core/execution/amsterdam_message.go": "d300e8f90e5a4cea338b6b296f362336d035a138c8028d5f5e6612650e1cd9bc",
+    "pkg/core/execution/amsterdam_message.go": "56fee3a79bc860f105b4b5456f2a9efe3d6bb09d7f091d07fe96c5a180aa6618",
     "pkg/core/execution/frame_8141.go": "8c47c1617573414cb892c79385759c1a083b364d50c550accb5839b6e2a1c92e",
-    "pkg/core/execution/processor.go": "2dea9540eb9459b9b82d0507ce1ea24374227a25f9bc2400e41fb8bb0311b2f2",
+    "pkg/core/execution/processor.go": "5e27ca579fe44985f7cc0a4ca8003dcbef1b2f022c1573555cb4b834288beffa",
     "pkg/core/execution/proof12714_lifecycle_test.go": "5daed98abbb00ea6890f5386f39c0ccdf88e7421078f73a817c098c0a510f7c2",
     "pkg/core/execution/proof_claims_calls_test.go": "e9d4d29197204c69d1b4b2f2a5081fee2f08a3945b8f0f4e28641c8c08b1e8d6",
     "pkg/core/execution/proof_claims_test.go": "98b6b1d97fc3b4935373c3f0e111d7731fe8b23cd1751621f762b1791e48a320",
@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "392b150364064bc3c10957b8c768f65b26567b10df2d0ed906d15051780afab7",
+  "main_source_fingerprint": "386eeb0989ef14ca0322810beb5193bea2c721ebc6dd7d06d2dae352e582a10a",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,9 +101,9 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
+      "log_sha256": "78322bce9713ede6c7b2ffd4f99ee89d48076dd29ae32d3078a5404b8e1e8aa2",
       "named": {
-        "pass": 27476,
+        "pass": 27494,
         "skip": 49
       },
       "packages": {
@@ -113,9 +113,9 @@
       "completed_packages": 263
     },
     {
-      "log_sha256": "21e947ca76eeb62e01757b810625598dd119b5ac00800cebc263d8910b9020ae",
+      "log_sha256": "519513a055c57e043817ca4e443ca57d7a17dfbfb405327ec01a5f38b1cb5b77",
       "named": {
-        "pass": 27476,
+        "pass": 27494,
         "skip": 49
       },
       "packages": {
@@ -125,7 +125,7 @@
       "completed_packages": 263
     },
     {
-      "log_sha256": "a3b44c62f9250ed6eb652c93ff3904230226f9b76cf8669eed2937c9d6771cf1",
+      "log_sha256": "53bf75eda9313211e5211628428803faabc62664f53a0ab168d9b7ea02eeccf2",
       "named": {
         "pass": 233
       },

@@ -1,5 +1,6 @@
 """Reconcile four-card root work, child carry and cold proof identity."""
 import argparse
+import csv
 from collections import Counter
 import json
 from pathlib import Path
@@ -44,6 +45,11 @@ def replay(folder, mode):
     name = ("ns" if mode in ("control", "five") else "stage")+mode
     data = stage(folder, name, mode, t4_split.REGISTRY)
     log = (folder/name/"packed.log").read_text()
+    for phase in ("Children", "Raw checks", "Build witness", "Prove bus", "Prove constraints", "Proof check"):
+        values = [int(line.split("|")[3])/1000 for line in log.splitlines()
+                  if line.startswith("phase|") and "|"+phase+"|" in line]
+        require(len(values) == 8 and min(values) >= 0, "incomplete request trace")
+        data[phase] = dict(leaf_ms=median(values[1:4]), root_ms=median(values[5:8]))
     if mode == "short":
         data["reasons"] = t4_workload.fallback_log(log.splitlines())
     if mode == "carry":
@@ -71,10 +77,33 @@ def fleet(folder, name, control):
     if helper == "duplex":
         sums = run["sums"]
         require(sums["blocks"] == 174*sums["consumed"] > 0 and sums["recovered"] == 0, "incomplete GKR")
-    for kind in ("root","leaf"):
-        samples = [[r["root"]] if kind == "root" else r["leaves"] for r in run["samples"][1:8]]
-        data[kind+"_cpu_ms"] = median(sum(x["cpu_ns"] for x in group)/1e6 for group in samples)
+    # A proxy and owner share one CUDA process. Per-request CPU intervals
+    # overlap on leaves and must never be summed as independent work.
+    data["owner_root_cpu_ms"] = median(r["root"]["cpu_ns"]/1e6 for r in run["samples"][1:8])
     return data
+
+
+def telemetry(path):
+    """Late-run context only. This sampler was absent during the first four trials."""
+    groups = [[] for _ in range(4)]
+    with path.open() as source:
+        for line in csv.reader(source, skipinitialspace=True):
+            if not line:
+                continue
+            ts, card, freq, temp, watts, util, power, sw, hw = line
+            require(int(card) in range(4) and 0 <= int(util) <= 100 and
+                    all(x in ("Active","Not Active") for x in (power,sw,hw)), "unknown GPU sample")
+            if int(util) >= 50:
+                groups[int(card)].append((ts,int(freq),float(temp),float(watts),
+                                          power=="Active",sw=="Active" or hw=="Active"))
+    cards = []
+    for rows in groups:
+        require(rows, "missing active card")
+        times, clocks, temps, watts, power, thermal = zip(*rows)
+        cards.append(dict(start=times[0], end=times[-1], samples=len(rows), sm_mhz=median(clocks),
+                          min_sm_mhz=min(clocks), peak_temp_c=max(temps), peak_watts=max(watts),
+                          power_limited=sum(power), thermal_limited=sum(thermal)))
+    return dict(sha256=fingerprint(path), min_util_percent=50, cards=cards)
 
 
 def collect(folder):
@@ -86,6 +115,7 @@ def collect(folder):
                   devices=control["devices"], corpus=t4_fresh.USERS,
                   batches=[{k:r[k] for k in KEYS} for r in rows],
                   qualification=qualification(folder,t4_split.REGISTRY),
+                  late_sampling=telemetry(folder/"heat.csv"),
                   stages={k:replay(folder,k) for k in ("control","five","short","host","carry")},
                   direct={k:fleet(folder,k,control) for k in ("host","carry","duplex","duplex2","missing","combo")})
     for name, messages in (("smoke", ("Six independently verified leaves, two rejected requests",)),

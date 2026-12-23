@@ -53,3 +53,19 @@ class SplitTests(unittest.TestCase):
         for old, new in (("13","12"),("segments|12","segments|14"),("complete","token"),("|0|1|0","|1|1|0")):
             with self.assertRaises(ValueError):
                 carries(trace.replace(old,new),1)
+
+    def test_sample_scope(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from t4_split_receipt import telemetry
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"heat.csv"
+            rows = [f"date, {d}, 910, 72.22, 69, {u}, Active, Not Active, Not Active"
+                    for d in range(4) for u in (49,50)]
+            path.write_text("\n".join(rows))
+            for card in telemetry(path)["cards"]:
+                self.assertEqual((card["samples"],card["power_limited"],card["thermal_limited"]), (1,1,0))
+            for bad in (rows[:-1],rows+["truncated"],[x.replace("Not Active","Unknown") for x in rows]):
+                path.write_text("\n".join(bad))
+                with self.assertRaises(ValueError):
+                    telemetry(path)

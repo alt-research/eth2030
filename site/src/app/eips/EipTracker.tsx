@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { EIPS, STATUS_META, entriesByFork, type EipEntry } from '@/data/eips';
+import { EIPS, STATUS_META, entriesByFork, hegotaDecision, hegotaSources, type EipEntry } from '@/data/eips';
 import {
   allEntries,
   filterEntries,
@@ -39,6 +39,7 @@ function highlight(text: string, query: string) {
 
 function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
   const position = entry.strawmap;
+  const decision = hegotaDecision(entry);
   const context = matchContext(entry, query);
   return (
     <Link className={styles.row} href={`/eips/${entry.id}/`}>
@@ -49,6 +50,7 @@ function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
         <strong>{highlight(entry.title, query)}</strong>
         <div className={styles.tags}>
           {context && <span>{highlight(context, query)}</span>}
+          {decision && <span>{decision}</span>}
           {position?.headliner && <span className={styles.headliner}>★ Headliner</span>}
           {position?.tag && <span>{position.tag}</span>}
           {position?.crossLayer && <span>Cross-layer</span>}
@@ -322,6 +324,14 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
                     </span>
                   </header>
+                  {fork.id === 'hegota' && (
+                    <p className={styles.official}>
+                      <Link href="/roadmap/#fork-hegota">
+                        Scope as of {hegotaSources.execution.date} <LinkArrow />
+                      </Link>
+                      Status labels track ETH2030 implementation.
+                    </p>
+                  )}
                   {fork.id === 'glamsterdam' && (
                     <p className={styles.official}>
                       {/* Native fragment navigation reveals the report inside the homepage disclosures. */}

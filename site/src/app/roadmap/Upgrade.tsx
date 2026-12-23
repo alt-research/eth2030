@@ -1,13 +1,12 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { forkByName, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import { decemberUpdate, forkByName, hegotaSources, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
 import { upgradeHighlights } from '@/lib/filterEntries';
 import {
   type roadmapStages,
   type roadmapProgress,
   roadmapStatuses,
   roadmapStatusNames,
-  roadmapLayer,
   groupRoadmapNodes,
 } from '@/lib/roadmap';
 import styles from './upgrade.module.css';
@@ -39,7 +38,7 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
       <span className={styles.name}>{name}</span>
       <span className={styles.ref}>
         {item.number ? `EIP-${item.number}` : 'Research'}
-        {item.id === 'eip-8077' && <small>Tentative map</small>}
+        {item.informational && <small>Informational</small>}
       </span>
       <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
         {status}
@@ -50,16 +49,12 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
   );
 }
 
-function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) {
+export function LayerList({ entries, official = false }: { entries: EipEntry[]; official?: boolean }) {
   const groups = groupRoadmapNodes(entries).map((group) => ({
     name: group[0].strawmap?.item ?? group[0].title,
-    layer: roadmapLayer(group[0]),
+    layer: group[0].layer,
     entries: group,
   }));
-  // Keep the unmapped EF node visible and out of tracker totals.
-  if (stage.id === 'hegota') {
-    groups.push({ name: 'cryptography specs in Lean 4', layer: 'CL', entries: [] });
-  }
   return layers.map(([layer, label]) => {
     const items = groups.filter((group) => group.layer === layer);
     if (!items.length) return null;
@@ -69,23 +64,16 @@ function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) 
         <div>
           {items.map((group) => {
             const first = group.entries[0];
-            if (!first)
-              return (
-                <div className={styles.unmapped} key={group.name}>
-                  {group.name} <span>No tracker entry yet</span>
-                </div>
-              );
-            if (group.entries.length === 1)
-              return (
-                <Entry key={first.id} name={group.name} item={first} official={stage.id === 'glamsterdam'} />
-              );
+            if (group.entries.length === 1) {
+              return <Entry key={first.id} name={group.name} item={first} official={official} />;
+            }
             return (
               <details className={styles.group} key={group.name}>
                 <summary>
                   {group.name} <small>{group.entries.length} entries</small>
                 </summary>
                 {group.entries.map((item) => (
-                  <Entry key={item.id} name={item.title} item={item} official={stage.id === 'glamsterdam'} />
+                  <Entry key={item.id} name={item.title} item={item} official={official} />
                 ))}
               </details>
             );
@@ -98,12 +86,14 @@ function LayerList({ entries, stage }: Pick<UpgradeProps, 'entries' | 'stage'>) 
 
 function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
-  const scope = official ? 'Official EIP-7773 scope' : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
+  const scheduled = stage.id === 'hegota';
+  const scope = official ? 'Official EIP-7773 scope'
+    : scheduled ? `${entries.length} scheduled` : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
   const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
   const label =
     completePercentage === null
       ? 'No mapped tracker entries'
-      : `${completePercentage}% of ${official ? 'officially scheduled core EIPs' : 'mapped tracker entries'} are labelled complete`;
+      : `${completePercentage}% of ${official ? 'officially scheduled core EIPs' : scheduled ? 'scheduled items' : 'mapped tracker entries'} are labelled complete`;
 
   return (
     <details className={styles.upgrade}>
@@ -130,7 +120,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
           ))}
         </span>
         <span className={styles.counts}>
-          <span className={counts.complete ? undefined : 'sr-only'}>
+          <span className={counts.complete || scheduled ? undefined : 'sr-only'}>
             <i style={{ background: STATUS_META.complete.color }} />
             <b>
               {counts.complete}/{entries.length}
@@ -153,11 +143,11 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
       </summary>
       <article
         id={`fork-${stage.id}`}
-        data-scope={official ? 'official-core' : 'project-planning'}
+        data-scope={official ? 'official-core' : scheduled ? 'scheduled' : 'project-planning'}
         aria-label={`${stage.name} entries`}
       >
         <header className={styles.context}>
-          <h3>{official ? 'Scheduled core EIPs' : 'EF Strawmap estimates'}</h3>
+          <h3>{official ? 'Scheduled core EIPs' : scheduled ? `Scheduled as of ${hegotaSources.execution.date}` : 'EF Strawmap estimates'}</h3>
           <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
             <svg
               viewBox="0 0 24 24"
@@ -171,7 +161,29 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             </svg>
           </a>
         </header>
-        <LayerList entries={entries} stage={stage} />
+        {scheduled && (
+          <p className={styles.sources}>
+            <a href={hegotaSources.meta.url}>EIP-8081</a> lists four items.{' '}
+            <a href={hegotaSources.execution.url}>ACDE #251</a> added two account migration proposals
+            and the informational opcode reservation. Status labels describe ETH2030 work.
+          </p>
+        )}
+        {stage.id === 'i' && (
+          <p className={styles.sources}>
+            <a href={hegotaSources.consensus.url}>Izar</a> is the consensus upgrade after Hegotá.{' '}
+            <a href={decemberUpdate}>ACDC #194</a> selected{' '}
+            <a href="https://eips.ethereum.org/EIPS/eip-8558">post-quantum Orbit consensus</a>.
+            The rows below show earlier Strawmap research estimates.
+          </p>
+        )}
+        <LayerList entries={entries} official={official} />
+        {scheduled && (
+          <p className={styles.sources}>
+            On <a href={decemberUpdate}>22 December</a>, core developers also scheduled{' '}
+            <a href="https://eips.ethereum.org/EIPS/eip-4758">EIP-4758</a> and set the EIP-8483 registration fee
+            to zero. The counts above reflect the 17 December snapshot.
+          </p>
+        )}
       </article>
     </details>
   );
@@ -181,8 +193,6 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
 const previewNames: Record<string, string> = {
   'eip-7708': 'ETH transfer logs',
   'eip-7843': 'SLOTNUM',
-  'feature-pq-registrations': 'Post-quantum key registration',
-  'eip-8141': 'Frame transactions',
   'eip-7864': 'Partitioned binary tree',
   'eip-7999': 'Multidimensional pricing',
   'eip-8079': 'Native rollups',
@@ -190,7 +200,7 @@ const previewNames: Record<string, string> = {
 
 export default function Upgrade(props: UpgradeProps) {
   const highlights = upgradeHighlights(props.entries, props.stage);
-  const byLayer = layers.flatMap(([layer]) => highlights.filter((entry) => roadmapLayer(entry) === layer));
+  const byLayer = layers.flatMap(([layer]) => highlights.filter((entry) => entry.layer === layer));
 
   return (
     <div className={styles.stage}>
@@ -205,7 +215,7 @@ export default function Upgrade(props: UpgradeProps) {
           {byLayer.map((entry) => (
             <li key={entry.id}>
               <Link href={`/eips/${entry.id}/`} title={entry.number ? entry.title : previewNames[entry.id] ?? entry.title}>
-                <span className={styles.code}>{roadmapLayer(entry)}</span>
+                <span className={styles.code}>{entry.layer}</span>
                 <strong>
                   {previewNames[entry.id] ?? (entry.number ? entry.strawmap?.item : null) ?? entry.title}
                 </strong>

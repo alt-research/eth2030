@@ -30,11 +30,19 @@ empty companion-CL implementation cells are an intentional regression input.
 
 ### Fork placement baseline
 
-Fork placement (Glamsterdam → Hegotá → I* → J* → K* → L* → longer term) follows the
-**L1 Strawmap revision of Nov 2, 2026** (strawmap.org). FOCIL and Frame transactions
-are Hegotá headliners; native rollups are placed at L*. The active
-`docs/ROADMAP.md` now uses this baseline. A development-progress refresh does not
-claim a new EF schedule review; re-check placement when adopting a new revision.
+Use each entry’s `fork` for the tracker, search, related links and roadmap.
+Glamsterdam counts the core list in EIP-7773. The Hegotá snapshot combines
+[the 11 December meta-EIP](https://github.com/ethereum/EIPs/blob/c4f09a4fa8e12556072091e93746f3af99767eff/EIPS/eip-8081.md)
+with [the 17 December execution decisions](https://github.com/ethereum/pm/blob/master/.github/ACDbot/artifacts/acde/2026-12-17_251/tldr.json).
+The [10 December consensus call](https://github.com/ethereum/pm/blob/master/.github/ACDbot/artifacts/acdc/2026-12-10_193/tldr.json)
+declined FOCIL and named Izar. Keep `i` for existing fragment links.
+The [22 December follow-up](https://github.com/ethereum/pm/blob/master/.github/ACDbot/artifacts/acdc/2026-12-22_194/tldr.json)
+is annotated separately. When advancing the snapshot, update the source date,
+scheduled entries and export assertions together.
+
+Izar through L* retain the 2 November 2026 Strawmap estimates. Unassigned
+research and historical proposals use `longer`. Keep historical qualification
+records tied to the tested profiles when a draft or fork decision changes.
 
 The strawmap visual is a Google Drawings embed; to extract it:
 
@@ -49,6 +57,10 @@ google-chrome --headless --screenshot=/tmp/strawmap.png --window-size=2979,2272 
 | Field | Meaning |
 |-------|---------|
 | `id` | URL slug: `eip-<n>` or `feature-<slug>` |
+| `legacyId` | Prior feature slug exported with the numbered page’s canonical URL |
+| `hegotaSource` | December decision record for scheduled and declined entries |
+| `informational` | Indicates informational inclusion in the fork schedule |
+| `specSummary` | Reviewed draft behavior, separate from implementation evidence |
 | `number` | EIP number; `null` for roadmap features (strawmap boxes without an EIP) |
 | `layer` | `CL` / `DL` / `EL` / `cross` |
 | `fork` | `pre` / `glamsterdam` / `hegota` / `i` / `j` / `k` / `l` / `longer` / `infra` |
@@ -66,7 +78,7 @@ with current-spec and independent-client limits retained in `gaps`;
 `substantial` = major parts in place (ePBS, FOCIL, execution proofs, binary trie);
 `functional` = framework-level roadmap feature with working code; `referenced` =
 spec consulted / partial hooks only; `partial` = known incomplete; `planned` =
-strawmap box with no eth2030 implementation yet.
+no implementation or test paths recorded in the tracker.
 
 ## Update workflow (after code changes)
 

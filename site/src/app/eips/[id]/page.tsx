@@ -2,9 +2,9 @@ import LinkArrow from '@/components/ui/LinkArrow';
 import officialScope from '@/data/official-glamsterdam.json';
 import type { Metadata } from 'next';
 import { STRAWMAP_URL } from '@/lib/constants';
-import { roadmapFork, roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
+import { roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
 import { Code, Qualification, Review, breakable } from './Evidence';
-import { mechanismFor, type Mechanism } from '@/lib/mechanisms';
+import { mechanismFor } from '@/lib/mechanisms';
 import Overview from './Overview';
 import EntryArt from './EntryArt';
 import Link from 'next/link';
@@ -16,12 +16,15 @@ import {
   entriesByFork,
   forkByName,
   getEntry,
+  hegotaDecision,
+  hegotaSources,
+  reviewedSpecs,
   STRAWMAP_REVISION,
   type EipEntry,
 } from '@/data/eips';
 
 export function generateStaticParams() {
-  return EIPS.map((e) => ({ id: e.id }));
+  return EIPS.flatMap(({ id, legacyId }) => legacyId ? [{ id }, { id: legacyId }] : [{ id }]);
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -128,10 +131,10 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
   const { fork, strawmap, completeness } = entry;
   const scope = scopeLabel(entry);
   const later = officialScope.laterProofEntries.includes(entry.id);
-  // Official scope takes precedence here. EIP-7916 belongs to the Hegotá tracker group
-  // but is scheduled for Glamsterdam in EIP-7773.
-  const stage = roadmapStages.find(({ id }) => roadmapFork(entry) === id);
-  let roadmap = stage && strawmap ? `fork-${stage.id}` : null;
+  const decision = entry.hegotaSource && hegotaSources[entry.hegotaSource];
+  const stage = roadmapStages.find(({ id }) => fork === id);
+  let roadmap = stage && (strawmap || decision) ? `fork-${stage.id}` : null;
+  if (fork === 'longer') roadmap = 'fork-longer';
   if (scope) roadmap = later ? 'later-proof-work' : 'fork-glamsterdam';
   return (
     <section className={styles.context}>
@@ -150,6 +153,24 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
             <dd>No source or test files recorded yet.</dd>
           </div>
         )}
+        {decision && (
+          <div>
+            <dt>
+              Fork decision
+              <a href={decision.url}>{decision.label} <LinkArrow /></a>
+            </dt>
+            <dd>{hegotaDecision(entry)} on {decision.date}</dd>
+          </div>
+        )}
+        {entry.number && (decision || entry.number === 8288) && (
+          <div>
+            <dt>Reviewed specification</dt>
+            <dd>
+              <a href={`${reviewedSpecs}/eip-${entry.number}.md`}>21 December 2026 <LinkArrow /></a>
+              {entry.specSummary}
+            </dd>
+          </div>
+        )}
         {scope && (
           <div data-official-entry-scope={later ? 'later-proposal' : 'glamsterdam-reference'}>
             <dt>
@@ -165,10 +186,10 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
           <dt>{entry.era ? 'Upgrade period' : 'Category'}</dt>
           <dd>{entry.era ?? entry.category}</dd>
         </div>
-        {fork !== 'glamsterdam' && !later && (
+        {fork !== 'glamsterdam' && fork !== 'hegota' && !later && (
           <div>
             <dt>
-              {fork === 'pre' || fork === 'infra' ? 'Group coverage' : 'Estimated window'}
+              {fork === 'longer' ? 'Fork assignment' : fork === 'pre' || fork === 'infra' ? 'Group coverage' : 'Estimated window'}
               {scope && <small>{forkByName[fork].name}</small>}
             </dt>
             <dd>{forkByName[fork].year}</dd>
@@ -212,13 +233,12 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
   );
 }
 
-function Related({ entry, model }: { entry: EipEntry; model: Mechanism }) {
-  const related = model.related.map(getEntry).filter((item): item is EipEntry => !!item);
+function Related({ entry, related, title }: { entry: EipEntry; related: EipEntry[]; title: string }) {
   if (!related.length) return null;
   return (
     <section className={styles.related}>
       <header className={styles.subhead}>
-        <h2 className="display">Related work</h2>
+        <h2 className="display">{title}</h2>
         <Link href={`/eips/#fork-${entry.fork}`}>
           View {forkByName[entry.fork].name} <LinkArrow direction="right" className={styles.arrow} />
         </Link>
@@ -249,6 +269,12 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
   const entry = getEntry((await params).id);
   if (!entry) notFound();
   const model = mechanismFor(entry);
+  const sameFork = entry.fork === 'hegota'
+    ? EIPS.filter((item) => item.fork === entry.fork && item !== entry)
+    : [];
+  const related = model.related.map(getEntry).filter(
+    (item): item is EipEntry => !!item && !sameFork.includes(item),
+  );
   const plannedOnly =
     entry.status === 'planned' &&
     !entry.implementation.length &&
@@ -278,7 +304,8 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
           </>
         )}
       </div>
-      <Related entry={entry} model={model} />
+      <Related entry={entry} related={sameFork} title={`More in ${forkByName[entry.fork].name}`} />
+      <Related entry={entry} related={related} title="Related work" />
     </main>
   );
 }

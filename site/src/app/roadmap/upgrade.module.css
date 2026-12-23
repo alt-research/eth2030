@@ -108,7 +108,10 @@
 .highlights :global(.link-arrow) { font-size:1.04rem; color:var(--fg-2) }
 .highlights a:is(:hover,:focus-visible) { background:var(--tint); color:var(--result) }
 .highlights a:is(:hover,:focus-visible) :global(.link-arrow) { color:inherit }
-.context, .context a, .layer h3, .unmapped, .group > summary { display:flex; align-items:center }
+.context, .context a, .layer h3, .group > summary { display:flex; align-items:center }
+.sources { font-size:.9rem; color:var(--fg-2); line-height:1.5; padding-block:.5rem 1rem; max-width:85ch }
+.sources a { color:var(--result); text-decoration:underline; text-underline-offset:.16em }
+.name { overflow-wrap:anywhere }
 .context { border-top:1px solid var(--line); gap:1rem }
 .context h3 { font:.8rem/1.5 var(--mono); text-transform:uppercase; color:var(--fg-2) }
 .context a { margin-left:auto; justify-content:center; width:2.75rem; height:2.75rem; color:var(--fg-2); flex:none }
@@ -116,7 +119,7 @@
 .layer { display:grid; grid-template-columns:1fr 5fr; border-top:1px solid var(--line-2) }
 .layer h3 { align-self:start; gap:.6rem; padding:1.12rem .5rem 1rem 0; line-height:1.25; font-size:.96rem; font-weight:600 }
 .layer h3::before { content:''; width:.54rem; height:.54rem; background:currentColor; flex:none }
-.entry, .unmapped, .group > summary {
+.entry, .group > summary {
   min-height:3.4rem;
   padding:.75rem .7rem;
   gap:.7rem;
@@ -126,14 +129,13 @@
 }
 .layer > div > * + *, .group .entry { border-top:1px solid var(--line) }
 .entry { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) 6.6rem 6.4rem 6.4rem 1.25rem }
-.ref, .status, .tests, .group > summary small, .unmapped span { font-size:.84rem; font-weight:400; color:var(--fg-2) }
+.ref, .status, .tests, .group > summary small { font-size:.84rem; font-weight:400; color:var(--fg-2) }
 .ref { font-family:var(--mono) }
 .ref small { font:inherit; display:block }
 .status { font-weight:600 }
 .entry :global(.link-arrow) { color:var(--fg-3); font-size:1.1rem }
 .entry:is(:hover,:focus-visible), .group summary:hover { color:var(--result); background:var(--tint) }
 .entry:is(:hover,:focus-visible) :global(.link-arrow) { color:var(--result) }
-.unmapped { justify-content:space-between }
 .group > summary small { margin-left:auto }
 .group > summary::after { width:.95rem; height:.95rem }
 .group .entry { padding-left:1.4rem; background:var(--bg) }
@@ -177,7 +179,7 @@
   .route b { width:2.35rem; font-size:1.55rem }
   .layer { display:block }
   .layer h3 { font-size:.9rem; padding:1rem 0 .6rem }
-  .entry, .group > summary, .unmapped { padding-inline:.35rem }
+  .entry, .group > summary { padding-inline:.35rem }
 }
 @media (max-width:880px) {
   .upgrade > summary {
@@ -235,7 +237,6 @@
   .tests { grid-area:2/2; font-size:.8rem }
   .status { grid-area:2/3; font-size:.8rem }
   .entry :global(.link-arrow) { grid-area:1/3; justify-self:end }
-  .unmapped { flex-wrap:wrap }
   .group .entry { padding-inline:.5rem }
 }
 @media (max-width:365px) {

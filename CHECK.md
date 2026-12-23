@@ -1,3 +1,9 @@
+## Issue #213 — Hegotá scope and Izar
+
+- [x] Check December fork decisions and proposal revisions against project evidence.
+- [x] Align roadmap, tracker, search, related pages and historical profiles.
+- [x] Verify scheduled destinations, navigation, responsive layouts, both themes, tests and export.
+
 ## Safe and finalized RPC block bodies
 
 - [x] Reproduce the public-01 symptom with the actual node and Engine fork choice.

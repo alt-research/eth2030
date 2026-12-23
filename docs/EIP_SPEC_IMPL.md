@@ -86,22 +86,43 @@ Current scheduled gas EIPs use the canonical Amsterdam admission, opcode and set
 
 ---
 
-## Hegotá (historical inventory)
+## Hegotá scope on 17 December 2026
+
+The [fork decisions](EIP_TRACKER.md#fork-placement-baseline) determine scheduling.
+Status describes ETH2030 implementation. PRs #61 and #173 covered earlier Frame
+profiles. The [21 December draft](https://github.com/ethereum/EIPs/blob/19ca3abf6cd6c1ded15cc53ac2dfc9f414987ab0/EIPS/eip-8141.md)
+requires SHAKE256, while the P0 profile at cd45a7ff uses legacy Keccak.
+PR #186 tested EIP-8483 contracts at edba685d7f. EIP-8163 is informational.
 
 | EIP | Title | Status | Spec | Implementation | Tests |
 |-----|-------|--------|------|----------------|-------|
-| 8141 | Frame Transactions (pinned draft) | Complete | [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) | `core/types/frame_8141.go`, `core/execution/frame_8141.go`, `core/vm/frame_8141.go`, `core/framepay/`, `txpool/frame_8141.go` | `core/execution/frame_8141_test.go`, `core/execution/frame_paymaster_test.go`, `txpool/frame_paymaster_test.go`, `node/frame_8141_integration_test.go`, `node/frame_blob_rpc_test.go` |
-| 7805 | FOCIL (Inclusion Lists) | Substantial | [EIP-7805](https://eips.ethereum.org/EIPS/eip-7805) | `focil/validation.go`, `engine/bogota.go`, `node/backend/engine_bogota.go` | `focil/il_satisfaction_test.go`, `node/frame_8141_integration_test.go` |
-| 7742 | Uncoupled Blob Count | Complete | [EIP-7742](https://eips.ethereum.org/EIPS/eip-7742) | `core/types/header.go` (TargetBlobsPerBlock), `core/blob_gas.go`, `engine/payload_attributes_v4.go` | `core/blob_schedule_test.go` |
-| 7898 | Uncoupled Execution Payload | Complete | [EIP-7898](https://eips.ethereum.org/EIPS/eip-7898) | `engine/engine_uncoupled.go` | `engine/engine_glamsterdam_test.go` |
-| 7706 | Separate Calldata Gas Dimension | Complete | [EIP-7706](https://eips.ethereum.org/EIPS/eip-7706) | `core/calldata_gas.go`, `core/multidim.go`, `core/multidim_gas.go` | `core/multidim_test.go`, `core/calldata_gas_test.go` |
+| 8141 | Frame transactions | Partial | [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) | `core/types/frame_8141.go`, `core/types/public8288.go`, `core/execution/frame_8141.go`, `core/vm/frame_8141.go`, `core/framepay/`, `txpool/frame_8141.go`, `engine/bogota.go`, `cmd/send-frame/main.go` | `core/types/frame_reserved8141_test.go`, `core/execution/frame_8141_test.go`, `core/execution/frame_paymaster_test.go`, `txpool/frame_paymaster_test.go`, `node/frame_8141_integration_test.go`, `node/frame_blob_rpc_test.go` |
+| 7851 | SETSELFDELEGATE | Planned | [EIP-7851](https://eips.ethereum.org/EIPS/eip-7851) |  |  |
+| 8151 | Account-code-restricted ecRecover | Partial | [EIP-8151](https://eips.ethereum.org/EIPS/eip-8151) | `core/vm/ecrecover_8151.go` | `core/vm/ecrecover_8151_test.go`, `txpool/frame_signers_8151_test.go` |
+| 8163 | EXTENSION opcode reservation | Referenced | [EIP-8163](https://eips.ethereum.org/EIPS/eip-8163) |  |  |
+| 8015 | Remove legacy beacon deposit fields | Planned | [EIP-8015](https://eips.ethereum.org/EIPS/eip-8015) |  |  |
+| 8365 | Disallow new 0x00 validators | Planned | [EIP-8365](https://eips.ethereum.org/EIPS/eip-8365) |  |  |
+| 8483 | Post-quantum key registration | Partial | [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483) | `core/eips/eip8483.go`, `core/config/pq_registration.go` | `core/eips/eip8483_test.go`, `core/execution/pq_registration_pop_test.go`, `node/pq_registration_integration_test.go` |
+
+## Historical proposals and other tracker entries
+
+FOCIL remains long-term research. Its [Heze prototype results](reviews/pr-173/SECOND_DEVNET_AUDIT.md)
+cover EIP-7805. The EIP-7547 evidence below covers list validation and block
+satisfaction. EIP-7742, EIP-7898 and EIP-8077 have scoped local tests at cd45a7ff.
+
+| EIP | Title | Status | Spec | Implementation | Tests |
+|-----|-------|--------|------|----------------|-------|
+| 7805 | FOCIL (Fork-Choice Enforced Inclusion Lists) | Substantial | [EIP-7805](https://eips.ethereum.org/EIPS/eip-7805) | `focil/heze/types.go`, `focil/heze/store.go`, `focil/heze/validation.go`, `focil/heze/forkchoice.go`, `focil/profile1.go`, `focil/vops_reference.go`, `engine/bogota.go`, `node/heze_inclusion.go`, `node/backend/engine_bogota.go`, `core/block/inclusion_queue.go` | `focil/heze/heze_test.go`, `focil/profile1_test.go`, `focil/vops_reference_test.go`, `node/heze_integration_test.go`, `node/frame_8141_integration_test.go`, `node/bogota_deferred_integration_test.go` |
+| 7742 | Uncoupled Blob Count | Partial | [EIP-7742](https://eips.ethereum.org/EIPS/eip-7742) | `core/types/header.go`, `core/gas/blob_gas.go`, `core/gas/blob_schedule.go` | `core/gas/blob_schedule_test.go` |
+| 7898 | Uncouple execution payload from beacon block | Partial | [EIP-7898](https://eips.ethereum.org/EIPS/eip-7898) | `engine/api/uncoupled.go` | `engine/api/uncoupled_test.go` |
+| 7706 | Separate fee market for calldata | Complete | [EIP-7706](https://eips.ethereum.org/EIPS/eip-7706) | `core/gas/calldata_gas.go`, `core/gas/multidim.go`, `core/gas/multidim_gas.go` | `core/gas/multidim_test.go`, `core/gas/calldata_gas_test.go` |
 | 7999 | Multidimensional Gas Extension | Complete | Draft | `core/multidim.go` | `core/multidim_test.go` |
 | 6404 | SSZ Transactions | Substantial | [EIP-6404](https://eips.ethereum.org/EIPS/eip-6404) | `core/types/tx_ssz.go`, `core/types/block_ssz.go` | `core/types/tx_ssz_test.go`, `core/types/block_ssz_test.go` |
-| 7807 | SSZ Blocks | Substantial | [EIP-7807](https://eips.ethereum.org/EIPS/eip-7807) | `core/types/block_ssz.go` | `core/types/block_ssz_test.go` |
-| 7745 | Log Index | Complete | [EIP-7745](https://eips.ethereum.org/EIPS/eip-7745) | `core/types/log_index.go` | `core/types/log_index_test.go` |
+| 7807 | SSZ execution blocks | Substantial | [EIP-7807](https://eips.ethereum.org/EIPS/eip-7807) | `core/types/block_ssz.go` | `core/types/block_ssz_test.go` |
+| 7745 | Trustless log and transaction index | Complete | [EIP-7745](https://eips.ethereum.org/EIPS/eip-7745) | `core/types/log_index.go` | `core/types/log_index_test.go` |
 | 7916 | SSZ ProgressiveList | Complete | [EIP-7916](https://eips.ethereum.org/EIPS/eip-7916) | `ssz/progressive_list.go`, `ssz/progressive_encoder.go` | `ssz/progressive_list_test.go`, `ssz/progressive_encoder_test.go` |
-| 8077 | Announce Nonce (ETH/72) | Complete | [EIP-8077](https://eips.ethereum.org/EIPS/eip-8077) | `eth/announce_nonce.go`, `p2p/announce_nonce.go` | via eth tests |
-| 7691 | Blob Throughput Increase | Complete | [EIP-7691](https://eips.ethereum.org/EIPS/eip-7691) | `core/blob_schedule.go`, `core/blob_gas.go` | `core/eip7691_test.go`, `core/blob_schedule_test.go` |
+| 8077 | Transaction announcements with source and nonce (eth/XX) | Partial | [EIP-8077](https://eips.ethereum.org/EIPS/eip-8077) | `eth/announce_nonce.go` | `eth/announce_nonce_test.go` |
+| 7691 | Blob Throughput Increase | Complete | [EIP-7691](https://eips.ethereum.org/EIPS/eip-7691) | `core/gas/blob_schedule.go`, `core/gas/blob_gas.go` | `core/eip7691_test.go`, `core/gas/blob_schedule_test.go` |
 | 7495 | SSZ ProgressiveContainer | Complete | [EIP-7495](https://eips.ethereum.org/EIPS/eip-7495) | `ssz/progressive_container.go`, `ssz/progressive_list.go`, `core/types/execution_ssz_fields.go` | `ssz/progressive_reference_test.go`, `ssz/progressive_captured_test.go` |
 
 ---
@@ -125,7 +146,7 @@ Current scheduled gas EIPs use the canonical Amsterdam admission, opcode and set
 | EIP | Title | Status | Spec | Implementation | Tests |
 |-----|-------|--------|------|----------------|-------|
 | 7732 | Enshrined PBS (ePBS) | Complete | [EIP-7732](https://eips.ethereum.org/EIPS/eip-7732) | `epbs/types.go`, `epbs/bid_escrow.go`, `epbs/commitment_reveal.go`, `engine/server.go`, `engine/legacy_builder_retired_test.go` | `epbs/*_test.go` |
-| 7547 | Inclusion Lists | Complete | [EIP-7547](https://eips.ethereum.org/EIPS/eip-7547) | `core/types/inclusion_list.go`, `core/inclusion_list.go` | via focil tests |
+| 7547 | Inclusion Lists | Partial | [EIP-7547](https://eips.ethereum.org/EIPS/eip-7547) | `core/types/inclusion_list.go`, `core/eips/inclusion_list.go`, `engine/inclusion_list.go` | `core/eips/inclusion_list_test.go` |
 
 ---
 

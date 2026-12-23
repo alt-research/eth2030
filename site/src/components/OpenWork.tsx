@@ -3,11 +3,11 @@ import LinkArrow from '@/components/ui/LinkArrow';
 import { STATUS_META } from '@/data/eips';
 import { Fragment, type CSSProperties } from 'react';
 import { workBranch } from '@/lib/workDiagram';
-import { roadmapLayer, roadmapStatusNames } from '@/lib/roadmap';
+import { roadmapStatusNames } from '@/lib/roadmap';
 import type { openWorkByUpgrade } from '@/lib/filterEntries';
 import styles from './OpenWork.module.css';
 
-// Keep terms like “4-slot” together when balancing two lines.
+// Keep terms like “post-quantum” together when balancing two lines.
 function workTitle(title: string) {
   return title.split(/(\S+-\S+)/g).map((part, index) =>
     part.includes('-') ? <span key={index}>{part}</span> : part,
@@ -67,7 +67,7 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
                         {workTitle(entry.number ? (entry.strawmap?.item ?? entry.title) : entry.title)}
                       </span>
                       <span className={styles.meta}>
-                        <span className="layer-label">{roadmapLayer(entry)}</span>
+                        <span className="layer-label">{entry.layer}</span>
                         <span style={{ color: STATUS_META[entry.status].color }}>
                           {roadmapStatusNames[entry.status]}
                         </span>

@@ -41,7 +41,7 @@ const sources = [
     href: 'https://blog.ethereum.org/2026/09/07/protocol-priorities',
     date: 'Sep 2026',
   },
-  { type: 'EIP-8141', title: 'Frame Transaction', href: 'https://eips.ethereum.org/EIPS/eip-8141' },
+  { type: 'EIP-8141', title: 'Frame transactions', href: 'https://eips.ethereum.org/EIPS/eip-8141' },
 ];
 
 function ResearchHeader() {

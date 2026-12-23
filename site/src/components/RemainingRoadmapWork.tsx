@@ -2,7 +2,7 @@ import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
 import PendingStageGrid from './PendingStageGrid';
 import remaining from '@/data/remaining-work.json';
-import { EIPS } from '@/data/eips';
+import { EIPS, hegotaSources } from '@/data/eips';
 import { GITHUB_URL } from '@/lib/constants';
 import type { pendingByPhase } from '@/lib/filterEntries';
 import { roadmapStatusNames } from '@/lib/roadmap';
@@ -12,14 +12,15 @@ export default function RemainingRoadmapWork({
 }: {
   inventory: ReturnType<typeof pendingByPhase>;
 }) {
+  const planned = inventory.phases.flatMap(({ entries }) => entries.filter((entry) => entry.status === 'planned'));
   return (
     <section id="remaining-work" aria-labelledby="remaining-work-heading" className="report">
-      <p className="mono text-eth-teal">Reviewed {remaining.date}</p>
+      <p className="mono text-eth-teal">Hegotá scope as of {hegotaSources.execution.date}</p>
       <h2 id="remaining-work-heading" className="mt-2 text-xl font-bold text-eth-text">
         Open entries by stage
       </h2>
       <p className="mt-2 text-sm text-eth-dim">
-        {inventory.total} entries without a Complete label, including later proof proposals.
+        {inventory.total} entries without a Complete label, including long-term research.
       </p>
       <PendingStageGrid>
         {inventory.phases.map(({ id, name, entries }) => (
@@ -62,7 +63,7 @@ export default function RemainingRoadmapWork({
           data-remaining-adopted-todos={remaining.adoptedDevelopmentTodos}
           className="mt-3 text-sm leading-7 text-eth-dim"
         >
-          Earlier frozen development ledger: {remaining.adoptedDevelopmentTodos} confirmed open implementation
+          The development ledger reviewed on {remaining.date} lists {remaining.adoptedDevelopmentTodos} confirmed open implementation
           TODOs in that retained scope. PR #{remaining.mergedProgressPr} is merged into master.
         </p>
         <p className="mt-2 text-sm leading-6 text-eth-dim">{remaining.policy}</p>
@@ -177,14 +178,13 @@ export default function RemainingRoadmapWork({
       <details className="disclosure">
         <summary>Planned-only tracker entries</summary>
         <p className="mt-2 text-sm leading-6 text-eth-dim">
-          These four retained roadmap entries list no implementation or test paths. Their protocol scope must
-          be adopted before implementation; they are outside the completed Glamsterdam task ledger.
+          These {planned.length} entries have no implementation or test paths recorded in the tracker.
         </p>
         <ul className="mt-2 grid gap-2 text-sm leading-6 text-eth-teal sm:grid-cols-2">
-          {remaining.plannedOnly.map((id) => (
+          {planned.map(({ id, title }) => (
             <li key={id} data-planned-work={id}>
               <Link className="underline" href={`/eips/${id}/`}>
-                {EIPS.find((entry) => entry.id === id)?.title ?? id}&nbsp;
+                {title}&nbsp;
                 <LinkArrow />
               </Link>
             </li>

@@ -1,6 +1,6 @@
 # T4 fusion trial
 
-- [ ] Verify isolated devices, source revisions, reference policy and timing scope.
-- [ ] Inspect leaf Keccak work and choose a compatible fused path.
-- [ ] Test multi-leaf execution and early root work with strict statement and proof checks.
-- [ ] Measure matched requests and verify recovery and cleanup before recording results.
+- [x] Verify isolated devices, source revisions, reference policy and timing scope.
+- [x] Inspect leaf Keccak work and choose a compatible fused path.
+- [x] Test multi-leaf execution and early root work with strict statement and proof checks.
+- [x] Measure matched requests and verify recovery and cleanup before recording results.

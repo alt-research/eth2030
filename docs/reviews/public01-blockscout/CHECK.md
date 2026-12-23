@@ -4,5 +4,7 @@
 - [x] Query public-01 by tag, height and hash and match receipts to canonical transactions.
 - [x] Replay the upstream JSON-RPC converters and isolate the failure with a control.
 - [x] Check commitment reconstruction, proof availability and contract read behavior.
-- [ ] Qualify a patched indexer, database, API and frontend on an isolated replica.
-- [ ] Validate retained proof bytes against the matching Lighthouse envelope and test reorgs.
+- [x] Replay the patched importer, PostgreSQL, worker and Phoenix API with public-01 captures.
+- [x] Test proof rebinding, interrupted leases, re-inclusion and canonical return locally.
+- [ ] Qualify continuous archive indexing and the separate frontend.
+- [ ] Compare live retained bytes against two finalized Lighthouse envelopes and Dora.

@@ -4,7 +4,20 @@ Review date 2026-12-23 UTC. This is an integration assessment. No deployment, cl
 
 **Decision.** Keep Dora for consensus and the signed payload envelope. Use Blockscout for execution blocks, transactions, accounts and contracts. A small profile-specific backend change is required before indexing. A UI extension alone cannot fix the first failed batch. Do not change the signed format, globally rewrite the EL API or silently skip unsupported transactions.
 
-## Reproduced on public-01
+## Follow-up implementation and evidence
+
+The local Blockscout branch `eth2030` at `0c8edbdad5` implements the P0 and P1 backend paths on v12.2.0. See that repository's STATUS.md for staging flags and reproducible tests. Its dedicated public-01 nonce SQL is required before first sync. The four targeted suites passed 400 tests. Additional PostgreSQL replays preserved all 144 transactions, 144 payers and 288 frame results. Repeating 17040–17047 retained exactly 64 transactions. A reorg test displaced, re-included and restored a 16-transaction block with a different payer on the competing branch.
+
+The public endpoint changed during the review. At 08:51:23 UTC, finalized and by-number queries agreed for 17469 with hash `0x204117b1a77f41cb68e88e7c689fc0d6de900440b639be8301cf21d0191f3abd`, 16 transactions and 3,249 EL bytes. Height 17047 also returned the corrected size. The gateway now permits metadata requests and rejects the raw-byte flag. A fresh 17469 capture passed the local API and worker replay.
+
+| Block | Unique claims | EL-reported proof length | Signature byte delta |
+| --- | ---: | ---: | ---: |
+| 17047 | 16 | 167824 | -77488 |
+| 17469 | 16 | 167664 | -77328 |
+
+Only the metadata matched for these live samples. The byte and consensus tests used the separate P0 proof and simulated consensus responses. The no-sender identity call still failed with -32015. Live receipt of raw proofs, full archive sync, contract reads and frontend delivery remain open.
+
+## Initial findings before the backend patch
 
 The public RPC was `https://eth2030-rpc.alt.technology`. At 08:20:41 UTC the head was 17069, safe was 17055 and finalized was 17047. These are observations at a point in time, not a health check for subsequent deployments.
 
@@ -95,4 +108,4 @@ Release gates for the candidate:
 3. Replay competing execution hashes at one height, transaction re-inclusion, restart, late proof retrieval, pruning, RPC denial and mismatched bytes. Require correct canonical links and no double-counting. Resume missing proof jobs independently of block sync.
 4. Backfill from genesis, catch up to head, observe two additional finalized epochs and cross-check two fresh nonempty finalized slots against both ELs and the corresponding Lighthouse envelopes. Verify real contract reads, token metadata and logs. Qualify trace and pending support separately before advertising them.
 
-The isolated replay establishes a reproducible ingestion blocker. The patched indexer, live proof comparison and UI gates remain open.
+The initial isolated replay establishes the upstream failure. The follow-up section records the patched results and remaining gates.

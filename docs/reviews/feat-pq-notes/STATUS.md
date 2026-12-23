@@ -16,3 +16,11 @@ All navigation arrows in this branch use `LinkArrow`. The five directions share 
 - The export checks cover arrow structure, direction and fallback text glyphs.
 - Compared all 4,808 link destinations and their order across 179 generated HTML files with the previous build. No destinations changed.
 - Verified hover and return geometry for 36 links in Chrome across home, Roadmap, PQ Notes, the EIP index and detail, Terms, Privacy and 404. Checked keyboard focus, reduced motion and layouts from 320 to 1440 pixels.
+
+## Roadmap stage lists
+
+The seven stage controls under Remaining work open native popovers. The browser anchors each list to its button and chooses the side with more space. Browsers with popovers but without CSS anchor positioning use a centered panel. The stage counts and all 31 entry destinations are unchanged.
+
+- Chrome checks across seven viewport sizes confirmed that all 49 open and close cases preserved the card coordinates, document height and page scroll position. A short-screen check also scrolled to the last item within the panel.
+- Tested touch, switching stages, outside clicks, keyboard focus, Escape, automatic dismissal on scroll, link navigation and opening a list without JavaScript. The open panel passed automated accessibility checks.
+- The production build, static checks for all seven popover targets and all 19 site unit tests passed.

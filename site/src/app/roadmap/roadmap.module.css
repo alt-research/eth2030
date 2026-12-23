@@ -77,9 +77,47 @@
 .record > :global(.report) > details + details { border-top:0 }
 .record > :global(.report) > details[open] { padding-bottom:1.2rem }
 .record > :global(.report) > details > summary { font-size:1rem; font-weight:600 }
-.record [data-pending-phase] { margin:0; padding:0 .85rem; border:1px solid var(--line) }
-.record [data-pending-phase] > summary { font-size:.95rem; padding-block:.75rem }
-.record [data-pending-phase] > summary span { margin-left:auto; color:var(--fg-2); font:.9rem/1 var(--mono) }
+.record [data-pending-phase] button {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  width:100%;
+  padding:.75rem .85rem;
+  border:1px solid var(--line);
+  text-align:left;
+  font-size:.95rem;
+  font-weight:700;
+}
+.record [data-pending-phase] button span { margin-left:auto; color:var(--fg-2); font:.9rem/1 var(--mono) }
+.record [data-pending-phase] button::after { content:'+' / ''; color:var(--result); font:1.4rem/1.2 var(--mono) }
+.record [data-pending-phase] button:is(:hover,:focus-visible,:has(+ :popover-open)) { color:var(--result) }
+.record [data-pending-phase] button:has(+ :popover-open)::after { content:'−' / '' }
+.record [data-pending-phase] [popover] {
+  margin:auto;
+  width:min(22rem, 100% - 2 * var(--gutter));
+  max-height:75dvh;
+  padding:0 .85rem;
+  border:1px solid var(--line);
+  background:var(--bg);
+  box-shadow:0 .25rem 1rem #0002;
+  color:var(--fg);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.record [data-pending-phase] a:focus-visible { outline-offset:-2px }
+/* Use the invoking button as the anchor. Older browsers center the native popover. */
+@supports (position-area:bottom) and (width:anchor-size(width)) {
+  .record [data-pending-phase] [popover] {
+    inset:auto;
+    margin:-1px 0;
+    width:anchor-size(width);
+    position-area:bottom;
+    position-try-fallbacks:flip-block;
+    position-try-order:most-height;
+    /* Keep focused rows inside the page's scroll padding on short screens. */
+    max-height:calc(100% - 4.5rem - env(safe-area-inset-bottom));
+  }
+}
 .record { border-bottom:1px solid var(--line) }
 .record > summary { background:var(--panel); letter-spacing:-.015em }
 .record > summary:hover { background:var(--tint) }

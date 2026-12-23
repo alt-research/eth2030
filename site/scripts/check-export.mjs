@@ -336,6 +336,8 @@ assert.deepEqual(renderedPending.sort(), pending.map(entry => entry.id).sort(), 
 for (const phase of stages) {
   const count = pending.filter(entry => phase === 'glamsterdam' ? entry.number !== null && officialScope.scheduledCore.includes(entry.number) : remappedFork(entry) === phase).length;
   assert.ok(roadmap.includes(`data-pending-phase="${phase}" data-pending-count="${count}"`));
+  assert.match(roadmap, new RegExp(`<button[^>]*popovertarget="pending-${phase}"`, 'i'));
+  assert.match(roadmap, new RegExp(`id="pending-${phase}" popover="auto"`));
 }
 const planned = pending.filter(entry => entry.status === 'planned');
 assert.deepEqual([...remaining.plannedOnly].sort(), planned.map(entry => entry.id).sort());

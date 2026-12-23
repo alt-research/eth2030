@@ -1,0 +1,17 @@
+{
+  "archived_from": "597ed3d5d1eccbaa9154d9a5fcf1287e291902ef",
+  "scope": "Original reports retained byte for byte; their dates, executions and historical network claims are not current-source acceptance.",
+  "reports": {
+    "evidence/hegota-a/runtime.json": "c288321f1a2318e42c433b9d85e625efdb6869f04d14e598336747a8e34105ca",
+    "evidence/hegota-a/verification.json": "ce396fa45bd3f78912beaf8e7d15e4078cfb5ee8f7d9717ebe6aa2f50024815d",
+    "evidence/hegota-a/skipped-tests.json": "5a5c802f7293beb4726eb0069e63259d1e5475c68e5b90d7e0c261aa07a0c4b6",
+    "docs/reviews/pr-175/NATIVE_QUALIFICATION.json": "754ebe7da958736baa3e3fc2a5064e9b2e25b50699b1bc88265917ee848c40d7",
+    "evidence/hegota-b/verification.json": "5239f5e54880dd34dd39d2497472ea6cd30ad625083d148ea80cc2b200d8fc02",
+    "evidence/hegota-c/verification.json": "2f9b7bceef963481fd38a893485652625a89996597f33cc97c93cd4efe96ae85",
+    "evidence/hegota-d/verification.json": "ac52086377aa8267e4e848591854bf0f63e69662641aed29d45c8df002d2cd04",
+    "evidence/hegota-e/verification.json": "6c34395ae0ccb7a631a57d2401415c692632a1a897bc16890d763908a73cef78",
+    "docs/reviews/pr-180/QUALIFICATION.json": "d537e42c7e0e00d49f4f9d6e44211be1973e1cfd33f437db61d5d4239b494a92",
+    "docs/reviews/pr-182/QUALIFICATION.json": "5ab7b8c0a625ea6f600cb024d487a7352aff5179fd9bc5ad2356fbf41ae09c4e",
+    "docs/reviews/pr-183/QUALIFICATION.json": "677e5b00e484fed725dcec1886f1898481353dab8e9a2beefa3d62c4f3eb0c8b"
+  }
+}

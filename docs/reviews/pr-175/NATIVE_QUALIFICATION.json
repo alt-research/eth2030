@@ -2,7 +2,7 @@
   "schema_version": 1,
   "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
-  "tested_worktree_base": "95ec3b3f91a46a85d13b175f4a222af8fef44efb",
+  "tested_worktree_base": "597ed3d5d1eccbaa9154d9a5fcf1287e291902ef",
   "scope": "selected native PROOF and separate adoption candidates; no official release or independent EL qualification",
   "native_selected_profile_passed": true,
   "passed_tests": {
@@ -30,43 +30,43 @@
   },
   "run": {
     "named": {
-      "pass": 54934,
+      "pass": 54952,
       "skip": 98
     },
     "packages": {
-      "pass": 478,
+      "pass": 480,
       "skip": 46
     },
-    "completed_packages": 524,
+    "completed_packages": 526,
     "logs": [
-      "0837adbdb9fac3b227b037717953510f91d9c38c648d92d7093be88912e62511",
-      "4ec2034eb0295e45b11f82ae88490a53a9c39acbe811f42b031cead5b9181018"
+      "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
+      "21e947ca76eeb62e01757b810625598dd119b5ac00800cebc263d8910b9020ae"
     ]
   },
   "runs": [
     {
-      "log_sha256": "0837adbdb9fac3b227b037717953510f91d9c38c648d92d7093be88912e62511",
+      "log_sha256": "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262
+      "completed_packages": 263
     },
     {
-      "log_sha256": "4ec2034eb0295e45b11f82ae88490a53a9c39acbe811f42b031cead5b9181018",
+      "log_sha256": "21e947ca76eeb62e01757b810625598dd119b5ac00800cebc263d8910b9020ae",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262
+      "completed_packages": 263
     }
   ],
   "source_files": {
@@ -1813,6 +1813,8 @@
     "pkg/devnet/public8288/cold_test.go": "88b3043d83d8024213f04be06e0f73664b308764ab6ab26ce5d588a9d1caa116",
     "pkg/devnet/public8288/direct.go": "b3af91292ca3bd2c7277ba66e72e1b613167674af9413550682857cdf5f071ce",
     "pkg/devnet/public8288/direct_test.go": "06eadb07261997a2e5468e8206c3e58a1f6f130c44576558ab0f07c3e7785440",
+    "pkg/devnet/public8288/lanecheck/main.go": "2a3842938f40cc75579b9f178184b472896e6cb1ce4caacbedd7f3d1fa046fa5",
+    "pkg/devnet/public8288/lanecheck/main_test.go": "92e5fca56ef9b0f6884a2fd900db8a563887096134393360f56ffa7163a20631",
     "pkg/devnet/public8288/main.go": "aba5252044f8a1fc16e66f92ec28d70c3b969861b1a46486580740534e20a5d7",
     "pkg/devnet/public8288/paired_groups.go": "605e530a357ce72476259fb99023e0c3ceb3172f1c82ef1615cb17da8f3af530",
     "pkg/devnet/public8288/paired_groups_test.go": "183b1608ad58ceee4a2308b466b8a06f3c2f905ab251c89b78b4af544823a9e5",
@@ -3425,7 +3427,7 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint": "19e219862c2485a277806dc04744b83cc1abab44a641383c9d5690846300ac73",
+  "source_fingerprint": "ec4c90b5a46790147c30bb9ba6ac565c8808138b4d2a63a860a3a659ae19b1f2",
   "public_activation": false,
   "m1_complete": false,
   "independent_el_qualified": false,

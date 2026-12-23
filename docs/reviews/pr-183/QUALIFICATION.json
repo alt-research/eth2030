@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
-  "implementation_commit": "95ec3b3f91a46a85d13b175f4a222af8fef44efb",
+  "implementation_commit": "597ed3d5d1eccbaa9154d9a5fcf1287e291902ef",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "adoption_revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "source_files": {
@@ -23,39 +23,39 @@
   },
   "runs": [
     {
-      "log_sha256": "0837adbdb9fac3b227b037717953510f91d9c38c648d92d7093be88912e62511",
+      "log_sha256": "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262,
+      "completed_packages": 263,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "4ec2034eb0295e45b11f82ae88490a53a9c39acbe811f42b031cead5b9181018",
+      "log_sha256": "21e947ca76eeb62e01757b810625598dd119b5ac00800cebc263d8910b9020ae",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262,
+      "completed_packages": 263,
       "required_passes": {
         "github.com/eth2030/eth2030/core/framewallet::TestMigrationRetiresECDSAAndPreservesAssets": "pass",
         "github.com/eth2030/eth2030/core/framewallet::TestWalletRejectsUnusablePrimaryAndTemplate": "pass"
       }
     },
     {
-      "log_sha256": "a801ed2a0a818a345fcf3ac5ac39111de7ddbd3468922339a113a9d67a724f60",
+      "log_sha256": "a3b44c62f9250ed6eb652c93ff3904230226f9b76cf8669eed2937c9d6771cf1",
       "named": {
         "pass": 233
       },

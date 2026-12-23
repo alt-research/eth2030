@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "source_base_commit": "ad29eca9203f527213bcb7988997d41015052dcb",
+  "source_base_commit": "597ed3d5d1eccbaa9154d9a5fcf1287e291902ef",
   "source_file_sha256": {
     ".github/workflows/bogota3-composition.yml": "38ea3ba84a818e85cc905e88bf639605a1d7fcb6470f62eaac1e2cfc823106e4",
     ".github/workflows/ci.yml": "86866035fa2d71c57ad538bb7011c134628819287c7d2d67ed054f0013e7199f",
@@ -1739,6 +1739,8 @@
     "pkg/devnet/public8288/cold_test.go": "88b3043d83d8024213f04be06e0f73664b308764ab6ab26ce5d588a9d1caa116",
     "pkg/devnet/public8288/direct.go": "b3af91292ca3bd2c7277ba66e72e1b613167674af9413550682857cdf5f071ce",
     "pkg/devnet/public8288/direct_test.go": "06eadb07261997a2e5468e8206c3e58a1f6f130c44576558ab0f07c3e7785440",
+    "pkg/devnet/public8288/lanecheck/main.go": "2a3842938f40cc75579b9f178184b472896e6cb1ce4caacbedd7f3d1fa046fa5",
+    "pkg/devnet/public8288/lanecheck/main_test.go": "92e5fca56ef9b0f6884a2fd900db8a563887096134393360f56ffa7163a20631",
     "pkg/devnet/public8288/main.go": "aba5252044f8a1fc16e66f92ec28d70c3b969861b1a46486580740534e20a5d7",
     "pkg/devnet/public8288/paired_groups.go": "605e530a357ce72476259fb99023e0c3ceb3172f1c82ef1615cb17da8f3af530",
     "pkg/devnet/public8288/paired_groups_test.go": "183b1608ad58ceee4a2308b466b8a06f3c2f905ab251c89b78b4af544823a9e5",
@@ -3348,32 +3350,32 @@
     "tools/hegota/test_transaction_confirmation.py": "702ccd08542d885ddaf78d33b06860976aae753cb59941e2af2db111be24f6dd",
     "tools/hegota/transaction_confirmation.py": "d15d9936b8198e0c0783ed2fa68185940ba22d012610e5dce7b3defbf8e34ea5"
   },
-  "source_fingerprint_sha256": "58de507ec6273d054fa6f298b0ac6b8132624caf96ecedf1d1017bf371b39e2d",
+  "source_fingerprint_sha256": "392b150364064bc3c10957b8c768f65b26567b10df2d0ed906d15051780afab7",
   "binaries": [
     {
       "path_role": "native",
       "entrypoint": "pkg/cmd/eth2030",
-      "sha256": "351b1446417c7fab115014e65cb04138df9ac3d3508cfa9c5654733c35964dad",
-      "version_output": "eth2030 v0.1.0-dev (commit ad29eca9203f527213bcb7988997d41015052dcb)",
+      "sha256": "70d4ae809cc352cecd25f872ebdb143ca9b7bc954155a8f3a6ab9675922fd494",
+      "version_output": "eth2030 v0.1.0-dev (commit 597ed3d5d1eccbaa9154d9a5fcf1287e291902ef)",
       "run": "Actual darwin/arm64 build and version invocation with separately recorded source inputs."
     },
     {
       "path_role": "upstream_geth_wrapper",
       "entrypoint": "pkg/cmd/eth2030-geth",
-      "sha256": "702c97eb43ca61619fb87f4ddb4713eeba060f686ef8c08d3b652c68871705c4",
-      "version_output": "eth2030-geth v0.2.0 (commit ad29eca9203f527213bcb7988997d41015052dcb)",
+      "sha256": "702eb4e58d649cd681d84f6c863e3814a1459e3361d00b2387a9941b45010c43",
+      "version_output": "eth2030-geth v0.2.0 (commit 597ed3d5d1eccbaa9154d9a5fcf1287e291902ef)",
       "run": "Actual darwin/arm64 build and version invocation with separately recorded source inputs."
     }
   ],
   "native_runtime_identity": "Source-built native node and distinct upstream Geth wrapper; no devnet execution is inferred.",
   "previous_qualification": {
-    "archive": "docs/reviews/pr-228/qualification-history",
+    "archive": "docs/reviews/pr-234/qualification-history",
     "scope": "Unmodified prior reports, including all earlier network evidence."
   },
   "tested_inputs": {
-    "revision": "ad29eca9203f527213bcb7988997d41015052dcb",
+    "revision": "597ed3d5d1eccbaa9154d9a5fcf1287e291902ef",
     "go_version": "go version go1.26.8 darwin/arm64",
-    "files": 4163,
-    "sha256": "3bfd0de00fa3eb69c4cbecf4d971185859e1f8872d34d5261e32aae4f575ffee"
+    "files": 4165,
+    "sha256": "9b64c4843c22b5fa12fa903a887885d13c482aa8d90d921895cda5d5c4e1ef7e"
   }
 }

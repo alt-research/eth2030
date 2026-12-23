@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "58de507ec6273d054fa6f298b0ac6b8132624caf96ecedf1d1017bf371b39e2d",
+  "main_source_fingerprint": "392b150364064bc3c10957b8c768f65b26567b10df2d0ed906d15051780afab7",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,31 +101,31 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "0837adbdb9fac3b227b037717953510f91d9c38c648d92d7093be88912e62511",
+      "log_sha256": "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262
+      "completed_packages": 263
     },
     {
-      "log_sha256": "4ec2034eb0295e45b11f82ae88490a53a9c39acbe811f42b031cead5b9181018",
+      "log_sha256": "21e947ca76eeb62e01757b810625598dd119b5ac00800cebc263d8910b9020ae",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262
+      "completed_packages": 263
     },
     {
-      "log_sha256": "a801ed2a0a818a345fcf3ac5ac39111de7ddbd3468922339a113a9d67a724f60",
+      "log_sha256": "a3b44c62f9250ed6eb652c93ff3904230226f9b76cf8669eed2937c9d6771cf1",
       "named": {
         "pass": 233
       },

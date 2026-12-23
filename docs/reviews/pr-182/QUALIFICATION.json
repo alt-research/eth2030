@@ -46,19 +46,19 @@
     "tools/hegota/check_pq_8288.py": "32ddd7eec76dae16eb060c37812c4fb6d7ef4680aeb758031f7089b7a82a2ec0",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "58de507ec6273d054fa6f298b0ac6b8132624caf96ecedf1d1017bf371b39e2d",
+  "main_source_fingerprint": "392b150364064bc3c10957b8c768f65b26567b10df2d0ed906d15051780afab7",
   "runs": [
     {
-      "log_sha256": "0837adbdb9fac3b227b037717953510f91d9c38c648d92d7093be88912e62511",
+      "log_sha256": "51dbe83e863175614a3e9823c633ff42ebf956dd4af0115aaa3f6edceabca0e9",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262,
+      "completed_packages": 263,
       "required_passes": {
         "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
         "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
@@ -73,16 +73,16 @@
       }
     },
     {
-      "log_sha256": "4ec2034eb0295e45b11f82ae88490a53a9c39acbe811f42b031cead5b9181018",
+      "log_sha256": "21e947ca76eeb62e01757b810625598dd119b5ac00800cebc263d8910b9020ae",
       "named": {
-        "pass": 27467,
+        "pass": 27476,
         "skip": 49
       },
       "packages": {
-        "pass": 239,
+        "pass": 240,
         "skip": 23
       },
-      "completed_packages": 262,
+      "completed_packages": 263,
       "required_passes": {
         "github.com/eth2030/eth2030/core/config::TestLatestAdoptionRevisionAuthorityAndCompatibility": "pass",
         "github.com/eth2030/eth2030/core/execution::TestLatestAdoptionAssertionCreationAndRollback": "pass",
@@ -97,7 +97,7 @@
       }
     },
     {
-      "log_sha256": "a801ed2a0a818a345fcf3ac5ac39111de7ddbd3468922339a113a9d67a724f60",
+      "log_sha256": "a3b44c62f9250ed6eb652c93ff3904230226f9b76cf8669eed2937c9d6771cf1",
       "named": {
         "pass": 233
       },

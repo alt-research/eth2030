@@ -132,11 +132,13 @@ def main():
     p.add_argument("--fusion", choices=("compact", "full"))
     p.add_argument("--work", choices=t4_workload.OPTIONS)
     args = p.parse_args()
-    require(bool(args.work) == (args.registry == t4_workload.REGISTRY), "need the exact work trial registry")
+    require(bool(args.work) == (args.registry in (t4_workload.REGISTRY, t4_workload.GUARD_REGISTRY)), "need the exact work trial registry")
+    require(args.registry != t4_workload.GUARD_REGISTRY or (args.work == "short" and args.modes == ["packed"]),
+            "guard is only qualified for short-loop diagnostics")
     require(not args.fusion or args.registry == t4_overlap.REGISTRY, "need fusion worker")
     devices = host()
     require(args.owner != args.helper and len(set(args.modes)) == len(args.modes), "invalid replay configuration")
-    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY), "unqualified recursion trial")
+    require(args.registry in (TILES_REGISTRY, RECURSION_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY, t4_workload.REGISTRY, t4_workload.GUARD_REGISTRY), "unqualified recursion trial")
     require("wide" not in args.modes or args.registry in (TILES_REGISTRY, t4_batch.WIDE_REGISTRY, t4_overlap.REGISTRY), "worker lacks wide split")
     root = args.target/"protocols-v6-policy"
     registry = (root/"cuda-qualified.json").read_bytes()

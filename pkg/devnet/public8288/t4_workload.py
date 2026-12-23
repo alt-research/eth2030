@@ -65,3 +65,27 @@ def validate(stats, cards):
         expected = int("PLAN" in flags)
         if event["builds"] != expected or event["uses"] != expected*(card["leaf"]+card["root"]+event["retries"]):
             raise ValueError("index accounting mismatch")
+
+
+GUARD_REVISION = "ae513928c0100470ae55cd9deecfbeb958a38ff8"
+GUARD_REGISTRY = "f7db71be31d960896a1c30ff40d351e650da28ea8f465c9b6bdd423deb11879d"
+
+
+def fallback_log(lines):
+    """Return only worker labels for the single failed six-way split in this replay."""
+    reasons = {"foreign","linked","conflict","unwritten","coverage","token","held","fault","halt","complete"}
+    walks = {}
+    roots, retries = 0, []
+    for line in lines:
+        if line.startswith("lane|") and line.endswith("|other"):
+            roots += 1
+        if line.startswith("child_walk|"):
+            _, index, reason = line.split("|")
+            if roots != 1 or reason not in reasons or int(index) in walks or int(index) not in range(6):
+                raise ValueError("invalid walk")
+            walks[int(index)] = reason
+        if line.startswith("segments|"):
+            retries.append((roots,line.split("|")[2:]))
+    if roots != 4 or len(walks) != 6 or retries != [(1,["6","0"])]:
+        raise ValueError("expected exactly one guarded serial retry")
+    return [walks[i] for i in range(6)]

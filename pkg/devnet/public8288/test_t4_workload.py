@@ -28,3 +28,13 @@ class WorkloadTests(unittest.TestCase):
         for change in ("index|4|1|8192|7", "index|4|0|2048|3", "segments|4|7|1"):
             with self.assertRaises(ValueError):
                 work.events("recursive", logs[:-1]+[logs[-1]+change], cards)
+
+    def test_serial_fallback_only_once(self):
+        root = "lane|91|0|other"
+        trace = [root]+[f"child_walk|{i}|unwritten" for i in reversed(range(6))]
+        trace += ["segments|91|6|0",root,root,root]
+        self.assertEqual(work.fallback_log(trace),["unwritten"]*6)
+        for broken in (trace[1:],trace[:1]+trace[2:],trace+["segments|91|6|0"],
+                       trace+["child_walk|5|fault"],trace[:-1]):
+            with self.assertRaises(ValueError):
+                work.fallback_log(broken)

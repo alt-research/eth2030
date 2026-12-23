@@ -43,11 +43,10 @@ def summarize(rows):
                          for row in rows])
 
 
-def direct(folder, name, control):
-    mode, wait, early = VARIANTS[name]
+def direct_samples(folder, name, control, registry):
     path = folder/(name+".json")
     run = read(path)
-    require(run["devices"] == control["devices"] and run["registry"] == t4_overlap.REGISTRY
+    require(run["devices"] == control["devices"] and run["registry"] == registry
             and run["corpus"] == t4_fresh.USERS and run["checks"] == 16 and run["threads"] == 0
             and run["pack_root"] and run["pack"] == "auto" and run["wide_pcs"] and run["peer"] == "PCS"
             and run["offset_ms"] == 300, "different worker or dispatch")
@@ -69,17 +68,25 @@ def direct(folder, name, control):
     for device, card in enumerate(batch):
         require(card["leaf"] == sum(l["gpu"] == device for r in rows for l in r["leaves"])
                 and card["root"] == (9 if device == 3 else 0), "dispatch differs")
+    require(batch == run["batch_cards"], "inconsistent worker telemetry")
+    result["warm_mean_lane_seconds_median"] = median(
+        sum(leaf["elapsed_ns"] for leaf in r["leaves"])/8e9 for r in rows[1:8])
+    return run, cards, dict(result, batch=batch, peer=peer, log=fingerprint(path.with_suffix(".log")),
+                source=fingerprint(path))
+
+
+def direct(folder, name, control):
+    mode, wait, early = VARIANTS[name]
+    run, cards, result = direct_samples(folder, name, control, t4_overlap.REGISTRY)
+    rows, batch = run["samples"], result["batch"]
     overlap = t4_overlap.events(cards, rows, mode, wait, early)
     t4_overlap.validate(overlap, batch)
     if wait:
         require(all(card["pair"] for card in overlap["launches"]), "missing two-leaf launch")
     if early:
         require(all(row["before_barrier"] for row in rows), "lookahead never overlapped")
-    require(overlap == run["overlap"] and batch == run["batch_cards"], "inconsistent worker telemetry")
-    result["warm_mean_lane_seconds_median"] = median(
-        sum(leaf["elapsed_ns"] for leaf in r["leaves"])/8e9 for r in rows[1:8])
-    return dict(result, overlap=overlap, batch=batch, peer=peer, log=fingerprint(path.with_suffix(".log")),
-                source=fingerprint(path))
+    require(overlap == run["overlap"], "inconsistent worker telemetry")
+    return dict(result, overlap=overlap)
 
 
 def kernels(folder, name):

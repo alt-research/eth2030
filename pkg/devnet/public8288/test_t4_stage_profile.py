@@ -57,3 +57,10 @@ class PhaseTests(unittest.TestCase):
             result = profile(path, trace)
             self.assertEqual(result["median_kernel_ms"]["single/Keccak reduction"], {"skip_sums":0.09})
             self.assertEqual(result["median_transfers"]["root/Commit"], {"H2D_ms":0.001, "H2D_bytes":1024})
+            self.assertEqual(result["kernel_busy_ms"], {"single":[0.27], "root":[0.27]})
+
+    def test_clipped_union(self):
+        from t4_stage_profile import busy_ns
+        rows = [(0,15), (11,12), (13,17), (19,22), (25,100)]
+        self.assertEqual(busy_ns(rows, 10, 20), 8)
+        self.assertEqual(busy_ns(rows, 17, 19), 0)

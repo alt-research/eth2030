@@ -11,7 +11,7 @@ from t4_matrix import fingerprint, require
 STAGES = ("Keccak reduction", "Commit", "PCS open")
 
 
-def requests(lines):
+def requests(lines, *, include_total=False):
     result = []
     current = {}
     owner = None
@@ -30,17 +30,32 @@ def requests(lines):
             require(all(stage in current for stage in STAGES), "missing phase")
             start, stop = current.pop(name)
             require(all(start <= a < b <= stop for a, b in current.values()), "phase outside request")
+            if include_total:
+                current["Request"] = (start, stop)
             result.append(current)
             current = {}
     require(not current and result, "truncated run")
     return owner, result
 
 
+def busy_ns(kernels, start, end):
+    """Union of GPU kernel intervals in this request. Kernels are ordered by start."""
+    total = 0
+    cursor = start
+    for left, right, *_ in kernels:
+        if left >= end:
+            break
+        right = min(right, end)
+        total += max(0, right - max(left, cursor))
+        cursor = max(cursor, right)
+    return total
+
+
 def profile(folder, trace, mode="packed"):
     receipt = json.loads((folder/(mode+".json")).read_bytes())
     log = folder/(mode+".log")
     require(fingerprint(log) == receipt["log"], "incorrect phase log")
-    pid, intervals = requests(log.read_text().splitlines())
+    pid, intervals = requests(log.read_text().splitlines(), include_total=True)
     samples = receipt["samples"]
     require(len(samples) == len(intervals), "wrong request count")
     db = sqlite3.connect(trace.resolve().as_uri()+"?mode=ro", uri=True)
@@ -59,11 +74,15 @@ def profile(folder, trace, mode="packed"):
     finally:
         db.close()
     groups = defaultdict(list)
+    busy = defaultdict(list)
     launches = {}
     transfers = defaultdict(list)
     for sample, request in zip(samples, intervals):
         if not sample["trial"]:
             continue
+        elapsed_ns = busy_ns(kernels, *request.pop("Request"))
+        require(elapsed_ns > 0, "missing request kernels")
+        busy[sample["stage"]].append(elapsed_ns/1e6)
         for stage, (a, b) in request.items():
             elapsed = defaultdict(int)
             for start, end, name, regs, shared, x, y in kernels:
@@ -92,7 +111,7 @@ def profile(folder, trace, mode="packed"):
         summary[group] = {k: round(median(row.get(k,0) for row in rows)/1e6,3) for k in sorted(names)}
     io = {group:{k:round(median(row.get(k,0) for row in rows),4) for k in sorted(set().union(*rows))}
           for group,rows in transfers.items()}
-    return dict(median_transfers=io, trace_sha256=fingerprint(trace), log_sha256=receipt["log"], registry=receipt["registry"],
+    return dict(kernel_busy_ms=busy, median_transfers=io, trace_sha256=fingerprint(trace), log_sha256=receipt["log"], registry=receipt["registry"],
                 launch=launches, median_kernel_ms=summary)
 
 

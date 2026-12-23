@@ -297,6 +297,8 @@ def staged_round(fleet, clients, records, prefixes, deadline, root_device=3):
 
 
 def exercise(args, api, fleet, lab, root, inputs):
+    if args.rc3_corpus:
+        import t4_fresh
     mixed = args.layout == "mixed"
     result, silver = [], []
     region = os.urandom(32)
@@ -350,7 +352,7 @@ def exercise(args, api, fleet, lab, root, inputs):
                 raise RuntimeError("Silver start")
         for trial in range(args.rounds):
             for n in args.sizes:
-                records = inputs[:n*api.ROW]
+                records = inputs[trial] if args.rc3_corpus else inputs[:n*api.ROW]
                 if mixed and job.done():
                     job.result()
                 if args.staged_client:
@@ -370,7 +372,9 @@ def exercise(args, api, fleet, lab, root, inputs):
                 verified = time.monotonic()
                 sample.update(n=n, trial=trial, input_sha256=digest(records), proof_sha256=digest(proof),
                               proof_bytes=len(proof), verify_s=verified-start)
-                if args.tune_from or args.plan:
+                if args.rc3_corpus:
+                    t4_fresh.check_work(sample)
+                if (args.tune_from or args.plan) and (not args.rc3_corpus or trial == args.rounds - 1):
                     t4_policy.match(sample, args.profile, args.baseline)
                 result.append(sample)
                 print(n, trial, round(sample["return_s"], 4), flush=True)
@@ -419,7 +423,13 @@ def main():
     p.add_argument("--prefixes", type=int, nargs="+", help="cumulative whole leaves prepared before final selection")
     p.add_argument("--root-order", type=int, choices=range(4), nargs="+",
                    help="repeat this physical device sequence for staged roots")
+    p.add_argument("--rc3-corpus", type=Path, help="eight disjoint RC3 batches then one P1 reference")
+    p.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
     args = p.parse_args()
+    require(not args.sm75_worker or args.rc3_corpus, "SM75 trial requires the signed corpus")
+    if args.rc3_corpus:
+        import t4_fresh
+        t4_fresh.check_config(args)
     if args.staged_client or args.prefixes or args.root_order:
         require(args.staged_client and args.registered and args.calibrated_4096 and args.prefixes
                 and sorted(set(args.prefixes)) == args.prefixes and 1 <= min(args.prefixes) <= max(args.prefixes) <= 16,
@@ -450,7 +460,13 @@ def main():
     import test as lab
     lab.BIN = service/"services/target/release"
     root = worker/"target/protocols-v6-policy"
+    if args.sm75_worker:
+        snapshot(args.sm75_worker, t4_fresh.REVISION)
+        root = args.sm75_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
+    if args.rc3_corpus:
+        require(inventory["registry"] == (t4_fresh.REGISTRY if args.sm75_worker else t4_fresh.CONTROL)
+                and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):
         inventory[exe] = fingerprint(lab.BIN/exe)
     if args.layout == "mixed":
@@ -475,6 +491,9 @@ def main():
     inputs = (home/"records/5718/batch-4096").read_bytes()
     require(len(inputs) == 4096*5718 and len(set(inputs[i:i+72] for i in range(0,len(inputs),5718))) == 4096,
             "expected 4096 distinct public records")
+    if args.rc3_corpus:
+        inputs = [*t4_fresh.batches(args.rc3_corpus), inputs]
+        identity.update(corpus=t4_fresh.USERS, kernel_worker=t4_fresh.REVISION if args.sm75_worker else revision)
     if args.staged_client:
         cuda_fleet = load_staged(args.staged_client)
         identity.update(staged_fleet_sha256=STAGED_FLEET, prefixes=args.prefixes, root_order=args.root_order)

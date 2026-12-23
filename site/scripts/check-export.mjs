@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
+import { directions as pqDirections, evidencePath, revision as pqRevision } from '../src/app/pq-roadmap/evidence.ts';
 
 const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
 const pq = readFileSync(new URL('../out/pq-roadmap/index.html', import.meta.url), 'utf8');
@@ -400,7 +401,31 @@ for (const [, href, link] of resourceLinks) {
   assert.match(arrow, /<rect\b.*?<g\b.*?<path\b.*?<path\b/s, `Missing fixed dot, shaft or tip for ${href}`);
 }
 assert.match(homepageHero, /href="\/roadmap\/"/);
-assert.match(pq, /stub rather than a real signature check/);
+// The research directions and limitations must be readable in the static HTML.
+const notes = pq.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+assert.ok(notes, 'Missing PQ Notes content');
+assert.match(notes, /<time dateTime="2026-11-12"/i);
+assert.match(notes, /<time dateTime="2026-11-02"/i);
+assert.match(notes, /<time dateTime="2026-09"/i);
+assert.match(notes, /<summary>.*No claim of quantum resistance, audited cryptography or production readiness.*<\/summary>/s);
+assert.doesNotMatch(notes, /[·•]/);
+const articles = [...notes.matchAll(/<article\b[^>]*id="([^"]+)"[^>]*>(.*?)<\/article>/gs)];
+assert.deepEqual(articles.map(match => match[1]), pqDirections.map(direction => direction.id));
+for (const [index, { evidence }] of pqDirections.entries()) {
+  const body = articles[index][2];
+  assert.doesNotMatch(body, /<details/);
+  const destinations = [...body.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(destinations, evidence.map(([, kind, path]) => `${GITHUB_URL}/${evidencePath(kind, path)}`));
+}
+for (const url of [
+  `${GITHUB_URL}/commit/${pqRevision}`,
+  'https://strawmap.org/',
+  'https://blog.ethereum.org/2026/09/07/protocol-priorities',
+  'https://eips.ethereum.org/EIPS/eip-8141',
+]) assert.ok(notes.includes(`href="${url}"`), `Missing PQ source ${url}`);
+assert.match(articles[0][2], /stub rather than a real signature check/);
+assert.match(articles[1][2], /leanSPHINCS.*leanXMSS/s);
+assert.match(articles[2][2], /leanVM.*leanDA.*independent security and interoperability tests/s);
 assert.doesNotMatch(home + pq, /65\/65|26\/26 gaps|100% EF State Tests|Live on Sepolia &amp; Mainnet/);
 // The PQAI tracker moved to pqtracker.xyz: the PQ notes link there and old /pqai/ links redirect.
 assert.match(pq, /href="https:\/\/pqtracker\.xyz\/"/, 'PQ notes must link to the PQ Tracker');

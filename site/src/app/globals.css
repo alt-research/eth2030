@@ -79,8 +79,8 @@ button, summary { cursor:pointer }
 button:disabled { cursor:default }
 a, button, summary { transition:color .16s, background-color .16s, border-color .16s }
 /* A word joiner lets the browser wrap the last word and its icon together. */
-.link-arrow::before, .sources a::after, .notes li a::after { content:'\2060' }
-.link-arrow, .sources a::after, .notes li a::after {
+.link-arrow::before, .sources a::after { content:'\2060' }
+.link-arrow, .sources a::after {
   flex:none;
   letter-spacing:0;
   padding-inline-end:1em;

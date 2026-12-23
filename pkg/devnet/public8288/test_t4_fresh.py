@@ -95,3 +95,17 @@ class FreshTests(unittest.TestCase):
             mutate(broken)
             with self.assertRaises(ValueError):
                 fresh.compare(old, broken)
+
+    def test_recursive_worker_needs_exact_registry_and_offset(self):
+        old, new = self.pair()
+        new.update(kernel_worker=fresh.RECURSION, pack_root=True, fleet_sha256=fresh.OFFSET_FLEET,
+                   offset_ms=300, precheck=2, host_plan=vars(matrix.HostPlan(16, 0, "shared")))
+        new["inventory"]["registry"] = fresh.RECURSION_REGISTRY
+        for row in new["samples"]:
+            row.update(root_device=0, root_call_s=0.75)
+        self.assertEqual(fresh.compare(old, new)["candidate"]["warm"]["root_s"], 1)
+        for change in (dict(pack_root=False), dict(kernel_worker=fresh.PIPELINE),
+                       dict(offset_ms=0, fleet_sha256=fresh.PIPELINE_FLEET),
+                       dict(inventory=dict(new["inventory"], registry=fresh.PIPELINE_REGISTRY))):
+            with self.assertRaises(ValueError):
+                fresh.compare(old, dict(new, **change))

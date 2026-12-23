@@ -429,8 +429,10 @@ def main():
     variants = p.add_mutually_exclusive_group()
     variants.add_argument("--pipeline-worker", type=Path, help="isolated v6 CPU prechecks and adaptive root")
     variants.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
+    p.add_argument("--pack-root", action="store_true", help="pinned recursive worker with packed root upload")
     p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
     args = p.parse_args()
+    require(not args.pack_root or args.offset_client, "packed root requires offset client")
     require(not args.offset_client or args.pipeline_worker, "offset requires pipeline worker")
     require(not (args.sm75_worker or args.pipeline_worker) or args.rc3_corpus, "trial requires the signed corpus")
     if args.rc3_corpus:
@@ -470,13 +472,14 @@ def main():
         snapshot(args.sm75_worker, t4_fresh.REVISION)
         root = args.sm75_worker.resolve()/"target/protocols-v6-policy"
     if args.pipeline_worker:
-        snapshot(args.pipeline_worker, t4_fresh.PIPELINE)
+        kernel = t4_fresh.RECURSION if args.pack_root else t4_fresh.PIPELINE
+        snapshot(args.pipeline_worker, kernel)
         root = args.pipeline_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
     if args.rc3_corpus:
         registry = t4_fresh.REGISTRY if args.sm75_worker else t4_fresh.CONTROL
         if args.pipeline_worker:
-            registry = t4_fresh.PIPELINE_REGISTRY
+            registry = t4_fresh.RECURSION_REGISTRY if args.pack_root else t4_fresh.PIPELINE_REGISTRY
         require(inventory["registry"] == registry
                 and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):
@@ -510,9 +513,12 @@ def main():
         adapter = args.offset_client or args.pipeline_worker/"services/profiles/cuda_fleet.py"
         expected = t4_fresh.OFFSET_FLEET if args.offset_client else t4_fresh.PIPELINE_FLEET
         cuda_fleet = load_staged(adapter, expected)
-        identity.update(kernel_worker=t4_fresh.PIPELINE, fleet_sha256=expected, precheck=2,
+        identity.update(kernel_worker=kernel, fleet_sha256=expected, precheck=2,
                         offset_ms=300 if args.offset_client else 0)
         os.environ["T4_PRECHECK"] = "2"
+        if args.pack_root:
+            os.environ["T4_PACK_ROOT"] = "1"
+            identity.update(pack_root=True)
     if args.staged_client:
         cuda_fleet = load_staged(args.staged_client)
         identity.update(staged_fleet_sha256=STAGED_FLEET, prefixes=args.prefixes, root_order=args.root_order)

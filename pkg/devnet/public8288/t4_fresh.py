@@ -5,6 +5,8 @@ from pathlib import Path
 from gpu_compare import digest
 
 
+RECURSION = "ea706bc9ca24d01be1568f6e82d7f6435f23b8d8"
+RECURSION_REGISTRY = "61558ebbba6f5956dc3f4ebbba014411a9b388cc4df23cd8ace9519307986011"
 PIPELINE = "5f3a7bc82f7edeab5d0bded1fa226c65a233d686"
 OFFSET_FLEET = "43831cc16739e5969a96ea88884f20ed3d2748d995037d00a8df43cff75eb529"
 PIPELINE_FLEET = "0bf65cecbfca5668efec2f75c051983b7a983f68b7843fe694838f728e586c35"
@@ -58,7 +60,11 @@ def compare(control, candidate):
     import t4_matrix
     import t4_policy
 
-    pipeline = candidate["kernel_worker"] == PIPELINE
+    recursion = candidate["kernel_worker"] == RECURSION
+    if (candidate.get("pack_root", False) is not recursion or control.get("pack_root", False) is not False
+            or (recursion and candidate.get("offset_ms") != 300)):
+        raise ValueError("wrong root packing configuration")
+    pipeline = recursion or candidate["kernel_worker"] == PIPELINE
     if pipeline:
         if ((candidate.get("fleet_sha256"), candidate.get("offset_ms", 0))
                 not in ((PIPELINE_FLEET, 0), (OFFSET_FLEET, 300)) or candidate.get("precheck") != 2
@@ -78,6 +84,8 @@ def compare(control, candidate):
     baseline = t4_policy.reference()
     reports = []
     variant = (candidate, PIPELINE_REGISTRY, PIPELINE) if pipeline else (candidate, REGISTRY, REVISION)
+    if recursion:
+        variant = (candidate, RECURSION_REGISTRY, RECURSION)
     for run, registry, revision in ((control, CONTROL, t4_matrix.CANDIDATE), variant):
         rows = run["samples"]
         if (run["kernel_worker"] != revision or run["inventory"]["registry"] != registry

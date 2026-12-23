@@ -5,6 +5,8 @@ from contextlib import ExitStack
 import json
 import os
 from pathlib import Path
+import re
+import secrets
 import struct
 import time
 
@@ -90,6 +92,37 @@ def trial(pool, workers, data, verify, reference, offset_ms=0):
     return report
 
 
+def peer_links():
+    # Match one lane with the opposite lane of the neighbouring T4.
+    # All sockets belong to this one local trial.
+    names = [secrets.token_hex(16) for _ in range(8)]
+    return [(name, names[index ^ 3]) for index, name in enumerate(names)]
+
+
+def peer_counts(mode, reports, workers, wide=False):
+    if not mode:
+        require(not reports and not wide, "unexpected peer activity")
+        return {}
+    require(len(reports) == workers, "incomplete peer counters")
+    if mode == "PCS":
+        pattern = r"CUDA peer PCS opened=(\d+) recovered=(\d+) input_bytes=(\d+)"
+        fields = ("opened", "recovered", "input_bytes")
+    else:
+        require(mode == "GKR" and not wide, "unexpected peer mode")
+        pattern = r"CUDA peer GKR sums consumed=(\d+) dual=(\d+) waited=(\d+) recovered=(\d+) blocks=(\d+)"
+        fields = ("consumed", "dual", "waited", "recovered", "blocks")
+    total = dict.fromkeys(fields, 0)
+    for line in reports:
+        match = re.fullmatch(pattern, line)
+        require(match, "wrong helper counters")
+        for field, value in zip(fields, match.groups()):
+            total[field] += int(value)
+    require(total[fields[0]] > 0, "helper never used")
+    if wide:
+        require(total["input_bytes"] >= 32 << 20, "missing large transfer")
+    return total
+
+
 def main():
     import subprocess
     import t4_fresh
@@ -103,7 +136,13 @@ def main():
     p.add_argument("--checks", type=int, choices=range(1, 17), default=8)
     p.add_argument("--offset-ms", type=int, choices=range(501), default=0)
     p.add_argument("--pack", choices=("auto", "0", "1"), default="auto")
+    p.add_argument("--peer", choices=("PCS", "GKR"))
+    p.add_argument("--wide-pcs", action="store_true")
+    p.add_argument("--pack-root", action="store_true")
     args = p.parse_args()
+    require(not args.pack_root or args.pack == "auto", "root-only packing requires automatic leaves")
+    require(not args.wide_pcs or args.peer == "PCS", "wide split requires a PCS helper")
+    links = peer_links() if args.peer else []
     devices = matrix.host()
     root = args.target/"protocols-v6-policy"
     cpu = args.target/"protocols/6/cpu/profile-prover"
@@ -127,6 +166,11 @@ def main():
                     log = stack.enter_context(args.output.with_suffix(f".gpu{d}.{lane}.log").open("x+"))
                     stage_logs.append(log)
                     env = dict(os.environ, LEANVM_TIER="base", LEANVM_GPU="1", T4_PHASES="1")
+                    env["T4_PACK_ROOT"] = str(int(args.pack_root))
+                    env["T4_WIDE_PCS"] = str(int(args.wide_pcs))
+                    if args.peer:
+                        env["LEANVM_GPU_REPORT"] = "1"
+                        env[f"LEANVM_GPU_{args.peer}_PEER"] = ",".join(links[2*d + lane])
                     proc = stack.enter_context(subprocess.Popen([worker, "serve"], env=env, stdin=subprocess.PIPE,
                                                                 stdout=subprocess.PIPE, stderr=log))
                     stack.callback(proc.terminate)
@@ -134,6 +178,8 @@ def main():
         hello = f"LPW1 6 {GUESTS['6']} 36 36 5646 16 cuda leanSPHINCS rate=2 CHK3,VFY3,AGG3\n"
         for w in workers:
             require(w["proc"].stdout.readline(256) == hello.encode(), "wrong worker")
+        sockets = [Path("/tmp/leanvm-"+name)/"socket" for name, _ in links]
+        require(all(s.is_socket() for s in sockets), "peer listener missing")
         pool = stack.enter_context(ThreadPoolExecutor(8))
         samples = []
         for _ in range(args.rounds):
@@ -148,8 +194,13 @@ def main():
             for log in stage_logs:
                 log.seek(0)
                 combined.write(log.read())
+    require(not any(s.parent.exists() for s in sockets), "peer listener left behind")
+    reports = [line for line in args.output.with_suffix(".log").read_text().splitlines()
+               if line.startswith("CUDA peer ")]
+    counts = peer_counts(args.peer, reports, len(links), args.wide_pcs)
     with args.output.open("x") as f:
         json.dump(dict(devices=devices, registry=args.registry, samples=samples, pack=args.pack,
+                       peer=args.peer, peer_stats=reports, peer_counts=counts, pack_root=args.pack_root, wide_pcs=args.wide_pcs,
                        threads=args.threads, checks=args.checks, offset_ms=args.offset_ms), f)
 
 

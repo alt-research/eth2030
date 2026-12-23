@@ -1,7 +1,7 @@
 {
   "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
-  "source_revision": "007290b58fedd2126514c22592ed36ef95100646",
+  "source_revision": "95ec3b3f91a46a85d13b175f4a222af8fef44efb",
   "tasks": 10,
   "criteria": 40,
   "selected_profile_consumers_passed": true,

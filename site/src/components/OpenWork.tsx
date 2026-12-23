@@ -70,7 +70,7 @@ export default function OpenWork({ phases, total }: ReturnType<typeof openWorkBy
                         {roadmapStatusNames[entry.status]}
                         <LinkArrow className={styles.arrow} />
                       </span>
-                      <svg aria-hidden="true" viewBox="0 -135 180 270" preserveAspectRatio="none">
+                      <svg className={styles.trace} aria-hidden="true" viewBox="0 -135 180 270" preserveAspectRatio="none">
                         <path vectorEffect="non-scaling-stroke" d={path} />
                       </svg>
                     </Link>

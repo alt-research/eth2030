@@ -105,9 +105,9 @@
 .highlights strong { font-size:.97rem; font-weight:500; letter-spacing:-.015em; text-wrap:balance }
 .code, .number { white-space:nowrap; font:.86rem/1.3 var(--mono); color:var(--fg-3) }
 .state { display:flex; white-space:nowrap; gap:.45rem; align-items:center; margin-left:auto; color:var(--fg-2); font-size:.84rem }
-.highlights :global(.link-arrow) { font-size:1.04rem; color:var(--fg-2); transition:transform .18s var(--ease) }
+.highlights :global(.link-arrow) { font-size:1.04rem; color:var(--fg-2) }
 .highlights a:is(:hover,:focus-visible) { background:var(--tint); color:var(--result) }
-.highlights a:is(:hover,:focus-visible) :global(.link-arrow) { transform:translate(2px,-2px); color:inherit }
+.highlights a:is(:hover,:focus-visible) :global(.link-arrow) { color:inherit }
 .context, .context a, .layer h3, .unmapped, .group > summary { display:flex; align-items:center }
 .context { border-top:1px solid var(--line); gap:1rem }
 .context h3 { font:.8rem/1.5 var(--mono); text-transform:uppercase; color:var(--fg-2) }
@@ -130,9 +130,9 @@
 .ref { font-family:var(--mono) }
 .ref small { font:inherit; display:block }
 .status { font-weight:600 }
-.entry :global(.link-arrow) { color:var(--fg-3); font-size:1.1rem; transition:transform .16s var(--ease) }
+.entry :global(.link-arrow) { color:var(--fg-3); font-size:1.1rem }
 .entry:is(:hover,:focus-visible), .group summary:hover { color:var(--result); background:var(--tint) }
-.entry:hover :global(.link-arrow) { transform:translate(2px,-2px); color:var(--result) }
+.entry:is(:hover,:focus-visible) :global(.link-arrow) { color:var(--result) }
 .unmapped { justify-content:space-between }
 .group > summary small { margin-left:auto }
 .group > summary::after { width:.95rem; height:.95rem }

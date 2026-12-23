@@ -27,19 +27,12 @@
 .header a { padding:.9rem var(--inset); transition:none }
 .header a + a { border-left:1px solid var(--line-2) }
 .header small { color:var(--fg-2); font-size:.9rem; font-weight:400 }
-.arrow { flex:none; width:1em; height:1em; font-size:1.3rem; margin-left:auto; overflow:visible }
+.arrow { font-size:1.3rem; margin-left:auto }
 .header a:is(:hover,:focus-visible,:active) { background:var(--result); color:var(--bg) }
 .header a:is(:hover,:focus-visible,:active) small { color:inherit }
 .header a:focus-visible { outline-offset:-5px; outline-color:currentColor }
-@media (prefers-reduced-motion:no-preference) {
-  .shaft, .tip { transition:transform .16s var(--ease); transform-origin:0 0 }
-  /* Lengthen the 8-unit shaft by 2 units and keep the rigid tip attached. */
-  .header a:is(:hover,:focus-visible,:active) .shaft { transform:scaleX(1.25) }
-  .header a:is(:hover,:focus-visible,:active) .tip { transform:translateX(2px) }
-  .header a:is(:hover,:focus-visible,:active) .arrow path { transition-duration:.23s }
-}
-.heading a span { font:1.3rem/1 var(--sans); transition:transform .18s var(--ease) }
-.heading a:hover span { transform:translate(2px,-2px) }
+
+.heading a :global(.link-arrow) { font-size:1.3rem }
 
 .upgrades { margin-top:clamp(2rem,3vw,2.75rem) }
 .evidence { margin-top:var(--space) }

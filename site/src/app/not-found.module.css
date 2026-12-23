@@ -74,23 +74,14 @@ main.page {
   background: var(--yellow);
 }
 
-.actions span {
+.actions :global(.link-arrow) {
   font-size: 1.25rem;
-  line-height: 1;
-  transition: transform 0.2s var(--ease);
 }
 
 .actions a:hover {
   border-color: var(--result);
   background: var(--result);
   color: var(--bg);
-}
-
-.actions a:hover span {
-  transform: translateX(0.22rem);
-}
-.actions a:first-child:hover span {
-  transform: translateX(-0.22rem);
 }
 
 @media (max-width: 520px) {

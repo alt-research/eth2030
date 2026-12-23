@@ -5,7 +5,6 @@
   font:700 clamp(1.65rem,2.35vw,2rem)/1.05 var(--display);
   text-transform:uppercase;
 }
-.sources a::after { margin-left:.25em }
 .copy > p { color:var(--fg-2); line-height:1.6; font-size:.96rem }
 .report { padding-block:var(--inset); margin-block:2rem; border-block:1px solid var(--line); line-height:1.6; font-size:.94rem }
 .scope > div + div { grid-column:span 8; padding-left:var(--inset); border-left:1px solid var(--line) }
@@ -51,7 +50,6 @@ summary:hover { color:var(--result) }
 @keyframes draw-check { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
 @keyframes copy-label { from { opacity:0; transform:translateY(4px) } }
 @media(max-width:840px) {
-  .sources a { min-height:2.75rem; display:inline-flex; align-items:center }
   .scope { display:block }
   .scope > div + div { padding:0; border:0; margin-top:1rem }
 }

@@ -95,7 +95,9 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
       <header className={`${styles.heading} ${isFeature ? styles.feature : ''}`}>
         <div className={`${styles.title} stripes`}>
           <div className="mono">
-            <Link href="/eips/">← All EIPs</Link>
+            <Link href="/eips/">
+              <LinkArrow direction="left" /> All EIPs
+            </Link>
             {isFeature && <span> / Feature</span>}
           </div>
           <h1>
@@ -269,6 +271,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
             {related.map((r) => (
               <Link key={r.id} href={`/eips/${r.id}/`} className={styles.tag}>
                 {r.number !== null ? `EIP-${r.number}` : '◆'} {r.title}
+                <LinkArrow direction="right" />
               </Link>
             ))}
           </div>

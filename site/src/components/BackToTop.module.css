@@ -19,8 +19,8 @@
     transform:translateY(.5rem);
   }
 }
-.top svg { width:1.65rem; transition:transform .2s var(--ease) }
-.top span {
+.top :global(.link-arrow) { font-size:1.5rem }
+.top > span:first-child {
   position:absolute;
   right:100%;
   padding-left:1rem;
@@ -35,8 +35,7 @@
   transition:opacity .16s, transform .2s var(--ease);
 }
 @media (hover:hover) and (min-width:721px) {
-  .top:is(:hover,:focus-visible) span { visibility:visible; opacity:1; transform:none }
-  .top:is(:hover,:focus-visible) svg { transform:translateY(-2px) }
+  .top:is(:hover,:focus-visible) > span:first-child { visibility:visible; opacity:1; transform:none }
 }
 @media (max-width:720px) {
   .top {

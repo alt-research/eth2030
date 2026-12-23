@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import LinkArrow from '@/components/ui/LinkArrow';
 import OfficialGlamsterdamScope from '@/components/OfficialGlamsterdamScope';
 import {
   EIPS,
@@ -53,9 +54,7 @@ function EntryRow({ entry: e }: { entry: EipEntry }) {
           </>
         )}
       </div>
-      <span className={styles.arrow} aria-hidden="true">
-        →
-      </span>
+      <LinkArrow className={styles.arrow} direction="right" />
     </Link>
   );
 }
@@ -72,7 +71,7 @@ export default function EipTracker() {
       <header className={styles.heading}>
         <div className={`${styles.title} stripes`}>
           <Link className="mono" href="/">
-            ← ETH2030
+            <LinkArrow direction="left" /> ETH2030
           </Link>
           <h1 className="display">EIP Progress Tracker</h1>
         </div>
@@ -84,7 +83,7 @@ export default function EipTracker() {
             <b>{EIPS.length - eipCount}</b>roadmap features
           </div>
           <a href="#filters" className="mono">
-            Filter entries ↓
+            Filter entries&nbsp;<LinkArrow direction="down" />
           </a>
         </div>
       </header>
@@ -175,7 +174,7 @@ export default function EipTracker() {
       <nav className="fork-links" aria-label="Jump to fork">
         {groups.map(({ fork }) => (
           <a key={fork.id} href={`#fork-${fork.id}`}>
-            {fork.name} ↓
+            {fork.name}&nbsp;<LinkArrow direction="down" />
           </a>
         ))}
       </nav>
@@ -190,7 +189,9 @@ export default function EipTracker() {
                 ★ {h.layer} headliner: {h.item}
               </span>
             ))}
-            <a href="#filters">Filters ↑</a>
+            <a href="#filters">
+              Filters&nbsp;<LinkArrow direction="up" />
+            </a>
           </header>
           {entries.map((e) => (
             <EntryRow key={e.id} entry={e} />

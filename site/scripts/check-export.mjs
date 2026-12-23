@@ -372,8 +372,8 @@ for (const number of [7928, 7732, 7805, 8141, 8079]) {
   const study = studies.find(html => html.split('</summary>')[0].includes(`EIP-${number}`));
   assert.ok(study, `Missing expandable EIP-${number} research summary`);
   assert.ok(study.includes(`href="https://eips.ethereum.org/EIPS/eip-${number}"`));
-  assert.match(study, /<a [^>]*href="[^"]+">Source<\/a>/);
-  assert.match(study, /<a [^>]*href="[^"]+">Tests<\/a>/);
+  assert.match(study, /<a [^>]*href="[^"]+">Source\s*<span\b[^>]*data-direction="up-right"/);
+  assert.match(study, /<a [^>]*href="[^"]+">Tests\s*<span\b[^>]*data-direction="up-right"/);
 }
 assert.match(home, /November 2, 2026/);
 assert.match(home, /Signed Gloas route qualified/);
@@ -386,19 +386,25 @@ assert.match(home, /Go 1\.26\.8\+/);
 assert.match(home, /Independent Geth full\/snap late join/);
 const homepageHero = home.split('<section')[1]?.split('</section>')[0];
 assert.ok(homepageHero, 'Homepage hero is missing');
+function checkArrow(link, direction, label) {
+  const arrow = link?.match(/<span\b[^>]*class="link-arrow\b[^"]*"[^>]*>.*?<\/span>/s)?.[0];
+  assert.ok(arrow?.includes(`data-direction="${direction}"`), `Missing ${direction} arrow for ${label}`);
+  assert.match(arrow, /aria-hidden="true"/);
+  assert.match(arrow, /<rect\b.*?<g\b.*?class="arrow-shaft".*?class="arrow-tip"/s, `Check fixed dot, shaft and tip for ${label}`);
+}
 for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up-right', docs: 'up-right' })) {
   const link = homepageHero.split(`data-hero-action="${action}"`)[1]?.split('</a>')[0];
-  assert.ok(link?.includes(`data-direction="${direction}"`), `Missing ${direction} arrow for ${action}`);
+  checkArrow(link, direction, action);
 }
-for (const icon of ['arrow-right.svg', 'arrow-up-right.svg']) {
-  assert.ok(existsSync(new URL(`../out/${icon}`, import.meta.url)), `Missing link icon ${icon}`);
+for (const [label, direction] of [['Full roadmap', 'up-right'], ['EIP Progress Tracker', 'right']]) {
+  checkArrow(homepageRoadmap.split(label)[1]?.split('</a>')[0], direction, label);
 }
+checkArrow(missingMain.split('</a>')[0], 'left', '404 home link');
 const resources = roadmap.match(/<nav aria-label="Roadmap resources">(.*?)<\/nav>/s)?.[1] ?? '';
 const resourceLinks = [...resources.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
 assert.equal(resourceLinks.length, 3, 'Missing roadmap resource link');
 for (const [, href, link] of resourceLinks) {
-  const arrow = link.match(/<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/s)?.[1] ?? '';
-  assert.match(arrow, /<rect\b.*?<g\b.*?<path\b.*?<path\b/s, `Missing fixed dot, shaft or tip for ${href}`);
+  checkArrow(link, href.startsWith('#') ? 'down' : 'up-right', href);
 }
 assert.match(homepageHero, /href="\/roadmap\/"/);
 // The research directions and limitations must be readable in the static HTML.
@@ -549,7 +555,8 @@ function checkFooter(html, page) {
     assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
   }
   assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);
-  assert.match(html, /<a\b[^>]*href="#top"[^>]*aria-label="Back to top"/, 'Missing return link on ' + page);
+  const top = html.match(/<a\b[^>]*href="#top"[^>]*aria-label="Back to top"[^>]*>(.*?)<\/a>/s)?.[1];
+  checkArrow(top, 'up', 'Back to top on ' + page);
   assert.ok(html.includes('id="top"'), 'Missing top target on ' + page);
 }
 
@@ -561,6 +568,9 @@ function checkPages(dir) {
     else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8');
       if (!path.pathname.includes('/out/pqai/')) checkFooter(html, path.pathname);
+      for (const [link] of html.matchAll(/<a\b[^>]*>.*?<\/a>/gs)) {
+        assert.doesNotMatch(link, /[←↑→↓↗]/, `Use LinkArrow for navigation in ${path.pathname}`);
+      }
       assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030/, `Outdated repository link in ${path.pathname}`);
     }
   }

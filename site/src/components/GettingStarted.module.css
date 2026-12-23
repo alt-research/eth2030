@@ -23,7 +23,7 @@
 .setup > a { display:flex; gap:.6rem; align-items:center; min-height:2.75rem; font-weight:600; text-decoration:underline; text-underline-offset:.22em }
 .setup > a:hover { text-decoration-thickness:2px }
 .setup > a:focus-visible { outline-color:currentColor }
-.setup > a span { font:1.35rem/1 var(--sans) }
+.setup > a :global(.link-arrow) { font-size:1.35rem }
 @media(max-width:720px) {
   .setup { gap:1.25rem; padding:2rem .8rem .95rem }
   .setup::before { mask:linear-gradient(to bottom,#0004,transparent 1.35rem) }

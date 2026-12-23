@@ -71,14 +71,18 @@ export default function FeaturesGrid() {
               {item.revision && (
                 <small>Review source {item.revision.slice(0, 8)} · source-specific evidence</small>
               )}
-              <div className={`copy sources ${styles.links}`}>
-                <a href={`https://eips.ethereum.org/EIPS/eip-${item.eip}`}>Specification</a>
+              <div className={`copy ${styles.links}`}>
+                <a href={`https://eips.ethereum.org/EIPS/eip-${item.eip}`}>
+                  Specification <LinkArrow />
+                </a>
                 <a
                   href={`${GITHUB_URL}/${item.code.endsWith('.go') ? 'blob' : 'tree'}/${item.revision ?? revision}/${item.code}`}
                 >
-                  Source
+                  Source <LinkArrow />
                 </a>
-                <a href={`${GITHUB_URL}/blob/${item.revision ?? revision}/${item.test}`}>Tests</a>
+                <a href={`${GITHUB_URL}/blob/${item.revision ?? revision}/${item.test}`}>
+                  Tests <LinkArrow />
+                </a>
               </div>
             </div>
           </details>
@@ -98,10 +102,12 @@ export default function FeaturesGrid() {
               Longer-duration operation, storage growth and production-scale interoperability remain open.
               The opt-in 3SF/PQ observer does not replace the external consensus client.
             </p>
-            <div className={`sources ${styles.links}`}>
-              <a href={`${GITHUB_URL}/blob/${revision}/docs/track3-node.md`}>Node sync details</a>
+            <div className={styles.links}>
+              <a href={`${GITHUB_URL}/blob/${revision}/docs/track3-node.md`}>
+                Node sync details <LinkArrow />
+              </a>
               <a href={`${GITHUB_URL}/blob/${revision}/docs/track3-remaining-acceptance.md`}>
-                Remaining acceptance tests
+                Remaining acceptance tests <LinkArrow />
               </a>
             </div>
           </div>

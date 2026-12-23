@@ -5,7 +5,7 @@
 .heading { justify-content:space-between; gap:1rem; margin-bottom:1.2rem }
 .heading a { gap:.6rem; min-height:2.75rem; font-size:.94rem; font-weight:550; color:var(--fg-2) }
 .heading a:is(:hover,:focus-visible) { color:var(--result) }
-.arrow { flex:none; width:1.14rem; height:1.14rem; overflow:visible }
+.arrow { font-size:1.14rem }
 .heading .arrow { color:var(--result) }
 
 /* The masthead follows the index grid, with type scaled to its own width. */
@@ -124,7 +124,7 @@
   padding:1rem .6rem;
   line-height:1.3;
 }
-.references li :is(span,time) { color:var(--fg-3); font:.85rem/1.35 var(--mono) }
+.references li :is(span:first-child,time) { color:var(--fg-3); font:.85rem/1.35 var(--mono) }
 .references li strong { font-size:1.07rem; font-weight:550; letter-spacing:-.01em }
 .references li .arrow { grid-column:4; color:var(--result) }
 .references li a:is(:hover,:focus-visible) { color:var(--result); background:var(--panel) }
@@ -152,17 +152,14 @@
   opacity:.25;
 }
 .tracker strong { font-size:clamp(2rem,4.4vw,3.7rem) }
-.tracker .arrow { width:1.8rem; height:1.8rem }
-.tracker span { grid-column:1/-1; max-width:25ch; font-size:1.04rem; font-weight:500; line-height:1.35; text-wrap:balance; letter-spacing:-.015em }
+.tracker .arrow { font-size:1.8rem }
+.tracker p { grid-column:1/-1; max-width:25ch; font-size:1.04rem; font-weight:500; line-height:1.35; text-wrap:balance; letter-spacing:-.015em }
 .tracker:is(:hover,:focus-visible,:active) { background:var(--yellow) }
 
 .orbit { stroke-dasharray:9 250 }
 @media(prefers-reduced-motion:no-preference) {
   .orbit { animation:carry 12s linear infinite }
-  .lift, .illustration svg, .shaft, .tip { transition:transform .24s var(--ease) }
-  .shaft { transform-origin:3px 0 }
-  .page a:is(:hover,:focus-visible) .shaft { transform:scaleX(1.2) }
-  .page a:is(:hover,:focus-visible) .tip { transform:translateX(1.8px) }
+  .lift, .illustration svg { transition:transform .24s var(--ease) }
   .directions article:is(:hover,:focus-within) .illustration svg { transform:translateY(-3px) }
   .directions article:is(:hover,:focus-within) .lift { transform:translateY(-4px) }
 }
@@ -189,7 +186,7 @@
   .references > div,.tracker { grid-column:1/-1 }
   .references > div { padding:0 }
   .tracker { margin-top:1.3rem; grid-template-columns:1fr 1fr auto; gap:1rem; padding:1.5rem }
-  .tracker span { grid-area:1/2; max-width:unset; font-size:.97rem }
+  .tracker p { grid-area:1/2; max-width:unset; font-size:.97rem }
   .tracker strong { font-size:2.75rem }
   .tracker::before { clip-path:polygon(85% 100%,96% 0,100% 0,100% 100%) }
 }
@@ -206,7 +203,7 @@
   .heading { flex-wrap:wrap; gap:.5rem; margin-bottom:.9rem }
   .heading a { font-size:.85rem }
   .references li a { grid-template-columns:1fr auto; padding:.9rem .4rem; row-gap:.3rem }
-  .references li span { grid-area:1/1 }
+  .references li span:first-child { grid-area:1/1 }
   .references li strong { grid-area:2/1 }
   .references li time { grid-area:1/1; justify-self:start; margin-left:7rem }
   .references li .arrow { grid-area:1/2/3/3 }
@@ -224,7 +221,7 @@
   .links a + a { border:0; border-top:1px solid var(--line) }
   .tracker { grid-template-columns:1fr auto; gap:1.25rem; padding:1.25rem }
   .tracker strong { font-size:2.5rem }
-  .tracker span { grid-area:auto/1/auto/-1; max-width:24ch }
+  .tracker p { grid-area:auto/1/auto/-1; max-width:24ch }
   .tracker::before { clip-path:polygon(72% 100%,100% 38%,100% 100%) }
 }
 @media(max-width:390px) {

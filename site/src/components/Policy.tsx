@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import LinkArrow from './ui/LinkArrow';
 
 type PolicyProps = {
   title: string;
@@ -24,7 +25,7 @@ export default function Policy({ title, updated, sections, children }: PolicyPro
       <div className="policy-index">
         <header className="mast stripes">
           <Link href="/" className="mono">
-            ← Back to ETH2030
+            <LinkArrow direction="left" /> Back to ETH2030
           </Link>
           <h1>{title}</h1>
         </header>

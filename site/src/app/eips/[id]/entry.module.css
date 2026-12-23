@@ -39,7 +39,7 @@ span.tag { color:var(--fg-2); background:var(--tint); padding:.16rem .45rem }
 .files li + li { border-top:1px solid var(--line) }
 .related { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:1.5rem }
 .related a { display:flex; justify-content:space-between; align-items:center; gap:1rem; padding:.75rem 0; border-bottom:1px solid var(--line); font: .94rem/1.45 var(--sans) }
-.related a::after { content:'→'; color:var(--result); font-size:1.2rem }
+.related :global(.link-arrow) { color:var(--result); font-size:1.2rem }
 .related a:hover { color:var(--result); border-color:currentColor }
 .section:last-child { border-bottom:0; padding-bottom:0 }
 @media(min-width:801px){

@@ -19,12 +19,12 @@ aside.report { padding-top:0 }
 }
 .review > span { margin-right:auto; color:var(--fg-3) }
 .review a:first-child { color:var(--fg) }
-.review svg { color:var(--result) }
+.review a:first-child > svg:first-child { color:var(--result) }
 .report a { min-height:2.75rem; font-weight:500; line-height:1.3 }
 .source { width:fit-content }
-.report :global(.link-arrow) { color:var(--fg-3); font-size:1rem; transition:transform .18s var(--ease) }
+.report :global(.link-arrow) { color:var(--fg-3); font-size:1rem }
 .report a:is(:hover,:focus-visible) { color:var(--result) }
-.report a:is(:hover,:focus-visible) :global(.link-arrow) { color:inherit; transform:translate(2px,-2px) }
+.report a:is(:hover,:focus-visible) :global(.link-arrow) { color:inherit }
 
 .overview {
   display:grid;
@@ -175,9 +175,9 @@ aside.report { padding-top:0 }
   gap:.6rem;
   font:.9rem/1.25 var(--mono);
 }
-.network svg { position:relative; color:var(--result); background:var(--bg); box-shadow:0 0 0 6px var(--bg) }
+.network li svg { position:relative; color:var(--result); background:var(--bg); box-shadow:0 0 0 6px var(--bg) }
 .network li a:is(:hover,:focus-visible) { text-decoration:underline; text-underline-offset:.23em }
-.network li a:is(:hover,:focus-visible), .network a:is(:hover,:focus-visible) svg { color:var(--accent) }
+.network li a:is(:hover,:focus-visible), .network li a:is(:hover,:focus-visible) svg { color:var(--accent) }
 
 .evidence { border-block:1px solid var(--line-2) }
 .evidence > summary {
@@ -285,7 +285,7 @@ aside.report { padding-top:0 }
 }
 @container (max-width:21rem) {
   .review { padding-inline:.5rem; font-size:.79rem; gap:0 .25rem }
-  .review svg { display:none }
+  .review a:first-child > svg:first-child { display:none }
   .review :global(.link-arrow) { font-size:.85rem }
   .report summary { font-size:.9rem }
   .evidence > summary { font-size:.8rem; gap:1rem .5rem }

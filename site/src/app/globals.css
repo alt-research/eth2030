@@ -78,17 +78,17 @@ main.wrap { margin-top:clamp(1rem, 1.6vw, 1.4rem); min-height: 70vh; overflow-wr
 button, summary { cursor:pointer }
 button:disabled { cursor:default }
 a, button, summary { transition:color .16s, background-color .16s, border-color .16s }
-/* A word joiner lets the browser wrap the last word and its icon together. */
-.link-arrow::before, .sources a::after { content:'\2060' }
-.link-arrow, .sources a::after {
-  flex:none;
-  letter-spacing:0;
-  padding-inline-end:1em;
-  height:1em;
-  background:currentColor;
-  mask:url('/arrow-up-right.svg') center / 1em 1em no-repeat;
+/* Keep the last word and the inline SVG together when a link wraps. */
+.link-arrow { flex:none; white-space:nowrap; line-height:1; pointer-events:none }
+.link-arrow::before { content:'\2060' }
+.link-arrow svg { display:inline-block; vertical-align:-.14em; overflow:visible }
+@media (prefers-reduced-motion:no-preference) {
+  .link-arrow path { transition:transform .16s var(--ease); transform-origin:0 0 }
+  /* The 8-unit shaft grows by 2 units. The tip follows without stretching. */
+  a:is(:hover,:focus-visible,:active) .link-arrow path { transition-duration:.23s }
+  a:is(:hover,:focus-visible,:active) .arrow-shaft { transform:scaleX(1.25) }
+  a:is(:hover,:focus-visible,:active) .arrow-tip { transform:translateX(2px) }
 }
-.link-arrow[data-direction='right'] { mask-image:url('/arrow-right.svg') }
 :focus-visible { outline:2px solid var(--result); outline-offset:3px }
 a.underline, .copy a { color:var(--result); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:.23em }
 :is(a.underline, .copy a):hover { color:var(--fg) }

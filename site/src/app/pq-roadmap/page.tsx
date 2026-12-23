@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { directions, evidencePath, revision } from './evidence';
 import { DirectionArt, SignalArt } from './Artwork';
@@ -42,18 +43,6 @@ const sources = [
   },
   { type: 'EIP-8141', title: 'Frame Transaction', href: 'https://eips.ethereum.org/EIPS/eip-8141' },
 ];
-
-function Arrow() {
-  return (
-    <svg aria-hidden="true" className={styles.arrow} viewBox="0 0 16 16" fill="currentColor">
-      <g transform="translate(3.5 12.5) rotate(-45)">
-        <rect x="-1.5" y="-1.5" width="3" height="3" />
-        <path className={styles.shaft} d="M3 -1H12V1H3Z" />
-        <path className={styles.tip} d="M6 -6H9L15 0 9 6H6L12 0Z" />
-      </g>
-    </svg>
-  );
-}
 
 function ResearchHeader() {
   return (
@@ -118,7 +107,7 @@ function ResearchDirections() {
         </h2>
         <a href={`${GITHUB_URL}/commit/${revision}`} target="_blank" rel="noreferrer">
           Code snapshot <code>{revision.slice(0, 8)}</code>
-          <Arrow />
+          <LinkArrow className={styles.arrow} />
         </a>
       </header>
       <div className={styles.directions}>
@@ -150,7 +139,7 @@ function ResearchDirections() {
                     )}
                   </svg>
                   {label}
-                  <Arrow />
+                  <LinkArrow className={styles.arrow} />
                 </a>
               ))}
             </div>
@@ -174,7 +163,7 @@ function References() {
               <a href={href} target="_blank" rel="noreferrer">
                 <span>{type}</span> <strong>{title}</strong>
                 {date && <time dateTime="2026-09">{date}</time>}
-                <Arrow />
+                <LinkArrow className={styles.arrow} />
               </a>
             </li>
           ))}
@@ -182,8 +171,8 @@ function References() {
       </div>
       <a href="https://pqtracker.xyz/" className={styles.tracker} target="_blank" rel="noreferrer">
         <strong className="display">PQ Tracker</strong>
-        <Arrow />
-        <span>Compare post-quantum work across Ethereum and other chains.</span>
+        <LinkArrow className={styles.arrow} />
+        <p>Compare post-quantum work across Ethereum and other chains.</p>
       </a>
     </section>
   );

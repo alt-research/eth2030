@@ -3,22 +3,61 @@
 set -euo pipefail
 umask 077
 
-readonly tag=pq8288-devnet-20261223-rc3
-readonly revision=3df9cf763fb87b50deac8fc72d4cf180b337e654
+readonly tag=pq8288-devnet-20261223-rc3.1
+readonly revision=1a2aaec97e41c96982326a8e1ad427c7e0f6c0ac
 readonly profile=eth2030-8288-p0-v6
-readonly digest=sha256:367acce1382d3ff1cca17488522b5659110cf360e7bbb5b0dcebfe72c82cd652
+readonly digest=sha256:ca879cc3843b976492685861e0ec4a519522d75c94e830a32c55012197ffb62e
 readonly config_sha=b3959417f2eca183af1aa2fef9999708c716e43b075ad9429384dcf3034c150e
-readonly name=dora-public01-3df9cf76
+readonly name="dora-public01-${revision:0:8}"
+readonly port=18082
 readonly home="${HOME:?}/$name"
 
 die() { printf '%s\n' "$*" >&2; exit 1; }
-[[ $# == 1 && ( $1 == verify || $1 == stage ) ]] || die "Usage: bash $0 verify|stage"
+[[ ( $# == 1 && ( $1 == verify || $1 == stage ) ) ||
+   ( $# == 2 && $1 == check && $2 =~ ^[1-9][0-9]*$ ) ]] || die "Usage: bash $0 verify|stage|check SLOT"
 : "${GAR_IMAGE:?Set the approved GAR image path without a tag or digest}"
 [[ "$GAR_IMAGE" =~ ^[a-z0-9-]+-docker\.pkg\.dev/[a-z0-9._-]+/[a-z0-9._-]+/[a-z0-9._/-]+$ ]] ||
   die "Expected REGION-docker.pkg.dev/PROJECT/REPOSITORY/IMAGE"
 [[ "$(uname -sm)" == 'Linux x86_64' && "$(id -u)" != 0 ]] ||
   die "Use a non-root operator on Linux amd64 with local Docker access."
 readonly image="$GAR_IMAGE@$digest"
+if [[ $1 == check ]]; then
+  current=$(docker inspect --format '{{.Config.Image}} {{.State.Running}}' "$name")
+  [[ "$current" == "$image true" ]] || die "Candidate image or running state mismatch"
+  # Require positive index evidence. A clean log alone could mean no work.
+  python3 - "$home" "$2" "$profile" <<'PY'
+import json
+import pathlib
+import sqlite3
+import sys
+
+home, slot, profile = pathlib.Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+view = json.loads((home / "evidence" / f"view-{slot}.json").read_text())
+if (view["slot"] != int(slot) or view["profile"] != profile or view["finalized"] is not True
+        or view["payload_canonical"] != "canonical" or view["commitments"]["public_summary"] != "match"
+        or view["commitments"]["status"] != "match"):
+    raise SystemExit("Expected a finalized public-01 view with matching commitments")
+ids = [bytes.fromhex(row["hash"].removeprefix("0x")) for row in view["aggregation"]["transactions"]]
+if len(ids) != 16 or len(set(ids)) != 16 or any(len(h) != 32 for h in ids):
+    raise SystemExit("Expected a regular 16-transaction Sender batch")
+db = (home / "data/explorer.sqlite").as_uri() + "?mode=ro"
+with sqlite3.connect(db, uri=True) as conn:
+    rows = conn.execute("""
+        SELECT t.tx_hash, t.revert_id FROM el_transactions t JOIN slots s ON s.block_uid = t.block_uid
+        WHERE s.root = ? AND s.slot = ? AND t.block_number = ? ORDER BY t.tx_uid
+    """, (bytes.fromhex(view["root"].removeprefix("0x")), int(slot), view["execution_number"])).fetchall()
+if rows != [(h, 0) for h in ids]:
+    raise SystemExit("Indexed transactions missing, reverted or different from the envelope")
+print("Matched all 16 indexed transaction IDs for slot", slot)
+PY
+  # Read the full retained log even on a match so pipefail also catches Docker failures.
+  docker logs "$name" 2>&1 | awk '
+    /transaction does not re-encode|cannot verify P0 Frame transaction ID|failed to process EL block/ { print; bad=1 }
+    END { exit bad ? 1 : 0 }
+  ' || die "Review candidate logs before switching traffic"
+  exit 0
+fi
+
 docker pull --platform linux/amd64 "$image"
 actual=$(docker image inspect --format '{{.Os}}/{{.Architecture}} {{index .Config.Labels "org.opencontainers.image.revision"}} {{index .Config.Labels "org.eth2030.pq.profile"}}' "$image")
 [[ "$actual" == "linux/amd64 $revision $profile" ]] || die "Image identity mismatch: $actual"
@@ -29,8 +68,8 @@ if [[ $1 == verify ]]; then exit 0; fi
 [[ ! -e "$home" && ! -L "$home" ]] || die "Existing candidate at $home. Preserve it and inspect its state."
 names=$(docker ps -a --format '{{.Names}}')
 if grep -Fxq "$name" <<<"$names"; then die "Existing container $name"; fi
-listeners=$(ss -H -ltn 'sport = :18081')
-[[ -z "$listeners" ]] || die "Port 18081 is occupied."
+listeners=$(ss -H -ltn "sport = :$port")
+[[ -z "$listeners" ]] || die "Port $port is occupied."
 
 readonly GENESIS=0x877c98ab8270e784505e0b135bba22b1d0db6b12bdd31f3054c18a7e26fecffd
 readonly VALIDATORS=0x333df897d846f16a4ea7862754dfb0b89934def29c41d607b99dfe8a799936f0
@@ -70,14 +109,14 @@ tmp=$(mktemp -d)
 trap 'rm -f "$tmp/default.yaml" "$tmp/public01.yaml"; rmdir "$tmp"' EXIT
 curl -fsSL --max-time 45 "https://raw.githubusercontent.com/alt-research/dora/$revision/config/default.config.yml" -o "$tmp/default.yaml"
 printf '%s  %s\n' "$config_sha" "$tmp/default.yaml" | sha256sum -c -
-python3 - "$tmp/default.yaml" "$tmp/public01.yaml" <<'PY'
+python3 - "$tmp/default.yaml" "$tmp/public01.yaml" "$port" "${revision:0:8}" <<'PY'
 import sys
 import yaml
 
 with open(sys.argv[1]) as f:
     cfg = yaml.safe_load(f)
 cfg["chain"] = dict(cfg.get("chain") or {}, displayName="ETH2030 public-01")
-cfg["server"].update(host="127.0.0.1", port="18081")
+cfg["server"].update(host="127.0.0.1", port=sys.argv[3])
 cfg["frontend"].update(enabled=True, siteName="ETH2030 public-01",
                        publicRpcUrl="https://eth2030-rpc.alt.technology",
                        debug=False, pprof=False, showSensitivePeerInfos=False)
@@ -87,7 +126,7 @@ for key, port in (("beaconapi", 5052), ("executionapi", 8545)):
     cfg[key]["endpoints"] = [
         dict(name=name, url=f"http://127.0.0.1:{port+i}")
         for i, name in enumerate(("alpha", "beta"))]
-cfg["beaconapi"].update(redisCacheAddr="", redisCachePrefix="public01-3df9cf76")
+cfg["beaconapi"].update(redisCacheAddr="", redisCachePrefix="public01-" + sys.argv[4])
 cfg["executionIndexer"]["enabled"] = True
 cfg["database"]["engine"] = "sqlite"
 cfg["database"]["sqlite"]["file"] = "/data/explorer.sqlite"
@@ -106,4 +145,4 @@ docker run -d --name "$name" --platform linux/amd64 --pull=never \
   --mount "type=bind,src=$home/public01.yaml,dst=/app/public01.yaml,readonly" \
   --mount "type=bind,src=$home/data,dst=/data" \
   "$image" --config /app/public01.yaml
-echo "Staged $name. Check docker logs and verify the private listener before enabling restarts."
+echo "Staged $name on 127.0.0.1:$port. Check docker logs and verify the private listener before enabling restarts."

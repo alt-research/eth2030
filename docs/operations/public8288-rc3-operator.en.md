@@ -1,5 +1,7 @@
 # Keep the RC3 Public8288 devnet running
 
+For the explorer, use the [Dora upgrade guide for a running public-01 network](public01-dora-upgrade.en.md). Dora can be staged independently while the chain stays online.
+
 **Existing public-01 operators** should follow the [EL and gateway upgrade](public01-el-upgrade.en.md) for the Explorer fixes. Keep the original RC3 checkout and release files.
 
 **Use the EL, Lighthouse BN and Lighthouse VC binaries as services.** Transaction submission is independent. A quiet network continues producing and finalizing blocks. The [finite rehearsal](public8288-rc3.en.md#5-check-the-short-rehearsal) launcher owns its children and stops them when the workload ends. Changing `SILVER_8288_BATCHES`, using `nohup` or restarting `run.py` would still end the trial or create a different chain. The release's `launch.py` stages and verifies a network. It does not supervise processes.

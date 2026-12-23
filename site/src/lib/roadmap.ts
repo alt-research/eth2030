@@ -28,7 +28,7 @@ type RoadmapStage = HighlightOptions & {
 
 export const roadmapStages: RoadmapStage[] = [
   {
-    id: 'glamsterdam', name: 'Glamsterdam', glyph: 'G*', heading: 'Scale the execution layer',
+    id: 'glamsterdam', name: forkByName.glamsterdam.name, glyph: 'G*', heading: 'Scale the execution layer',
     description: 'Split block production roles and track state access.',
     examples: ['eip-7708', 'eip-7843'],
   },
@@ -39,21 +39,23 @@ export const roadmapStages: RoadmapStage[] = [
   },
   {
     id: 'i', name: forkByName.i.name, glyph: 'I', heading: 'Post-quantum consensus',
-    description: 'Explore post-quantum consensus and binary state trees.',
-    examples: ['eip-7864', 'eip-7999'],
+    description: 'Explore post-quantum votes, data sampling and Frame aggregation.',
+    examples: ['feature-leanxmss-pq-attestations', 'feature-leanda-pq-sampling'],
   },
   {
-    id: 'j', name: 'J*', glyph: 'J*', heading: 'Towards post-quantum',
-    description: 'Test post-quantum attestations and data sampling.',
+    id: 'j', name: forkByName.j.name, glyph: 'J*', heading: 'Provisional research',
+    description: 'Explore binary state trees, partial state and blob recovery.',
+    examples: ['eip-7864', 'feature-distributed-blob-reconstruction'],
   },
   {
-    id: 'k', name: 'K*', glyph: 'K*', heading: 'Proofs and state',
-    description: 'Require execution proofs and decentralize storage.',
+    id: 'k', name: forkByName.k.name, glyph: 'K*', heading: 'Proofs and state',
+    description: 'Study execution proofs, distributed state and resource pricing.',
+    examples: ['feature-mandatory-proofs', 'feature-decentralized-state', 'eip-7999'],
   },
   {
-    id: 'l', name: 'L*', glyph: 'L*', heading: 'The longer horizon',
+    id: 'l', name: forkByName.l.name, glyph: 'L*', heading: 'The longer horizon',
     description: 'Target one-round finality and support native rollups.',
-    examples: ['feature-1-round-finality'],
+    examples: ['feature-1-round-finality', 'eip-8079'],
   },
 ];
 
@@ -63,7 +65,7 @@ export const roadmapStatusNames: Record<Status, string> = { complete: 'Complete'
 export function roadmapProgress(fork: ForkId) {
   const entries = fork === 'glamsterdam'
     ? EIPS.filter(entry => entry.number !== null && officialScope.scheduledCore.includes(entry.number))
-    : EIPS.filter(entry => entry.fork === fork && (fork === 'hegota' || entry.strawmap));
+    : EIPS.filter(entry => entry.fork === fork && (fork === 'hegota' || fork === 'longer' || entry.strawmap));
   const counts = Object.fromEntries(roadmapStatuses.map(status => [status, entries.filter(entry => entry.status === status).length])) as Record<Status, number>;
   const completePercentage = entries.length ? Math.round((counts.complete / entries.length) * 100) : null;
   return { entries, counts, completePercentage };

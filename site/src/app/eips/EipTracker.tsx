@@ -319,7 +319,11 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                         <span> {roadmapStages.find((stage) => stage.id === fork.id)?.heading}</span>
                       )}
                     </h2>
-                    <span>{fork.id === 'glamsterdam' ? 'Includes project extensions' : fork.year}</span>
+                    <span>
+                      {fork.id === 'glamsterdam' ? 'Includes project extensions'
+                        : roadmapStages.some((stage) => stage.id === fork.id) ? `Est. ${fork.year}`
+                        : fork.year}
+                    </span>
                     <span>
                       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
                     </span>

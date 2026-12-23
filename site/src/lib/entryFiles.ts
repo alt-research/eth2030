@@ -104,6 +104,8 @@ const subjects: Record<string, string> = {
   'core/eftest': 'Protocol fixtures',
   'core/rawdb': 'Historical data storage',
   'core/framepay': 'Frame payment rules',
+  'core/vops/executor': 'Partial state execution',
+  'core/vops/validator': 'Partial state validation',
   'core/vops': 'Partial state',
   'core/gigagas': 'Execution throughput',
   'core/gigagas/gigagas_integration': 'Throughput integration',

@@ -297,6 +297,7 @@ const inDisplayedScope = entry => {
 };
 const pending = EIPS.filter(entry => inDisplayedScope(entry) && entry.status !== 'complete');
 const glamsterdamMapped = EIPS.filter(entry => entry.number !== null && officialScope.scheduledCore.includes(entry.number));
+// The December review retained the exact November core, networking and informational lists.
 const sourceSnapshot = readFileSync(new URL('../../docs/reviews/official-roadmap-scope-20261124/EIP_7773_SOURCE.md', import.meta.url), 'utf8');
 const sourceIds = section => [...section.matchAll(/^\* \[EIP-(\d+)\]/gm)].map(match => Number(match[1]));
 const officialCore = sourceIds(sourceSnapshot.split('### EIPs Scheduled for Inclusion')[1].split('### Other EIPs')[0]);
@@ -305,6 +306,8 @@ const officialInfo = sourceIds(sourceSnapshot.split('#### Informational EIP')[1]
 assert.deepEqual(officialScope.scheduledCore, officialCore, 'Official core scope differs from the pinned EIP-7773 source');
 assert.deepEqual(officialScope.networking, officialNetwork);
 assert.deepEqual(officialScope.informational.map(item => item.number), officialInfo);
+assert.equal(officialScope.officialStatus, 'Last Call');
+assert.equal(officialScope.sourceRevision, '255a0b123e449404e1fa8c732cd14a5afda3ca2b');
 assert.equal(officialScope.scheduledCore.length, 20);
 assert.equal(new Set(officialScope.scheduledCore).size, 20);
 assert.equal(glamsterdamMapped.length, 20);
@@ -390,7 +393,7 @@ for (const number of [7928, 7732, 7805, 8141, 8079]) {
   assert.match(study, /<a [^>]*href="[^"]+">Source\s*<span\b[^>]*data-direction="up-right"/);
   assert.match(study, /<a [^>]*href="[^"]+">Tests\s*<span\b[^>]*data-direction="up-right"/);
 }
-assert.match(home, /November 2, 2026/);
+assert.match(home, /14 December 2026/);
 assert.match(home, /Signed Gloas route qualified/);
 assert.match(home, /PR 127 retires unsupported legacy Builder Engine extensions/);
 assert.match(home, /source-specific evidence/);
@@ -427,7 +430,7 @@ const notes = pq.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
 assert.ok(notes, 'Missing PQ Notes content');
 assert.doesNotMatch(notes, /Back to ETH2030/);
 assert.match(notes, /Research notes\s*<time dateTime="2026-11-12"/i);
-assert.match(notes, /<time dateTime="2026-11-02"/i);
+assert.match(notes, /<time dateTime="2026-12-14"/i);
 assert.match(notes, /<time dateTime="2026-09"/i);
 assert.match(notes, /<summary>.*No claim of quantum resistance, audited cryptography or production readiness.*<\/summary>/s);
 assert.doesNotMatch(notes, /[·•]/);
@@ -524,6 +527,11 @@ const trackerRows = new Map(
   [...tracker.matchAll(/<a\b[^>]*href="\/eips\/([^"/?#]+)\/"[^>]*>(.*?)<\/a>/gs)]
     .map(([, id, body]) => [id, body]),
 );
+const auditedResearch = EIPS.filter((entry) =>
+  (['i', 'j', 'k', 'l'].includes(entry.fork) && entry.strawmap) ||
+  ['feature-lean-sphincs-pq-transactions', 'feature-leanvm-pq-proofs'].includes(entry.id),
+);
+assert.equal(glamsterdamMapped.length + auditedResearch.length, 44);
 const detailOrder = entriesByFork().flatMap(group => group.entries);
 for (const [index, entry] of detailOrder.entries()) {
   checkArrow(trackerRows.get(entry.id), 'right', entry.id);
@@ -565,7 +573,30 @@ for (const [index, entry] of detailOrder.entries()) {
     assert.match(main.replaceAll('<!-- -->', ''), /Declined for Hegotá on 10 December 2026/);
     assert.doesNotMatch(main, /Headliner|Scheduled for Hegotá|Hegotá Core/);
   }
-  if (officialScope.scheduledCore.includes(entry.number)) assert.ok(links.has('/roadmap/#fork-glamsterdam'));
+  if (glamsterdamMapped.includes(entry) || auditedResearch.includes(entry)) {
+    const core = glamsterdamMapped.includes(entry);
+    const content = main.replaceAll('<!-- -->', '');
+    assert.ok(links.has(`/roadmap/#fork-${entry.fork}`), entry.id);
+    if (entry.number) {
+      const status = core ? 'Last Call' : 'Draft';
+      assert.ok(links.has(`https://eips.ethereum.org/EIPS/eip-${entry.number}`), entry.id);
+      assert.ok(links.has(`https://github.com/ethereum/EIPs/blob/${officialScope.sourceRevision}/EIPS/eip-${entry.number}.md`));
+      assert.ok(content.includes(`${status} on ${officialScope.reviewed}`), entry.id);
+      assert.match(content, new RegExp(`Upstream EIP</span><b>${status}</b>`));
+    }
+    if (!core) {
+      assert.ok(content.includes('14 December 2026') && content.includes(entry.summary), entry.id);
+      for (const n of entry.relatedEips ?? []) assert.ok(links.has(`https://eips.ethereum.org/EIPS/eip-${n}`));
+      assert.doesNotMatch(content, /Headliner|ahead of the strawmap slot|Spec completeness estimate/i);
+    }
+    if (entry.fork !== 'longer') {
+      const group = core ? glamsterdamMapped : auditedResearch.filter((e) => e.fork === entry.fork);
+      const more = content.split(`More in ${forkByName[entry.fork].name}`)[1]?.split('</section>')[0];
+      assert.ok(more, entry.id);
+      const ids = [...more.matchAll(/href="\/eips\/([^"]+)\/"/g)].map(m => m[1]);
+      assert.deepEqual(ids.sort(), group.filter((e) => e !== entry).map((e) => e.id).sort(), entry.id);
+    }
+  }
   for (const file of [...entry.implementation, ...entry.tests]) {
     assert.ok(main.includes(fileRole(file)), `Missing role for ${file} on ${entry.id}`);
     assert.ok(links.has(`${GITHUB_URL}/${sourceReference(file).destination}`), `Missing ${file} on ${entry.id}`);
@@ -599,6 +630,16 @@ assert.match(refundPage, /User refunds remain applied/);
 assert.doesNotMatch(refundPage, /Remove SSTORE Gas Refunds/);
 const builderPage = readFileSync(new URL('../out/eips/eip-7732/index.html', import.meta.url), 'utf8');
 assert.match(home, /20\/20 scheduled core EIPs labelled Complete/);
+for (const html of [home, officialCard, builderPage]) {
+  assert.match(html, /ETH2030 implementation tracker labels/);
+  assert.ok(html.includes(`/commit/${record.qualified_source}`));
+  assert.ok(html.includes(`/commit/${current.merged_cl.revision}`));
+  assert.match(html, /Sepolia activated on 6 October 2026/);
+  assert.match(html, /Hoodi was configured for 15 December 2026 at 19:12:24 UTC/);
+  assert.match(html, /epoch 505,600 for 26 January 2027 at 14:40:23 UTC/);
+  assert.match(html, /ACDC #194/);
+  assert.match(html, /EIP-8560/);
+}
 assert.match(builderPage, /legacy EL bid-hash\/registry\/header extensions retired in PR127/);
 assert.ok(builderPage.includes(`/blob/${current.historical_el.revision}/docs/reviews/builder-authority/STATUS.md`));
 assert.doesNotMatch(builderPage, /Legacy EL builder extensions accept unsigned registrations/);

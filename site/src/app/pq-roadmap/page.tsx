@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { STRAWMAP_REVISION } from '@/data/eips';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { directions, evidencePath, revision } from './evidence';
@@ -72,10 +73,10 @@ function ResearchHeader() {
         <dl>
           <div>
             <dt>
-              EF Strawmap <time dateTime="2026-11-02">Nov 2, 2026</time>
+              EF Strawmap <time dateTime="2026-12-14">{STRAWMAP_REVISION}</time>
             </dt>
             <dd>
-              The draft explores a hash-based L1 across consensus, data availability and execution. These notes
+              The draft places the hash-based L1 milestone (PQAI L1) at Izar. These notes
               make no claim of compatibility, security review or integration with a production consensus client.
             </dd>
           </div>

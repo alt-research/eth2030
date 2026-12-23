@@ -1,5 +1,7 @@
 """Read-only T4 sampling and bounded lane placement for private LPW1 trials."""
 import ctypes as c
+import threading
+import time
 from statistics import median
 
 REVISION = "0e3c084ac9aa133040017df3f8bb7313d3b22072"
@@ -15,7 +17,7 @@ OPTIONS = {
     "tight": BASE+("GROUPS","TRIM","SMALL"),
     "paired": BASE+("GROUPS","TRIM"),
 }
-FIELDS = (("mw",0), ("busy",1), ("mhz",5))
+FIELDS = (("mw",0), ("busy",1), ("mhz",5), ("cap",6))
 
 
 def check(status):
@@ -38,31 +40,61 @@ class Samples:
                 if cap.value != 70000:
                     raise ValueError("expected four 70 W T4s")
                 self.devices.append(device)
+            self.history = [{name:{} for name,_ in FIELDS} for _ in self.devices]
+            self.error = None
+            self.done = threading.Event()
+            self.reader = threading.Thread(target=self.run,daemon=True)
+            self.reader.start()
         except BaseException:
-            self.close()
+            check(self.lib.nvmlShutdown())
             raise
 
     def close(self):
+        self.done.set()
+        self.reader.join()
         check(self.lib.nvmlShutdown())
+        if self.error:
+            raise self.error
+
+    def run(self):
+        # Some drivers only retain ~1.2 seconds at peak draw. Collect
+        # through the entire request, independently of all prover lanes.
+        try:
+            while not self.done.is_set():
+                for device, card in zip(self.devices,self.history):
+                    self.drain(device,card)
+                    freq, reasons = c.c_uint(), c.c_uint64()
+                    check(self.lib.nvmlDeviceGetClockInfo(device,1,c.byref(freq)))
+                    check(self.lib.nvmlDeviceGetCurrentClocksThrottleReasons(device,c.byref(reasons)))
+                    ts = time.time_ns()//1000
+                    card["mhz"][ts] = freq.value
+                    card["cap"][ts] = int(bool(reasons.value & 4))
+                self.done.wait(.35)
+        except Exception as err:
+            self.error = err
+
+    def drain(self, device, card):
+        # Driver ring is ordered by timestamp. De-duplicate overlap.
+        for name, kind in FIELDS[:2]:
+            samples = ((c.c_uint64*2)*256)()
+            count, typ = c.c_uint(256), c.c_int()
+            status = self.lib.nvmlDeviceGetSamples(device,kind,c.c_uint64(0),
+                                                   c.byref(typ),c.byref(count),samples)
+            if status == 6:
+                continue
+            check(status)
+            if typ.value != 1 or count.value > 256:
+                raise ValueError("expected unsigned GPU samples")
+            card[name].update({ts:v & 0xffffffff for ts,v in samples[:count.value]})
 
     def read(self, start, end):
+        if self.error:
+            raise self.error
         result = []
-        for device in self.devices:
-            card = {}
-            for name, kind in FIELDS:
-                # nvmlSample_t holds a u64 timestamp and an eight-byte union.
-                samples = ((c.c_uint64*2)*256)()
-                count, typ = c.c_uint(256), c.c_int()
-                status = self.lib.nvmlDeviceGetSamples(device,kind,c.c_uint64(start-1),
-                                                       c.byref(typ),c.byref(count),samples)
-                if status == 6 and name == "mhz":
-                    card[name] = []
-                    continue
-                check(status)
-                if typ.value != 1 or count.value > 256:
-                    raise ValueError("expected unsigned GPU samples")
-                card[name] = [[ts,v & 0xffffffff] for ts,v in samples[:count.value] if start <= ts < end]
-            result.append(card)
+        for device, card in zip(self.devices,self.history):
+            self.drain(device,card)
+            result.append({name:sorted([[ts,v] for ts,v in values.copy().items() if start <= ts < end])
+                           for name,values in card.items()})
         return result
 
 
@@ -84,7 +116,7 @@ def profile(sample):
                         a[0] >= b[0] for a,b in zip(series,series[1:])):
                     raise ValueError("bad device sample")
                 values = [v for ts,v in series if low <= ts < high]
-                if not values and field != "mhz":
+                if not values:
                     raise ValueError("incomplete sampling")
                 row[field] = sum(values)/len(values) if values else None
                 row[field+"_n"] = len(values)

@@ -27,3 +27,9 @@ The pinned script downloaded successfully and matched SHA-256 `097d1340b910d8a51
 The one-shot client selects beta/1 from the existing certificate-checked plan, checks the relay, listener and GPU mapping, and sends a 15-claim selection from the public 16-claim v6 readiness vector. It has no wallet, signing, broadcast, service-management or chain RPC path. The pinned verifier checks the input and result locally.
 
 The Linux amd64 build, adapter and command race tests, and offline native readiness test passed. With the pinned verifier package, `python3 -B docs/reviews/public01-upgrade/check_lane1.py /path/to/n.nupkg` used a temporary Unix socket and rejected the unmodified 16-claim proof returned for the 15-claim selection. Physical Lane 1 still requires a live operator observation.
+
+## Dora RC3.1
+
+[Run 51302381231](https://github.com/alt-research/dora/actions/runs/51302381231) built Linux amd64 from annotated tag `pq8288-devnet-20261223-rc3.1` at `1a2aaec97e41c96982326a8e1ad427c7e0f6c0ac`. The smoke test, three image pushes, digest pull and revision and v6 label checks passed. The three push receipts, pull receipt and job summary agree on `sha256:ca879cc3843b976492685861e0ec4a519522d75c94e830a32c55012197ffb62e`.
+
+The staging script at `6a2ab25e2d571c95004a3bb34bdc84d52885cc5d` has SHA-256 `42924800701302e4f2a00e67207d9fb4b02c5394769c64234bb170dea91c5a6f`. The new candidate uses port 18082, separate data and its own cache prefix. The eight Bash examples, embedded Python, five public-01 tests, mocked Docker checks and tagged config reader passed. The index check also passed with an offline SQLite replay of the real slot 17815 envelope view and EL block 17773 transaction hashes. The negative checks rejected missing data, wrong hashes and indexer warnings. No running explorer, node, Sender, signer or GPU worker was changed.

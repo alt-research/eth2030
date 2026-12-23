@@ -1,19 +1,19 @@
 # Dora upgrade for the running ETH2030 public-01 devnet
 
-Pull the published RC3 image, stage it beside the running explorer, verify it privately, then switch the explorer reverse proxy. This procedure does not restart the ELs, Lighthouse, validators, sender, GPU workers or gateway. Do not run a genesis ceremony, a workload launcher or a signing command.
+Pull the published Dora RC3.1 image, stage it beside the running explorer, verify it privately, then switch the explorer reverse proxy. This procedure does not restart the ELs, Lighthouse, validators, sender, GPU workers or gateway. Do not run a genesis ceremony, a workload launcher or a signing command.
 
 | Component | Approved source or expected identity |
 | --- | --- |
-| Dora | [pq8288-devnet-20261223-rc3](https://github.com/alt-research/dora/tree/pq8288-devnet-20261223-rc3) |
-| Source revision | `3df9cf763fb87b50deac8fc72d4cf180b337e654` |
-| GAR digest | `sha256:367acce1382d3ff1cca17488522b5659110cf360e7bbb5b0dcebfe72c82cd652` |
-| Publication | [Linux amd64 build, smoke test, push and pull by digest](https://github.com/alt-research/dora/actions/runs/51281987609) |
+| Dora | [pq8288-devnet-20261223-rc3.1](https://github.com/alt-research/dora/tree/pq8288-devnet-20261223-rc3.1) |
+| Source revision | `1a2aaec97e41c96982326a8e1ad427c7e0f6c0ac` |
+| GAR digest | `sha256:ca879cc3843b976492685861e0ec4a519522d75c94e830a32c55012197ffb62e` |
+| Publication | [Linux amd64 build, smoke test, push and pull by digest](https://github.com/alt-research/dora/actions/runs/51302381231) |
 | Lighthouse | RC3 `61e72a585`, Gloas from epoch 0, fork version `0x82880006` |
-| EL | Existing RC3 `cfdf6b87` for staging. Use [the separate EL upgrade procedure](https://github.com/alt-research/eth2030/blob/202934a400e39688b99170a2f0bfdfd1e928c72a/docs/operations/public01-el-upgrade.en.md) for the full Explorer RPC at `c4b7c49e` |
+| EL | Keep the running public-01 `c4b7c49e` pair and existing RPC policy |
 | Network | Chain ID `8288002` (`0x7e7702`), profile `eth2030-8288-p0-v6`, four-second slots |
-| Candidate | Docker container `dora-public01-3df9cf76`, private listener `127.0.0.1:18081` |
+| Candidate | Docker container `dora-public01-1a2aaec9`, private listener `127.0.0.1:18082` |
 
-The [staging script](run-public01-dora.sh) uses the immutable digest. The old source-built service on port 18080 can stay online. No Go or Node.js build is required on the deployment host. The [Dora technical notes](https://github.com/alt-research/dora/blob/3df9cf763fb87b50deac8fc72d4cf180b337e654/docs/PUBLIC8288_RC3.md) describe the supported profile and proof format.
+The [staging script](run-public01-dora.sh) uses the immutable digest. Keep the current RC3 explorer on port 18081 online with its own database. RC3.1 includes [Dora #15](https://github.com/alt-research/dora/pull/15) and [#16](https://github.com/alt-research/dora/pull/16). It checks public v6 Frame IDs with the P0 rules and retains ordinary transaction mismatch warnings. The EL, consensus and signing profiles are unchanged. No Go or Node.js build is required on the deployment host. The [Dora technical notes](https://github.com/alt-research/dora/blob/1a2aaec97e41c96982326a8e1ad427c7e0f6c0ac/docs/PUBLIC8288_RC3.md) describe the supported profile and proof format.
 
 ## 1. Choose the deployment path
 
@@ -32,14 +32,14 @@ The public EL RPC alone cannot deliver signed Lighthouse envelopes. Restrict ups
 
 ## 2. Prepare the deployment shell
 
-Use one fresh Bash session as a non-root operator with local Docker access on Linux x86_64. Use a persistent home directory, a local, rootful Docker daemon with host networking, Google Cloud CLI, curl, jq, iproute2, sha256sum, Python 3 and PyYAML. Check disk space for both indexes. Stop on errors. Use an existing Google Cloud identity with Artifact Registry Reader on the Dora repository.
+Use one fresh Bash session as a non-root operator with local Docker access on Linux x86_64. Use a persistent home directory, a local, rootful Docker daemon with host networking, Google Cloud CLI, curl, jq, iproute2, sha256sum, Python 3.9+ with sqlite3 and PyYAML. Check disk space for both indexes. Stop on errors. Use an existing Google Cloud identity with Artifact Registry Reader on the Dora repository.
 
 ```bash
 set -euo pipefail
 umask 077
-export REV=3df9cf763fb87b50deac8fc72d4cf180b337e654
-export UNIT=dora-public01-3df9cf76
-export APP="$HOME/$UNIT" BASE=http://127.0.0.1:18081
+export REV=1a2aaec97e41c96982326a8e1ad427c7e0f6c0ac
+export UNIT=dora-public01-1a2aaec9
+export APP="$HOME/$UNIT" BASE=http://127.0.0.1:18082
 export EVIDENCE="$APP/evidence"
 export PROFILE=eth2030-8288-p0-v6
 ```
@@ -52,14 +52,14 @@ Obtain the **Dora** `GAR_IMAGE` path from the approved deployment inventory. Its
 
 ```bash
 export GAR_IMAGE="${GAR_IMAGE:?set the approved Dora GAR image path}"
-export DIGEST=sha256:367acce1382d3ff1cca17488522b5659110cf360e7bbb5b0dcebfe72c82cd652
+export DIGEST=sha256:ca879cc3843b976492685861e0ec4a519522d75c94e830a32c55012197ffb62e
 export IMAGE="$GAR_IMAGE@$DIGEST"
 gcloud auth configure-docker "${GAR_IMAGE%%/*}" --quiet
 export SCRIPT="$HOME/run-public01-dora-$REV.sh"
 curl -fsSL --max-time 60 \
-  https://raw.githubusercontent.com/alt-research/eth2030/91250ff6457e0742030afc59dd2d7d462a6f5fa3/docs/operations/run-public01-dora.sh \
+  https://raw.githubusercontent.com/alt-research/eth2030/6a2ab25e2d571c95004a3bb34bdc84d52885cc5d/docs/operations/run-public01-dora.sh \
   -o "$SCRIPT"
-printf '%s  %s\n' 097d1340b910d8a51f4c21edf226b98fe9bb6d3b3bc41689b74a8c455a535988 "$SCRIPT" | sha256sum -c -
+printf '%s  %s\n' 42924800701302e4f2a00e67207d9fb4b02c5394769c64234bb170dea91c5a6f "$SCRIPT" | sha256sum -c -
 bash "$SCRIPT" verify
 ```
 
@@ -87,10 +87,10 @@ Choose a recent finalized, nonempty slot from the existing 16-transaction sender
 
 ```bash
 set -euo pipefail
-export REV=3df9cf763fb87b50deac8fc72d4cf180b337e654
+export REV=1a2aaec97e41c96982326a8e1ad427c7e0f6c0ac
 export SRC="$HOME/dora-check-$REV"
 if [[ ! -d "$SRC" ]]; then
-  git clone --branch pq8288-devnet-20261223-rc3 --depth 1 --recurse-submodules \
+  git clone --branch pq8288-devnet-20261223-rc3.1 --depth 1 --recurse-submodules \
     https://github.com/alt-research/dora.git "$SRC"
 fi
 cd "$SRC"
@@ -110,7 +110,7 @@ done
 grep 'slot=.*proofHash=' "live-$SLOT-"*.log
 ```
 
-Require identical beacon root, EL hash, RLP size, transaction count, claim count, proof length and proof hash. The test compares Lighthouse JSON with SSZ. Stop if either test skips. The old EL can report `pre-upgrade EL summary unavailable`. That is acceptable for private staging only. After the EL upgrade both summaries must match.
+Require identical beacon root, EL hash, RLP size, transaction count, claim count, proof length and proof hash. The test compares Lighthouse JSON with SSZ. Stop if either test skips. Both upgraded EL summaries must match. Treat an unavailable summary as an incomplete check.
 
 ## 6. Verify what the explorer serves
 
@@ -152,19 +152,22 @@ if not (msg["beacon_block_root"] == view["root"] and
 print("Matched", view["execution_hash"], len(proof), "proof bytes")
 PY
 jq -e '.commitments.public_summary == "match"' "view-$SLOT.json"
+bash "$SCRIPT" check "$SLOT"
 ```
+
+The final command opens the candidate SQLite database in read-only mode. It compares all 16 indexed transaction hashes in receipt order against the finalized envelope at the selected root and requires zero reverts. It scans the retained candidate logs for re-encoding mismatches, unverifiable P0 IDs and EL block processing failures. Let indexing catch up if the rows are missing. Investigate any mismatch before cutover.
 
 Open `/pqc`, `/slot/<beacon-root>/pqc` and a linked `/tx/<transaction-hash>` through the candidate. Confirm the BLS consensus context, v6 proof details, transaction frames and proof download. A negative byte delta means the proof adds overhead for this batch. Dora compares commitments. It does not independently verify the aggregate signature or measure GPU execution time.
 
 ## 7. Switch traffic and retain rollback
 
-1. Verify matching finalized roots again after two further epoch advances. Repeat Sections 5–6 on a second fresh nonempty finalized slot. Check representative older pages and required history on the candidate.
-2. Save the existing proxy configuration. Route only the explorer hostname to `http://127.0.0.1:18081` through the existing TLS reverse proxy. Validate its configuration, reload it and repeat the page and proof checks through the public URL. Keep the EL RPC hostname and method allowlist separate.
+1. Verify matching finalized roots again after two further epoch advances. Repeat Sections 5–6 on a second fresh nonempty finalized slot, including the transaction index check. Check representative older pages and required history on the candidate.
+2. Save the existing proxy configuration. Route only the explorer hostname to `http://127.0.0.1:18082` through the existing TLS reverse proxy. Validate its configuration, reload it and repeat the page and proof checks through the public URL. Keep the EL RPC hostname and method allowlist separate.
 3. Enable restarts with `docker update --restart unless-stopped "$UNIT"` and verify Docker starts at boot. Confirm `docker inspect --format '{{.HostConfig.RestartPolicy.Name}}' "$UNIT"` returns `unless-stopped`. Retain the previous explorer, its database backup and the new build digest, logs, slot roots and comparison results until acceptance is signed off.
 
 ### Rollback
 
-Restore the previous reverse-proxy target first. For a first deployment, close the new route. Then run `docker update --restart=no "$UNIT"` followed by `docker stop --time 120 "$UNIT"`. Preserve the candidate logs and data for investigation. Restart the old explorer only with its own compatible database if it was stopped. Do not downgrade a binary against migrated data or restore a chain or signer snapshot.
+Restore the previous reverse-proxy target first (normally `127.0.0.1:18081` for RC3). For a first deployment, close the new route. Then run `docker update --restart=no "$UNIT"` followed by `docker stop --time 120 "$UNIT"`. Preserve the candidate logs and data for investigation. Restart the old explorer only with its own compatible database if it was stopped. Do not downgrade a binary against migrated data or restore a chain or signer snapshot.
 
 | Symptom | Operator action |
 | --- | --- |
@@ -173,3 +176,62 @@ Restore the previous reverse-proxy target first. For a first deployment, close t
 | Summary unavailable or -32601 | Check the two private EL endpoints and their deployed revision. The public allowlist alone cannot upgrade an EL. |
 | No transactions under safe or finalized | Check the upgraded EL by immutable hash and height. Complete the EL acceptance procedure before publishing. |
 | Existing SQLite or Pebble lock | Stop the candidate and inspect its paths. Never delete a lock or database to force startup. |
+
+## 8. Verify GPU Lane 1 independently
+
+A quiet Lane 1 is possible when the Sender uses alpha/0 and the Builder can reuse an exact proof. Check Lane 1 with one recursive selection and correlate it with the GPU host. Keep both ELs, both Lighthouse nodes, all validators, Sender, tunnel, Sidecars and GPU workers running. Do not run a workload launcher or create a new identity.
+
+**GPU host, before the probe.** Run as the service owner. Save the invocation and the pre-probe counters. The expected worker is a child of the coordinator. Match its PID to the physical GPU UUID reported by NVIDIA. An idle utilization reading is inconclusive.
+
+```bash
+set -euo pipefail
+systemctl --user is-active --quiet p0-lane1
+inv=$(systemctl --user show p0-lane1 -p InvocationID --value)
+test -n "$inv"
+systemctl --user status p0-lane1 --no-pager --lines=0
+journalctl --user "_SYSTEMD_INVOCATION_ID=$inv" -o cat --no-pager |
+  awk '/ready profile=6 backend=cuda|listening 127[.]0[.]0[.]1:9446/ {print}'
+nvidia-smi --query-gpu=index,uuid,name,temperature.gpu,ecc.errors.uncorrected.volatile.total --format=csv
+nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory --format=csv
+journalctl --user "_SYSTEMD_INVOCATION_ID=$inv" -n 20 --no-pager
+since=$(date -u '+%Y-%m-%d %H:%M:%S UTC')
+```
+
+**Client host, once.** Use the active plan directory, which can differ from the latest rehearsal directory. The default uses the original Section 4 paths. Set `EL` to a clean RC3 source checkout. This command only builds the diagnostic. It never replaces an installed binary. Run during a quiet period with spare Sidecar capacity.
+
+```bash
+set -euo pipefail
+export EL="${EL:-/srv/src/eth2030}" RUN="${RUN:-/srv/p0/run-01}"
+for unit in p0-tunnel p0-beta-1; do systemctl --user is-active --quiet "$unit"; done
+test -S "$RUN/rt/beta/1.sock"
+test -r "$RUN/plan/plan.json"
+test -r "$RUN/build/n.nupkg"
+(
+  cd "$EL/pkg"
+  case "$(git rev-parse HEAD)" in
+    cfdf6b87b02db566d089439c00c1a5733a4f7101|c4b7c49ee9a40c4291736555cf913266d01d35df) ;;
+    *) echo "Use the pinned RC3 or public-01 EL source checkout" >&2; exit 1 ;;
+  esac
+  test -z "$(git status --porcelain -- go.mod go.sum core/public8288)"
+  work=$(mktemp -d)
+  trap 'rm -f "$work/lanecheck.go"; rmdir "$work"' EXIT
+  curl -fsSL --max-time 60 \
+    https://raw.githubusercontent.com/alt-research/eth2030/6de97bb6e4166d489514ec7a01a2b07f927e220c/pkg/devnet/public8288/lanecheck/main.go \
+    -o "$work/lanecheck.go"
+  printf '%s  %s\n' 2a3842938f40cc75579b9f178184b472896e6cb1ce4caacbedd7f3d1fa046fa5 "$work/lanecheck.go" | sha256sum -c -
+  GOMAXPROCS=2 go run -mod=readonly "$work/lanecheck.go" -run "$RUN"
+)
+```
+
+The probe sends a strict 15-of-16 selection from the pinned v6 readiness vector to beta/1 over AGG3. It creates no signatures, sends no transactions and uses no proof cache. Require `lane=1 verified=true claims=15`, a positive tree count, a nonempty proof and its SHA-256. The local v6 verifier checks both the original and returned proofs. An error or timeout requires investigation before another attempt.
+
+**GPU host, in the same shell as the first step.**
+
+```bash
+systemctl --user is-active --quiet p0-lane1
+test "$inv" = "$(systemctl --user show p0-lane1 -p InvocationID --value)"
+journalctl --user "_SYSTEMD_INVOCATION_ID=$inv" --since "$since" --no-pager -o short-iso
+nvidia-smi --query-compute-apps=gpu_uuid,pid,process_name,used_gpu_memory --format=csv
+```
+
+Require fresh CUDA counter growth from the same Lane 1 worker during the probe. Check for a worker PID change, fallback, new device errors or failed jobs. Record the UTC window, GPU UUID, worker PID, before/after counters and client proof summary. If the counters are missing or the route cannot be attributed, report the physical GPU check as unconfirmed. Do not restart a service to collect evidence.

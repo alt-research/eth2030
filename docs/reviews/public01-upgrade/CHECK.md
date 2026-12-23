@@ -9,7 +9,7 @@
 
 ## Dora RC3.1 and Lane 1
 
-- [ ] Verify both merges, the immutable tag, GAR publication and the digest pull.
-- [ ] Isolate Dora from the running RC3 instance and check the staging failure paths.
+- [x] Verify both merges, the immutable tag, GAR publication and the digest pull.
+- [x] Isolate Dora from the running RC3 instance and check the staging failure paths.
 - [x] Exercise the Lane 1 probe offline with a simulated Sidecar and the real verifier.
-- [ ] Pin the two operator downloads.
+- [x] Pin the two operator downloads.

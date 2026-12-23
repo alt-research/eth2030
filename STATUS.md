@@ -1,3 +1,7 @@
+## Safe and finalized RPC block bodies (2026-12-23)
+
+The native RPC backend reads forkchoice blocks from the chain even when HTTP starts before the Engine backend is assigned. Tagged requests use the selected hash for bodies and receipts. [Regression and Hegota results](docs/reviews/rpc-forkchoice/STATUS.md) cover a same-height branch change, database reopen, hash-only and full queries, and transaction indexing. Public-01 remains on its existing binaries.
+
 ## RC3 public-01 two-slot sender (2026-12-22)
 
 The opt-in [sender](docs/operations/public8288-rc3-sender.en.md) prepares one encrypted successor concurrently with receipt collection. The previous serial sender waited for both ELs before starting another proof, missing the paired Builder age threshold and often taking three 4-second slots. The new schedule retains the dual-EL confirmation barrier. Sender race tests, Linux build and client-side native tests passed. Release tags, manifest, nodes and signing history are unchanged.

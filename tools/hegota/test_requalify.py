@@ -4,10 +4,17 @@ import subprocess
 import tempfile
 import unittest
 
-from requalify import RUNTIME_FIXTURES, archive_reports, execution, sha, verify_inputs
+from requalify import RUNTIME_FIXTURES, archive_reports, execution, go_host, sha, verify_inputs
 
 
 class FreshEvidenceTests(unittest.TestCase):
+    def test_go_host_matches_recorded_toolchain(self):
+        for system, arch in [('linux', 'amd64'), ('darwin', 'arm64')]:
+            version = f'go version go1.26.8 {system}/{arch}'
+            self.assertEqual(go_host(version), {'os': system, 'architecture': arch, 'go': version})
+        with self.assertRaisesRegex(ValueError, 'invalid Go version platform'):
+            go_host('go version go1.26.8')
+
     def test_history_is_immutable_across_failed_attempts(self):
         with tempfile.TemporaryDirectory() as directory:
             history = Path(directory)/'history'

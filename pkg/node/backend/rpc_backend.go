@@ -23,14 +23,14 @@ import (
 
 // RPCBackend adapts NodeDeps to the rpc.Backend interface.
 type RPCBackend struct {
-	ctx    context.Context
-	node   NodeDeps
-	engine *EngineBackend
+	ctx  context.Context
+	node NodeDeps
 }
 
-// NewRPCBackend creates a new RPCBackend.
-func NewRPCBackend(node NodeDeps, engine *EngineBackend) rpc.Backend {
-	return &RPCBackend{node: node, engine: engine}
+// NewRPCBackend reads the fork choice published by the chain. The second
+// argument is retained for callers that previously supplied an Engine backend.
+func NewRPCBackend(node NodeDeps, _ *EngineBackend) rpc.Backend {
+	return &RPCBackend{node: node}
 }
 
 func (b *RPCBackend) SyncProgress() (bool, uint64, uint64, uint64) {
@@ -43,41 +43,10 @@ func (b *RPCBackend) SyncProgress() (bool, uint64, uint64, uint64) {
 }
 
 func (b *RPCBackend) HeaderByNumber(number rpc.BlockNumber) *types.Header {
-	bc := b.node.Blockchain()
-	if bc == nil {
-		return nil
+	if blk := b.BlockByNumber(number); blk != nil {
+		return blk.Header()
 	}
-
-	switch number {
-	case rpc.LatestBlockNumber, rpc.PendingBlockNumber:
-		blk := bc.CurrentBlock()
-		if blk != nil {
-			return blk.Header()
-		}
-		return nil
-	case rpc.EarliestBlockNumber:
-		blk := bc.GetBlockByNumber(0)
-		if blk != nil {
-			return blk.Header()
-		}
-		return nil
-	case rpc.FinalizedBlockNumber:
-		if blk := bc.CurrentFinalBlock(); blk != nil {
-			return blk.Header()
-		}
-		return nil
-	case rpc.SafeBlockNumber:
-		if blk := bc.CurrentSafeBlock(); blk != nil {
-			return blk.Header()
-		}
-		return nil
-	default:
-		blk := bc.GetBlockByNumber(uint64(number))
-		if blk != nil {
-			return blk.Header()
-		}
-		return nil
-	}
+	return nil
 }
 
 func (b *RPCBackend) HeaderByHash(hash types.Hash) *types.Header {
@@ -104,19 +73,9 @@ func (b *RPCBackend) BlockByNumber(number rpc.BlockNumber) *types.Block {
 	case rpc.EarliestBlockNumber:
 		return bc.GetBlockByNumber(0)
 	case rpc.FinalizedBlockNumber:
-		if b.engine != nil {
-			if h := b.engine.GetFinalizedHash(); h != (types.Hash{}) {
-				return bc.GetBlock(h)
-			}
-		}
-		return nil
+		return bc.CurrentFinalBlock()
 	case rpc.SafeBlockNumber:
-		if b.engine != nil {
-			if h := b.engine.GetSafeHash(); h != (types.Hash{}) {
-				return bc.GetBlock(h)
-			}
-		}
-		return nil
+		return bc.CurrentSafeBlock()
 	default:
 		return bc.GetBlockByNumber(uint64(number))
 	}
@@ -458,9 +417,9 @@ func (b *RPCBackend) IsOsaka(timestamp uint64) bool {
 	return b.node.Blockchain().Config().IsOsaka(timestamp)
 }
 
-// WithContext returns a request-scoped backend; Node and Engine ownership remain shared.
+// WithContext returns a request-scoped backend sharing the node's chain.
 func (b *RPCBackend) WithContext(ctx context.Context) rpc.Backend {
-	return &RPCBackend{node: b.node, engine: b.engine, ctx: ctx}
+	return &RPCBackend{node: b.node, ctx: ctx}
 }
 
 func (b *RPCBackend) executionContext() context.Context {

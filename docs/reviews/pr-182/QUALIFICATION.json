@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
   "revision": "8e888ebe08b05a45f217ab066331962cc1104a34",
   "proof_revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
@@ -46,13 +46,13 @@
     "tools/hegota/check_pq_8288.py": "32ddd7eec76dae16eb060c37812c4fb6d7ef4680aeb758031f7089b7a82a2ec0",
     "tools/hegota/test_adoption_8298.py": "09bfada73ebd04c01f8b09c56a33e9aac221ab96548cae58d51b3d5dcdf7f3c1"
   },
-  "main_source_fingerprint": "120f1cbf6fc7a15ada2a4aae2519b3169e2907acbdfe5e89f3c8b2f89b2e86fc",
+  "main_source_fingerprint": "f8be7bb4a294b785eda4727971601195539f397d878ef3a6153384200da37c89",
   "runs": [
     {
-      "log_sha256": "72294fdb1696a76e81b8b5210b1ccd936593e0e99a2f9a15ceaec0f9a6707b29",
+      "log_sha256": "601ef243813ff3bde4bf675e7f3de41b672192d82a2554fccdb2e8b6be3acf92",
       "named": {
-        "pass": 27468,
-        "skip": 48
+        "pass": 25563,
+        "skip": 129
       },
       "packages": {
         "pass": 239,
@@ -73,10 +73,10 @@
       }
     },
     {
-      "log_sha256": "dc3f37c28ba0a057183162858cfbcd543b49fe973f648b449cef64ea59a60c14",
+      "log_sha256": "4868dd2e8aa130b4be59d4c6bf224036c497e0c9dc88937154ddf332cd6740e2",
       "named": {
-        "pass": 27468,
-        "skip": 48
+        "pass": 25563,
+        "skip": 129
       },
       "packages": {
         "pass": 239,
@@ -97,7 +97,7 @@
       }
     },
     {
-      "log_sha256": "5b193a91a80b4321a1e8761b2674bec95a9af99089d239cb7c18dce92ecca069",
+      "log_sha256": "b2b895c7ef630fdf9ba32c2d6bc2cd6d54c34d685dddee3f1c9441ab1d539c96",
       "named": {
         "pass": 233
       },

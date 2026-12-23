@@ -818,7 +818,7 @@ func newWithDatabase(config *Config, open func(string) (rawdb.Database, error)) 
 
 	// Initialize RPC server with blockchain backend.
 	n.canonicalProver = canonicalproof.NewService(n.lifecycleCtx, canonicalproof.Prover{})
-	rpcBackend := nodebackend.NewRPCBackend(toNodeDeps(n), n.engBackend)
+	rpcBackend := nodebackend.NewRPCBackend(toNodeDeps(n), nil)
 	adminBackend := nodebackend.NewAdminBackend(toNodeDeps(n))
 	netBackend := nodebackend.NewNetBackend(toNodeDeps(n))
 	n.rpcHandler = rpc.NewServer(rpcBackend)

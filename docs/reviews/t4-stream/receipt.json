@@ -1,0 +1,2874 @@
+{
+  "guest": "8d75bdc7762686b7002339e5d941c786cbd65e541e48b97baf396225b915d87d",
+  "donor": "2c5a2af0d69f66d025ee824c581af7a2c27485dd",
+  "revision": "3a4b1b98a577c79a9b6e11e6426eaae81e68364c",
+  "control": "bee563ff4322de3dd64a5d9f785ca00d983e409b173e948134dc88e169729c98",
+  "devices": [
+    "7ad990535134405fc1a1e00451a607e5f314a119b74775b87f2f718ff2ea6500",
+    "3fecd866d83b905cd61443c15883eb7d05e78d589ba57675697c1d5af3554cc4",
+    "b6571a2d6a06b301230ee9ba7d07bd6728a4c9de58284270d4b73ba3c33dc5c9",
+    "f19e5ef3214e57b6d67dc596b686d698278ed562fac5a41637d8474f7e8c8781"
+  ],
+  "corpus": "79cf83010adce55f3d09ed1cdf0f0001ae188ae255ce9a5ad5dbae9d3b8e2601",
+  "batches": [
+    {
+      "input_sha256": "986071c2dad2daad0e83c4b68f30cc123595b5dc3fffb687eeec87b25dff2a17",
+      "proof_sha256": "0915308154b7f2240a20625c7d2928c9a2344347a764c7f9bdd8a41699c40fa5",
+      "proof_bytes": 207800
+    },
+    {
+      "input_sha256": "464dab70ba1f29d28370ece90b35fe044817e3bd6144ff822ca52367f404e191",
+      "proof_sha256": "787341bd00ba08e71d2723a6d889f53d6a7e2e6371c74dcb489b40b0ac5c0dcb",
+      "proof_bytes": 207512
+    },
+    {
+      "input_sha256": "9a20eb929648e757d70d5baa580683241bde070c5d4f198a362ea60e935f56f8",
+      "proof_sha256": "2f72096d94f667c66f844d3fc511e4f4a250d8ca83c64f05badeb72e1268a7d4",
+      "proof_bytes": 207032
+    },
+    {
+      "input_sha256": "c9d1cc9d7a1c29976697c800452d334efd81b936a78a8d585899c8776c1b295c",
+      "proof_sha256": "7a8519df2f69e6aba7b7bb3821fb6e8c778b987f98877321687c815b7007d83c",
+      "proof_bytes": 207416
+    },
+    {
+      "input_sha256": "70c0d38dcad79689dbb0bf3348d35b9ebcd40db3a1bb6d688215b8f73cc52830",
+      "proof_sha256": "c78d7ed4ae37c0f3fabea3ffbbbf0de831f27fb5230af1f8bc356fd9d7cbfaf8",
+      "proof_bytes": 208280
+    },
+    {
+      "input_sha256": "92511c41d654862c95e3c49764c887a9c90d515fe545afe08bf5c9265929711c",
+      "proof_sha256": "778a9ad95dc5084eb3a2b66dbeaaa9d16588cb1c1d5f2810cb88a18b94c76028",
+      "proof_bytes": 207832
+    },
+    {
+      "input_sha256": "6a8bb5452c45960091474b4e65679c94a507b939eceebcf9693786d95d309032",
+      "proof_sha256": "bf7ca33f114a116266c35cbff6f4ce59a678c83872e132e801e7d96a6847ac4b",
+      "proof_bytes": 206744
+    },
+    {
+      "input_sha256": "fbe63ee867b06b134ec23ea4948c2c1a6ef276fc8b67b6a8d94ed7f20abdbc7a",
+      "proof_sha256": "24f1b893587a717ce7162926253253176c0f57613296f553c205ed3dba6a866f",
+      "proof_bytes": 208632
+    },
+    {
+      "input_sha256": "9ab49093923d4b22760a873a8161f527748831277f53161de00cc6bfdbed3bdc",
+      "proof_sha256": "402be9614f3454309ec284dc7c72b6d62da321a8ec02152405fbcdefcc1b1299",
+      "proof_bytes": 207416
+    }
+  ],
+  "qualification": {
+    "registry": "2e1213c2de8a486dd89766a1c5e7dbda3369be9af6deb327df7b114aff4ed09a",
+    "files": {
+      "liblean_pq_native.so": "f4897dd04e414de6e0b3a25c680640425c0ce1db95e8e87c39ceb235556aebb5",
+      "profile-prover": "107dc1524f0eacf06c29f9a27bf2c593c9f9c141ff65f60690915f2632844eb7"
+    },
+    "checks": [
+      "a5c687ac823026584d43cbae69c2172b05aa58ece62fd6bd676552efbb7e5367",
+      "cd5ae50fac8c422f7f33250551674161e4ee5fb37c4f8b06268f6d1b7a6cd51b",
+      "a5c687ac823026584d43cbae69c2172b05aa58ece62fd6bd676552efbb7e5367",
+      "a5c687ac823026584d43cbae69c2172b05aa58ece62fd6bd676552efbb7e5367"
+    ],
+    "worker_source": "ef38cef3f59b4696eeb0462593cc93a73ffa33dd5e44570d760144f98209dac3",
+    "build_log": "35f9cfbde595567d4ba6e03f84b61c7b3ff41380b4153be682e8d2f3413b5aee"
+  },
+  "replay": {
+    "mode": "stream",
+    "log": "721481275b8fc77bbbf7d24d08ff32e849e79b75c74e4f6190e789fef834e5d7",
+    "source": "2991e80e175869f9d5ef3823c16ce75f895ad76b1b775b87229b4e340c590c49",
+    "Execute program": {
+      "leaf_ms": 75.272,
+      "root_ms": 139.994
+    },
+    "Request": {
+      "leaf_ms": 843.33,
+      "root_ms": 1378.159
+    },
+    "Keccak reduction": {
+      "leaf_ms": 254.14,
+      "root_ms": 117.484
+    },
+    "Commit": {
+      "leaf_ms": 123.608,
+      "root_ms": 376.667
+    },
+    "PCS open": {
+      "leaf_ms": 103.634,
+      "root_ms": 315.718
+    },
+    "segments": [
+      [
+        "6",
+        "1"
+      ],
+      [
+        "6",
+        "1"
+      ],
+      [
+        "6",
+        "1"
+      ],
+      [
+        "6",
+        "1"
+      ]
+    ],
+    "program_slots": 524288,
+    "hint_lists": 48052,
+    "carry": {
+      "merged": 4,
+      "pending_per_segment": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        3
+      ],
+      "forwarded": 52
+    }
+  },
+  "direct": {
+    "aheadstream": {
+      "cold_s": 7.273043246008456,
+      "warm": {
+        "leaf_s": 3.3539730979973683,
+        "root_s": 1.2765196160034975,
+        "return_s": 4.71578895499988,
+        "verify_s": 0.03544109700305853
+      },
+      "warm_range_s": [
+        4.56145286600804,
+        4.816069731008611
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 5.963662666006712,
+          "root_s": 1.3093805800017435,
+          "return_s": 7.273043246008456,
+          "verify_s": 0.03556566000042949,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.4392693389963824,
+          "root_s": 1.2765196160034975,
+          "return_s": 4.71578895499988,
+          "verify_s": 0.035160048995749094,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.334951170007116,
+          "root_s": 1.2948494739976013,
+          "return_s": 4.6298006440047175,
+          "verify_s": 0.03483410199987702,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.485708110994892,
+          "root_s": 1.2693826160102617,
+          "return_s": 4.755090727005154,
+          "verify_s": 0.036204413991072215,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.4575636660010787,
+          "root_s": 1.358506065007532,
+          "return_s": 4.816069731008611,
+          "verify_s": 0.03560955298598856,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.3326997969998047,
+          "root_s": 1.453419388999464,
+          "return_s": 4.786119185999269,
+          "verify_s": 0.035271942004328594,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.3539730979973683,
+          "root_s": 1.2370364059897838,
+          "return_s": 4.591009503987152,
+          "verify_s": 0.03544109700305853,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.33270645000448,
+          "root_s": 1.2287464160035597,
+          "return_s": 4.56145286600804,
+          "verify_s": 0.03588269499596208,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.3976462230057223,
+          "root_s": 1.3623967510065995,
+          "return_s": 4.760042974012322,
+          "verify_s": 0.036537530992063694,
+          "before_barrier": 12,
+          "accepted": 12
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 203,
+        "dual": 0,
+        "waited": 6,
+        "recovered": 0,
+        "blocks": 35022
+      },
+      "warm_mean_lane_seconds_median": 2.9669425035,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 8,
+          "same": 101,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 18,
+          "same": 117,
+          "shared": 90
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "40c7d9fd20fcca341dec9da915a32b6be286a1a53bebb5780437de5406c6ec55",
+      "source": "b3c2321833af7f07f85d8822e511f6f832dbcaec660fe4e17865691e51e4ca41",
+      "mode": "stream",
+      "ahead": 12,
+      "events": {
+        "used": [
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "hits": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "preparation_us": [
+          450903,
+          510303,
+          504300,
+          618119,
+          505350,
+          559545,
+          456223,
+          633589,
+          473059
+        ],
+        "before_barrier": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 34.289,
+            "Execute program": 159.652,
+            "Build witness": 43.769,
+            "Commit": 365.831,
+            "Prove bus": 196.634,
+            "Prove constraints": 46.894,
+            "Keccak reduction": 93.664,
+            "PCS open": 284.792,
+            "Proof check": 33.135,
+            "Request": 1293.173,
+            "before_execution": 59.592
+          },
+          {
+            "Children": 33.266,
+            "Execute program": 150.017,
+            "Build witness": 27.759,
+            "Commit": 367.69,
+            "Prove bus": 193.391,
+            "Prove constraints": 42.956,
+            "Keccak reduction": 93.236,
+            "PCS open": 289.253,
+            "Proof check": 32.626,
+            "Request": 1264.383,
+            "before_execution": 58.047
+          },
+          {
+            "Children": 35.031,
+            "Execute program": 149.385,
+            "Build witness": 29.11,
+            "Commit": 366.156,
+            "Prove bus": 238.146,
+            "Prove constraints": 42.41,
+            "Keccak reduction": 95.637,
+            "PCS open": 260.241,
+            "Proof check": 32.637,
+            "Request": 1282.722,
+            "before_execution": 59.596
+          },
+          {
+            "Children": 34.105,
+            "Execute program": 131.911,
+            "Build witness": 26.856,
+            "Commit": 387.268,
+            "Prove bus": 194.666,
+            "Prove constraints": 42.109,
+            "Keccak reduction": 104.969,
+            "PCS open": 268.462,
+            "Proof check": 32.818,
+            "Request": 1257.441,
+            "before_execution": 59.363
+          },
+          {
+            "Children": 33.848,
+            "Execute program": 151.021,
+            "Build witness": 26.289,
+            "Commit": 381.572,
+            "Prove bus": 286.943,
+            "Prove constraints": 41.662,
+            "Keccak reduction": 96.024,
+            "PCS open": 262.16,
+            "Proof check": 32.778,
+            "Request": 1346.502,
+            "before_execution": 59.407
+          },
+          {
+            "Children": 34.568,
+            "Execute program": 125.519,
+            "Build witness": 26.957,
+            "Commit": 369.522,
+            "Prove bus": 408.614,
+            "Prove constraints": 41.929,
+            "Keccak reduction": 110.653,
+            "PCS open": 256.059,
+            "Proof check": 32.68,
+            "Request": 1441.26,
+            "before_execution": 60.347
+          },
+          {
+            "Children": 33.886,
+            "Execute program": 150.037,
+            "Build witness": 29.119,
+            "Commit": 376.909,
+            "Prove bus": 156.913,
+            "Prove constraints": 44.463,
+            "Keccak reduction": 95.819,
+            "PCS open": 270.729,
+            "Proof check": 32.385,
+            "Request": 1224.609,
+            "before_execution": 58.75
+          },
+          {
+            "Children": 33.899,
+            "Execute program": 132.413,
+            "Build witness": 28.164,
+            "Commit": 385.216,
+            "Prove bus": 162.622,
+            "Prove constraints": 43.846,
+            "Keccak reduction": 94.537,
+            "PCS open": 268.938,
+            "Proof check": 32.552,
+            "Request": 1216.642,
+            "before_execution": 58.787
+          },
+          {
+            "Children": 35.08,
+            "Execute program": 148.887,
+            "Build witness": 27.759,
+            "Commit": 393.248,
+            "Prove bus": 262.443,
+            "Prove constraints": 43.935,
+            "Keccak reduction": 95.407,
+            "PCS open": 274.236,
+            "Proof check": 33.605,
+            "Request": 1349.782,
+            "before_execution": 60.787
+          }
+        ],
+        "warm_ms": {
+          "Children": 33.899,
+          "Execute program": 149.385,
+          "Build witness": 27.759,
+          "Commit": 376.909,
+          "Prove bus": 194.666,
+          "Prove constraints": 42.41,
+          "Keccak reduction": 95.819,
+          "PCS open": 268.462,
+          "Proof check": 32.637,
+          "Request": 1264.383,
+          "before_execution": 59.363
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 846150,
+        "busy": 207815,
+        "mhz": 893496,
+        "cap": 893496
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 56353.485,
+            "busy": 64.9,
+            "mhz": 1158.698,
+            "cap": 0.778
+          },
+          {
+            "mw": 55807.687,
+            "busy": 62.845,
+            "mhz": 1216.365,
+            "cap": 0.768
+          },
+          {
+            "mw": 55782.674,
+            "busy": 64.121,
+            "mhz": 1238.74,
+            "cap": 0.763
+          },
+          {
+            "mw": 57832.871,
+            "busy": 62.501,
+            "mhz": 1271.296,
+            "cap": 0.863
+          }
+        ],
+        "root_owner": {
+          "mw": 57556.801,
+          "busy": 56.793,
+          "mhz": 1348.501,
+          "cap": 0.675
+        }
+      }
+    },
+    "serial": {
+      "cold_s": 7.584647883006255,
+      "warm": {
+        "leaf_s": 3.4466240310139256,
+        "root_s": 1.368286837998312,
+        "return_s": 4.83433568199689,
+        "verify_s": 0.03574539101100527
+      },
+      "warm_range_s": [
+        4.703651121002622,
+        4.988981572008925
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.181177537000622,
+          "root_s": 1.4034703460056335,
+          "return_s": 7.584647883006255,
+          "verify_s": 0.036404059996129945
+        },
+        {
+          "leaf_s": 3.505206857997109,
+          "root_s": 1.3291288239997812,
+          "return_s": 4.83433568199689,
+          "verify_s": 0.037007812003139406
+        },
+        {
+          "leaf_s": 3.466770628991071,
+          "root_s": 1.368286837998312,
+          "return_s": 4.835057466989383,
+          "verify_s": 0.03574539101100527
+        },
+        {
+          "leaf_s": 3.3833310619957047,
+          "root_s": 1.333053320995532,
+          "return_s": 4.716384382991237,
+          "verify_s": 0.0359054529981222
+        },
+        {
+          "leaf_s": 3.5093887629918754,
+          "root_s": 1.4144339060003404,
+          "return_s": 4.923822668992216,
+          "verify_s": 0.03506225701130461
+        },
+        {
+          "leaf_s": 3.411099004006246,
+          "root_s": 1.5778825680026785,
+          "return_s": 4.988981572008925,
+          "verify_s": 0.03480785200372338
+        },
+        {
+          "leaf_s": 3.4130100370093714,
+          "root_s": 1.2906410839932505,
+          "return_s": 4.703651121002622,
+          "verify_s": 0.03594917000737041
+        },
+        {
+          "leaf_s": 3.4466240310139256,
+          "root_s": 1.3700273369904608,
+          "return_s": 4.816651368004386,
+          "verify_s": 0.03508333100762684
+        },
+        {
+          "leaf_s": 3.562432868988253,
+          "root_s": 1.4259656150097726,
+          "return_s": 4.988398483998026,
+          "verify_s": 0.03574144499725662
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 207,
+        "dual": 0,
+        "waited": 5,
+        "recovered": 0,
+        "blocks": 35758
+      },
+      "warm_mean_lane_seconds_median": 3.063564740625,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 6,
+          "same": 85,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 6,
+          "same": 85,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "696338566370fe2b7076748632036e80819836e842606dfcfe7cc8783591d172",
+      "source": "598a018339e42844f6207bcf300c60fb832d918b3652f427b3000c4285669efd",
+      "mode": "serial",
+      "ahead": 0,
+      "events": {
+        "used": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "hits": [],
+        "preparation_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "before_barrier": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 27.304,
+            "Execute program": 144.911,
+            "Build witness": 59.673,
+            "Commit": 403.166,
+            "Prove bus": 201.985,
+            "Prove constraints": 44.794,
+            "Keccak reduction": 130.691,
+            "PCS open": 268.592,
+            "Proof check": 33.028,
+            "Request": 1387.54,
+            "before_execution": 91.361
+          },
+          {
+            "Children": 27.597,
+            "Execute program": 134.917,
+            "Build witness": 27.591,
+            "Commit": 389.906,
+            "Prove bus": 200.144,
+            "Prove constraints": 44.483,
+            "Keccak reduction": 95.141,
+            "PCS open": 290.925,
+            "Proof check": 33.301,
+            "Request": 1317.8,
+            "before_execution": 92.225
+          },
+          {
+            "Children": 26.06,
+            "Execute program": 131.673,
+            "Build witness": 28.976,
+            "Commit": 397.733,
+            "Prove bus": 254.111,
+            "Prove constraints": 44.991,
+            "Keccak reduction": 95.638,
+            "PCS open": 270.835,
+            "Proof check": 32.867,
+            "Request": 1357.075,
+            "before_execution": 90.445
+          },
+          {
+            "Children": 26.065,
+            "Execute program": 131.999,
+            "Build witness": 27.753,
+            "Commit": 400.28,
+            "Prove bus": 208.574,
+            "Prove constraints": 44.563,
+            "Keccak reduction": 99.033,
+            "PCS open": 277.211,
+            "Proof check": 33.157,
+            "Request": 1321.498,
+            "before_execution": 89.59
+          },
+          {
+            "Children": 32.039,
+            "Execute program": 132.089,
+            "Build witness": 26.819,
+            "Commit": 398.881,
+            "Prove bus": 291.014,
+            "Prove constraints": 42.993,
+            "Keccak reduction": 96.503,
+            "PCS open": 276.831,
+            "Proof check": 34.031,
+            "Request": 1403.384,
+            "before_execution": 95.229
+          },
+          {
+            "Children": 26.059,
+            "Execute program": 130.043,
+            "Build witness": 27.931,
+            "Commit": 445.998,
+            "Prove bus": 420.232,
+            "Prove constraints": 43.381,
+            "Keccak reduction": 98.075,
+            "PCS open": 270.287,
+            "Proof check": 33.117,
+            "Request": 1566.904,
+            "before_execution": 89.032
+          },
+          {
+            "Children": 26.276,
+            "Execute program": 124.884,
+            "Build witness": 26.1,
+            "Commit": 408.298,
+            "Prove bus": 159.498,
+            "Prove constraints": 44.811,
+            "Keccak reduction": 98.124,
+            "PCS open": 286.348,
+            "Proof check": 32.913,
+            "Request": 1278.721,
+            "before_execution": 88.573
+          },
+          {
+            "Children": 25.956,
+            "Execute program": 131.354,
+            "Build witness": 29.526,
+            "Commit": 464.661,
+            "Prove bus": 173.216,
+            "Prove constraints": 46.405,
+            "Keccak reduction": 98.006,
+            "PCS open": 283.228,
+            "Proof check": 32.65,
+            "Request": 1358.541,
+            "before_execution": 89.978
+          },
+          {
+            "Children": 26.166,
+            "Execute program": 132.194,
+            "Build witness": 28.993,
+            "Commit": 409.508,
+            "Prove bus": 271.084,
+            "Prove constraints": 45.064,
+            "Keccak reduction": 98.246,
+            "PCS open": 296.262,
+            "Proof check": 33.487,
+            "Request": 1413.976,
+            "before_execution": 89.991
+          }
+        ],
+        "warm_ms": {
+          "Children": 26.065,
+          "Execute program": 131.673,
+          "Build witness": 27.753,
+          "Commit": 400.28,
+          "Prove bus": 208.574,
+          "Prove constraints": 44.563,
+          "Keccak reduction": 98.006,
+          "PCS open": 277.211,
+          "Proof check": 33.117,
+          "Request": 1357.075,
+          "before_execution": 89.978
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 869739,
+        "busy": 207599,
+        "mhz": 907384,
+        "cap": 907384
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 56962.408,
+            "busy": 66.901,
+            "mhz": 1120.77,
+            "cap": 0.747
+          },
+          {
+            "mw": 57045.994,
+            "busy": 64.155,
+            "mhz": 1188.384,
+            "cap": 0.743
+          },
+          {
+            "mw": 55981.584,
+            "busy": 62.986,
+            "mhz": 1215.0,
+            "cap": 0.767
+          },
+          {
+            "mw": 59655.092,
+            "busy": 66.869,
+            "mhz": 1249.956,
+            "cap": 0.875
+          }
+        ],
+        "root_owner": {
+          "mw": 58046.228,
+          "busy": 56.811,
+          "mhz": 1305.089,
+          "cap": 0.645
+        }
+      }
+    },
+    "aheadwitness": {
+      "cold_s": 7.679178801001399,
+      "warm": {
+        "leaf_s": 3.552087563002715,
+        "root_s": 1.3780196470033843,
+        "return_s": 4.957321806999971,
+        "verify_s": 0.03523794100328814
+      },
+      "warm_range_s": [
+        4.898069229995599,
+        5.108975148003083
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.296447392000118,
+          "root_s": 1.3827314090012806,
+          "return_s": 7.679178801001399,
+          "verify_s": 0.03604896400065627,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.6641155410034116,
+          "root_s": 1.3349851879902417,
+          "return_s": 4.999100728993653,
+          "verify_s": 0.03523794100328814,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.552087563002715,
+          "root_s": 1.3780196470033843,
+          "return_s": 4.930107210006099,
+          "verify_s": 0.03562322100333404,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.529533431996242,
+          "root_s": 1.4049904739949852,
+          "return_s": 4.934523905991227,
+          "verify_s": 0.035219712008256465,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.5642141610005638,
+          "root_s": 1.4665073289943393,
+          "return_s": 5.030721489994903,
+          "verify_s": 0.03518743500171695,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.545138774003135,
+          "root_s": 1.5638363739999477,
+          "return_s": 5.108975148003083,
+          "verify_s": 0.03536314699158538,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.5493361950066173,
+          "root_s": 1.3487330349889817,
+          "return_s": 4.898069229995599,
+          "verify_s": 0.0350077730108751,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.6183472980046645,
+          "root_s": 1.3389745089953067,
+          "return_s": 4.957321806999971,
+          "verify_s": 0.03664058599679265,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.673037320986623,
+          "root_s": 1.4556814030074747,
+          "return_s": 5.128718723994098,
+          "verify_s": 0.03660295999725349,
+          "before_barrier": 12,
+          "accepted": 12
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 207,
+        "dual": 0,
+        "waited": 3,
+        "recovered": 0,
+        "blocks": 35878
+      },
+      "warm_mean_lane_seconds_median": 3.111636475,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 8,
+          "same": 101,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "e41fa08099eb60a89a1724a00974e155e4d0f7a54bd3d51a57d02b78b4ca971d",
+      "source": "bf8d34bac7c63fcd2a22d31dab0366bc0d774fc87c700618131ad33cdb4128c8",
+      "mode": "witness",
+      "ahead": 12,
+      "events": {
+        "used": [
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "hits": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "preparation_us": [
+          446174,
+          442804,
+          454412,
+          479628,
+          429931,
+          434191,
+          472813,
+          476834,
+          394435
+        ],
+        "before_barrier": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 30.317,
+            "Execute program": 141.791,
+            "Build witness": 57.016,
+            "Commit": 422.073,
+            "Prove bus": 207.974,
+            "Prove constraints": 46.757,
+            "Keccak reduction": 98.382,
+            "PCS open": 276.932,
+            "Proof check": 33.146,
+            "Request": 1365.842,
+            "before_execution": 72.281
+          },
+          {
+            "Children": 29.863,
+            "Execute program": 134.427,
+            "Build witness": 26.953,
+            "Commit": 407.433,
+            "Prove bus": 204.329,
+            "Prove constraints": 44.656,
+            "Keccak reduction": 99.286,
+            "PCS open": 292.908,
+            "Proof check": 32.943,
+            "Request": 1322.497,
+            "before_execution": 70.474
+          },
+          {
+            "Children": 29.679,
+            "Execute program": 125.272,
+            "Build witness": 27.464,
+            "Commit": 429.946,
+            "Prove bus": 243.628,
+            "Prove constraints": 44.301,
+            "Keccak reduction": 98.619,
+            "PCS open": 283.449,
+            "Proof check": 32.64,
+            "Request": 1365.799,
+            "before_execution": 71.406
+          },
+          {
+            "Children": 29.935,
+            "Execute program": 150.941,
+            "Build witness": 32.464,
+            "Commit": 410.757,
+            "Prove bus": 226.586,
+            "Prove constraints": 47.991,
+            "Keccak reduction": 98.719,
+            "PCS open": 307.244,
+            "Proof check": 33.177,
+            "Request": 1393.086,
+            "before_execution": 75.3
+          },
+          {
+            "Children": 30.075,
+            "Execute program": 148.549,
+            "Build witness": 27.297,
+            "Commit": 422.18,
+            "Prove bus": 305.917,
+            "Prove constraints": 45.634,
+            "Keccak reduction": 98.688,
+            "PCS open": 293.418,
+            "Proof check": 32.499,
+            "Request": 1454.506,
+            "before_execution": 71.187
+          },
+          {
+            "Children": 30.349,
+            "Execute program": 134.762,
+            "Build witness": 27.773,
+            "Commit": 425.491,
+            "Prove bus": 419.444,
+            "Prove constraints": 45.232,
+            "Keccak reduction": 103.793,
+            "PCS open": 282.861,
+            "Proof check": 31.958,
+            "Request": 1551.656,
+            "before_execution": 71.444
+          },
+          {
+            "Children": 30.501,
+            "Execute program": 127.411,
+            "Build witness": 25.453,
+            "Commit": 427.87,
+            "Prove bus": 168.718,
+            "Prove constraints": 45.414,
+            "Keccak reduction": 114.217,
+            "PCS open": 311.922,
+            "Proof check": 33.889,
+            "Request": 1336.128,
+            "before_execution": 71.957
+          },
+          {
+            "Children": 29.975,
+            "Execute program": 134.2,
+            "Build witness": 29.212,
+            "Commit": 431.283,
+            "Prove bus": 168.655,
+            "Prove constraints": 47.17,
+            "Keccak reduction": 100.653,
+            "PCS open": 301.776,
+            "Proof check": 33.788,
+            "Request": 1326.806,
+            "before_execution": 71.263
+          },
+          {
+            "Children": 30.517,
+            "Execute program": 124.996,
+            "Build witness": 27.095,
+            "Commit": 442.171,
+            "Prove bus": 275.296,
+            "Prove constraints": 47.157,
+            "Keccak reduction": 104.917,
+            "PCS open": 305.48,
+            "Proof check": 34.806,
+            "Request": 1443.429,
+            "before_execution": 72.185
+          }
+        ],
+        "warm_ms": {
+          "Children": 29.975,
+          "Execute program": 134.427,
+          "Build witness": 27.464,
+          "Commit": 425.491,
+          "Prove bus": 226.586,
+          "Prove constraints": 45.414,
+          "Keccak reduction": 99.286,
+          "PCS open": 293.418,
+          "Proof check": 32.943,
+          "Request": 1365.799,
+          "before_execution": 71.406
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 840946,
+        "busy": 206394,
+        "mhz": 827577,
+        "cap": 827577
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 57605.594,
+            "busy": 66.954,
+            "mhz": 1081.23,
+            "cap": 0.703
+          },
+          {
+            "mw": 57391.187,
+            "busy": 65.598,
+            "mhz": 1085.168,
+            "cap": 0.773
+          },
+          {
+            "mw": 56458.258,
+            "busy": 64.797,
+            "mhz": 1167.4,
+            "cap": 0.694
+          },
+          {
+            "mw": 59405.996,
+            "busy": 67.363,
+            "mhz": 1150.751,
+            "cap": 0.882
+          }
+        ],
+        "root_owner": {
+          "mw": 59281.648,
+          "busy": 61.785,
+          "mhz": 1188.92,
+          "cap": 0.773
+        }
+      }
+    },
+    "aheadserial": {
+      "cold_s": 7.731217805005144,
+      "warm": {
+        "leaf_s": 3.654271040999447,
+        "root_s": 1.4740289999899687,
+        "return_s": 5.149001479992876,
+        "verify_s": 0.03540211799554527
+      },
+      "warm_range_s": [
+        4.993921865010634,
+        5.321184820000781
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.238339406001614,
+          "root_s": 1.49287839900353,
+          "return_s": 7.731217805005144,
+          "verify_s": 0.03558897599577904,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.5895866160135483,
+          "root_s": 1.4043352489970857,
+          "return_s": 4.993921865010634,
+          "verify_s": 0.0350431779952487,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.560200931999134,
+          "root_s": 1.48225853999611,
+          "return_s": 5.042459471995244,
+          "verify_s": 0.03656692600634415,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.674972480002907,
+          "root_s": 1.4740289999899687,
+          "return_s": 5.149001479992876,
+          "verify_s": 0.03607700600696262,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.7447256580053363,
+          "root_s": 1.5453006379975704,
+          "return_s": 5.290026296002907,
+          "verify_s": 0.03514588599500712,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.654271040999447,
+          "root_s": 1.6669137790013338,
+          "return_s": 5.321184820000781,
+          "verify_s": 0.03630815500218887,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.571725322995917,
+          "root_s": 1.4342307629995048,
+          "return_s": 5.005956085995422,
+          "verify_s": 0.03540211799554527,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.780084022000665,
+          "root_s": 1.4434703639999498,
+          "return_s": 5.223554386000615,
+          "verify_s": 0.03529671599972062,
+          "before_barrier": 12,
+          "accepted": 12
+        },
+        {
+          "leaf_s": 3.8172556460049236,
+          "root_s": 1.4974988999892958,
+          "return_s": 5.314754545994219,
+          "verify_s": 0.03773881601227913,
+          "before_barrier": 12,
+          "accepted": 12
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 207,
+        "dual": 0,
+        "waited": 0,
+        "recovered": 0,
+        "blocks": 36018
+      },
+      "warm_mean_lane_seconds_median": 3.20308232625,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "cdf965ea55ae33075990ef20d3dc77656bd5080ea73c5c1dbc8e94818d20b7bc",
+      "source": "4eee832c5cebf132d5a5a7f91cdf397c7604049d9e5d2d52c1f7c0147f725851",
+      "mode": "serial",
+      "ahead": 12,
+      "events": {
+        "used": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "hits": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ],
+        "preparation_us": [
+          382811,
+          380783,
+          379902,
+          422823,
+          377020,
+          347114,
+          378809,
+          418543,
+          401422
+        ],
+        "before_barrier": [
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12,
+          12
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 26.245,
+            "Execute program": 158.408,
+            "Build witness": 58.557,
+            "Commit": 443.605,
+            "Prove bus": 214.498,
+            "Prove constraints": 69.879,
+            "Keccak reduction": 99.441,
+            "PCS open": 299.002,
+            "Proof check": 32.742,
+            "Request": 1476.532,
+            "before_execution": 90.915
+          },
+          {
+            "Children": 25.891,
+            "Execute program": 135.051,
+            "Build witness": 29.287,
+            "Commit": 435.105,
+            "Prove bus": 212.034,
+            "Prove constraints": 46.74,
+            "Keccak reduction": 102.301,
+            "PCS open": 300.34,
+            "Proof check": 32.105,
+            "Request": 1392.553,
+            "before_execution": 90.353
+          },
+          {
+            "Children": 27.009,
+            "Execute program": 125.501,
+            "Build witness": 27.021,
+            "Commit": 478.479,
+            "Prove bus": 258.747,
+            "Prove constraints": 47.256,
+            "Keccak reduction": 101.363,
+            "PCS open": 297.787,
+            "Proof check": 32.766,
+            "Request": 1467.665,
+            "before_execution": 89.303
+          },
+          {
+            "Children": 26.427,
+            "Execute program": 133.645,
+            "Build witness": 29.873,
+            "Commit": 484.7,
+            "Prove bus": 224.663,
+            "Prove constraints": 47.042,
+            "Keccak reduction": 103.088,
+            "PCS open": 308.469,
+            "Proof check": 32.619,
+            "Request": 1462.382,
+            "before_execution": 89.081
+          },
+          {
+            "Children": 25.832,
+            "Execute program": 136.065,
+            "Build witness": 29.344,
+            "Commit": 455.942,
+            "Prove bus": 322.451,
+            "Prove constraints": 46.794,
+            "Keccak reduction": 101.857,
+            "PCS open": 309.15,
+            "Proof check": 32.858,
+            "Request": 1533.011,
+            "before_execution": 89.71
+          },
+          {
+            "Children": 26.165,
+            "Execute program": 124.41,
+            "Build witness": 27.591,
+            "Commit": 457.62,
+            "Prove bus": 439.808,
+            "Prove constraints": 46.23,
+            "Keccak reduction": 103.878,
+            "PCS open": 324.633,
+            "Proof check": 33.93,
+            "Request": 1654.785,
+            "before_execution": 87.686
+          },
+          {
+            "Children": 26.375,
+            "Execute program": 125.616,
+            "Build witness": 28.064,
+            "Commit": 495.032,
+            "Prove bus": 175.041,
+            "Prove constraints": 47.892,
+            "Keccak reduction": 103.142,
+            "PCS open": 316.839,
+            "Proof check": 32.822,
+            "Request": 1422.29,
+            "before_execution": 88.328
+          },
+          {
+            "Children": 25.435,
+            "Execute program": 152.783,
+            "Build witness": 27.15,
+            "Commit": 478.996,
+            "Prove bus": 173.376,
+            "Prove constraints": 47.744,
+            "Keccak reduction": 104.266,
+            "PCS open": 315.054,
+            "Proof check": 34.241,
+            "Request": 1431.268,
+            "before_execution": 87.867
+          },
+          {
+            "Children": 26.158,
+            "Execute program": 149.03,
+            "Build witness": 25.914,
+            "Commit": 450.219,
+            "Prove bus": 260.534,
+            "Prove constraints": 46.908,
+            "Keccak reduction": 101.94,
+            "PCS open": 316.173,
+            "Proof check": 35.254,
+            "Request": 1485.016,
+            "before_execution": 89.833
+          }
+        ],
+        "warm_ms": {
+          "Children": 26.165,
+          "Execute program": 133.645,
+          "Build witness": 28.064,
+          "Commit": 478.479,
+          "Prove bus": 224.663,
+          "Prove constraints": 47.042,
+          "Keccak reduction": 103.088,
+          "PCS open": 309.15,
+          "Proof check": 32.822,
+          "Request": 1462.382,
+          "before_execution": 89.081
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 637547,
+        "busy": 207239,
+        "mhz": 911544,
+        "cap": 911544
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 57349.389,
+            "busy": 67.194,
+            "mhz": 966.896,
+            "cap": 0.733
+          },
+          {
+            "mw": 58133.402,
+            "busy": 67.013,
+            "mhz": 1052.784,
+            "cap": 0.732
+          },
+          {
+            "mw": 56235.463,
+            "busy": 64.293,
+            "mhz": 1133.816,
+            "cap": 0.736
+          },
+          {
+            "mw": 60665.689,
+            "busy": 67.675,
+            "mhz": 1167.202,
+            "cap": 0.836
+          }
+        ],
+        "root_owner": {
+          "mw": 59259.232,
+          "busy": 63.292,
+          "mhz": 1148.923,
+          "cap": 0.653
+        }
+      }
+    },
+    "stream": {
+      "cold_s": 7.896951292001177,
+      "warm": {
+        "leaf_s": 3.714215881002019,
+        "root_s": 1.4096533260017168,
+        "return_s": 5.140227866009809,
+        "verify_s": 0.035327399004017934
+      },
+      "warm_range_s": [
+        5.035402323992457,
+        5.329652721004095
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.454207702990971,
+          "root_s": 1.442743589010206,
+          "return_s": 7.896951292001177,
+          "verify_s": 0.03560183099762071
+        },
+        {
+          "leaf_s": 3.8186159239994595,
+          "root_s": 1.417640323008527,
+          "return_s": 5.2362562470079865,
+          "verify_s": 0.03612683099345304
+        },
+        {
+          "leaf_s": 3.7335418580041733,
+          "root_s": 1.4066860080056358,
+          "return_s": 5.140227866009809,
+          "verify_s": 0.035207061999244615
+        },
+        {
+          "leaf_s": 3.654189975000918,
+          "root_s": 1.3812123489915393,
+          "return_s": 5.035402323992457,
+          "verify_s": 0.03570357299759053
+        },
+        {
+          "leaf_s": 3.626844903003075,
+          "root_s": 1.4824442499957513,
+          "return_s": 5.1092891529988265,
+          "verify_s": 0.035236964002251625
+        },
+        {
+          "leaf_s": 3.714215881002019,
+          "root_s": 1.6154368400020758,
+          "return_s": 5.329652721004095,
+          "verify_s": 0.035241289995610714
+        },
+        {
+          "leaf_s": 3.79765022500942,
+          "root_s": 1.3970191899861675,
+          "return_s": 5.194669414995587,
+          "verify_s": 0.03623181700822897
+        },
+        {
+          "leaf_s": 3.6744643290003296,
+          "root_s": 1.4096533260017168,
+          "return_s": 5.084117655002046,
+          "verify_s": 0.035327399004017934
+        },
+        {
+          "leaf_s": 3.7430966179963434,
+          "root_s": 1.5389398970000912,
+          "return_s": 5.282036514996435,
+          "verify_s": 0.03908716001024004
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 204,
+        "dual": 0,
+        "waited": 0,
+        "recovered": 0,
+        "blocks": 35496
+      },
+      "warm_mean_lane_seconds_median": 3.27699072,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 9,
+          "same": 101,
+          "shared": 88
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "ada3ec3dfdf0f8104c8c0481855e5d036e5044a03c152751ca6c01c23ecdd6dd",
+      "source": "0331497979eab34287c58c4a188c5e22f79b33204527ebd04e9db701a863b285",
+      "mode": "stream",
+      "ahead": 0,
+      "events": {
+        "used": [
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "hits": [],
+        "preparation_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "before_barrier": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 46.09,
+            "Execute program": 134.504,
+            "Build witness": 54.706,
+            "Commit": 452.386,
+            "Prove bus": 241.443,
+            "Prove constraints": 46.438,
+            "Keccak reduction": 100.884,
+            "PCS open": 283.722,
+            "Proof check": 32.229,
+            "Request": 1426.74,
+            "before_execution": 71.337
+          },
+          {
+            "Children": 45.737,
+            "Execute program": 153.328,
+            "Build witness": 29.266,
+            "Commit": 428.032,
+            "Prove bus": 212.554,
+            "Prove constraints": 47.422,
+            "Keccak reduction": 104.521,
+            "PCS open": 316.466,
+            "Proof check": 33.294,
+            "Request": 1406.418,
+            "before_execution": 71.825
+          },
+          {
+            "Children": 44.269,
+            "Execute program": 137.672,
+            "Build witness": 26.704,
+            "Commit": 435.373,
+            "Prove bus": 244.239,
+            "Prove constraints": 46.869,
+            "Keccak reduction": 103.888,
+            "PCS open": 288.424,
+            "Proof check": 32.644,
+            "Request": 1395.743,
+            "before_execution": 70.674
+          },
+          {
+            "Children": 45.375,
+            "Execute program": 124.455,
+            "Build witness": 27.403,
+            "Commit": 434.185,
+            "Prove bus": 215.365,
+            "Prove constraints": 46.971,
+            "Keccak reduction": 99.912,
+            "PCS open": 306.405,
+            "Proof check": 33.606,
+            "Request": 1369.891,
+            "before_execution": 71.769
+          },
+          {
+            "Children": 43.9,
+            "Execute program": 125.929,
+            "Build witness": 25.885,
+            "Commit": 447.378,
+            "Prove bus": 309.02,
+            "Prove constraints": 46.315,
+            "Keccak reduction": 102.2,
+            "PCS open": 303.717,
+            "Proof check": 32.129,
+            "Request": 1471.225,
+            "before_execution": 69.719
+          },
+          {
+            "Children": 45.924,
+            "Execute program": 127.428,
+            "Build witness": 26.227,
+            "Commit": 449.944,
+            "Prove bus": 431.229,
+            "Prove constraints": 46.108,
+            "Keccak reduction": 102.706,
+            "PCS open": 306.906,
+            "Proof check": 32.704,
+            "Request": 1603.788,
+            "before_execution": 71.813
+          },
+          {
+            "Children": 45.322,
+            "Execute program": 129.306,
+            "Build witness": 25.87,
+            "Commit": 460.396,
+            "Prove bus": 174.315,
+            "Prove constraints": 47.809,
+            "Keccak reduction": 103.775,
+            "PCS open": 317.133,
+            "Proof check": 35.262,
+            "Request": 1385.962,
+            "before_execution": 82.916
+          },
+          {
+            "Children": 45.966,
+            "Execute program": 133.585,
+            "Build witness": 26.472,
+            "Commit": 473.23,
+            "Prove bus": 178.717,
+            "Prove constraints": 47.532,
+            "Keccak reduction": 103.532,
+            "PCS open": 321.208,
+            "Proof check": 32.375,
+            "Request": 1398.295,
+            "before_execution": 72.609
+          },
+          {
+            "Children": 46.866,
+            "Execute program": 123.739,
+            "Build witness": 28.985,
+            "Commit": 482.993,
+            "Prove bus": 286.817,
+            "Prove constraints": 48.416,
+            "Keccak reduction": 114.82,
+            "PCS open": 323.56,
+            "Proof check": 34.429,
+            "Request": 1527.159,
+            "before_execution": 73.964
+          }
+        ],
+        "warm_ms": {
+          "Children": 45.375,
+          "Execute program": 129.306,
+          "Build witness": 26.472,
+          "Commit": 447.378,
+          "Prove bus": 215.365,
+          "Prove constraints": 46.971,
+          "Keccak reduction": 103.532,
+          "PCS open": 306.906,
+          "Proof check": 32.704,
+          "Request": 1398.295,
+          "before_execution": 71.813
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 799569,
+        "busy": 205308,
+        "mhz": 884424,
+        "cap": 884424
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 58348.16,
+            "busy": 68.375,
+            "mhz": 1060.704,
+            "cap": 0.75
+          },
+          {
+            "mw": 59328.549,
+            "busy": 69.501,
+            "mhz": 1101.35,
+            "cap": 0.746
+          },
+          {
+            "mw": 55473.891,
+            "busy": 63.656,
+            "mhz": 1156.321,
+            "cap": 0.744
+          },
+          {
+            "mw": 59571.455,
+            "busy": 67.394,
+            "mhz": 1152.101,
+            "cap": 0.873
+          }
+        ],
+        "root_owner": {
+          "mw": 59534.335,
+          "busy": 59.831,
+          "mhz": 1026.841,
+          "cap": 0.781
+        }
+      }
+    },
+    "serial2": {
+      "cold_s": 7.565367617993616,
+      "warm": {
+        "leaf_s": 3.7143643829913344,
+        "root_s": 1.4625717820017599,
+        "return_s": 5.16511263200664,
+        "verify_s": 0.035772383998846635
+      },
+      "warm_range_s": [
+        5.03880433300219,
+        5.506833509993157
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.1320456849935,
+          "root_s": 1.4333219330001157,
+          "return_s": 7.565367617993616,
+          "verify_s": 0.037069181009428576
+        },
+        {
+          "leaf_s": 3.717133277998073,
+          "root_s": 1.321671055004117,
+          "return_s": 5.03880433300219,
+          "verify_s": 0.03513342600490432
+        },
+        {
+          "leaf_s": 3.6981757110042963,
+          "root_s": 1.4669369210023433,
+          "return_s": 5.16511263200664,
+          "verify_s": 0.038414096998167224
+        },
+        {
+          "leaf_s": 3.67828727500455,
+          "root_s": 1.4189536469930317,
+          "return_s": 5.097240921997582,
+          "verify_s": 0.036148526007309556
+        },
+        {
+          "leaf_s": 3.5858107209933223,
+          "root_s": 1.5884215099940775,
+          "return_s": 5.1742322309874,
+          "verify_s": 0.035271531000034884
+        },
+        {
+          "leaf_s": 3.7803606929956004,
+          "root_s": 1.726472816997557,
+          "return_s": 5.506833509993157,
+          "verify_s": 0.035772383998846635
+        },
+        {
+          "leaf_s": 3.7143643829913344,
+          "root_s": 1.4281638780084904,
+          "return_s": 5.142528260999825,
+          "verify_s": 0.03532330099551473
+        },
+        {
+          "leaf_s": 3.918537343997741,
+          "root_s": 1.4625717820017599,
+          "return_s": 5.381109125999501,
+          "verify_s": 0.036084268998820335
+        },
+        {
+          "leaf_s": 3.8054205600055866,
+          "root_s": 1.5245375439990312,
+          "return_s": 5.329958104004618,
+          "verify_s": 0.03671818600560073
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 203,
+        "dual": 0,
+        "waited": 6,
+        "recovered": 0,
+        "blocks": 35042
+      },
+      "warm_mean_lane_seconds_median": 3.23222684325,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 6,
+          "same": 85,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 6,
+          "same": 85,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "08600b47539c50dd48f46333a697be574ace4494b6cb90110037400b1251ba99",
+      "source": "134eaa1075fcd8c70964e8e9d49bdb7fef0e3a59149b25f594710fd4acdfc3b9",
+      "mode": "serial",
+      "ahead": 0,
+      "events": {
+        "used": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "hits": [],
+        "preparation_us": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "before_barrier": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 28.778,
+            "Execute program": 145.854,
+            "Build witness": 56.054,
+            "Commit": 435.766,
+            "Prove bus": 211.039,
+            "Prove constraints": 47.315,
+            "Keccak reduction": 101.069,
+            "PCS open": 281.28,
+            "Proof check": 33.191,
+            "Request": 1417.009,
+            "before_execution": 95.946
+          },
+          {
+            "Children": 26.235,
+            "Execute program": 129.031,
+            "Build witness": 25.987,
+            "Commit": 369.054,
+            "Prove bus": 208.849,
+            "Prove constraints": 46.746,
+            "Keccak reduction": 100.144,
+            "PCS open": 300.018,
+            "Proof check": 33.615,
+            "Request": 1310.4,
+            "before_execution": 87.889
+          },
+          {
+            "Children": 25.569,
+            "Execute program": 125.855,
+            "Build witness": 26.852,
+            "Commit": 477.36,
+            "Prove bus": 221.584,
+            "Prove constraints": 50.319,
+            "Keccak reduction": 101.03,
+            "PCS open": 322.192,
+            "Proof check": 33.91,
+            "Request": 1455.293,
+            "before_execution": 86.908
+          },
+          {
+            "Children": 26.171,
+            "Execute program": 127.885,
+            "Build witness": 29.575,
+            "Commit": 439.161,
+            "Prove bus": 224.788,
+            "Prove constraints": 46.391,
+            "Keccak reduction": 103.495,
+            "PCS open": 304.222,
+            "Proof check": 32.888,
+            "Request": 1407.226,
+            "before_execution": 89.687
+          },
+          {
+            "Children": 26.589,
+            "Execute program": 135.766,
+            "Build witness": 27.662,
+            "Commit": 494.168,
+            "Prove bus": 313.536,
+            "Prove constraints": 46.54,
+            "Keccak reduction": 111.622,
+            "PCS open": 313.685,
+            "Proof check": 33.138,
+            "Request": 1576.826,
+            "before_execution": 91.79
+          },
+          {
+            "Children": 32.407,
+            "Execute program": 147.78,
+            "Build witness": 26.785,
+            "Commit": 454.976,
+            "Prove bus": 432.653,
+            "Prove constraints": 45.937,
+            "Keccak reduction": 131.801,
+            "PCS open": 337.434,
+            "Proof check": 33.133,
+            "Request": 1714.553,
+            "before_execution": 95.055
+          },
+          {
+            "Children": 27.271,
+            "Execute program": 133.83,
+            "Build witness": 29.37,
+            "Commit": 461.508,
+            "Prove bus": 174.742,
+            "Prove constraints": 48.645,
+            "Keccak reduction": 103.103,
+            "PCS open": 328.844,
+            "Proof check": 33.392,
+            "Request": 1416.194,
+            "before_execution": 92.737
+          },
+          {
+            "Children": 26.454,
+            "Execute program": 133.083,
+            "Build witness": 28.914,
+            "Commit": 466.792,
+            "Prove bus": 174.929,
+            "Prove constraints": 49.137,
+            "Keccak reduction": 114.55,
+            "PCS open": 350.385,
+            "Proof check": 33.511,
+            "Request": 1451.177,
+            "before_execution": 90.27
+          },
+          {
+            "Children": 26.391,
+            "Execute program": 133.766,
+            "Build witness": 29.075,
+            "Commit": 459.58,
+            "Prove bus": 284.358,
+            "Prove constraints": 48.118,
+            "Keccak reduction": 103.395,
+            "PCS open": 319.383,
+            "Proof check": 34.13,
+            "Request": 1512.983,
+            "before_execution": 91.745
+          }
+        ],
+        "warm_ms": {
+          "Children": 26.454,
+          "Execute program": 133.083,
+          "Build witness": 27.662,
+          "Commit": 461.508,
+          "Prove bus": 221.584,
+          "Prove constraints": 46.746,
+          "Keccak reduction": 103.495,
+          "PCS open": 322.192,
+          "Proof check": 33.392,
+          "Request": 1451.177,
+          "before_execution": 90.27
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 917057,
+        "busy": 206505,
+        "mhz": 910593,
+        "cap": 910593
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 57547.019,
+            "busy": 68.501,
+            "mhz": 945.587,
+            "cap": 0.731
+          },
+          {
+            "mw": 58006.563,
+            "busy": 69.459,
+            "mhz": 1007.154,
+            "cap": 0.721
+          },
+          {
+            "mw": 55897.726,
+            "busy": 62.72,
+            "mhz": 1161.879,
+            "cap": 0.723
+          },
+          {
+            "mw": 60173.145,
+            "busy": 66.547,
+            "mhz": 1151.851,
+            "cap": 0.835
+          }
+        ],
+        "root_owner": {
+          "mw": 60193.611,
+          "busy": 58.384,
+          "mhz": 1199.693,
+          "cap": 0.678
+        }
+      }
+    },
+    "aheadstream15": {
+      "cold_s": 7.649311084009241,
+      "warm": {
+        "leaf_s": 3.6613487870054087,
+        "root_s": 1.3262543180026114,
+        "return_s": 5.03694346199336,
+        "verify_s": 0.035328034005942754
+      },
+      "warm_range_s": [
+        4.886717222005245,
+        5.180239573994186
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.2389202210033545,
+          "root_s": 1.4103908630058868,
+          "return_s": 7.649311084009241,
+          "verify_s": 0.03607566899154335,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.6606955530005507,
+          "root_s": 1.2916744809917873,
+          "return_s": 4.952370033992338,
+          "verify_s": 0.03489443899889011,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.666614557005232,
+          "root_s": 1.448480588995153,
+          "return_s": 5.115095146000385,
+          "verify_s": 0.03587061900179833,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.7106891439907486,
+          "root_s": 1.3262543180026114,
+          "return_s": 5.03694346199336,
+          "verify_s": 0.03673786700528581,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.731285185989691,
+          "root_s": 1.4489543880044948,
+          "return_s": 5.180239573994186,
+          "verify_s": 0.03515331099333707,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.5945895850018132,
+          "root_s": 1.539734074001899,
+          "return_s": 5.134323659003712,
+          "verify_s": 0.035709866002434865,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.601656340993941,
+          "root_s": 1.2850608810113044,
+          "return_s": 4.886717222005245,
+          "verify_s": 0.03521772800013423,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.6613487870054087,
+          "root_s": 1.3039096919965232,
+          "return_s": 4.965258479001932,
+          "verify_s": 0.035328034005942754,
+          "before_barrier": 15,
+          "accepted": 15
+        },
+        {
+          "leaf_s": 3.7922693629952846,
+          "root_s": 1.4218889790063258,
+          "return_s": 5.21415834200161,
+          "verify_s": 0.03651891999470536,
+          "before_barrier": 15,
+          "accepted": 15
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 203,
+        "dual": 0,
+        "waited": 0,
+        "recovered": 0,
+        "blocks": 35322
+      },
+      "warm_mean_lane_seconds_median": 3.08292936625,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 6,
+          "same": 85,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 18,
+          "same": 117,
+          "shared": 90
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "0f11e592f86c0a3392292ef1b8b553fa7e7d76a55d5ffa18c5d7439ca063cd88",
+      "source": "1a63120350acbe2992d2209de8d48f4d0bd8929ae40364b5206f8d605edb0aeb",
+      "mode": "stream",
+      "ahead": 15,
+      "events": {
+        "used": [
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ],
+          [
+            16,
+            16
+          ]
+        ],
+        "hits": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ],
+        "preparation_us": [
+          533514,
+          774160,
+          530566,
+          626996,
+          554618,
+          617246,
+          634846,
+          626538,
+          650566
+        ],
+        "before_barrier": [
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15,
+          15
+        ]
+      },
+      "phases": {
+        "ms": [
+          {
+            "Children": 31.519,
+            "Execute program": 143.2,
+            "Build witness": 56.596,
+            "Commit": 413.88,
+            "Prove bus": 207.723,
+            "Prove constraints": 45.102,
+            "Keccak reduction": 130.092,
+            "PCS open": 298.601,
+            "Proof check": 33.756,
+            "Request": 1393.802,
+            "before_execution": 56.225
+          },
+          {
+            "Children": 31.645,
+            "Execute program": 126.577,
+            "Build witness": 26.497,
+            "Commit": 404.284,
+            "Prove bus": 201.403,
+            "Prove constraints": 44.839,
+            "Keccak reduction": 95.823,
+            "PCS open": 281.994,
+            "Proof check": 32.932,
+            "Request": 1279.767,
+            "before_execution": 56.338
+          },
+          {
+            "Children": 31.147,
+            "Execute program": 149.217,
+            "Build witness": 29.69,
+            "Commit": 480.537,
+            "Prove bus": 255.915,
+            "Prove constraints": 45.406,
+            "Keccak reduction": 100.594,
+            "PCS open": 276.534,
+            "Proof check": 33.415,
+            "Request": 1436.376,
+            "before_execution": 55.609
+          },
+          {
+            "Children": 31.832,
+            "Execute program": 131.201,
+            "Build witness": 26.717,
+            "Commit": 410.872,
+            "Prove bus": 213.881,
+            "Prove constraints": 44.782,
+            "Keccak reduction": 99.106,
+            "PCS open": 287.333,
+            "Proof check": 33.851,
+            "Request": 1314.199,
+            "before_execution": 57.153
+          },
+          {
+            "Children": 31.05,
+            "Execute program": 124.991,
+            "Build witness": 31.65,
+            "Commit": 427.558,
+            "Prove bus": 325.708,
+            "Prove constraints": 43.945,
+            "Keccak reduction": 98.801,
+            "PCS open": 287.586,
+            "Proof check": 32.74,
+            "Request": 1437.011,
+            "before_execution": 55.173
+          },
+          {
+            "Children": 31.445,
+            "Execute program": 131.889,
+            "Build witness": 27.282,
+            "Commit": 414.935,
+            "Prove bus": 427.341,
+            "Prove constraints": 44.451,
+            "Keccak reduction": 103.702,
+            "PCS open": 280.132,
+            "Proof check": 32.925,
+            "Request": 1527.607,
+            "before_execution": 56.359
+          },
+          {
+            "Children": 31.829,
+            "Execute program": 124.656,
+            "Build witness": 27.671,
+            "Commit": 418.827,
+            "Prove bus": 167.624,
+            "Prove constraints": 46.233,
+            "Keccak reduction": 99.976,
+            "PCS open": 289.945,
+            "Proof check": 32.569,
+            "Request": 1272.984,
+            "before_execution": 56.299
+          },
+          {
+            "Children": 30.221,
+            "Execute program": 134.869,
+            "Build witness": 28.107,
+            "Commit": 423.955,
+            "Prove bus": 168.45,
+            "Prove constraints": 46.215,
+            "Keccak reduction": 100.805,
+            "PCS open": 292.747,
+            "Proof check": 32.738,
+            "Request": 1291.942,
+            "before_execution": 54.79
+          },
+          {
+            "Children": 31.092,
+            "Execute program": 129.3,
+            "Build witness": 28.058,
+            "Commit": 433.683,
+            "Prove bus": 278.268,
+            "Prove constraints": 46.11,
+            "Keccak reduction": 100.651,
+            "PCS open": 293.113,
+            "Proof check": 33.453,
+            "Request": 1409.094,
+            "before_execution": 57.268
+          }
+        ],
+        "warm_ms": {
+          "Children": 31.445,
+          "Execute program": 131.201,
+          "Build witness": 27.671,
+          "Commit": 418.827,
+          "Prove bus": 213.881,
+          "Prove constraints": 44.839,
+          "Keccak reduction": 99.976,
+          "PCS open": 287.333,
+          "Proof check": 32.925,
+          "Request": 1314.199,
+          "before_execution": 56.299
+        }
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "max_sample_gap_us": {
+        "mw": 806682,
+        "busy": 206059,
+        "mhz": 898171,
+        "cap": 898171
+      },
+      "warm_devices": {
+        "leaf": [
+          {
+            "mw": 58891.994,
+            "busy": 69.426,
+            "mhz": 1048.704,
+            "cap": 0.728
+          },
+          {
+            "mw": 57073.931,
+            "busy": 66.736,
+            "mhz": 1105.945,
+            "cap": 0.74
+          },
+          {
+            "mw": 55463.651,
+            "busy": 62.464,
+            "mhz": 1161.25,
+            "cap": 0.65
+          },
+          {
+            "mw": 58755.139,
+            "busy": 62.809,
+            "mhz": 1280.789,
+            "cap": 0.826
+          }
+        ],
+        "root_owner": {
+          "mw": 59511.89,
+          "busy": 59.28,
+          "mhz": 1117.777,
+          "cap": 0.826
+        }
+      }
+    }
+  },
+  "smoke": "0d8c85e7757c08c3ac8e5f5622f89618d7618520b9801fb21e84675f181a4e3e",
+  "faults": "eef56fc860c54b25c0350a7b449f3719a89254e4b524957edbb6575a906cce49",
+  "recovery": "f59f33bb162155e40f5e39af666eed364ef94b3343aa45d3676bd1f0af65ed67"
+}

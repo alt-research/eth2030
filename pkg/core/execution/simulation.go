@@ -23,6 +23,23 @@ type messageOptions struct {
 	overrides  EVMOverrides
 }
 
+// chargeCalldata keeps the transition's regular EIP-7706 accounting for
+// imports and validating simulations. A read-only RPC must depend only on
+// committed fields: Engine may reconstruct excess gas that a cold RLP read
+// of the very same block omits. Even on a committed-fee network, the zero
+// fee call policy waives the monetary surcharge, never intrinsic gas or value.
+func (o messageOptions) chargeCalldata(msg *config.Message) bool {
+	if !o.simulation || o.validation {
+		return true
+	}
+	if !types.EIP7706HashFields {
+		return false
+	}
+	return (msg.GasPrice != nil && msg.GasPrice.Sign() != 0) ||
+		(msg.GasFeeCap != nil && msg.GasFeeCap.Sign() != 0) ||
+		(msg.GasTipCap != nil && msg.GasTipCap.Sign() != 0)
+}
+
 // EVMOverrides carries context changes supplied by RPC simulations. The active
 // fork's original precompile set still defines transaction warming.
 type EVMOverrides struct {

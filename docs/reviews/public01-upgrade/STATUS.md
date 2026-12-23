@@ -11,3 +11,7 @@ The [maintenance guide](../../operations/public01-el-upgrade.en.md) selects EL c
 - The retained RPC data for public-01 block 16127 contained 16 receipts and a reported size of 792 bytes. Reconstructing the block locally matched its hash, all transaction IDs, 16 claims and the dependency commitment. The EL encoded size was 3,249 bytes. The offline replay supplied no proof bytes.
 
 No live node, gateway or T4 configuration changed. Remote administrative access, clean maintenance stop, approved binary and history digests, finality advances, gateway policy and a new finalized batch remain operator checks.
+
+## Dora operator handoff
+
+The [Dora upgrade guide](../../operations/public01-dora-upgrade.en.md) pins the merged `eth2030` tree `e537af0e` and both client submodules. The five Bash blocks passed syntax checks. Dora's configuration reader loaded the generated YAML with both client pairs, the private listener and isolated SQLite and Pebble paths. Mocked upstream responses exercised the identity and proof comparisons. Changing one downloaded byte caused rejection. Live systemd deployment, same-slot checks against both Lighthouse nodes and public route acceptance remain pending.

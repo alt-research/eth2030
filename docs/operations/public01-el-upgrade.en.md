@@ -1,5 +1,7 @@
 # Upgrade the two public-01 execution clients
 
+For the explorer, use the [Dora upgrade guide for a running public-01 network](public01-dora-upgrade.en.md). Dora can be staged independently while the chain stays online.
+
 This maintenance procedure is for the existing Linux amd64 network. It keeps the original RC3 source checkout, checksummed binaries, genesis, GPU services, tenant plan, validator assignments and sender vault. Both EL services switch together during a controlled stop. Budget for missed slots while the services are down.
 
 Use the [operator script](rc3-operator.sh) and [read-only checker](check_public01.py) from the same reviewed operations revision as this guide. Save both under `/srv/p0/operator` alongside the existing operator files. Keep a copy of the previous script outside the release and data directories. Do not run the commissioning or rehearsal commands.

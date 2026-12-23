@@ -1,5 +1,7 @@
 # Deploy Public8288 RC3 on a four-T4 host
 
+For the explorer, use the [Dora upgrade guide for a running public-01 network](public01-dora-upgrade.en.md). Dora can be staged independently while the chain stays online.
+
 **Existing public-01 operators** should follow the [EL and gateway upgrade](public01-el-upgrade.en.md) for the Explorer fixes. Keep the original RC3 checkout and release files.
 
 **Use the [RC3 operator guide](public8288-rc3-operator.en.md) for a persistent network.** Provision new hosts with Sections 1–4. For a running network, keep the existing deployment in place. Section 5 is a finite qualification workload. It shuts down the ELs, BNs and VCs on exit. The persistent deployment uses the same pinned binaries and two paired GPU lanes. It has its own genesis, funding, signing history and service lifecycle.

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
+import PendingStageGrid from './PendingStageGrid';
 import remaining from '@/data/remaining-work.json';
 import { EIPS } from '@/data/eips';
 import { GITHUB_URL } from '@/lib/constants';
@@ -20,34 +21,34 @@ export default function RemainingRoadmapWork({
       <p className="mt-2 text-sm text-eth-dim">
         {inventory.total} entries without a Complete label, including later proof proposals.
       </p>
-      <div className="mt-4 grid items-start gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <PendingStageGrid>
         {inventory.phases.map(({ id, name, entries }) => (
-          <details
-            key={id}
-            data-pending-phase={id}
-            data-pending-count={entries.length}
-            className="disclosure min-w-0"
-          >
-            <summary>
+          <div key={id} data-pending-phase={id} data-pending-count={entries.length} className="min-w-0">
+            <button type="button" popoverTarget={`pending-${id}`}>
               {name} <span>{entries.length}</span>
-            </summary>
-            {!entries.length && <p className="mb-3 text-eth-dim">No outstanding entries in this scope.</p>}
-            <ul>
-              {entries.map((entry) => (
-                <li key={entry.id} data-pending-entry={entry.id}>
-                  <Link
-                    className="flex min-h-11 items-center justify-between gap-3 border-t border-(--line) py-2 text-eth-teal hover:underline"
-                    href={`/eips/${entry.id}/`}
-                  >
-                    {entry.title}
-                    <span className="text-eth-dim">{roadmapStatusNames[entry.status]}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </details>
+            </button>
+            <div id={`pending-${id}`} popover="auto" role="group" aria-label={name}>
+              {entries.length ? (
+                <ul className="divide-y divide-(--line)">
+                  {entries.map((entry) => (
+                    <li key={entry.id} data-pending-entry={entry.id}>
+                      <Link
+                        className="flex min-h-11 items-center justify-between gap-3 py-2 text-eth-teal hover:underline"
+                        href={`/eips/${entry.id}/`}
+                      >
+                        {entry.title}
+                        <span className="whitespace-nowrap text-eth-dim">{roadmapStatusNames[entry.status]}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-3 text-eth-dim">No outstanding entries in this scope.</p>
+              )}
+            </div>
+          </div>
         ))}
-      </div>
+      </PendingStageGrid>
       <details className="disclosure">
         <summary>Scope and conformance reviews</summary>
         <p className="mt-2 text-sm leading-6 text-eth-dim">
@@ -83,8 +84,11 @@ export default function RemainingRoadmapWork({
                   {item.title}&nbsp;
                   <LinkArrow />
                 </a>
-                <p className="text-eth-dim">
-                  {item.state} · target {item.target}
+                <p className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 text-eth-dim">
+                  {item.state}{' '}
+                  <span>
+                    Target <code className="text-eth-text">{item.target}</code>
+                  </span>
                 </p>
               </li>
             ))}
@@ -133,8 +137,8 @@ export default function RemainingRoadmapWork({
               className="min-w-0 border border-(--line) p-4"
             >
               <summary className="cursor-pointer text-sm font-bold leading-6 text-eth-text">
-                <span className="text-sm font-normal text-eth-teal">{item.kind} · </span>
-                {item.title}
+                <span className="mono font-normal text-eth-teal">{item.kind}</span>
+                <span className="mt-1 block text-base">{item.title}</span>
                 <span className="mt-2 block text-sm font-normal leading-6 text-eth-dim">
                   {item.remaining}
                 </span>

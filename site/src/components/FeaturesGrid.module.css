@@ -21,7 +21,7 @@
 .cover a { display:flex; align-items:center; justify-content:space-between; gap:.75rem; font-size:.97rem; line-height:1.35; font-weight:600; border-top:1px solid; padding-top:.9rem }
 .cover a:hover { text-decoration:underline; text-underline-offset:.2rem }
 .cover a:focus-visible { outline-color:currentColor }
-.cover a span { font-size:1.3rem; line-height:1 }
+.cover a :global(.link-arrow) { font-size:1.3rem }
 .diagram { width:100%; max-width:20rem; align-self:center }
 .studies { background:var(--panel); grid-column:span 8; padding-inline:clamp(1rem,3vw,3rem); align-self:stretch; display:flex; flex-direction:column }
 .studies details { margin:0; border:none; border-bottom:1px solid var(--line); flex:1; display:flex; flex-direction:column }
@@ -42,6 +42,7 @@
 .paper strong { color:var(--fg) }
 .paper small { font:.8rem/1.45 var(--mono); color:var(--fg-3) }
 .links { display:flex; flex-wrap:wrap; gap:.35rem 1.5rem; font-size:.95rem }
+.links a { display:inline-flex; align-items:center; gap:.3em }
 .studies .notes > summary { grid-template-columns:1fr auto; font-size:.95rem; font-weight:500; letter-spacing:0; color:var(--fg-2) }
 .studies .notes > summary:hover { color:var(--result) }
 @media(max-width:840px){
@@ -50,7 +51,7 @@
   .cover h2 { font-size:clamp(2rem,9.2vw,3.25rem) }
   .cover a { grid-column:1; width:fit-content; padding:0; min-height:2.75rem; border:0 }
   .diagram { grid-area:1/2/3/3 }
-  .links a { min-height:2.75rem; display:flex; align-items:center; gap:.3em }
+  .links a { min-height:2.75rem }
 }
 @media(max-width:600px){
   .cover { grid-template-columns:1fr 40%; gap:.6rem; padding-bottom:.65rem }

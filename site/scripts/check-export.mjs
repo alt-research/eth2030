@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import { mechanismFor } from '../src/lib/mechanisms.ts';
+import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
+import { directions as pqDirections, evidencePath, revision as pqRevision } from '../src/app/pq-roadmap/evidence.ts';
 
 const home = readFileSync(new URL('../out/index.html', import.meta.url), 'utf8');
 const pq = readFileSync(new URL('../out/pq-roadmap/index.html', import.meta.url), 'utf8');
@@ -27,7 +30,7 @@ const current = readRecord('docs/reviews/remaining-20261123/CURRENT_STATE.json')
 const accounting = readRecord('docs/reviews/development-scope-20261124/CURRENT_STATE.json');
 const remaining = readRecord('site/src/data/remaining-work.json');
 const officialScope = readRecord('site/src/data/official-glamsterdam.json');
-const { EIPS, forkByName } = await import('../src/data/eips.ts');
+const { EIPS, forkByName, entriesByFork } = await import('../src/data/eips.ts');
 
 const crawlerRules = readFileSync(new URL('../out/robots.txt', import.meta.url), 'utf8');
 assert.match(crawlerRules, /^User-Agent: \*\r?\nAllow: \/$/im);
@@ -314,6 +317,13 @@ assert.match(home, /Informational references/);
 assert.ok(home.includes(officialScope.sourceSnapshot));
 for (const number of officialScope.networking) assert.ok(home.includes(`data-official-network-eip="${number}"`));
 for (const item of officialScope.informational) assert.ok(home.includes(`data-official-info-eip="${item.number}"`));
+// The tracker links to the full homepage report without embedding it above the filters.
+assert.match(home, /id="glamsterdam-scope"[^>]*data-official-glamsterdam="true"/);
+assert.match(tracker, /href="\/#glamsterdam-scope"/);
+assert.doesNotMatch(tracker, /data-official-glamsterdam="true"/);
+assert.match(tracker, /popovertarget="tracker-sources"/i);
+const trackerSources = tracker.match(/<nav[^>]*id="tracker-sources"[^>]*>(.*?)<\/nav>/s)?.[1];
+assert.ok(trackerSources?.includes('docs/EIP_SPEC_IMPL.md') && trackerSources.includes('docs/GAP_ANALYSIS.md'));
 assert.doesNotMatch(roadmap, /data-official-glamsterdam="true"|Official upgrade scope/);
 for (const html of [home, roadmap]) {
   assert.match(html, /Later rounds/);
@@ -335,6 +345,8 @@ assert.deepEqual(renderedPending.sort(), pending.map(entry => entry.id).sort(), 
 for (const phase of stages) {
   const count = pending.filter(entry => phase === 'glamsterdam' ? entry.number !== null && officialScope.scheduledCore.includes(entry.number) : remappedFork(entry) === phase).length;
   assert.ok(roadmap.includes(`data-pending-phase="${phase}" data-pending-count="${count}"`));
+  assert.match(roadmap, new RegExp(`<button[^>]*popovertarget="pending-${phase}"`, 'i'));
+  assert.match(roadmap, new RegExp(`id="pending-${phase}" popover="auto"`));
 }
 const planned = pending.filter(entry => entry.status === 'planned');
 assert.deepEqual([...remaining.plannedOnly].sort(), planned.map(entry => entry.id).sort());
@@ -371,8 +383,8 @@ for (const number of [7928, 7732, 7805, 8141, 8079]) {
   const study = studies.find(html => html.split('</summary>')[0].includes(`EIP-${number}`));
   assert.ok(study, `Missing expandable EIP-${number} research summary`);
   assert.ok(study.includes(`href="https://eips.ethereum.org/EIPS/eip-${number}"`));
-  assert.match(study, /<a [^>]*href="[^"]+">Source<\/a>/);
-  assert.match(study, /<a [^>]*href="[^"]+">Tests<\/a>/);
+  assert.match(study, /<a [^>]*href="[^"]+">Source\s*<span\b[^>]*data-direction="up-right"/);
+  assert.match(study, /<a [^>]*href="[^"]+">Tests\s*<span\b[^>]*data-direction="up-right"/);
 }
 assert.match(home, /November 2, 2026/);
 assert.match(home, /Signed Gloas route qualified/);
@@ -385,22 +397,53 @@ assert.match(home, /Go 1\.26\.8\+/);
 assert.match(home, /Independent Geth full\/snap late join/);
 const homepageHero = home.split('<section')[1]?.split('</section>')[0];
 assert.ok(homepageHero, 'Homepage hero is missing');
+function checkArrow(link, direction, label) {
+  const arrow = link?.match(/<span\b[^>]*class="link-arrow\b[^"]*"[^>]*>.*?<\/span>/s)?.[0];
+  assert.ok(arrow?.includes(`data-direction="${direction}"`), `Missing ${direction} arrow for ${label}`);
+  assert.match(arrow, /aria-hidden="true"/);
+  assert.match(arrow, /<rect\b.*?<g\b.*?class="arrow-shaft".*?class="arrow-tip"/s, `Check fixed dot, shaft and tip for ${label}`);
+}
 for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up-right', docs: 'up-right' })) {
   const link = homepageHero.split(`data-hero-action="${action}"`)[1]?.split('</a>')[0];
-  assert.ok(link?.includes(`data-direction="${direction}"`), `Missing ${direction} arrow for ${action}`);
+  checkArrow(link, direction, action);
 }
-for (const icon of ['arrow-right.svg', 'arrow-up-right.svg']) {
-  assert.ok(existsSync(new URL(`../out/${icon}`, import.meta.url)), `Missing link icon ${icon}`);
+for (const [label, direction] of [['Full roadmap', 'up-right'], ['EIP Progress Tracker', 'right']]) {
+  checkArrow(homepageRoadmap.split(label)[1]?.split('</a>')[0], direction, label);
 }
+checkArrow(missingMain.split('</a>')[0], 'left', '404 home link');
 const resources = roadmap.match(/<nav aria-label="Roadmap resources">(.*?)<\/nav>/s)?.[1] ?? '';
 const resourceLinks = [...resources.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
 assert.equal(resourceLinks.length, 3, 'Missing roadmap resource link');
 for (const [, href, link] of resourceLinks) {
-  const arrow = link.match(/<svg[^>]*aria-hidden="true"[^>]*>(.*?)<\/svg>/s)?.[1] ?? '';
-  assert.match(arrow, /<rect\b.*?<g\b.*?<path\b.*?<path\b/s, `Missing fixed dot, shaft or tip for ${href}`);
+  checkArrow(link, href.startsWith('#') ? 'down' : 'up-right', href);
 }
 assert.match(homepageHero, /href="\/roadmap\/"/);
-assert.match(pq, /stub rather than a real signature check/);
+// The research directions and limitations must be readable in the static HTML.
+const notes = pq.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+assert.ok(notes, 'Missing PQ Notes content');
+assert.doesNotMatch(notes, /Back to ETH2030/);
+assert.match(notes, /Research notes\s*<time dateTime="2026-11-12"/i);
+assert.match(notes, /<time dateTime="2026-11-02"/i);
+assert.match(notes, /<time dateTime="2026-09"/i);
+assert.match(notes, /<summary>.*No claim of quantum resistance, audited cryptography or production readiness.*<\/summary>/s);
+assert.doesNotMatch(notes, /[·•]/);
+const articles = [...notes.matchAll(/<article\b[^>]*id="([^"]+)"[^>]*>(.*?)<\/article>/gs)];
+assert.deepEqual(articles.map(match => match[1]), pqDirections.map(direction => direction.id));
+for (const [index, { evidence }] of pqDirections.entries()) {
+  const body = articles[index][2];
+  assert.doesNotMatch(body, /<details/);
+  const destinations = [...body.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(destinations, evidence.map(([, kind, path]) => `${GITHUB_URL}/${evidencePath(kind, path)}`));
+}
+for (const url of [
+  `${GITHUB_URL}/commit/${pqRevision}`,
+  'https://strawmap.org/',
+  'https://blog.ethereum.org/2026/09/07/protocol-priorities',
+  'https://eips.ethereum.org/EIPS/eip-8141',
+]) assert.ok(notes.includes(`href="${url}"`), `Missing PQ source ${url}`);
+assert.match(articles[0][2], /stub rather than a real signature check/);
+assert.match(articles[1][2], /leanSPHINCS.*leanXMSS/s);
+assert.match(articles[2][2], /leanVM.*leanDA.*independent security and interoperability tests/s);
 assert.doesNotMatch(home + pq, /65\/65|26\/26 gaps|100% EF State Tests|Live on Sepolia &amp; Mainnet/);
 // The PQAI tracker moved to pqtracker.xyz: the PQ notes link there and old /pqai/ links redirect.
 assert.match(pq, /href="https:\/\/pqtracker\.xyz\/"/, 'PQ notes must link to the PQ Tracker');
@@ -445,7 +488,7 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   const fraction = `${entries.length - open.length}/${entries.length}`;
   assert.ok(homeCard.replace(/<[^>]+>/g, '').includes(fraction), `Missing completed/total count for ${fork}`);
   const summaryText = detailSummary.replace(/<[^>]+>/g, '');
-  const scope = fork === 'glamsterdam' ? 'Official · EIP-7773' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
+  const scope = fork === 'glamsterdam' ? 'Official EIP-7773 scope' : `Est. ${forkByName[fork].year.replace('-', '–')}`;
   assert.ok(summaryText.includes(scope), `Missing upgrade scope or estimated year for ${fork}`);
   assert.ok(summaryText.includes(`${fraction} Complete`), `Missing roadmap completed/total count for ${fork}`);
   assert.ok(summaryText.includes(`${open.length} open`), `Incorrect open count for ${fork}`);
@@ -463,6 +506,42 @@ for (const fork of ['glamsterdam', 'hegota', 'i', 'j', 'k', 'l']) {
   assert.equal(percentage(homeCard), percentage(detailSummary), `Homepage/detail percentage mismatch for ${fork}`);
 }
 assert.ok(tracker.includes('id="fork-longer"'), 'Missing longer-term tracker section');
+// Check the exported markup, including paths hidden in collapsed lists.
+const trackerRows = new Map(
+  [...tracker.matchAll(/<a\b[^>]*href="\/eips\/([^"/?#]+)\/"[^>]*>(.*?)<\/a>/gs)]
+    .map(([, id, body]) => [id, body]),
+);
+const detailOrder = entriesByFork().flatMap(group => group.entries);
+for (const [index, entry] of detailOrder.entries()) {
+  checkArrow(trackerRows.get(entry.id), 'right', entry.id);
+  const page = readFileSync(new URL(`../out/eips/${entry.id}/index.html`, import.meta.url), 'utf8');
+  const main = page.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+  assert.ok(main, `Missing detail content for ${entry.id}`);
+  for (const [rel, neighbor] of [['prev', detailOrder[index - 1]], ['next', detailOrder[index + 1]]]) {
+    const link = main.match(new RegExp(`<a [^>]*rel="${rel}"[^>]*>.*?</a>`, 's'))?.[0];
+    assert.equal(link?.match(/href="([^"]+)"/)?.[1], neighbor && `/eips/${neighbor.id}/`, `${entry.id} ${rel}`);
+    if (neighbor) checkArrow(link, rel === 'prev' ? 'left' : 'right', `${entry.id} ${rel}`);
+  }
+  const links = new Set([...main.matchAll(/href="([^"]+)"/g)].map(match => match[1]));
+  assert.ok(links.has(`/eips/#fork-${entry.fork}`));
+  const overview = main.match(/<section[^>]*aria-labelledby="overview"[^>]*>(.*?)<\/section>/s)?.[1];
+  assert.ok(overview, `Missing Overview for ${entry.id}`);
+  assert.match(overview, /<svg[^>]*role="img"[^>]*aria-label="[^"]+"/);
+  const model = mechanismFor(entry);
+  assert.ok(overview.includes(model.note), `Missing diagram explanation for ${entry.id}`);
+  for (const id of model.related) assert.ok(links.has(`/eips/${id}/`), `Missing ${id} on ${entry.id}`);
+  for (const file of entry.verification ?? []) {
+    const pr = file.match(/^docs\/reviews\/pr-(\d+)\//)?.[1];
+    if (pr) assert.ok(links.has(`${GITHUB_URL}/pull/${pr}`), `Missing review #${pr} on ${entry.id}`);
+  }
+  if (entry.specUrl) assert.ok(links.has(entry.specUrl));
+  if (officialScope.scheduledCore.includes(entry.number)) assert.ok(links.has('/roadmap/#fork-glamsterdam'));
+  for (const file of [...entry.implementation, ...entry.tests]) {
+    assert.ok(main.includes(fileRole(file)), `Missing role for ${file} on ${entry.id}`);
+    assert.ok(links.has(`${GITHUB_URL}/${sourceReference(file).destination}`), `Missing ${file} on ${entry.id}`);
+  }
+}
+
 for (const [id, expected, obsolete] of [
   ['eip-7928', 'BAL header commitment encoded', 'block_access_list_hash header field not yet added'],
   ['eip-7805', 'Inclusion-list gossip validation', 'CL P2P gossip validation rules for ILs'],
@@ -523,18 +602,41 @@ function checkFooter(html, page) {
     assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
   }
   assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);
-  assert.match(html, /<a\b[^>]*href="#top"[^>]*aria-label="Back to top"/, 'Missing return link on ' + page);
+  const top = html.match(/<a\b[^>]*href="#top"[^>]*aria-label="Back to top"[^>]*>(.*?)<\/a>/s)?.[1];
+  checkArrow(top, 'up', 'Back to top on ' + page);
   assert.ok(html.includes('id="top"'), 'Missing top target on ' + page);
 }
 
 assert.ok(existsSync(new URL('../out/altlayer.svg', import.meta.url)), 'Missing AltLayer logo');
+// Include search data, accessible labels and CSS content that a page text scan misses.
+const dotSeparator = /[\u00b7\u2022\u2027\u2219\u22c5\u25cf\u25e6\u30fb]|&(?:middot|bull|bullet|sdot|centerdot|#0*(?:183|8226|8231|8729|8901)|#x0*(?:b7|2022|2027|2219|22c5));|\\(?:u|x)?0*(?:b7|2022|2027|2219|22c5)\b/i;
+function checkSeparators(text, file) {
+  const match = dotSeparator.exec(text);
+  if (match) {
+    const sample = text.slice(Math.max(0, match.index - 35), match.index + 36);
+    assert.fail(`Dot separator in ${file} near "${sample}". See Site UI copy in AGENTS.md.`);
+  }
+}
+
+// Client-only UI such as the search dialog may be absent from the initial HTML.
+const uiSource = new URL('../src/', import.meta.url);
+for (const file of readdirSync(uiSource, { recursive: true })) {
+  if (file.endsWith('.tsx')) checkSeparators(readFileSync(new URL(file, uiSource), 'utf8'), file);
+}
+
 function checkPages(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = new URL(`${entry.name}${entry.isDirectory() ? '/' : ''}`, dir);
     if (entry.isDirectory()) checkPages(path);
-    else if (entry.name.endsWith('.html')) {
+    else if (entry.name.endsWith('.css')) {
+      checkSeparators(readFileSync(path, 'utf8'), path.pathname);
+    } else if (entry.name.endsWith('.html')) {
       const html = readFileSync(path, 'utf8');
+      checkSeparators(html, path.pathname);
       if (!path.pathname.includes('/out/pqai/')) checkFooter(html, path.pathname);
+      for (const [link] of html.matchAll(/<a\b[^>]*>.*?<\/a>/gs)) {
+        assert.doesNotMatch(link, /[←↑→↓↗]/, `Use LinkArrow for navigation in ${path.pathname}`);
+      }
       assert.doesNotMatch(html, /github\.com\/jiayaoqijia\/eth2030/, `Outdated repository link in ${path.pathname}`);
     }
   }

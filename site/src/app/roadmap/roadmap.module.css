@@ -27,19 +27,12 @@
 .header a { padding:.9rem var(--inset); transition:none }
 .header a + a { border-left:1px solid var(--line-2) }
 .header small { color:var(--fg-2); font-size:.9rem; font-weight:400 }
-.arrow { flex:none; width:1em; height:1em; font-size:1.3rem; margin-left:auto; overflow:visible }
+.arrow { font-size:1.3rem; margin-left:auto }
 .header a:is(:hover,:focus-visible,:active) { background:var(--result); color:var(--bg) }
 .header a:is(:hover,:focus-visible,:active) small { color:inherit }
 .header a:focus-visible { outline-offset:-5px; outline-color:currentColor }
-@media (prefers-reduced-motion:no-preference) {
-  .shaft, .tip { transition:transform .16s var(--ease); transform-origin:0 0 }
-  /* Lengthen the 8-unit shaft by 2 units and keep the rigid tip attached. */
-  .header a:is(:hover,:focus-visible,:active) .shaft { transform:scaleX(1.25) }
-  .header a:is(:hover,:focus-visible,:active) .tip { transform:translateX(2px) }
-  .header a:is(:hover,:focus-visible,:active) .arrow path { transition-duration:.23s }
-}
-.heading a span { font:1.3rem/1 var(--sans); transition:transform .18s var(--ease) }
-.heading a:hover span { transform:translate(2px,-2px) }
+
+.heading a :global(.link-arrow) { font-size:1.3rem }
 
 .upgrades { margin-top:clamp(2rem,3vw,2.75rem) }
 .evidence { margin-top:var(--space) }
@@ -53,7 +46,8 @@
 .scope summary b { margin-left:auto; color:var(--fg); font-weight:600 }
 .scope summary:hover b { color:var(--result) }
 .scope dl { display:grid; grid-template-columns:repeat(3,1fr); gap:var(--inset); padding-block:.5rem 1rem }
-.scope dt { font-size:1rem; font-weight:600 }
+.scope dt { display:flex; flex-wrap:wrap; align-items:baseline; gap:.2rem .85rem; font-size:1rem; font-weight:600 }
+.scope dt span { font:.84rem/1.4 var(--mono); color:var(--fg-3) }
 .scope dd { margin-top:.35rem; color:var(--fg-2); font-size:.92rem; text-wrap:pretty }
 
 .scope summary::-webkit-details-marker, .evidence > details > summary::-webkit-details-marker { display:none }
@@ -84,10 +78,50 @@
 .record > :global(.report) > details + details { border-top:0 }
 .record > :global(.report) > details[open] { padding-bottom:1.2rem }
 .record > :global(.report) > details > summary { font-size:1rem; font-weight:600 }
-.record [data-pending-phase] { margin:0; padding:0 .85rem; border:1px solid var(--line) }
-.record [data-pending-phase] > summary { font-size:.95rem; padding-block:.75rem }
-.record [data-pending-phase] > summary span { margin-left:auto; color:var(--fg-2); font:.9rem/1 var(--mono) }
+.record [data-pending-phase] button {
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  width:100%;
+  padding:.75rem .85rem;
+  border:1px solid var(--line);
+  text-align:left;
+  font-size:.95rem;
+  font-weight:700;
+}
+.record [data-pending-phase] button span { margin-left:auto; color:var(--fg-2); font:.9rem/1 var(--mono) }
+.record [data-pending-phase] button::after { content:'+' / ''; color:var(--result); font:1.4rem/1.2 var(--mono) }
+.record [data-pending-phase] button:is(:hover,:focus-visible,:has(+ :popover-open)) { color:var(--result) }
+.record [data-pending-phase] button:has(+ :popover-open)::after { content:'−' / '' }
+.record [data-pending-phase] [popover] {
+  margin:auto;
+  width:min(22rem, 100% - 2 * var(--gutter));
+  max-height:75dvh;
+  padding:0 .85rem;
+  border:1px solid var(--line);
+  background:var(--bg);
+  box-shadow:0 .25rem 1rem #0002;
+  color:var(--fg);
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.record [data-pending-phase] a:focus-visible { outline-offset:-2px }
+/* Use the invoking button as the anchor. Older browsers center the native popover. */
+@supports (position-area:bottom) and (width:anchor-size(width)) {
+  .record [data-pending-phase] [popover] {
+    inset:auto;
+    margin:-1px 0;
+    width:anchor-size(width);
+    position-area:bottom;
+    position-try-fallbacks:flip-block;
+    position-try-order:most-height;
+    /* Keep focused rows inside the page's scroll padding on short screens. */
+    max-height:calc(100% - 4.5rem - env(safe-area-inset-bottom));
+  }
+}
 .record { border-bottom:1px solid var(--line) }
+.totals { display:flex; flex-wrap:wrap; gap:.3rem 1.25em }
+.totals b { color:var(--fg); font-weight:650 }
 .record > summary { background:var(--panel); letter-spacing:-.015em }
 .record > summary:hover { background:var(--tint) }
 .record > summary small { font-size:.94rem; color:var(--fg-2); font-weight:400; letter-spacing:0 }

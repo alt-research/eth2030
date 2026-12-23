@@ -56,10 +56,8 @@
   gap:.45rem;
   min-height:2rem;
 }
-.navigation a span { color:var(--fg-3) }
-.footer a:hover, .navigation a:hover span { color:var(--result) }
-.footer :global(.link-arrow) { transition:transform .2s var(--ease), color .16s }
-.footer a:hover :global(.link-arrow) { transform:translate(2px,-2px) }
+.navigation :global(.link-arrow) { color:var(--fg-3) }
+.footer a:is(:hover,:focus-visible), .navigation a:is(:hover,:focus-visible) :global(.link-arrow) { color:var(--result) }
 
 .altLayer {
   grid-column:10/-1;

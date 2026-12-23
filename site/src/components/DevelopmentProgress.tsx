@@ -8,7 +8,9 @@ export default function DevelopmentProgress() {
     <aside aria-label="Verified development progress" className="report">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="mono text-eth-teal">Merged development progress · {snapshot.date}</p>
+          <p className="report-meta mono">
+            Merged development progress <span>{snapshot.date}</span>
+          </p>
           <h3 className="mt-2 text-lg font-bold text-eth-text">{snapshot.title}</h3>
         </div>
         <a href={`${GITHUB_URL}/pull/${snapshot.pullRequest}`} className="text-sm text-eth-teal underline">
@@ -55,8 +57,8 @@ export default function DevelopmentProgress() {
         <ul className="mt-3 grid gap-4 md:grid-cols-2">
           {snapshot.gates.map((gate) => (
             <li key={gate.id} data-gate={gate.id} data-state={gate.state} className="text-sm leading-6">
-              <p className="font-bold text-eth-text">
-                {gate.title} <span className="ml-1 font-normal capitalize text-eth-teal">· {gate.state}</span>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3 font-bold text-eth-text">
+                {gate.title} <span className="mono text-eth-teal">{gate.state}</span>
               </p>
               <p className="text-eth-dim">{gate.detail}</p>
               {'url' in gate && (
@@ -73,7 +75,8 @@ export default function DevelopmentProgress() {
         aria-label="Deferred acceptance outside development progress"
         className="mt-4 border-t border-(--line) pt-4 text-sm leading-6"
       >
-        <h4 className="font-bold text-eth-text">Deferred acceptance · excluded from development progress</h4>
+        <h4 className="font-bold text-eth-text">Deferred acceptance</h4>
+        <p className="text-eth-dim">These items are excluded from development progress.</p>
         <ul className="mt-3 grid gap-4 md:grid-cols-2">
           {snapshot.deferredAcceptance.map((item) => (
             <li key={item.id} data-deferred={item.id} data-counted-in-progress="false">
@@ -140,10 +143,15 @@ export default function DevelopmentProgress() {
           </a>
         </div>
       </div>
-      <p className="mt-4 text-sm leading-6 text-eth-dim">
-        Earlier source-specific controls: {snapshot.historicalMilestones.join(' · ')}. These retain their
-        original runtime records.
-      </p>
+      <div className="mt-4 border-t border-(--line) pt-4 text-sm">
+        <h4 className="font-bold text-eth-text">Earlier source-specific controls</h4>
+        <ul className="my-2 flex flex-wrap gap-x-6 gap-y-2 font-mono text-eth-teal">
+          {snapshot.historicalMilestones.map((milestone) => (
+            <li key={milestone}>{milestone}</li>
+          ))}
+        </ul>
+        <p className="text-eth-dim">These controls retain their original runtime records.</p>
+      </div>
       <div className="mt-3 flex flex-wrap gap-4 text-sm text-eth-teal">
         <a
           className="underline"

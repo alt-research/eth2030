@@ -107,7 +107,14 @@ def fleet(folder, name, control):
     require(work==run["work"], "wrong VM configuration")
     rows = run["samples"]
     gaps = validate_samples(rows,strategy,offset)
-    return dict(data,mode=mode, placement=strategy,carry=carries(logs[3],9),
+    # Compare the same seven signed cohorts even if clocks drift between runs.
+    # Keep each card separate and preserve the measured spread between final leaves.
+    tail = []
+    for row in rows[1:8]:
+        fins = [max(l["start_ns"]+l["elapsed_ns"] for l in row["leaves"] if l["gpu"]==d)
+                for d in range(4)]
+        tail.append((max(fins)-min(fins))/1e6)
+    return dict(data,mode=mode, placement=strategy,carry=carries(logs[3],9),last_leaf_spread_ms=tail,
                 max_sample_gap_us=gaps, warm_devices=distribution(rows[1:8]),
                 dispatch_offsets_ms=[r["offsets_ms"] for r in rows])
 

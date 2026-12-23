@@ -17,7 +17,8 @@ OPTIONS = {
     "tight": BASE+("GROUPS","TRIM","SMALL"),
     "paired": BASE+("GROUPS","TRIM"),
 }
-FIELDS = (("mw",0), ("busy",1), ("mhz",5), ("cap",6))
+RINGS = (("mw",0), ("busy",1))
+FIELDS = (*RINGS, ("mhz",None), ("cap",None))
 
 
 def check(status):
@@ -26,7 +27,7 @@ def check(status):
 
 
 class Samples:
-    """Drain timestamped driver buffers between requests, never set device controls."""
+    """Sample throughout each request without changing device controls."""
     def __init__(self):
         self.lib = c.CDLL("libnvidia-ml.so.1")
         check(self.lib.nvmlInit_v2())
@@ -75,7 +76,7 @@ class Samples:
 
     def drain(self, device, card):
         # Driver ring is ordered by timestamp. De-duplicate overlap.
-        for name, kind in FIELDS[:2]:
+        for name, kind in RINGS:
             samples = ((c.c_uint64*2)*256)()
             count, typ = c.c_uint(256), c.c_int()
             status = self.lib.nvmlDeviceGetSamples(device,kind,c.c_uint64(0),

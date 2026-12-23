@@ -59,3 +59,38 @@ class PowerTests(unittest.TestCase):
         self.assertEqual(weighted([[0,0],[2,10],[10,100]],0,10),9)
         with self.assertRaises(ValueError):
             weighted([],0,10)
+
+    def test_refuse_wrong_limit(self):
+        from unittest.mock import Mock,patch
+        lib = Mock()
+        lib.nvmlInit_v2.return_value = 0
+        lib.nvmlDeviceGetHandleByIndex_v2.return_value = 0
+        lib.nvmlDeviceGetPowerManagementLimit.return_value = 0
+        lib.nvmlShutdown.return_value = 0
+        with patch.object(power.c,"CDLL",return_value=lib):
+            with self.assertRaisesRegex(ValueError,"70 W"):
+                power.Samples()
+        lib.nvmlShutdown.assert_called_once()
+
+    def test_ring_overlap_and_errors(self):
+        from unittest.mock import Mock
+        def fill(device,kind,start,typ,n,buffer):
+            typ._obj.value = 1
+            n._obj.value = 2
+            buffer[0][0],buffer[0][1] = 123,(1<<40) | (50+kind)
+            buffer[1][0],buffer[1][1] = 456,55+kind
+            return 0
+        obj = object.__new__(power.Samples)
+        obj.lib = Mock()
+        obj.lib.nvmlDeviceGetSamples.side_effect = fill
+        card = {"mw":{},"busy":{}}
+        obj.drain(None,card)
+        obj.drain(None,card)
+        self.assertEqual(card,{"mw":{123:50,456:55},"busy":{123:51,456:56}})
+        obj.lib.nvmlDeviceGetSamples.side_effect = None
+        obj.lib.nvmlDeviceGetSamples.return_value = 6
+        obj.drain(None,card)
+        self.assertEqual(len(card["mw"]),2)
+        obj.lib.nvmlDeviceGetSamples.return_value = 2
+        with self.assertRaises(RuntimeError):
+            obj.drain(None,card)

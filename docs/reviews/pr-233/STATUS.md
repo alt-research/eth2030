@@ -1,6 +1,6 @@
 # Izar scope review for [#229](https://github.com/alt-research/eth2030/issues/229)
 
-Reviewed on 23 December 2026 against [#230](https://github.com/alt-research/eth2030/pull/230) at `aeee0036`. This change updates the tracker and site only.
+[PR #233](https://github.com/alt-research/eth2030/pull/233) was rebased and verified on 23 December 2026 against `9d5c76d3`, the merge of [#230](https://github.com/alt-research/eth2030/pull/230) into master. This change updates the tracker and site only.
 
 ## Decisions and local evidence
 

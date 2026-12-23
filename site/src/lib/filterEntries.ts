@@ -57,11 +57,23 @@ export function normalizeQuery(value: string) {
     .replace(/^eip\s*[-#]?\s*(?=\d)/, 'eip-');
 }
 
+export function searchAliases(entry: EipEntry) {
+  return [
+    entry.strawmap?.item,
+    entry.category,
+    entry.era,
+    entry.id,
+    entry.legacyId,
+    ...(entry.searchTerms ?? []),
+    ...(entry.relatedEips ?? []).map((n) => `EIP-${n}`),
+  ];
+}
+
 // Surface the matching alias or category only when the visible title and ID don't explain the hit.
 export function matchContext(entry: EipEntry, query: string) {
   const visibleId = entry.number === null ? 'feature' : entry.id;
   if (!query || visibleId.includes(query) || entry.title.toLowerCase().includes(query)) return;
-  return [entry.strawmap?.item, entry.category, entry.era, entry.id, entry.legacyId].find((value) =>
+  return searchAliases(entry).find((value) =>
     value?.toLowerCase().includes(query),
   );
 }
@@ -75,7 +87,7 @@ export function filterEntries(entries: EipEntry[], filters: Filters) {
       (filters.layer === 'all' || filters.layer === entry.layer) &&
       (filters.status === 'all' || filters.status === entry.status) &&
       (!query ||
-        [entry.id, entry.legacyId, entry.title, entry.category, entry.era, entry.strawmap?.item].some((value) =>
+        [entry.title, ...searchAliases(entry)].some((value) =>
           value?.toLowerCase().includes(query),
         )),
   );

@@ -157,7 +157,8 @@ test('tracker URLs restore valid filters and clear stale group anchors without d
 test('search exposes the reason for category and alias matches without repeating visible fields', () => {
   const entry = EIPS.find((e) => e.number === 7928);
   assert.equal(matchContext(entry, normalizeQuery('EIP #7928')), undefined);
-  assert.equal(matchContext(entry, normalizeQuery('Block access')), undefined);
+  assert.equal(matchContext(entry, normalizeQuery('Block-Level access')), undefined);
+  assert.equal(matchContext(entry, normalizeQuery('Block access')), 'Block access lists');
   assert.equal(matchContext(entry, normalizeQuery(entry.category)), entry.category);
   const alias = { ...entry, strawmap: { item: 'Alternate name' } };
   assert.equal(matchContext(alias, 'alternate'), alias.strawmap.item);
@@ -208,5 +209,36 @@ test('feature links resolve to one numbered tracker record and nonce proposals s
   }
   for (const [query, number] of [['keyed nonces', 8250], ['recent roots', 8272], ['eth/XX', 8077]]) {
     assert.deepEqual(filterEntries(EIPS, { ...allEntries, query }).map((e) => e.number), [number]);
+  }
+});
+
+test('roadmap research follows the 14 December drawing without expanding scheduled Hegotá', () => {
+  const groups = {
+    i: ['leanxmss-pq-attestations', 'leanda-pq-sampling', 'leanpcs-frames'],
+    j: [7864, 'pureth-purges', 'decoupled-consensus', 'distributed-blob-reconstruction', 'validity-only-partial-state'],
+    k: [7999, 'tapered-issuance-burn', 'payload-sampling', 'evmify-long-tail-precompiles', 'leancl-stf',
+      'mandatory-proofs', 'decentralized-state', 'remove-blob-transactions'],
+    l: [8079, 'ethp2p-unification', '1-round-finality', 'attester-proposer-separation', 'tech-debt-reset',
+      'real-time-cl-asm-proofs'],
+    longer: ['lean-sphincs-pq-transactions', 'leanvm-pq-proofs'],
+  };
+  for (const [fork, ids] of Object.entries(groups)) {
+    const expected = ids.map((id) => typeof id === 'number' ? 'eip-' + id : 'feature-' + id);
+    const entries = EIPS.filter((e) => e.fork === fork && e.strawmap && (fork !== 'longer' || expected.includes(e.id)));
+    assert.deepEqual(entries.map((e) => e.id).sort(), expected.sort(), fork);
+    for (const entry of entries) {
+      assert.ok(entry.summary && !entry.strawmap.headliner, entry.id);
+      if (entry.number) assert.equal(entry.specStatus, 'Draft');
+    }
+  }
+  assert.equal(getEntry('eip-8079').completeness, undefined);
+});
+
+test('research aliases and supporting drafts find the prototype without creating numbered rows', () => {
+  for (const [query, id] of [['#8371', 'distributed-blob-reconstruction'], ['RowDAS', 'distributed-blob-reconstruction'],
+    ['#8363', 'tapered-issuance-burn'], ['leanCL STF', 'leancl-stf'], ['PQ Orbit', 'leanxmss-pq-attestations']]) {
+    const matches = filterEntries(EIPS, { ...allEntries, query });
+    assert.deepEqual(matches.map((entry) => entry.id), ['feature-' + id]);
+    assert.ok(matchContext(matches[0], normalizeQuery(query)));
   }
 });

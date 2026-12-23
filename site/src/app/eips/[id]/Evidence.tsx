@@ -188,6 +188,12 @@ export function Qualification({ entry }: { entry: EipEntry }) {
         <h2 className="display">Qualification evidence</h2>
         <span>{entry.verification.length}</span>
       </header>
+      {entry.verificationRevision && (
+        <p>
+          Evidence archived at{' '}
+          <a className="underline" href={`${GITHUB_URL}/commit/${revision}`}>{revision.slice(0, 8)}</a>
+        </p>
+      )}
       {pulls.size > 0 && (
         <div className={styles.pulls}>
           <span>Pull requests</span>

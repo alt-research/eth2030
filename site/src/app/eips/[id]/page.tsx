@@ -1,8 +1,9 @@
+import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
 import LinkArrow from '@/components/ui/LinkArrow';
 import officialScope from '@/data/official-glamsterdam.json';
 import type { Metadata } from 'next';
 import { STRAWMAP_URL } from '@/lib/constants';
-import { roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
+import { roadmapProgress, roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
 import { Code, Qualification, Review, breakable } from './Evidence';
 import { mechanismFor } from '@/lib/mechanisms';
 import Overview from './Overview';
@@ -131,6 +132,12 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
   const { fork, strawmap, completeness } = entry;
   const scope = scopeLabel(entry);
   const later = officialScope.laterProofEntries.includes(entry.id);
+  const core = entry.number !== null && officialScope.scheduledCore.includes(entry.number);
+  const research = !!strawmap && !scope && fork !== 'hegota' && fork !== 'longer';
+  const sourceLabel = later ? 'Historical Strawmap'
+    : research ? 'Draft placement'
+    : fork === 'longer' ? 'Draft reference'
+    : 'L1 Strawmap';
   const decision = entry.hegotaSource && hegotaSources[entry.hegotaSource];
   const stage = roadmapStages.find(({ id }) => fork === id);
   let roadmap = stage && (strawmap || decision) ? `fork-${stage.id}` : null;
@@ -171,6 +178,26 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
             </dd>
           </div>
         )}
+        {entry.number && (core || research) && (
+          <div>
+            <dt>Specification header</dt>
+            <dd>
+              <a href={`https://github.com/ethereum/EIPs/blob/${officialScope.sourceRevision}/EIPS/eip-${entry.number}.md`}>
+                {entry.specStatus} on {officialScope.reviewed} <LinkArrow />
+              </a>
+            </dd>
+          </div>
+        )}
+        {entry.relatedEips && (
+          <div>
+            <dt>Related specifications</dt>
+            <dd>
+              {entry.relatedEips.map((n) => (
+                <a key={n} href={`https://eips.ethereum.org/EIPS/eip-${n}`}>EIP-{n} <LinkArrow /></a>
+              ))}
+            </dd>
+          </div>
+        )}
         {scope && (
           <div data-official-entry-scope={later ? 'later-proposal' : 'glamsterdam-reference'}>
             <dt>
@@ -180,6 +207,7 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
               </a>
             </dt>
             <dd>{scope}</dd>
+            {core && <dd>Complete covers the pinned ETH2030 review. Current conformance requires separate tests.</dd>}
           </div>
         )}
         <div>
@@ -199,12 +227,12 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
           <div>
             <dt>
               <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
-                {later ? 'Historical Strawmap' : 'L1 Strawmap'} <LinkArrow />
+                {sourceLabel} <LinkArrow />
               </a>
               <small>{STRAWMAP_REVISION}</small>
             </dt>
             <dd>
-              {strawmap.item}
+              {research ? `${forkByName[fork].name} research only. No fork commitment.` : strawmap.item}
               {strawmap.tag && <small>{strawmap.tag}</small>}
               {strawmap.offchain && <small>Offchain</small>}
               {strawmap.crossLayer && <small>Cross-layer</small>}
@@ -269,9 +297,8 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
   const entry = getEntry((await params).id);
   if (!entry) notFound();
   const model = mechanismFor(entry);
-  const sameFork = entry.fork === 'hegota'
-    ? EIPS.filter((item) => item.fork === entry.fork && item !== entry)
-    : [];
+  const group = roadmapStages.some(({ id }) => id === entry.fork) ? roadmapProgress(entry.fork).entries : [];
+  const sameFork = group.includes(entry) ? group.filter((item) => item !== entry) : [];
   const related = model.related.map(getEntry).filter(
     (item): item is EipEntry => !!item && !sameFork.includes(item),
   );
@@ -288,6 +315,12 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
       <EntryNav entry={entry} />
       <EntryHeader entry={entry} purpose={model.purpose} />
       <Overview model={model} />
+      {entry.number === 7732 && (
+        <section className={styles.context}>
+          <h2 className="display mb-3">Glamsterdam schedule and evidence</h2>
+          <GlamsterdamEvidence />
+        </section>
+      )}
       <div className={styles.body}>
         {plannedOnly ? (
           <Context entry={entry} planned />
@@ -304,7 +337,14 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
           </>
         )}
       </div>
-      <Related entry={entry} related={sameFork} title={`More in ${forkByName[entry.fork].name}`} />
+      {entry.fork === 'glamsterdam' && sameFork.length > 0 ? (
+        <details className="disclosure">
+          <summary>More in {forkByName[entry.fork].name}</summary>
+          <Related entry={entry} related={sameFork} title="Other scheduled core EIPs" />
+        </details>
+      ) : (
+        <Related entry={entry} related={sameFork} title={`More in ${forkByName[entry.fork].name}`} />
+      )}
       <Related entry={entry} related={related} title="Related work" />
     </main>
   );

@@ -6,6 +6,7 @@ export const developmentSnapshot = {
   revision: 'b4b88ed0e410e5b735a9c6bf0f033180c89dc8c0',
   pullRequest: 148,
   title: 'Adopted Glamsterdam node development complete',
+  testedRevision: 'd9201b0cdb8524a28c81ae6b09017efa8a39b6a6',
   recordRevision: '9a094830b8d11ab541df4f439a3730941311d430',
   record: 'docs/reviews/glamsterdam-postmerge-20261121/RESULTS.json',
   reviewRevision: '1eca90d7b9f4dfdd4354156b7f660dab910520c2',

@@ -1,3 +1,4 @@
+import GlamsterdamEvidence from './GlamsterdamEvidence';
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
 import scope from '@/data/official-glamsterdam.json';
@@ -31,9 +32,9 @@ export default function OfficialGlamsterdamScope() {
             EIP-7773&nbsp;
             <LinkArrow />
           </a>
-          . Its meta status is <strong>{scope.officialStatus}</strong>. Completion counts ETH2030
-          implementation labels. Network activation and current conformance require separate checks.
+          . Its meta status is <strong>{scope.officialStatus}</strong>.
         </p>
+        <GlamsterdamEvidence />
         <p
           data-current-conformance-review={remaining.currentConformanceReview.state}
           className="mt-2 text-eth-dim"

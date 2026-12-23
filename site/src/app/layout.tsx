@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { searchAliases } from '@/lib/filterEntries';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
@@ -80,7 +81,7 @@ function searchIndex(): SearchItem[] {
       sub: `${roadmapStatusNames[e.status]} in ETH2030`,
       legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
       href: `/eips/${e.id}/`,
-      keys: [e.id, e.legacyId, e.number, e.category, e.strawmap?.item].filter(Boolean).join(' '),
+      keys: [e.number, ...searchAliases(e)].filter(Boolean).join(' '),
     })),
   ];
   return items;

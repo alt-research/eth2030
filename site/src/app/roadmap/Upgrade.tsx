@@ -1,6 +1,7 @@
+import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { decemberUpdate, forkByName, hegotaSources, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import { decemberUpdate, STRAWMAP_REVISION, forkByName, hegotaSources, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
 import { upgradeHighlights } from '@/lib/filterEntries';
 import {
   type roadmapStages,
@@ -21,7 +22,8 @@ const layers = [
 ] as const;
 
 function Entry({ item, name, official }: { item: EipEntry; name: string; official: boolean }) {
-  const tests = item.tests.length ? 'Tests listed' : 'No tests listed';
+  const companion = official && item.layer === 'CL' && item.verification?.length;
+  const tests = item.tests.length ? 'Tests listed' : companion ? 'CL evidence' : 'No tests listed';
   const status = roadmapStatusNames[item.status];
   return (
     <Link
@@ -51,7 +53,7 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
 
 export function LayerList({ entries, official = false }: { entries: EipEntry[]; official?: boolean }) {
   const groups = groupRoadmapNodes(entries).map((group) => ({
-    name: group[0].strawmap?.item ?? group[0].title,
+    name: group.length > 1 && group[0].strawmap ? group[0].strawmap.item : group[0].title,
     layer: group[0].layer,
     entries: group,
   }));
@@ -147,7 +149,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
         aria-label={`${stage.name} entries`}
       >
         <header className={styles.context}>
-          <h3>{official ? 'Scheduled core EIPs' : scheduled ? `Scheduled as of ${hegotaSources.execution.date}` : 'EF Strawmap estimates'}</h3>
+          <h3>{official ? 'Scheduled core EIPs' : scheduled ? `Scheduled as of ${hegotaSources.execution.date}` : `Draft research placement on ${STRAWMAP_REVISION}`}</h3>
           <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
             <svg
               viewBox="0 0 24 24"
@@ -161,6 +163,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             </svg>
           </a>
         </header>
+        {official && <div className={styles.sources}><GlamsterdamEvidence /></div>}
         {scheduled && (
           <p className={styles.sources}>
             <a href={hegotaSources.meta.url}>EIP-8081</a> lists four items.{' '}
@@ -171,9 +174,12 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
         {stage.id === 'i' && (
           <p className={styles.sources}>
             <a href={hegotaSources.consensus.url}>Izar</a> is the consensus upgrade after Hegotá.{' '}
-            <a href={decemberUpdate}>ACDC #194</a> selected{' '}
-            <a href="https://eips.ethereum.org/EIPS/eip-8558">post-quantum Orbit consensus</a>.
-            The rows below show earlier Strawmap research estimates.
+            The <a href="https://pq.ethereum.org/updates/">December drawing</a> places PQAI L1 here.
+            The <a href="https://pq.ethereum.org/plan/">transition plan</a> compares{' '}
+            <a href="https://eips.ethereum.org/EIPS/eip-8530">PQ Gasper</a>, which aggregates votes with leanVM,
+            and <a href="https://eips.ethereum.org/EIPS/eip-8558">PQ Orbit</a>, which carries signatures directly.
+            On 22 December, <a href={decemberUpdate}>ACDC #194</a> selected Orbit as the interim headliner.
+            The research below depends on consensus design and leanVM readiness. These rows carry no scheduling commitment.
           </p>
         )}
         <LayerList entries={entries} official={official} />
@@ -191,10 +197,12 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
 
 // Short labels for the preview only. Detail links retain their full EIP titles.
 const previewNames: Record<string, string> = {
+  'eip-7732': 'ePBS',
+  'eip-7928': 'BALs',
   'eip-7708': 'ETH transfer logs',
   'eip-7843': 'SLOTNUM',
-  'eip-7864': 'Partitioned binary tree',
-  'eip-7999': 'Multidimensional pricing',
+  'eip-7864': 'Unified binary tree',
+  'eip-7999': 'Multidimensional fees',
   'eip-8079': 'Native rollups',
 };
 

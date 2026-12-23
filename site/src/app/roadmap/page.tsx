@@ -5,7 +5,7 @@ import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
 import RemainingRoadmapWork from '@/components/RemainingRoadmapWork';
 import officialScope from '@/data/official-glamsterdam.json';
-import { EIPS, forkByName, STRAWMAP_REVISION } from '@/data/eips';
+import { forkByName, STRAWMAP_REVISION } from '@/data/eips';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { pendingByPhase } from '@/lib/filterEntries';
 import { hegotaQualification as q, roadmapStages, roadmapProgress } from '@/lib/roadmap';
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
-const research = EIPS.filter((entry) => entry.fork === 'longer');
+const research = roadmapProgress('longer').entries;
 const inventory = pendingByPhase([
   ...upgrades,
   { stage: forkByName.longer, entries: research },
@@ -66,7 +66,7 @@ function UpgradeIndex() {
         <h2 id="upgrades-heading" className="display">
           Upgrades
         </h2>
-        <p>Progress tracks ETH2030 implementation. Mainnet readiness requires separate checks.</p>
+        <p>Counts show ETH2030 implementation tracker labels. Mainnet readiness requires separate checks.</p>
       </header>
       {upgrades.map((upgrade) => (
         <Upgrade key={upgrade.stage.id} {...upgrade} />
@@ -78,8 +78,9 @@ function UpgradeIndex() {
         </summary>
         <div id="fork-longer" className="pb-4">
           <p className="mb-4 text-sm text-eth-dim">
-            FOCIL and other proposals remain available for research. Historical prototypes have their own
-            code and test records.
+            This group includes FOCIL and older project prototypes. The {STRAWMAP_REVISION} draft places
+            leanVM proofs and leanSPHINCS Frame validation at H*. The local experiments cover different
+            interfaces and fall outside the Hegotá count.
           </p>
           <LayerList entries={research} />
         </div>

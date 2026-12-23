@@ -1,9 +1,9 @@
 {
-  "reviewed": "November 25, 2026",
+  "reviewed": "22 December 2026",
   "source": "https://eips.ethereum.org/EIPS/eip-7773",
-  "sourceRevision": "d27448e08f60513856bbe228ea7ce04f156209dc",
-  "sourceSnapshot": "https://github.com/ethereum/EIPs/blob/d27448e08f60513856bbe228ea7ce04f156209dc/EIPS/eip-7773.md",
-  "officialStatus": "Review",
+  "sourceRevision": "255a0b123e449404e1fa8c732cd14a5afda3ca2b",
+  "sourceSnapshot": "https://github.com/ethereum/EIPs/blob/255a0b123e449404e1fa8c732cd14a5afda3ca2b/EIPS/eip-7773.md",
+  "officialStatus": "Last Call",
   "scheduledCore": [
     2780,
     7495,

@@ -5,7 +5,7 @@ import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
 import HegotaProgress from '@/components/HegotaProgress';
 import type { roadmapStages, roadmapProgress } from '@/lib/roadmap';
-import { hegotaSources } from '@/data/eips';
+import { hegotaSources, STRAWMAP_REVISION } from '@/data/eips';
 import { STRAWMAP_URL } from '@/lib/constants';
 import styles from './RoadmapTimeline.module.css';
 
@@ -60,7 +60,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
         ))}
       </ol>
       <p className={styles.key}>
-        Entries labelled Complete in ETH2030. Glamsterdam follows EIP-7773. Hegotá counts items scheduled by {hegotaSources.execution.date}.
+        Complete counts ETH2030 implementation tracker labels. Glamsterdam follows EIP-7773. Hegotá counts items scheduled by {hegotaSources.execution.date}.
         Later upgrades use project estimates.
       </p>
       <details className={`disclosure ${styles.reports}`}>
@@ -70,7 +70,7 @@ export default function RoadmapTimeline({ upgrades }: { upgrades: Upgrade[] }) {
         </summary>
         <div className={styles.references}>
           <p className="copy">
-            Progress counts reviewed implementation labels. Later stages use the November 2, 2026 EF
+            Progress counts reviewed implementation labels. Later stages use the {STRAWMAP_REVISION} EF
             Strawmap and exclude unmapped nodes. J*–L* are placeholders.{' '}
             <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
               EF Strawmap&nbsp;<LinkArrow />

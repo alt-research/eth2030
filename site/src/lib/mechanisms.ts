@@ -635,7 +635,7 @@ const proposals: Record<number, Mechanism> = {
     [7251, 8061, 7549],
   ),
   8061: describe(
-    'Separate churn limits control how much validator stake can move each epoch.',
+    'Validators can exit or consolidate more stake per epoch while the activation cap stays fixed.',
     ['packet', 'Stake queues', 'Activation', 'Exit', 'Consolidate'],
     'The proposal keeps the activation cap while allowing more stake to exit or consolidate as the validator set grows.',
     [7251, 7002, 6110],
@@ -703,16 +703,16 @@ const features: Record<string, Mechanism> = {
     'A transaction can carry a hash-based signature for sender authorization.',
     ['join', 'Transaction', 'Signature', 'Sender check'],
     'The verifier needs the sender’s public key and the signed transaction data. Signature size affects how much data the network carries.',
-    [7932, 8051, 8483],
+    [8141, 7932, 8483],
   ),
   'decoupled-consensus': describe(
     'Consensus and execution can exchange commitments while payload data travels separately.',
     ['split', 'Beacon block', 'CL checks', 'EL checks'],
     'Consensus can process header information while execution retrieves and checks the matching payload.',
-    [7742, 7898, 7732],
+    [7732, 'payload-sampling'],
   ),
   'tapered-issuance-burn': describe(
-    'This research considers how a burn tied to issuance could affect net ETH supply.',
+    'The proposed burn grows as a larger share of ETH is staked.',
     ['join', 'Issuance', 'Burn', 'Net change'],
     'New rewards increase supply and burned ETH reduces it. The balance between the two determines the net change.',
     [1559, 7251],
@@ -742,10 +742,10 @@ const features: Record<string, Mechanism> = {
     [7594, 'pq-blobs'],
   ),
   'leanpcs-frames': describe(
-    'Proof frames could let a transaction refer to a verified commitment claim.',
-    ['flow', 'Proof frame', 'Claim check', 'Consumer'],
-    'The proposed flow separates checking the proof from the call that consumes its claim. The interface is still under study.',
-    [8141, 'leanvm-pq-proofs'],
+    'Frame transactions could share an aggregate proof of their signature and proof dependencies.',
+    ['flow', 'Dependencies', 'Aggregate', 'Verify'],
+    'The aggregator collects transaction dependencies off-chain. Validators would check the resulting recursive proof against the block.',
+    [8141, 8288, 'leanvm-pq-proofs'],
   ),
   'payload-sampling': describe(
     'Sampling tests whether execution payload data is available across peers.',
@@ -772,10 +772,10 @@ const features: Record<string, Mechanism> = {
     ['real-time-cl-asm-proofs', 'modernized-beacon-state'],
   ),
   'leanvm-pq-proofs': describe(
-    'A virtual machine can produce a proof about a program’s execution.',
-    ['flow', 'VM trace', 'Prover', 'Verifier'],
+    'PQ Gasper would use leanVM to aggregate validator attestations into a proof.',
+    ['flow', 'Votes', 'Aggregate', 'Verifier'],
     'A verifier checks the proof against public inputs and outputs. The chosen proof backend determines the security assumptions.',
-    ['canonical-zkvm', 'proof-aggregation'],
+    ['leanxmss-pq-attestations', 'proof-aggregation', 8288],
   ),
   'mandatory-proofs': describe(
     'A block would need a valid execution proof to pass the proposed acceptance rule.',

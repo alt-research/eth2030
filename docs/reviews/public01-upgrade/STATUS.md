@@ -21,3 +21,9 @@ The [Dora upgrade guide](../../operations/public01-dora-upgrade.en.md) pins the 
 [Run 51281987609](https://github.com/alt-research/dora/actions/runs/51281987609) published Dora `pq8288-devnet-20261223-rc3` for Linux amd64 at `sha256:367acce1382d3ff1cca17488522b5659110cf360e7bbb5b0dcebfe72c82cd652`. All three tags and the pull receipt agreed. The workflow checked both the source revision and v6 profile. This supersedes the source-build installation above.
 
 The pinned script downloaded successfully and matched SHA-256 `097d1340b910d8a51f4c21edf226b98fe9bb6d3b3bc41689b74a8c455a535988`. Run `python3 docs/reviews/public01-upgrade/check_dora_gar.py /path/to/dora/config/default.config.yml` with PyYAML and the tagged defaults to repeat the mocked checks. These covered incorrect profile, occupied listener, conflicting finality, wrong chain, existing data and modified YAML. The tagged Dora reader loaded the generated config for port 18081 and both private client pairs. Live Docker staging and cutover remain operator tasks.
+
+## Lane 1 diagnostic
+
+The one-shot client selects beta/1 from the existing certificate-checked plan, checks the relay, listener and GPU mapping, and sends a 15-claim selection from the public 16-claim v6 readiness vector. It has no wallet, signing, broadcast, service-management or chain RPC path. The pinned verifier checks the input and result locally.
+
+The Linux amd64 build, adapter and command race tests, and offline native readiness test passed. With the pinned verifier package, `python3 -B docs/reviews/public01-upgrade/check_lane1.py /path/to/n.nupkg` used a temporary Unix socket and rejected the unmodified 16-claim proof returned for the 15-claim selection. Physical Lane 1 still requires a live operator observation.

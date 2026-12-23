@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "timezone": "Asia/Shanghai",
   "revision": "c7dc1a493dac3aa607ef9aea36e7bd38aff7c49a",
   "mode3_revision": "75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0",
@@ -70,7 +70,7 @@
     "tools/hegota/check_proof_claims.py": "02df3b661decbf96e3562411c4f066bfa3e0816b8a5f7479800a3c6038c5fc61",
     "tools/hegota/test_proof_claims.py": "a9ecc4ec8ccebc2ed63516380846675cb5b41a615bcf7af977876dd6814e0b4f"
   },
-  "main_source_fingerprint": "120f1cbf6fc7a15ada2a4aae2519b3169e2907acbdfe5e89f3c8b2f89b2e86fc",
+  "main_source_fingerprint": "f8be7bb4a294b785eda4727971601195539f397d878ef3a6153384200da37c89",
   "required_main_tests": [
     "github.com/eth2030/eth2030/core/config::TestProofClaimsMode3AuthorityAndHistoryRemainSeparate",
     "github.com/eth2030/eth2030/core/config::TestProofClaimsRevisionIsExplicitPersistedAndIncompatible",
@@ -101,10 +101,10 @@
   "required_pq_node_test": "github.com/eth2030/eth2030/pqlab/integration::TestProofClaimsPQNodeHTTPBuildImportRestart",
   "runs": [
     {
-      "log_sha256": "72294fdb1696a76e81b8b5210b1ccd936593e0e99a2f9a15ceaec0f9a6707b29",
+      "log_sha256": "601ef243813ff3bde4bf675e7f3de41b672192d82a2554fccdb2e8b6be3acf92",
       "named": {
-        "pass": 27468,
-        "skip": 48
+        "pass": 25563,
+        "skip": 129
       },
       "packages": {
         "pass": 239,
@@ -113,10 +113,10 @@
       "completed_packages": 262
     },
     {
-      "log_sha256": "dc3f37c28ba0a057183162858cfbcd543b49fe973f648b449cef64ea59a60c14",
+      "log_sha256": "4868dd2e8aa130b4be59d4c6bf224036c497e0c9dc88937154ddf332cd6740e2",
       "named": {
-        "pass": 27468,
-        "skip": 48
+        "pass": 25563,
+        "skip": 129
       },
       "packages": {
         "pass": 239,
@@ -125,7 +125,7 @@
       "completed_packages": 262
     },
     {
-      "log_sha256": "5b193a91a80b4321a1e8761b2674bec95a9af99089d239cb7c18dce92ecca069",
+      "log_sha256": "b2b895c7ef630fdf9ba32c2d6bc2cd6d54c34d685dddee3f1c9441ab1d539c96",
       "named": {
         "pass": 233
       },

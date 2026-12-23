@@ -249,9 +249,14 @@ func (api *EthAPI) getBlockByNumber(req *Request) *Response {
 		return successResponse(req.ID, FormatHeader(header))
 	}
 
-	// Load the full block so that body fields (transactions, withdrawals)
-	// are always populated per the Ethereum JSON-RPC spec.
-	block := api.backend.BlockByNumber(bn)
+	// A forkchoice update may replace a tag after we checked the header.
+	// Load the body for that exact hash, including in hash-only mode.
+	var block *types.Block
+	if bn == SafeBlockNumber || bn == FinalizedBlockNumber {
+		block = api.backend.BlockByHash(header.Hash())
+	} else {
+		block = api.backend.BlockByNumber(bn)
+	}
 	if block != nil {
 		return successResponse(req.ID, FormatBlock(block, fullTx, blobPriceForHeader(api.backend, block.Header())))
 	}
@@ -1101,6 +1106,7 @@ func (api *EthAPI) getBlockReceipts(req *Request) *Response {
 		header    *types.Header
 		blockHash types.Hash
 		byHash    bool
+		bn        BlockNumber
 	)
 
 	// Try object form {"blockHash":"0x..."} / {"blockNumber":"0x..."} first.
@@ -1115,7 +1121,6 @@ func (api *EthAPI) getBlockReceipts(req *Request) *Response {
 			header = api.backend.HeaderByHash(blockHash)
 			byHash = true
 		} else if obj.BlockNumber != nil {
-			var bn BlockNumber
 			if err := json.Unmarshal([]byte(`"`+*obj.BlockNumber+`"`), &bn); err != nil {
 				return errorResponse(req.ID, ErrCodeInvalidParams, "invalid blockNumber: "+err.Error())
 			}
@@ -1133,7 +1138,6 @@ func (api *EthAPI) getBlockReceipts(req *Request) *Response {
 			header = api.backend.HeaderByHash(blockHash)
 			byHash = true
 		} else {
-			var bn BlockNumber
 			if err := json.Unmarshal(raw, &bn); err != nil {
 				return errorResponse(req.ID, ErrCodeInvalidParams, err.Error())
 			}
@@ -1157,7 +1161,9 @@ func (api *EthAPI) getBlockReceipts(req *Request) *Response {
 	}
 
 	var receipts []*types.Receipt
-	if byHash {
+	// A safe block may be replaced at the same height. Use the hash that
+	// selected the transactions when loading receipts for forkchoice tags.
+	if byHash || bn == SafeBlockNumber || bn == FinalizedBlockNumber {
 		receipts = api.backend.GetReceipts(blockHash)
 	} else {
 		receipts = api.backend.GetBlockReceipts(blockNum)

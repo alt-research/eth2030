@@ -100,12 +100,11 @@ func (api *EthDirectAPI) GetTransactionCount(address string, block string) (stri
 func (api *EthDirectAPI) GetBlockByNumber(number string, fullTxs bool) (map[string]interface{}, error) {
 	bn := parseBlockNumber(number)
 
+	if block := api.backend.BlockByNumber(bn); block != nil {
+		return formatBlockAsMap(block, fullTxs, blobPriceForHeader(api.backend, block.Header())), nil
+	}
 	if fullTxs {
-		block := api.backend.BlockByNumber(bn)
-		if block == nil {
-			return nil, nil
-		}
-		return formatBlockAsMap(block, true, blobPriceForHeader(api.backend, block.Header())), nil
+		return nil, nil
 	}
 
 	header := api.backend.HeaderByNumber(bn)
@@ -120,12 +119,11 @@ func (api *EthDirectAPI) GetBlockByNumber(number string, fullTxs bool) (map[stri
 func (api *EthDirectAPI) GetBlockByHash(hash string, fullTxs bool) (map[string]interface{}, error) {
 	h := types.HexToHash(hash)
 
+	if block := api.backend.BlockByHash(h); block != nil {
+		return formatBlockAsMap(block, fullTxs, blobPriceForHeader(api.backend, block.Header())), nil
+	}
 	if fullTxs {
-		block := api.backend.BlockByHash(h)
-		if block == nil {
-			return nil, nil
-		}
-		return formatBlockAsMap(block, true, blobPriceForHeader(api.backend, block.Header())), nil
+		return nil, nil
 	}
 
 	header := api.backend.HeaderByHash(h)

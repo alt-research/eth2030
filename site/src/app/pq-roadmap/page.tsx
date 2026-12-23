@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { directions, evidencePath, revision } from './evidence';
 import { DirectionArt, SignalArt } from './Artwork';
@@ -44,10 +43,10 @@ const sources = [
   { type: 'EIP-8141', title: 'Frame Transaction', href: 'https://eips.ethereum.org/EIPS/eip-8141' },
 ];
 
-function Arrow({ back = false }: { back?: boolean }) {
+function Arrow() {
   return (
     <svg aria-hidden="true" className={styles.arrow} viewBox="0 0 16 16" fill="currentColor">
-      <g transform={back ? 'translate(15 8) rotate(180)' : 'translate(3.5 12.5) rotate(-45)'}>
+      <g transform="translate(3.5 12.5) rotate(-45)">
         <rect x="-1.5" y="-1.5" width="3" height="3" />
         <path className={styles.shaft} d="M3 -1H12V1H3Z" />
         <path className={styles.tip} d="M6 -6H9L15 0 9 6H6L12 0Z" />
@@ -59,15 +58,11 @@ function Arrow({ back = false }: { back?: boolean }) {
 function ResearchHeader() {
   return (
     <header>
-      <div className={styles.meta}>
-        <Link href="/">
-          <Arrow back /> Back to ETH2030
-        </Link>
-        <time dateTime="2026-11-12">November 12, 2026</time>
-      </div>
       <div className={styles.banner}>
         <div>
-          <p className="mono">Research notes</p>
+          <p className="mono">
+            Research notes <time dateTime="2026-11-12">Nov 12, 2026</time>
+          </p>
           <h1 className="display">
             Post-quantum <span>Ethereum</span>
           </h1>

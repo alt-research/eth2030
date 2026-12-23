@@ -1,15 +1,12 @@
-main.page { margin-top:0 }
-.meta, .meta a, .heading, .heading a, .links a, .scope summary, .scope strong, .scope b {
+.heading, .heading a, .links a, .scope summary, .scope strong, .scope b {
   display:flex;
   align-items:center;
 }
-.meta, .heading { justify-content:space-between; gap:1rem }
-.meta { min-height:3.55rem }
-.meta a, .heading a { gap:.6rem; min-height:2.75rem; font-size:.94rem; font-weight:550 }
-.meta time { color:var(--fg-2); font:.85rem/1.35 var(--mono) }
-.meta a:is(:hover,:focus-visible), .heading a:is(:hover,:focus-visible) { color:var(--result) }
+.heading { justify-content:space-between; gap:1rem; margin-bottom:1.2rem }
+.heading a { gap:.6rem; min-height:2.75rem; font-size:.94rem; font-weight:550; color:var(--fg-2) }
+.heading a:is(:hover,:focus-visible) { color:var(--result) }
 .arrow { flex:none; width:1.14rem; height:1.14rem; overflow:visible }
-.meta .arrow, .heading .arrow { color:var(--result) }
+.heading .arrow { color:var(--result) }
 
 /* The masthead follows the index grid, with type scaled to its own width. */
 .banner {
@@ -24,6 +21,7 @@ main.page { margin-top:0 }
 .banner > div { z-index:1; padding:1.9cqi 0 2.1cqi 2.35cqi }
 .banner p { display:flex; gap:.7em; align-items:center; font-weight:600; font-size:clamp(.75rem,1.2cqi,.9rem) }
 .banner p::before { content:''; background:currentColor; width:.78em; height:.78em }
+.banner time { padding-left:.85em; border-left:1px solid; line-height:1; font-weight:400; letter-spacing:.02em }
 .banner h1 { font-size:8.65cqi; line-height:.9; letter-spacing:-.03em; margin:.9cqi 0 0 -.2cqi }
 .banner h1 span { display:block }
 .signal { width:51%; position:absolute; right:.5% }
@@ -62,8 +60,6 @@ main.page { margin-top:0 }
 .page > section { margin-top:var(--space) }
 .page > section:first-of-type { margin-top:clamp(2rem,3vw,2.5rem) }
 .page h2 { font-size:clamp(2rem,3.8vw,3rem) }
-.heading { margin-bottom:1.2rem }
-.heading a { color:var(--fg-2) }
 .heading code { font:.88rem/1.35 var(--mono); color:var(--result) }
 
 /* The title, finding and two evidence links align across the spread. */
@@ -198,9 +194,6 @@ main.page { margin-top:0 }
   .tracker::before { clip-path:polygon(85% 100%,96% 0,100% 0,100% 100%) }
 }
 @media(max-width:620px) {
-  .meta { min-height:3.05rem; gap:.5rem }
-  .meta a { font-size:.87rem; gap:.35rem }
-  .meta time { font-size:.77rem }
   .banner > div { padding:1.3rem var(--inset) 1.5rem }
   .banner h1 { margin-top:.7rem; font-size:9.5cqi; letter-spacing:-.02em }
   .signal { width:47%; right:-1% }
@@ -219,6 +212,7 @@ main.page { margin-top:0 }
   .references li .arrow { grid-area:1/2/3/3 }
 }
 @media(max-width:540px) {
+  .signal { translate:0 .8rem }
   .scope summary { padding:.85rem .8rem }
   .scope strong,.scope b { gap:.4rem }
   .heading { display:block; margin-bottom:.35rem }

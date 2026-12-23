@@ -404,7 +404,8 @@ assert.match(homepageHero, /href="\/roadmap\/"/);
 // The research directions and limitations must be readable in the static HTML.
 const notes = pq.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
 assert.ok(notes, 'Missing PQ Notes content');
-assert.match(notes, /<time dateTime="2026-11-12"/i);
+assert.doesNotMatch(notes, /Back to ETH2030/);
+assert.match(notes, /Research notes\s*<time dateTime="2026-11-12"/i);
 assert.match(notes, /<time dateTime="2026-11-02"/i);
 assert.match(notes, /<time dateTime="2026-09"/i);
 assert.match(notes, /<summary>.*No claim of quantum resistance, audited cryptography or production readiness.*<\/summary>/s);

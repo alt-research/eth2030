@@ -24,3 +24,7 @@ The seven stage controls under Remaining work open native popovers. The browser 
 - Chrome checks across seven viewport sizes confirmed that all 49 open and close cases preserved the card coordinates, document height and page scroll position. A short-screen check also scrolled to the last item within the panel.
 - Tested touch, switching stages, outside clicks, keyboard focus, Escape, automatic dismissal on scroll, link navigation and opening a list without JavaScript. The open panel passed automated accessibility checks.
 - The production build, static checks for all seven popover targets and all 19 site unit tests passed.
+
+## EIP filter focus
+
+The search input now draws the focus outline inside the existing border. Chrome checks at 320, 390 and 1440 pixels in both themes confirmed a single 2px focus indicator with no geometry change on click or keyboard focus. Filtering, the production build, export checks and all 19 site tests passed.

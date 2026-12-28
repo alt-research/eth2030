@@ -258,6 +258,33 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.activeElement.matches('.search-btn'));
 
+  // A project list can occupy one to three lines. Compare siblings on the same grid row.
+  await visit('/roadmap/?impl=rattle');
+  for (const width of [320, 390, 600, 601, 768, 901, 1079, 1080, 1131, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const errors = await page.locator('[data-highlights]').evaluateAll((groups) => {
+      const issues = [];
+      for (const group of groups) {
+        const rows = new Map();
+        for (const card of group.querySelectorAll('li > a')) {
+          const top = card.getBoundingClientRect().top;
+          const title = card.querySelector('strong');
+          const arrow = card.querySelector('.link-arrow');
+          const fields = [...card.children].filter((el) => el !== title && el !== arrow);
+          const y = (el) => el.getBoundingClientRect().top;
+          const line = [y(title), y(arrow), y(fields[0])];
+          const previous = rows.get(top) ?? line;
+          if (line.some((value, i) => Math.abs(value - previous[i]) > 1)) issues.push(card.pathname);
+          if (fields.some((field) => !field.offsetWidth || Math.abs(y(field) - line[2]) > 1)) issues.push(card.pathname);
+          if (card.scrollWidth > card.clientWidth) issues.push(card.pathname);
+          rows.set(top, line);
+        }
+      }
+      return issues;
+    });
+    assert.deepEqual(errors, [], 'Misaligned roadmap highlights at ' + width + 'px');
+  }
+
   for (const [width, height] of [
     [1280, 1050],
     [1024, 800],

@@ -46,6 +46,7 @@ Ran on Node 22.24.0 with Chrome against the static export. See the [maintenance 
 | Export checks | Passed, including existing Go comparisons, social cards, canonical URLs, project links, anchors and UI punctuation |
 | Chrome checks | Passed delayed hydration, no-script fallback, two tabs, history, legacy paths, keyboard search and focus, shared anchors, mobile menu and both themes |
 | Rattle directory | Verified the project sample counts and links, all 19 report fragments, source links and limits, keyboard reopening of a collapsed target and a no-script public Hegotá link |
+| Rattle roadmap | [Glamsterdam highlights](previews/glamsterdam-1280-dark.png) share title and metadata rows. Checked title, arrow, layer, EIP and project positions at ten widths between 320 and 1280 CSS px. |
 | Layout | Checked 320, 390, 640, 768, 1024 and 1280 CSS px, reduced motion and a 640 by 450 CSS viewport at scale factor two |
 | Additional local sweep | Opened all 159 Rattle detail routes, checked content separation, IDs, links and horizontal overflow. Checked 404 recovery at nested paths. |
 

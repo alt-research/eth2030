@@ -108,7 +108,6 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
             ETH2030
           </Link>
           <nav className="implementation" aria-label="Implementation" aria-describedby="view-help">
-            <span>Implementation</span>
             <span id="view-help" className="sr-only">
               Changes the website view only. Your node, wallet and network stay the same.
             </span>

@@ -4,6 +4,8 @@
 
 ## Review paths
 
+The screenshots below predate the removal of the visible “Implementation” label. The header now shows only Go and Rattle in the selector and retains its accessible name. The build, export and browser checks passed again in both themes, including narrow layouts.
+
 | Page | Desktop | Mobile |
 | --- | --- | --- |
 | Go home and selector | [Dark](previews/go-1280-dark.png) | [Dark](previews/go-390-dark.png) |

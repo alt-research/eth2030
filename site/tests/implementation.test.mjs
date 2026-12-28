@@ -6,7 +6,7 @@ import { projects, owner } from '../src/data/projects.ts';
 import { evidence, subjects, reportDate, reviewed } from '../src/data/evidence.ts';
 import { consensusRows, executionRows, vmRows } from '../src/data/rattleEntries.ts';
 import { EIPS } from '../src/data/eips.ts';
-import { references, entrySummary, reportsFor, unknown } from '../src/lib/evidence.ts';
+import { references, entrySummary, reportsFor, projectSample, unknown } from '../src/lib/evidence.ts';
 import { destinations, searchResults } from '../src/lib/search.ts';
 
 test('static view resolves clean overviews and the shared bootstrap agrees with the hydrated view', () => {
@@ -99,6 +99,17 @@ test('all evidence has a distinct anchor, an owner, a pinned source and kind-spe
       subject,
     );
     assert.equal(reportsFor(subject).length, records.length);
+  }
+});
+
+test('each Rattle headline is one named test sample owned by the linked project', () => {
+  for (const project of projects) {
+    const { id, label, count } = projectSample(project.id);
+    const source = evidence.find((r) => r.id === id);
+    assert.equal(source.project, project.id);
+    assert.equal(source.kind, 'Tested');
+    assert.equal(count, source.sample);
+    assert.ok(label.toLowerCase().endsWith(source.unit));
   }
 });
 

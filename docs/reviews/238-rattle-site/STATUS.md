@@ -4,7 +4,16 @@
 
 ## Review paths
 
-The screenshots below predate the removal of the visible “Implementation” label. The header now shows only Go and Rattle in the selector and retains its accessible name. The build, export and browser checks passed again in both themes, including narrow layouts.
+The header now shows only Go and Rattle in the selector and retains its accessible name. Both homepages share the six-column title and six-column illustration. Rattle uses four three-column project entries on desktop and two per row on narrow screens. The evidence index and build directory use a four-column heading and eight-column list.
+
+Each prominent number links to one test sample. The samples have different units and do not measure completion. The 19 records remain in the static page, grouped by project, devnet observation or proposal. Opening a record reveals its version, result, source and limits together. The browser can open a direct link inside the native disclosures even without JavaScript.
+
+Chrome measurements at the same viewport widths compare the default Rattle main element before and after this revision. Word counts use visible whitespace-separated tokens containing a letter or digit and exclude the header and footer.
+
+| Viewport width | Previous height | Revised height | Previous words | Revised words |
+| --- | --- | --- | --- | --- |
+| 1280 px | 6,047 px | 1,681 px | 1,388 | 147 |
+| 390 px | 10,570 px | 2,303 px | 1,388 | 139 |
 
 | Page | Desktop | Mobile |
 | --- | --- | --- |
@@ -32,10 +41,11 @@ Ran on Node 22.24.0 with Chrome against the static export. See the [maintenance 
 | Check | Result |
 | --- | --- |
 | EIP verification | Passed for 159 entries, 100 Go matrix rows and 454 paths with none missing |
-| Node unit tests | 42 passed with no failures or skips |
+| Node unit tests | 43 passed with no failures or skips |
 | Production build | Next.js 16.4.5 generated 174 static pages during the build |
 | Export checks | Passed, including existing Go comparisons, social cards, canonical URLs, project links, anchors and UI punctuation |
 | Chrome checks | Passed delayed hydration, no-script fallback, two tabs, history, legacy paths, keyboard search and focus, shared anchors, mobile menu and both themes |
+| Rattle directory | Verified the project sample counts and links, all 19 report fragments, source links and limits, keyboard reopening of a collapsed target and a no-script public Hegotá link |
 | Layout | Checked 320, 390, 640, 768, 1024 and 1280 CSS px, reduced motion and a 640 by 450 CSS viewport at scale factor two |
 | Additional local sweep | Opened all 159 Rattle detail routes, checked content separation, IDs, links and horizontal overflow. Checked 404 recovery at nested paths. |
 

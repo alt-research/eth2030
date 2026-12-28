@@ -201,3 +201,18 @@ export function entrySummary(id: string) {
       .join(', ') || unknown
   );
 }
+
+// Show one named test per project. The suites have different units and overlapping scopes.
+const samples: Record<ProjectId, [id: string, label: string]> = {
+  'eth-rattle': ['generated-blocks', 'Generated blocks'],
+  'eth-cl-rattle': ['izar-tests', 'Izar test cases'],
+  'leanvm-rattle': ['known-answers', 'Reference checks'],
+  'evm-rattle': ['precompile-tests', 'Precompile cases'],
+};
+
+export function projectSample(project: ProjectId) {
+  const [id, label] = samples[project];
+  const report = evidence.find((r) => r.id === id && r.project === project);
+  if (report?.kind !== 'Tested') throw new Error(`Missing test sample for ${project}`);
+  return { id, label, count: report.sample };
+}

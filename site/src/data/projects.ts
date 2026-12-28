@@ -3,8 +3,7 @@ export type ProjectId = 'eth-rattle' | 'eth-cl-rattle' | 'leanvm-rattle' | 'evm-
 export const viewName = { go: 'ETH2030 Go', rattle: 'ETH2030 Rattle' };
 export const introductions = {
   go: 'An experimental Ethereum execution client written in Go. Explore Ethereum’s roadmap through running code, tests and devnet results.',
-  rattle:
-    'Two Ethereum clients and two virtual machines built with Rattle. Explore how we check the software, from individual EVM instructions to blocks proposed on a devnet.',
+  rattle: 'Two Ethereum clients and two virtual machines built with Rattle.',
 };
 export const goProject = {
   id: 'eth2030',

@@ -1,11 +1,31 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { introductions } from '@/data/projects';
+import { introductions, viewName, type Implementation } from '@/data/projects';
 import { GITHUB_URL } from '@/lib/constants';
 import ProtocolFigure from './ProtocolFigure';
 import styles from './Hero.module.css';
 
-const actions = [
+type HeroAction = {
+  key: string;
+  title: string;
+  compact?: string;
+  text?: string;
+  href: string;
+  icon: React.ReactNode;
+};
+
+const build = {
+  key: 'docs',
+  title: 'Build and run',
+  icon: (
+    <>
+      <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2Z" />
+      <path d="M12 6v15" stroke="var(--result)" />
+    </>
+  ),
+};
+
+const goActions: HeroAction[] = [
   {
     key: 'roadmap',
     title: 'Explore the roadmap',
@@ -17,17 +37,7 @@ const actions = [
       </>
     ),
   },
-  {
-    key: 'docs',
-    title: 'Build and run',
-    href: '/#getting-started',
-    icon: (
-      <>
-        <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2Z" />
-        <path d="M12 6v15" stroke="var(--result)" />
-      </>
-    ),
-  },
+  { ...build, href: '/#getting-started' },
   {
     key: 'github',
     title: 'GitHub',
@@ -42,19 +52,44 @@ const actions = [
   },
 ];
 
-export default function Hero() {
+const rattleActions: HeroAction[] = [
+  {
+    key: 'projects',
+    title: 'Explore the four projects',
+    compact: 'Projects',
+    href: '#projects',
+    icon: <path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z" />,
+  },
+  {
+    key: 'evidence',
+    title: 'See what’s proved',
+    compact: 'Evidence',
+    href: '#evidence',
+    icon: (
+      <>
+        <path d="M4 2.5h11l5 5v14H4z" />
+        <path d="M15 3v5h5M8 13l3 3 5-5" fill="none" />
+      </>
+    ),
+  },
+  { ...build, href: '#getting-started', compact: 'Build' },
+];
+
+export default function Hero({ view = 'go' }: { view?: Implementation }) {
+  const rattle = view === 'rattle';
+  const actions = rattle ? rattleActions : goActions;
   return (
-    <section className={styles.hero} aria-label="ETH2030">
+    <section className={styles.hero} aria-label="ETH2030" data-view={view}>
       <div className={`${styles.title} stripes`}>
-        <p className="mono">Ethereum execution client</p>
-        <h1>ETH2030 Go</h1>
-        <p className={styles.dek}>{introductions.go}</p>
+        <p className="mono">{rattle ? 'Protocol research' : 'Ethereum execution client'}</p>
+        <h1>{viewName[view]}</h1>
+        <p className={styles.dek}>{introductions[view]}</p>
         <p className={styles.note}>
           This experimental software is <strong>not production-ready</strong>.
         </p>
       </div>
-      <ProtocolFigure />
-      {actions.map(({ key, title, text, href, icon }) => (
+      <ProtocolFigure rattle={rattle} />
+      {actions.map(({ key, title, compact, text, href, icon }) => (
         <Link
           key={key}
           href={href}
@@ -76,8 +111,9 @@ export default function Hero() {
             {icon}
           </svg>
           <strong>{title}</strong>
+          {compact && <strong className={styles.compact}>{compact}</strong>}
           {text && <small>{text}</small>}
-          <LinkArrow direction={key === 'roadmap' ? 'right' : key === 'docs' ? 'down' : 'up-right'} />
+          <LinkArrow direction={key === 'roadmap' ? 'right' : key === 'github' ? 'up-right' : 'down'} />
         </Link>
       ))}
     </section>

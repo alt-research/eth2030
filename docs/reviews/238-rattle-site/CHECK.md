@@ -9,6 +9,6 @@
 
 ## Rattle homepage layout
 
-- [ ] Align the masthead, project columns and evidence section with the Go homepage grid.
-- [ ] Shorten the default view and keep all sources, qualifications and deep links available.
-- [ ] Check disclosure navigation, measure reading length and verify the export in both themes and on narrow screens.
+- [x] Align the masthead, project columns and evidence section with the Go homepage grid.
+- [x] Shorten the default view and keep all sources, qualifications and deep links available.
+- [x] Check disclosure navigation, measure reading length and verify the export in both themes and on narrow screens.

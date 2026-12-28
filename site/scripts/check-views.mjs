@@ -4,6 +4,8 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { projects } from '../src/data/projects.ts';
+import { evidence } from '../src/data/evidence.ts';
+import { projectSample } from '../src/lib/evidence.ts';
 import { EIPS } from '../src/data/eips.ts';
 
 const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:43821').origin;
@@ -61,8 +63,8 @@ try {
     );
     assert.ok(top >= bottom - 1 && top < (await page.viewportSize()).height, `${id} at ${top} behind ${bottom}`);
   }
-  async function save(name) {
-    if (previews) await page.screenshot({ path: join(previews, name + '.png') });
+  async function save(name, fullPage = false) {
+    if (previews) await page.screenshot({ path: join(previews, name + '.png'), fullPage });
   }
 
   // Delay the client scripts, leaving the synchronous view resolver and CSS intact.
@@ -87,6 +89,9 @@ try {
   );
   await plain.goto(origin + '/eips/?impl=rattle');
   assert.match(await plain.locator('main').innerText(), /Static reports show ETH2030 Go/);
+  await plain.goto(origin + '/rattle/#hegota-public');
+  await plain.waitForSelector('#hegota-public', { state: 'visible', timeout: 5000 });
+  assert.match(await plain.locator('#hegota-public').innerText(), /slot 74838/);
   await plain.close();
 
   const filtered = '/eips/?q=8141&layer=EL&type=eip&status=partial&x=1&x=2#fork-hegota';
@@ -206,6 +211,28 @@ try {
     await aligned(project.id);
     assert.equal(await link('Go').getAttribute('href'), '/');
     assert.equal(await page.locator('#' + project.id + ' a[href^="https://"]').count(), 4);
+    const { id, count } = projectSample(project.id);
+    const sample = page.locator('#' + project.id + ' a[href="#' + id + '"]');
+    assert.ok((await sample.innerText()).includes(count.toLocaleString('en-US')));
+    await sample.click();
+    await ready('rattle');
+    await aligned(id);
+    assert.equal(await page.locator('#' + id).isVisible(), true);
+  }
+  // Reusing the current hash should also reveal the report after it was closed.
+  const lastSample = projectSample(projects.at(-1).id).id;
+  await page.locator('details:has(> #' + lastSample + ') > summary').press('Enter');
+  assert.equal(await page.locator('#' + lastSample).isVisible(), false);
+  await page.locator('#projects a[href="#' + lastSample + '"]').press('Enter');
+  await page.waitForSelector('#' + lastSample);
+  for (const report of evidence) {
+    await visit('/rattle/#' + report.id);
+    await aligned(report.id);
+    const record = page.locator('#' + report.id);
+    assert.equal(await record.isVisible(), true);
+    const content = await record.innerText();
+    assert.ok(content.includes(report.result) && content.includes(report.limit), report.id);
+    assert.equal(await record.locator('a[href="' + report.source + '"]').isVisible(), true);
   }
   await visit('/', 'go');
   await page.keyboard.press('Control+k');
@@ -253,8 +280,15 @@ try {
       ]) {
         await visit(path, view);
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+        if (name === 'rattle') {
+          assert.equal(await page.locator('#evidence details[open]').count(), 0);
+          const columns = await page.locator('#projects article').evaluateAll(
+            (items) => new Set(items.map((item) => item.offsetLeft)).size,
+          );
+          assert.equal(columns, width > 960 ? 4 : 2);
+        }
         if (path.includes('#')) await aligned(path.split('#')[1], name === 'tracker');
-        if (width === 1280 || width === 390) await save(`${name}-${width}-${theme}`);
+        if (width === 1280 || width === 390) await save(`${name}-${width}-${theme}`, name === 'rattle');
       }
     }
   }

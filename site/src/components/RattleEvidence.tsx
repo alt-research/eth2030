@@ -31,24 +31,16 @@ function Links({ links }: { links: [string, string][] }) {
   );
 }
 
-export function Report({ record: r, anchor = false }: { record: Evidence; anchor?: boolean }) {
-  const p = owner(r.project);
+function ReportBody({ record: r, showTitle = true }: { record: Evidence; showTitle?: boolean }) {
   const revision = r.source.split('/blob/')[1].slice(0, 8);
   return (
-    <div className={s.report} id={anchor ? r.id : undefined}>
-      <div className={s.meta}>
-        <span className="mono" data-kind={r.kind}>
-          {r.kind}
-        </span>
-        <a href={p.href}>{p.repoName}</a>
-        <span>
-          {p.layer === 'EL' ? 'Execution layer' : p.layer === 'CL' ? 'Consensus layer' : 'Virtual machine'}
-        </span>
-      </div>
+    <>
       <div>
-        <h3>
-          <a href={anchor ? '#' + r.id : '/rattle/#' + r.id}>{r.property}</a>
-        </h3>
+        {showTitle && (
+          <h3>
+            <a href={'/rattle/#' + r.id}>{r.property}</a>
+          </h3>
+        )}
         <small>
           {r.kind === 'Observed on a devnet' && (
             <b>
@@ -71,7 +63,46 @@ export function Report({ record: r, anchor = false }: { record: Evidence; anchor
           {r.kind === 'Planned' && r.decision} {r.limit}
         </p>
       </div>
+    </>
+  );
+}
+
+function Report({ record: r }: { record: Evidence }) {
+  const p = owner(r.project);
+  return (
+    <div className={s.report}>
+      <div className={s.meta}>
+        <span className="mono" data-kind={r.kind}>
+          {r.kind}
+        </span>
+        <a href={p.href}>{p.repoName}</a>
+        <span>
+          {p.layer === 'EL' ? 'Execution layer' : p.layer === 'CL' ? 'Consensus layer' : 'Virtual machine'}
+        </span>
+      </div>
+      <ReportBody record={r} />
     </div>
+  );
+}
+
+export function ReportDisclosure({ record: r }: { record: Evidence }) {
+  const p = owner(r.project);
+  return (
+    <details className={`disclosure ${s.entry}`}>
+      <summary>
+        <span className="mono" data-kind={r.kind}>
+          {r.kind === 'Observed on a devnet' ? r.visibility + ' devnet' : r.kind}
+        </span>
+        <span>{r.property}</span>
+      </summary>
+      <div id={r.id} className={s.record}>
+        <div className={s.permalink}>
+          <a href={p.href}>{p.repoName} <LinkArrow direction="up" /></a>
+          <a href={'#' + r.id}>Permalink</a>
+        </div>
+        <ReportBody record={r} showTitle={false} />
+      </div>
+    </details>
   );
 }
 

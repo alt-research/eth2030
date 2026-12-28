@@ -39,3 +39,46 @@
   .meta { flex-direction:row; flex-wrap:wrap; gap:.3rem 1rem }
   .detail .scope { grid-column:1 }
 }
+
+/* The homepage already groups records by project. Keep each result next to its limits. */
+details.entry { margin:0; border-top:1px solid var(--line); border-bottom:0 }
+.entry > summary {
+  display:grid;
+  grid-template-columns:var(--spec-width) 1fr auto;
+  gap:1rem;
+  font-size:1rem;
+  line-height:1.28;
+  letter-spacing:-.015em;
+}
+.entry [data-kind] { color:var(--result); font-size:.74rem }
+.entry [data-kind=Proved] { color:var(--accent) }
+.entry [data-kind=Planned] { color:var(--peach) }
+.entry[open] > summary { color:var(--result) }
+.entry:has(> :target) { border-top-color:var(--result) }
+.record {
+  scroll-margin-top:5rem;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.9rem 1.5rem;
+  padding-bottom:1.3rem;
+  font-size:.94rem;
+  line-height:1.48;
+  text-wrap:pretty;
+}
+.permalink {
+  display:flex;
+  grid-column:1/-1;
+  gap:1rem;
+  justify-content:space-between;
+  font:.8rem/1.5 var(--mono);
+}
+.permalink a:hover { color:var(--result) }
+.record small { display:block; font:.8rem/1.5 var(--mono); color:var(--fg-2); margin-bottom:.6rem }
+.record b { display:block; color:var(--fg) }
+@container(max-width:540px) {
+  .entry > summary, .record { grid-template-columns:1fr; gap:.35rem }
+  .entry > summary::after { grid-area:1/2/3/3 }
+  .record { gap:.8rem; scroll-margin-top:7rem }
+  .record .links { gap:.35rem 1rem }
+  .record .links a, .permalink a { display:inline-flex; align-items:center; min-height:44px; gap:.3rem }
+}

@@ -67,7 +67,35 @@ const circuits = [
   'M52 41 144 87 164 77 209 100',
 ];
 
-export default function ProtocolFigure() {
+// Project the four Rattle projects onto the same isometric plane as the Go stack.
+function RattlePlane() {
+  return (
+    <g strokeLinejoin="round">
+      <defs>
+        <g id="tile" stroke="currentColor">
+          <path d="M-84 0 0 42 84 0v12L0 54l-84-42Z" fill="#102426" />
+          <path d="M-84 0 0 42 84 0v6L0 48l-84-42Z" fill="currentColor" fillOpacity=".55" />
+          <path d="M-84 0 0-42 84 0 0 42Z" fill="#132c31" />
+          <path d="M-84 0 0-42 84 0 0 42Z" fill="url(#mesh)" />
+          <path d="M-72 0 0-36 72 0 0 36Z" strokeDasharray="2 4" />
+          <path d="M-84 0 0 42 84 0" strokeWidth="2" className={styles.trace} />
+        </g>
+      </defs>
+      <g color="#54fff2">
+        <use href="#tile" x="288" y="198" />
+        <use href="#tile" x="182" y="251" />
+        <use href="#tile" x="394" y="251" />
+        <use href="#tile" x="288" y="304" color="#e9ff31" />
+      </g>
+      <g stroke="#e9ff31">
+        <path d="m100 215 106-53m164 0 106 53M100 298l106 53m164 0 106-53" strokeDasharray="2 4" />
+        <path d="M92 211h8v8h-8zm384 0h8v8h-8zM92 294h8v8h-8zm384 0h8v8h-8z" fill="#e9ff31" />
+      </g>
+    </g>
+  );
+}
+
+export default function ProtocolFigure({ rattle = false }: { rattle?: boolean }) {
   return (
     <div className={styles.figure}>
       <input
@@ -129,9 +157,15 @@ export default function ProtocolFigure() {
           <use href="#node" x="446" y="111" />
           <use href="#node" x="122" y="238" color="#e9ff31" />
           <use href="#node" x="501" y="192" color="#e9ff31" />
-          <use href="#chip" x="288" y="290" opacity=".56" />
-          <use href="#chip" x="288" y="271" color="#e9ff31" />
-          <use href="#chip" x="288" y="252" />
+          {rattle ? (
+            <RattlePlane />
+          ) : (
+            <>
+              <use href="#chip" x="288" y="290" opacity=".56" />
+              <use href="#chip" x="288" y="271" color="#e9ff31" />
+              <use href="#chip" x="288" y="252" />
+            </>
+          )}
         </g>
         <ellipse cx="288" cy="250" rx="124" ry="54" fill="url(#light)" />
         <g stroke="#74fff1">

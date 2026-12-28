@@ -1,15 +1,16 @@
-import Link from 'next/link';
+import { ViewLink as Link } from '@/components/Implementation';
 import type { ReactNode } from 'react';
 import LinkArrow from './ui/LinkArrow';
 
 type PolicyProps = {
   title: string;
   updated: string;
+  notice?: ReactNode;
   sections: { id: string; title: string; body: ReactNode }[];
   related: { href: string; title: string };
 };
 
-export default function Policy({ title, updated, sections, related }: PolicyProps) {
+export default function Policy({ title, updated, notice, sections, related }: PolicyProps) {
   const contents = (
     <nav aria-label={`${title} contents`}>
       {sections.map((section, index) => (
@@ -37,6 +38,7 @@ export default function Policy({ title, updated, sections, related }: PolicyProp
         </details>
       </div>
       <article className="copy">
+        {notice}
         {sections.map((section, index) => (
           <section id={section.id} key={section.id}>
             <h2>

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { overviewMetadata } from '@/lib/metadata';
 import Hero from '@/components/Hero';
 import FeaturesGrid from '@/components/FeaturesGrid';
 import RoadmapTimeline from '@/components/RoadmapTimeline';
@@ -11,9 +11,7 @@ import { openWorkByUpgrade } from '@/lib/filterEntries';
 const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
 const openWork = openWorkByUpgrade(upgrades);
 
-export const metadata: Metadata = {
-  alternates: { canonical: '/' },
-};
+export const metadata = overviewMetadata('go');
 
 const structuredData = {
   '@context': 'https://schema.org',
@@ -29,7 +27,7 @@ const structuredData = {
     {
       '@type': 'SoftwareSourceCode',
       '@id': `${SITE_URL}#project`,
-      name: 'ETH2030',
+      name: 'ETH2030 Go',
       url: SITE_URL,
       description: 'Experimental Ethereum execution client in Go exploring the Ethereum L1 Strawmap.',
       codeRepository: GITHUB_URL,
@@ -46,6 +44,10 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, '\\u003c') }}
       />
       <Hero />
+      <aside className="meet-rattle">
+        Exploring consensus clients or virtual machines?{' '}
+        <a className="underline" href="/rattle/">Meet the four ETH2030 Rattle projects.</a>
+      </aside>
       <RoadmapTimeline upgrades={upgrades} />
       <OpenWork {...openWork} />
       <FeaturesGrid />

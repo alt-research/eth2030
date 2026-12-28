@@ -1,14 +1,10 @@
+'use client';
+
 import Image from 'next/image';
-import Link from 'next/link';
-import { DOCS_URL, GITHUB_URL, SITE_MENU } from '@/lib/constants';
+import { useImplementation, ViewLink as Link } from './Implementation';
+import { resources, SITE_MENU } from '@/lib/constants';
 import LinkArrow from './ui/LinkArrow';
 import styles from './SiteFooter.module.css';
-
-const resources = [
-  { label: 'GitHub', href: GITHUB_URL },
-  { label: 'Docs', href: DOCS_URL },
-  { label: 'Issues', href: `${GITHUB_URL}/issues` },
-];
 
 function FooterRule() {
   const trace = (
@@ -18,10 +14,16 @@ function FooterRule() {
       <path d="M233 14H239V20H233Z" fill="currentColor" />
     </svg>
   );
-  return <div className={styles.rule} aria-hidden="true">{trace}{trace}</div>;
+  return (
+    <div className={styles.rule} aria-hidden="true">
+      {trace}
+      {trace}
+    </div>
+  );
 }
 
 export default function SiteFooter() {
+  const { view, rattle } = useImplementation();
   return (
     <footer id="footer" className={`wrap site-foot ${styles.footer}`}>
       <FooterRule />
@@ -38,24 +40,34 @@ export default function SiteFooter() {
         <div>
           <h2>Explore</h2>
           {SITE_MENU.map(({ href, label }) => (
-            <Link key={href} href={href}>{label}</Link>
+            <Link key={href} href={href}>
+              {label}
+            </Link>
           ))}
         </div>
         <div>
           <h2>Develop</h2>
-          {resources.map(({ href, label }) => (
-            <a key={href} href={href} target="_blank" rel="noopener noreferrer">
-              {label} <LinkArrow />
+          {resources(view).map(({ href, label }) => (
+            <a key={href} href={href} {...(rattle ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+              {label} <LinkArrow direction={rattle ? 'right' : 'up-right'} />
             </a>
           ))}
         </div>
       </nav>
       <a className={styles.altLayer} href="https://altlayer.io/" target="_blank" rel="noopener noreferrer">
         <Image src="/altlayer.svg" width={122} height={24} alt="AltLayer" />
-        <span>altlayer.io <LinkArrow /></span>
+        <span>
+          altlayer.io <LinkArrow />
+        </span>
       </a>
       <div className={styles.bottom}>
-        <span className={styles.license}>LGPL-3.0 / GPL-3.0</span>
+        <span className={styles.license}>
+          {rattle ? (
+            <a href="/rattle/#repositories">Project licenses and issues</a>
+          ) : (
+            'Go licenses LGPL-3.0 / GPL-3.0'
+          )}
+        </span>
         <Link href="/terms/">Terms</Link>
         <Link href="/privacy/">Privacy</Link>
       </div>

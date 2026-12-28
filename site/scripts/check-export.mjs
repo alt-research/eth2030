@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import { projects, introductions } from '../src/data/projects.ts';
+import { evidence } from '../src/data/evidence.ts';
 import { mechanismFor } from '../src/lib/mechanisms.ts';
 import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
@@ -39,7 +41,7 @@ assert.ok(crawlerRules.includes(`Sitemap: ${SITE_URL}sitemap.xml`));
 const sitemap = readFileSync(new URL('../out/sitemap.xml', import.meta.url), 'utf8');
 const indexedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 const indexablePaths = [
-  '/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
+  '/', '/rattle/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
   ...EIPS.map(({ id }) => `/eips/${id}/`),
 ];
 assert.deepEqual(indexedUrls.toSorted(), indexablePaths.map(path => new URL(path, SITE_URL).href).toSorted());
@@ -53,7 +55,7 @@ const agentIndex = readFileSync(new URL('../out/llms.txt', import.meta.url), 'ut
 assert.match(agentIndex, /^# ETH2030\n/);
 assert.match(home, /<link rel="describedby" href="\/llms\.txt"/);
 const agentLinks = [...agentIndex.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => url);
-for (const path of ['/', '/roadmap/', '/eips/', '/pq-roadmap/']) {
+for (const path of ['/', '/rattle/', '/roadmap/', '/eips/', '/pq-roadmap/']) {
   assert.ok(agentLinks.includes(new URL(path, SITE_URL).href), `Missing ${path} in llms.txt`);
 }
 assert.ok(agentLinks.includes(GITHUB_URL));
@@ -68,6 +70,61 @@ assert.equal(website.url, SITE_URL);
 assert.equal(website.about['@id'], project['@id']);
 assert.equal(project.codeRepository, GITHUB_URL);
 console.log('Crawler discovery, canonical page URLs, agent index and project structured data verified.');
+
+const rattle = readFileSync(new URL('../out/rattle/index.html', import.meta.url), 'utf8');
+const directory = rattle.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+assert.ok(directory);
+for (const [view, html, name] of [['go', home, 'Go'], ['rattle', rattle, 'Rattle']]) {
+  const full = 'ETH2030 ' + name;
+  assert.ok(html.includes('>' + full + '</h1>') && html.includes(introductions[view]));
+  assert.match(html, /not production-ready/);
+  assert.ok(html.includes('aria-current="true" href="' + (view === 'go' ? '/' : '/rattle/') + '">' + name));
+  for (const attr of ['property="og:', 'name="twitter:']) {
+    assert.ok(html.includes(attr + 'title" content="' + full));
+    assert.ok(html.includes(attr + 'image" content="' + SITE_URL + 'og-' + view + '.png"'));
+  }
+  const bytes = readFileSync(new URL(`../out/og-${view}.png`, import.meta.url));
+  assert.equal(bytes.readUInt32BE(16), 1200);
+  assert.equal(bytes.readUInt32BE(20), 630);
+}
+assert.match(home, /Explore the roadmap/);
+assert.match(home, /href="\/#getting-started"/);
+assert.match(directory, /Explore the four projects/);
+assert.match(directory, /See what’s proved/);
+assert.doesNotMatch(directory, /github\.com\/alt-research\/eth2030\b|15 proposed blocks/);
+const schema = JSON.parse(directory.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+assert.equal(schema.isPartOf['@id'], website['@id']);
+assert.deepEqual(schema.hasPart.map(p => p.codeRepository), projects.map(p => p.repo));
+for (const p of projects) {
+  const section = directory.split(`id="${p.id}"`)[1].split('</article>')[0];
+  for (const link of [p.repo, p.build, p.proof, p.tests]) assert.ok(section.includes(`href="${link}"`), link);
+  for (const link of [p.license, p.issues]) assert.ok(directory.includes(`href="${link}"`), link);
+}
+for (const report of evidence) {
+  assert.ok(directory.includes(`id="${report.id}"`));
+  assert.ok(directory.includes(`href="${report.source}"`));
+}
+// Validate static links across the whole export, including legacy detail pages.
+const output = new URL('../out/', import.meta.url);
+const anchors = new Map();
+const internalLinks = [];
+for (const file of readdirSync(output, { recursive: true })) {
+  if (!file.endsWith('index.html')) continue;
+  const path = '/' + file.slice(0, -'index.html'.length);
+  const markup = readFileSync(new URL(file, output), 'utf8').replace(/<script\b[^>]*>.*?<\/script>/gs, '');
+  const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(ids.length, new Set(ids).size, 'Duplicate IDs on ' + path);
+  anchors.set(path, new Set(ids));
+  for (const [, href] of markup.matchAll(/<a\b[^>]*\shref="([/#][^"]*)"/g)) {
+    internalLinks.push([path, href]);
+  }
+}
+for (const [path, href] of internalLinks) {
+  const url = new URL(href, new URL(path, SITE_URL));
+  const targets = anchors.get(url.pathname);
+  assert.ok(targets && (!url.hash || targets.has(url.hash.slice(1))), `Broken internal link ${href} on ${path}`);
+}
+console.log('Both overviews, social cards, directory links, evidence and anchors verified.');
 
 const bounded = readRecord('docs/reviews/diagnostic-threshold-20261123/COMPLETED_RUN.json');
 const stopped = readRecord('docs/reviews/diagnostic-threshold-20261123/STOPPED_EXECUTION_BINDING.json');
@@ -412,7 +469,7 @@ function checkArrow(link, direction, label) {
   assert.match(arrow, /aria-hidden="true"/);
   assert.match(arrow, /<rect\b.*?<g\b.*?class="arrow-shaft".*?class="arrow-tip"/s, `Check fixed dot, shaft and tip for ${label}`);
 }
-for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up-right', docs: 'up-right' })) {
+for (const [action, direction] of Object.entries({ roadmap: 'right', github: 'up-right', docs: 'down' })) {
   const link = homepageHero.split(`data-hero-action="${action}"`)[1]?.split('</a>')[0];
   checkArrow(link, direction, action);
 }
@@ -732,7 +789,7 @@ function checkFooter(html, page) {
   const altLayer = footer.match(/<a\b[^>]*href="https:\/\/altlayer\.io\/"[^>]*>(.*?)<\/a>/s)?.[1];
   assert.ok(altLayer?.includes('src="/altlayer.svg"') && altLayer.includes('alt="AltLayer"'),
     'The AltLayer logo must link to the official site on ' + page);
-  for (const href of ['/terms/', '/privacy/']) {
+  for (const href of ['/terms/', '/privacy/'].map(path => page.endsWith('/out/rattle/index.html') ? path + '?impl=rattle' : path)) {
     assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
   }
   assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);
@@ -784,7 +841,7 @@ for (const [rel, file] of [['icon', 'logo.svg'], ['icon', 'favicon.ico'], ['appl
     assert.ok(html.includes(link), `Missing or stale site icon link for ${file}`);
   }
 }
-const shareImage = new URL('og-image.png', SITE_URL).href;
+const shareImage = new URL('og-go.png', SITE_URL).href;
 assert.ok(home.includes(`property="og:image" content="${shareImage}"`), 'Open Graph image must use the public site URL');
 assert.ok(home.includes(`name="twitter:image" content="${shareImage}"`), 'Social card image must use the public site URL');
 for (const route of ['privacy', 'terms']) {

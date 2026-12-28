@@ -9,13 +9,13 @@ import { forkByName, STRAWMAP_REVISION } from '@/data/eips';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { pendingByPhase } from '@/lib/filterEntries';
 import { hegotaQualification as q, roadmapStages, roadmapProgress } from '@/lib/roadmap';
-import RoadmapAnchors from './RoadmapAnchors';
+import { ByView, SharedFallback, ReportLink } from '@/components/Implementation';
 import Upgrade, { LayerList } from './Upgrade';
 import RouteArt from './RouteArt';
 import styles from './roadmap.module.css';
 
 export const metadata: Metadata = {
-  title: 'Ethereum L1 Strawmap Implementation Roadmap — ETH2030',
+  title: 'Ethereum L1 Strawmap Implementation Roadmap — ETH2030 Go and ETH2030 Rattle',
   description:
     'Track implementation progress, verification evidence and remaining work across the Ethereum L1 Strawmap.',
   alternates: { canonical: '/roadmap/' },
@@ -23,10 +23,7 @@ export const metadata: Metadata = {
 
 const upgrades = roadmapStages.map((stage) => ({ stage, ...roadmapProgress(stage.id) }));
 const research = roadmapProgress('longer').entries;
-const inventory = pendingByPhase([
-  ...upgrades,
-  { stage: forkByName.longer, entries: research },
-]);
+const inventory = pendingByPhase([...upgrades, { stage: forkByName.longer, entries: research }]);
 const pendingResearch = inventory.phases.find((phase) => phase.id === 'longer')?.entries.length ?? 0;
 
 function RoadmapHeader() {
@@ -43,17 +40,33 @@ function RoadmapHeader() {
         <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
           <span>EF Strawmap</span> <small>{STRAWMAP_REVISION}</small> <LinkArrow className={styles.arrow} />
         </a>
-        <a href="#hegota-group-e">
-          <span>
-            Hegotá <span className="whitespace-nowrap">A–E update</span>
-          </span>{' '}
-          <small>{q.reviewed}</small>
-          <LinkArrow direction="down" className={styles.arrow} />
-        </a>
-        <a href="#remaining-work">
-          <span>Remaining work</span> <small>{inventory.total} entries</small>{' '}
-          <LinkArrow direction="down" className={styles.arrow} />
-        </a>
+        <ByView
+          rattle={
+            <>
+              <a href="#fork-hegota">
+                <span>Hegotá</span>
+                <small>Devnets</small>
+                <LinkArrow direction="down" className={styles.arrow} />
+              </a>
+              <a href="/rattle/#evidence">
+                <span>Project reports</span>
+                <LinkArrow direction="right" className={styles.arrow} />
+              </a>
+            </>
+          }
+        >
+          <a href="#hegota-group-e">
+            <span>
+              Hegotá <span className="whitespace-nowrap">A–E update</span>
+            </span>{' '}
+            <small>{q.reviewed}</small>
+            <LinkArrow direction="down" className={styles.arrow} />
+          </a>
+          <a href="#remaining-work">
+            <span>Remaining work</span> <small>{inventory.total} entries</small>{' '}
+            <LinkArrow direction="down" className={styles.arrow} />
+          </a>
+        </ByView>
       </nav>
     </header>
   );
@@ -66,7 +79,11 @@ function UpgradeIndex() {
         <h2 id="upgrades-heading" className="display">
           Upgrades
         </h2>
-        <p>Counts show ETH2030 implementation tracker labels. Mainnet readiness requires separate checks.</p>
+        <ByView
+          rattle={<p>ETH2030 Rattle shows project reports by layer. Fork tests cover the named suite only.</p>}
+        >
+          <p>Counts show ETH2030 Go implementation tracker labels. Mainnet readiness requires separate checks.</p>
+        </ByView>
       </header>
       {upgrades.map((upgrade) => (
         <Upgrade key={upgrade.stage.id} {...upgrade} />
@@ -78,31 +95,54 @@ function UpgradeIndex() {
         </summary>
         <div id="fork-longer" className="pb-4">
           <p className="mb-4 text-sm text-eth-dim">
-            This group includes FOCIL and older project prototypes. The {STRAWMAP_REVISION} draft places
-            leanVM proofs and leanSPHINCS Frame validation at H*. The local experiments cover different
-            interfaces and fall outside the Hegotá count.
+            <ByView
+              rattle={
+                <>
+                  These research topics have no confirmed fork here. The {STRAWMAP_REVISION} draft places leanVM
+                  proofs and leanSPHINCS Frame validation at H*.
+                </>
+              }
+            >
+              This group includes FOCIL and older project prototypes. The {STRAWMAP_REVISION} draft places leanVM
+              proofs and leanSPHINCS Frame validation at H*. The local experiments cover different interfaces and
+              fall outside the Hegotá count.
+            </ByView>
           </p>
           <LayerList entries={research} />
         </div>
       </details>
       <details className={styles.scope}>
         <summary>
-          <span>Each block is one entry. Years are estimates.</span>
+          <span>
+            <ByView>Each block is one entry. </ByView>Years are estimates.
+          </span>
           <b>How to read the map</b>
         </summary>
         <dl className="copy">
-          <div>
-            <dt>Implementation labels</dt>
-            <dd>
-              Percentages show the share marked Complete. Conformance with the latest specs and readiness
-              for public networks require separate checks.
-            </dd>
-          </div>
+          <ByView
+            rattle={
+              <div>
+                <dt>Project references</dt>
+                <dd>
+                  Open an entry for its sources and evidence. A source link alone gives no test result. Missing
+                  reports leave support unknown.
+                </dd>
+              </div>
+            }
+          >
+            <div>
+              <dt>Implementation labels</dt>
+              <dd>
+                Percentages show the share marked Complete. Conformance with the latest specs and readiness for
+                public networks require separate checks.
+              </dd>
+            </div>
+          </ByView>
           <div>
             <dt>Glamsterdam</dt>
             <dd>
-              <a href={officialScope.source}>EIP-7773</a> lists the {officialScope.scheduledCore.length}{' '}
-              scheduled core EIPs. Networking and informational references are tracked separately.
+              <a href={officialScope.source}>EIP-7773</a> lists the {officialScope.scheduledCore.length} scheduled
+              core EIPs. Networking and informational references are tracked separately.
             </dd>
           </div>
           <div>
@@ -110,8 +150,8 @@ function UpgradeIndex() {
               EF Strawmap <span>{STRAWMAP_REVISION}</span>
             </dt>
             <dd>
-              Later stages count mapped entries only. J*–L* are placeholders. EIP-8025 and canonical guest
-              research have no official fork assignment.
+              Later stages count mapped entries only. J*–L* are placeholders. EIP-8025 and canonical guest research
+              have no official fork assignment.
             </dd>
           </div>
         </dl>
@@ -175,10 +215,20 @@ function Evidence() {
 export default function RoadmapPage() {
   return (
     <main className="wrap">
-      <RoadmapAnchors />
+      <SharedFallback />
       <RoadmapHeader />
       <UpgradeIndex />
-      <Evidence />
+      <ByView
+        rattle={
+          <>
+            <ReportLink id="hegota-group-e" label="Hegotá A–E" />
+            <ReportLink id="remaining-work" label="remaining work" />
+            <ReportLink id="later-proof-work" label="later proof work" />
+          </>
+        }
+      >
+        <Evidence />
+      </ByView>
     </main>
   );
 }

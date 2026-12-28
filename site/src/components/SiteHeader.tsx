@@ -1,37 +1,16 @@
 'use client';
 
-import Link from 'next/link';
+import { useImplementation, ViewLink as Link, urlChanged } from './Implementation';
+import { searchResults, type SearchItem } from '@/lib/search';
+import { home, switchHref } from '@/lib/implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SITE_MENU } from '@/lib/constants';
-import { normalizeQuery } from '@/lib/filterEntries';
-import type { Layer } from '@/data/eips';
+import { SITE_MENU, resources } from '@/lib/constants';
 import { ThemeButton } from './ThemeButton';
 
-export interface SearchItem {
-  kind: 'Page' | 'EIP';
-  title: string;
-  sub: string;
-  layer?: Layer;
-  group?: string;
-  legacyHref?: string;
-  href: string;
-  /** Extra words that should find this item (numbers, aliases). */
-  keys?: string;
-}
-
-export function SiteHeader({
-  items,
-  github,
-  docs,
-}: {
-  items: SearchItem[];
-  github: string;
-  docs: string;
-}) {
-  const path = usePathname() ?? '/';
-  const router = useRouter();
+export function SiteHeader({ items }: { items: SearchItem[] }) {
+  const { url, view, rattle } = useImplementation();
+  const path = url.pathname;
   const [ready, setReady] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -46,7 +25,7 @@ export function SiteHeader({
   useEffect(() => {
     setMenu(false);
     setSearch(false);
-  }, [path]);
+  }, [url]);
 
   useEffect(() => {
     if (!menu) return;
@@ -105,43 +84,21 @@ export function SiteHeader({
     }
   }, [search]);
 
-  const results = useMemo(() => {
-    const term = normalizeQuery(q);
-    if (!term) return items.filter((i) => i.kind === 'Page').slice(0, 14);
-    const scored = items
-      .map((i) => {
-        const title = i.title.toLowerCase();
-        const hay = [title, i.layer, i.group, i.sub, i.keys].filter(Boolean).join(' ').toLowerCase();
-        const score = title.startsWith(term) ? 0 : title.includes(term) ? 1 : hay.includes(term) ? 2 : 9;
-        return { i, score };
-      })
-      .filter((x) => x.score < 9)
-      .sort((a, b) => a.score - b.score);
-    return scored.slice(0, 20).map((x) => x.i);
-  }, [q, items]);
+  const results = useMemo(() => searchResults(items, q, url), [items, q, url]);
 
   useEffect(() => {
-    if (search)
-      document.getElementById('sr-' + pick)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (search) document.getElementById('sr-' + pick)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }, [pick, q, search]);
-
-  const go = (href: string) => {
-    setSearch(false);
-    // Native fragment navigation also reveals targets inside closed details.
-    if (href.startsWith(`${location.pathname}#`)) {
-      location.assign(href);
-      return;
-    }
-    router.push(href);
-  };
 
   // GitHub Pages serves the same static 404 at any depth. Unknown URLs must
   // match the exported header, even when they start with a valid section.
   const key = path.split('/').filter(Boolean).join('/');
-  const entry = key.startsWith('eips/') && items.some((item) =>
-    item.kind === 'EIP' && (item.href === `/${key}/` || item.legacyHref === `/${key}/`),
-  );
+  const entry =
+    key.startsWith('eips/') &&
+    items.some((item) => item.kind === 'EIP' && (item.href === `/${key}/` || item.legacyHref === `/${key}/`));
 
+  const shared = entry || ['eips', 'roadmap', 'pq-roadmap', 'privacy', 'terms'].includes(key);
+  const missing = !shared && key !== '' && key !== 'rattle';
   return (
     <>
       <header className="bar site-bar">
@@ -150,15 +107,39 @@ export function SiteHeader({
             <i aria-hidden="true" />
             ETH2030
           </Link>
-          <nav
-            id="site-menu"
-            className="menu"
-            data-open={menu}
-            onClick={() => setMenu(false)}
-            aria-label="Site"
-          >
+          <nav className="implementation" aria-label="Implementation" aria-describedby="view-help">
+            <span>Implementation</span>
+            <span id="view-help" className="sr-only">
+              Changes the website view only. Your node, wallet and network stay the same.
+            </span>
+            {(['go', 'rattle'] as const).map((choice) => (
+              <a
+                key={choice}
+                aria-current={choice === view ? 'true' : undefined}
+                href={switchHref(url, choice, shared)}
+                onClick={(event) => {
+                  if (
+                    !shared ||
+                    event.button !== 0 ||
+                    event.metaKey ||
+                    event.ctrlKey ||
+                    event.altKey ||
+                    event.shiftKey
+                  )
+                    return;
+                  event.preventDefault();
+                  if (event.currentTarget.href === location.href) return;
+                  history.pushState(null, '', event.currentTarget.href);
+                  urlChanged();
+                }}
+              >
+                {choice === 'go' ? 'Go' : 'Rattle'}
+              </a>
+            ))}
+          </nav>
+          <nav id="site-menu" className="menu" data-open={menu} onClick={() => setMenu(false)} aria-label="Site">
             <div className="menu-in">
-              <Link href="/" aria-current={path === '/' ? 'page' : undefined}>
+              <Link href="/" aria-current={path === home(view) ? 'page' : undefined}>
                 Home
               </Link>
               {SITE_MENU.map((m) => (
@@ -170,12 +151,14 @@ export function SiteHeader({
                   {m.label}
                 </Link>
               ))}
-              <a href={github} target="_blank" rel="noopener noreferrer">
-                GitHub&nbsp;<LinkArrow />
-              </a>
-              <a href={docs} target="_blank" rel="noopener noreferrer">
-                Docs&nbsp;<LinkArrow />
-              </a>
+              {resources(view)
+                .slice(0, 2)
+                .map(({ label, href }) => (
+                  <a key={label} href={href} {...(rattle ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                    {label}&nbsp;
+                    <LinkArrow direction={rattle ? 'right' : 'up-right'} />
+                  </a>
+                ))}
             </div>
           </nav>
           <button
@@ -217,6 +200,11 @@ export function SiteHeader({
             Menu
           </button>
         </div>
+        {missing && (
+          <p className="wrap view-fallback">
+            This page has no matching view. Choose an implementation to open its overview.
+          </p>
+        )}
       </header>
       {search && (
         <dialog
@@ -235,7 +223,7 @@ export function SiteHeader({
                 className="field"
                 type="search"
                 value={q}
-                placeholder="Search pages and EIPs"
+                placeholder="Search projects, EIPs and pages"
                 role="combobox"
                 aria-expanded="true"
                 aria-label="Search"
@@ -254,39 +242,40 @@ export function SiteHeader({
                     setPick((p) => Math.max(p - 1, 0));
                   } else if (e.key === 'Enter' && results[pick]) {
                     e.preventDefault();
-                    go(results[pick].href);
+                    setSearch(false);
+                    if (e.metaKey || e.ctrlKey) window.open(results[pick].href, '_blank', 'noopener');
+                    else location.assign(results[pick].href);
                   }
                 }}
               />
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setSearch(false)}
-                aria-label="Close search"
-              >
+              <button type="button" className="btn" onClick={() => setSearch(false)} aria-label="Close search">
                 ×
               </button>
             </div>
             <ul id="search-results" className="results" role="listbox" aria-label="Results">
               {results.length === 0 && <li className="none">Nothing found.</li>}
               {results.map((r, n) => (
-                <li
-                  key={`${r.kind}-${r.href}-${n}`}
-                  id={`sr-${n}`}
-                  role="option"
-                  aria-selected={n === pick}
-                  onMouseMove={() => setPick(n)}
-                  onClick={() => go(r.href)}
-                >
-                  <span className="lk">{r.kind}</span>
-                  <span className="res-t">
-                    <b>{r.title}</b>
-                    <small>
-                      {r.layer && <span className="layer-label">{r.layer}</span>}
-                      {r.group && <span>{r.group}</span>}
-                      <span>{r.sub}</span>
-                    </small>
-                  </span>
+                <li key={r.href} role="presentation">
+                  <a
+                    href={r.href}
+                    tabIndex={-1}
+                    id={`sr-${n}`}
+                    role="option"
+                    aria-selected={n === pick}
+                    onMouseMove={() => setPick(n)}
+                    onClick={() => setSearch(false)}
+                  >
+                    <span className="lk">{r.kind}</span>
+                    <span className="res-t">
+                      <b>{r.title}</b>
+                      <small>
+                        {r.layer && <span className="layer-label">{r.layer}</span>}
+                        {r.group && <span>{r.group}</span>}
+                        <span>{r.sub}</span>
+                        {r.opens && <strong>Opens {r.opens}</strong>}
+                      </small>
+                    </span>
+                  </a>
                 </li>
               ))}
             </ul>

@@ -1,0 +1,83 @@
+.page { display:grid; gap:var(--space) }
+.hero { display:grid; grid-template-columns:7fr 4fr; border:1px solid var(--line-2); background:var(--carbon); overflow:hidden }
+.hero > div { container-type:inline-size; position:relative; color:#111316; background:var(--yellow); padding:clamp(1rem,2.2vw,1.8rem); display:flex; flex-direction:column; justify-content:center; gap:1rem; z-index:1 }
+.hero p:first-child { display:flex; align-items:center; gap:.6rem; font-weight:600 }
+.hero p:first-child::before { content:''; width:.65rem; height:.65rem; background:currentColor }
+.hero h1 { font-size:16.7cqi; margin-left:-.025em; letter-spacing:-.032em; line-height:.9 }
+.hero h1 + p { font-size:clamp(1rem,3.05cqi,1.29rem); line-height:1.36; letter-spacing:-.015em; text-wrap:pretty }
+.hero small { font:clamp(.75rem,2cqi,.8rem)/1.45 var(--mono); border-top:1px solid #15151a59; padding-top:.85rem }
+.art { width:100%; height:100%; min-height:0; align-self:center }
+@media(min-width:741px) and (max-width:1060px) {
+  .art { height:auto }
+}
+.hero nav, .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.hero nav { grid-column:1/-1; border-top:1px solid var(--line-2); background:var(--bg) }
+.hero nav a { padding:1rem var(--inset); display:flex; justify-content:space-between; align-items:center; font-weight:600; font-size:1.06rem; letter-spacing:-.02em; transition:none }
+.hero nav a + a { border-left:1px solid var(--line-2) }
+.hero nav a span { color:var(--result); font-size:1.3rem }
+.hero nav a:is(:hover,:focus-visible) { background:var(--result); color:var(--bg); outline-offset:-5px; outline-color:currentColor }
+.hero nav a:is(:hover,:focus-visible) span { color:inherit }
+.page h2 { font-size:clamp(2rem,3.4vw,2.85rem); margin-bottom:1rem }
+.hero + section { margin-top:-.7rem }
+.group + .group { margin-top:2.2rem }
+.group .grid { border-block:1px solid var(--line-2); border-top:2px solid var(--fg) }
+.group article { display:flex; flex-direction:column; padding:1.3rem var(--inset) .6rem 0 }
+.group article + article { padding-inline:var(--inset) 0; border-left:1px solid var(--line) }
+.group h3 { font-size:clamp(1.25rem,2vw,1.56rem); font-weight:630; line-height:1.2; letter-spacing:-.03em }
+.group p, .pair p, .intro, .resources p { color:var(--fg-2); line-height:1.48; text-wrap:pretty }
+.group p { padding:.62rem 0 1.1rem; max-width:54ch; font-size:1rem }
+.group nav, .resources section > div { display:flex; flex-wrap:wrap; gap:0 clamp(.8rem,1.6vw,1.45rem); align-items:center; margin-top:auto; border-top:1px solid var(--line) }
+.group nav a, .resources a { color:var(--fg); font-size:.9rem; font-weight:550; padding:.65rem 0; min-height:44px }
+.group nav a:first-child, .resources a:first-child { color:var(--result); font:600 .97rem/1.45 var(--mono); margin-right:auto }
+.group a:hover, .resources a:hover, .pair a:hover { text-decoration:underline; text-underline-offset:.22em; color:var(--result) }
+.pair .grid, .resources { gap:2rem }
+.pair p a { color:var(--result); text-decoration:underline; text-underline-offset:.18em }
+.diagram { display:flex; justify-content:center; align-items:center; gap:1rem; padding:2.25rem var(--inset); margin-bottom:1.25rem; background:var(--panel); border-block:1px solid var(--line); font:600 clamp(.85rem,1.6vw,1.2rem)/1.4 var(--mono) }
+.diagram span { flex:1; max-width:12rem; height:1px; background:var(--result); position:relative }
+.diagram span::before, .diagram span::after { content:''; position:absolute; width:.58rem; height:.58rem; border:solid var(--result); border-width:1px 1px 0 0; top:50%; right:0; transform:translateY(-50%) rotate(45deg) }
+.diagram span::before { left:0; transform:translateY(-50%) rotate(-135deg) }
+.diagram a:nth-child(3) { color:var(--result) }
+.intro { margin-bottom:1.6rem }
+.resources section > div { padding:.35rem 0 }
+.resources section:first-child a { font:600 1rem/1.45 var(--sans); color:var(--fg) }
+.resources p { padding-top:.9rem; font-size:.92rem; border-top:1px solid var(--line) }
+@media(max-width:1040px) {
+  .group nav a:first-child { width:100%; padding-bottom:0 }
+  .group nav { column-gap:1.5rem }
+  .hero h1 { font-size:16cqi }
+}
+@media(max-width:740px) {
+  .grid, .hero { grid-template-columns:1fr }
+  .hero h1 { font-size:16.8cqi }
+  .art { display:none }
+  .hero nav a { font-size:.95rem; padding:.8rem .75rem; gap:.5rem }
+  .group article, .group article + article { padding:1.1rem 0 .5rem; border-left:none }
+  .group article + article { border-top:1px solid var(--line-2) }
+  .group p { padding-bottom:.75rem }
+  .group nav { column-gap:1rem; border-top:none }
+  .group nav a:first-child { width:auto; padding-bottom:.65rem }
+  .pair .grid { gap:.85rem }
+}
+@media(max-width:530px) {
+  .hero nav { grid-template-columns:1fr }
+  .hero nav a + a { border-left:none; border-top:1px solid var(--line) }
+  .hero nav a { padding-inline:1rem }
+  .group nav a:first-child { width:100%; padding-bottom:0 }
+  .group nav { justify-content:space-between; gap:0 .4rem }
+  .resources section > div { column-gap:.65rem }
+  .diagram { flex-direction:column; padding:1.2rem; gap:.8rem }
+  .diagram span { flex:none; width:2rem; transform:rotate(90deg); margin:1rem }
+}
+@media(max-width:400px) {
+  .hero > div::after { width:11% }
+  .hero p:first-child { font-size:.68rem }
+  .group nav a, .resources a { font-size:.82rem }
+  .resources a:first-child { font-size:.87rem }
+}
+.index { display:flex; flex-wrap:wrap; border-top:1px solid var(--line-2); gap:0 1.7rem }
+.index a { display:flex; min-height:48px; align-items:center; gap:.5rem; font:600 .89rem var(--mono); color:var(--result) }
+.index a:hover { color:var(--fg) }
+@media(max-width:600px) {
+  .index { display:grid; grid-template-columns:1fr 1fr; column-gap:.6rem }
+  .index a { font-size:.8rem; gap:.25rem }
+}

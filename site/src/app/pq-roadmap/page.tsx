@@ -1,3 +1,6 @@
+import { ByView, SharedFallback } from '@/components/Implementation';
+import { reportsFor } from '@/lib/evidence';
+import { owner } from '@/data/projects';
 import type { Metadata } from 'next';
 import { STRAWMAP_REVISION } from '@/data/eips';
 import LinkArrow from '@/components/ui/LinkArrow';
@@ -7,7 +10,7 @@ import { DirectionArt, SignalArt } from './Artwork';
 import styles from './notes.module.css';
 
 export const metadata: Metadata = {
-  title: 'Post-Quantum Ethereum Research Notes — ETH2030',
+  title: 'Post-Quantum Ethereum Research Notes — ETH2030 Go and ETH2030 Rattle',
   description:
     'Read ETH2030 research notes on post-quantum Ethereum, with source code, tests and the scope of each experiment.',
   alternates: { canonical: '/pq-roadmap/' },
@@ -16,8 +19,8 @@ export const metadata: Metadata = {
 const findings = {
   registration: (
     <>
-      The validator key registry uses a <strong>stub rather than a real signature check</strong>. Its unit
-      tests do not establish security.
+      The validator key registry uses a <strong>stub rather than a real signature check</strong>. Its unit tests do
+      not establish security.
     </>
   ),
   signatures: (
@@ -51,7 +54,10 @@ function ResearchHeader() {
       <div className={styles.banner}>
         <div>
           <p className="mono">
-            Research notes <time dateTime="2026-11-12">Nov 12, 2026</time>
+            Research notes
+            <ByView rattle={<time dateTime="2026-12-28">Dec 28, 2026</time>}>
+              <time dateTime="2026-11-12">Nov 12, 2026</time>
+            </ByView>
           </p>
           <h1 className="display">
             Post-quantum <span>Ethereum</span>
@@ -76,8 +82,8 @@ function ResearchHeader() {
               EF Strawmap <time dateTime="2026-12-14">{STRAWMAP_REVISION}</time>
             </dt>
             <dd>
-              The draft places the hash-based L1 milestone (PQAI L1) at Izar. These notes
-              make no claim of compatibility, security review or integration with a production consensus client.
+              The draft places the hash-based L1 milestone (PQAI L1) at Izar. These notes make no claim of
+              compatibility, security review or integration with a production consensus client.
             </dd>
           </div>
           <div>
@@ -85,8 +91,8 @@ function ResearchHeader() {
               Protocol priorities <time dateTime="2026-09">Sep 2026</time>
             </dt>
             <dd>
-              The Ethereum Foundation’s September post describes minimum viable post-quantum security at that
-              time. Check the{' '}
+              The Ethereum Foundation’s September post describes minimum viable post-quantum security at that time.
+              Check the{' '}
               <a href={STRAWMAP_URL} className="underline" target="_blank" rel="noreferrer">
                 current Strawmap
               </a>{' '}
@@ -106,44 +112,80 @@ function ResearchDirections() {
         <h2 className="display" id="directions">
           Research directions
         </h2>
-        <a href={`${GITHUB_URL}/commit/${revision}`} target="_blank" rel="noreferrer">
-          Code snapshot <code>{revision.slice(0, 8)}</code>
-          <LinkArrow className={styles.arrow} />
-        </a>
+        <ByView
+          rattle={
+            <a href="/rattle/#evidence">
+              Rattle reports <LinkArrow direction="right" />
+            </a>
+          }
+        >
+          <a href={`${GITHUB_URL}/commit/${revision}`} target="_blank" rel="noreferrer">
+            Go code snapshot <code>{revision.slice(0, 8)}</code>
+            <LinkArrow className={styles.arrow} />
+          </a>
+        </ByView>
       </header>
       <div className={styles.directions}>
         {directions.map(({ id, title, evidence }) => (
           <article key={id} id={id} aria-labelledby={id + '-title'}>
             <DirectionArt direction={id} />
             <h3 id={id + '-title'}>{title}</h3>
-            <p>{findings[id]}</p>
-            <div className={styles.links}>
-              {evidence.map(([label, kind, path]) => (
-                <a
-                  key={path}
-                  href={`${GITHUB_URL}/${evidencePath(kind, path)}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <svg
-                    className={styles.file}
-                    viewBox="0 0 20 20"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.7"
-                    aria-hidden="true"
+            <ByView
+              rattle={
+                <>
+                  <p>
+                    {id === 'registration'
+                      ? 'The private Izar rehearsal tested registration with small keys and one consensus implementation.'
+                      : id === 'signatures'
+                        ? 'A simulated validator key change and the leanVM port vectors check different parts of signing.'
+                        : 'The port tests compare results. Its proof covers memory safety. Upstream adoption remains a proposal.'}
+                  </p>
+                  <div className={styles.links}>
+                    {reportsFor(id).map((r) => (
+                      <a href={'/rattle/#' + r.id} key={r.id}>
+                        <span>
+                          {r.property}
+                          <small className="block">
+                            {owner(r.project).repoName} ({r.kind})
+                          </small>
+                          <small className="block">{r.version}</small>
+                        </span>
+                        <LinkArrow className={styles.arrow} direction="right" />
+                      </a>
+                    ))}
+                  </div>
+                </>
+              }
+            >
+              <p>{findings[id]}</p>
+              <div className={styles.links}>
+                {evidence.map(([label, kind, path]) => (
+                  <a
+                    key={path}
+                    href={`${GITHUB_URL}/${evidencePath(kind, path)}`}
+                    target="_blank"
+                    rel="noreferrer"
                   >
-                    {kind === 'tree' ? (
-                      <path d="M1.5 16.5V3.5H8L11 6H18.5V16.5ZM2 8.5H18" />
-                    ) : (
-                      <path d="M3 1.5H12L17 6.5V18.5H3ZM11.5 2V7H17M6.5 10.5H13.5M6.5 14H11" />
-                    )}
-                  </svg>
-                  {label}
-                  <LinkArrow className={styles.arrow} />
-                </a>
-              ))}
-            </div>
+                    <svg
+                      className={styles.file}
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      aria-hidden="true"
+                    >
+                      {kind === 'tree' ? (
+                        <path d="M1.5 16.5V3.5H8L11 6H18.5V16.5ZM2 8.5H18" />
+                      ) : (
+                        <path d="M3 1.5H12L17 6.5V18.5H3ZM11.5 2V7H17M6.5 10.5H13.5M6.5 14H11" />
+                      )}
+                    </svg>
+                    {label}
+                    <LinkArrow className={styles.arrow} />
+                  </a>
+                ))}
+              </div>
+            </ByView>
           </article>
         ))}
       </div>
@@ -182,6 +224,7 @@ function References() {
 export default function PQRoadmapPage() {
   return (
     <main className={`wrap ${styles.page}`}>
+      <SharedFallback />
       <ResearchHeader />
       <ResearchDirections />
       <References />

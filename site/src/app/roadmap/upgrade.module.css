@@ -257,3 +257,19 @@
   .tests { grid-area:3/1/4/3 }
   .status { grid-area:2/2 }
 }
+
+.result { grid-area:1/3/3/5; font-size:.95rem; line-height:1.4; color:var(--result); text-wrap:pretty }
+.references { grid-column:3/5; padding-block:.4rem }
+.highlights .state:has(> span) { white-space:normal; min-width:0 }
+@media(max-width:880px) {
+  .result { grid-area:3/2/5/-1; font-size:.85rem }
+  .references { grid-column:2/4 }
+}
+@media(max-width:600px) {
+  .references { grid-area:2/2/3/-1 }
+  .highlights:has(.state > span) { grid-template-columns:1fr }
+  .highlights:has(.state > span) a { display:grid; grid-template-columns:auto 1fr auto }
+  .highlights:has(.state > span) strong { grid-area:1/1/2/3 }
+  .highlights:has(.state > span) :global(.link-arrow) { grid-area:1/3 }
+  .highlights:has(.state > span) .state { grid-area:2/2/3/-1; text-align:right }
+}

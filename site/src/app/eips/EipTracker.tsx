@@ -1,9 +1,18 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import Link from 'next/link';
+import { ViewLink as Link, useImplementation, urlChanged } from '@/components/Implementation';
+import { EvidenceLabel } from '@/components/RattleEvidence';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { EIPS, STATUS_META, entriesByFork, hegotaDecision, hegotaSources, pqOrbit, type EipEntry } from '@/data/eips';
+import {
+  EIPS,
+  STATUS_META,
+  entriesByFork,
+  hegotaDecision,
+  hegotaSources,
+  pqOrbit,
+  type EipEntry,
+} from '@/data/eips';
 import {
   allEntries,
   filterEntries,
@@ -38,6 +47,7 @@ function highlight(text: string, query: string) {
 }
 
 function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
+  const { rattle } = useImplementation();
   const position = entry.strawmap;
   const decision = hegotaDecision(entry);
   const context = matchContext(entry, query);
@@ -57,26 +67,35 @@ function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
             </>
           )}
           {decision && <span>{decision}</span>}
-          {(position?.headliner || entry.id === pqOrbit.id) && <span className={styles.headliner}>★ Headliner</span>}
+          {(position?.headliner || entry.id === pqOrbit.id) && (
+            <span className={styles.headliner}>★ Headliner</span>
+          )}
           {position?.tag && <span>{position.tag}</span>}
           {position?.crossLayer && <span>Cross-layer</span>}
           {position?.offchain && <span>Offchain</span>}
-          {entry.completeness !== undefined && <span>Spec completeness {entry.completeness}%</span>}
-          {entry.priority && <span className="text-eth-pink">Gap priority {entry.priority}</span>}
+          {!rattle && entry.completeness !== undefined && <span>Spec completeness {entry.completeness}%</span>}
+          {!rattle && entry.priority && <span className="text-eth-pink">Gap priority {entry.priority}</span>}
         </div>
       </div>
       <span className={styles.layer} title={layerNames[entry.layer]}>
         {entry.layer}
       </span>
-      <div className={styles.status} style={{ color: STATUS_META[entry.status].color }}>
-        <span>{roadmapStatusNames[entry.status]}</span>
-      </div>
+      {rattle ? (
+        <div className={styles.reference}>
+          <EvidenceLabel id={entry.id} />
+        </div>
+      ) : (
+        <div className={styles.status} style={{ color: STATUS_META[entry.status].color }}>
+          <span>{roadmapStatusNames[entry.status]}</span>
+        </div>
+      )}
       <LinkArrow className={styles.arrow} direction="right" />
     </Link>
   );
 }
 
 function GroupIndex({ groups }: { groups: typeof inventory }) {
+  const { rattle } = useImplementation();
   const [active, setActive] = useState(`fork-${groups[0].fork.id}`);
   useEffect(() => {
     const sections = groups.map(({ fork }) => document.getElementById(`fork-${fork.id}`)!);
@@ -90,10 +109,7 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
         current = section;
       }
       // Short groups near the footer may never reach the sticky toolbar.
-      if (
-        window.scrollY > 0 &&
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
-      ) {
+      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
         current =
           sections.find(
             (section) => '#' + section.id === location.hash && section.getBoundingClientRect().top >= top - 1,
@@ -124,16 +140,17 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
             key={id}
             href={`#${id}`}
             aria-current={active === id ? 'location' : undefined}
-            title={description}
+            title={rattle ? undefined : description}
           >
             {fork.name}
             <span className={styles.meter} aria-hidden="true">
-              {distribution.map((s) => (
-                <i key={s} style={{ flexGrow: counts.get(s), background: STATUS_META[s].color }} />
-              ))}
+              {!rattle &&
+                distribution.map((s) => (
+                  <i key={s} style={{ flexGrow: counts.get(s), background: STATUS_META[s].color }} />
+                ))}
             </span>
             <span className={styles.count}>{entries.length}</span>
-            <span className="sr-only">{description}</span>
+            {!rattle && <span className="sr-only">{description}</span>}
           </a>
         );
       })}
@@ -142,6 +159,7 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
 }
 
 export default function EipTracker({ sources, children }: { sources: ReactNode; children: ReactNode }) {
+  const { rattle } = useImplementation();
   const [filters, setFilters] = useState(allEntries);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -180,6 +198,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
     const next = { ...filters, ...changes };
     setFilters(next);
     history.replaceState(null, '', filterUrl(new URL(location.href), next));
+    urlChanged();
     const toolbar = results.current?.firstElementChild;
     if (
       results.current &&
@@ -192,21 +211,44 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
 
   return (
     <>
-      <div className={styles.stats} role="group" aria-label="Filter by status" id="filters">
-        {(['all', ...roadmapStatuses] as const).map((status) => (
-          <button
-            key={status}
-            aria-pressed={filters.status === status}
-            onClick={() => update({ status: filters.status === status ? 'all' : status })}
-          >
-            <b style={{ color: status === 'all' ? undefined : STATUS_META[status].color }}>
-              {status === 'all' ? total : (counts.get(status) ?? 0)}
-            </b>
-            {status === 'all' ? 'All' : roadmapStatusNames[status]}
-          </button>
-        ))}
-      </div>
-      {sources}
+      {rattle ? (
+        <div className={styles.intro} id="filters">
+          <p>
+            <strong>ETH2030 Rattle</strong> shows evidence by project. A source link identifies a reference.
+            Missing evidence leaves support unknown.{' '}
+            <a className="underline" href="/rattle/#evidence">
+              Read project reports
+            </a>
+          </p>
+          {filters.status !== 'all' && (
+            <p>
+              <button onClick={() => update({ status: 'all' })}>
+                Go entries marked {roadmapStatusNames[filters.status]} <span aria-hidden="true">×</span>
+                <span className="sr-only">Remove filter</span>
+              </button>
+              This filter carries over your Go selection. Rattle evidence is independent.
+            </p>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className={styles.stats} role="group" aria-label="Filter by status" id="filters">
+            {(['all', ...roadmapStatuses] as const).map((status) => (
+              <button
+                key={status}
+                aria-pressed={filters.status === status}
+                onClick={() => update({ status: filters.status === status ? 'all' : status })}
+              >
+                <b style={{ color: status === 'all' ? undefined : STATUS_META[status].color }}>
+                  {status === 'all' ? total : (counts.get(status) ?? 0)}
+                </b>
+                {status === 'all' ? 'All' : roadmapStatusNames[status]}
+              </button>
+            ))}
+          </div>
+          {sources}
+        </>
+      )}
       <div ref={results} className={styles.results}>
         <div className={styles.controls} role="search" aria-label="Filter entries">
           <label className={styles.search}>
@@ -290,7 +332,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
           </label>
           <div className={styles.feedback}>
             <output>
-              {filters.status === 'all' ? (
+              {rattle || filters.status === 'all' ? (
                 <>
                   {found} <span>{found === 1 ? 'entry' : 'entries'}</span>
                 </>
@@ -326,10 +368,13 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       )}
                     </h2>
                     <span>
-                      {fork.id === 'glamsterdam' ? 'Includes project extensions'
-                        : fork.id === 'i' ? fork.year
-                        : roadmapStages.some((stage) => stage.id === fork.id) ? `Est. ${fork.year}`
-                        : fork.year}
+                      {fork.id === 'glamsterdam'
+                        ? 'Includes project extensions'
+                        : fork.id === 'i'
+                          ? fork.year
+                          : roadmapStages.some((stage) => stage.id === fork.id)
+                            ? `Est. ${fork.year}`
+                            : fork.year}
                     </span>
                     <span>
                       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
@@ -337,8 +382,10 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                   </header>
                   {fork.id === 'i' && (
                     <p className={styles.official}>
-                      <Link href="/roadmap/#fork-i">Izar transition <LinkArrow /></Link>
-                      The status column tracks ETH2030 implementation.
+                      <Link href="/roadmap/#fork-i">
+                        Izar transition <LinkArrow />
+                      </Link>
+                      {!rattle && 'The status column tracks ETH2030 implementation.'}
                     </p>
                   )}
                   {fork.id === 'hegota' && (
@@ -346,20 +393,27 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       <Link href="/roadmap/#fork-hegota">
                         Scope as of {hegotaSources.execution.date} <LinkArrow />
                       </Link>
-                      Status labels track ETH2030 implementation.
+                      {!rattle && 'Status labels track ETH2030 implementation.'}
                     </p>
                   )}
-                  {fork.id === 'glamsterdam' && (
-                    <p className={styles.official}>
-                      {/* Native fragment navigation reveals the report inside the homepage disclosures. */}
-                      <a href="/#glamsterdam-scope">
-                        {fork.year} <LinkArrow />
-                      </a>
-                      <Link href="/roadmap/#fork-glamsterdam">
-                        {core.counts.complete}/{core.entries.length} core EIPs complete <LinkArrow />
-                      </Link>
-                    </p>
-                  )}
+                  {fork.id === 'glamsterdam' &&
+                    (rattle ? (
+                      <p className={styles.official}>
+                        <Link href="/roadmap/#fork-glamsterdam">
+                          Scheduled core and Gloas tests <LinkArrow />
+                        </Link>
+                      </p>
+                    ) : (
+                      <p className={styles.official}>
+                        {/* Native fragment navigation reveals the report inside the homepage disclosures. */}
+                        <a href="/#glamsterdam-scope">
+                          {fork.year} <LinkArrow />
+                        </a>
+                        <Link href="/roadmap/#fork-glamsterdam">
+                          {core.counts.complete}/{core.entries.length} core EIPs complete <LinkArrow />
+                        </Link>
+                      </p>
+                    ))}
                   {entries.map((entry) => (
                     <EntryRow key={entry.id} entry={entry} query={query} />
                   ))}

@@ -5,10 +5,15 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
-import { SiteHeader, type SearchItem } from '@/components/SiteHeader';
+import { SiteHeader } from '@/components/SiteHeader';
 import { EIPS, forkByName } from '@/data/eips';
-import { DOCS_URL, GITHUB_URL, SITE_URL } from '@/lib/constants';
+import { destinations, type SearchItem } from '@/lib/search';
+import { VIEW_INIT } from '@/lib/implementation';
+import { ImplementationProvider } from '@/components/Implementation';
+import { entrySummary } from '@/lib/evidence';
+import { SITE_URL } from '@/lib/constants';
 import { roadmapProgress, roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
+import { sharedTitle } from '@/lib/metadata';
 import { THEME_INIT } from '@/lib/theme';
 import './globals.css';
 
@@ -20,9 +25,9 @@ function iconUrl(file: string) {
 }
 
 export const metadata: Metadata = {
-  title: 'ETH2030 — Ethereum Client for the L1 Strawmap',
+  title: sharedTitle,
   description:
-    'Experimental Ethereum execution client exploring the L1 Strawmap through open code, tests and protocol research.',
+    'Ethereum roadmap, EIPs and research results from ETH2030 Go and ETH2030 Rattle.',
   keywords: [
     'Ethereum', 'ETH2030', 'execution client', 'EVM', 'zkVM',
     'PeerDAS', '3SF', 'post-quantum', 'ePBS', 'native rollups',
@@ -36,9 +41,9 @@ export const metadata: Metadata = {
     apple: iconUrl('apple-touch-icon.png'),
   },
   openGraph: {
-    title: 'ETH2030 — Ethereum Client for the L1 Strawmap',
+    title: sharedTitle,
     description:
-      'Experimental Ethereum execution client exploring the L1 Strawmap through open code and protocol research.',
+      'Explore Ethereum protocol changes and compare project evidence.',
     siteName: 'ETH2030',
     images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'ETH2030' }],
     locale: 'en_US',
@@ -46,8 +51,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ETH2030 — Ethereum Client for the L1 Strawmap',
-    description: 'Experimental Ethereum execution client exploring the L1 Strawmap.',
+    title: sharedTitle,
+    description: 'Explore Ethereum protocol changes and compare project evidence.',
     images: ['/og-image.png'],
   },
   robots: { index: true, follow: true },
@@ -57,9 +62,9 @@ export const metadata: Metadata = {
 /** Everything the header search can find, built at build time from the site's data. */
 function searchIndex(): SearchItem[] {
   const items: SearchItem[] = [
-    { kind: 'Page', title: 'Home', sub: 'The client, its evidence and the roadmap', href: '/' },
-    { kind: 'Page', title: 'Roadmap', sub: 'Six upgrades on the L1 Strawmap, with tracker labels', href: '/roadmap/' },
-    { kind: 'Page', title: 'Remaining work', sub: 'What still needs work, by phase', href: '/roadmap/#remaining-work' },
+    ...destinations,
+    { kind: 'Page', title: 'Roadmap', sub: 'Six upgrades on the L1 Strawmap', href: '/roadmap/' },
+    { kind: 'Page', view: 'go', title: 'Remaining work', sub: 'What still needs work, by phase', href: '/roadmap/#remaining-work' },
     { kind: 'Page', title: 'EIP tracker', sub: `${EIPS.length} EIPs and features, with code and tests`, href: '/eips/' },
     { kind: 'Page', title: 'PQ notes', sub: 'Post-quantum research notes for ETH2030', href: '/pq-roadmap/' },
     { kind: 'Page', title: 'Terms of Service', sub: 'Legal', href: '/terms/' },
@@ -79,8 +84,9 @@ function searchIndex(): SearchItem[] {
       layer: e.layer,
       group: e.era ?? forkByName[e.fork].name,
       sub: e.placement
-        ? `${e.placement}. ${e.specStatus} spec. ${roadmapStatusNames[e.status]} in ETH2030.`
-        : `${roadmapStatusNames[e.status]} in ETH2030`,
+        ? `${e.placement}. ${e.specStatus} spec. ${roadmapStatusNames[e.status]} in ETH2030 Go.`
+        : `${roadmapStatusNames[e.status]} in ETH2030 Go`,
+      rattleSub: entrySummary(e.id),
       legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
       href: `/eips/${e.id}/`,
       keys: [e.number, ...searchAliases(e)].filter(Boolean).join(' '),
@@ -110,11 +116,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
       </head>
       <body id="top">
-        <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
-        <SiteHeader items={items} github={GITHUB_URL} docs={DOCS_URL} />
-        {children}
-        <SiteFooter />
-        <BackToTop />
+        <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT + VIEW_INIT }} />
+        <ImplementationProvider>
+          <SiteHeader items={items} />
+          {children}
+          <SiteFooter />
+          <BackToTop />
+        </ImplementationProvider>
       </body>
     </html>
   );

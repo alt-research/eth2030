@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy — ETH2030',
+  title: 'Privacy Policy — ETH2030 Go and ETH2030 Rattle',
   description: 'Privacy Policy for the ETH2030 website.',
   alternates: { canonical: '/privacy/' },
 };

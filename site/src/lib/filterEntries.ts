@@ -63,6 +63,8 @@ export function searchAliases(entry: EipEntry) {
     entry.category,
     entry.placement,
     entry.era,
+    entry.era === 'Pectra' ? 'Prague and Electra' : entry.era === 'Dencun' ? 'Cancun and Deneb'
+      : entry.era === 'Fusaka' ? 'Osaka and Fulu' : undefined,
     entry.id,
     entry.legacyId,
     ...(entry.searchTerms ?? []),

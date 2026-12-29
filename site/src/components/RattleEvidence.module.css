@@ -1,0 +1,84 @@
+.labels { display:grid; gap:.35rem; color:var(--result); font:500 .81rem/1.25 var(--mono); overflow-wrap:anywhere }
+.labels > span { display:grid; gap:.1rem }
+.labels small, .empty { color:var(--fg-2); font:400 .8rem/1.25 var(--sans); white-space:normal }
+.empty { display:block; text-wrap:pretty }
+.report, .reference { display:grid; gap:1rem 1.5rem; grid-template-columns:minmax(0,2fr) minmax(0,5fr) minmax(0,5fr); padding:1.5rem 0; border-top:1px solid var(--line); font-size:.95rem; line-height:1.48; text-wrap:pretty }
+.meta { display:flex; flex-direction:column; align-items:flex-start; gap:.18rem; color:var(--fg-2); font-size:.85rem }
+.meta a { font:600 .9rem/1.45 var(--mono); color:var(--fg) }
+.meta [data-kind] { color:var(--result); font-size:.74rem; margin-bottom:.42rem }
+.meta :is([data-kind=Source],[data-kind=Related],[data-kind="Not applicable"]) { color:var(--fg-3) }
+.meta [data-kind=Proved] { color:var(--accent) }
+.meta [data-kind=Planned] { color:var(--peach) }
+.report h3, .detail > h3 { font:650 1.2rem/1.25 var(--sans); letter-spacing:-.022em }
+.report small { font:.8rem/1.45 var(--mono); color:var(--fg-2); display:block; margin:.45rem 0 .75rem }
+.report small b { display:block; color:var(--fg) }
+.scope, .detail > p, .unknown, .reference p + p { color:var(--fg-2) }
+.scope p + p, .reference p + p { margin-top:.55rem }
+.links { display:flex; gap:.4rem 1.3rem; flex-wrap:wrap; margin-top:.8rem; font-size:.87rem; font-weight:550; color:var(--result) }
+.meta a:hover, .report a:hover, .links a:hover { text-decoration:underline; text-underline-offset:.22em }
+.date { display:block; color:var(--fg-3); font:.75rem/1.4 var(--mono); margin-top:.55rem }
+.unknown { padding-block:1rem; font-size:.9rem }
+.detail { container-type:inline-size; border-top:2px solid var(--fg); padding-top:1rem }
+.detail > p { margin:.55rem 0 1.2rem }
+.detail > h3 { margin-top:1rem }
+.reference { grid-template-columns:minmax(0,1fr) minmax(0,3fr) }
+.detail .report { grid-template-columns:minmax(0,1fr) minmax(0,3fr) }
+.detail .scope { grid-column:2 }
+@media(max-width:900px) {
+  .report { gap:.85rem; grid-template-columns:1fr 1fr }
+  .meta { grid-column:1/-1; flex-direction:row; align-items:baseline; flex-wrap:wrap; gap:.4rem 1rem }
+  .meta [data-kind] { margin:0 }
+  .reference, .detail .report { grid-template-columns:1fr }
+  .detail .scope { grid-column:1 }
+}
+@media(max-width:650px) {
+  .report { grid-template-columns:1fr }
+}
+@container(max-width:600px) {
+  .reference, .detail .report { grid-template-columns:1fr }
+  .meta { flex-direction:row; flex-wrap:wrap; gap:.3rem 1rem }
+  .detail .scope { grid-column:1 }
+}
+
+/* The homepage already groups records by project. Keep each result next to its limits. */
+details.entry { margin:0; border-top:1px solid var(--line); border-bottom:0 }
+.entry > summary {
+  display:grid;
+  grid-template-columns:var(--spec-width) 1fr auto;
+  gap:1rem;
+  font-size:1rem;
+  line-height:1.28;
+  letter-spacing:-.015em;
+}
+.entry [data-kind] { color:var(--result); font-size:.74rem }
+.entry [data-kind=Proved] { color:var(--accent) }
+.entry [data-kind=Planned] { color:var(--peach) }
+.entry[open] > summary { color:var(--result) }
+.entry:has(> :target) { border-top-color:var(--result) }
+.record {
+  scroll-margin-top:5rem;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:.9rem 1.5rem;
+  padding-bottom:1.3rem;
+  font-size:.94rem;
+  line-height:1.48;
+  text-wrap:pretty;
+}
+.permalink {
+  display:flex;
+  grid-column:1/-1;
+  gap:1rem;
+  justify-content:space-between;
+  font:.8rem/1.5 var(--mono);
+}
+.permalink a:hover { color:var(--result) }
+.record small { display:block; font:.8rem/1.5 var(--mono); color:var(--fg-2); margin-bottom:.6rem }
+.record b { display:block; color:var(--fg) }
+@container(max-width:540px) {
+  .entry > summary, .record { grid-template-columns:1fr; gap:.35rem }
+  .entry > summary::after { grid-area:1/2/3/3 }
+  .record { gap:.8rem; scroll-margin-top:7rem }
+  .record .links { gap:.35rem 1rem }
+  .record .links a, .permalink a { display:inline-flex; align-items:center; min-height:44px; gap:.3rem }
+}

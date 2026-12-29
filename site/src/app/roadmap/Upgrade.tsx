@@ -1,8 +1,19 @@
 import { IzarTransition, TransactionAggregation } from '@/components/IzarTransition';
 import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
-import Link from 'next/link';
+import { ByView, ViewLink as Link } from '@/components/Implementation';
+import { EvidenceLabel, SubjectReports } from '@/components/RattleEvidence';
+import { entrySummary } from '@/lib/evidence';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { decemberUpdate, STRAWMAP_REVISION, forkByName, hegotaSources, pqOrbit, LAYER_COLORS, STATUS_META, type EipEntry } from '@/data/eips';
+import {
+  decemberUpdate,
+  STRAWMAP_REVISION,
+  forkByName,
+  hegotaSources,
+  pqOrbit,
+  LAYER_COLORS,
+  STATUS_META,
+  type EipEntry,
+} from '@/data/eips';
 import { upgradeHighlights } from '@/lib/filterEntries';
 import {
   type roadmapStages,
@@ -31,6 +42,7 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
       href={`/eips/${item.id}/`}
       data-official-core-eip={official ? (item.number ?? undefined) : undefined}
       className={styles.entry}
+      rattleTitle={item.title + '\n' + entrySummary(item.id)}
       title={[
         item.title,
         `ETH2030 marks this entry as ${status}.`,
@@ -40,16 +52,28 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
     >
       <span className={styles.name}>
         {name}
-        {item.placement && <small className="block">{item.placement}. {item.specStatus} spec.</small>}
+        {item.placement && (
+          <small className="block">
+            {item.placement}. {item.specStatus} spec.
+          </small>
+        )}
       </span>
       <span className={styles.ref}>
         {item.number ? `EIP-${item.number}` : 'Research'}
         {item.informational && <small>Informational</small>}
       </span>
-      <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
-        {status}
-      </span>
-      <span className={styles.tests}>{tests}</span>
+      <ByView
+        rattle={
+          <span className={styles.references}>
+            <EvidenceLabel id={item.id} />
+          </span>
+        }
+      >
+        <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
+          {status}
+        </span>
+        <span className={styles.tests}>{tests}</span>
+      </ByView>
       <LinkArrow />
     </Link>
   );
@@ -93,8 +117,11 @@ export function LayerList({ entries, official = false }: { entries: EipEntry[]; 
 function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
   const scheduled = !!stage.scheduledOn;
-  const scope = official ? 'Official EIP-7773 scope'
-    : scheduled ? `${entries.length} scheduled` : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
+  const scope = official
+    ? 'Official EIP-7773 scope'
+    : scheduled
+      ? `${entries.length} scheduled`
+      : `Est. ${forkByName[stage.id].year.replace('-', '–')}`;
   const statuses = roadmapStatuses.filter((status) => counts[status] > 0);
   const label =
     completePercentage === null
@@ -115,40 +142,54 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
           {stage.id === 'i' && <strong className="block">{stage.heading}</strong>}
           {stage.description}
         </span>
-        <span className={styles.chart} aria-hidden="true">
-          {statuses.map((status) => (
-            <span
-              key={status}
-              title={`${counts[status]} ${roadmapStatusNames[status]}`}
-              style={{
-                flexGrow: counts[status],
-                backgroundColor: STATUS_META[status].color,
-                backgroundSize: `${100 / counts[status]}% 100%`,
-              }}
-            />
-          ))}
-        </span>
-        <span className={styles.counts}>
-          <span className={counts.complete || scheduled ? undefined : 'sr-only'}>
-            <i style={{ background: STATUS_META.complete.color }} />
-            <b>
-              {counts.complete}/{entries.length}
-            </b>{' '}
-            Complete
-          </span>
-          {statuses
-            .filter((status) => status !== 'complete')
-            .map((status) => (
-              <span key={status}>
-                <i style={{ background: STATUS_META[status].color }} />
-                <b>{counts[status]}</b> {roadmapStatusNames[status]}
-              </span>
+        <ByView
+          rattle={
+            <span className={styles.result}>
+              {stage.id === 'glamsterdam'
+                ? 'eth-cl-rattle (CL) tested Gloas. See execution and EVM results by EIP.'
+                : stage.id === 'hegota'
+                  ? 'eth-rattle (EL) block comparison and eth-cl-rattle (CL) devnet results'
+                  : stage.id === 'i'
+                    ? 'eth-cl-rattle (CL) fork tests and private rehearsal'
+                    : 'No published evidence yet for this upgrade'}
+            </span>
+          }
+        >
+          <span className={styles.chart} aria-hidden="true">
+            {statuses.map((status) => (
+              <span
+                key={status}
+                title={`${counts[status]} ${roadmapStatusNames[status]}`}
+                style={{
+                  flexGrow: counts[status],
+                  backgroundColor: STATUS_META[status].color,
+                  backgroundSize: `${100 / counts[status]}% 100%`,
+                }}
+              />
             ))}
-        </span>
-        <span className={styles.percent} role="img" aria-label={label}>
-          {completePercentage === null ? '—' : `${completePercentage}%`}
-        </span>
-        <span className={styles.open}>{entries.length - counts.complete} open</span>
+          </span>
+          <span className={styles.counts}>
+            <span className={counts.complete || scheduled ? undefined : 'sr-only'}>
+              <i style={{ background: STATUS_META.complete.color }} />
+              <b>
+                {counts.complete}/{entries.length}
+              </b>{' '}
+              Complete
+            </span>
+            {statuses
+              .filter((status) => status !== 'complete')
+              .map((status) => (
+                <span key={status}>
+                  <i style={{ background: STATUS_META[status].color }} />
+                  <b>{counts[status]}</b> {roadmapStatusNames[status]}
+                </span>
+              ))}
+          </span>
+          <span className={styles.percent} role="img" aria-label={label}>
+            {completePercentage === null ? '—' : `${completePercentage}%`}
+          </span>
+          <span className={styles.open}>{entries.length - counts.complete} open</span>
+        </ByView>
       </summary>
       <article
         id={`fork-${stage.id}`}
@@ -156,7 +197,13 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
         aria-label={`${stage.name} entries`}
       >
         <header className={styles.context}>
-          <h3>{official ? 'Scheduled core EIPs' : scheduled ? `Scheduled as of ${stage.scheduledOn}` : `Draft research placement on ${STRAWMAP_REVISION}`}</h3>
+          <h3>
+            {official
+              ? 'Scheduled core EIPs'
+              : scheduled
+                ? `Scheduled as of ${stage.scheduledOn}`
+                : `Draft research placement on ${STRAWMAP_REVISION}`}
+          </h3>
           <a href={`#fork-${stage.id}`} aria-label={`Link to ${stage.name}`}>
             <svg
               viewBox="0 0 24 24"
@@ -170,22 +217,35 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             </svg>
           </a>
         </header>
-        {official && <div className={styles.sources}><GlamsterdamEvidence /></div>}
+        <ByView rattle={<SubjectReports id={stage.id} />} />
+        {official && (
+          <div className={styles.sources}>
+            <GlamsterdamEvidence />
+          </div>
+        )}
         {stage.id === 'hegota' && (
           <p className={styles.sources}>
             <a href={hegotaSources.meta.url}>EIP-8081</a> lists four items.{' '}
-            <a href={hegotaSources.execution.url}>ACDE #251</a> added two account migration proposals
-            and the informational opcode reservation. Status labels describe ETH2030 work.
+            <a href={hegotaSources.execution.url}>ACDE #251</a> added two account migration proposals and the
+            informational opcode reservation.<ByView> Status labels describe ETH2030 Go work.</ByView>
           </p>
         )}
-        {stage.id === 'j' && <div className={styles.sources}><TransactionAggregation /></div>}
+        {stage.id === 'j' && (
+          <div className={styles.sources}>
+            <TransactionAggregation />
+          </div>
+        )}
         <LayerList entries={entries} official={official} />
-        {stage.id === 'i' && <div className={styles.sources}><IzarTransition /></div>}
+        {stage.id === 'i' && (
+          <div className={styles.sources}>
+            <IzarTransition />
+          </div>
+        )}
         {stage.id === 'hegota' && (
           <p className={styles.sources}>
             On <a href={decemberUpdate}>22 December</a>, core developers also scheduled{' '}
-            <a href="https://eips.ethereum.org/EIPS/eip-4758">EIP-4758</a> and set the EIP-8483 registration fee
-            to zero. The counts above reflect the 17 December snapshot.
+            <a href="https://eips.ethereum.org/EIPS/eip-4758">EIP-4758</a> and set the EIP-8483 registration fee to
+            zero. The counts above reflect the 17 December snapshot.
           </p>
         )}
       </article>
@@ -221,21 +281,35 @@ export default function Upgrade(props: UpgradeProps) {
         >
           {byLayer.map((entry) => (
             <li key={entry.id}>
-              <Link href={`/eips/${entry.id}/`} title={entry.number ? entry.title : previewNames[entry.id] ?? entry.title}>
+              <Link
+                href={`/eips/${entry.id}/`}
+                title={entry.number ? entry.title : (previewNames[entry.id] ?? entry.title)}
+              >
                 <span className={styles.code}>{entry.layer}</span>
                 <strong>
-                  {entry.id === pqOrbit.id ? props.stage.heading : previewNames[entry.id] ?? entry.strawmap?.item ?? entry.title}
+                  {entry.id === pqOrbit.id
+                    ? props.stage.heading
+                    : (previewNames[entry.id] ?? entry.strawmap?.item ?? entry.title)}
                   {entry.placement && (
                     <small className="block">
-                      {entry.placement}{entry.placement === 'J* candidate' && ' pending leanVM readiness'}. {entry.specStatus} spec.
+                      {entry.placement}
+                      {entry.placement === 'J* candidate' && ' pending leanVM readiness'}. {entry.specStatus} spec.
                     </small>
                   )}
                 </strong>
                 {entry.number && !entry.placement && <span className={styles.number}>EIP-{entry.number}</span>}
-                <span className={styles.state}>
-                  <i style={{ background: STATUS_META[entry.status].color }} />
-                  {roadmapStatusNames[entry.status]}
-                </span>
+                <ByView
+                  rattle={
+                    <span className={styles.state}>
+                      <EvidenceLabel id={entry.id} compact />
+                    </span>
+                  }
+                >
+                  <span className={styles.state}>
+                    <i style={{ background: STATUS_META[entry.status].color }} />
+                    {roadmapStatusNames[entry.status]}
+                  </span>
+                </ByView>
                 <LinkArrow />
               </Link>
             </li>

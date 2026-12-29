@@ -1,9 +1,10 @@
+import { ByView } from '@/components/Implementation';
 import Policy from '@/components/Policy';
 import type { Metadata } from 'next';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: 'Terms of Service — ETH2030',
+  title: 'Terms of Service — ETH2030 Go and ETH2030 Rattle',
   description: 'Terms of Service for the ETH2030 website and open-source software.',
   alternates: { canonical: '/terms/' },
 };
@@ -219,6 +220,9 @@ export default function TermsPage() {
   return (
     <Policy
       title="Terms of Service"
+      notice={<ByView rattle={<aside className="mb-6">
+        Looking for the license of a Rattle project? <a href="/rattle/#repositories">Check each repository’s license</a>.
+      </aside>} />}
       updated="November 12, 2026"
       sections={sections}
       related={{ href: '/privacy/', title: 'Privacy Policy' }}

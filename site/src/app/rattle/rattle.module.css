@@ -1,0 +1,143 @@
+section + section.directory { margin-top:clamp(2rem,4vw,3.2rem) }
+.projects, .resources { display:grid; grid-template-columns:var(--grid) }
+.projects article {
+  grid-column:span 3;
+  display:flex;
+  flex-direction:column;
+  padding:0 clamp(.7rem,1.3vw,1.2rem);
+  border-left:1px solid var(--line);
+}
+.projects article:first-child { border:0 }
+.projects article:target { background:var(--panel); box-shadow:inset 0 3px var(--result) }
+.projects h3 a {
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:.3rem .2rem;
+  font-size:clamp(1.06rem,1.6vw,1.25rem);
+  font-weight:600;
+  letter-spacing:-.025em;
+  line-height:1.25;
+  padding-block:.55rem;
+}
+.projects h3 code { grid-area:2/1/3/-1; font:.88rem/1.4 var(--mono); color:var(--fg-2); letter-spacing:0 }
+.projects h3 :global(.link-arrow) { color:var(--fg-3); font-size:1.15rem }
+.projects a:is(:hover,:focus-visible), .resources a:is(:hover,:focus-visible), .diagram a:hover { color:var(--result) }
+.projects a:is(:hover,:focus-visible) :is(code, :global(.link-arrow), strong) { color:inherit }
+.sample {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:.35rem .2rem;
+  align-items:end;
+  margin-top:auto;
+  padding-block:1.45rem 1rem;
+  line-height:1.3;
+  color:var(--fg-2);
+  font-size:.9rem;
+}
+.sample strong { font:700 clamp(2.65rem,4.3vw,3.65rem)/1 var(--display); color:var(--fg); letter-spacing:-.032em }
+.sample > svg { width:clamp(3.2rem,5.4vw,4.6rem); grid-area:1/2/3/3; align-self:center; color:var(--result) }
+.projects article:first-child .sample :is(strong, svg) { color:var(--accent) }
+.sample :global(.link-arrow) { margin-left:.2em }
+.projects nav { display:flex; justify-content:space-between; gap:.2rem; border-top:1px solid var(--line) }
+.projects nav a, .resources a { display:flex; align-items:center; min-height:44px; gap:.3em; font-size:.9rem; font-weight:550 }
+.projects nav :global(.link-arrow), .resources :global(.link-arrow) { color:var(--result) }
+.pair:global(.disclosure) { margin-top:1.1rem }
+.pair > summary { font-size:1rem }
+.pair > div:last-child { display:grid; grid-template-columns:1fr 1fr; gap:var(--inset); margin-bottom:1.2rem }
+.diagram {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1rem;
+  padding:1.8rem var(--inset);
+  margin-bottom:1rem;
+  background:var(--panel);
+  font:600 clamp(.85rem,1.6vw,1.16rem)/1.4 var(--mono);
+}
+.diagram span { flex:1; max-width:12rem; height:1px; background:var(--result); position:relative }
+.diagram span::before, .diagram span::after { content:''; position:absolute; width:.58rem; height:.58rem; border:solid var(--result); border-width:1px 1px 0 0; top:50%; right:0; transform:translateY(-50%) rotate(45deg) }
+.diagram span::before { left:0; transform:translateY(-50%) rotate(-135deg) }
+.diagram a:nth-child(3) { color:var(--result) }
+.diagram a:hover { text-decoration:underline; text-underline-offset:.2em }
+
+.reviewed { font:.8rem/1.4 var(--mono); margin-top:.6rem }
+.reviewed time { white-space:nowrap }
+.group { --spec-width:8.25rem }
+.reports { container-type:inline-size; scroll-margin-top:6rem }
+.resources header {
+  position:relative;
+  grid-column:span 4;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:1.5rem;
+  background:var(--yellow);
+  color:var(--carbon);
+  padding:var(--inset);
+}
+.resources h2 { font-size:clamp(2.5rem,4.2vw,3.85rem); letter-spacing:-.025em }
+.resources p { max-width:42ch; line-height:1.42; font-size:.94rem }
+.resources > div { grid-column:span 8; padding-inline:clamp(1rem,3vw,3rem); background:var(--panel); display:grid }
+.resources > div > div { display:grid; grid-template-columns:1fr repeat(3,5.5rem); gap:.65rem; align-items:center; padding-block:.5rem }
+.resources > div > div + div { border-top:1px solid var(--line) }
+.resources a:first-child { font:600 1rem/1.25 var(--mono) }
+.resources a:last-child { justify-self:end }
+@media(max-width:1080px) {
+  .projects nav :global(.link-arrow) { display:none }
+  .resources > div > div { grid-template-columns:1fr repeat(3,4.75rem) }
+}
+@media(max-width:960px) {
+  .projects article { grid-column:span 6; padding-inline:var(--inset) }
+  .projects article:nth-child(odd) { border-left:0 }
+  .projects article:nth-child(n+3) { border-top:1px solid var(--line); padding-top:.4rem }
+  .projects nav :global(.link-arrow) { display:inline }
+  .sample { padding-top:.9rem }
+  .sample > svg { width:3.7rem }
+  .group { --spec-width:7.5rem }
+}
+@media(max-width:840px) {
+  .overview h2 { width:auto }
+  .overview { gap:.75rem }
+  .overview a { min-height:44px }
+  .resources header, .resources > div { grid-column:1/-1 }
+  .resources header { gap:.7rem }
+  .resources p { max-width:58ch }
+}
+@media(max-width:520px) {
+  .overview { gap:.45rem }
+  .overview h2 { font-size:clamp(1.85rem,8vw,2.5rem) }
+  .long { display:none }
+}
+@media(max-width:600px) {
+  .projects article { padding-inline:.65rem }
+  .projects h3 a { font-size:1rem }
+  .projects h3 code { font-size:.78rem }
+  .projects h3 :global(.link-arrow) { font-size:.94rem }
+  .sample { font-size:.81rem; padding-block:.65rem .8rem }
+  .sample strong { font-size:clamp(2rem,8.7vw,2.75rem) }
+  .sample > svg { grid-area:1/2; width:clamp(2rem,10vw,3.2rem) }
+  .sample > span { grid-column:1/-1 }
+  .projects nav :global(.link-arrow) { display:none }
+  .projects nav a { font-size:.82rem }
+  .pair > summary { font-size:.94rem }
+  .pair > div:last-child { grid-template-columns:1fr }
+  .diagram { flex-direction:column; padding:1.2rem; gap:.8rem }
+  .diagram span { flex:none; width:2rem; transform:rotate(90deg); margin:1rem }
+  .resources > div > div { grid-template-columns:repeat(3,1fr); gap:0 .35rem; padding-block:.2rem }
+  .resources a:first-child { grid-column:1/-1 }
+  .resources a:nth-child(3) { justify-self:center }
+}
+@media(max-width:420px) {
+  .projects h3 :global(.link-arrow) { grid-area:2/2 }
+  .projects h3 code { grid-area:2/1 }
+  .projects h3 a > span:first-child { grid-column:1/-1 }
+}
+@media(max-width:365px) {
+  .projects article { padding-inline:.35rem }
+  .projects h3 a { font-size:.91rem }
+  .projects h3 code { font-size:.75rem }
+  .sample > span { font-size:.76rem }
+  .sample :global(.link-arrow) { display:none }
+  .projects nav a { font-size:.76rem }
+}

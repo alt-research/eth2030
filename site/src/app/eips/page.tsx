@@ -2,12 +2,13 @@ import type { Metadata } from 'next';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { EIPS, NORTH_STARS, STRAWMAP_REVISION } from '@/data/eips';
+import { SharedFallback } from '@/components/Implementation';
 import EipTracker from './EipTracker';
 import IndexArt from './IndexArt';
 import styles from './tracker.module.css';
 
 export const metadata: Metadata = {
-  title: 'Ethereum Improvement Proposal Tracker — ETH2030',
+  title: 'Ethereum Improvement Proposal Tracker — ETH2030 Go and ETH2030 Rattle',
   description:
     'Browse Ethereum Improvement Proposals and Strawmap features tracked by ETH2030, with implementation status, source code and test evidence.',
   alternates: { canonical: '/eips/' },
@@ -27,7 +28,7 @@ function Sources() {
   return (
     <div className={styles.scope}>
       <p>
-        Historical estimates. <span>Current spec conformance requires a separate review.</span>
+        Historical estimates for ETH2030 Go. <span>Current spec conformance requires a separate review.</span>
       </p>
       <button type="button" popoverTarget="tracker-sources">
         Sources
@@ -63,6 +64,7 @@ export default function EipsPage() {
         </div>
         <IndexArt />
       </header>
+      <SharedFallback />
       <EipTracker sources={<Sources />}>
         <section className={styles.stars}>
           <h2>North stars</h2>

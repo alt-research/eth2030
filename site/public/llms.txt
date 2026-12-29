@@ -1,12 +1,15 @@
 # ETH2030
 
-> ETH2030 is an experimental, open-source Ethereum execution client written in Go. It explores the Ethereum L1 Strawmap through code, tests and protocol research.
+> ETH2030 Go and ETH2030 Rattle are experimental Ethereum research projects. Neither is production-ready.
 
-The roadmap tracks ETH2030 implementation progress and links to its evidence. For Ethereum network upgrade scope, consult the Ethereum Foundation Strawmap and the corresponding EIPs.
+Shared protocol pages show Go by default. Append `?impl=rattle` before a section fragment for the Rattle view. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
 
 ## Project resources
 
-- [ETH2030 overview](https://eth2030.com/): Project scope, development evidence and getting started.
+- [ETH2030 Go](https://eth2030.com/) explores the Ethereum roadmap through a Go execution client.
+- [ETH2030 Rattle](https://eth2030.com/rattle/) introduces two clients and two virtual machines.
+- [Rattle reports](https://eth2030.com/rattle/#evidence) link to dated or versioned sources.
+- [Rattle projects](https://eth2030.com/rattle/#repositories) lists eth-rattle, eth-cl-rattle, leanVM-rattle and evm-rattle.
 - [Implementation roadmap](https://eth2030.com/roadmap/): Implementation status, verified milestones and open work by upgrade.
 - [EIP tracker](https://eth2030.com/eips/): Entries with links to specifications, source code and tests.
 - [Post-quantum Ethereum notes](https://eth2030.com/pq-roadmap/): Research notes, primary sources and experimental limitations.

@@ -39,5 +39,6 @@ jobs:
           cache-dependency-path: site/package-lock.json
       - run: npm ci --no-audit --no-fund
       - run: node --experimental-strip-types scripts/verify-eips.ts --files
+      - run: node --experimental-strip-types --test tests/*.test.mjs
       - run: npm run build
       - run: node --experimental-strip-types scripts/check-export.mjs

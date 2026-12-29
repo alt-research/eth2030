@@ -9,7 +9,8 @@ import { Code, Qualification, Review, breakable } from './Evidence';
 import { mechanismFor } from '@/lib/mechanisms';
 import Overview from './Overview';
 import EntryArt from './EntryArt';
-import Link from 'next/link';
+import { ByView, ReportLink, SharedFallback, ViewLink as Link } from '@/components/Implementation';
+import { EvidenceLabel, EntryEvidence } from '@/components/RattleEvidence';
 import styles from './entry.module.css';
 import { notFound } from 'next/navigation';
 import {
@@ -28,16 +29,16 @@ import {
 } from '@/data/eips';
 
 export function generateStaticParams() {
-  return EIPS.flatMap(({ id, legacyId }) => legacyId ? [{ id }, { id: legacyId }] : [{ id }]);
+  return EIPS.flatMap(({ id, legacyId }) => (legacyId ? [{ id }, { id: legacyId }] : [{ id }]));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const e = getEntry(id);
-  if (!e) return { title: 'EIP not found — ETH2030' };
+  if (!e) return { title: 'EIP not found — ETH2030 Go and ETH2030 Rattle' };
   const title = e.number !== null ? `EIP-${e.number}: ${e.title}` : e.title;
   return {
-    title: `${title} — ETH2030`,
+    title: `${title} — ETH2030 Go and ETH2030 Rattle`,
     description: mechanismFor(e).purpose,
     alternates: { canonical: `/eips/${e.id}/` },
   };
@@ -47,8 +48,7 @@ const inventory = entriesByFork().flatMap(({ entries }) => entries);
 const layers = { CL: 'Consensus', DL: 'Data', EL: 'Execution', cross: 'Cross-layer' };
 
 function scopeLabel(entry: EipEntry) {
-  if (officialScope.laterProofEntries.includes(entry.id))
-    return 'Later proof proposal, not officially scheduled';
+  if (officialScope.laterProofEntries.includes(entry.id)) return 'Later proof proposal, not officially scheduled';
   if (entry.number !== null && officialScope.scheduledCore.includes(entry.number))
     return 'Official Glamsterdam scheduled core';
   if (entry.number !== null && officialScope.networking.includes(entry.number))
@@ -64,7 +64,7 @@ function EntryNav({ entry }: { entry: EipEntry }) {
   const next = inventory[index + 1];
   return (
     <nav className={styles.nav} aria-label="Tracker entries">
-      <Link href="/eips/">
+      <Link href={`/eips/#fork-${entry.fork}`}>
         <LinkArrow direction="left" className={styles.arrow} /> EIP tracker
       </Link>
       {previous && (
@@ -102,12 +102,24 @@ function EntryHeader({ entry, purpose }: { entry: EipEntry; purpose: string }) {
         <EntryArt layer={layer} />
       </div>
       <div className={styles.facts}>
-        <div>
-          <span>ETH2030 status</span>
-          <b className={styles.status} style={{ color: STATUS_META[status].color }}>
-            {roadmapStatusNames[status]}
-          </b>
-        </div>
+        <ByView
+          rattle={
+            <a href="#rattle-evidence">
+              <span>Rattle evidence</span>
+              <b>
+                <EvidenceLabel id={entry.id} compact />
+              </b>
+              <LinkArrow direction="down" className={styles.arrow} />
+            </a>
+          }
+        >
+          <div>
+            <span>ETH2030 Go status</span>
+            <b className={styles.status} style={{ color: STATUS_META[status].color }}>
+              {roadmapStatusNames[status]}
+            </b>
+          </div>
+        </ByView>
         <div>
           <span>Layer</span>
           <b>
@@ -137,11 +149,15 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
   const later = officialScope.laterProofEntries.includes(entry.id);
   const core = entry.number !== null && officialScope.scheduledCore.includes(entry.number);
   const research = !!strawmap && !scope && fork !== 'hegota' && fork !== 'longer';
-  const sourceLabel = later ? 'Historical Strawmap'
-    : research ? 'Draft placement'
-    : fork === 'longer' ? 'Draft reference'
-    : 'L1 Strawmap';
-  const decision = entry.id === pqOrbit.id ? izarDecision : entry.hegotaSource && hegotaSources[entry.hegotaSource];
+  const sourceLabel = later
+    ? 'Historical Strawmap'
+    : research
+      ? 'Draft placement'
+      : fork === 'longer'
+        ? 'Draft reference'
+        : 'L1 Strawmap';
+  const decision =
+    entry.id === pqOrbit.id ? izarDecision : entry.hegotaSource && hegotaSources[entry.hegotaSource];
   const stage = roadmapStages.find(({ id }) => fork === id);
   let roadmap = stage && (strawmap || decision || entry.placement) ? `fork-${stage.id}` : null;
   if (fork === 'longer') roadmap = 'fork-longer';
@@ -167,16 +183,22 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
           <div>
             <dt>
               Fork decision
-              <a href={decision.url}>{decision.label} <LinkArrow /></a>
+              <a href={decision.url}>
+                {decision.label} <LinkArrow />
+              </a>
             </dt>
-            <dd>{entry.placement ?? hegotaDecision(entry)} on {decision.date}</dd>
+            <dd>
+              {entry.placement ?? hegotaDecision(entry)} on {decision.date}
+            </dd>
           </div>
         )}
         {entry.number && entry.hegotaSource && (
           <div>
             <dt>Reviewed specification</dt>
             <dd>
-              <a href={`${reviewedSpecs}/eip-${entry.number}.md`}>21 December 2026 <LinkArrow /></a>
+              <a href={`${reviewedSpecs}/eip-${entry.number}.md`}>
+                21 December 2026 <LinkArrow />
+              </a>
               {entry.specSummary}
             </dd>
           </div>
@@ -185,7 +207,9 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
           <div>
             <dt>Specification header</dt>
             <dd>
-              <a href={`https://github.com/ethereum/EIPs/blob/${officialScope.sourceRevision}/EIPS/eip-${entry.number}.md`}>
+              <a
+                href={`https://github.com/ethereum/EIPs/blob/${officialScope.sourceRevision}/EIPS/eip-${entry.number}.md`}
+              >
                 {entry.specStatus} on {officialScope.reviewed} <LinkArrow />
               </a>
             </dd>
@@ -196,7 +220,9 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
             <dt>Related specifications</dt>
             <dd>
               {entry.relatedEips.map((n) => (
-                <a key={n} href={`https://eips.ethereum.org/EIPS/eip-${n}`}>EIP-{n} <LinkArrow /></a>
+                <a key={n} href={`https://eips.ethereum.org/EIPS/eip-${n}`}>
+                  EIP-{n} <LinkArrow />
+                </a>
               ))}
             </dd>
           </div>
@@ -210,23 +236,33 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
               </a>
             </dt>
             <dd>{scope}</dd>
-            {core && <dd>Complete covers the pinned ETH2030 review. Current conformance requires separate tests.</dd>}
+            <ByView>
+              {core && (
+                <dd>Complete covers the pinned ETH2030 review. Current conformance requires separate tests.</dd>
+              )}
+            </ByView>
           </div>
         )}
         <div>
-          <dt>{entry.era ? 'Upgrade period' : 'Category'}</dt>
+          <dt>{entry.era ? 'Tracker period' : 'Category'}</dt>
           <dd>{entry.era ?? entry.category}</dd>
         </div>
         {entry.placement === 'J* candidate' && (
           <div>
             <dt>Draft planning window</dt>
-            <dd><TransactionAggregation /></dd>
+            <dd>
+              <TransactionAggregation />
+            </dd>
           </div>
         )}
         {fork !== 'glamsterdam' && fork !== 'hegota' && !later && !entry.placement && (
           <div>
             <dt>
-              {fork === 'longer' ? 'Fork assignment' : fork === 'pre' || fork === 'infra' ? 'Group coverage' : 'Estimated window'}
+              {fork === 'longer'
+                ? 'Fork assignment'
+                : fork === 'pre' || fork === 'infra'
+                  ? 'Group coverage'
+                  : 'Estimated window'}
               {scope && <small>{forkByName[fork].name}</small>}
             </dt>
             <dd>{forkByName[fork].year}</dd>
@@ -248,23 +284,25 @@ function Context({ entry, planned = false }: { entry: EipEntry; planned?: boolea
             </dd>
           </div>
         )}
-        {entry.summary && !entry.implemented?.includes(entry.summary) && (
-          <div>
-            <dt>Project note</dt>
-            <dd>{entry.summary}</dd>
-          </div>
-        )}
-        {completeness !== undefined && (
-          <div>
-            <dt>Spec completeness estimate</dt>
-            <dd className={styles.completeness}>
-              <span>
-                <i style={{ width: `${completeness}%` }} />
-              </span>
-              {completeness}%
-            </dd>
-          </div>
-        )}
+        <ByView>
+          {entry.summary && !entry.implemented?.includes(entry.summary) && (
+            <div>
+              <dt>Project note</dt>
+              <dd>{entry.summary}</dd>
+            </div>
+          )}
+          {completeness !== undefined && (
+            <div>
+              <dt>Spec completeness estimate</dt>
+              <dd className={styles.completeness}>
+                <span>
+                  <i style={{ width: `${completeness}%` }} />
+                </span>
+                {completeness}%
+              </dd>
+            </div>
+          )}
+        </ByView>
       </dl>
     </section>
   );
@@ -284,15 +322,13 @@ function Related({ entry, related, title }: { entry: EipEntry; related: EipEntry
         {related.map((item) => (
           <Link key={item.id} href={`/eips/${item.id}/`}>
             <span className={styles.ref}>
-              {item.number !== null
-                ? `EIP-${item.number}`
-                : item.layer === 'cross'
-                  ? layers.cross
-                  : item.layer}
+              {item.number !== null ? `EIP-${item.number}` : item.layer === 'cross' ? layers.cross : item.layer}
             </span>
-            <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
-              {roadmapStatusNames[item.status]}
-            </span>
+            <ByView rattle={<EvidenceLabel id={item.id} compact />}>
+              <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
+                {roadmapStatusNames[item.status]}
+              </span>
+            </ByView>
             <strong>{item.title}</strong>
             <LinkArrow direction="right" className={styles.arrow} />
           </Link>
@@ -308,9 +344,9 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
   const model = mechanismFor(entry);
   const group = roadmapStages.some(({ id }) => id === entry.fork) ? roadmapProgress(entry.fork).entries : [];
   const sameFork = group.includes(entry) ? group.filter((item) => item !== entry) : [];
-  const related = model.related.map(getEntry).filter(
-    (item): item is EipEntry => !!item && !sameFork.includes(item),
-  );
+  const related = model.related
+    .map(getEntry)
+    .filter((item): item is EipEntry => !!item && !sameFork.includes(item));
   const plannedOnly =
     entry.status === 'planned' &&
     !entry.implementation.length &&
@@ -321,6 +357,7 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
 
   return (
     <main className={`wrap ${styles.entry}`}>
+      <SharedFallback />
       <EntryNav entry={entry} />
       <EntryHeader entry={entry} purpose={model.purpose} />
       <Overview model={model} />
@@ -337,20 +374,37 @@ export default async function EipPage({ params }: { params: Promise<{ id: string
         </section>
       )}
       <div className={styles.body}>
-        {plannedOnly ? (
-          <Context entry={entry} planned />
-        ) : (
-          <>
-            <div className={styles.work}>
-              <Review entry={entry} />
-              <Code entry={entry} />
-            </div>
-            <div className={styles.sidebar}>
-              <Context entry={entry} />
-              <Qualification entry={entry} />
-            </div>
-          </>
-        )}
+        <ByView
+          rattle={
+            <>
+              <div className={styles.work}>
+                <EntryEvidence id={entry.id} />
+                {!!entry.verification?.length && <ReportLink id="qualification" label="qualification" />}
+                {!!entry.gaps?.length && <ReportLink id="gaps" label="known gaps" />}
+                {!!entry.implemented?.length && <ReportLink id="implemented" label="implementation notes" />}
+              </div>
+              <div className={styles.sidebar}>
+                <Context entry={entry} />
+              </div>
+            </>
+          }
+        >
+          <ReportLink id="rattle-evidence" label="Rattle evidence" view="rattle" />
+          {plannedOnly ? (
+            <Context entry={entry} planned />
+          ) : (
+            <>
+              <div className={styles.work}>
+                <Review entry={entry} />
+                <Code entry={entry} />
+              </div>
+              <div className={styles.sidebar}>
+                <Context entry={entry} />
+                <Qualification entry={entry} />
+              </div>
+            </>
+          )}
+        </ByView>
       </div>
       {entry.fork === 'glamsterdam' && sameFork.length > 0 ? (
         <details className="disclosure">

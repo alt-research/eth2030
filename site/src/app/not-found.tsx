@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { ViewLink as Link } from '@/components/Implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
 import styles from './not-found.module.css';
 

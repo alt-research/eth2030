@@ -6,7 +6,7 @@ import styles from './FeaturesGrid.module.css';
 
 const revision = developmentSnapshot.revision;
 
-function ResearchDiagram() {
+export function ResearchDiagram() {
   return (
     <svg
       className={styles.diagram}

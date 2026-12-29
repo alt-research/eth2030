@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { currentView, siteUrl, switchHref, viewHref, VIEW_INIT } from '../src/lib/implementation.ts';
+import { currentView, legacyRedirectScript, siteUrl, switchHref, viewHref } from '../src/lib/implementation.ts';
 import { projects, owner } from '../src/data/projects.ts';
 import { evidence, subjects, reportDate, reviewed } from '../src/data/evidence.ts';
 import { consensusRows, executionRows, vmRows } from '../src/data/rattleEntries.ts';
@@ -9,45 +9,70 @@ import { EIPS } from '../src/data/eips.ts';
 import { references, entrySummary, reportsFor, projectSample, unknown } from '../src/lib/evidence.ts';
 import { destinations, searchResults } from '../src/lib/search.ts';
 
-test('static view resolves clean overviews and the shared bootstrap agrees with the hydrated view', () => {
-  for (const [path, expected] of [
-    ['/?impl=rattle', 'go'],
-    ['/rattle/?impl=go', 'rattle'],
-    ['/rattle/', 'rattle'],
-    ['/eips/?impl=rattle&impl=rattle', 'go'],
-    ['/privacy/?impl=rattle&impl=go', 'go'],
-    ['/roadmap/?impl=none', 'go'],
-    ['/pq-roadmap/?impl=rattle#proofs', 'rattle'],
-    ['/terms/?impl=rattle', 'rattle'],
-    ['/eips/feature-pq-registrations/?impl=rattle', 'rattle'],
-    ['/404/?impl=rattle', 'go'],
-  ]) {
-    const location = siteUrl(path);
-    const dataset = {};
-    runInNewContext(VIEW_INIT.slice(8, -9), { location, URL, document: { documentElement: { dataset } } });
-    assert.equal(currentView(location), expected);
-    assert.equal(dataset.resolving, expected === 'rattle' && !path.startsWith('/rattle/') ? 'rattle' : undefined);
+function redirect(path, enabled = true) {
+  let target;
+  const location = {
+    href: siteUrl(path).href,
+    replace(href) {
+      assert.equal(target, undefined);
+      target = href;
+    },
+  };
+  runInNewContext(legacyRedirectScript(enabled), { URL, location });
+  return target;
+}
+
+test('only the pathname determines the implementation', () => {
+  for (const path of ['/', '/eips/', '/eips/eip-7495/', '/roadmap/', '/pq-roadmap/', '/terms/', '/privacy/']) {
+    assert.equal(currentView(siteUrl(path + '?impl=rattle')), 'go');
+    assert.equal(currentView(siteUrl('/rattle' + path + '?impl=go')), 'rattle');
   }
+  assert.equal(currentView(siteUrl('/rattle')), 'rattle');
+  assert.equal(currentView(siteUrl('/rattles/')), 'go');
+});
+
+test('the optional redirect replaces legacy links once and keeps filters, repeated keys and fragments', () => {
+  for (const [old, path] of [
+    ['/eips/?q=8141&impl=rattle&x=1&x=2#fork-hegota', '/rattle/eips/?q=8141&x=1&x=2#fork-hegota'],
+    ['/eips/feature-pq-registrations/?impl=rattle', '/rattle/eips/feature-pq-registrations/'],
+    ['/eips/eip-7495/?impl=go#qualification', '/eips/eip-7495/#qualification'],
+    ['/pq-roadmap/?impl=rattle#proofs', '/rattle/pq-roadmap/#proofs'],
+    ['/roadmap/?impl=rattle', '/rattle/roadmap/'],
+    ['/privacy/?impl=rattle', '/rattle/privacy/'],
+    ['/terms/?impl=rattle', '/rattle/terms/'],
+  ]) {
+    assert.equal(redirect(old), siteUrl(path).href);
+    assert.equal(redirect(path), undefined);
+    assert.equal(redirect(old, false), undefined);
+  }
+  assert.equal(legacyRedirectScript(false), '');
+});
+
+test('explicit routes, invalid values and unrelated URLs never redirect', () => {
+  for (const path of [
+    '/?impl=rattle', '/rattle/?impl=go', '/rattle/eips/?impl=go', '/eips/?impl=unknown',
+    '/eips/?impl=rattle&impl=rattle', '/privacy/?impl=rattle&impl=go', '/404/?impl=rattle',
+  ]) assert.equal(redirect(path), undefined);
 });
 
 test('switches preserve arbitrary repeated keys, filters, fragments and legacy slugs', () => {
   const path = '/eips/?q=8141&layer=EL&type=eip&status=partial&x=1&x=2#fork-hegota';
   const rattle = switchHref(siteUrl(path), 'rattle');
-  assert.equal(rattle, path.replace('#', '&impl=rattle#'));
+  assert.equal(rattle, '/rattle' + path);
   assert.equal(switchHref(siteUrl(rattle), 'go'), path);
   assert.equal(switchHref(siteUrl('/rattle/#eth-cl-rattle'), 'go'), '/');
   assert.equal(switchHref(siteUrl('/eips/unknown/'), 'rattle', false), '/rattle/');
   for (const { legacyId } of EIPS.filter((e) => e.legacyId)) {
     const href = '/eips/' + legacyId + '/';
-    assert.equal(switchHref(siteUrl(href), 'rattle'), href + '?impl=rattle');
+    assert.equal(switchHref(siteUrl(href), 'rattle'), '/rattle' + href);
   }
 });
 
 test('only tracker navigation propagates its filters', () => {
-  const url = siteUrl('/eips/?q=frame&layer=EL&impl=rattle&x=2');
+  const url = siteUrl('/rattle/eips/?q=frame&layer=EL&x=2');
   assert.equal(viewHref('/eips/#fork-i', url), url.pathname + url.search + '#fork-i');
-  assert.equal(viewHref('/eips/eip-8141/', url), '/eips/eip-8141/?q=frame&layer=EL&impl=rattle');
-  assert.equal(viewHref('/roadmap/#fork-hegota', url), '/roadmap/?impl=rattle#fork-hegota');
+  assert.equal(viewHref('/eips/eip-8141/', url), '/rattle/eips/eip-8141/?q=frame&layer=EL');
+  assert.equal(viewHref('/roadmap/#fork-hegota', url), '/rattle/roadmap/#fork-hegota');
   assert.equal(viewHref('/', url), '/rattle/');
   assert.equal(viewHref('https://example.org/', url), 'https://example.org/');
 });
@@ -75,7 +100,8 @@ test('search promotes exact aliases, matches short tokens and labels cross-view 
   assert.equal(find('EVM')[0].href, '/rattle/#evm-rattle');
   assert.equal(find('leanVM')[0].href, '/rattle/#leanvm-rattle');
   assert.equal(find('rattle').length, 5);
-  assert.equal(find('8141', '/roadmap/?impl=rattle')[0].sub, 'eth-rattle');
+  assert.equal(find('8141', '/rattle/roadmap/')[0].sub, 'eth-rattle');
+  assert.equal(find('8141', '/rattle/roadmap/')[0].href, '/rattle/eips/eip-8141/');
   assert.equal(find('#8141')[0].href, '/eips/eip-8141/');
 });
 

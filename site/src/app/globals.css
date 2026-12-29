@@ -167,9 +167,7 @@ a.underline, .copy a { color:var(--result); text-decoration:underline; text-deco
   *, *::before, *::after { animation:none !important; transition:none !important }
 }
 
-.view-loading { display:none }
-html[data-resolving] .view-loading { display:block; margin-block:2rem }
-html[data-resolving] :is(.site-bar, main, .site-foot, body > [role=status]) { visibility:hidden }
+.report-link:not(:target) { display:none }
 .report-link { grid-column:1/-1 }
 .view-fallback, .report-link { padding-block:.6rem; color:var(--fg-2); font-size:.9rem }
 .implementation { display:flex; align-items:center; margin-right:.7rem }

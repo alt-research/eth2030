@@ -42,10 +42,10 @@ function Directory() {
     <section id="projects" className={s.directory}>
       <header className={`${timeline.overview} ${s.overview}`}>
         <h2 className="display">Projects</h2>
-        <a className={timeline.map} href="/roadmap/?impl=rattle">
+        <a className={timeline.map} href="/rattle/roadmap/">
           Roadmap <LinkArrow />
         </a>
-        <a className={timeline.tracker} href="/eips/?impl=rattle">
+        <a className={timeline.tracker} href="/rattle/eips/">
           <span><span className={s.long}>Browse </span>EIPs</span> <LinkArrow direction="right" />
         </a>
       </header>

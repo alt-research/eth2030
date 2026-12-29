@@ -1,8 +1,8 @@
 'use client';
 
-import { useImplementation, ViewLink as Link, urlChanged } from './Implementation';
+import { useImplementation, ViewLink as Link } from './Implementation';
 import { searchResults, type SearchItem } from '@/lib/search';
-import { home, switchHref } from '@/lib/implementation';
+import { home, switchHref, unprefixed } from '@/lib/implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_MENU, resources } from '@/lib/constants';
@@ -92,13 +92,13 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
 
   // GitHub Pages serves the same static 404 at any depth. Unknown URLs must
   // match the exported header, even when they start with a valid section.
-  const key = path.split('/').filter(Boolean).join('/');
+  const key = unprefixed(path).split('/').filter(Boolean).join('/');
   const entry =
     key.startsWith('eips/') &&
     items.some((item) => item.kind === 'EIP' && (item.href === `/${key}/` || item.legacyHref === `/${key}/`));
 
   const shared = entry || ['eips', 'roadmap', 'pq-roadmap', 'privacy', 'terms'].includes(key);
-  const missing = !shared && key !== '' && key !== 'rattle';
+  const missing = !shared && key !== '';
   return (
     <>
       <header className="bar site-bar">
@@ -116,21 +116,6 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
                 key={choice}
                 aria-current={choice === view ? 'true' : undefined}
                 href={switchHref(url, choice, shared)}
-                onClick={(event) => {
-                  if (
-                    !shared ||
-                    event.button !== 0 ||
-                    event.metaKey ||
-                    event.ctrlKey ||
-                    event.altKey ||
-                    event.shiftKey
-                  )
-                    return;
-                  event.preventDefault();
-                  if (event.currentTarget.href === location.href) return;
-                  history.pushState(null, '', event.currentTarget.href);
-                  urlChanged();
-                }}
               >
                 {choice === 'go' ? 'Go' : 'Rattle'}
               </a>

@@ -1,47 +1,69 @@
 import type { Implementation } from '../data/projects';
 
 const base = 'https://eth2030.com';
-const relative = (url: URL) => url.pathname + url.search + url.hash;
 export const home = (view: Implementation) => (view === 'rattle' ? '/rattle/' : '/');
-const shared = /^\/(?:roadmap|pq-roadmap|privacy|terms|eips(?:\/[^/]+)?)\/?$/;
+const paired = /^\/(?:roadmap|pq-roadmap|privacy|terms|eips(?:\/[^/]+)?)\/?$/;
+const prefix = /^\/rattle(?:\/|$)/;
 
 export function currentView(url: URL): Implementation {
-  if (/^\/rattle\/?$/.test(url.pathname)) return 'rattle';
-  const values = url.searchParams.getAll('impl');
-  return shared.test(url.pathname) && values.length === 1 && values[0] === 'rattle' ? 'rattle' : 'go';
+  return prefix.test(url.pathname) ? 'rattle' : 'go';
 }
 
-// Mirror the shared-page condition before React loads. Browsers without JS keep
-// the labelled static Go report and a direct route to the Rattle directory.
-export const VIEW_INIT = `<script>(function(){var p=new URL(location.href),v=p.searchParams.getAll('impl');if(${shared}.test(p.pathname)&&v.length===1&&v[0]==='rattle')document.documentElement.dataset.resolving='rattle'})()</script>`;
+export function unprefixed(path: string) {
+  return path.replace(prefix, '/');
+}
 
-function select(url: URL, view: Implementation) {
-  if (view === 'rattle') url.searchParams.set('impl', view);
-  else url.searchParams.delete('impl');
-  return relative(url);
+export function routePath(path: string, view: Implementation) {
+  return home(view) + unprefixed(path).slice(1);
+}
+
+function relative(url: URL) {
+  if (url.searchParams.has('impl')) url.searchParams.delete('impl');
+  return url.pathname + url.search + url.hash;
 }
 
 export function switchHref(current: URL, view: Implementation, available = true) {
-  return available && shared.test(current.pathname) ? select(new URL(current), view) : home(view);
+  if (!available || !paired.test(unprefixed(current.pathname))) return home(view);
+  const url = new URL(current);
+  url.pathname = routePath(url.pathname, view);
+  return relative(url);
 }
 
 export function viewHref(href: string, current: URL, view = currentView(current)) {
   if ((!href.startsWith('/') && !href.startsWith('#')) || href.startsWith('//')) return href;
   if (href === '/') return home(view);
   const url = new URL(href, current);
-  if (url.origin !== current.origin || !shared.test(url.pathname)) return href;
+  if (url.origin !== current.origin || !paired.test(unprefixed(url.pathname))) return href;
+  url.pathname = routePath(url.pathname, view);
   if (url.pathname === current.pathname && url.hash && !href.split('#')[0].includes('?')) {
     url.search = current.search;
-  } else if (current.pathname.startsWith('/eips/') && url.pathname.startsWith('/eips/')) {
+  } else if (
+    unprefixed(current.pathname).startsWith('/eips/') &&
+    unprefixed(url.pathname).startsWith('/eips/')
+  ) {
     for (const key of ['q', 'layer', 'type', 'status']) {
       if (!url.searchParams.has(key)) {
         for (const value of current.searchParams.getAll(key)) url.searchParams.append(key, value);
       }
     }
   }
-  return select(url, view);
+  return relative(url);
 }
 
 export function siteUrl(path: string) {
   return new URL(path, base);
+}
+
+// GitHub Pages cannot route by query. Replace an old shared URL before the
+// document paints, without loading React or adding a Back-button loop.
+export function legacyRedirectScript(enabled: boolean) {
+  if (!enabled) return '';
+  return `(function(){
+    var url=new URL(location.href),values=url.searchParams.getAll('impl');
+    if(values.length!==1||!${paired}.test(url.pathname))return;
+    if(values[0]==='rattle')url.pathname='/rattle'+url.pathname;
+    else if(values[0]!=='go')return;
+    url.searchParams.delete('impl');
+    location.replace(url.href);
+  })()`;
 }

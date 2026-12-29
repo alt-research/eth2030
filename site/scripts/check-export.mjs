@@ -3,6 +3,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { projects, introductions } from '../src/data/projects.ts';
 import { evidence } from '../src/data/evidence.ts';
+import { reportsFor } from '../src/lib/evidence.ts';
 import { mechanismFor } from '../src/lib/mechanisms.ts';
 import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '../src/lib/constants.ts';
@@ -41,12 +42,15 @@ assert.ok(crawlerRules.includes(`Sitemap: ${SITE_URL}sitemap.xml`));
 const sitemap = readFileSync(new URL('../out/sitemap.xml', import.meta.url), 'utf8');
 const indexedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 const indexablePaths = [
-  '/', '/rattle/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
+  '/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
   ...EIPS.map(({ id }) => `/eips/${id}/`),
-];
+].flatMap(path => [path, '/rattle' + path]);
 assert.deepEqual(indexedUrls.toSorted(), indexablePaths.map(path => new URL(path, SITE_URL).href).toSorted());
 for (const path of indexablePaths) {
   const html = readFileSync(new URL(`../out${path}index.html`, import.meta.url), 'utf8');
+  const name = path.startsWith('/rattle/') ? 'Rattle' : 'Go';
+  assert.ok(html.includes(`aria-current="true" href="${path}">${name}`), `Implementation link on ${path}`);
+  assert.ok(html.match(/<title>(.*?)<\/title>/s)?.[1].includes('ETH2030 ' + name), `Title on ${path}`);
   const canonicalLinks = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
   assert.deepEqual(canonicalLinks.map(([, url]) => url), [new URL(path, SITE_URL).href], `Canonical URL for ${path}`);
 }
@@ -55,7 +59,7 @@ const agentIndex = readFileSync(new URL('../out/llms.txt', import.meta.url), 'ut
 assert.match(agentIndex, /^# ETH2030\n/);
 assert.match(home, /<link rel="describedby" href="\/llms\.txt"/);
 const agentLinks = [...agentIndex.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => url);
-for (const path of ['/', '/rattle/', '/roadmap/', '/eips/', '/pq-roadmap/']) {
+for (const path of ['/', '/roadmap/', '/eips/', '/pq-roadmap/'].flatMap(path => [path, '/rattle' + path])) {
   assert.ok(agentLinks.includes(new URL(path, SITE_URL).href), `Missing ${path} in llms.txt`);
 }
 assert.ok(agentLinks.includes(GITHUB_URL));
@@ -115,7 +119,13 @@ for (const file of readdirSync(output, { recursive: true })) {
   const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size, 'Duplicate IDs on ' + path);
   anchors.set(path, new Set(ids));
+  if (path === '/eips/' || path === '/rattle/eips/') {
+    const main = markup.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+    const rows = [...main.matchAll(/href="((?:\/rattle)?\/eips\/[^/"]+\/)"/g)].map(m => m[1]);
+    assert.deepEqual(rows.toSorted(), EIPS.map(e => path + e.id + '/').toSorted());
+  }
   for (const [, href] of markup.matchAll(/<a\b[^>]*\shref="([/#][^"]*)"/g)) {
+    assert.doesNotMatch(href, /(?:\?|&(?:amp;)?)impl=/, `Old implementation link on ${path}`);
     internalLinks.push([path, href]);
   }
 }
@@ -477,11 +487,17 @@ for (const [label, direction] of [['Full roadmap', 'up-right'], ['EIP Progress T
   checkArrow(homepageRoadmap.split(label)[1]?.split('</a>')[0], direction, label);
 }
 checkArrow(missingMain.split('</a>')[0], 'left', '404 home link');
-const resources = roadmap.match(/<nav aria-label="Roadmap resources">(.*?)<\/nav>/s)?.[1] ?? '';
-const resourceLinks = [...resources.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
-assert.equal(resourceLinks.length, 3, 'Missing roadmap resource link');
-for (const [, href, link] of resourceLinks) {
-  checkArrow(link, href.startsWith('#') ? 'down' : 'up-right', href);
+const rattleRoadmap = readFileSync(new URL('../out/rattle/roadmap/index.html', import.meta.url), 'utf8');
+for (const [html, links] of [
+  [roadmap, ['https://strawmap.org/', '#hegota-group-e', '#remaining-work']],
+  [rattleRoadmap, ['https://strawmap.org/', '#fork-hegota', '/rattle/#evidence']],
+]) {
+  const resources = html.match(/<nav aria-label="Roadmap resources">(.*?)<\/nav>/s)?.[1] ?? '';
+  const resourceLinks = [...resources.matchAll(/<a href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
+  assert.deepEqual(resourceLinks.map(([, href]) => href), links);
+  for (const [, href, link] of resourceLinks) {
+    checkArrow(link, href.startsWith('#') ? 'down' : href.startsWith('/') ? 'right' : 'up-right', href);
+  }
 }
 assert.match(homepageHero, /href="\/roadmap\/"/);
 // The research directions and limitations must be readable in the static HTML.
@@ -493,13 +509,20 @@ assert.match(notes, /<time dateTime="2026-12-14"/i);
 assert.match(notes, /<time dateTime="2026-09"/i);
 assert.match(notes, /<summary>.*No claim of quantum resistance, audited cryptography or production readiness.*<\/summary>/s);
 assert.doesNotMatch(notes, /[·•]/);
-const articles = [...notes.matchAll(/<article\b[^>]*id="([^"]+)"[^>]*>(.*?)<\/article>/gs)];
-assert.deepEqual(articles.map(match => match[1]), pqDirections.map(direction => direction.id));
-for (const [index, { evidence }] of pqDirections.entries()) {
-  const body = articles[index][2];
-  assert.doesNotMatch(body, /<details/);
-  const destinations = [...body.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(destinations, evidence.map(([, kind, path]) => `${GITHUB_URL}/${evidencePath(kind, path)}`));
+const rattlePQ = readFileSync(new URL('../out/rattle/pq-roadmap/index.html', import.meta.url), 'utf8');
+const getArticles = html => [...html.matchAll(/<article\b[^>]*id="([^"]+)"[^>]*>(.*?)<\/article>/gs)];
+const articles = getArticles(notes);
+for (const [group, isRattle] of [[articles, false], [getArticles(rattlePQ), true]]) {
+  assert.deepEqual(group.map(match => match[1]), pqDirections.map(direction => direction.id));
+  for (const [index, { id, evidence }] of pqDirections.entries()) {
+    const body = group[index][2];
+    assert.doesNotMatch(body, /<details/);
+    const destinations = [...body.matchAll(/<a href="([^"]+)"/g)].map(match => match[1]);
+    const expected = isRattle
+      ? reportsFor(id).map(report => '/rattle/#' + report.id)
+      : evidence.map(([, kind, path]) => `${GITHUB_URL}/${evidencePath(kind, path)}`);
+    assert.deepEqual(destinations, expected);
+  }
 }
 for (const url of [
   `${GITHUB_URL}/commit/${pqRevision}`,
@@ -657,9 +680,17 @@ for (const [index, entry] of detailOrder.entries()) {
   }
   if (entry.specUrl) assert.ok(links.has(entry.specUrl));
   if (entry.legacyId) {
-    const legacy = readFileSync(new URL(`../out/eips/${entry.legacyId}/index.html`, import.meta.url), 'utf8');
-    assert.ok(legacy.includes(`rel="canonical" href="${SITE_URL}eips/${entry.id}/"`));
-    assert.equal(legacy.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1], main, entry.legacyId);
+    for (const [base, other] of [['eips/', 'rattle/eips/'], ['rattle/eips/', 'eips/']]) {
+      const read = id => readFileSync(new URL(`../out/${base}${id}/index.html`, import.meta.url), 'utf8');
+      const legacy = read(entry.legacyId);
+      assert.ok(legacy.includes(`rel="canonical" href="${SITE_URL}${base}${entry.id}/"`));
+      // Links to reports in the other implementation preserve the requested slug.
+      const content = html => html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+      const expected = content(read(entry.id)).replaceAll(
+        `href="/${other}${entry.id}/#`, `href="/${other}${entry.legacyId}/#`,
+      );
+      assert.equal(content(legacy), expected, base + entry.legacyId);
+    }
   }
   if (entry.fork === 'hegota') {
     assert.ok(links.has('/roadmap/#fork-hegota'));
@@ -789,7 +820,7 @@ function checkFooter(html, page) {
   const altLayer = footer.match(/<a\b[^>]*href="https:\/\/altlayer\.io\/"[^>]*>(.*?)<\/a>/s)?.[1];
   assert.ok(altLayer?.includes('src="/altlayer.svg"') && altLayer.includes('alt="AltLayer"'),
     'The AltLayer logo must link to the official site on ' + page);
-  for (const href of ['/terms/', '/privacy/'].map(path => page.endsWith('/out/rattle/index.html') ? path + '?impl=rattle' : path)) {
+  for (const href of ['/terms/', '/privacy/'].map(path => page.includes('/out/rattle/') ? '/rattle' + path : path)) {
     assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
   }
   assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);

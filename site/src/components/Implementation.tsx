@@ -30,6 +30,8 @@ const Context = createContext(model('/'));
 export const useImplementation = () => useContext(Context);
 
 export function ImplementationProvider({ children }: { children: ReactNode }) {
+  // The pathname is available during static export. Only filters and fragments
+  // need to be read from the browser after the document loads.
   const path = usePathname();
   const locationKey = useSyncExternalStore(subscribe, snapshot, () => path);
   const value = useMemo(() => model(locationKey), [locationKey]);
@@ -54,23 +56,8 @@ export function ImplementationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (snapshot() !== locationKey) return;
-    const root = document.documentElement;
-    root.dataset.implementation = view;
-    delete root.dataset.resolving;
-    // Next may adopt the static head after the page hydrates or on history restoration.
-    const syncTitle = () => {
-      const active = document.title.replace(
-        / — ETH2030 (?:Go and ETH2030 Rattle|Go|Rattle)$/,
-        ' — ' + viewName[view],
-      );
-      if (active !== document.title) document.title = active;
-    };
-    syncTitle();
-    const observer = new MutationObserver(syncTitle);
-    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    if (!url.hash) return;
     const frame = requestAnimationFrame(() => {
-      if (!url.hash) return;
       const target = document.getElementById(url.hash.slice(1));
       if (!target) return;
       const ancestors: HTMLDetailsElement[] = [];
@@ -82,20 +69,11 @@ export function ImplementationProvider({ children }: { children: ReactNode }) {
       });
       target.scrollIntoView({ behavior: 'instant' });
     });
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-    };
-  }, [locationKey, url, view]);
+    return () => cancelAnimationFrame(frame);
+  }, [url]);
 
   return (
     <Context.Provider value={value}>
-      <div className="view-loading wrap">
-        <h2 className="display">ETH2030</h2>
-        <a className="underline" href="/rattle/">
-          Open ETH2030 Rattle
-        </a>
-      </div>
       <span className="sr-only" role="status" aria-live="polite">
         {viewName[view]} selected
       </span>
@@ -104,40 +82,17 @@ export function ImplementationProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export function ByView({ children, rattle = null }: { children?: ReactNode; rattle?: ReactNode }) {
-  return useImplementation().rattle ? rattle : children;
-}
-
-export function ViewLink({
-  href,
-  rattleTitle,
-  ...props
-}: ComponentProps<'a'> & { href: string; rattleTitle?: string }) {
-  const { link, rattle } = useImplementation();
-  return <a href={link(href)} {...props} title={rattle ? (rattleTitle ?? props.title) : props.title} />;
-}
-
-export function SharedFallback() {
-  return (
-    <noscript>
-      <p className="wrap">
-        Static reports show ETH2030 Go. Enable JavaScript to switch reports or{' '}
-        <a className="underline" href="/rattle/">
-          open ETH2030 Rattle
-        </a>
-        .
-      </p>
-    </noscript>
-  );
+export function ViewLink({ href, ...props }: ComponentProps<'a'> & { href: string }) {
+  const { link } = useImplementation();
+  return <a href={link(href)} {...props} />;
 }
 
 export function ReportLink({ id, label, view = 'go' }: { id: string; label: string; view?: Implementation }) {
   const { url } = useImplementation();
-  if (url.hash !== '#' + id) return null;
   return (
     <p id={id} className="report-link">
       This report covers {viewName[view]}.{' '}
-      <a className="underline" href={switchHref(url, view)}>
+      <a className="underline" href={switchHref(url, view).split('#')[0] + '#' + id}>
         Open {label}
       </a>
     </p>

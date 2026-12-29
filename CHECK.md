@@ -1,3 +1,9 @@
+## Independent Rattle EIP catalogue
+
+- [x] Check the four Rattle repositories, client matrices, source paths and proposal metadata.
+- [x] Build Rattle lists, search and entry navigation from verified implementation records. Preserve the Go tracker and old links.
+- [x] Verify the catalogue, static exports, browser navigation and both themes. Open the preview.
+
 ## Independent Go and Rattle site routes
 
 - [x] Generate single-implementation documents, links, metadata and sitemap entries for both path trees.

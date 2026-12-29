@@ -4,11 +4,26 @@ Next.js exports separate static pages for ETH2030 Go and ETH2030 Rattle. Go uses
 
 ### Legacy link redirects
 
-The static export includes a small inline redirect by default. For example, `/eips/?impl=rattle&q=8141#fork-hegota` opens `/rattle/eips/?q=8141#fork-hegota`. A single `impl=go` on a former shared path is removed. Other query parameters and fragments survive. The redirect uses `location.replace` to avoid adding an extra history entry. It ignores the two homepages, explicit Rattle paths, unknown values and repeated implementation parameters.
+The static export includes a small inline redirect by default. For example, `/eips/?impl=rattle&q=8141#fork-hegota` opens `/rattle/eips/?q=8141#fork-hegota`. A single `impl=go` on a former shared path is removed. Other query parameters and fragments survive when the target exists. A Go-only detail with `impl=rattle` opens the Rattle tracker and drops the detail fragment. The redirect uses `location.replace` to avoid adding an extra history entry. It ignores the two homepages, explicit Rattle paths, unknown values and repeated implementation parameters.
 
 Run `ETH2030_LEGACY_IMPL_REDIRECTS=false npm run build` to omit the redirect. With redirects disabled or JavaScript unavailable, the browser displays the static page at the requested path. The site does not store an implementation preference.
 
 See the [release review](../docs/reviews/238-rattle-site/STATUS.md) and [evidence review](../docs/plans/issue-238/EVIDENCE.md).
+
+## EIP catalogues
+
+The [Go tracker](src/data/eips.ts) retains 106 numbered EIPs and 53 roadmap features. [Rattle](src/data/rattleCatalogue.ts) builds a separate inventory from [repository evidence](src/data/rattleEntries.ts). An entry needs a numbered proposal and a reviewed source path at the revision in [projects.ts](src/data/projects.ts). The tracker groups by upgrade or client interface. Rattle and Go share protocol diagrams when available. Each has its own search results, navigation order, list filters and sitemap entries. Switching from a detail with no counterpart opens the destination tracker.
+
+The 29 December 2026 review found 124 distinct numbers, including 58 outside the Go tracker. Counts overlap across projects.
+
+| Repository | Numbered entries | Reviewed scope |
+| --- | ---: | --- |
+| [eth-rattle](https://github.com/alt-research/eth-rattle/blob/6d761d8d4531172ae90766532836ab499b0446ff/docs/EIPS.md) | 98 | Execution rules, historical forks, devnet rules and client networking or RPC with source paths |
+| [eth-cl-rattle](https://github.com/alt-research/eth-cl-rattle/blob/73c0591eb4f3be4b65a7d4bb8b6004fd266d7560/docs/EIPS.md) | 39 | Consensus transitions and client interfaces, including three historical validator standards now maintained as ERCs |
+| [evm-rattle](https://github.com/alt-research/evm-rattle/tree/944cb5be7ca492756cb4186a9cbb49e23db8e100) | 37 | EVM rules and tools with code references, including EIP-3155 in the trace writer |
+| [leanVM-rattle](https://github.com/alt-research/leanVM-rattle/tree/e4d9b97da10d9114e7ccefc1eaee770137503a1b) | 0 | The reviewed project reports describe VM and signature work without a direct numbered implementation mapping |
+
+Treat the catalogue as a reviewed snapshot. A code path can cover part of a proposal or an experimental fork. For example, EIP-7805 has execution checks with inclusion lists disabled on the reviewed devnets. EIP-7997 and EIP-8163 require no dedicated client change in the matrix. A guest input test for EIP-8025 alone does not qualify. Preserve those distinctions when updating sources. Use [Rattle descriptions](src/data/rattleDescriptions.ts) for entries without a shared mechanism diagram. Verify linked files at their pinned revisions, then update the unit and export checks.
 
 ## Maintain the catalogue
 

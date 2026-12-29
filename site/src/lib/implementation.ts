@@ -41,7 +41,7 @@ export function viewHref(href: string, current: URL, view = currentView(current)
     unprefixed(current.pathname).startsWith('/eips/') &&
     unprefixed(url.pathname).startsWith('/eips/')
   ) {
-    for (const key of ['q', 'layer', 'type', 'status']) {
+    for (const key of ['q', 'layer', 'type', 'status', 'project']) {
       if (!url.searchParams.has(key)) {
         for (const value of current.searchParams.getAll(key)) url.searchParams.append(key, value);
       }
@@ -56,12 +56,18 @@ export function siteUrl(path: string) {
 
 // GitHub Pages cannot route by query. Replace an old shared URL before the
 // document paints, without loading React or adding a Back-button loop.
-export function legacyRedirectScript(enabled: boolean) {
+export function legacyRedirectScript(enabled: boolean, detailIds: string[]) {
   if (!enabled) return '';
   return `(function(){
     var url=new URL(location.href),values=url.searchParams.getAll('impl');
     if(values.length!==1||!${paired}.test(url.pathname))return;
-    if(values[0]==='rattle')url.pathname='/rattle'+url.pathname;
+    if(values[0]==='rattle'){
+      var id=url.pathname.split('/')[2];
+      if(url.pathname.startsWith('/eips/')&&id&&!${JSON.stringify(detailIds)}.includes(id)){
+        url.pathname='/rattle/eips/';
+        url.hash='';
+      }else url.pathname='/rattle'+url.pathname;
+    }
     else if(values[0]!=='go')return;
     url.searchParams.delete('impl');
     location.replace(url.href);

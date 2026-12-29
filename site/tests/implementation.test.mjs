@@ -1,10 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
-import { currentView, legacyRedirectScript, siteUrl, switchHref, viewHref } from '../src/lib/implementation.ts';
+import {
+  currentView,
+  legacyRedirectScript,
+  siteUrl,
+  switchHref,
+  viewHref,
+} from '../src/lib/implementation.ts';
 import { projects, owner } from '../src/data/projects.ts';
 import { evidence, subjects, reportDate, reviewed } from '../src/data/evidence.ts';
 import { consensusRows, executionRows, vmRows } from '../src/data/rattleEntries.ts';
+import { filterRattleGroups, rattleEips, rattleEntry, rattleGroups, rattleKeywords } from '../src/data/rattleCatalogue.ts';
+import { rattleDescriptions } from '../src/data/rattleDescriptions.ts';
 import { EIPS } from '../src/data/eips.ts';
 import { references, entrySummary, reportsFor, projectSample, unknown } from '../src/lib/evidence.ts';
 import { destinations, searchResults } from '../src/lib/search.ts';
@@ -18,12 +26,26 @@ function redirect(path, enabled = true) {
       target = href;
     },
   };
-  runInNewContext(legacyRedirectScript(enabled), { URL, location });
+  runInNewContext(
+    legacyRedirectScript(
+      enabled,
+      rattleEips.flatMap((e) => (e.legacyId ? [e.id, e.legacyId] : [e.id])),
+    ),
+    { URL, location },
+  );
   return target;
 }
 
 test('only the pathname determines the implementation', () => {
-  for (const path of ['/', '/eips/', '/eips/eip-7495/', '/roadmap/', '/pq-roadmap/', '/terms/', '/privacy/']) {
+  for (const path of [
+    '/',
+    '/eips/',
+    '/eips/eip-7495/',
+    '/roadmap/',
+    '/pq-roadmap/',
+    '/terms/',
+    '/privacy/',
+  ]) {
     assert.equal(currentView(siteUrl(path + '?impl=rattle')), 'go');
     assert.equal(currentView(siteUrl('/rattle' + path + '?impl=go')), 'rattle');
   }
@@ -35,6 +57,8 @@ test('the optional redirect replaces legacy links once and keeps filters, repeat
   for (const [old, path] of [
     ['/eips/?q=8141&impl=rattle&x=1&x=2#fork-hegota', '/rattle/eips/?q=8141&x=1&x=2#fork-hegota'],
     ['/eips/feature-pq-registrations/?impl=rattle', '/rattle/eips/feature-pq-registrations/'],
+    ['/eips/eip-7495/?impl=rattle#qualification', '/rattle/eips/'],
+    ['/eips/eip-8141/?impl=rattle#rattle-evidence', '/rattle/eips/eip-8141/#rattle-evidence'],
     ['/eips/eip-7495/?impl=go#qualification', '/eips/eip-7495/#qualification'],
     ['/pq-roadmap/?impl=rattle#proofs', '/rattle/pq-roadmap/#proofs'],
     ['/roadmap/?impl=rattle', '/rattle/roadmap/'],
@@ -45,14 +69,20 @@ test('the optional redirect replaces legacy links once and keeps filters, repeat
     assert.equal(redirect(path), undefined);
     assert.equal(redirect(old, false), undefined);
   }
-  assert.equal(legacyRedirectScript(false), '');
+  assert.equal(legacyRedirectScript(false, []), '');
 });
 
 test('explicit routes, invalid values and unrelated URLs never redirect', () => {
   for (const path of [
-    '/?impl=rattle', '/rattle/?impl=go', '/rattle/eips/?impl=go', '/eips/?impl=unknown',
-    '/eips/?impl=rattle&impl=rattle', '/privacy/?impl=rattle&impl=go', '/404/?impl=rattle',
-  ]) assert.equal(redirect(path), undefined);
+    '/?impl=rattle',
+    '/rattle/?impl=go',
+    '/rattle/eips/?impl=go',
+    '/eips/?impl=unknown',
+    '/eips/?impl=rattle&impl=rattle',
+    '/privacy/?impl=rattle&impl=go',
+    '/404/?impl=rattle',
+  ])
+    assert.equal(redirect(path), undefined);
 });
 
 test('switches preserve arbitrary repeated keys, filters, fragments and legacy slugs', () => {
@@ -94,7 +124,8 @@ test('search promotes exact aliases, matches short tokens and labels cross-view 
     assert.equal(find(p.repoName)[0].href, p.href);
     assert.equal(find(p.repoName)[0].opens, 'ETH2030 Rattle');
   }
-  for (const word of ['CL', 'validator', 'beacon']) assert.equal(find(word)[0].href, '/rattle/#eth-cl-rattle');
+  for (const word of ['CL', 'validator', 'beacon'])
+    assert.equal(find(word)[0].href, '/rattle/#eth-cl-rattle');
   assert.equal(find('EL')[0].href, '/');
   assert.equal(find('EL', '/rattle/')[0].href, '/rattle/#eth-rattle');
   assert.equal(find('EVM')[0].href, '/rattle/#evm-rattle');
@@ -140,23 +171,23 @@ test('each Rattle headline is one named test sample owned by the linked project'
 });
 
 test('matrix preserves reviewed cohorts and code-only references without duplicate attribution', () => {
-  const numbers = new Set(EIPS.map((e) => e.number));
+  const numbers = new Set(rattleEips.map((e) => e.number));
   for (const [rows, expected] of [
-    [executionRows, 55],
-    [consensusRows, 22],
-    [vmRows, 22],
+    [executionRows, 98],
+    [consensusRows, 39],
+    [vmRows, 37],
   ]) {
     const list = rows.flatMap((r) => r.eips);
     assert.equal(list.length, expected);
     assert.equal(new Set(list).size, expected);
     assert.ok(list.every((n) => numbers.has(n)));
     for (const row of rows) {
-      assert.ok(row.line > 0);
+      assert.ok(row.line > 0 || (rows === vmRows && row.paths?.length));
       assert.equal(Boolean(row.suite), Boolean(row.state || row.blockchain));
       if (rows !== executionRows) assert.ok(!row.suite);
     }
   }
-  assert.equal(executionRows.filter((r) => r.suite && r.eips.length === 1).length, 44);
+  assert.equal(executionRows.filter((r) => r.suite && r.eips.length === 1).length, 52);
   assert.deepEqual(
     executionRows.filter((r) => r.suite && r.eips.length > 1).map((r) => r.eips),
     [[7976, 7981]],
@@ -183,7 +214,7 @@ test('code paths and scoped results resolve for the full tracker', () => {
     assert.equal(Boolean(r.code), Boolean(r.paths?.length));
     assert.ok(r.paths?.every((p) => !p.includes('..')) ?? true);
   }
-  for (const entry of EIPS) {
+  for (const entry of [...EIPS, ...rattleEips]) {
     for (const ref of references(entry.id)) {
       assert.ok(ref.description && ref.limit && owner(ref.project));
       if (ref.kind !== 'Related') assert.ok(ref.links.length);
@@ -194,4 +225,60 @@ test('code paths and scoped results resolve for the full tracker', () => {
   assert.match(references('feature-fast-confirmation')[0].description, /1,686/);
   assert.equal(references('feature-proof-aggregation')[0].kind, 'Related');
   assert.equal(EIPS.find((e) => e.number === 2537).era, 'Pectra');
+});
+
+test('Rattle includes every code-backed proposal once and excludes unsupported or indirect references', () => {
+  const direct = new Set(
+    [...executionRows, ...consensusRows, ...vmRows]
+      .filter((row) => row.paths?.length)
+      .flatMap((row) => row.eips),
+  );
+  assert.equal(EIPS.length, 159);
+  assert.equal(rattleEips.length, 124);
+  assert.equal(rattleEips.length, direct.size);
+  assert.deepEqual(new Set(rattleEips.map((entry) => entry.number)), direct);
+  assert.ok(rattleGroups.every((group) => group.entries.length > 0));
+  assert.equal(rattleEntry('feature-pq-registrations').number, 8483);
+  for (const id of ['eip-7495', 'eip-7997', 'eip-8163', 'eip-8025', 'feature-wormholes']) {
+    assert.equal(rattleEntry(id), undefined, id);
+  }
+  for (const e of rattleEips) {
+    assert.ok(rattleKeywords(e).includes(e.id));
+    assert.equal(e.id, 'eip-' + e.number);
+    assert.ok(e.title && e.specUrl && e.projects.length);
+    assert.ok(
+      references(e.id).some((ref) =>
+        ref.links.some(([, url]) => /\/(crates|bin|tests|[^/]+\/src)\//.test(url)),
+      ),
+      e.id,
+    );
+    if (!EIPS.some((go) => go.id === e.id)) assert.ok(rattleDescriptions[e.number], e.id);
+  }
+  assert.deepEqual(rattleEntry('eip-7044').projects, ['eth-cl-rattle']);
+  assert.deepEqual(rattleEntry('eip-3155').projects, ['evm-rattle']);
+  assert.match(references('eip-3651')[0].description, /72 state and 72 blockchain/);
+});
+
+test('search and navigation respect the selected catalogue', () => {
+  const items = [
+    { kind: 'EIP', view: 'go', title: 'EIP-7495', sub: 'Go', href: '/eips/eip-7495/' },
+    { kind: 'EIP', view: 'rattle', title: 'EIP-3651', sub: 'Rattle', href: '/eips/eip-3651/' },
+  ];
+  assert.deepEqual(searchResults(items, '7495', siteUrl('/rattle/eips/')), []);
+  assert.deepEqual(searchResults(items, '3651', siteUrl('/eips/')), []);
+  const url = siteUrl('/rattle/eips/?q=3651&project=eth-rattle');
+  assert.equal(searchResults(items, '3651', url)[0].href, '/rattle/eips/eip-3651/?q=3651&project=eth-rattle');
+});
+
+test('Rattle filters use project and protocol fields independently of Go progress or entry type', () => {
+  const find = (changes) => filterRattleGroups({
+    layer: 'all', query: '', kind: 'feature', status: 'planned', ...changes,
+  }).flatMap(group => group.entries.map(e => e.number));
+  assert.equal(find({}).length, 124);
+  assert.equal(find({project: 'eth-rattle'}).length, 98);
+  assert.equal(find({project: 'eth-cl-rattle'}).length, 39);
+  assert.equal(find({project: 'evm-rattle'}).length, 37);
+  assert.deepEqual(find({query: '#7044', layer: 'CL'}), [7044]);
+  assert.deepEqual(find({query: 'EIP-7044', project: 'eth-rattle'}), []);
+  assert.deepEqual(find({query: 'EIP-7495'}), []);
 });

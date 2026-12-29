@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core';
 import { projects } from '../src/data/projects.ts';
 import { evidence } from '../src/data/evidence.ts';
 import { projectSample } from '../src/lib/evidence.ts';
-import { EIPS } from '../src/data/eips.ts';
+import { rattleEips } from '../src/data/rattleCatalogue.ts';
 
 const origin = new URL(process.argv[2] ?? 'http://127.0.0.1:43821').origin;
 const previews = process.env.PREVIEW_DIR;
@@ -74,14 +74,14 @@ try {
     await barrier;
     await route.continue();
   });
-  await cold.goto(origin + '/rattle/eips/eip-7495/', { waitUntil: 'commit' });
+  await cold.goto(origin + '/rattle/eips/eip-3651/', { waitUntil: 'commit' });
   await cold.waitForSelector('#rattle-evidence', { timeout: 5000 });
   assert.equal(await cold.locator('main h1').isVisible(), true);
-  assert.match(await cold.locator('main').innerText(), /No published evidence yet/);
+  assert.match(await cold.locator('main').innerText(), /72 state and 72 blockchain/);
   assert.doesNotMatch(await cold.locator('main').innerText(), /ETH2030 Go status|Spec completeness/);
   release();
   await ready('rattle', cold);
-  assert.match(await cold.locator('main').innerText(), /No published evidence yet/);
+  assert.match(await cold.locator('main').innerText(), /72 state and 72 blockchain/);
   assert.equal(await cold.locator('#rattle-evidence').count(), 1);
 
   // Old query links redirect even if the application bundles never load.
@@ -91,7 +91,8 @@ try {
   await legacy.goto(origin + '/');
   for (const [old, path] of [
     ['/eips/?impl=rattle&q=8141&layer=EL&type=eip#fork-hegota', '/rattle/eips/?q=8141&layer=EL&type=eip#fork-hegota'],
-    ['/eips/eip-7495/?impl=rattle#rattle-evidence', '/rattle/eips/eip-7495/#rattle-evidence'],
+    ['/eips/eip-7495/?impl=rattle#rattle-evidence', '/rattle/eips/'],
+    ['/eips/eip-8141/?impl=rattle#rattle-evidence', '/rattle/eips/eip-8141/#rattle-evidence'],
     ['/roadmap/?impl=rattle', '/rattle/roadmap/'],
     ['/pq-roadmap/?impl=rattle', '/rattle/pq-roadmap/'],
     ['/terms/?impl=rattle', '/rattle/terms/'],
@@ -125,7 +126,7 @@ try {
     assert.doesNotMatch(content, /Prototype devnets passed|Go code snapshot|stub rather than/);
   }
   await plain.goto(origin + '/rattle/eips/');
-  assert.equal(await plain.locator('main a[href^="/rattle/eips/"]:visible').count(), EIPS.length);
+  assert.equal(await plain.locator('main a[href^="/rattle/eips/"]:visible').count(), rattleEips.length);
   const detail = plain.locator('main a[href="/rattle/eips/eip-8141/"]');
   assert.match(await detail.innerText(), /eth-rattle/);
   assert.doesNotMatch(await plain.locator('main').innerText(), /ETH2030 Go|Spec completeness|Gap priority/);
@@ -153,7 +154,7 @@ try {
   await ready('rattle');
   assert.equal(page.url(), origin + '/rattle' + filtered);
   await aligned('fork-hegota', true);
-  assert.match(await body(), /Go entries marked Partial/);
+  assert.doesNotMatch(await body(), /Go entries marked|No published evidence yet/);
   assert.equal(await page.locator('[aria-label="Filter by status"]').count(), 0);
   await link('Go').click();
   await ready('go');
@@ -185,10 +186,9 @@ try {
   await page.locator('nav[aria-label="Tracker entries"] a:first-child').click();
   await ready('rattle');
   await aligned('fork-hegota', true);
-  await page.getByRole('button', { name: /Go entries marked/ }).click();
-  assert.equal(new URL(page.url()).searchParams.has('status'), false);
   await page.locator('main input[type=search]').fill('2537');
   assert.match(await link('Go').getAttribute('href'), /q=2537/);
+  assert.equal(new URL(page.url()).searchParams.has('status'), false);
   assert.equal(new URL(page.url()).hash, '');
 
   for (const [path, id] of [
@@ -197,7 +197,7 @@ try {
     ['pq-roadmap', 'proofs'],
     ['roadmap', 'hegota-group-e'],
     ['roadmap', 'remaining-work'],
-    ['eips/eip-7495', 'qualification'],
+    ['eips/eip-7928', 'qualification'],
   ]) {
     const url = `/${path}/?extra=1#${id}`;
     await visit(url, 'go');
@@ -214,7 +214,7 @@ try {
     assert.equal(page.url(), origin + url);
     await aligned(id);
   }
-  for (const e of EIPS.filter((e) => e.legacyId)) {
+  for (const e of rattleEips.filter((e) => e.legacyId)) {
     await visit('/rattle/eips/' + e.legacyId + '/');
     assert.equal(await link('Go').getAttribute('href'), '/eips/' + e.legacyId + '/');
     assert.match(await body(), new RegExp('EIP-' + e.number));
@@ -224,14 +224,42 @@ try {
     ['2537', /Not applicable/i],
     ['8483', /138 blockchain/],
     ['8558', /9,320 Izar/],
-    ['8025', /26,804 guest responses/],
-    ['7495', /No published evidence yet/],
+    ['3651', /72 state and 72 blockchain/],
+    ['7044', /Accept signed voluntary exits/],
+    ['3155', /JSON trace/],
     ['7732', /Network schedule/],
   ]) {
     await visit('/rattle/eips/eip-' + id + '/');
     assert.match(await body(), expected);
     assert.equal(await page.locator('main a[href*="/eth2030/"]').count(), 0);
   }
+
+  await visit('/eips/eip-7495/', 'go');
+  assert.equal(await link('Rattle').getAttribute('href'), '/rattle/eips/');
+  await link('Rattle').click();
+  await ready('rattle');
+  assert.equal(await page.locator('main a[href*="eip-7495"]').count(), 0);
+  assert.equal(await page.locator('main a[href*="feature-"]').count(), 0);
+  assert.equal(await page.locator('main select[aria-label="Entry type"]').count(), 0);
+  await page.getByLabel('Project', {exact: true}).selectOption('eth-cl-rattle');
+  assert.equal(await page.locator('main a[href^="/rattle/eips/"]:visible').count(), 39);
+  await page.locator('main input[type=search]').fill('7044');
+  await page.locator('main a[href^="/rattle/eips/eip-7044/"]').click();
+  await ready('rattle');
+  assert.equal(await link('Go').getAttribute('href'), '/eips/');
+  assert.equal(new URL(page.url()).searchParams.get('project'), 'eth-cl-rattle');
+  await page.locator('nav[aria-label="Tracker entries"] a:first-child').click();
+  await ready('rattle');
+  assert.equal(await page.getByLabel('Project', {exact: true}).inputValue(), 'eth-cl-rattle');
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  assert.equal(await page.locator('main a[href^="/rattle/eips/"]:visible').count(), rattleEips.length);
+  await page.locator('.search-btn').click();
+  const catalogueSearch = page.locator('dialog input');
+  await catalogueSearch.fill('3651');
+  assert.equal(await page.locator('#sr-0').getAttribute('href'), '/rattle/eips/eip-3651/');
+  await catalogueSearch.fill('7495');
+  assert.equal(await page.locator('dialog a[href*="eip-7495"]').count(), 0);
+  await page.keyboard.press('Escape');
 
   for (const path of ['/terms/', '/privacy/']) {
     await visit('/rattle' + path);
@@ -353,7 +381,7 @@ try {
         ['/rattle/', 'rattle', 'rattle'],
         ['/rattle/roadmap/#fork-i', 'rattle', 'izar'],
         ['/rattle/eips/eip-2537/#rattle-evidence', 'rattle', '2537'],
-        ['/rattle/eips/feature-wormholes/#rattle-evidence', 'rattle', 'gap'],
+        ['/rattle/eips/eip-7044/#rattle-evidence', 'rattle', 'exit'],
         ['/rattle/eips/#fork-hegota', 'rattle', 'tracker'],
         ['/rattle/pq-roadmap/#proofs', 'rattle', 'proofs'],
       ]) {

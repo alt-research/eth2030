@@ -1,4 +1,4 @@
-import { type Evidence, reviewed, reportDate } from '@/data/evidence';
+import { type Evidence, reportDate } from '@/data/evidence';
 import { owner } from '@/data/projects';
 import { projectLabels, references, reportsFor, unknown } from '@/lib/evidence';
 import LinkArrow from './ui/LinkArrow';
@@ -128,7 +128,7 @@ export function EntryEvidence({ id }: { id: string }) {
         Rattle evidence
       </h2>
       <p>
-        Catalogue reviewed <time dateTime={reviewed}>28 December 2026</time>
+        EIP sources reviewed <time dateTime="2026-12-29">29 December 2026</time>
       </p>
       {!refs.length && (
         <>

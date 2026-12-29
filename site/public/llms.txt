@@ -11,7 +11,7 @@ Go and Rattle have separate static pages. Rattle URLs start with `/rattle/`. Go 
 - [Rattle reports](https://eth2030.com/rattle/#evidence) link to dated or versioned sources.
 - [Rattle projects](https://eth2030.com/rattle/#repositories) lists eth-rattle, eth-cl-rattle, leanVM-rattle and evm-rattle.
 - [Rattle roadmap](https://eth2030.com/rattle/roadmap/) groups reports by upgrade.
-- [Rattle EIP tracker](https://eth2030.com/rattle/eips/) lists evidence for each proposal.
+- [Rattle EIP tracker](https://eth2030.com/rattle/eips/) lists numbered proposals with implementation paths in the Rattle clients and EVM.
 - [Rattle post-quantum notes](https://eth2030.com/rattle/pq-roadmap/) describe research and related reports.
 - [Go implementation roadmap](https://eth2030.com/roadmap/): Implementation status, verified milestones and open work by upgrade.
 - [Go EIP tracker](https://eth2030.com/eips/): Entries with links to specifications, source code and tests.

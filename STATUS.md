@@ -1,3 +1,19 @@
+## Independent Go and Rattle site routes (2026-12-29)
+
+Go and Rattle now have separate static documents for the EIP tracker, all 159 entries, four aliases, both roadmaps and both policy pages. The implementation links use the corresponding path and preserve filters and fragments. Each page has its own metadata. The sitemap lists 330 canonical URLs. This replaces the shared-page loading workaround below.
+
+A small inline redirect preserves old shared links by default. Build with `ETH2030_LEGACY_IMPL_REDIRECTS=false` to omit it. The new routes and implementation links work without JavaScript.
+
+Verified both build settings in Chrome, all 45 unit tests, 454 referenced source paths, the 342-page build and the export checks. The browser suite covered delayed scripts, navigation without JavaScript, legacy redirects, history, search, filters, fragments, both themes and widths down to 320 pixels. The local preview serves the default build on port 43822.
+
+## Rattle shared page loading (2026-12-29)
+
+The static site hid the entire main element until React selected Rattle. A missing bundle left only an overview link. Chrome reproduced the failure with blocked scripts and with connection resets during concurrent requests to the previous local preview server. The original request log does not identify which resource failed in that session.
+
+Shared pages now show read-only Rattle content immediately. The tracker includes all 159 entries with Rattle links. After three seconds a retry control reloads the same URL, including filters and the fragment. The [local preview](site/README.md) reuses HTTP connections and accepts a larger queue of concurrent requests.
+
+Verified 45 unit tests, the 174-page production build, the export checks and the Chrome suite on Node 22. The browser checks covered script delays and failures, retry, disabled JavaScript, deep links, both themes and widths down to 320 px. Six concurrent tabs completed 36 visits without a failed local request. No protocol data or client behavior changed.
+
 ## Public-01 RC3 explorer RPC (2026-12-23)
 
 Fixed the native RPC block size and added an opt-in hash-bound public v6 aggregation history read. [RPC contract, replay and Hegota qualification](docs/reviews/public8288-explorer/STATUS.md) cover 64 public-01 transactions and pinned v6 proof data separately. Public-01 continues running its original binaries.

@@ -1,3 +1,15 @@
+## Independent Go and Rattle site routes
+
+- [x] Generate single-implementation documents, links, metadata and sitemap entries for both path trees.
+- [x] Remove query-based selection and duplicate markup. Add optional redirects for old shared links.
+- [x] Test both settings, static navigation, filters, anchors and responsive layouts. Start the updated preview.
+
+## Rattle shared page loading
+
+- [x] Reproduce the blank EIP tracker with delayed and failed client scripts.
+- [x] Keep shared content readable and restore the requested implementation, filters and anchors on retry.
+- [x] Verify recovery, both themes, small screens, the static export and the running preview.
+
 ## Public-01 RC3 explorer
 
 - [x] Preserve historical network behavior and independent fork selection.

@@ -2,7 +2,7 @@
 
 > ETH2030 Go and ETH2030 Rattle are experimental Ethereum research projects. Neither is production-ready.
 
-Shared protocol pages show Go by default. Append `?impl=rattle` before a section fragment for the Rattle view. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
+Go and Rattle have separate static pages. Rattle URLs start with `/rattle/`. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
 
 ## Project resources
 
@@ -10,9 +10,12 @@ Shared protocol pages show Go by default. Append `?impl=rattle` before a section
 - [ETH2030 Rattle](https://eth2030.com/rattle/) introduces two clients and two virtual machines.
 - [Rattle reports](https://eth2030.com/rattle/#evidence) link to dated or versioned sources.
 - [Rattle projects](https://eth2030.com/rattle/#repositories) lists eth-rattle, eth-cl-rattle, leanVM-rattle and evm-rattle.
-- [Implementation roadmap](https://eth2030.com/roadmap/): Implementation status, verified milestones and open work by upgrade.
-- [EIP tracker](https://eth2030.com/eips/): Entries with links to specifications, source code and tests.
-- [Post-quantum Ethereum notes](https://eth2030.com/pq-roadmap/): Research notes, primary sources and experimental limitations.
+- [Rattle roadmap](https://eth2030.com/rattle/roadmap/) groups reports by upgrade.
+- [Rattle EIP tracker](https://eth2030.com/rattle/eips/) lists evidence for each proposal.
+- [Rattle post-quantum notes](https://eth2030.com/rattle/pq-roadmap/) describe research and related reports.
+- [Go implementation roadmap](https://eth2030.com/roadmap/): Implementation status, verified milestones and open work by upgrade.
+- [Go EIP tracker](https://eth2030.com/eips/): Entries with links to specifications, source code and tests.
+- [Go post-quantum Ethereum notes](https://eth2030.com/pq-roadmap/): Research notes, primary sources and experimental limitations.
 - [Source code and build instructions](https://github.com/alt-research/eth2030): The project's Go source code and repository README.
 
 ## Ethereum specifications

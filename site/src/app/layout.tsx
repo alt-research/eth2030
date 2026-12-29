@@ -8,7 +8,7 @@ import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { EIPS, forkByName } from '@/data/eips';
 import { destinations, type SearchItem } from '@/lib/search';
-import { VIEW_INIT } from '@/lib/implementation';
+import { legacyRedirectScript } from '@/lib/implementation';
 import { ImplementationProvider } from '@/components/Implementation';
 import { entrySummary } from '@/lib/evidence';
 import { SITE_URL } from '@/lib/constants';
@@ -97,10 +97,12 @@ function searchIndex(): SearchItem[] {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const items = searchIndex();
+  const redirect = legacyRedirectScript(process.env.ETH2030_LEGACY_IMPL_REDIRECTS !== 'false');
   return (
     // The theme script sets data-theme on <html> before React loads, so the attribute can differ.
     <html lang="en" suppressHydrationWarning>
       <head>
+        {redirect && <script dangerouslySetInnerHTML={{ __html: redirect }} />}
         <link rel="describedby" href="/llms.txt" />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-X7E4QDFTLB"
@@ -116,7 +118,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </Script>
       </head>
       <body id="top">
-        <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT + VIEW_INIT }} />
+        <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <ImplementationProvider>
           <SiteHeader items={items} />
           {children}

@@ -1,15 +1,27 @@
 import type { Metadata } from 'next';
 import { introductions, viewName, type Implementation } from '@/data/projects';
-import { home } from './implementation';
+import { home, routePath } from './implementation';
 
 export const sharedTitle = 'ETH2030 Go and ETH2030 Rattle';
 
 export function overviewMetadata(view: Implementation): Metadata {
   const title =
-    viewName[view] + (view === 'go' ? ' — Ethereum execution client' : ' — Ethereum clients and virtual machines');
-  const description = introductions[view];
+    viewName[view] +
+    (view === 'go' ? ' — Ethereum execution client' : ' — Ethereum clients and virtual machines');
+  return metadataFor(view, home(view), title, introductions[view]);
+}
+
+export function pageMetadata(
+  view: Implementation,
+  path: string,
+  title: string,
+  description: string,
+): Metadata {
+  return metadataFor(view, routePath(path, view), title + ' — ' + viewName[view], description);
+}
+
+function metadataFor(view: Implementation, url: string, title: string, description: string): Metadata {
   const image = '/og-' + view + '.png';
-  const url = home(view);
   return {
     title,
     description,

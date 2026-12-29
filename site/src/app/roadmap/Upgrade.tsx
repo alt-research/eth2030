@@ -1,6 +1,6 @@
 import { IzarTransition, TransactionAggregation } from '@/components/IzarTransition';
 import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
-import { ByView, ViewLink as Link } from '@/components/Implementation';
+import { ViewLink as Link } from '@/components/Implementation';
 import { EvidenceLabel, SubjectReports } from '@/components/RattleEvidence';
 import { entrySummary } from '@/lib/evidence';
 import LinkArrow from '@/components/ui/LinkArrow';
@@ -24,7 +24,9 @@ import {
 } from '@/lib/roadmap';
 import styles from './upgrade.module.css';
 
-type UpgradeProps = { stage: (typeof roadmapStages)[number] } & ReturnType<typeof roadmapProgress>;
+type UpgradeProps = { rattle: boolean; stage: (typeof roadmapStages)[number] } & ReturnType<
+  typeof roadmapProgress
+>;
 
 const layers = [
   ['CL', 'Consensus layer'],
@@ -33,7 +35,17 @@ const layers = [
   ['cross', 'Cross-layer'],
 ] as const;
 
-function Entry({ item, name, official }: { item: EipEntry; name: string; official: boolean }) {
+function Entry({
+  rattle,
+  item,
+  name,
+  official,
+}: {
+  rattle: boolean;
+  item: EipEntry;
+  name: string;
+  official: boolean;
+}) {
   const companion = official && item.layer === 'CL' && item.verification?.length;
   const tests = item.tests.length ? 'Tests listed' : companion ? 'CL evidence' : 'No tests listed';
   const status = roadmapStatusNames[item.status];
@@ -42,13 +54,16 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
       href={`/eips/${item.id}/`}
       data-official-core-eip={official ? (item.number ?? undefined) : undefined}
       className={styles.entry}
-      rattleTitle={item.title + '\n' + entrySummary(item.id)}
-      title={[
-        item.title,
-        `ETH2030 marks this entry as ${status}.`,
-        item.implementation.length ? 'Code referenced' : 'No code listed',
-        tests,
-      ].join('\n')}
+      title={
+        rattle
+          ? item.title + '\n' + entrySummary(item.id)
+          : [
+              item.title,
+              `ETH2030 marks this entry as ${status}.`,
+              item.implementation.length ? 'Code referenced' : 'No code listed',
+              tests,
+            ].join('\n')
+      }
     >
       <span className={styles.name}>
         {name}
@@ -62,24 +77,32 @@ function Entry({ item, name, official }: { item: EipEntry; name: string; officia
         {item.number ? `EIP-${item.number}` : 'Research'}
         {item.informational && <small>Informational</small>}
       </span>
-      <ByView
-        rattle={
-          <span className={styles.references}>
-            <EvidenceLabel id={item.id} />
-          </span>
-        }
-      >
-        <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
-          {status}
+      {rattle ? (
+        <span className={styles.references}>
+          <EvidenceLabel id={item.id} />
         </span>
-        <span className={styles.tests}>{tests}</span>
-      </ByView>
+      ) : (
+        <>
+          <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
+            {status}
+          </span>
+          <span className={styles.tests}>{tests}</span>
+        </>
+      )}
       <LinkArrow />
     </Link>
   );
 }
 
-export function LayerList({ entries, official = false }: { entries: EipEntry[]; official?: boolean }) {
+export function LayerList({
+  rattle,
+  entries,
+  official = false,
+}: {
+  rattle: boolean;
+  entries: EipEntry[];
+  official?: boolean;
+}) {
   const groups = groupRoadmapNodes(entries).map((group) => ({
     name: group.length > 1 && group[0].strawmap ? group[0].strawmap.item : group[0].title,
     layer: group[0].layer,
@@ -95,7 +118,9 @@ export function LayerList({ entries, official = false }: { entries: EipEntry[]; 
           {items.map((group) => {
             const first = group.entries[0];
             if (group.entries.length === 1) {
-              return <Entry key={first.id} name={group.name} item={first} official={official} />;
+              return (
+                <Entry rattle={rattle} key={first.id} name={group.name} item={first} official={official} />
+              );
             }
             return (
               <details className={styles.group} key={group.name}>
@@ -103,7 +128,7 @@ export function LayerList({ entries, official = false }: { entries: EipEntry[]; 
                   {group.name} <small>{group.entries.length} entries</small>
                 </summary>
                 {group.entries.map((item) => (
-                  <Entry key={item.id} name={item.title} item={item} official={official} />
+                  <Entry rattle={rattle} key={item.id} name={item.title} item={item} official={official} />
                 ))}
               </details>
             );
@@ -114,7 +139,7 @@ export function LayerList({ entries, official = false }: { entries: EipEntry[]; 
   });
 }
 
-function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeProps) {
+function UpgradeDetails({ rattle, stage, entries, counts, completePercentage }: UpgradeProps) {
   const official = stage.id === 'glamsterdam';
   const scheduled = !!stage.scheduledOn;
   const scope = official
@@ -142,54 +167,54 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
           {stage.id === 'i' && <strong className="block">{stage.heading}</strong>}
           {stage.description}
         </span>
-        <ByView
-          rattle={
-            <span className={styles.result}>
-              {stage.id === 'glamsterdam'
-                ? 'eth-cl-rattle (CL) tested Gloas. See execution and EVM results by EIP.'
-                : stage.id === 'hegota'
-                  ? 'eth-rattle (EL) block comparison and eth-cl-rattle (CL) devnet results'
-                  : stage.id === 'i'
-                    ? 'eth-cl-rattle (CL) fork tests and private rehearsal'
-                    : 'No published evidence yet for this upgrade'}
-            </span>
-          }
-        >
-          <span className={styles.chart} aria-hidden="true">
-            {statuses.map((status) => (
-              <span
-                key={status}
-                title={`${counts[status]} ${roadmapStatusNames[status]}`}
-                style={{
-                  flexGrow: counts[status],
-                  backgroundColor: STATUS_META[status].color,
-                  backgroundSize: `${100 / counts[status]}% 100%`,
-                }}
-              />
-            ))}
+        {rattle ? (
+          <span className={styles.result}>
+            {stage.id === 'glamsterdam'
+              ? 'eth-cl-rattle (CL) tested Gloas. See execution and EVM results by EIP.'
+              : stage.id === 'hegota'
+                ? 'eth-rattle (EL) block comparison and eth-cl-rattle (CL) devnet results'
+                : stage.id === 'i'
+                  ? 'eth-cl-rattle (CL) fork tests and private rehearsal'
+                  : 'No published evidence yet for this upgrade'}
           </span>
-          <span className={styles.counts}>
-            <span className={counts.complete || scheduled ? undefined : 'sr-only'}>
-              <i style={{ background: STATUS_META.complete.color }} />
-              <b>
-                {counts.complete}/{entries.length}
-              </b>{' '}
-              Complete
-            </span>
-            {statuses
-              .filter((status) => status !== 'complete')
-              .map((status) => (
-                <span key={status}>
-                  <i style={{ background: STATUS_META[status].color }} />
-                  <b>{counts[status]}</b> {roadmapStatusNames[status]}
-                </span>
+        ) : (
+          <>
+            <span className={styles.chart} aria-hidden="true">
+              {statuses.map((status) => (
+                <span
+                  key={status}
+                  title={`${counts[status]} ${roadmapStatusNames[status]}`}
+                  style={{
+                    flexGrow: counts[status],
+                    backgroundColor: STATUS_META[status].color,
+                    backgroundSize: `${100 / counts[status]}% 100%`,
+                  }}
+                />
               ))}
-          </span>
-          <span className={styles.percent} role="img" aria-label={label}>
-            {completePercentage === null ? '—' : `${completePercentage}%`}
-          </span>
-          <span className={styles.open}>{entries.length - counts.complete} open</span>
-        </ByView>
+            </span>
+            <span className={styles.counts}>
+              <span className={counts.complete || scheduled ? undefined : 'sr-only'}>
+                <i style={{ background: STATUS_META.complete.color }} />
+                <b>
+                  {counts.complete}/{entries.length}
+                </b>{' '}
+                Complete
+              </span>
+              {statuses
+                .filter((status) => status !== 'complete')
+                .map((status) => (
+                  <span key={status}>
+                    <i style={{ background: STATUS_META[status].color }} />
+                    <b>{counts[status]}</b> {roadmapStatusNames[status]}
+                  </span>
+                ))}
+            </span>
+            <span className={styles.percent} role="img" aria-label={label}>
+              {completePercentage === null ? '—' : `${completePercentage}%`}
+            </span>
+            <span className={styles.open}>{entries.length - counts.complete} open</span>
+          </>
+        )}
       </summary>
       <article
         id={`fork-${stage.id}`}
@@ -217,17 +242,17 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             </svg>
           </a>
         </header>
-        <ByView rattle={<SubjectReports id={stage.id} />} />
+        {rattle && <SubjectReports id={stage.id} />}
         {official && (
           <div className={styles.sources}>
-            <GlamsterdamEvidence />
+            <GlamsterdamEvidence rattle={rattle} />
           </div>
         )}
         {stage.id === 'hegota' && (
           <p className={styles.sources}>
             <a href={hegotaSources.meta.url}>EIP-8081</a> lists four items.{' '}
             <a href={hegotaSources.execution.url}>ACDE #251</a> added two account migration proposals and the
-            informational opcode reservation.<ByView> Status labels describe ETH2030 Go work.</ByView>
+            informational opcode reservation.{!rattle && ' Status labels describe ETH2030 Go work.'}
           </p>
         )}
         {stage.id === 'j' && (
@@ -235,7 +260,7 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
             <TransactionAggregation />
           </div>
         )}
-        <LayerList entries={entries} official={official} />
+        <LayerList rattle={rattle} entries={entries} official={official} />
         {stage.id === 'i' && (
           <div className={styles.sources}>
             <IzarTransition />
@@ -244,8 +269,8 @@ function UpgradeDetails({ stage, entries, counts, completePercentage }: UpgradeP
         {stage.id === 'hegota' && (
           <p className={styles.sources}>
             On <a href={decemberUpdate}>22 December</a>, core developers also scheduled{' '}
-            <a href="https://eips.ethereum.org/EIPS/eip-4758">EIP-4758</a> and set the EIP-8483 registration fee to
-            zero. The counts above reflect the 17 December snapshot.
+            <a href="https://eips.ethereum.org/EIPS/eip-4758">EIP-4758</a> and set the EIP-8483 registration
+            fee to zero. The counts above reflect the 17 December snapshot.
           </p>
         )}
       </article>
@@ -266,6 +291,7 @@ const previewNames: Record<string, string> = {
 };
 
 export default function Upgrade(props: UpgradeProps) {
+  const { rattle } = props;
   const highlights = upgradeHighlights(props.entries, props.stage);
   const byLayer = layers.flatMap(([layer]) => highlights.filter((entry) => entry.layer === layer));
 
@@ -293,23 +319,24 @@ export default function Upgrade(props: UpgradeProps) {
                   {entry.placement && (
                     <small className="block">
                       {entry.placement}
-                      {entry.placement === 'J* candidate' && ' pending leanVM readiness'}. {entry.specStatus} spec.
+                      {entry.placement === 'J* candidate' && ' pending leanVM readiness'}. {entry.specStatus}{' '}
+                      spec.
                     </small>
                   )}
                 </strong>
-                {entry.number && !entry.placement && <span className={styles.number}>EIP-{entry.number}</span>}
-                <ByView
-                  rattle={
-                    <span className={styles.state}>
-                      <EvidenceLabel id={entry.id} compact />
-                    </span>
-                  }
-                >
+                {entry.number && !entry.placement && (
+                  <span className={styles.number}>EIP-{entry.number}</span>
+                )}
+                {rattle ? (
+                  <span className={styles.state}>
+                    <EvidenceLabel id={entry.id} compact />
+                  </span>
+                ) : (
                   <span className={styles.state}>
                     <i style={{ background: STATUS_META[entry.status].color }} />
                     {roadmapStatusNames[entry.status]}
                   </span>
-                </ByView>
+                )}
                 <LinkArrow />
               </Link>
             </li>

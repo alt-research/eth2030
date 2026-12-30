@@ -1,6 +1,6 @@
 import { IzarTransition, TransactionAggregation } from '@/components/IzarTransition';
 import GlamsterdamEvidence from '@/components/GlamsterdamEvidence';
-import { ViewLink as Link } from '@/components/Implementation';
+import { rattleEntry } from '@/data/rattleCatalogue';
 import { EvidenceLabel, SubjectReports } from '@/components/RattleEvidence';
 import { entrySummary } from '@/lib/evidence';
 import LinkArrow from '@/components/ui/LinkArrow';
@@ -35,6 +35,19 @@ const layers = [
   ['cross', 'Cross-layer'],
 ] as const;
 
+// Roadmap proposals can predate a client implementation. Their public spec
+// or the Go research note remains available outside the Rattle tracker.
+function destination(entry: EipEntry, rattle: boolean) {
+  if (rattle && rattleEntry(entry.id)) return `/rattle/eips/${entry.id}/`;
+  if (rattle && entry.specUrl) return entry.specUrl;
+  return `/eips/${entry.id}/`;
+}
+
+function RattleReference({ entry, compact }: { entry: EipEntry; compact?: boolean }) {
+  if (rattleEntry(entry.id)) return <EvidenceLabel id={entry.id} compact={compact} />;
+  return <span>{entry.specUrl ? 'Read EIP' : 'Go research'}</span>;
+}
+
 function Entry({
   rattle,
   item,
@@ -50,13 +63,13 @@ function Entry({
   const tests = item.tests.length ? 'Tests listed' : companion ? 'CL evidence' : 'No tests listed';
   const status = roadmapStatusNames[item.status];
   return (
-    <Link
-      href={`/eips/${item.id}/`}
+    <a
+      href={destination(item, rattle)}
       data-official-core-eip={official ? (item.number ?? undefined) : undefined}
       className={styles.entry}
       title={
         rattle
-          ? item.title + '\n' + entrySummary(item.id)
+          ? item.title + '\n' + (rattleEntry(item.id) ? entrySummary(item.id) : item.specUrl ? 'Read EIP' : 'Go research')
           : [
               item.title,
               `ETH2030 marks this entry as ${status}.`,
@@ -79,7 +92,7 @@ function Entry({
       </span>
       {rattle ? (
         <span className={styles.references}>
-          <EvidenceLabel id={item.id} />
+          <RattleReference entry={item} />
         </span>
       ) : (
         <>
@@ -90,7 +103,7 @@ function Entry({
         </>
       )}
       <LinkArrow />
-    </Link>
+    </a>
   );
 }
 
@@ -307,8 +320,8 @@ export default function Upgrade(props: UpgradeProps) {
         >
           {byLayer.map((entry) => (
             <li key={entry.id}>
-              <Link
-                href={`/eips/${entry.id}/`}
+              <a
+                href={destination(entry, rattle)}
                 title={entry.number ? entry.title : (previewNames[entry.id] ?? entry.title)}
               >
                 <span className={styles.code}>{entry.layer}</span>
@@ -329,7 +342,7 @@ export default function Upgrade(props: UpgradeProps) {
                 )}
                 {rattle ? (
                   <span className={styles.state}>
-                    <EvidenceLabel id={entry.id} compact />
+                    <RattleReference entry={entry} compact />
                   </span>
                 ) : (
                   <span className={styles.state}>
@@ -338,7 +351,7 @@ export default function Upgrade(props: UpgradeProps) {
                   </span>
                 )}
                 <LinkArrow />
-              </Link>
+              </a>
             </li>
           ))}
         </ul>

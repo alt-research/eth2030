@@ -52,7 +52,7 @@ export function searchResults(items: SearchItem[], query: string, url: URL) {
   const term = normalizeQuery(query);
   const results = [];
   for (const item of items) {
-    if (!term && item.kind === 'EIP') continue;
+    if (item.kind === 'EIP' && (!term || (item.view && item.view !== active))) continue;
     const view = item.view ?? active;
     const sub = view === 'rattle' ? (item.rattleSub ?? item.sub) : item.sub;
     const title = item.title.toLowerCase();

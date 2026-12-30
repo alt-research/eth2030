@@ -1,6 +1,7 @@
 import type { EipEntry, ForkInfo, Layer, Status } from '../data/eips';
 
 export type Filters = {
+  project?: string;
   layer: Layer | 'all';
   status: Status | 'all';
   kind?: 'all' | 'eip' | 'feature';
@@ -120,6 +121,10 @@ export function filterUrl(url: URL, filters: Filters) {
   const next = new URL(url);
   // A filter change starts at the first match, even after jumping to a later group.
   next.hash = '';
+  if (filters.project !== undefined) {
+    if (filters.project) next.searchParams.set('project', filters.project);
+    else next.searchParams.delete('project');
+  }
   const { query, kind = 'all', layer, status } = filters;
   for (const [key, value] of Object.entries({ q: query, type: kind, layer, status })) {
     if (key === 'q' ? value === '' : value === 'all') next.searchParams.delete(key);

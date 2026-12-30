@@ -11,7 +11,8 @@ import { mechanismFor } from '@/lib/mechanisms';
 import Overview from './Overview';
 import EntryArt from './EntryArt';
 import { ReportLink, ViewLink as Link } from '@/components/Implementation';
-import { EvidenceLabel, EntryEvidence } from '@/components/RattleEvidence';
+import { rattleEntry, rattleGroups, rattleEips, type RattleEntry } from '@/data/rattleCatalogue';
+import { EvidenceLabel } from '@/components/RattleEvidence';
 import styles from './entry.module.css';
 import { notFound } from 'next/navigation';
 import {
@@ -57,13 +58,15 @@ function scopeLabel(entry: EipEntry) {
   if (entry.fork === 'glamsterdam') return 'Historical project extension outside the official scheduled core';
 }
 
-function EntryNav({ entry }: { entry: EipEntry }) {
-  const index = inventory.indexOf(entry);
-  const previous = inventory[index - 1];
-  const next = inventory[index + 1];
+export function EntryNav({ entry }: { entry: EipEntry | RattleEntry }) {
+  const all = 'group' in entry ? rattleEips : inventory;
+  const group = 'group' in entry ? entry.group : entry.fork;
+  const index = all.findIndex((item) => item.id === entry.id);
+  const previous = all[index - 1];
+  const next = all[index + 1];
   return (
     <nav className={styles.nav} aria-label="Tracker entries">
-      <Link href={`/eips/#fork-${entry.fork}`}>
+      <Link href={`/eips/#fork-${group}`}>
         <LinkArrow direction="left" className={styles.arrow} /> EIP tracker
       </Link>
       {previous && (
@@ -80,9 +83,17 @@ function EntryNav({ entry }: { entry: EipEntry }) {
   );
 }
 
-function EntryHeader({ rattle, entry, purpose }: { rattle: boolean; entry: EipEntry; purpose: string }) {
-  const { number, title, strawmap, layer, status, specUrl, specStatus } = entry;
+export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry; purpose: string }) {
+  const { number, title, layer, specUrl } = entry;
+  const rattle = 'group' in entry;
+  const strawmap = rattle ? undefined : entry.strawmap;
+  const group = rattle ? entry.group : entry.fork;
   const later = officialScope.laterProofEntries.includes(entry.id);
+  const groupName = rattle
+    ? rattleGroups.find((g) => g.fork.id === group)!.fork.name
+    : later
+      ? 'Later proposals'
+      : forkByName[entry.fork].name;
   return (
     <header>
       <div className={styles.banner}>
@@ -112,8 +123,8 @@ function EntryHeader({ rattle, entry, purpose }: { rattle: boolean; entry: EipEn
         ) : (
           <div>
             <span>ETH2030 Go status</span>
-            <b className={styles.status} style={{ color: STATUS_META[status].color }}>
-              {roadmapStatusNames[status]}
+            <b className={styles.status} style={{ color: STATUS_META[entry.status].color }}>
+              {roadmapStatusNames[entry.status]}
             </b>
           </div>
         )}
@@ -123,15 +134,15 @@ function EntryHeader({ rattle, entry, purpose }: { rattle: boolean; entry: EipEn
             {layers[layer]} {layer !== 'cross' && <small>{layer}</small>}
           </b>
         </div>
-        <Link href={`/eips/#fork-${entry.fork}`}>
+        <Link href={`/eips/#fork-${group}`}>
           <span>Tracker group</span>
-          <b>{later ? 'Later proposals' : forkByName[entry.fork].name}</b>
+          <b>{groupName}</b>
           <LinkArrow direction="right" className={styles.arrow} />
         </Link>
         {specUrl && (
           <a href={specUrl} target="_blank" rel="noreferrer">
-            <span>Upstream EIP</span>
-            <b>{specStatus ?? 'View spec'}</b>
+            <span>{rattle && entry.moved ? 'Moved to ERC' : 'Upstream EIP'}</span>
+            <b>{rattle ? 'View spec' : (entry.specStatus ?? 'View spec')}</b>
             <LinkArrow />
           </a>
         )}
@@ -140,7 +151,7 @@ function EntryHeader({ rattle, entry, purpose }: { rattle: boolean; entry: EipEn
   );
 }
 
-function Context({
+export function Context({
   rattle,
   entry,
   planned = false,
@@ -313,17 +324,7 @@ function Context({
   );
 }
 
-function Related({
-  rattle,
-  entry,
-  related,
-  title,
-}: {
-  rattle: boolean;
-  entry: EipEntry;
-  related: EipEntry[];
-  title: string;
-}) {
+function Related({ entry, related, title }: { entry: EipEntry; related: EipEntry[]; title: string }) {
   if (!related.length) return null;
   return (
     <section className={styles.related}>
@@ -343,13 +344,9 @@ function Related({
                   ? layers.cross
                   : item.layer}
             </span>
-            {rattle ? (
-              <EvidenceLabel id={item.id} compact />
-            ) : (
-              <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
-                {roadmapStatusNames[item.status]}
-              </span>
-            )}
+            <span className={styles.status} style={{ color: STATUS_META[item.status].color }}>
+              {roadmapStatusNames[item.status]}
+            </span>
             <strong>{item.title}</strong>
             <LinkArrow direction="right" className={styles.arrow} />
           </Link>
@@ -359,7 +356,7 @@ function Related({
   );
 }
 
-export default async function EntryPage({ params, rattle }: EntryParams & { rattle: boolean }) {
+export default async function EntryPage({ params }: EntryParams) {
   const entry = getEntry((await params).id);
   if (!entry) notFound();
   const model = mechanismFor(entry);
@@ -379,7 +376,7 @@ export default async function EntryPage({ params, rattle }: EntryParams & { ratt
   return (
     <main className={`wrap ${styles.entry}`}>
       <EntryNav entry={entry} />
-      <EntryHeader rattle={rattle} entry={entry} purpose={model.purpose} />
+      <EntryHeader entry={entry} purpose={model.purpose} />
       <Overview model={model} />
       {entry.id === pqOrbit.id && (
         <section className={styles.context}>
@@ -390,56 +387,35 @@ export default async function EntryPage({ params, rattle }: EntryParams & { ratt
       {entry.number === 7732 && (
         <section className={styles.context}>
           <h2 className="display mb-3">Glamsterdam schedule and evidence</h2>
-          <GlamsterdamEvidence rattle={rattle} />
+          <GlamsterdamEvidence />
         </section>
       )}
       <div className={styles.body}>
-        {rattle ? (
-          <>
-            <div className={styles.work}>
-              <EntryEvidence id={entry.id} />
-              {!!entry.verification?.length && <ReportLink id="qualification" label="qualification" />}
-              {!!entry.gaps?.length && <ReportLink id="gaps" label="known gaps" />}
-              {!!entry.implemented?.length && <ReportLink id="implemented" label="implementation notes" />}
-            </div>
-            <div className={styles.sidebar}>
-              <Context rattle={rattle} entry={entry} />
-            </div>
-          </>
+        {rattleEntry(entry.id) && <ReportLink id="rattle-evidence" label="Rattle evidence" view="rattle" />}
+        {plannedOnly ? (
+          <Context rattle={false} entry={entry} planned />
         ) : (
           <>
-            <ReportLink id="rattle-evidence" label="Rattle evidence" view="rattle" />
-            {plannedOnly ? (
-              <Context rattle={rattle} entry={entry} planned />
-            ) : (
-              <>
-                <div className={styles.work}>
-                  <Review entry={entry} />
-                  <Code entry={entry} />
-                </div>
-                <div className={styles.sidebar}>
-                  <Context rattle={rattle} entry={entry} />
-                  <Qualification entry={entry} />
-                </div>
-              </>
-            )}
+            <div className={styles.work}>
+              <Review entry={entry} />
+              <Code entry={entry} />
+            </div>
+            <div className={styles.sidebar}>
+              <Context rattle={false} entry={entry} />
+              <Qualification entry={entry} />
+            </div>
           </>
         )}
       </div>
       {entry.fork === 'glamsterdam' && sameFork.length > 0 ? (
         <details className="disclosure">
           <summary>More in {forkByName[entry.fork].name}</summary>
-          <Related rattle={rattle} entry={entry} related={sameFork} title="Other scheduled core EIPs" />
+          <Related entry={entry} related={sameFork} title="Other scheduled core EIPs" />
         </details>
       ) : (
-        <Related
-          rattle={rattle}
-          entry={entry}
-          related={sameFork}
-          title={`More in ${forkByName[entry.fork].name}`}
-        />
+        <Related entry={entry} related={sameFork} title={`More in ${forkByName[entry.fork].name}`} />
       )}
-      <Related rattle={rattle} entry={entry} related={related} title="Related work" />
+      <Related entry={entry} related={related} title="Related work" />
     </main>
   );
 }

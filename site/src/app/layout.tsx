@@ -6,6 +6,7 @@ import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
+import { rattleEips, rattleKeywords, rattleGroups } from '@/data/rattleCatalogue';
 import { EIPS, forkByName } from '@/data/eips';
 import { destinations, type SearchItem } from '@/lib/search';
 import { legacyRedirectScript } from '@/lib/implementation';
@@ -65,7 +66,13 @@ function searchIndex(): SearchItem[] {
     ...destinations,
     { kind: 'Page', title: 'Roadmap', sub: 'Six upgrades on the L1 Strawmap', href: '/roadmap/' },
     { kind: 'Page', view: 'go', title: 'Remaining work', sub: 'What still needs work, by phase', href: '/roadmap/#remaining-work' },
-    { kind: 'Page', title: 'EIP tracker', sub: `${EIPS.length} EIPs and features, with code and tests`, href: '/eips/' },
+    {
+      kind: 'Page',
+      title: 'EIP tracker',
+      rattleSub: `${rattleEips.length} EIPs with Rattle code`,
+      sub: `${EIPS.length} EIPs and features, with code and tests`,
+      href: '/eips/',
+    },
     { kind: 'Page', title: 'PQ notes', sub: 'Post-quantum research notes for ETH2030', href: '/pq-roadmap/' },
     { kind: 'Page', title: 'Terms of Service', sub: 'Legal', href: '/terms/' },
     { kind: 'Page', title: 'Privacy Policy', sub: 'Legal', href: '/privacy/' },
@@ -78,7 +85,19 @@ function searchIndex(): SearchItem[] {
       href: `/roadmap/#fork-${stage.id}`,
     })),
     { kind: 'Page', title: forkByName.longer.name, sub: forkByName.longer.year, href: '/roadmap/#fork-longer' },
+    ...rattleEips.map((e) => ({
+      kind: 'EIP' as const,
+      view: 'rattle' as const,
+      title: `EIP-${e.number}: ${e.title}`,
+      layer: e.layer,
+      group: rattleGroups.find(group => group.fork.id === e.group)!.fork.name,
+      sub: entrySummary(e.id),
+      legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
+      href: `/eips/${e.id}/`,
+      keys: rattleKeywords(e),
+    })),
     ...EIPS.map((e) => ({
+      view: 'go' as const,
       kind: 'EIP' as const,
       title: e.number ? `EIP-${e.number}: ${e.title}` : e.title,
       layer: e.layer,
@@ -86,7 +105,6 @@ function searchIndex(): SearchItem[] {
       sub: e.placement
         ? `${e.placement}. ${e.specStatus} spec. ${roadmapStatusNames[e.status]} in ETH2030 Go.`
         : `${roadmapStatusNames[e.status]} in ETH2030 Go`,
-      rattleSub: entrySummary(e.id),
       legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
       href: `/eips/${e.id}/`,
       keys: [e.number, ...searchAliases(e)].filter(Boolean).join(' '),
@@ -97,7 +115,10 @@ function searchIndex(): SearchItem[] {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const items = searchIndex();
-  const redirect = legacyRedirectScript(process.env.ETH2030_LEGACY_IMPL_REDIRECTS !== 'false');
+  const redirect = legacyRedirectScript(
+    process.env.ETH2030_LEGACY_IMPL_REDIRECTS !== 'false',
+    rattleEips.flatMap(e => e.legacyId ? [e.id, e.legacyId] : [e.id]),
+  );
   return (
     // The theme script sets data-theme on <html> before React loads, so the attribute can differ.
     <html lang="en" suppressHydrationWarning>

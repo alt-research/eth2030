@@ -1,3 +1,11 @@
+## Independent Rattle EIP catalogue (2026-12-29)
+
+The Rattle tracker now lists 124 distinct proposal numbers with source paths in the reviewed repositories. The execution client has 98 entries, the consensus client 39 and the EVM 37, with overlap. The catalogue adds 58 numbers outside the Go tracker. It includes experimental or partial work with its scope labelled. The [site guide](site/README.md#eip-catalogues) records the inclusion criteria and pinned sources.
+
+Search, project filters, entry navigation, aliases and sitemap entries follow the selected catalogue. A switch without a matching detail opens the other tracker. The Go tracker still has 159 entries and its exported main element matches the previous build byte for byte.
+
+Checked 94 distinct source paths against the pinned Rattle repositories. The 48 unit tests, Go tracker verification, 304-page build, 295 canonical sitemap URLs, export checks and Chrome suite passed. Verified both themes, a 320-pixel viewport, missing counterpart links, navigation without scripts and the local preview.
+
 ## Independent Go and Rattle site routes (2026-12-29)
 
 Go and Rattle now have separate static documents for the EIP tracker, all 159 entries, four aliases, both roadmaps and both policy pages. The implementation links use the corresponding path and preserve filters and fragments. Each page has its own metadata. The sitemap lists 330 canonical URLs. This replaces the shared-page loading workaround below.

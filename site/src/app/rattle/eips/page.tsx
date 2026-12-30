@@ -5,7 +5,7 @@ export const metadata = pageMetadata(
   'rattle',
   '/eips/',
   'Ethereum Improvement Proposal Tracker',
-  'Find Ethereum proposals and roadmap features with Rattle source references, tests and proofs.',
+  'Browse Ethereum proposals implemented in the Rattle repositories, with source files, tests and scoped proofs.',
 );
 
 export default function Page() {

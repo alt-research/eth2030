@@ -2,6 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ViewLink as Link, useImplementation, urlChanged } from '@/components/Implementation';
+import { rattleGroups, rattleProjects, filterRattleGroups, type RattleEntry } from '@/data/rattleCatalogue';
+import { source } from '@/data/projects';
 import { EvidenceLabel } from '@/components/RattleEvidence';
 import LinkArrow from '@/components/ui/LinkArrow';
 import {
@@ -46,8 +48,27 @@ function highlight(text: string, query: string) {
   );
 }
 
-function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
-  const { rattle } = useImplementation();
+function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry; query: string }) {
+  if ('projects' in entry)
+    return (
+      <Link className={styles.row} href={`/eips/${entry.id}/`}>
+        <span className={styles.id}>{highlight(`EIP-${entry.number}`, query)}</span>
+        <div className={styles.name}>
+          <strong>{highlight(entry.title, query)}</strong>
+          {entry.moved && <div className={styles.tags}>Now ERC-{entry.number}</div>}
+          {entry.number === 7805 && (
+            <div className={styles.tags}>Execution checks only. Disabled on the reviewed devnets.</div>
+          )}
+        </div>
+        <span className={styles.layer} title={layerNames[entry.layer]}>
+          {entry.layer}
+        </span>
+        <div className={styles.reference}>
+          <EvidenceLabel id={entry.id} />
+        </div>
+        <LinkArrow className={styles.arrow} direction="right" />
+      </Link>
+    );
   const position = entry.strawmap;
   const decision = hegotaDecision(entry);
   const context = matchContext(entry, query);
@@ -73,28 +94,24 @@ function EntryRow({ entry, query }: { entry: EipEntry; query: string }) {
           {position?.tag && <span>{position.tag}</span>}
           {position?.crossLayer && <span>Cross-layer</span>}
           {position?.offchain && <span>Offchain</span>}
-          {!rattle && entry.completeness !== undefined && <span>Spec completeness {entry.completeness}%</span>}
-          {!rattle && entry.priority && <span className="text-eth-pink">Gap priority {entry.priority}</span>}
+          {entry.completeness !== undefined && <span>Spec completeness {entry.completeness}%</span>}
+          {entry.priority && <span className="text-eth-pink">Gap priority {entry.priority}</span>}
         </div>
       </div>
       <span className={styles.layer} title={layerNames[entry.layer]}>
         {entry.layer}
       </span>
-      {rattle ? (
-        <div className={styles.reference}>
-          <EvidenceLabel id={entry.id} />
-        </div>
-      ) : (
-        <div className={styles.status} style={{ color: STATUS_META[entry.status].color }}>
-          <span>{roadmapStatusNames[entry.status]}</span>
-        </div>
-      )}
+      <div className={styles.status} style={{ color: STATUS_META[entry.status].color }}>
+        <span>{roadmapStatusNames[entry.status]}</span>
+      </div>
       <LinkArrow className={styles.arrow} direction="right" />
     </Link>
   );
 }
 
-function GroupIndex({ groups }: { groups: typeof inventory }) {
+type TrackerGroup = (typeof inventory)[number] | (typeof rattleGroups)[number];
+
+function GroupIndex({ groups }: { groups: TrackerGroup[] }) {
   const { rattle } = useImplementation();
   const [active, setActive] = useState(`fork-${groups[0].fork.id}`);
   useEffect(() => {
@@ -109,7 +126,10 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
         current = section;
       }
       // Short groups near the footer may never reach the sticky toolbar.
-      if (window.scrollY > 0 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1) {
+      if (
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+      ) {
         current =
           sections.find(
             (section) => '#' + section.id === location.hash && section.getBoundingClientRect().top >= top - 1,
@@ -132,7 +152,10 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
     <nav aria-label="Jump to group" className={styles.index}>
       {groups.map(({ fork, entries }) => {
         const id = `fork-${fork.id}`;
-        const { counts } = statusTotals(entries, allEntries);
+        const { counts } = statusTotals(
+          entries.filter((e): e is EipEntry => 'status' in e),
+          allEntries,
+        );
         const distribution = roadmapStatuses.filter((status) => counts.has(status));
         const description = distribution.map((s) => `${counts.get(s)} ${roadmapStatusNames[s]}`).join(', ');
         return (
@@ -161,29 +184,39 @@ function GroupIndex({ groups }: { groups: typeof inventory }) {
 export default function EipTracker({ sources, children }: { sources: ReactNode; children: ReactNode }) {
   const { rattle } = useImplementation();
   const [filters, setFilters] = useState(allEntries);
+  const reset = () => update(rattle ? { ...allEntries, project: '' } : allEntries);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
-  const { total, counts } = statusTotals(EIPS, filters);
-  const groups = useMemo(
-    () =>
-      inventory
-        .map(({ fork, entries }) => ({ fork, entries: filterEntries(entries, filters) }))
-        .filter((group) => group.entries.length),
-    [filters],
-  );
-  const found = groups.reduce((sum, group) => sum + group.entries.length, 0);
+  const { total, counts } = statusTotals(rattle ? [] : EIPS, filters);
   const query = normalizeQuery(filters.query);
+  const groups = useMemo<TrackerGroup[]>(() => {
+    if (rattle) return filterRattleGroups(filters);
+    return inventory
+      .map(({ fork, entries }) => ({ fork, entries: filterEntries(entries, filters) }))
+      .filter((group) => group.entries.length);
+  }, [filters, rattle]);
+  const found = groups.reduce((sum, group) => sum + group.entries.length, 0);
   const filtering =
-    Boolean(filters.query) || filters.status !== 'all' || filters.layer !== 'all' || filters.kind !== 'all';
+    Boolean(filters.query || filters.project) ||
+    filters.status !== 'all' ||
+    filters.layer !== 'all' ||
+    filters.kind !== 'all';
 
   useLayoutEffect(() => {
     function restore() {
-      setFilters(readFilters(new URLSearchParams(location.search), roadmapStatuses));
+      const params = new URLSearchParams(location.search);
+      const next = readFilters(params, roadmapStatuses);
+      if (rattle) {
+        next.status = 'all';
+        next.kind = 'all';
+        next.project = rattleProjects.find((project) => params.get('project') === project) ?? '';
+      }
+      setFilters(next);
     }
     if (location.search) restore();
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, []);
+  }, [rattle]);
 
   // Static HTML contains every group. Resolve a shared anchor again once
   // the URL filters have shortened the list and the headings have settled.
@@ -214,21 +247,20 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
       {rattle ? (
         <div className={styles.intro} id="filters">
           <p>
-            <strong>ETH2030 Rattle</strong> shows evidence by project. A source link identifies a reference.
-            Missing evidence leaves support unknown.{' '}
-            <a className="underline" href="/rattle/#evidence">
-              Read project reports
+            <strong>ETH2030 Rattle</strong> lists EIPs with code in the{' '}
+            <a className="underline" href={source('eth-rattle', 'docs/EIPS.md')}>
+              execution client
             </a>
+            ,{' '}
+            <a className="underline" href={source('eth-cl-rattle', 'docs/EIPS.md')}>
+              consensus client
+            </a>{' '}
+            or{' '}
+            <a className="underline" href={source('evm-rattle', 'README.md')}>
+              EVM
+            </a>
+            . Open an EIP to check the source, test coverage and limitations.
           </p>
-          {filters.status !== 'all' && (
-            <p>
-              <button onClick={() => update({ status: 'all' })}>
-                Go entries marked {roadmapStatusNames[filters.status]} <span aria-hidden="true">×</span>
-                <span className="sr-only">Remove filter</span>
-              </button>
-              This filter carries over your Go selection. Rattle evidence is independent.
-            </p>
-          )}
         </div>
       ) : (
         <>
@@ -250,7 +282,12 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
         </>
       )}
       <div ref={results} className={styles.results}>
-        <div className={styles.controls} role="search" aria-label="Filter entries">
+        <div
+          className={styles.controls}
+          data-projects={rattle || undefined}
+          role="search"
+          aria-label="Filter entries"
+        >
           <label className={styles.search}>
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <circle cx="8" cy="8" r="6" />
@@ -298,19 +335,36 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
               ))}
             </select>
           </label>
-          <label className={styles.select}>
-            <select
-              aria-label="Entry type"
-              value={filters.kind}
-              onChange={(event) => update({ kind: event.target.value as Filters['kind'] })}
-            >
-              {Object.entries(kinds).map(([kind, label]) => (
-                <option key={kind} value={kind}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          {rattle ? (
+            <label className={styles.select}>
+              <select
+                aria-label="Project"
+                value={filters.project ?? ''}
+                onChange={(event) => update({ project: event.target.value })}
+              >
+                <option value="">All projects</option>
+                {rattleProjects.map((project) => (
+                  <option key={project} value={project}>
+                    {project}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <label className={styles.select}>
+              <select
+                aria-label="Entry type"
+                value={filters.kind}
+                onChange={(event) => update({ kind: event.target.value as Filters['kind'] })}
+              >
+                {Object.entries(kinds).map(([kind, label]) => (
+                  <option key={kind} value={kind}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <label className={`${styles.select} ${styles.jump}`}>
             <select
               aria-label="Jump to group"
@@ -346,7 +400,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                 </a>
               )}
             </output>
-            <button className={styles.reset} disabled={!filtering} onClick={() => update(allEntries)}>
+            <button className={styles.reset} disabled={!filtering} onClick={reset}>
               <svg viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true">
                 <path d="M2 2v5h5M2.5 7A6.5 6.5 0 1 1 3 12" />
               </svg>
@@ -368,52 +422,47 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       )}
                     </h2>
                     <span>
-                      {fork.id === 'glamsterdam'
-                        ? 'Includes project extensions'
-                        : fork.id === 'i'
-                          ? fork.year
-                          : roadmapStages.some((stage) => stage.id === fork.id)
-                            ? `Est. ${fork.year}`
-                            : fork.year}
+                      {'description' in fork
+                        ? fork.description
+                        : fork.id === 'glamsterdam'
+                          ? 'Includes project extensions'
+                          : fork.id === 'i'
+                            ? fork.year
+                            : roadmapStages.some((stage) => stage.id === fork.id)
+                              ? `Est. ${fork.year}`
+                              : fork.year}
                     </span>
                     <span>
                       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
                     </span>
                   </header>
-                  {fork.id === 'i' && (
+                  {!rattle && fork.id === 'i' && (
                     <p className={styles.official}>
                       <Link href="/roadmap/#fork-i">
                         Izar transition <LinkArrow />
                       </Link>
-                      {!rattle && 'The status column tracks ETH2030 implementation.'}
+                      The status column tracks ETH2030 implementation.
                     </p>
                   )}
-                  {fork.id === 'hegota' && (
+                  {!rattle && fork.id === 'hegota' && (
                     <p className={styles.official}>
                       <Link href="/roadmap/#fork-hegota">
                         Scope as of {hegotaSources.execution.date} <LinkArrow />
                       </Link>
-                      {!rattle && 'Status labels track ETH2030 implementation.'}
+                      Status labels track ETH2030 implementation.
                     </p>
                   )}
-                  {fork.id === 'glamsterdam' &&
-                    (rattle ? (
-                      <p className={styles.official}>
-                        <Link href="/roadmap/#fork-glamsterdam">
-                          Scheduled core and Gloas tests <LinkArrow />
-                        </Link>
-                      </p>
-                    ) : (
-                      <p className={styles.official}>
-                        {/* Native fragment navigation reveals the report inside the homepage disclosures. */}
-                        <a href="/#glamsterdam-scope">
-                          {fork.year} <LinkArrow />
-                        </a>
-                        <Link href="/roadmap/#fork-glamsterdam">
-                          {core.counts.complete}/{core.entries.length} core EIPs complete <LinkArrow />
-                        </Link>
-                      </p>
-                    ))}
+                  {'year' in fork && fork.id === 'glamsterdam' && (
+                    <p className={styles.official}>
+                      {/* Native fragment navigation reveals the report inside the homepage disclosures. */}
+                      <a href="/#glamsterdam-scope">
+                        {fork.year} <LinkArrow />
+                      </a>
+                      <Link href="/roadmap/#fork-glamsterdam">
+                        {core.counts.complete}/{core.entries.length} core EIPs complete <LinkArrow />
+                      </Link>
+                    </p>
+                  )}
                   {entries.map((entry) => (
                     <EntryRow key={entry.id} entry={entry} query={query} />
                   ))}
@@ -426,7 +475,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
             <h2 className="display">No matching entries</h2>
             <button
               onClick={() => {
-                update(allEntries);
+                reset();
                 input.current?.focus();
               }}
             >

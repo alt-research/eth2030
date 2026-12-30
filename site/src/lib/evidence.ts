@@ -24,6 +24,23 @@ const roles: Record<number, [string, string]> = {
   7843: ['Read the slot number during execution.', 'Include the slot number when checking a payload.'],
 };
 const consensusRoles: Record<number, string> = {
+  3675: 'Process execution payloads and check the transition to proof of stake.',
+  7044: 'Accept signed voluntary exits across later forks.',
+  7045: 'Extend the inclusion window for attestations.',
+  7514: 'Limit the number of new validator activations in each epoch.',
+  7892: 'Apply blob parameter changes when selecting the fork digest.',
+  7917: 'Compute the proposer schedule in advance.',
+  8560: 'Disable attester slashings for the configured interval before Izar.',
+  8261: 'Look up the gas limit for a slot in the network schedule.',
+  8148: 'Set a withdrawal threshold at deposit or key registration. Later threshold changes were removed in the reviewed draft.',
+  8390: 'Apply the Izar transition without sync committees.',
+  8530: 'Process the draft Izar signature and randomness rules.',
+  8561: 'Apply the higher effective balance limit in the Izar draft.',
+  2333: 'Derive validator keys according to the standard now maintained as ERC-2333.',
+  2334: 'Use the validator account paths now maintained as ERC-2334.',
+  2335: 'Read and write validator keystores using the format now maintained as ERC-2335.',
+  3076: 'Import and export validator slashing protection records.',
+  4881: 'Load and maintain deposit tree snapshots.',
   4895: 'Check execution withdrawals against the beacon state.',
   4788: 'Supply the parent beacon block root to the execution client.',
   4844: 'Track blob commitments on the consensus side.',
@@ -46,8 +63,9 @@ const consensusRoles: Record<number, string> = {
 };
 const exceptions: Record<number, string> = {
   7805: 'The report lists FOCIL code. Its test networks leave inclusion lists disabled and the table gives no official tests.',
-  7997: 'The report requires no special code for the deployment contract.',
-  8163: 'The devnet-1 rules leave opcode 0xae invalid. The report lists no separate implementation.',
+  4758: 'The SENDALL rule is specific to the hegota-devnet-1 implementation.',
+  8565: 'The VOUCH instruction is specific to the hegota-devnet-1 implementation.',
+  1283: 'The rule applies to Constantinople. Petersburg reversed this change.',
   8141: 'Devnet-1 changed the signature, pricing and execution rules. Relay checks only cover signatures up to 100,000 gas. The client relays everything its pool accepts.',
   8483: 'Devnet-1 changed the contracts and their access list allowances.',
   7851: 'Devnet-1 also allows SETSELFDELEGATE during contract creation.',
@@ -57,9 +75,9 @@ const exceptions: Record<number, string> = {
 function codeLinks(project: ProjectId, paths: string[] = []): Reference['links'] {
   const p = owner(project);
   return paths.map((path) => {
-    const file = path.endsWith('.rs');
+    const file = /\.(rs|rt)$/.test(path);
     const parts = path.split('/');
-    const label = file ? parts[1] + '/' + parts.at(-1) : parts[1] + '/';
+    const label = parts.at(-2) === 'src' ? parts.at(-3) + '/' + parts.at(-1) : parts.slice(-2).join('/');
     return [label, `${p.repo}/${file ? 'blob' : 'tree'}/${p.revision}/${path}`];
   });
 }
@@ -90,7 +108,7 @@ export function references(id: string): Reference[] {
         roles[n]?.[0],
         counts
           ? `The proof build passed ${counts} cases in ${suite}.`
-          : 'The execution matrix describes the rule at this revision.',
+          : 'The execution client implements this rule in the linked source files.',
       ]
         .filter(Boolean)
         .join(' '),
@@ -116,6 +134,13 @@ export function references(id: string): Reference[] {
     });
   const vm = vmRows.find((r) => r.eips.includes(n));
   if (vm) {
+    const links = codeLinks('evm-rattle', vm.paths);
+    if (vm.line) {
+      links.unshift([
+        n === 3155 ? 'Trace format' : 'EVM specification',
+        source('evm-rattle', 'README.md#L' + vm.line),
+      ]);
+    }
     const proved: Record<number, string> = {
       2537: 'The model covers prices and accepted input sizes at all seven addresses. Output proofs cover 0x0b–0x0e.',
       7928: 'The encoded bytes of the block access list agree with the project specification.',
@@ -125,11 +150,14 @@ export function references(id: string): Reference[] {
     refs.push({
       project: 'evm-rattle',
       kind: proved[n] ? 'Proved' : 'Source',
-      description: proved[n] ?? 'The EVM specification references this rule.',
+      description: proved[n] ?? ({
+        3155: 'The state test runner emits a JSON trace for each instruction.',
+        7892: 'The EVM receives the active blob limit as an input. The execution client applies the fork schedule.',
+      } as Record<number, string>)[n] ?? 'The linked EVM source covers this rule.',
       limit: proved[n]
         ? 'The proof relies on the project model and checker. Ethereum conformance needs separate testing.'
         : 'This reference alone establishes no individual EIP result.',
-      links: [['EVM specification', source('evm-rattle', 'README.md#L' + (n === 7928 ? 121 : vm.line))]],
+      links,
     });
   }
   if (n === 2537) {

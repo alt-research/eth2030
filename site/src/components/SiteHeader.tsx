@@ -87,16 +87,19 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
   const results = useMemo(() => searchResults(items, q, url), [items, q, url]);
 
   useEffect(() => {
-    if (search) document.getElementById('sr-' + pick)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    if (search)
+      document.getElementById('sr-' + pick)?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
   }, [pick, q, search]);
 
   // GitHub Pages serves the same static 404 at any depth. Unknown URLs must
   // match the exported header, even when they start with a valid section.
   const key = unprefixed(path).split('/').filter(Boolean).join('/');
-  const entry =
-    key.startsWith('eips/') &&
-    items.some((item) => item.kind === 'EIP' && (item.href === `/${key}/` || item.legacyHref === `/${key}/`));
-
+  const matching = key.startsWith('eips/')
+    ? items.filter(
+        (item) => item.kind === 'EIP' && (item.href === `/${key}/` || item.legacyHref === `/${key}/`),
+      )
+    : [];
+  const entry = matching.some((item) => item.view === view);
   const shared = entry || ['eips', 'roadmap', 'pq-roadmap', 'privacy', 'terms'].includes(key);
   const missing = !shared && key !== '';
   return (
@@ -115,13 +118,23 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
               <a
                 key={choice}
                 aria-current={choice === view ? 'true' : undefined}
-                href={switchHref(url, choice, shared)}
+                href={
+                  entry && !matching.some((item) => item.view === choice)
+                    ? home(choice) + 'eips/'
+                    : switchHref(url, choice, shared)
+                }
               >
                 {choice === 'go' ? 'Go' : 'Rattle'}
               </a>
             ))}
           </nav>
-          <nav id="site-menu" className="menu" data-open={menu} onClick={() => setMenu(false)} aria-label="Site">
+          <nav
+            id="site-menu"
+            className="menu"
+            data-open={menu}
+            onClick={() => setMenu(false)}
+            aria-label="Site"
+          >
             <div className="menu-in">
               <Link href="/" aria-current={path === home(view) ? 'page' : undefined}>
                 Home
@@ -138,7 +151,11 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
               {resources(view)
                 .slice(0, 2)
                 .map(({ label, href }) => (
-                  <a key={label} href={href} {...(rattle ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                  <a
+                    key={label}
+                    href={href}
+                    {...(rattle ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                  >
                     {label}&nbsp;
                     <LinkArrow direction={rattle ? 'right' : 'up-right'} />
                   </a>
@@ -232,7 +249,12 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
                   }
                 }}
               />
-              <button type="button" className="btn" onClick={() => setSearch(false)} aria-label="Close search">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => setSearch(false)}
+                aria-label="Close search"
+              >
                 ×
               </button>
             </div>

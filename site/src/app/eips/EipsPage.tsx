@@ -1,3 +1,4 @@
+import { rattleEips } from '@/data/rattleCatalogue';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
 import { EIPS, NORTH_STARS, STRAWMAP_REVISION } from '@/data/eips';
@@ -46,25 +47,33 @@ export default function EipsPage({ rattle }: { rattle: boolean }) {
       <header className={styles.banner}>
         <div>
           <p className="mono">
-            {eipCount} EIPs <span>/</span>{' '}
-            <b>
-              {EIPS.length - eipCount} <span className={styles.long}>roadmap </span>features
-            </b>
+            {rattle ? (
+              <>{rattleEips.length} EIPs</>
+            ) : (
+              <>
+                {eipCount} EIPs <span>/</span>{' '}
+                <b>
+                  {EIPS.length - eipCount} <span className={styles.long}>roadmap </span>features
+                </b>
+              </>
+            )}
           </p>
           <h1 className="display">EIP Tracker</h1>
         </div>
         <IndexArt />
       </header>
       <EipTracker sources={rattle ? null : <Sources />}>
-        <section className={styles.stars}>
-          <h2>North stars</h2>
-          {NORTH_STARS.map(({ name, desc }) => (
-            <div key={name}>
-              <b>{name}</b>
-              <span>{desc}</span>
-            </div>
-          ))}
-        </section>
+        {!rattle && (
+          <section className={styles.stars}>
+            <h2>North stars</h2>
+            {NORTH_STARS.map(({ name, desc }) => (
+              <div key={name}>
+                <b>{name}</b>
+                <span>{desc}</span>
+              </div>
+            ))}
+          </section>
+        )}
       </EipTracker>
     </main>
   );

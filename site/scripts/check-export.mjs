@@ -3,6 +3,8 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import { projects, introductions } from '../src/data/projects.ts';
 import { evidence } from '../src/data/evidence.ts';
+import { rattleEips, rattleEntry } from '../src/data/rattleCatalogue.ts';
+import { retiredIds, trackerRedirect } from '../src/app/rattle/eips/[id]/legacy.ts';
 import { reportsFor } from '../src/lib/evidence.ts';
 import { mechanismFor } from '../src/lib/mechanisms.ts';
 import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
@@ -43,8 +45,8 @@ const sitemap = readFileSync(new URL('../out/sitemap.xml', import.meta.url), 'ut
 const indexedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 const indexablePaths = [
   '/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
-  ...EIPS.map(({ id }) => `/eips/${id}/`),
 ].flatMap(path => [path, '/rattle' + path]);
+indexablePaths.push(...EIPS.map(({id}) => `/eips/${id}/`), ...rattleEips.map(({id}) => `/rattle/eips/${id}/`));
 assert.deepEqual(indexedUrls.toSorted(), indexablePaths.map(path => new URL(path, SITE_URL).href).toSorted());
 for (const path of indexablePaths) {
   const html = readFileSync(new URL(`../out${path}index.html`, import.meta.url), 'utf8');
@@ -122,7 +124,10 @@ for (const file of readdirSync(output, { recursive: true })) {
   if (path === '/eips/' || path === '/rattle/eips/') {
     const main = markup.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
     const rows = [...main.matchAll(/href="((?:\/rattle)?\/eips\/[^/"]+\/)"/g)].map(m => m[1]);
-    assert.deepEqual(rows.toSorted(), EIPS.map(e => path + e.id + '/').toSorted());
+    if (path === '/rattle/eips/') {
+      assert.deepEqual(rows, rattleEips.map(e => path + e.id + '/'));
+      assert.ok(!/No published evidence yet|Go entries marked|roadmap features/.test(main), path);
+    } else assert.deepEqual(rows.toSorted(), EIPS.map(e => path + e.id + '/').toSorted());
   }
   for (const [, href] of markup.matchAll(/<a\b[^>]*\shref="([/#][^"]*)"/g)) {
     assert.doesNotMatch(href, /(?:\?|&(?:amp;)?)impl=/, `Old implementation link on ${path}`);
@@ -655,7 +660,33 @@ const auditedResearch = EIPS.filter((entry) =>
     'feature-leanda-pq-sampling', 'feature-leanpcs-frames'].includes(entry.id),
 );
 assert.equal(glamsterdamMapped.length + auditedResearch.length, 44);
+// No current page links to these old URLs. Check their files directly, as a
+// static host would for a bookmark, independently of the sitemap and link walk.
+for (const id of retiredIds) {
+  if (rattleEntry(id)) continue;
+  const path = `/rattle/eips/${id}/`;
+  const html = readFileSync(new URL(`../out${path}index.html`, import.meta.url), 'utf8');
+  assert.ok(html.includes(`rel="canonical" href="${SITE_URL}rattle/eips/"`), path);
+  assert.match(html, /name="robots" content="noindex/, path);
+  assert.match(html, /<meta http-equiv="refresh" content="0; url=\/rattle\/eips\/"/, path);
+  const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+  assert.ok(main?.includes(`<script>${trackerRedirect}</script>`), path);
+  assert.ok(main?.includes('href="/rattle/eips/"') && !main.includes('id="rattle-evidence"'), path);
+}
+
 const detailOrder = entriesByFork().flatMap(group => group.entries);
+for (const [index, entry] of rattleEips.entries()) {
+  const html = readFileSync(new URL(`../out/rattle/eips/${entry.id}/index.html`, import.meta.url), 'utf8');
+  const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+  assert.ok(main?.includes('id="rattle-evidence"') && !main.includes('No published evidence yet'), entry.id);
+  assert.ok(main.includes(`href="/rattle/eips/#fork-${entry.group}"`), entry.id);
+  assert.ok(main.includes(`href="${entry.specUrl}"`), entry.id);
+  for (const [rel, neighbor] of [['prev', rattleEips[index - 1]], ['next', rattleEips[index + 1]]]) {
+    const link = main.match(new RegExp(`<a [^>]*rel="${rel}"[^>]*>`, 's'))?.[0];
+    assert.equal(link?.match(/href="([^"]+)"/)?.[1], neighbor && `/rattle/eips/${neighbor.id}/`, `${entry.id} ${rel}`);
+  }
+}
+
 for (const [index, entry] of detailOrder.entries()) {
   checkArrow(trackerRows.get(entry.id), 'right', entry.id);
   const page = readFileSync(new URL(`../out/eips/${entry.id}/index.html`, import.meta.url), 'utf8');
@@ -681,6 +712,7 @@ for (const [index, entry] of detailOrder.entries()) {
   if (entry.specUrl) assert.ok(links.has(entry.specUrl));
   if (entry.legacyId) {
     for (const [base, other] of [['eips/', 'rattle/eips/'], ['rattle/eips/', 'eips/']]) {
+      if (base === 'rattle/eips/' && !rattleEntry(entry.legacyId)) continue;
       const read = id => readFileSync(new URL(`../out/${base}${id}/index.html`, import.meta.url), 'utf8');
       const legacy = read(entry.legacyId);
       assert.ok(legacy.includes(`rel="canonical" href="${SITE_URL}${base}${entry.id}/"`));

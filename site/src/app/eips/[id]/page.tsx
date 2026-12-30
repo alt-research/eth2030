@@ -6,5 +6,5 @@ export function generateMetadata(props: EntryParams) {
 }
 
 export default function Page({ params }: EntryParams) {
-  return <EntryPage params={params} rattle={false} />;
+  return <EntryPage params={params} />;
 }

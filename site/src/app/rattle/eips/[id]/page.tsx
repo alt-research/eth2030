@@ -12,13 +12,17 @@ import { rattleEips, rattleEntry, rattleGroups } from '@/data/rattleCatalogue';
 import { rattleDescriptions } from '@/data/rattleDescriptions';
 import { mechanismFor } from '@/lib/mechanisms';
 import { pageMetadata } from '@/lib/metadata';
+import { retiredIds, trackerRedirect } from './legacy';
 
 export function generateStaticParams() {
-  return rattleEips.flatMap(({ id, legacyId }) => (legacyId ? [{ id }, { id: legacyId }] : [{ id }]));
+  const ids = rattleEips.flatMap(({ id, legacyId }) => (legacyId ? [id, legacyId] : [id]));
+  return [...new Set([...ids, ...retiredIds])].map((id) => ({ id }));
 }
 
 async function resolveEntry({ params }: EntryParams) {
-  const entry = rattleEntry((await params).id);
+  const { id } = await params;
+  const entry = rattleEntry(id);
+  if (!entry && retiredIds.has(id)) return null;
   if (!entry) notFound();
   // Reuse protocol diagrams only after resolving the ID in the Rattle catalogue.
   const shared = getEntry(entry.id);
@@ -27,12 +31,34 @@ async function resolveEntry({ params }: EntryParams) {
 }
 
 export async function generateMetadata(props: EntryParams) {
-  const { entry, purpose } = await resolveEntry(props);
+  const resolved = await resolveEntry(props);
+  if (!resolved) {
+    return {
+      ...pageMetadata('rattle', '/eips/', 'EIP Tracker', 'Browse EIPs with Rattle implementation records.'),
+      robots: { index: false },
+    };
+  }
+  const { entry, purpose } = resolved;
   return pageMetadata('rattle', `/eips/${entry.id}/`, `EIP-${entry.number}: ${entry.title}`, purpose);
 }
 
 export default async function Page(props: EntryParams) {
-  const { entry, shared, model, purpose } = await resolveEntry(props);
+  const resolved = await resolveEntry(props);
+  if (!resolved) {
+    return (
+      <main className="wrap py-12">
+        <script dangerouslySetInnerHTML={{ __html: trackerRedirect }} />
+        <noscript>
+          <meta httpEquiv="refresh" content="0; url=/rattle/eips/" />
+        </noscript>
+        <p>
+          This entry has no Rattle detail page.{' '}
+          <a className="underline" href="/rattle/eips/">Browse the Rattle EIP tracker</a>.
+        </p>
+      </main>
+    );
+  }
+  const { entry, shared, model, purpose } = resolved;
   const group = rattleGroups.find((g) => g.fork.id === entry.group)!;
   return (
     <main className={`wrap ${styles.entry}`}>

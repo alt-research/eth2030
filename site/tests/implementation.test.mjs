@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runInNewContext } from 'node:vm';
+import { retiredIds, trackerRedirect } from '../src/app/rattle/eips/[id]/legacy.ts';
 import {
   currentView,
   legacyRedirectScript,
@@ -83,6 +84,23 @@ test('explicit routes, invalid values and unrelated URLs never redirect', () => 
     '/404/?impl=rattle',
   ])
     assert.equal(redirect(path), undefined);
+});
+
+test('retired Rattle details preserve tracker filters and discard the old fragment', () => {
+  assert.equal(retiredIds.size, 96);
+  for (const id of [
+    'eip-7495',
+    'feature-quick-slots',
+    'feature-fast-payload-broadcast',
+    'feature-transaction-assertions',
+  ]) {
+    assert.ok(retiredIds.has(id), id);
+    const targets = [];
+    const location = siteUrl(`/rattle/eips/${id}/?q=8141&impl=go&layer=EL&x=1&x=2#qualification`);
+    location.replace = (url) => targets.push(url);
+    runInNewContext(trackerRedirect, { URL, location });
+    assert.deepEqual(targets, [siteUrl('/rattle/eips/?q=8141&layer=EL&x=1&x=2').href]);
+  }
 });
 
 test('switches preserve arbitrary repeated keys, filters, fragments and legacy slugs', () => {

@@ -84,12 +84,22 @@ try {
   assert.match(await cold.locator('main').innerText(), /72 state and 72 blockchain/);
   assert.equal(await cold.locator('#rattle-evidence').count(), 1);
 
-  // Old query links redirect even if the application bundles never load.
+  // GitHub Pages must serve a document at the old prefixed URL before any
+  // redirect can run. Exercise both a former detail and a former alias.
+  for (const path of ['/rattle/eips/eip-7495/', '/rattle/eips/feature-quick-slots/']) {
+    const response = await context.request.get(origin + path, { maxRedirects: 0 });
+    assert.equal(response.status(), 200, path);
+    assert.match(await response.text(), /href="\/rattle\/eips\/">Browse the Rattle EIP tracker/);
+  }
+
+  // Old paths and query links redirect even if the application bundles never load.
   const legacy = await context.newPage();
   legacy.setDefaultTimeout(6000);
   await legacy.route('**/_next/**/*.js*', (route) => route.abort('connectionreset'));
   await legacy.goto(origin + '/');
   for (const [old, path] of [
+    ['/rattle/eips/eip-7495/?q=8141&layer=EL#rattle-evidence', '/rattle/eips/?q=8141&layer=EL'],
+    ['/rattle/eips/feature-quick-slots/', '/rattle/eips/'],
     ['/eips/?impl=rattle&q=8141&layer=EL&type=eip#fork-hegota', '/rattle/eips/?q=8141&layer=EL&type=eip#fork-hegota'],
     ['/eips/eip-7495/?impl=rattle#rattle-evidence', '/rattle/eips/'],
     ['/eips/eip-8141/?impl=rattle#rattle-evidence', '/rattle/eips/eip-8141/#rattle-evidence'],
@@ -125,7 +135,8 @@ try {
     assert.match(content, text);
     assert.doesNotMatch(content, /Prototype devnets passed|Go code snapshot|stub rather than/);
   }
-  await plain.goto(origin + '/rattle/eips/');
+  await plain.goto(origin + '/rattle/eips/eip-7495/', { waitUntil: 'commit' });
+  await plain.waitForURL(origin + '/rattle/eips/');
   assert.equal(await plain.locator('main a[href^="/rattle/eips/"]:visible').count(), rattleEips.length);
   const detail = plain.locator('main a[href="/rattle/eips/eip-8141/"]');
   assert.match(await detail.innerText(), /eth-rattle/);

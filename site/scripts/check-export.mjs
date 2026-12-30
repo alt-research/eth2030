@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import { projects, introductions } from '../src/data/projects.ts';
 import { evidence } from '../src/data/evidence.ts';
 import { rattleEips, rattleEntry } from '../src/data/rattleCatalogue.ts';
+import { retiredIds, trackerRedirect } from '../src/app/rattle/eips/[id]/legacy.ts';
 import { reportsFor } from '../src/lib/evidence.ts';
 import { mechanismFor } from '../src/lib/mechanisms.ts';
 import { fileRole, sourceReference } from '../src/lib/entryFiles.ts';
@@ -659,6 +660,20 @@ const auditedResearch = EIPS.filter((entry) =>
     'feature-leanda-pq-sampling', 'feature-leanpcs-frames'].includes(entry.id),
 );
 assert.equal(glamsterdamMapped.length + auditedResearch.length, 44);
+// No current page links to these old URLs. Check their files directly, as a
+// static host would for a bookmark, independently of the sitemap and link walk.
+for (const id of retiredIds) {
+  if (rattleEntry(id)) continue;
+  const path = `/rattle/eips/${id}/`;
+  const html = readFileSync(new URL(`../out${path}index.html`, import.meta.url), 'utf8');
+  assert.ok(html.includes(`rel="canonical" href="${SITE_URL}rattle/eips/"`), path);
+  assert.match(html, /name="robots" content="noindex/, path);
+  assert.match(html, /<meta http-equiv="refresh" content="0; url=\/rattle\/eips\/"/, path);
+  const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
+  assert.ok(main?.includes(`<script>${trackerRedirect}</script>`), path);
+  assert.ok(main?.includes('href="/rattle/eips/"') && !main.includes('id="rattle-evidence"'), path);
+}
+
 const detailOrder = entriesByFork().flatMap(group => group.entries);
 for (const [index, entry] of rattleEips.entries()) {
   const html = readFileSync(new URL(`../out/rattle/eips/${entry.id}/index.html`, import.meta.url), 'utf8');

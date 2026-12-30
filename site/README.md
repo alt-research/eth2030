@@ -8,6 +8,8 @@ The static export includes a small inline redirect by default. For example, `/ei
 
 Run `ETH2030_LEGACY_IMPL_REDIRECTS=false npm run build` to omit the redirect. With redirects disabled or JavaScript unavailable, the browser displays the static page at the requested path. The site does not store an implementation preference.
 
+The [retired Rattle paths](src/app/rattle/eips/[id]/legacy.ts) cover 93 details and three aliases published before the catalogues split. A direct visit such as `/rattle/eips/eip-7495/` opens `/rattle/eips/` even when legacy query redirects are disabled. The inline redirect keeps query parameters except `impl` and drops the detail fragment. With JavaScript disabled, an HTML refresh opens the unfiltered tracker. These paths stay out of search and the sitemap. A live Rattle record takes precedence if the proposal enters the catalogue later.
+
 See the [release review](../docs/reviews/238-rattle-site/STATUS.md) and [evidence review](../docs/plans/issue-238/EVIDENCE.md).
 
 ## EIP catalogues

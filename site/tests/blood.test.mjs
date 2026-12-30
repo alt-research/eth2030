@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { bloodCatalogue, bloodRecords } from '../src/data/bloodCatalogue.ts';
+import { bloodEvidence } from '../src/data/bloodEvidence.ts';
+import { getEntry } from '../src/data/eips.ts';
+import { bloodProjects, owner, source, views } from '../src/data/projects.ts';
+import { protocolDescriptions } from '../src/data/protocolDescriptions.ts';
+import { allEntries } from '../src/lib/filterEntries.ts';
+import { currentView, home, routePath, siteUrl, switchHref, viewHref } from '../src/lib/implementation.ts';
+import { destinations, searchResults } from '../src/lib/search.ts';
+
+test('Blood has a separate route prefix and preserves equivalent links and filters', () => {
+  assert.deepEqual(views, ['go', 'rattle', 'blood']);
+  assert.equal(currentView(siteUrl('/bloodhound/')), 'go');
+  for (const path of ['/roadmap/#fork-i', '/pq-roadmap/#signatures', '/eips/?q=8282&layer=cross#fork-glamsterdam', '/eips/eip-8483/#overview', '/terms/', '/privacy/']) {
+    for (const view of ['go', 'rattle']) {
+      const start = routePath(path, view);
+      const target = switchHref(siteUrl(start), 'blood');
+      assert.equal(target, '/blood' + path);
+      assert.equal(currentView(siteUrl(target)), 'blood');
+      assert.equal(switchHref(siteUrl(target), view), start);
+    }
+  }
+  const filtered = siteUrl('/blood/eips/?q=8282&project=eth-cl-blood');
+  const other = siteUrl(switchHref(filtered, 'rattle'));
+  assert.equal(other.searchParams.get('project'), 'eth-cl-rattle');
+  assert.equal(switchHref(other, 'blood'), filtered.pathname + filtered.search);
+  assert.equal(viewHref('/eips/eip-8282/', filtered), '/blood/eips/eip-8282/' + filtered.search);
+  assert.equal(viewHref('/roadmap/#fork-i', filtered), '/blood/roadmap/#fork-i');
+  assert.equal(viewHref('/', filtered), '/blood/');
+  for (const anchor of ['eth', 'eth-cl']) {
+    const blood = '/blood/#' + anchor + '-blood';
+    const rattle = '/rattle/#' + anchor + '-rattle';
+    assert.equal(switchHref(siteUrl(blood), 'rattle'), rattle);
+    assert.equal(switchHref(siteUrl(rattle), 'blood'), blood);
+  }
+  assert.equal(switchHref(siteUrl('/rattle/eips/eip-8282/#rattle-evidence'), 'blood'),
+    '/blood/eips/eip-8282/#blood-evidence');
+});
+
+test('unavailable sections explain the fallback and restore the original view only', () => {
+  for (const [path, target, available] of [
+    ['/eips/eip-7495/?q=7495&x=a%20b#overview', 'blood', false],
+    ['/roadmap/#remaining-work', 'blood', true],
+    ['/rattle/#evm-rattle', 'blood', true],
+    ['/blood/#private-izar', 'go', true],
+    ['/blood/eips/eip-3076/', 'go', false],
+    ['/blood/eips/eip-8282/#blood-evidence', 'go', true],
+  ]) {
+    const from = siteUrl(path);
+    const fallback = siteUrl(switchHref(from, target, available));
+    assert.equal(fallback.pathname, home(target));
+    assert.equal(fallback.hash, '#no-equivalent');
+    assert.equal(switchHref(fallback, currentView(from)), path);
+    const third = views.find(v => v !== target && v !== currentView(from));
+    assert.equal(switchHref(fallback, third), home(third));
+  }
+  for (const from of ['//example.org', '/\\example.org', '/\n/host', '/unrelated/', 'https://example.org', '/..//example.org']) {
+    assert.equal(switchHref(siteUrl('/blood/?from=' + encodeURIComponent(from) + '#no-equivalent'), 'go'), '/');
+  }
+});
+
+test('both Blood clients are discoverable across views and exact names rank first', () => {
+  for (const view of views) {
+    const url = siteUrl(home(view));
+    for (const p of bloodProjects) {
+      assert.equal(searchResults(destinations, p.id, url)[0].href, p.href);
+      for (const alias of p.aliases) {
+        const hit = searchResults(destinations, alias, url).find(item => item.href === p.href);
+        assert.ok(hit, alias);
+        assert.equal(hit.opens, view === 'blood' ? undefined : 'ETH2030 Blood');
+      }
+    }
+  }
+});
+
+test('Blood reports identify the client, scope and immutable source for each observation', () => {
+  assert.deepEqual(bloodProjects.map(p => p.layer), ['EL', 'CL']);
+  assert.equal(new Set(bloodEvidence.map(r => r.id)).size, bloodEvidence.length);
+  for (const p of bloodProjects) {
+    assert.match(p.revision, /^[0-9a-f]{40}$/);
+    assert.ok(p.commands.length && p.requirements && p.unsupported && p.untested);
+    for (const link of [p.build, p.docs, p.tests, p.limitations, p.capabilities, p.license]) {
+      assert.ok(link.startsWith(p.repo), link);
+    }
+    assert.ok(bloodEvidence.some(r => r.project === p.id && r.kind === 'Tested'));
+  }
+  for (const r of bloodEvidence) {
+    assert.equal(owner(r.project).view, 'blood');
+    for (const link of [r.source, ...(r.more ?? []).map(([, href]) => href)]) {
+      assert.ok(link.startsWith(source(r.project, 'docs/')), link);
+    }
+    assert.ok(r.version && r.environment && r.result && r.limit);
+    if (r.kind === 'Tested') assert.ok(r.sample > 0 && r.unit);
+    else assert.ok(r.network && ['Public', 'Private'].includes(r.visibility));
+  }
+  assert.match(bloodEvidence.find(r => r.id === 'consensus-orbit').environment, /eth-rattle/);
+  assert.match(bloodEvidence.find(r => r.id === 'execution-hoodi').environment, /Lighthouse/);
+});
+
+test('Blood entries stay scoped to reviewed paths and directly attributable test suites', () => {
+  const { entries, find, filter } = bloodCatalogue;
+  assert.equal(new Set(entries.map(e => e.number)).size, 22);
+  assert.equal(bloodRecords.length, 23);
+  assert.deepEqual(find('eip-8282').projects, ['eth-blood', 'eth-cl-blood']);
+  assert.equal(find('eip-8282').layer, 'cross');
+  assert.equal(find('eip-8141').layer, 'CL');
+  assert.equal(find('feature-pq-registrations').number, 8483);
+  assert.equal(find('eip-7997'), undefined);
+  assert.deepEqual(entries.filter(e => e.sample).map(e => [e.number, e.sample.count]), [[3076, 38], [4881, 512]]);
+  for (const e of entries) {
+    assert.ok(getEntry(e.id) || protocolDescriptions[e.number], e.id);
+    for (const r of e.records) {
+      assert.equal(owner(r.project).view, 'blood');
+      assert.match(r.path, /\.blood(#L\d+(-L\d+)?)?$/);
+      assert.ok(r.scope && e.projects.includes(r.project));
+    }
+    if (e.sample) assert.deepEqual(e.projects, ['eth-cl-blood']);
+  }
+  const rows = options => filter({ ...allEntries, ...options }).flatMap(g => g.entries);
+  assert.equal(rows({ project: 'eth-blood' }).length, 13);
+  assert.equal(rows({ project: 'eth-cl-blood' }).length, 10);
+  assert.deepEqual(rows({ query: '#8282' }), [find('eip-8282')]);
+  assert.deepEqual(rows({ project: 'eth-rattle' }), []);
+});

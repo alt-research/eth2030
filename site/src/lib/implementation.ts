@@ -1,12 +1,12 @@
-import type { Implementation } from '../data/projects';
+import { views, type Implementation } from '../data/projects.ts';
 
 const base = 'https://eth2030.com';
-export const home = (view: Implementation) => (view === 'rattle' ? '/rattle/' : '/');
+export const home = (view: Implementation) => (view === 'go' ? '/' : `/${view}/`);
 const paired = /^\/(?:roadmap|pq-roadmap|privacy|terms|eips(?:\/[^/]+)?)\/?$/;
-const prefix = /^\/rattle(?:\/|$)/;
+const prefix = new RegExp(`^/(${views.filter(v => v !== 'go').join('|')})(?:/|$)`);
 
 export function currentView(url: URL): Implementation {
-  return prefix.test(url.pathname) ? 'rattle' : 'go';
+  return (url.pathname.match(prefix)?.[1] as Implementation | undefined) ?? 'go';
 }
 
 export function unprefixed(path: string) {
@@ -22,9 +22,59 @@ function relative(url: URL) {
   return url.pathname + url.search + url.hash;
 }
 
+// A fallback contains the local page the reader came from. Only restore it
+// when switching back to that implementation, even on a shared URL.
+function returnHref(current: URL, view: Implementation) {
+  const from = current.searchParams.get('from');
+  if (!from?.startsWith('/') || from.startsWith('//') || /[\\\t\r\n]/.test(from)) return home(view);
+  const previous = new URL(from, current);
+  const path = unprefixed(previous.pathname);
+  if (previous.origin !== current.origin || previous.pathname.startsWith('//') || currentView(previous) !== view)
+    return home(view);
+  return path === '/' || paired.test(path) ? relative(previous) : home(view);
+}
+
+// Go and Rattle have legacy report links. Blood has its own report sections.
+function bloodSection(path: string, hash: string, view: Implementation) {
+  if (!hash || hash === '#footer') return hash;
+  if (path === '/') {
+    if (hash === '#getting-started') return hash;
+    if (view === 'go') return;
+    const client = hash.match(/^#(eth(?:-cl)?)-(blood|rattle)$/);
+    if (client) return '#' + client[1] + '-' + view;
+    if (['#projects', '#repositories', '#evidence'].includes(hash)) return hash;
+    return;
+  }
+  if (path === '/roadmap/')
+    return /^#(fork-(glamsterdam|hegota|i|j|k|l|longer)|upgrades-heading)$/.test(hash) ? hash : undefined;
+  if (path === '/eips/') return hash === '#filters' || hash.startsWith('#fork-') ? hash : undefined;
+  if (path.startsWith('/eips/')) {
+    if (hash === '#overview') return hash;
+    if (/^#(blood|rattle)-evidence$/.test(hash) && view !== 'go') return '#' + view + '-evidence';
+    return;
+  }
+  return hash;
+}
+
 export function switchHref(current: URL, view: Implementation, available = true) {
-  if (!available || !paired.test(unprefixed(current.pathname))) return home(view);
+  const active = currentView(current);
+  const path = unprefixed(current.pathname);
   const url = new URL(current);
+  if (active === view) return relative(url);
+  if (path === '/' && current.hash === '#no-equivalent') return returnHref(current, view);
+  if (active === 'blood' || view === 'blood') {
+    const hash = bloodSection(path, current.hash, view);
+    if (!available || hash === undefined)
+      return home(view) + '?from=' + encodeURIComponent(relative(url)) + '#no-equivalent';
+    if (path === '/') return home(view) + hash;
+    url.hash = hash;
+    if (path.startsWith('/eips/') && active !== 'go' && view !== 'go') {
+      const project = url.searchParams.get('project');
+      if (project === 'eth-' + active || project === 'eth-cl-' + active)
+        url.searchParams.set('project', project.replace(active, view));
+    }
+  }
+  if (!available || !paired.test(path)) return home(view);
   url.pathname = routePath(url.pathname, view);
   return relative(url);
 }

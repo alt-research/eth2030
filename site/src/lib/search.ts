@@ -1,5 +1,5 @@
 import type { Layer } from '../data/eips';
-import { goProject, projects, viewName, type Implementation } from '../data/projects.ts';
+import { goProject, clientProjects, viewName, type Implementation } from '../data/projects.ts';
 import { normalizeQuery } from './filterEntries.ts';
 import { currentView, viewHref } from './implementation.ts';
 
@@ -9,12 +9,13 @@ export interface SearchItem {
   sub: string;
   layer?: Layer;
   group?: string;
+  fork?: string;
   legacyHref?: string;
   href: string;
   view?: Implementation;
   keys?: string;
   aliases?: readonly string[];
-  rattleSub?: string;
+  summaries?: Partial<Record<Implementation, string>>;
 }
 
 export const destinations: SearchItem[] = [
@@ -34,7 +35,15 @@ export const destinations: SearchItem[] = [
     aliases: ['Rattle', 'home'],
     href: '/rattle/',
   },
-  ...projects.map(
+  {
+    kind: 'Page',
+    title: viewName.blood,
+    view: 'blood',
+    sub: 'Execution and consensus clients written in Blood',
+    aliases: ['Blood', 'home'],
+    href: '/blood/',
+  },
+  ...clientProjects.map(
     (p): SearchItem => ({
       kind: 'Project',
       title: p.repoName,
@@ -54,7 +63,7 @@ export function searchResults(items: SearchItem[], query: string, url: URL) {
   for (const item of items) {
     if (item.kind === 'EIP' && (!term || (item.view && item.view !== active))) continue;
     const view = item.view ?? active;
-    const sub = view === 'rattle' ? (item.rattleSub ?? item.sub) : item.sub;
+    const sub = item.summaries?.[view] ?? item.sub;
     const title = item.title.toLowerCase();
     const aliases = item.aliases?.map((s) => s.toLowerCase()) ?? [];
     const body = [item.layer, item.group, sub, item.keys, ...aliases].filter(Boolean).join(' ').toLowerCase();

@@ -1,4 +1,4 @@
-import { owner, source, type ProjectId } from './projects.ts';
+import { owner, source, type BloodProjectId, type ProjectId } from './projects.ts';
 
 export const reviewed = '2026-12-28';
 const consensusReport = 'a7f6f1d4e8159473aedf0be1b13d54f4222db1f8';
@@ -9,9 +9,9 @@ export function reportDate(record: Evidence) {
   return record.source.includes(consensusReport) ? '2026-12-27' : owner(record.project).published;
 }
 
-type Claim = {
+type Claim<P> = {
   id: string;
-  project: ProjectId;
+  project: P;
   property: string;
   version: string;
   environment: string;
@@ -21,11 +21,12 @@ type Claim = {
   more?: [label: string, url: string][];
 };
 
-export type Evidence = Claim &
+export type Evidence<P extends ProjectId | BloodProjectId = ProjectId> = Claim<P> &
   (
     | { kind: 'Proved'; assumptions: string }
     | { kind: 'Tested'; sample: number; unit: string }
-    | { kind: 'Observed on a devnet'; visibility: 'Public' | 'Private'; network: string; date: string }
+    | ({ kind: 'Observed on a devnet'; visibility: 'Public' | 'Private'; network: string } &
+        (P extends BloodProjectId ? { date?: string } : { date: string }))
     | { kind: 'Planned'; decision: string }
   );
 

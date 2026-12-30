@@ -24,7 +24,7 @@ export const urlChanged = () => window.dispatchEvent(new Event('eth2030:url'));
 function model(path: string) {
   const url = siteUrl(path);
   const view = currentView(url);
-  return { url, view, rattle: view === 'rattle', link: (href: string) => viewHref(href, url, view) };
+  return { url, view, link: (href: string) => viewHref(href, url, view) };
 }
 const Context = createContext(model('/'));
 export const useImplementation = () => useContext(Context);

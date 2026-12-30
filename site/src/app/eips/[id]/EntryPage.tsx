@@ -11,6 +11,8 @@ import { mechanismFor } from '@/lib/mechanisms';
 import Overview from './Overview';
 import EntryArt from './EntryArt';
 import { ReportLink, ViewLink as Link } from '@/components/Implementation';
+import { bloodCatalogue, type BloodEntry } from '@/data/bloodCatalogue';
+import { viewLabel } from '@/data/projects';
 import { rattleEntry, rattleGroups, rattleEips, type RattleEntry } from '@/data/rattleCatalogue';
 import { EvidenceLabel } from '@/components/RattleEvidence';
 import styles from './entry.module.css';
@@ -58,8 +60,8 @@ function scopeLabel(entry: EipEntry) {
   if (entry.fork === 'glamsterdam') return 'Historical project extension outside the official scheduled core';
 }
 
-export function EntryNav({ entry }: { entry: EipEntry | RattleEntry }) {
-  const all = 'group' in entry ? rattleEips : inventory;
+export function EntryNav({ entry }: { entry: EipEntry | RattleEntry | BloodEntry }) {
+  const all = 'group' in entry ? (entry.view === 'blood' ? bloodCatalogue.entries : rattleEips) : inventory;
   const group = 'group' in entry ? entry.group : entry.fork;
   const index = all.findIndex((item) => item.id === entry.id);
   const previous = all[index - 1];
@@ -83,14 +85,14 @@ export function EntryNav({ entry }: { entry: EipEntry | RattleEntry }) {
   );
 }
 
-export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry; purpose: string }) {
+export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry | BloodEntry; purpose: string }) {
   const { number, title, layer, specUrl } = entry;
-  const rattle = 'group' in entry;
-  const strawmap = rattle ? undefined : entry.strawmap;
-  const group = rattle ? entry.group : entry.fork;
+  const byProject = 'group' in entry;
+  const strawmap = byProject ? undefined : entry.strawmap;
+  const group = byProject ? entry.group : entry.fork;
   const later = officialScope.laterProofEntries.includes(entry.id);
-  const groupName = rattle
-    ? rattleGroups.find((g) => g.fork.id === group)!.fork.name
+  const groupName = byProject
+    ? (entry.view === 'blood' ? bloodCatalogue.groups : rattleGroups).find((g) => g.fork.id === group)!.fork.name
     : later
       ? 'Later proposals'
       : forkByName[entry.fork].name;
@@ -112,11 +114,11 @@ export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry;
         <EntryArt layer={layer} />
       </div>
       <div className={styles.facts}>
-        {rattle ? (
-          <a href="#rattle-evidence">
-            <span>Rattle evidence</span>
+        {byProject ? (
+          <a href={`#${entry.view}-evidence`}>
+            <span>{viewLabel[entry.view]} evidence</span>
             <b>
-              <EvidenceLabel id={entry.id} compact />
+              {entry.view === 'blood' ? 'View source' : <EvidenceLabel id={entry.id} compact />}
             </b>
             <LinkArrow direction="down" className={styles.arrow} />
           </a>
@@ -141,8 +143,8 @@ export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry;
         </Link>
         {specUrl && (
           <a href={specUrl} target="_blank" rel="noreferrer">
-            <span>{rattle && entry.moved ? 'Moved to ERC' : 'Upstream EIP'}</span>
-            <b>{rattle ? 'View spec' : (entry.specStatus ?? 'View spec')}</b>
+            <span>{byProject && entry.moved ? 'Moved to ERC' : 'Upstream EIP'}</span>
+            <b>{byProject ? 'View spec' : (entry.specStatus ?? 'View spec')}</b>
             <LinkArrow />
           </a>
         )}

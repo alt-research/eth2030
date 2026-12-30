@@ -1,5 +1,5 @@
-import { reportsFor } from '@/lib/evidence';
-import { owner } from '@/data/projects';
+import { reportsFor, unknown } from '@/lib/evidence';
+import { owner, viewLabel, type Implementation } from '@/data/projects';
 import { STRAWMAP_REVISION } from '@/data/eips';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
@@ -39,14 +39,16 @@ const sources = [
   { type: 'EIP-8141', title: 'Frame transactions', href: 'https://eips.ethereum.org/EIPS/eip-8141' },
 ];
 
-function ResearchHeader({ rattle }: { rattle: boolean }) {
+function ResearchHeader({ view }: { view: Implementation }) {
   return (
     <header>
       <div className={styles.banner}>
         <div>
           <p className="mono">
             Research notes
-            {rattle ? (
+            {view === 'blood' ? (
+              <time dateTime="2026-12-30">Dec 30, 2026</time>
+            ) : view === 'rattle' ? (
               <time dateTime="2026-12-28">Dec 28, 2026</time>
             ) : (
               <time dateTime="2026-11-12">Nov 12, 2026</time>
@@ -98,16 +100,39 @@ function ResearchHeader({ rattle }: { rattle: boolean }) {
   );
 }
 
-function ResearchDirections({ rattle }: { rattle: boolean }) {
+function BloodDirection({ id }: { id: (typeof directions)[number]['id'] }) {
+  if (id === 'proofs') return <p>{unknown}</p>;
+  const registration = id === 'registration';
+  return (
+    <>
+      <p>
+        {registration
+          ? 'eth-cl-blood processes validator and builder key registrations in Heze. This review covers consensus processing only.'
+          : 'The team exercised validator restarts on a private Izar network. On the public devnet, the beacon node followed the chain without validators.'}
+      </p>
+      <div className={styles.links}>
+        <a href={registration ? '/blood/eips/eip-8483/' : '/blood/eips/eip-8558/'}>
+          {registration ? 'EIP-8483 registration code' : 'EIP-8558 voting code'} <LinkArrow direction="right" />
+        </a>
+        {!registration && <>
+          <a href="/blood/#private-izar">Private validator rehearsal <LinkArrow direction="right" /></a>
+          <a href="/blood/#consensus-orbit">Public orb-devnet-1 run <LinkArrow direction="right" /></a>
+        </>}
+      </div>
+    </>
+  );
+}
+
+function ResearchDirections({ view }: { view: Implementation }) {
   return (
     <section aria-labelledby="directions">
       <header className={styles.heading}>
         <h2 className="display" id="directions">
           Research directions
         </h2>
-        {rattle ? (
-          <a href="/rattle/#evidence">
-            Rattle reports <LinkArrow direction="right" />
+        {view !== 'go' ? (
+          <a href={`/${view}/#evidence`}>
+            {viewLabel[view]} reports <LinkArrow direction="right" />
           </a>
         ) : (
           <a href={`${GITHUB_URL}/commit/${revision}`} target="_blank" rel="noreferrer">
@@ -121,7 +146,9 @@ function ResearchDirections({ rattle }: { rattle: boolean }) {
           <article key={id} id={id} aria-labelledby={id + '-title'}>
             <DirectionArt direction={id} />
             <h3 id={id + '-title'}>{title}</h3>
-            {rattle ? (
+            {view === 'blood' ? (
+              <BloodDirection id={id} />
+            ) : view === 'rattle' ? (
               <>
                 <p>
                   {id === 'registration'
@@ -212,11 +239,11 @@ function References() {
   );
 }
 
-export default function PQRoadmapPage({ rattle }: { rattle: boolean }) {
+export default function PQRoadmapPage({ view }: { view: Implementation }) {
   return (
     <main className={`wrap ${styles.page}`}>
-      <ResearchHeader rattle={rattle} />
-      <ResearchDirections rattle={rattle} />
+      <ResearchHeader view={view} />
+      <ResearchDirections view={view} />
       <References />
     </main>
   );

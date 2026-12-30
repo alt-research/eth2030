@@ -9,7 +9,7 @@ import { ReportLink, ViewLink } from '@/components/Implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { getEntry } from '@/data/eips';
 import { rattleEips, rattleEntry, rattleGroups } from '@/data/rattleCatalogue';
-import { rattleDescriptions } from '@/data/rattleDescriptions';
+import { protocolDescriptions } from '@/data/protocolDescriptions';
 import { mechanismFor } from '@/lib/mechanisms';
 import { pageMetadata } from '@/lib/metadata';
 import { retiredIds, trackerRedirect } from './legacy';
@@ -27,7 +27,7 @@ async function resolveEntry({ params }: EntryParams) {
   // Reuse protocol diagrams only after resolving the ID in the Rattle catalogue.
   const shared = getEntry(entry.id);
   const model = shared && mechanismFor(shared);
-  return { entry, shared, model, purpose: model?.purpose ?? rattleDescriptions[entry.number] };
+  return { entry, shared, model, purpose: model?.purpose ?? protocolDescriptions[entry.number] };
 }
 
 export async function generateMetadata(props: EntryParams) {

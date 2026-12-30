@@ -6,6 +6,7 @@ import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
+import { bloodCatalogue } from '@/data/bloodCatalogue';
 import { rattleEips, rattleKeywords, rattleGroups } from '@/data/rattleCatalogue';
 import { EIPS, forkByName } from '@/data/eips';
 import { destinations, type SearchItem } from '@/lib/search';
@@ -28,7 +29,7 @@ function iconUrl(file: string) {
 export const metadata: Metadata = {
   title: sharedTitle,
   description:
-    'Ethereum roadmap, EIPs and research results from ETH2030 Go and ETH2030 Rattle.',
+    'Ethereum roadmap, EIPs and research results from ETH2030 Go, ETH2030 Rattle and ETH2030 Blood.',
   keywords: [
     'Ethereum', 'ETH2030', 'execution client', 'EVM', 'zkVM',
     'PeerDAS', '3SF', 'post-quantum', 'ePBS', 'native rollups',
@@ -69,7 +70,10 @@ function searchIndex(): SearchItem[] {
     {
       kind: 'Page',
       title: 'EIP tracker',
-      rattleSub: `${rattleEips.length} EIPs with Rattle code`,
+      summaries: {
+        rattle: `${rattleEips.length} EIPs with Rattle code`,
+        blood: 'Reviewed execution and consensus code in the Blood repositories',
+      },
       sub: `${EIPS.length} EIPs and features, with code and tests`,
       href: '/eips/',
     },
@@ -79,17 +83,31 @@ function searchIndex(): SearchItem[] {
     ...roadmapStages.map((stage) => ({
       kind: 'Page' as const,
       title: stage.name,
+      summaries: { blood: stage.description },
       sub: stage.scheduledOn
         ? `${roadmapProgress(stage.id).entries.length} scheduled as of ${stage.scheduledOn}`
         : stage.description,
       href: `/roadmap/#fork-${stage.id}`,
     })),
     { kind: 'Page', title: forkByName.longer.name, sub: forkByName.longer.year, href: '/roadmap/#fork-longer' },
+    ...bloodCatalogue.entries.map((e) => ({
+      kind: 'EIP' as const,
+      view: e.view,
+      title: `EIP-${e.number}: ${e.title}`,
+      layer: e.layer,
+      fork: e.group,
+      group: bloodCatalogue.groups.find(g => g.fork.id === e.group)!.fork.name,
+      sub: e.projects.join(' and '),
+      legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
+      href: `/eips/${e.id}/`,
+      keys: bloodCatalogue.keywords(e),
+    })),
     ...rattleEips.map((e) => ({
       kind: 'EIP' as const,
       view: 'rattle' as const,
       title: `EIP-${e.number}: ${e.title}`,
       layer: e.layer,
+      fork: e.group,
       group: rattleGroups.find(group => group.fork.id === e.group)!.fork.name,
       sub: entrySummary(e.id),
       legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
@@ -101,6 +119,7 @@ function searchIndex(): SearchItem[] {
       kind: 'EIP' as const,
       title: e.number ? `EIP-${e.number}: ${e.title}` : e.title,
       layer: e.layer,
+      fork: e.fork,
       group: e.era ?? forkByName[e.fork].name,
       sub: e.placement
         ? `${e.placement}. ${e.specStatus} spec. ${roadmapStatusNames[e.status]} in ETH2030 Go.`

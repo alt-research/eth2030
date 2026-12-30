@@ -23,7 +23,7 @@ function FooterRule() {
 }
 
 export default function SiteFooter() {
-  const { view, rattle } = useImplementation();
+  const { view } = useImplementation();
   return (
     <footer id="footer" className={`wrap site-foot ${styles.footer}`}>
       <FooterRule />
@@ -48,8 +48,8 @@ export default function SiteFooter() {
         <div>
           <h2>Develop</h2>
           {resources(view).map(({ href, label }) => (
-            <a key={href} href={href} {...(rattle ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
-              {label} <LinkArrow direction={rattle ? 'right' : 'up-right'} />
+            <a key={href} href={href} {...(view !== 'go' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+              {label} <LinkArrow direction={view !== 'go' ? 'right' : 'up-right'} />
             </a>
           ))}
         </div>
@@ -62,8 +62,8 @@ export default function SiteFooter() {
       </a>
       <div className={styles.bottom}>
         <span className={styles.license}>
-          {rattle ? (
-            <a href="/rattle/#repositories">Project licenses and issues</a>
+          {view !== 'go' ? (
+            <a href={`/${view}/#repositories`}>Project licenses and issues</a>
           ) : (
             'Go licenses LGPL-3.0 / GPL-3.0'
           )}

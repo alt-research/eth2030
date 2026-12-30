@@ -2,6 +2,7 @@
 
 import { useImplementation, ViewLink as Link } from './Implementation';
 import { searchResults, type SearchItem } from '@/lib/search';
+import { views, viewLabel } from '@/data/projects';
 import { home, switchHref, unprefixed } from '@/lib/implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { SITE_MENU, resources } from '@/lib/constants';
 import { ThemeButton } from './ThemeButton';
 
 export function SiteHeader({ items }: { items: SearchItem[] }) {
-  const { url, view, rattle } = useImplementation();
+  const { url, view } = useImplementation();
   const path = url.pathname;
   const [ready, setReady] = useState(false);
   const [menu, setMenu] = useState(false);
@@ -102,6 +103,13 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
   const entry = matching.some((item) => item.view === view);
   const shared = entry || ['eips', 'roadmap', 'pq-roadmap', 'privacy', 'terms'].includes(key);
   const missing = !shared && key !== '';
+  function destination(choice: typeof view) {
+    const unmatched = entry && !matching.some((item) => item.view === choice);
+    if (unmatched && view !== 'blood' && choice !== 'blood') return home(choice) + 'eips/';
+    const missingGroup = (choice === 'blood' || view === 'blood') && key === 'eips' && url.hash.startsWith('#fork-') &&
+      !items.some((item) => item.view === choice && item.fork === url.hash.slice(6));
+    return switchHref(url, choice, (shared || !key) && !unmatched && !missingGroup);
+  }
   return (
     <>
       <header className="bar site-bar">
@@ -114,17 +122,13 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
             <span id="view-help" className="sr-only">
               Changes the website view only. Your node, wallet and network stay the same.
             </span>
-            {(['go', 'rattle'] as const).map((choice) => (
+            {views.map((choice) => (
               <a
                 key={choice}
                 aria-current={choice === view ? 'true' : undefined}
-                href={
-                  entry && !matching.some((item) => item.view === choice)
-                    ? home(choice) + 'eips/'
-                    : switchHref(url, choice, shared)
-                }
+                href={destination(choice)}
               >
-                {choice === 'go' ? 'Go' : 'Rattle'}
+                {viewLabel[choice]}
               </a>
             ))}
           </nav>
@@ -154,10 +158,10 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
                   <a
                     key={label}
                     href={href}
-                    {...(rattle ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+                    {...(view !== 'go' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
                   >
                     {label}&nbsp;
-                    <LinkArrow direction={rattle ? 'right' : 'up-right'} />
+                    <LinkArrow direction={view !== 'go' ? 'right' : 'up-right'} />
                   </a>
                 ))}
             </div>
@@ -207,6 +211,12 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
           </p>
         )}
       </header>
+      {!key && (
+        <aside id="no-equivalent" className="wrap view-fallback" role="status">
+          {viewLabel[view]} has no matching page or section. You’re on its overview.
+          Choose the previous implementation to return.
+        </aside>
+      )}
       {search && (
         <dialog
           ref={dialog}

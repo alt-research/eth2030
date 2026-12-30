@@ -9,5 +9,5 @@ export const metadata = pageMetadata(
 );
 
 export default function Page() {
-  return <TermsPage rattle={false} />;
+  return <TermsPage view="go" />;
 }

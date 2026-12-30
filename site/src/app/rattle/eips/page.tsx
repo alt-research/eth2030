@@ -9,5 +9,5 @@ export const metadata = pageMetadata(
 );
 
 export default function Page() {
-  return <EipsPage rattle />;
+  return <EipsPage view="rattle" />;
 }

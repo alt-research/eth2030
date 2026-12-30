@@ -1,3 +1,4 @@
+import type { Implementation } from '@/data/projects';
 import styles from './ProtocolFigure.module.css';
 
 /** Draw a triangular mesh by interpolating along pairs of edges in each facet. */
@@ -95,7 +96,7 @@ function RattlePlane() {
   );
 }
 
-export default function ProtocolFigure({ rattle = false }: { rattle?: boolean }) {
+export default function ProtocolFigure({ view }: { view: Implementation }) {
   return (
     <div className={styles.figure}>
       <input
@@ -157,7 +158,12 @@ export default function ProtocolFigure({ rattle = false }: { rattle?: boolean })
           <use href="#node" x="446" y="111" />
           <use href="#node" x="122" y="238" color="#e9ff31" />
           <use href="#node" x="501" y="192" color="#e9ff31" />
-          {rattle ? (
+          {view === 'blood' ? (
+            <g>
+              <use href="#chip" transform="translate(189 268) scale(.65)" />
+              <use href="#chip" transform="translate(387 268) scale(.65)" color="#e9ff31" />
+            </g>
+          ) : view === 'rattle' ? (
             <RattlePlane />
           ) : (
             <>

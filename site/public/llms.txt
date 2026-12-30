@@ -1,10 +1,18 @@
 # ETH2030
 
-> ETH2030 Go and ETH2030 Rattle are experimental Ethereum research projects. Neither is production-ready.
+> ETH2030 Go, ETH2030 Rattle and ETH2030 Blood are experimental Ethereum research projects. None is production-ready.
 
-Go and Rattle have separate static pages. Rattle URLs start with `/rattle/`. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
+Go, Rattle and Blood have separate static pages. Rattle URLs start with `/rattle/` and Blood URLs with `/blood/`. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
 
 ## Project resources
+
+- [ETH2030 Blood](https://eth2030.com/blood/) introduces two unaudited clients written in a pre-alpha language. Do not use them with real funds or production validators.
+- [eth-blood](https://eth2030.com/blood/#eth-blood) is the execution client.
+- [eth-cl-blood](https://eth2030.com/blood/#eth-cl-blood) supplies a beacon node and a validator client.
+- [Blood reports](https://eth2030.com/blood/#evidence) distinguish fixture tests, private rehearsals and public network observations for each client.
+- [Blood roadmap](https://eth2030.com/blood/roadmap/) associates implementation evidence with upgrades.
+- [Blood EIP tracker](https://eth2030.com/blood/eips/) lists a selection of reviewed code paths.
+- [Blood post-quantum notes](https://eth2030.com/blood/pq-roadmap/) cover registration and the Izar experiments.
 
 - [ETH2030 Go](https://eth2030.com/) explores the Ethereum roadmap through a Go execution client.
 - [ETH2030 Rattle](https://eth2030.com/rattle/) introduces two clients and two virtual machines.

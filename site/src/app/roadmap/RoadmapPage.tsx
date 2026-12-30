@@ -1,3 +1,4 @@
+import type { Implementation } from '@/data/projects';
 import LinkArrow from '@/components/ui/LinkArrow';
 import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
@@ -18,7 +19,7 @@ const research = roadmapProgress('longer').entries;
 const inventory = pendingByPhase([...upgrades, { stage: forkByName.longer, entries: research }]);
 const pendingResearch = inventory.phases.find((phase) => phase.id === 'longer')?.entries.length ?? 0;
 
-function RoadmapHeader({ rattle }: { rattle: boolean }) {
+export function RoadmapHeader({ view }: { view: Implementation }) {
   return (
     <header className={styles.header}>
       <div className={styles.banner}>
@@ -32,7 +33,12 @@ function RoadmapHeader({ rattle }: { rattle: boolean }) {
         <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
           <span>EF Strawmap</span> <small>{STRAWMAP_REVISION}</small> <LinkArrow className={styles.arrow} />
         </a>
-        {rattle ? (
+        {view === 'blood' ? (
+          <>
+            <a href="/blood/eips/">Blood EIPs <LinkArrow direction="right" className={styles.arrow} /></a>
+            <a href="/blood/#evidence">Client reports <LinkArrow direction="right" className={styles.arrow} /></a>
+          </>
+        ) : view === 'rattle' ? (
           <>
             <a href="#fork-hegota">
               <span>Hegotá</span>
@@ -205,7 +211,7 @@ function Evidence() {
 export default function RoadmapPage({ rattle }: { rattle: boolean }) {
   return (
     <main className="wrap">
-      <RoadmapHeader rattle={rattle} />
+      <RoadmapHeader view={rattle ? 'rattle' : 'go'} />
       <UpgradeIndex rattle={rattle} />
       {rattle ? (
         <>

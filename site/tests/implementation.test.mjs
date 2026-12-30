@@ -13,7 +13,7 @@ import { projects, owner } from '../src/data/projects.ts';
 import { evidence, subjects, reportDate, reviewed } from '../src/data/evidence.ts';
 import { consensusRows, executionRows, vmRows } from '../src/data/rattleEntries.ts';
 import { filterRattleGroups, rattleEips, rattleEntry, rattleGroups, rattleKeywords } from '../src/data/rattleCatalogue.ts';
-import { rattleDescriptions } from '../src/data/rattleDescriptions.ts';
+import { protocolDescriptions } from '../src/data/protocolDescriptions.ts';
 import { EIPS } from '../src/data/eips.ts';
 import { references, entrySummary, reportsFor, projectSample, unknown } from '../src/lib/evidence.ts';
 import { destinations, searchResults } from '../src/lib/search.ts';
@@ -132,7 +132,7 @@ test('search promotes exact aliases, matches short tokens and labels cross-view 
       kind: 'EIP',
       title: 'EIP-8141: Frame transactions',
       sub: 'Partial',
-      rattleSub: 'eth-rattle',
+      summaries: { rattle: 'eth-rattle' },
       layer: 'EL',
       href: '/eips/eip-8141/',
     },
@@ -270,7 +270,7 @@ test('Rattle includes every code-backed proposal once and excludes unsupported o
       ),
       e.id,
     );
-    if (!EIPS.some((go) => go.id === e.id)) assert.ok(rattleDescriptions[e.number], e.id);
+    if (!EIPS.some((go) => go.id === e.id)) assert.ok(protocolDescriptions[e.number], e.id);
   }
   assert.deepEqual(rattleEntry('eip-7044').projects, ['eth-cl-rattle']);
   assert.deepEqual(rattleEntry('eip-3155').projects, ['evm-rattle']);

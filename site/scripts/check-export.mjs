@@ -1,7 +1,10 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
-import { projects, introductions } from '../src/data/projects.ts';
+import { bloodCatalogue } from '../src/data/bloodCatalogue.ts';
+import { bloodEvidence } from '../src/data/bloodEvidence.ts';
+import { currentView, home as overview } from '../src/lib/implementation.ts';
+import { bloodProjects, bloodWarning, viewLabel, views, source, projects, introductions } from '../src/data/projects.ts';
 import { evidence } from '../src/data/evidence.ts';
 import { rattleEips, rattleEntry } from '../src/data/rattleCatalogue.ts';
 import { retiredIds, trackerRedirect } from '../src/app/rattle/eips/[id]/legacy.ts';
@@ -45,12 +48,16 @@ const sitemap = readFileSync(new URL('../out/sitemap.xml', import.meta.url), 'ut
 const indexedUrls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
 const indexablePaths = [
   '/', '/roadmap/', '/eips/', '/pq-roadmap/', '/terms/', '/privacy/',
-].flatMap(path => [path, '/rattle' + path]);
+].flatMap(path => [path, '/rattle' + path, '/blood' + path]);
 indexablePaths.push(...EIPS.map(({id}) => `/eips/${id}/`), ...rattleEips.map(({id}) => `/rattle/eips/${id}/`));
+indexablePaths.push(...bloodCatalogue.entries.map(e => '/blood/eips/' + e.id + '/'));
 assert.deepEqual(indexedUrls.toSorted(), indexablePaths.map(path => new URL(path, SITE_URL).href).toSorted());
 for (const path of indexablePaths) {
   const html = readFileSync(new URL(`../out${path}index.html`, import.meta.url), 'utf8');
-  const name = path.startsWith('/rattle/') ? 'Rattle' : 'Go';
+  const name = viewLabel[currentView(new URL(path, SITE_URL))];
+  const selector = html.match(/<nav class="implementation".*?<\/nav>/s)?.[0];
+  assert.equal(selector?.match(/aria-current="true"/g)?.length, 1, path);
+  for (const view of views) assert.ok(selector.includes('>' + viewLabel[view] + '</a>'), path);
   assert.ok(html.includes(`aria-current="true" href="${path}">${name}`), `Implementation link on ${path}`);
   assert.ok(html.match(/<title>(.*?)<\/title>/s)?.[1].includes('ETH2030 ' + name), `Title on ${path}`);
   const canonicalLinks = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
@@ -61,7 +68,7 @@ const agentIndex = readFileSync(new URL('../out/llms.txt', import.meta.url), 'ut
 assert.match(agentIndex, /^# ETH2030\n/);
 assert.match(home, /<link rel="describedby" href="\/llms\.txt"/);
 const agentLinks = [...agentIndex.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map(([, url]) => url);
-for (const path of ['/', '/roadmap/', '/eips/', '/pq-roadmap/'].flatMap(path => [path, '/rattle' + path])) {
+for (const path of ['/', '/roadmap/', '/eips/', '/pq-roadmap/'].flatMap(path => [path, '/rattle' + path, '/blood' + path])) {
   assert.ok(agentLinks.includes(new URL(path, SITE_URL).href), `Missing ${path} in llms.txt`);
 }
 assert.ok(agentLinks.includes(GITHUB_URL));
@@ -78,13 +85,15 @@ assert.equal(project.codeRepository, GITHUB_URL);
 console.log('Crawler discovery, canonical page URLs, agent index and project structured data verified.');
 
 const rattle = readFileSync(new URL('../out/rattle/index.html', import.meta.url), 'utf8');
+const blood = readFileSync(new URL('../out/blood/index.html', import.meta.url), 'utf8');
 const directory = rattle.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
 assert.ok(directory);
-for (const [view, html, name] of [['go', home, 'Go'], ['rattle', rattle, 'Rattle']]) {
+for (const [view, html, name] of [['go', home, 'Go'], ['rattle', rattle, 'Rattle'], ['blood', blood, 'Blood']]) {
   const full = 'ETH2030 ' + name;
   assert.ok(html.includes('>' + full + '</h1>') && html.includes(introductions[view]));
-  assert.match(html, /not production-ready/);
-  assert.ok(html.includes('aria-current="true" href="' + (view === 'go' ? '/' : '/rattle/') + '">' + name));
+  if (view === 'blood') assert.ok(html.includes(bloodWarning));
+  else assert.match(html, /not production-ready/);
+  assert.ok(html.includes('aria-current="true" href="' + overview(view) + '">' + name));
   for (const attr of ['property="og:', 'name="twitter:']) {
     assert.ok(html.includes(attr + 'title" content="' + full));
     assert.ok(html.includes(attr + 'image" content="' + SITE_URL + 'og-' + view + '.png"'));
@@ -110,6 +119,33 @@ for (const report of evidence) {
   assert.ok(directory.includes(`id="${report.id}"`));
   assert.ok(directory.includes(`href="${report.source}"`));
 }
+const bloodMain = blood.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+const bloodSchema = JSON.parse(bloodMain.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1]);
+assert.deepEqual(bloodSchema.hasPart.map(p => p.codeRepository), bloodProjects.map(p => p.repo));
+assert.ok(bloodMain.split('id="getting-started"')[1].includes(bloodWarning));
+for (const p of bloodProjects) {
+  assert.ok(bloodMain.includes(`id="${p.id}"`));
+  for (const url of [p.repo, p.build, p.capabilities, p.limitations, p.docs, p.tests, p.license, p.issues])
+    assert.ok(bloodMain.includes(`href="${url}"`), url);
+}
+for (const r of bloodEvidence) {
+  const report = bloodMain.split(`id="${r.id}"`)[1].split('</article>')[0];
+  assert.ok(report.includes(r.source) && report.includes(r.result) && report.includes(r.limit), r.id);
+}
+for (const [index, entry] of bloodCatalogue.entries.entries()) {
+  for (const id of [entry.id, entry.legacyId].filter(Boolean)) {
+    const html = readFileSync(new URL(`../out/blood/eips/${id}/index.html`, import.meta.url), 'utf8');
+    assert.ok(html.includes(`rel="canonical" href="${SITE_URL}blood/eips/${entry.id}/"`), id);
+    const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+    assert.ok(main.includes('id="blood-evidence"') && main.includes(entry.specUrl), id);
+    for (const ref of entry.records) assert.ok(main.includes(source(ref.project, ref.path)), ref.path);
+    assert.equal(main.includes('No published evidence yet'), !entry.sample, id);
+    for (const [rel, neighbor] of [['prev', bloodCatalogue.entries[index - 1]], ['next', bloodCatalogue.entries[index + 1]]]) {
+      const link = main.match(new RegExp(`<a [^>]*rel="${rel}"[^>]*>`))?.[0];
+      assert.equal(link?.match(/href="([^"]+)"/)?.[1], neighbor && `/blood/eips/${neighbor.id}/`, id);
+    }
+  }
+}
 // Validate static links across the whole export, including legacy detail pages.
 const output = new URL('../out/', import.meta.url);
 const anchors = new Map();
@@ -121,6 +157,14 @@ for (const file of readdirSync(output, { recursive: true })) {
   const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
   assert.equal(ids.length, new Set(ids).size, 'Duplicate IDs on ' + path);
   anchors.set(path, new Set(ids));
+  if (path.startsWith('/blood/')) {
+    const main = markup.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+    assert.doesNotMatch(main, /ETH2030 Go status|Spec completeness|Rattle evidence|evm-rattle|leanVM-rattle|Go code snapshot|id="rattle-evidence"/, path);
+    if (path === '/blood/eips/') {
+      const rows = [...main.matchAll(/href="(\/blood\/eips\/[^/"]+\/)"/g)].map(m => m[1]);
+      assert.deepEqual(rows, bloodCatalogue.entries.map(e => path + e.id + '/'));
+    }
+  }
   if (path === '/eips/' || path === '/rattle/eips/') {
     const main = markup.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
     const rows = [...main.matchAll(/href="((?:\/rattle)?\/eips\/[^/"]+\/)"/g)].map(m => m[1]);
@@ -139,7 +183,7 @@ for (const [path, href] of internalLinks) {
   const targets = anchors.get(url.pathname);
   assert.ok(targets && (!url.hash || targets.has(url.hash.slice(1))), `Broken internal link ${href} on ${path}`);
 }
-console.log('Both overviews, social cards, directory links, evidence and anchors verified.');
+console.log('All three overviews, social cards, directory links, evidence and anchors verified.');
 
 const bounded = readRecord('docs/reviews/diagnostic-threshold-20261123/COMPLETED_RUN.json');
 const stopped = readRecord('docs/reviews/diagnostic-threshold-20261123/STOPPED_EXECUTION_BINDING.json');
@@ -852,7 +896,7 @@ function checkFooter(html, page) {
   const altLayer = footer.match(/<a\b[^>]*href="https:\/\/altlayer\.io\/"[^>]*>(.*?)<\/a>/s)?.[1];
   assert.ok(altLayer?.includes('src="/altlayer.svg"') && altLayer.includes('alt="AltLayer"'),
     'The AltLayer logo must link to the official site on ' + page);
-  for (const href of ['/terms/', '/privacy/'].map(path => page.includes('/out/rattle/') ? '/rattle' + path : path)) {
+  for (const href of ['/terms/', '/privacy/'].map(path => overview(currentView(new URL(page.split('/out/')[1], SITE_URL))) + path.slice(1))) {
     assert.ok(footer.includes('href="' + href + '"'), 'Missing footer link ' + href + ' on ' + page);
   }
   assert.ok(!footer.includes('href="#top"'), 'Back to top must be outside the footer on ' + page);

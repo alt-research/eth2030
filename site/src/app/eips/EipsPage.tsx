@@ -1,3 +1,4 @@
+import type { Implementation } from '@/data/projects';
 import { rattleEips } from '@/data/rattleCatalogue';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
@@ -41,13 +42,15 @@ function Sources() {
   );
 }
 
-export default function EipsPage({ rattle }: { rattle: boolean }) {
+export default function EipsPage({ view }: { view: Implementation }) {
   return (
     <main className={`wrap ${styles.tracker}`}>
       <header className={styles.banner}>
         <div>
           <p className="mono">
-            {rattle ? (
+            {view === 'blood' ? (
+              <>Blood source review</>
+            ) : view === 'rattle' ? (
               <>{rattleEips.length} EIPs</>
             ) : (
               <>
@@ -62,8 +65,8 @@ export default function EipsPage({ rattle }: { rattle: boolean }) {
         </div>
         <IndexArt />
       </header>
-      <EipTracker sources={rattle ? null : <Sources />}>
-        {!rattle && (
+      <EipTracker sources={view !== 'go' ? null : <Sources />}>
+        {view === 'go' && (
           <section className={styles.stars}>
             <h2>North stars</h2>
             {NORTH_STARS.map(({ name, desc }) => (

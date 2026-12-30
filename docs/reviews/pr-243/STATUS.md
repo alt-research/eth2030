@@ -1,6 +1,6 @@
 # ETH2030 Blood website review
 
-Reviewed on 30 December 2026 for [issue 242](https://github.com/alt-research/eth2030/issues/242). The branch starts at `232252ac`, the merge of [PR 241](https://github.com/alt-research/eth2030/pull/241). The change covers the website only.
+Reviewed [PR 243](https://github.com/alt-research/eth2030/pull/243) on 30 December 2026 for [issue 242](https://github.com/alt-research/eth2030/issues/242). The branch starts at `232252ac`, the merge of [PR 241](https://github.com/alt-research/eth2030/pull/241). The change covers the website only.
 
 ## Scope
 

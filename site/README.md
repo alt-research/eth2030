@@ -33,7 +33,7 @@ Treat the catalogue as a reviewed snapshot. A code path can cover part of a prop
 
 ## Maintain Blood
 
-The [Blood review](../docs/reviews/242-blood-site/STATUS.md) covers selected code paths in two clients. The inventory can grow independently of Go and Rattle.
+The [Blood review](../docs/reviews/pr-243/STATUS.md) covers selected code paths in two clients. The inventory can grow independently of Go and Rattle.
 
 1. Update `bloodProjects` in [projects.ts](src/data/projects.ts) for aliases, supported features, limitations, requirements, build commands, repository URLs and revision pins. Check commands against each README. Keep both card anchors stable. Use current project links for getting started and immutable links for results.
 2. Check each number against its proposal and the relevant consensus spec. Add one scoped client reference in [bloodCatalogue.ts](src/data/bloodCatalogue.ts) for each reviewed path. Shared titles and upgrade groups live in [catalogue.ts](src/lib/catalogue.ts). Verify the file and line references whenever a revision changes.

@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bloodCatalogue, bloodRecords } from '../src/data/bloodCatalogue.ts';
+import { bloodSamples, executionRun, consensusRun } from '../src/data/bloodRuns.ts';
+import { trackerRoutes, trackers } from '../src/lib/trackers.ts';
 import { bloodEvidence } from '../src/data/bloodEvidence.ts';
 import { getEntry } from '../src/data/eips.ts';
 import { bloodProjects, owner, source, views } from '../src/data/projects.ts';
 import { protocolDescriptions } from '../src/data/protocolDescriptions.ts';
 import { allEntries } from '../src/lib/filterEntries.ts';
-import { currentView, home, routePath, siteUrl, switchHref, viewHref } from '../src/lib/implementation.ts';
+import { currentView, home, routePath, siteUrl, switchHref, trackerSwitch, viewHref } from '../src/lib/implementation.ts';
 import { destinations, searchResults } from '../src/lib/search.ts';
 
 test('Blood has a separate route prefix and preserves equivalent links and filters', () => {
   assert.deepEqual(views, ['go', 'rattle', 'blood']);
   assert.equal(currentView(siteUrl('/bloodhound/')), 'go');
-  for (const path of ['/roadmap/#fork-i', '/pq-roadmap/#signatures', '/eips/?q=8282&layer=cross#fork-glamsterdam', '/eips/eip-8483/#overview', '/terms/', '/privacy/']) {
+  for (const path of ['/#top', '/roadmap/#top', '/roadmap/#fork-i', '/pq-roadmap/#signatures', '/eips/?q=8282&layer=cross#fork-glamsterdam', '/eips/eip-8483/#overview', '/terms/', '/privacy/']) {
     for (const view of ['go', 'rattle']) {
       const start = routePath(path, view);
       const target = switchHref(siteUrl(start), 'blood');
@@ -105,9 +107,11 @@ test('Blood entries stay scoped to reviewed paths and directly attributable test
   assert.deepEqual(find('eip-8282').projects, ['eth-blood', 'eth-cl-blood']);
   assert.equal(find('eip-8282').layer, 'cross');
   assert.equal(find('eip-8141').layer, 'CL');
+  assert.equal(find('eip-8141').title, 'Frame Transaction');
+  assert.equal(find('eip-8483').title, 'Post-Quantum Material Registration');
   assert.equal(find('feature-pq-registrations').number, 8483);
   assert.equal(find('eip-7997'), undefined);
-  assert.deepEqual(entries.filter(e => e.sample).map(e => [e.number, e.sample.count]), [[3076, 38], [4881, 512]]);
+  assert.deepEqual(entries.flatMap(e => e.samples.map(s => [e.number, s.count])), [[3076, 38], [4881, 512]]);
   for (const e of entries) {
     assert.ok(getEntry(e.id) || protocolDescriptions[e.number], e.id);
     for (const r of e.records) {
@@ -115,11 +119,68 @@ test('Blood entries stay scoped to reviewed paths and directly attributable test
       assert.match(r.path, /\.blood(#L\d+(-L\d+)?)?$/);
       assert.ok(r.scope && e.projects.includes(r.project));
     }
-    if (e.sample) assert.deepEqual(e.projects, ['eth-cl-blood']);
+    for (const sample of e.samples) {
+      assert.ok(e.projects.includes(sample.run.project));
+      assert.equal(sample.number, e.number);
+    }
   }
   const rows = options => filter({ ...allEntries, ...options }).flatMap(g => g.entries);
   assert.equal(rows({ project: 'eth-blood' }).length, 13);
   assert.equal(rows({ project: 'eth-cl-blood' }).length, 10);
+  assert.deepEqual(rows({ query: 'frame transactions' }), [find('eip-8141')]);
   assert.deepEqual(rows({ query: '#8282' }), [find('eip-8282')]);
   assert.deepEqual(rows({ project: 'eth-rattle' }), []);
+});
+
+test('filters follow exact proposal numbers across different implementation groups', () => {
+  const groups = { go: 'longer', rattle: 'hegota', blood: 'infra' };
+  for (const [from, group] of Object.entries(groups)) {
+    for (const [to, target] of Object.entries(groups)) {
+      const start = siteUrl(home(from) + 'eips/?q=EIP-7805#fork-' + group);
+      assert.equal(trackerSwitch(start, to, trackerRoutes), home(to) + 'eips/?q=EIP-7805#fork-' + target);
+    }
+    const ids = Object.values(trackerRoutes[from]).flat();
+    assert.equal(ids.length, new Set(ids).size);
+    for (const e of trackers[from]) {
+      assert.ok(ids.includes(e.id));
+      if (e.legacyId) assert.ok(ids.includes(e.legacyId));
+    }
+  }
+  const { find } = bloodCatalogue;
+  assert.match(find('eip-7805').records[0].scope, /V5 without lists by default/);
+  assert.deepEqual(trackerRoutes.blood.hegota.filter(id => id.startsWith('eip-')), ['eip-8141', 'eip-8483']);
+  const missing = trackerSwitch(siteUrl('/eips/#fork-j'), 'blood', trackerRoutes);
+  assert.equal(siteUrl(missing).hash, '#no-equivalent');
+});
+
+test('published totals count fixtures once and include only the reported suites', () => {
+  for (const [run, expected] of [[executionRun, 71135], [consensusRun, 97952]]) {
+    const report = bloodEvidence.find(r => r.kind === 'Tested' && r.project === run.project);
+    assert.equal(report.sample, expected);
+    assert.equal(report.source, run.source);
+    assert.ok(report.result.includes(expected.toLocaleString('en-US')));
+    assert.ok(report.environment.includes(run.date));
+    assert.equal(report.version, run.version);
+  }
+  assert.equal(bloodSamples.length, bloodCatalogue.entries.flatMap(e => e.samples).length);
+  for (const record of bloodEvidence) {
+    assert.ok(record.source.startsWith(owner(record.project).repo + '/blob/' + record.revision + '/'));
+    if (record.visibility === 'Public') assert.match(record.date, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  const hoodi = bloodEvidence.find(r => r.id === 'consensus-hoodi');
+  assert.match(hoodi.environment, /without validators or an execution client/);
+  assert.match(hoodi.source, /DESIGN.md\?plain=1#L468-L480$/);
+  const orbit = bloodEvidence.find(r => r.id === 'consensus-orbit');
+  assert.match(orbit.source, /#with-an-execution-client-from-the-first-slot-on$/);
+  assert.equal(orbit.date, '2026-12-28');
+});
+
+test('global EIP search keeps applicable tracker filters and drops conflicting ones', () => {
+  const items = [{
+    kind: 'EIP', title: 'EIP-4881: Deposit Contract Snapshot Interface', view: 'blood',
+    layer: 'CL', projects: ['eth-cl-blood'], sub: 'eth-cl-blood', href: '/eips/eip-4881/',
+  }];
+  const hit = params => searchResults(items, '4881', siteUrl('/blood/eips/?' + params))[0].href;
+  assert.equal(hit('q=7805&layer=EL&project=eth-blood'), '/blood/eips/eip-4881/');
+  assert.equal(hit('q=4881&layer=CL&project=eth-cl-blood'), '/blood/eips/eip-4881/?q=4881&layer=CL&project=eth-cl-blood');
 });

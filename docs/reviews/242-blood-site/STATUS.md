@@ -22,10 +22,33 @@ Protocol references include the repository's [EIP snapshot](https://github.com/e
 ## Local verification
 
 - Checked both build command sequences, repository paths, Markdown sections and source references against the pinned project snapshots. Upstream test and network results are attributed to their publishers. This review did not build the clients or repeat those runs.
-- Ran the [site checks](../../../site/README.md#local-checks) with Node 22. All 54 unit tests passed. The Go tracker verifier checked 454 paths across 159 entries.
-- The production build generated 429 static pages. Export checks passed with 323 canonical sitemap URLs, including 28 Blood URLs.
+- Ran the [site checks](../../../site/README.md#local-checks) with Node 22. All 57 unit tests passed. The Go tracker verifier checked 454 paths across 159 entries.
+- The build generated 432 static outputs including three search indexes. Export checks passed with 323 canonical sitemap URLs, including 28 Blood URLs.
 - Requested all 163 former Rattle detail and alias URLs from the production export over HTTP. All returned 200, including 67 live pages and 96 compatibility redirects. An unknown slug returned 404.
 - Chrome checks passed with scripts enabled, delayed and disabled. Covered keyboard navigation, active labels, search, project filters, reload, history, legacy redirects and fragment placement. Tested both themes at widths of 320, 390, 640, 768, 1024 and 1280 pixels.
+
+## Follow-up review of `8fab87b4`
+
+### Data and navigation
+
+- **P1** The original grouping placed EIP-7805 alongside the scheduled Hegotá entries. The [default request](https://github.com/alt-research/eth-cl-blood/blob/b070fb3ce1a4274a7df8f72129d38812179e74ad/pkg/engine/calls.blood#L44-L56) selects V5 without inclusion lists in Heze and Izar. The [V6 helper](https://github.com/alt-research/eth-cl-blood/blob/b070fb3ce1a4274a7df8f72129d38812179e74ad/pkg/engine/calls.blood#L93-L107) accepts a list. Blood now lists this under Client interfaces with an explicit qualification. The detail label identifies the layer of the reviewed code.
+- **P1** A test count attached to an EIP could mark a second client as tested if its source was added later. Each result now carries its client, revision, suite and runner. The [source verifier](../../../site/scripts/verify-blood.mjs) checked 46 source links and both command sequences against the archives above. It independently summed 71,135 Amsterdam cases and 97,952 consensus and library cases. It checked 38 interchange and 512 deposit tree cases against their library rows. All 22 proposal titles were compared with their EIP documents, including [EIP-8141](https://eips.ethereum.org/EIPS/eip-8141) and [EIP-8483](https://eips.ethereum.org/EIPS/eip-8483).
+- **P2** Exact-number filters could preserve an empty section after switching views. The selector now looks up the target group. A search for EIP-7805 moves between longer-term research in Go, the Rattle Hegotá group and Blood client interfaces. Global search drops filters incompatible with the selected entry. Tests also cover the shared top anchor, failed index loads and retries.
+
+### UI and performance
+
+The site keeps its existing typography, two palettes and protocol artwork. The main visual issues involved alignment, fallback notices and long shell commands. The table records a manual assessment of the reviewed pages.
+
+| Dimension | Before | After | Finding and resolution |
+| --- | ---: | ---: | --- |
+| Accessibility | 2/4 | 3/4 | P2. Corrected the status element and landmarks for fallback messages, terms and the back-to-top link. Repeated Hoodi links now identify their client. |
+| Performance | 2/4 | 4/4 | P2. The shared header serialized every implementation's EIP search results. The Blood tracker HTML dropped from 158,464 to 61,922 bytes before compression. Its separate 6,330-byte index loads on first search. |
+| Responsive layout | 2/4 | 4/4 | P2. Fixed a broken heading at 900 px, uneven client rows and build commands split inside flags. Added Chrome alignment checks around tablet breakpoints. |
+| Themes | 4/4 | 4/4 | Selected implementation, links and warnings remain visible in both themes. |
+| Visual consistency | 3/4 | 4/4 | P3. The paired builds now share a single warning on wide screens. Stacked builds each keep the warning alongside their own commands. |
+| Total | 13/20 | 19/20 | The review found no remaining release blocker in the tested flows. |
+
+Chrome 159 and axe-core 4.10.3 checked the 28 canonical Blood pages plus five navigation and interaction states in two theme and viewport combinations. All 66 scans passed the enabled WCAG A, AA and best-practice rules. This is an automated check with separate keyboard tests. A screen reader user study was outside the review.
 
 ## Screenshots
 
@@ -33,3 +56,5 @@ Protocol references include the repository's [EIP snapshot](https://github.com/e
 | --- | --- | --- |
 | Selector and client overview | [Dark](previews/overview-desktop-dark.png) | [Light](previews/overview-mobile-light.png) |
 | EIP-8282 evidence | [Light](previews/evidence-desktop-light.png) | [Dark](previews/evidence-mobile-dark.png) |
+
+Tablet checks include the [aligned builds at 810 px](previews/tablet-build.png) and [roadmap heading at 900 px](previews/tablet-roadmap.png).

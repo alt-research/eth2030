@@ -213,10 +213,10 @@ export default function TermsPage({ view }: { view: Implementation }) {
   return (
     <Policy
       title="Terms of Service"
-      notice={view !== 'go' && (<aside className="mb-6">
+      notice={view !== 'go' && (<div className="mb-6">
         {view === 'blood' && <p>These website terms describe the original Go project. Each Blood client publishes its own software license.</p>}
         Looking for the license of a {viewLabel[view]} project? <a href={`/${view}/#repositories`}>Check each repository’s license</a>.
-      </aside>)}
+      </div>)}
       updated="November 12, 2026"
       sections={sections}
       related={{ href: '/privacy/', title: 'Privacy Policy' }}

@@ -33,7 +33,7 @@ function Clients() {
         <a href="/blood/roadmap/">Roadmap <LinkArrow direction="right" /></a>
         <a href="/blood/eips/">Browse EIPs <LinkArrow direction="right" /></a>
       </header>
-      <div className={s.pair}>
+      <div className={`${s.pair} ${s.clients}`}>
         {bloodProjects.map(p => (
           <article id={p.id} key={p.id}>
             <h3>
@@ -49,7 +49,9 @@ function Clients() {
               <a href={'#build-' + p.id}>Build <LinkArrow direction="down" /></a>
               <a href={p.capabilities}>Capabilities <LinkArrow /></a>
               <a href={p.limitations}>Limits <LinkArrow /></a>
-              <a href={'#' + bloodEvidence.find(r => r.project === p.id)!.id}>Evidence <LinkArrow direction="down" /></a>
+              <a href={'#' + (bloodEvidence.find(r => r.project === p.id)?.id ?? 'evidence')}>
+                Evidence <LinkArrow direction="down" />
+              </a>
             </nav>
           </article>
         ))}
@@ -75,9 +77,13 @@ function Evidence() {
               <a href={p.href}>{p.id}</a>
             </div>
             <div>
-              <h3><a href={'#' + r.id}>{r.kind === 'Tested' ? r.property : r.network}</a></h3>
+              <h3>
+                <a href={'#' + r.id} aria-label={`${r.kind === 'Tested' ? r.property : r.network} report for ${p.id}`}>
+                  {r.kind === 'Tested' ? r.property : r.network}
+                </a>
+              </h3>
               <p>{r.result}</p>
-              <a href={r.source}>Report at {r.source.split('/blob/')[1].slice(0, 8)} <LinkArrow /></a>
+              <a href={r.source}>Report at {r.revision.slice(0, 8)} <LinkArrow /></a>
               {r.more?.map(([label, url]) => <a key={url} href={url}>{label} <LinkArrow /></a>)}
             </div>
             <div>
@@ -96,13 +102,13 @@ function Build() {
     <section id="getting-started" className={s.section}>
       <header><h2 className="display">Build from source</h2></header>
       <p className={s.warning}>{bloodWarning}</p>
-      <div className={s.pair}>
+      <div className={`${s.pair} ${s.builds}`}>
         {bloodProjects.map(p => (
           <article id={'build-' + p.id} key={p.id}>
-            <h3><a href={p.build}>{p.id} <LinkArrow /></a></h3>
+            <h3><a href={p.build}>Build {p.id} <LinkArrow /></a></h3>
             <p>{p.requirements}</p>
             <p className={s.caution}>{bloodWarning}</p>
-            <TerminalBlock commands={[{ comment: 'From the root of ' + p.id, command: p.commands.join('\n') }]} />
+            <TerminalBlock commands={[{ comment: 'Run in ' + p.id, command: p.commands.join('\n') }]} />
           </article>
         ))}
       </div>

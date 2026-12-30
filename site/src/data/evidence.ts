@@ -1,4 +1,4 @@
-import { owner, source, type BloodProjectId, type ProjectId } from './projects.ts';
+import { owner, source, type ProjectId } from './projects.ts';
 
 export const reviewed = '2026-12-28';
 const consensusReport = 'a7f6f1d4e8159473aedf0be1b13d54f4222db1f8';
@@ -21,12 +21,11 @@ type Claim<P> = {
   more?: [label: string, url: string][];
 };
 
-export type Evidence<P extends ProjectId | BloodProjectId = ProjectId> = Claim<P> &
+export type Evidence<P = ProjectId, RunDate extends string | null = string> = Claim<P> &
   (
     | { kind: 'Proved'; assumptions: string }
     | { kind: 'Tested'; sample: number; unit: string }
-    | ({ kind: 'Observed on a devnet'; visibility: 'Public' | 'Private'; network: string } &
-        (P extends BloodProjectId ? { date?: string } : { date: string }))
+    | { kind: 'Observed on a devnet'; visibility: 'Public' | 'Private'; network: string; date: RunDate }
     | { kind: 'Planned'; decision: string }
   );
 

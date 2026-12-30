@@ -4,6 +4,8 @@ Next.js exports separate static pages for ETH2030 Go, Rattle and Blood. Go uses 
 
 The selector follows the URL. With JavaScript enabled it carries filters and equivalent sections between implementations. For example, switching from `/rattle/#eth-cl-rattle` to Blood opens `/blood/#eth-cl-blood`. Switching to or from Blood without a matching page or section opens the target overview with an explanation. The `from` parameter retains the original local link for the return trip.
 
+The [tracker registry](src/lib/trackers.ts) supplies canonical IDs and aliases to navigation and the sitemap. The [search export](src/app/search/[index]/route.ts) generates one static JSON index per implementation. The first search on a page loads only the active index. If the file is unavailable, page and project search still work. Reopening the dialog retries the index. Publish the entire `out/` directory, including `out/search/`.
+
 ### Legacy link redirects
 
 The static export includes a small inline redirect by default. For example, `/eips/?impl=rattle&q=8141#fork-hegota` opens `/rattle/eips/?q=8141#fork-hegota`. A single `impl=go` on a former shared path is removed. Other query parameters and fragments survive when the target exists. A Go-only detail with `impl=rattle` opens the Rattle tracker and drops the detail fragment. The redirect uses `location.replace` to avoid adding an extra history entry. It ignores homepages, explicit Rattle and Blood paths, unknown values and repeated implementation parameters.
@@ -35,8 +37,14 @@ The [Blood review](../docs/reviews/242-blood-site/STATUS.md) covers selected cod
 
 1. Update `bloodProjects` in [projects.ts](src/data/projects.ts) for aliases, supported features, limitations, requirements, build commands, repository URLs and revision pins. Check commands against each README. Keep both card anchors stable. Use current project links for getting started and immutable links for results.
 2. Check each number against its proposal and the relevant consensus spec. Add one scoped client reference in [bloodCatalogue.ts](src/data/bloodCatalogue.ts) for each reviewed path. Shared titles and upgrade groups live in [catalogue.ts](src/lib/catalogue.ts). Verify the file and line references whenever a revision changes.
-3. Keep tests, private rehearsals and public observations separate in [bloodEvidence.ts](src/data/bloodEvidence.ts). Record the run date when available, the report revision, environment, client pairing and limits. Pass an explicit revision to `source` to retain an older report after a pin changes. Only add an EIP sample when a report and runner identify the same test suite. Leave individual counts unknown for fork-wide results.
+3. Keep tests, private rehearsals and public observations separate in [bloodEvidence.ts](src/data/bloodEvidence.ts). Record the run date when available, the report revision, environment, client pairing and limits. Maintain case counts, run dates, revisions and runners in [bloodRuns.ts](src/data/bloodRuns.ts). Pass an explicit revision to `bloodReport` to retain an older report after a pin changes. Each sample belongs to a specific run and EIP. Only add one when the report and runner identify the same test suite. Leave individual counts unknown for fork-wide results.
 4. Review the [Blood roadmap](src/app/blood/roadmap/page.tsx) and [PQ notes](src/app/pq-roadmap/PQRoadmapPage.tsx) alongside those records. Update [Blood tests](tests/blood.test.mjs) and run the local checks below. The website does not fetch upstream data during the build.
+
+When refreshing the Blood records, run the optional source check from `site/` with the paths to both client repositories. The script reads committed files at the pinned revisions using Git. It also accepts directories extracted from those exact archives when all reports share the project pin. Check out or download the revisions first. The script checks links, line bounds, README commands and fixture counts. Review the meaning of each cited code path and the limits of each network experiment separately.
+
+```sh
+node --experimental-strip-types scripts/verify-blood.mjs ../../eth-blood ../../eth-cl-blood
+```
 
 ## Maintain Rattle
 

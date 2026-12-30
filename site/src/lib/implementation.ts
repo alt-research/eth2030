@@ -1,4 +1,6 @@
 import { views, type Implementation } from '../data/projects.ts';
+import { normalizeQuery } from './filterEntries.ts';
+import type { TrackerRoutes } from './trackers';
 
 const base = 'https://eth2030.com';
 export const home = (view: Implementation) => (view === 'go' ? '/' : `/${view}/`);
@@ -36,7 +38,7 @@ function returnHref(current: URL, view: Implementation) {
 
 // Go and Rattle have legacy report links. Blood has its own report sections.
 function bloodSection(path: string, hash: string, view: Implementation) {
-  if (!hash || hash === '#footer') return hash;
+  if (!hash || hash === '#footer' || hash === '#top') return hash;
   if (path === '/') {
     if (hash === '#getting-started') return hash;
     if (view === 'go') return;
@@ -77,6 +79,40 @@ export function switchHref(current: URL, view: Implementation, available = true)
   if (!available || !paired.test(path)) return home(view);
   url.pathname = routePath(url.pathname, view);
   return relative(url);
+}
+
+export function trackerGroup(routes: TrackerRoutes[Implementation], slug: string) {
+  if (slug) return Object.keys(routes).find(group => routes[group].includes(slug));
+}
+
+export function trackerSwitch(current: URL, view: Implementation, routes: TrackerRoutes) {
+  const active = currentView(current);
+  const path = unprefixed(current.pathname);
+  if (view === active) return switchHref(current, view);
+  const slug = path.split('/')[2];
+  if (slug && !trackerGroup(routes[view], slug)) {
+    if (active !== 'blood' && view !== 'blood') return home(view) + 'eips/';
+    return switchHref(current, view, false);
+  }
+
+  if (!slug && current.hash.startsWith('#fork-')) {
+    const group = current.hash.slice(6);
+    // An exact EIP filter identifies the intended result more precisely than
+    // the source catalogue's group. For example, the three views group 7805 differently.
+    const term = normalizeQuery(current.searchParams.get('q') ?? '');
+    const id = /^\d+$/.test(term) ? 'eip-' + term : term;
+    if (trackerGroup(routes[active], id) === group) {
+      const target = trackerGroup(routes[view], id);
+      if (target) {
+        const url = new URL(current);
+        url.hash = 'fork-' + target;
+        return switchHref(url, view);
+      }
+    }
+    if ((active === 'blood' || view === 'blood') && !Object.hasOwn(routes[view], group))
+      return switchHref(current, view, false);
+  }
+  return switchHref(current, view);
 }
 
 export function viewHref(href: string, current: URL, view = currentView(current)) {

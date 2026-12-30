@@ -131,7 +131,7 @@ export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry 
           </div>
         )}
         <div>
-          <span>Layer</span>
+          <span>{byProject && entry.view === 'blood' ? 'Reviewed layer' : 'Layer'}</span>
           <b>
             {layers[layer]} {layer !== 'cross' && <small>{layer}</small>}
           </b>

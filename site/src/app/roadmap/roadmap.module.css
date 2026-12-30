@@ -40,6 +40,7 @@
 .heading { justify-content:space-between; margin-bottom:1.05rem }
 .heading a { min-height:2.75rem; gap:.65rem }
 .heading a:hover { color:var(--result) }
+.heading h2 { flex-shrink:0; max-width:100% }
 .heading p { color:var(--fg-2); font-size:.93rem; text-wrap:pretty }
 .scope { border-top:1px solid var(--line-2) }
 .scope summary { font-size:.9rem; padding-block:1rem; color:var(--fg-2) }

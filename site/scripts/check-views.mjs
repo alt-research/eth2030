@@ -377,7 +377,9 @@ try {
     await page.locator('#' + project.id + ' a[href^="#build-"]').click();
     await aligned('build-' + project.id);
     const build = page.locator('#build-' + project.id);
-    assert.match(await build.innerText(), /unaudited/);
+    const notice = page.locator('#getting-started > p:visible');
+    assert.match(await notice.innerText(), /unaudited/);
+    assert.ok((await notice.boundingBox()).y >= (await page.locator('.site-bar').boundingBox()).height);
     assert.equal(await build.locator('code').textContent(), project.commands.join('\n'));
   }
   for (const report of bloodEvidence) {
@@ -446,6 +448,52 @@ try {
   await ready('blood');
   await aligned('eth-cl-blood');
 
+  // The EIP index is local to the active view. Pages and projects must still
+  // work during a failed index load, and reopening search retries once.
+  const requests = [];
+  await page.route('**/search/*.json', async route => {
+    requests.push(new URL(route.request().url()).pathname);
+    if (requests.length === 1) await route.abort();
+    else await route.continue();
+  });
+  await visit('/blood/eips/?q=7805#fork-infra', 'blood');
+  assert.deepEqual(requests, []);
+  await page.locator('.search-btn').click();
+  await page.waitForSelector('dialog [role=status]');
+  await input.fill('eth-blood');
+  assert.equal(await page.locator('#sr-0').getAttribute('href'), '/blood/#eth-blood');
+  await page.keyboard.press('Escape');
+  await page.locator('.search-btn').click();
+  await input.fill('4881');
+  assert.equal(await page.locator('#sr-0').getAttribute('href'), '/blood/eips/eip-4881/');
+  await page.keyboard.press('Escape');
+  await page.locator('.search-btn').click();
+  await input.fill('8282');
+  assert.match(await page.locator('#sr-0').innerText(), /eth-blood and eth-cl-blood/);
+  assert.deepEqual(requests, ['/search/blood.json', '/search/blood.json']);
+  await page.keyboard.press('Escape');
+  await page.unroute('**/search/*.json');
+  for (const [view, group] of [['go', 'longer'], ['rattle', 'hegota'], ['blood', 'infra']]) {
+    await link(viewLabel[view]).click();
+    await ready(view);
+    assert.equal(page.url(), origin + home(view) + 'eips/?q=7805#fork-' + group);
+    await aligned('fork-' + group, true);
+  }
+
+  // Keep the two columns aligned around tablet breakpoints and when the
+  // requirements or client limitations wrap across a different number of lines.
+  for (const width of [761, 810, 900, 961, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await visit('/blood/#build-eth-cl-blood', 'blood');
+    for (const selector of ['#projects p', '#projects dl > div:last-child', '#projects nav', '.terminal code']) {
+      const [a, b] = await page.locator(selector).evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().y));
+      assert.ok(Math.abs(a - b) <= 1, selector + ' misaligned at ' + width);
+    }
+    await visit('/blood/roadmap/', 'blood');
+    assert.ok(await page.locator('#upgrades-heading').evaluate(el =>
+      el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1), 'Wrapped heading at ' + width);
+  }
+
   // A project list can occupy one to three lines. Compare siblings on the same grid row.
   await visit('/rattle/roadmap/');
   for (const width of [320, 390, 600, 601, 768, 901, 1079, 1080, 1131, 1280]) {
@@ -488,6 +536,7 @@ try {
         ['/', 'go', 'go'],
         ['/blood/', 'blood', 'blood'],
         ['/blood/#eth-cl-blood', 'blood', 'blood-consensus'],
+        ['/blood/#build-eth-cl-blood', 'blood', 'blood-build'],
         ['/blood/roadmap/#fork-i', 'blood', 'blood-izar'],
         ['/blood/eips/#fork-hegota', 'blood', 'blood-tracker'],
         ['/blood/eips/eip-8282/#blood-evidence', 'blood', 'blood-evidence'],
@@ -505,6 +554,13 @@ try {
           const cards = await page.locator('#projects article').evaluateAll(items => items.map(item => item.offsetTop));
           assert.equal(cards.length, 2);
           assert.equal(cards[0] === cards[1], width > 760);
+        }
+        if (name === 'blood-build') {
+          const build = page.locator('#build-eth-cl-blood');
+          const warning = width > 760 ? page.locator('#getting-started > p') : build.getByText(/unaudited/);
+          assert.equal(await warning.isVisible(), true);
+          assert.match(await warning.innerText(), /production validators/);
+          assert.equal(await build.locator('code').innerText(), bloodProjects.find(p => p.layer === 'CL').commands.join('\n'));
         }
         if (name === 'rattle') {
           assert.equal(await page.locator('#evidence details[open]').count(), 0);

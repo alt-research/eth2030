@@ -9,7 +9,20 @@ function Command({ comment, command }: { comment: string; command: string }) {
     <div className="command">
       <div>
         <p id={description}>{comment}</p>
-        <code>{command}</code>
+        <code>
+          {command.includes('\n')
+            ? command.split('\n').map((line, i) => (
+                <span key={i}>
+                  {i > 0 && '\n'}
+                  {line.split(/(--?[a-z-]+|="?|:)/).map((token, j) => {
+                    if (token.startsWith('-')) return <span key={j} className="whitespace-nowrap">{token}</span>;
+                    if (token === ':' || token.startsWith('=')) return <span key={j}>{token}<wbr /></span>;
+                    return token;
+                  })}
+                </span>
+              ))
+            : command}
+        </code>
       </div>
       <CopyButton text={command} description={description} />
     </div>

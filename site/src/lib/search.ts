@@ -1,4 +1,4 @@
-import type { Layer } from '../data/eips';
+import type { Layer, Status } from '../data/eips';
 import { goProject, clientProjects, viewName, type Implementation } from '../data/projects.ts';
 import { normalizeQuery } from './filterEntries.ts';
 import { currentView, viewHref } from './implementation.ts';
@@ -9,8 +9,8 @@ export interface SearchItem {
   sub: string;
   layer?: Layer;
   group?: string;
-  fork?: string;
-  legacyHref?: string;
+  projects?: readonly string[];
+  status?: Status;
   href: string;
   view?: Implementation;
   keys?: string;
@@ -56,6 +56,25 @@ export const destinations: SearchItem[] = [
   ),
 ];
 
+// A global search can select an EIP outside the filtered list. Keep compatible
+// filters so the link back to the tracker can still reveal the chosen entry.
+function resultHref(item: SearchItem, url: URL, view: Implementation) {
+  const href = viewHref(item.href, url, view);
+  if (item.kind !== 'EIP' || !href.includes('?')) return href;
+  const target = new URL(href, url);
+  const params = target.searchParams;
+  const query = normalizeQuery(params.get('q') ?? '');
+  if (query && ![item.title, item.keys].some(s => s?.toLowerCase().includes(query))) params.delete('q');
+  if (item.layer && params.get('layer') !== item.layer) params.delete('layer');
+  if (item.projects && !item.projects.includes(params.get('project') ?? '')) params.delete('project');
+  if (item.status) {
+    if (params.get('status') !== item.status) params.delete('status');
+    const kind = item.href.startsWith('/eips/eip-') ? 'eip' : 'feature';
+    if (params.get('type') !== kind) params.delete('type');
+  }
+  return target.pathname + target.search + target.hash;
+}
+
 export function searchResults(items: SearchItem[], query: string, url: URL) {
   const active = currentView(url);
   const term = normalizeQuery(query);
@@ -88,7 +107,7 @@ export function searchResults(items: SearchItem[], query: string, url: URL) {
     results.push({
       ...item,
       sub,
-      href: viewHref(item.href, url, view),
+      href: resultHref(item, url, view),
       opens: cross ? viewName[view] : undefined,
       score: rank * 2 + Number(cross),
     });

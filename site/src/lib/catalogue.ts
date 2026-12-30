@@ -127,7 +127,7 @@ const metadata: Record<number, [Group['id'], string]> = {
   8045: ['glamsterdam', 'Exclude Slashed Validators from Proposing'],
   8061: ['glamsterdam', 'Increase Exit and Consolidation Churn'],
   8070: ['infra', 'Sparse blob pool'],
-  8141: ['hegota', 'Frame transactions'],
+  8141: ['hegota', 'Frame Transaction'],
   8148: ['i', 'Custom sweep threshold for validators'],
   8151: ['hegota', 'Account Code Restricted ecRecover'],
   8246: ['glamsterdam', 'Remove SELFDESTRUCT Burn'],
@@ -135,7 +135,7 @@ const metadata: Record<number, [Group['id'], string]> = {
   8282: ['glamsterdam', 'Builder Execution Requests'],
   8365: ['hegota', 'Disallow new 0x00 validators'],
   8390: ['i', 'Remove the Sync Committee'],
-  8483: ['hegota', 'Post-quantum material registration'],
+  8483: ['hegota', 'Post-Quantum Material Registration'],
   8530: ['i', 'Post-Quantum Consensus Signatures'],
   8558: ['i', 'Post-Quantum Orbit Consensus'],
   8560: ['fusaka', 'Temporarily Disable Attester Slashings'],
@@ -146,7 +146,9 @@ const metadata: Record<number, [Group['id'], string]> = {
 const dataLayer = new Set([4844, 7594, 7691, 7892, 7918, 8070]);
 
 export function proposal(number: number, execution: boolean, consensus: boolean) {
-  const [group, title] = metadata[number];
+  const info = metadata[number];
+  if (!info) throw new Error('Missing protocol metadata for EIP-' + number);
+  const [group, title] = info;
   const layer: Layer = dataLayer.has(number) ? 'DL' : consensus ? (execution ? 'cross' : 'CL') : 'EL';
   const moved = [2333, 2334, 2335].includes(number);
   return {
@@ -175,7 +177,8 @@ export function catalogue<T extends Proposal>(records: T[]) {
 
   function keywords(entry: T) {
     const fork = groups.find((fork) => fork.id === entry.group)!;
-    return [entry.id, entry.title, fork.name, fork.description, entry.legacyId, ...entry.projects].join(' ');
+    const previousTitle = entry.number === 8141 ? 'Frame transactions' : undefined;
+    return [entry.id, entry.title, previousTitle, fork.name, fork.description, entry.legacyId, ...entry.projects].join(' ');
   }
 
   function filter(filters: Filters) {

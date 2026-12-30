@@ -238,6 +238,7 @@
 
 .intro { padding:1.2rem 0; font-size:.93rem; color:var(--fg-2); text-wrap:pretty }
 .intro strong { color:var(--fg) }
+.intro a { white-space:nowrap }
 .reference { justify-self:start }
 @media(max-width:700px) {
   .reference { justify-self:end; text-align:right }

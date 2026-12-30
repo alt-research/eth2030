@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import { trackers } from '../src/lib/trackers.ts';
 import { bloodCatalogue } from '../src/data/bloodCatalogue.ts';
 import { bloodEvidence } from '../src/data/bloodEvidence.ts';
 import { currentView, home as overview } from '../src/lib/implementation.ts';
@@ -136,10 +137,16 @@ for (const [index, entry] of bloodCatalogue.entries.entries()) {
   for (const id of [entry.id, entry.legacyId].filter(Boolean)) {
     const html = readFileSync(new URL(`../out/blood/eips/${id}/index.html`, import.meta.url), 'utf8');
     assert.ok(html.includes(`rel="canonical" href="${SITE_URL}blood/eips/${entry.id}/"`), id);
-    const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+    const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)[1].replaceAll('<!-- -->', '');
     assert.ok(main.includes('id="blood-evidence"') && main.includes(entry.specUrl), id);
     for (const ref of entry.records) assert.ok(main.includes(source(ref.project, ref.path)), ref.path);
-    assert.equal(main.includes('No published evidence yet'), !entry.sample, id);
+    const missing = entry.projects.some(project => !entry.samples.some(s => s.run.project === project));
+    assert.equal(main.includes('No published evidence yet'), missing, id);
+    for (const { run, count, suite, runner } of entry.samples) {
+      assert.ok(main.includes(run.project + ' ' + run.version + ' on ' + run.date), id);
+      assert.ok(main.includes(count + ' ' + suite + ' cases passed.'), id);
+      assert.ok(main.includes(run.source) && main.includes(source(run.project, runner, run.revision)), id);
+    }
     for (const [rel, neighbor] of [['prev', bloodCatalogue.entries[index - 1]], ['next', bloodCatalogue.entries[index + 1]]]) {
       const link = main.match(new RegExp(`<a [^>]*rel="${rel}"[^>]*>`))?.[0];
       assert.equal(link?.match(/href="([^"]+)"/)?.[1], neighbor && `/blood/eips/${neighbor.id}/`, id);
@@ -914,6 +921,30 @@ function checkSeparators(text, file) {
     const sample = text.slice(Math.max(0, match.index - 35), match.index + 36);
     assert.fail(`Dot separator in ${file} near "${sample}". See Site UI copy in AGENTS.md.`);
   }
+}
+
+// Each search index contains only live canonical entries of its own view.
+for (const view of views) {
+  const file = new URL(`../out/search/${view}.json`, import.meta.url);
+  const data = readFileSync(file, 'utf8');
+  checkSeparators(data, file.pathname);
+  const rows = JSON.parse(data);
+  assert.deepEqual(rows.map(row => row.href), trackers[view].map(e => '/eips/' + e.id + '/'));
+  for (const row of rows) {
+    assert.equal(row.view, view);
+    assert.ok(row.kind === 'EIP' && row.title && row.group && row.keys && row.sub, row.href);
+    if (view === 'blood') assert.doesNotMatch(row.sub, /Rattle|ETH2030 Go|Proved/i);
+  }
+}
+
+const bloodRoadmap = readFileSync(new URL('../out/blood/roadmap/index.html', import.meta.url), 'utf8')
+  .match(/<main\b[^>]*>(.*?)<\/main>/s)[1];
+assert.doesNotMatch(bloodRoadmap, /eip-7805|inclusion lists/i);
+for (const { fork, entries } of bloodCatalogue.groups) {
+  if (fork.id === 'infra') continue;
+  const content = bloodRoadmap.split(`id="fork-${fork.id}"`)[1].split('</article>')[0];
+  const links = [...content.matchAll(/href="(\/blood\/eips\/[^/"]+\/)"/g)].map(m => m[1]);
+  assert.deepEqual([...new Set(links)].sort(), entries.map(e => '/blood/eips/' + e.id + '/').sort(), fork.id);
 }
 
 // Client-only UI such as the search dialog may be absent from the initial HTML.

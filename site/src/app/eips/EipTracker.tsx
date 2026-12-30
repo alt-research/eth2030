@@ -58,6 +58,9 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry
         <div className={styles.name}>
           <strong>{highlight(entry.title, query)}</strong>
           {entry.moved && <div className={styles.tags}>Now ERC-{entry.number}</div>}
+          {entry.view === 'blood' && entry.number === 7805 && (
+            <div className={styles.tags}>Engine API helper only. The default payload request omits inclusion lists.</div>
+          )}
           {entry.view === 'rattle' && entry.number === 7805 && (
             <div className={styles.tags}>Execution checks only. Disabled on the reviewed devnets.</div>
           )}
@@ -68,7 +71,11 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry
         <div className={styles.reference}>
           {entry.view === 'blood' ? (
             <span className={labels.labels}>
-              {entry.projects.map(id => <span key={id}>{id}<small>{entry.sample ? 'Tested' : 'Source'}</small></span>)}
+              {entry.projects.map(id => (
+                <span key={id}>
+                  {id}<small>{entry.samples.some(s => s.run.project === id) ? 'Tested' : 'Source'}</small>
+                </span>
+              ))}
             </span>
           ) : <EvidenceLabel id={entry.id} />}
         </div>
@@ -261,7 +268,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
             <strong>ETH2030 Blood</strong> lists selected source paths reviewed in{' '}
             <a className="underline" href="/blood/#eth-blood">eth-blood</a> and{' '}
             <a className="underline" href="/blood/#eth-cl-blood">eth-cl-blood</a>.
-            Open an entry for the code and the limits of the review. A source link alone does not establish conformance.
+            Layer labels describe the code reviewed for each client. A source link alone does not establish conformance.
           </p>
         </div>
       ) : view === 'rattle' ? (

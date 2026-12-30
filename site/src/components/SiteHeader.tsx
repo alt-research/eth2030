@@ -2,14 +2,41 @@
 
 import { useImplementation, ViewLink as Link } from './Implementation';
 import { searchResults, type SearchItem } from '@/lib/search';
-import { views, viewLabel } from '@/data/projects';
-import { home, switchHref, unprefixed } from '@/lib/implementation';
+import { views, viewLabel, type Implementation } from '@/data/projects';
+import type { TrackerRoutes } from '@/lib/trackers';
+import { home, switchHref, trackerGroup, trackerSwitch, unprefixed } from '@/lib/implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_MENU, resources } from '@/lib/constants';
 import { ThemeButton } from './ThemeButton';
 
-export function SiteHeader({ items }: { items: SearchItem[] }) {
+// The static export contains one cacheable file per tracker. A failed request
+// leaves project and page search usable and can be retried by reopening search.
+function useTrackerSearch(view: Implementation, open: boolean) {
+  const [index, setIndex] = useState<{ view: Implementation; items: SearchItem[] }>();
+  const [failed, setFailed] = useState(false);
+  const loaded = index?.view === view;
+  useEffect(() => {
+    if (!open || loaded) return;
+    const request = new AbortController();
+    setFailed(false);
+    fetch('/search/' + view + '.json', { signal: request.signal })
+      .then(response => {
+        if (!response.ok) throw new Error('Missing EIP index');
+        return response.json();
+      })
+      .then(items => {
+        if (!Array.isArray(items) || items.some(item => item.view !== view || item.kind !== 'EIP'))
+          throw new Error('Unexpected EIP index');
+        setIndex({ view, items });
+      })
+      .catch(() => { if (!request.signal.aborted) setFailed(true); });
+    return () => request.abort();
+  }, [view, open, loaded]);
+  return { entries: loaded ? index.items : undefined, failed };
+}
+
+export function SiteHeader({ items, routes }: { items: SearchItem[]; routes: TrackerRoutes }) {
   const { url, view } = useImplementation();
   const path = url.pathname;
   const [ready, setReady] = useState(false);
@@ -85,7 +112,11 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
     }
   }, [search]);
 
-  const results = useMemo(() => searchResults(items, q, url), [items, q, url]);
+  const { entries, failed } = useTrackerSearch(view, search);
+  const results = useMemo(
+    () => search ? searchResults(entries ? items.concat(entries) : items, q, url) : [],
+    [search, entries, items, q, url],
+  );
 
   useEffect(() => {
     if (search)
@@ -95,20 +126,12 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
   // GitHub Pages serves the same static 404 at any depth. Unknown URLs must
   // match the exported header, even when they start with a valid section.
   const key = unprefixed(path).split('/').filter(Boolean).join('/');
-  const matching = key.startsWith('eips/')
-    ? items.filter(
-        (item) => item.kind === 'EIP' && (item.href === `/${key}/` || item.legacyHref === `/${key}/`),
-      )
-    : [];
-  const entry = matching.some((item) => item.view === view);
+  const slug = key.startsWith('eips/') ? key.slice(5) : '';
+  const entry = !!trackerGroup(routes[view], slug);
   const shared = entry || ['eips', 'roadmap', 'pq-roadmap', 'privacy', 'terms'].includes(key);
   const missing = !shared && key !== '';
   function destination(choice: typeof view) {
-    const unmatched = entry && !matching.some((item) => item.view === choice);
-    if (unmatched && view !== 'blood' && choice !== 'blood') return home(choice) + 'eips/';
-    const missingGroup = (choice === 'blood' || view === 'blood') && key === 'eips' && url.hash.startsWith('#fork-') &&
-      !items.some((item) => item.view === choice && item.fork === url.hash.slice(6));
-    return switchHref(url, choice, (shared || !key) && !unmatched && !missingGroup);
+    return entry || key === 'eips' ? trackerSwitch(url, choice, routes) : switchHref(url, choice, !missing);
   }
   return (
     <>
@@ -212,10 +235,10 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
         )}
       </header>
       {!key && (
-        <aside id="no-equivalent" className="wrap view-fallback" role="status">
+        <div id="no-equivalent" className="wrap view-fallback" role="status">
           {viewLabel[view]} has no matching page or section. You’re on its overview.
-          Choose the previous implementation to return.
-        </aside>
+          Use your browser’s Back button to return.
+        </div>
       )}
       {search && (
         <dialog
@@ -245,7 +268,7 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
                   setPick(0);
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'ArrowDown') {
+                  if (e.key === 'ArrowDown' && results.length) {
                     e.preventDefault();
                     setPick((p) => Math.max(0, Math.min(p + 1, results.length - 1)));
                   } else if (e.key === 'ArrowUp') {
@@ -268,8 +291,15 @@ export function SiteHeader({ items }: { items: SearchItem[] }) {
                 ×
               </button>
             </div>
-            <ul id="search-results" className="results" role="listbox" aria-label="Results">
-              {results.length === 0 && <li className="none">Nothing found.</li>}
+            {failed && (
+              <p role="status" className="search-key">
+                EIP search is unavailable. <Link className="underline" href="/eips/">Browse the tracker</Link>
+              </p>
+            )}
+            <ul aria-busy={!entries && !failed} id="search-results" className="results" role="listbox" aria-label="Results">
+              {results.length === 0 && (
+                <li role="presentation" className="none">{entries || failed ? 'Nothing found.' : 'Loading EIPs…'}</li>
+              )}
               {results.map((r, n) => (
                 <li key={r.href} role="presentation">
                   <a

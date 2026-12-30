@@ -19,18 +19,21 @@ export const goProject = {
   repo: 'https://github.com/alt-research/eth2030',
 } as const;
 
-type Project = {
-  id: ProjectId;
+type ProjectProfile = {
   name: string;
-  layer: 'EL' | 'CL' | 'VM';
   aliases: string[];
   summary: string;
-  repoName: string;
-  proof: string;
-  tests: string;
   build: string;
   revision: string;
   published: string;
+};
+
+type RattleProject = ProjectProfile & {
+  id: ProjectId;
+  layer: 'EL' | 'CL' | 'VM';
+  repoName: string;
+  proof: string;
+  tests: string;
 };
 
 function links(view: Exclude<Implementation, 'go'>, id: string, repoName: string) {
@@ -43,7 +46,7 @@ function links(view: Exclude<Implementation, 'go'>, id: string, repoName: string
   };
 }
 
-function project(info: Project) {
+function project(info: RattleProject) {
   const urls = links('rattle', info.id, info.repoName);
   const { repo } = urls;
   return {
@@ -114,7 +117,7 @@ export const projects = [
 export const bloodWarning =
   'Both clients are experimental and unaudited. Blood is pre-alpha. Do not use either client with real funds or production validators.';
 
-function bloodClient(info: Omit<Project, 'id' | 'layer' | 'repoName' | 'proof' | 'tests'> & {
+function bloodClient(info: ProjectProfile & {
   id: BloodProjectId;
   layer: 'EL' | 'CL';
   capabilities: string;

@@ -1,6 +1,6 @@
 # ETH2030 C++ website review
 
-Reviewed on 31 December 2026 for [issue 244](https://github.com/alt-research/eth2030/issues/244). The branch starts at `5a07d468`, the merge of [PR 243](https://github.com/alt-research/eth2030/pull/243). The work covers the website only.
+Reviewed [PR 245](https://github.com/alt-research/eth2030/pull/245) on 31 December 2026 for [issue 244](https://github.com/alt-research/eth2030/issues/244). The branch starts at `5a07d468`, the merge of [PR 243](https://github.com/alt-research/eth2030/pull/243). The work covers the website only.
 
 ## Scope
 

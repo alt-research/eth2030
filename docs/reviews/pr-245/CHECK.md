@@ -5,4 +5,4 @@
 - [x] Preserve all implementation switches, legacy URLs and compatible filters.
 - [x] Verify the production build, source links, counters, search and export.
 - [x] Check both themes and narrow screens in Chrome and capture previews.
-- [ ] Record results and publish the PR.
+- [x] Record results and publish [PR 245](https://github.com/alt-research/eth2030/pull/245).

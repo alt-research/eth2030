@@ -423,6 +423,29 @@ try {
   await ready('blood');
   assert.equal(await page.getByLabel('Project', { exact: true }).inputValue(), 'eth-cl-blood');
 
+  // The same proposal has execution evidence in Rattle and consensus evidence in Blood.
+  const execution = '/rattle/eips/?q=7805&project=eth-rattle&layer=EL#fork-hegota';
+  await visit(execution);
+  await link('Blood').click();
+  await ready('blood');
+  assert.equal(page.url(), origin + '/blood/eips/?q=7805#fork-infra');
+  await aligned('fork-infra', true);
+  assert.equal(await page.locator('#fork-infra a[href^="/blood/eips/eip-7805/"]:visible').count(), 1);
+  await page.goBack();
+  await ready('rattle');
+  assert.equal(page.url(), origin + execution);
+  assert.equal(await page.locator('#fork-hegota a[href^="/rattle/eips/eip-7805/"]:visible').count(), 1);
+  await visit('/blood/eips/?q=7805&layer=CL&project=eth-cl-blood', 'blood');
+  await link('Rattle').click();
+  await ready('rattle');
+  assert.equal(page.url(), origin + '/rattle/eips/?q=7805');
+  assert.equal(await page.locator('#fork-hegota a[href^="/rattle/eips/eip-7805/"]:visible').count(), 1);
+  await visit('/rattle/eips/?q=8282&layer=cross&project=eth-rattle#fork-glamsterdam');
+  await link('Blood').click();
+  await ready('blood');
+  assert.equal(page.url(), origin + '/blood/eips/?q=8282&layer=cross&project=eth-blood#fork-glamsterdam');
+  assert.equal(await page.locator('#fork-glamsterdam a[href^="/blood/eips/eip-8282/"]:visible').count(), 1);
+
   for (const [path, view] of [
     ['/eips/eip-7495/?q=7495#overview', 'go'],
     ['/rattle/#leanvm-rattle', 'rattle'],

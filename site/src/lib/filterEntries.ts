@@ -10,6 +10,25 @@ export type Filters = {
 
 export const allEntries: Filters = { layer: 'all', status: 'all', kind: 'all', query: '' };
 
+export type EntryFilters = {
+  layer?: Layer;
+  projects?: readonly string[];
+  status?: Status;
+  kind?: 'eip' | 'feature';
+};
+
+// A selected entry takes precedence over conflicting filters. Keep parameters
+// that the destination ignores so a round trip can restore the original view.
+export function retainMatchingFilters(params: URLSearchParams, entry: EntryFilters) {
+  const fields = { layer: entry.layer, status: entry.status, type: entry.kind };
+  for (const [key, value] of Object.entries(fields)) {
+    const selected = params.get(key);
+    if (value && selected && selected !== value) params.delete(key);
+  }
+  const project = params.get('project');
+  if (entry.projects && project && !entry.projects.includes(project)) params.delete('project');
+}
+
 export type HighlightOptions = {
   examples?: string[];
   highlightIds?: string[];

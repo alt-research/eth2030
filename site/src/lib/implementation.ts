@@ -1,5 +1,5 @@
 import { views, type Implementation } from '../data/projects.ts';
-import { normalizeQuery } from './filterEntries.ts';
+import { normalizeQuery, retainMatchingFilters } from './filterEntries.ts';
 import type { TrackerRoutes } from './trackers';
 
 const base = 'https://eth2030.com';
@@ -81,8 +81,12 @@ export function switchHref(current: URL, view: Implementation, available = true)
   return relative(url);
 }
 
-export function trackerGroup(routes: TrackerRoutes[Implementation], slug: string) {
-  if (slug) return Object.keys(routes).find(group => routes[group].includes(slug));
+export function trackerRoute(routes: TrackerRoutes[Implementation], slug: string) {
+  if (!slug) return;
+  for (const filters of routes) {
+    const group = Object.keys(filters.groups).find(key => filters.groups[key].includes(slug));
+    if (group) return { group, filters };
+  }
 }
 
 export function trackerSwitch(current: URL, view: Implementation, routes: TrackerRoutes) {
@@ -90,28 +94,28 @@ export function trackerSwitch(current: URL, view: Implementation, routes: Tracke
   const path = unprefixed(current.pathname);
   if (view === active) return switchHref(current, view);
   const slug = path.split('/')[2];
-  if (slug && !trackerGroup(routes[view], slug)) {
+  const term = normalizeQuery(current.searchParams.get('q') ?? '');
+  const id = slug || (/^\d+$/.test(term) ? 'eip-' + term : term);
+  const target = trackerRoute(routes[view], id);
+  if (slug && !target) {
     if (active !== 'blood' && view !== 'blood') return home(view) + 'eips/';
     return switchHref(current, view, false);
   }
 
-  if (!slug && current.hash.startsWith('#fork-')) {
-    const group = current.hash.slice(6);
-    // An exact EIP filter identifies the intended result more precisely than
-    // the source catalogue's group. For example, the three views group 7805 differently.
-    const term = normalizeQuery(current.searchParams.get('q') ?? '');
-    const id = /^\d+$/.test(term) ? 'eip-' + term : term;
-    if (trackerGroup(routes[active], id) === group) {
-      const target = trackerGroup(routes[view], id);
-      if (target) {
-        const url = new URL(current);
-        url.hash = 'fork-' + target;
-        return switchHref(url, view);
-      }
-    }
-    if ((active === 'blood' || view === 'blood') && !Object.hasOwn(routes[view], group))
-      return switchHref(current, view, false);
+  const group = !slug && current.hash.startsWith('#fork-') ? current.hash.slice(6) : undefined;
+  const source = trackerRoute(routes[active], id);
+  if (source && target && (!group || source.group === group)) {
+    // Map the project name first, then check it against the destination's
+    // evidence. The same EIP may belong to another client, layer or group.
+    const url = new URL(switchHref(current, view), current);
+    if (url.hash === '#no-equivalent') return relative(url);
+    if (group) url.hash = 'fork-' + target.group;
+    retainMatchingFilters(url.searchParams, target.filters);
+    return relative(url);
   }
+  if (group && (active === 'blood' || view === 'blood') &&
+      !routes[view].some(route => Object.hasOwn(route.groups, group)))
+    return switchHref(current, view, false);
   return switchHref(current, view);
 }
 

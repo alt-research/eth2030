@@ -5,9 +5,10 @@ import { bloodSamples, executionRun, consensusRun } from '../src/data/bloodRuns.
 import { trackerRoutes, trackers } from '../src/lib/trackers.ts';
 import { bloodEvidence } from '../src/data/bloodEvidence.ts';
 import { getEntry } from '../src/data/eips.ts';
+import { filterRattleGroups } from '../src/data/rattleCatalogue.ts';
 import { bloodProjects, owner, source, views } from '../src/data/projects.ts';
 import { protocolDescriptions } from '../src/data/protocolDescriptions.ts';
-import { allEntries } from '../src/lib/filterEntries.ts';
+import { allEntries, filterEntries, readFilters } from '../src/lib/filterEntries.ts';
 import { currentView, home, routePath, siteUrl, switchHref, trackerSwitch, viewHref } from '../src/lib/implementation.ts';
 import { destinations, searchResults } from '../src/lib/search.ts';
 
@@ -139,7 +140,7 @@ test('filters follow exact proposal numbers across different implementation grou
       const start = siteUrl(home(from) + 'eips/?q=EIP-7805#fork-' + group);
       assert.equal(trackerSwitch(start, to, trackerRoutes), home(to) + 'eips/?q=EIP-7805#fork-' + target);
     }
-    const ids = Object.values(trackerRoutes[from]).flat();
+    const ids = trackerRoutes[from].flatMap(({ groups }) => Object.values(groups).flat());
     assert.equal(ids.length, new Set(ids).size);
     for (const e of trackers[from]) {
       assert.ok(ids.includes(e.id));
@@ -148,9 +149,60 @@ test('filters follow exact proposal numbers across different implementation grou
   }
   const { find } = bloodCatalogue;
   assert.match(find('eip-7805').records[0].scope, /V5 without lists by default/);
-  assert.deepEqual(trackerRoutes.blood.hegota.filter(id => id.startsWith('eip-')), ['eip-8141', 'eip-8483']);
+  const hegota = trackerRoutes.blood.flatMap(({ groups }) => groups.hegota ?? []);
+  assert.deepEqual(hegota.filter(id => id.startsWith('eip-')), ['eip-8141', 'eip-8483']);
   const missing = trackerSwitch(siteUrl('/eips/#fork-j'), 'blood', trackerRoutes);
   assert.equal(siteUrl(missing).hash, '#no-equivalent');
+});
+
+test('exact EIP switches discard only filters that would hide the destination entry', () => {
+  const to = (path, view) => trackerSwitch(siteUrl(path), view, trackerRoutes);
+  const rattle = '/rattle/eips/?q=7805&project=eth-rattle&layer=EL#fork-hegota';
+  assert.equal(to(rattle, 'blood'), '/blood/eips/?q=7805#fork-infra');
+  assert.equal(to(rattle, 'rattle'), rattle);
+  assert.equal(to('/rattle/eips/eip-7805/?q=7805&project=eth-rattle&layer=EL#rattle-evidence', 'blood'),
+    '/blood/eips/eip-7805/?q=7805#blood-evidence');
+  assert.equal(to('/blood/eips/?q=%237805&project=eth-cl-blood&layer=CL#fork-infra', 'rattle'),
+    '/rattle/eips/?q=%237805#fork-hegota');
+  assert.equal(to('/rattle/eips/?q=8141&layer=EL&project=eth-rattle&x=1&x=2', 'blood'),
+    '/blood/eips/?q=8141&x=1&x=2');
+  assert.equal(to('/rattle/eips/?q=8483&layer=cross&project=eth-cl-rattle#fork-hegota', 'blood'),
+    '/blood/eips/?q=8483&project=eth-cl-blood#fork-hegota');
+  assert.equal(to('/rattle/eips/?q=8282&project=evm-rattle&layer=cross#fork-glamsterdam', 'blood'),
+    '/blood/eips/?q=8282&layer=cross#fork-glamsterdam');
+  assert.equal(to('/rattle/eips/?q=8282&layer=cross&project=eth-rattle#fork-glamsterdam', 'blood'),
+    '/blood/eips/?q=8282&layer=cross&project=eth-blood#fork-glamsterdam');
+  assert.equal(to('/rattle/eips/?q=7805&layer=EL&status=partial&type=feature#fork-hegota', 'go'),
+    '/eips/?q=7805#fork-longer');
+  assert.equal(to('/rattle/eips/?q=78&project=eth-rattle&layer=EL', 'blood'),
+    '/blood/eips/?q=78&project=eth-blood&layer=EL');
+});
+
+test('every shared EIP survives the destination tracker filters with and without a group anchor', () => {
+  const statuses = [...new Set(trackers.go.map(e => e.status))];
+  for (const from of views) for (const to of views) {
+    if (from === to) continue;
+    for (const entry of trackers[from]) {
+      const target = trackers[to].find(e => e.id === entry.id);
+      if (!entry.number || !target) continue;
+      for (const project of entry.projects ?? ['']) for (const anchored of [true, false]) {
+        const start = siteUrl(home(from) + 'eips/?q=' + entry.number + '&layer=' + entry.layer);
+        if (project) start.searchParams.set('project', project);
+        if (entry.status) {
+          start.searchParams.set('status', entry.status);
+          start.searchParams.set('type', 'eip');
+        }
+        if (anchored) start.hash = 'fork-' + (entry.group ?? entry.fork);
+        const url = siteUrl(trackerSwitch(start, to, trackerRoutes));
+        const filters = readFilters(url.searchParams, statuses);
+        filters.project = url.searchParams.get('project') ?? '';
+        const filterGroups = to === 'blood' ? bloodCatalogue.filter : filterRattleGroups;
+        const rows = to === 'go' ? filterEntries(trackers.go, filters) : filterGroups(filters).flatMap(g => g.entries);
+        assert.equal(url.hash, anchored ? '#fork-' + (target.group ?? target.fork) : '');
+        assert.ok(rows.includes(target), start.href + ' -> ' + url.href);
+      }
+    }
+  }
 });
 
 test('published totals count fixtures once and include only the reported suites', () => {

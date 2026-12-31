@@ -50,6 +50,16 @@ The site keeps its existing typography, two palettes and protocol artwork. The m
 
 Chrome 159 and axe-core 4.10.3 checked the 28 canonical Blood pages plus five navigation and interaction states in two theme and viewport combinations. All 66 scans passed the enabled WCAG A, AA and best-practice rules. This is an automated check with separate keyboard tests. A screen reader user study was outside the review.
 
+## PR review of `54a766ee`
+
+Reproduced the [filtered tracker regression](https://github.com/alt-research/eth2030/pull/243#discussion_r5096470805) in Chrome. Switching from `/rattle/eips/?q=7805&project=eth-rattle&layer=EL#fork-hegota` mapped the project to `eth-blood` and retained the execution layer. Both filters hid the only Blood entry, which documents a consensus client helper.
+
+The selector now checks mapped filters against the destination entry using the same rules as global search. The reported switch opens `/blood/eips/?q=7805#fork-infra`. Back restores the original filters. Compatible filters remain active, including the execution client and cross-layer selection for EIP-8282. The header groups route IDs by their available filters. The Blood tracker HTML now measures 66,194 bytes before compression.
+
+- All 59 unit tests passed. The catalogue regression exercised 554 switches across shared numbered entries, source projects and both anchored and unanchored URLs.
+- Chrome 159 passed the navigation and layout suite. The reported entry and heading were visible at 320, 390 and 1280 px in both themes. The suite also covers reverse navigation and a compatible EIP-8282 switch.
+- The pinned Blood source check verified 46 links, build instructions and counts. The Go check verified 454 paths. The production build and export checks passed with 432 outputs and 323 canonical URLs. All 163 historical Rattle URLs still worked and an unknown entry returned 404.
+
 ## Screenshots
 
 | Page | Desktop at 1280 px | Mobile at 390 px |

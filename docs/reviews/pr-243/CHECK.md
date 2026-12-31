@@ -13,3 +13,10 @@
 - [x] Audit the Chrome layout, accessibility, interaction states and both themes.
 - [x] Check implementation boundaries, extensibility and data validation.
 - [x] Correct problems, add regressions, rebuild and repeat the affected checks.
+
+## PR 243 requested changes
+
+- [x] Reproduce the filtered EIP-7805 switch on the production export in Chrome.
+- [x] Keep the matched proposal visible while preserving compatible filters.
+- [x] Cover the reported URL, reverse navigation and compatible controls in regressions.
+- [x] Rebuild and verify the export, client sources and Chrome navigation.

@@ -4,7 +4,7 @@ import { useImplementation, ViewLink as Link } from './Implementation';
 import { searchResults, type SearchItem } from '@/lib/search';
 import { views, viewLabel, type Implementation } from '@/data/projects';
 import type { TrackerRoutes } from '@/lib/trackers';
-import { home, switchHref, trackerGroup, trackerSwitch, unprefixed } from '@/lib/implementation';
+import { home, switchHref, trackerRoute, trackerSwitch, unprefixed } from '@/lib/implementation';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SITE_MENU, resources } from '@/lib/constants';
@@ -127,7 +127,7 @@ export function SiteHeader({ items, routes }: { items: SearchItem[]; routes: Tra
   // match the exported header, even when they start with a valid section.
   const key = unprefixed(path).split('/').filter(Boolean).join('/');
   const slug = key.startsWith('eips/') ? key.slice(5) : '';
-  const entry = !!trackerGroup(routes[view], slug);
+  const entry = !!trackerRoute(routes[view], slug);
   const shared = entry || ['eips', 'roadmap', 'pq-roadmap', 'privacy', 'terms'].includes(key);
   const missing = !shared && key !== '';
   function destination(choice: typeof view) {

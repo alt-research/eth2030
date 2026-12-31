@@ -94,7 +94,7 @@ function pageSearch(): SearchItem[] {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const redirect = legacyRedirectScript(
     process.env.ETH2030_LEGACY_IMPL_REDIRECTS !== 'false',
-    Object.values(trackerRoutes.rattle).flat(),
+    trackerRoutes.rattle.flatMap(({ groups }) => Object.values(groups).flat()),
   );
   return (
     // The theme script sets data-theme on <html> before React loads, so the attribute can differ.

@@ -1,6 +1,6 @@
 import type { Layer, Status } from '../data/eips';
 import { goProject, clientProjects, viewName, type Implementation } from '../data/projects.ts';
-import { normalizeQuery } from './filterEntries.ts';
+import { normalizeQuery, retainMatchingFilters } from './filterEntries.ts';
 import { currentView, viewHref } from './implementation.ts';
 
 export interface SearchItem {
@@ -65,13 +65,12 @@ function resultHref(item: SearchItem, url: URL, view: Implementation) {
   const params = target.searchParams;
   const query = normalizeQuery(params.get('q') ?? '');
   if (query && ![item.title, item.keys].some(s => s?.toLowerCase().includes(query))) params.delete('q');
-  if (item.layer && params.get('layer') !== item.layer) params.delete('layer');
-  if (item.projects && !item.projects.includes(params.get('project') ?? '')) params.delete('project');
-  if (item.status) {
-    if (params.get('status') !== item.status) params.delete('status');
-    const kind = item.href.startsWith('/eips/eip-') ? 'eip' : 'feature';
-    if (params.get('type') !== kind) params.delete('type');
-  }
+  retainMatchingFilters(params, {
+    layer: item.layer,
+    projects: item.projects,
+    status: item.status,
+    kind: item.status ? (item.href.startsWith('/eips/eip-') ? 'eip' : 'feature') : undefined,
+  });
   return target.pathname + target.search + target.hash;
 }
 

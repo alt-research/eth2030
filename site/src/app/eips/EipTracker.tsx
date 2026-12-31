@@ -3,7 +3,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ViewLink as Link, useImplementation, urlChanged } from '@/components/Implementation';
 import { rattleGroups, rattleProjects, filterRattleGroups, type RattleEntry } from '@/data/rattleCatalogue';
-import { source } from '@/data/projects';
+import { bloodProjects, source } from '@/data/projects';
+import { bloodCatalogue, type BloodEntry } from '@/data/bloodCatalogue';
+import labels from '@/components/RattleEvidence.module.css';
 import { EvidenceLabel } from '@/components/RattleEvidence';
 import LinkArrow from '@/components/ui/LinkArrow';
 import {
@@ -48,7 +50,7 @@ function highlight(text: string, query: string) {
   );
 }
 
-function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry; query: string }) {
+function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry; query: string }) {
   if ('projects' in entry)
     return (
       <Link className={styles.row} href={`/eips/${entry.id}/`}>
@@ -56,7 +58,10 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry; query: stri
         <div className={styles.name}>
           <strong>{highlight(entry.title, query)}</strong>
           {entry.moved && <div className={styles.tags}>Now ERC-{entry.number}</div>}
-          {entry.number === 7805 && (
+          {entry.view === 'blood' && entry.number === 7805 && (
+            <div className={styles.tags}>Engine API helper only. The default payload request omits inclusion lists.</div>
+          )}
+          {entry.view === 'rattle' && entry.number === 7805 && (
             <div className={styles.tags}>Execution checks only. Disabled on the reviewed devnets.</div>
           )}
         </div>
@@ -64,7 +69,15 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry; query: stri
           {entry.layer}
         </span>
         <div className={styles.reference}>
-          <EvidenceLabel id={entry.id} />
+          {entry.view === 'blood' ? (
+            <span className={labels.labels}>
+              {entry.projects.map(id => (
+                <span key={id}>
+                  {id}<small>{entry.samples.some(s => s.run.project === id) ? 'Tested' : 'Source'}</small>
+                </span>
+              ))}
+            </span>
+          ) : <EvidenceLabel id={entry.id} />}
         </div>
         <LinkArrow className={styles.arrow} direction="right" />
       </Link>
@@ -109,10 +122,12 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry; query: stri
   );
 }
 
-type TrackerGroup = (typeof inventory)[number] | (typeof rattleGroups)[number];
+type TrackerGroup = (typeof inventory)[number] | (typeof rattleGroups)[number] | (typeof bloodCatalogue.groups)[number];
+const bloodIds = bloodProjects.map(p => p.id);
 
 function GroupIndex({ groups }: { groups: TrackerGroup[] }) {
-  const { rattle } = useImplementation();
+  const { view } = useImplementation();
+  const byProject = view !== 'go';
   const [active, setActive] = useState(`fork-${groups[0].fork.id}`);
   useEffect(() => {
     const sections = groups.map(({ fork }) => document.getElementById(`fork-${fork.id}`)!);
@@ -163,17 +178,17 @@ function GroupIndex({ groups }: { groups: TrackerGroup[] }) {
             key={id}
             href={`#${id}`}
             aria-current={active === id ? 'location' : undefined}
-            title={rattle ? undefined : description}
+            title={byProject ? undefined : description}
           >
             {fork.name}
             <span className={styles.meter} aria-hidden="true">
-              {!rattle &&
+              {!byProject &&
                 distribution.map((s) => (
                   <i key={s} style={{ flexGrow: counts.get(s), background: STATUS_META[s].color }} />
                 ))}
             </span>
             <span className={styles.count}>{entries.length}</span>
-            {!rattle && <span className="sr-only">{description}</span>}
+            {!byProject && <span className="sr-only">{description}</span>}
           </a>
         );
       })}
@@ -182,19 +197,22 @@ function GroupIndex({ groups }: { groups: TrackerGroup[] }) {
 }
 
 export default function EipTracker({ sources, children }: { sources: ReactNode; children: ReactNode }) {
-  const { rattle } = useImplementation();
+  const { view } = useImplementation();
+  const byProject = view !== 'go';
+  const projects = view === 'blood' ? bloodIds : rattleProjects;
   const [filters, setFilters] = useState(allEntries);
-  const reset = () => update(rattle ? { ...allEntries, project: '' } : allEntries);
+  const reset = () => update(byProject ? { ...allEntries, project: '' } : allEntries);
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
-  const { total, counts } = statusTotals(rattle ? [] : EIPS, filters);
+  const { total, counts } = statusTotals(byProject ? [] : EIPS, filters);
   const query = normalizeQuery(filters.query);
   const groups = useMemo<TrackerGroup[]>(() => {
-    if (rattle) return filterRattleGroups(filters);
+    if (view === 'blood') return bloodCatalogue.filter(filters);
+    if (view === 'rattle') return filterRattleGroups(filters);
     return inventory
       .map(({ fork, entries }) => ({ fork, entries: filterEntries(entries, filters) }))
       .filter((group) => group.entries.length);
-  }, [filters, rattle]);
+  }, [filters, view]);
   const found = groups.reduce((sum, group) => sum + group.entries.length, 0);
   const filtering =
     Boolean(filters.query || filters.project) ||
@@ -206,17 +224,17 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
     function restore() {
       const params = new URLSearchParams(location.search);
       const next = readFilters(params, roadmapStatuses);
-      if (rattle) {
+      if (byProject) {
         next.status = 'all';
         next.kind = 'all';
-        next.project = rattleProjects.find((project) => params.get('project') === project) ?? '';
+        next.project = projects.find((project) => params.get('project') === project) ?? '';
       }
       setFilters(next);
     }
     if (location.search) restore();
     window.addEventListener('popstate', restore);
     return () => window.removeEventListener('popstate', restore);
-  }, [rattle]);
+  }, [byProject, projects]);
 
   // Static HTML contains every group. Resolve a shared anchor again once
   // the URL filters have shortened the list and the headings have settled.
@@ -244,7 +262,16 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
 
   return (
     <>
-      {rattle ? (
+      {view === 'blood' ? (
+        <div className={styles.intro} id="filters">
+          <p>
+            <strong>ETH2030 Blood</strong> lists selected source paths reviewed in{' '}
+            <a className="underline" href="/blood/#eth-blood">eth-blood</a> and{' '}
+            <a className="underline" href="/blood/#eth-cl-blood">eth-cl-blood</a>.
+            Layer labels describe the code reviewed for each client. A source link alone does not establish conformance.
+          </p>
+        </div>
+      ) : view === 'rattle' ? (
         <div className={styles.intro} id="filters">
           <p>
             <strong>ETH2030 Rattle</strong> lists EIPs with code in the{' '}
@@ -284,7 +311,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
       <div ref={results} className={styles.results}>
         <div
           className={styles.controls}
-          data-projects={rattle || undefined}
+          data-projects={byProject || undefined}
           role="search"
           aria-label="Filter entries"
         >
@@ -335,7 +362,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
               ))}
             </select>
           </label>
-          {rattle ? (
+          {byProject ? (
             <label className={styles.select}>
               <select
                 aria-label="Project"
@@ -343,7 +370,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                 onChange={(event) => update({ project: event.target.value })}
               >
                 <option value="">All projects</option>
-                {rattleProjects.map((project) => (
+                {projects.map((project) => (
                   <option key={project} value={project}>
                     {project}
                   </option>
@@ -386,7 +413,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
           </label>
           <div className={styles.feedback}>
             <output>
-              {rattle || filters.status === 'all' ? (
+              {byProject || filters.status === 'all' ? (
                 <>
                   {found} <span>{found === 1 ? 'entry' : 'entries'}</span>
                 </>
@@ -436,7 +463,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       {entries.length} {entries.length === 1 ? 'entry' : 'entries'}
                     </span>
                   </header>
-                  {!rattle && fork.id === 'i' && (
+                  {!byProject && fork.id === 'i' && (
                     <p className={styles.official}>
                       <Link href="/roadmap/#fork-i">
                         Izar transition <LinkArrow />
@@ -444,7 +471,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
                       The status column tracks ETH2030 implementation.
                     </p>
                   )}
-                  {!rattle && fork.id === 'hegota' && (
+                  {!byProject && fork.id === 'hegota' && (
                     <p className={styles.official}>
                       <Link href="/roadmap/#fork-hegota">
                         Scope as of {hegotaSources.execution.date} <LinkArrow />

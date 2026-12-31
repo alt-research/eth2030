@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import LinkArrow from '@/components/ui/LinkArrow';
-import { introductions, viewName, type Implementation } from '@/data/projects';
+import { bloodWarning, introductions, viewName, type Implementation } from '@/data/projects';
 import { GITHUB_URL } from '@/lib/constants';
 import ProtocolFigure from './ProtocolFigure';
 import styles from './Hero.module.css';
@@ -75,20 +75,25 @@ const rattleActions: HeroAction[] = [
   { ...build, href: '#getting-started', compact: 'Build' },
 ];
 
+const bloodActions: HeroAction[] = [
+  { ...rattleActions[0], title: 'Explore both clients', compact: 'Clients' },
+  { ...rattleActions[1], title: 'Review test results' },
+  { ...build, title: 'Build from source', compact: 'Build', href: '#getting-started' },
+];
+
 export default function Hero({ view = 'go' }: { view?: Implementation }) {
-  const rattle = view === 'rattle';
-  const actions = rattle ? rattleActions : goActions;
+  const actions = { go: goActions, rattle: rattleActions, blood: bloodActions }[view];
   return (
     <section className={styles.hero} aria-label="ETH2030" data-view={view}>
       <div className={`${styles.title} stripes`}>
-        <p className="mono">{rattle ? 'Protocol research' : 'Ethereum execution client'}</p>
+        <p className="mono">{view === 'go' ? 'Ethereum execution client' : 'Protocol research'}</p>
         <h1>{viewName[view]}</h1>
         <p className={styles.dek}>{introductions[view]}</p>
         <p className={styles.note}>
-          This experimental software is <strong>not production-ready</strong>.
+          {view === 'blood' ? bloodWarning : <>This experimental software is <strong>not production-ready</strong>.</>}
         </p>
       </div>
-      <ProtocolFigure rattle={rattle} />
+      <ProtocolFigure view={view} />
       {actions.map(({ key, title, compact, text, href, icon }) => (
         <Link
           key={key}

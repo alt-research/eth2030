@@ -46,7 +46,8 @@ export default function Home() {
       <Hero />
       <aside className="meet-rattle">
         Exploring consensus clients or virtual machines?{' '}
-        <a className="underline" href="/rattle/">Meet the four ETH2030 Rattle projects.</a>
+        <a className="underline" href="/rattle/">Meet the four ETH2030 Rattle projects.</a>{' '}
+        <a className="underline" href="/blood/">Explore both ETH2030 Blood clients.</a>
       </aside>
       <RoadmapTimeline upgrades={upgrades} />
       <OpenWork {...openWork} />

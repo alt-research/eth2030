@@ -1,6 +1,6 @@
-import type { Layer } from '../data/eips';
-import { goProject, projects, viewName, type Implementation } from '../data/projects.ts';
-import { normalizeQuery } from './filterEntries.ts';
+import type { Layer, Status } from '../data/eips';
+import { goProject, clientProjects, viewName, type Implementation } from '../data/projects.ts';
+import { normalizeQuery, retainMatchingFilters } from './filterEntries.ts';
 import { currentView, viewHref } from './implementation.ts';
 
 export interface SearchItem {
@@ -9,12 +9,13 @@ export interface SearchItem {
   sub: string;
   layer?: Layer;
   group?: string;
-  legacyHref?: string;
+  projects?: readonly string[];
+  status?: Status;
   href: string;
   view?: Implementation;
   keys?: string;
   aliases?: readonly string[];
-  rattleSub?: string;
+  summaries?: Partial<Record<Implementation, string>>;
 }
 
 export const destinations: SearchItem[] = [
@@ -34,7 +35,15 @@ export const destinations: SearchItem[] = [
     aliases: ['Rattle', 'home'],
     href: '/rattle/',
   },
-  ...projects.map(
+  {
+    kind: 'Page',
+    title: viewName.blood,
+    view: 'blood',
+    sub: 'Execution and consensus clients written in Blood',
+    aliases: ['Blood', 'home'],
+    href: '/blood/',
+  },
+  ...clientProjects.map(
     (p): SearchItem => ({
       kind: 'Project',
       title: p.repoName,
@@ -47,6 +56,24 @@ export const destinations: SearchItem[] = [
   ),
 ];
 
+// A global search can select an EIP outside the filtered list. Keep compatible
+// filters so the link back to the tracker can still reveal the chosen entry.
+function resultHref(item: SearchItem, url: URL, view: Implementation) {
+  const href = viewHref(item.href, url, view);
+  if (item.kind !== 'EIP' || !href.includes('?')) return href;
+  const target = new URL(href, url);
+  const params = target.searchParams;
+  const query = normalizeQuery(params.get('q') ?? '');
+  if (query && ![item.title, item.keys].some(s => s?.toLowerCase().includes(query))) params.delete('q');
+  retainMatchingFilters(params, {
+    layer: item.layer,
+    projects: item.projects,
+    status: item.status,
+    kind: item.status ? (item.href.startsWith('/eips/eip-') ? 'eip' : 'feature') : undefined,
+  });
+  return target.pathname + target.search + target.hash;
+}
+
 export function searchResults(items: SearchItem[], query: string, url: URL) {
   const active = currentView(url);
   const term = normalizeQuery(query);
@@ -54,7 +81,7 @@ export function searchResults(items: SearchItem[], query: string, url: URL) {
   for (const item of items) {
     if (item.kind === 'EIP' && (!term || (item.view && item.view !== active))) continue;
     const view = item.view ?? active;
-    const sub = view === 'rattle' ? (item.rattleSub ?? item.sub) : item.sub;
+    const sub = item.summaries?.[view] ?? item.sub;
     const title = item.title.toLowerCase();
     const aliases = item.aliases?.map((s) => s.toLowerCase()) ?? [];
     const body = [item.layer, item.group, sub, item.keys, ...aliases].filter(Boolean).join(' ').toLowerCase();
@@ -79,7 +106,7 @@ export function searchResults(items: SearchItem[], query: string, url: URL) {
     results.push({
       ...item,
       sub,
-      href: viewHref(item.href, url, view),
+      href: resultHref(item, url, view),
       opens: cross ? viewName[view] : undefined,
       score: rank * 2 + Number(cross),
     });

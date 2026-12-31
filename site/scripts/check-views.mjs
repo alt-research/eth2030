@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
-import { projects } from '../src/data/projects.ts';
+import { bloodProjects, projects, viewLabel } from '../src/data/projects.ts';
+import { currentView, home } from '../src/lib/implementation.ts';
+import { bloodEvidence } from '../src/data/bloodEvidence.ts';
+import { bloodCatalogue } from '../src/data/bloodCatalogue.ts';
 import { evidence } from '../src/data/evidence.ts';
 import { projectSample } from '../src/lib/evidence.ts';
 import { rattleEips } from '../src/data/rattleCatalogue.ts';
@@ -28,20 +31,20 @@ try {
   const body = () => page.locator('main').innerText();
   const link = (text) => nav.getByRole('link', { name: text, exact: true });
   async function ready(view, tab = page) {
-    await tab.waitForURL((url) => url.pathname.startsWith('/rattle/') === (view === 'rattle'));
+    await tab.waitForURL((url) => currentView(url) === view);
     await tab.waitForSelector('.search-btn:enabled');
-    assert.equal(new URL(tab.url()).pathname.startsWith('/rattle/'), view === 'rattle');
+    assert.equal(currentView(new URL(tab.url())), view);
     await tab.evaluate(async () => {
       await document.fonts.ready;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     });
-    assert.equal(await tab.locator('.implementation [aria-current]').innerText(), view === 'go' ? 'Go' : 'Rattle');
-    assert.equal(await tab.locator('.mark').getAttribute('href'), view === 'go' ? '/' : '/rattle/');
-    assert.equal(await tab.locator('.menu-in a').first().getAttribute('href'), view === 'go' ? '/' : '/rattle/');
+    assert.equal(await tab.locator('.implementation [aria-current]').innerText(), viewLabel[view]);
+    assert.equal(await tab.locator('.mark').getAttribute('href'), home(view));
+    assert.equal(await tab.locator('.menu-in a').first().getAttribute('href'), home(view));
     assert.doesNotMatch(await tab.title(), /Go and ETH2030 Rattle/);
-    if (view === 'rattle') {
-      assert.equal(await tab.locator('.menu-in a[href="/rattle/#repositories"]').count(), 1);
-      assert.equal(await tab.locator('footer a[href="/rattle/#getting-started"]').count(), 1);
+    if (view !== 'go') {
+      assert.equal(await tab.locator(`.menu-in a[href="${home(view)}#repositories"]`).count(), 1);
+      assert.equal(await tab.locator(`footer a[href="${home(view)}#getting-started"]`).count(), 1);
     }
   }
   async function visit(path, view = 'rattle') {
@@ -150,6 +153,12 @@ try {
   await plain.goto(origin + '/rattle/#hegota-public');
   await plain.waitForSelector('#hegota-public', { state: 'visible', timeout: 5000 });
   assert.match(await plain.locator('#hegota-public').innerText(), /slot 74838/);
+  await plain.goto(origin + '/rattle/eips/eip-8282/');
+  await plain.locator('.implementation a[href="/blood/eips/eip-8282/"]').click();
+  assert.equal(await plain.locator('#blood-evidence').isVisible(), true);
+  await plain.goto(origin + '/eips/eip-7495/');
+  await plain.getByRole('link', { name: 'Blood', exact: true }).click();
+  assert.equal(await plain.locator('#no-equivalent').isVisible(), true);
   await plain.close();
 
   const filtered = '/eips/?q=8141&layer=EL&type=eip&status=partial&x=1&x=2#fork-hegota';
@@ -349,6 +358,165 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => document.activeElement.matches('.search-btn'));
 
+  // The project cards, shared sections and evidence pages are round trips.
+  await visit('/rattle/#eth-cl-rattle');
+  await link('Blood').press('Enter');
+  await ready('blood');
+  assert.equal(page.url(), origin + '/blood/#eth-cl-blood');
+  await aligned('eth-cl-blood');
+  await page.reload();
+  await ready('blood');
+  await page.goBack();
+  await ready('rattle');
+  await page.goForward();
+  await ready('blood');
+  assert.equal(await link('Rattle').getAttribute('href'), '/rattle/#eth-cl-rattle');
+  for (const project of bloodProjects) {
+    await visit(project.href, 'blood');
+    await aligned(project.id);
+    await page.locator('#' + project.id + ' a[href^="#build-"]').click();
+    await aligned('build-' + project.id);
+    const build = page.locator('#build-' + project.id);
+    const notice = page.locator('#getting-started > p:visible');
+    assert.match(await notice.innerText(), /unaudited/);
+    assert.ok((await notice.boundingBox()).y >= (await page.locator('.site-bar').boundingBox()).height);
+    assert.equal(await build.locator('code').textContent(), project.commands.join('\n'));
+  }
+  for (const report of bloodEvidence) {
+    const card = page.locator('#' + report.id);
+    const content = await card.innerText();
+    assert.ok(content.includes(report.project) && content.includes(report.result) && content.includes(report.limit), report.id);
+    assert.equal(await card.locator('a[href="' + report.source + '"]').count(), 1);
+  }
+
+  for (const path of ['/roadmap/#fork-hegota', '/pq-roadmap/#signatures', '/eips/?q=8282#fork-glamsterdam']) {
+    await visit(path, 'go');
+    await link('Blood').click();
+    await ready('blood');
+    assert.equal(page.url(), origin + '/blood' + path);
+    await aligned(path.split('#')[1], path.startsWith('/eips/'));
+    assert.equal(await link('Go').getAttribute('href'), path);
+  }
+  assert.equal(await page.locator('main a[href^="/blood/eips/"]:visible').count(), 1);
+  await page.locator('main a[href^="/blood/eips/"]:visible').click();
+  await ready('blood');
+  await page.locator('a[href="#blood-evidence"]').click();
+  await link('Rattle').click();
+  await ready('rattle');
+  assert.equal(page.url(), origin + '/rattle/eips/eip-8282/?q=8282#rattle-evidence');
+  await link('Blood').click();
+  await ready('blood');
+  await aligned('blood-evidence');
+  assert.match(await body(), /No published evidence yet/);
+  assert.doesNotMatch(await body(), /ETH2030 Go status|Spec completeness|evm-rattle/);
+  await visit('/blood/eips/', 'blood');
+  await page.getByLabel('Project', { exact: true }).selectOption('eth-cl-blood');
+  await page.reload();
+  await ready('blood');
+  assert.equal(await page.locator('main a[href^="/blood/eips/"]:visible').count(),
+    bloodCatalogue.entries.filter(e => e.projects.includes('eth-cl-blood')).length);
+
+  await link('Rattle').click();
+  await ready('rattle');
+  assert.equal(await page.getByLabel('Project', { exact: true }).inputValue(), 'eth-cl-rattle');
+  await link('Blood').click();
+  await ready('blood');
+  assert.equal(await page.getByLabel('Project', { exact: true }).inputValue(), 'eth-cl-blood');
+
+  // The same proposal has execution evidence in Rattle and consensus evidence in Blood.
+  const execution = '/rattle/eips/?q=7805&project=eth-rattle&layer=EL#fork-hegota';
+  await visit(execution);
+  await link('Blood').click();
+  await ready('blood');
+  assert.equal(page.url(), origin + '/blood/eips/?q=7805#fork-infra');
+  await aligned('fork-infra', true);
+  assert.equal(await page.locator('#fork-infra a[href^="/blood/eips/eip-7805/"]:visible').count(), 1);
+  await page.goBack();
+  await ready('rattle');
+  assert.equal(page.url(), origin + execution);
+  assert.equal(await page.locator('#fork-hegota a[href^="/rattle/eips/eip-7805/"]:visible').count(), 1);
+  await visit('/blood/eips/?q=7805&layer=CL&project=eth-cl-blood', 'blood');
+  await link('Rattle').click();
+  await ready('rattle');
+  assert.equal(page.url(), origin + '/rattle/eips/?q=7805');
+  assert.equal(await page.locator('#fork-hegota a[href^="/rattle/eips/eip-7805/"]:visible').count(), 1);
+  await visit('/rattle/eips/?q=8282&layer=cross&project=eth-rattle#fork-glamsterdam');
+  await link('Blood').click();
+  await ready('blood');
+  assert.equal(page.url(), origin + '/blood/eips/?q=8282&layer=cross&project=eth-blood#fork-glamsterdam');
+  assert.equal(await page.locator('#fork-glamsterdam a[href^="/blood/eips/eip-8282/"]:visible').count(), 1);
+
+  for (const [path, view] of [
+    ['/eips/eip-7495/?q=7495#overview', 'go'],
+    ['/rattle/#leanvm-rattle', 'rattle'],
+    ['/roadmap/#remaining-work', 'go'],
+  ]) {
+    await visit(path, view);
+    await link('Blood').click();
+    await ready('blood');
+    assert.equal(await page.locator('#no-equivalent').isVisible(), true);
+    await link(viewLabel[view]).click();
+    await ready(view);
+    assert.equal(page.url(), origin + path);
+  }
+  await page.keyboard.press('Control+k');
+  for (const project of bloodProjects) {
+    for (const term of [...project.aliases, project.id]) {
+      await input.fill(term);
+      assert.match(await page.locator('#search-results a[href="' + project.href + '"]').innerText(), /Opens ETH2030 Blood/);
+    }
+  }
+  await input.fill('eth-cl-blood');
+  await page.keyboard.press('Enter');
+  await ready('blood');
+  await aligned('eth-cl-blood');
+
+  // The EIP index is local to the active view. Pages and projects must still
+  // work during a failed index load, and reopening search retries once.
+  const requests = [];
+  await page.route('**/search/*.json', async route => {
+    requests.push(new URL(route.request().url()).pathname);
+    if (requests.length === 1) await route.abort();
+    else await route.continue();
+  });
+  await visit('/blood/eips/?q=7805#fork-infra', 'blood');
+  assert.deepEqual(requests, []);
+  await page.locator('.search-btn').click();
+  await page.waitForSelector('dialog [role=status]');
+  await input.fill('eth-blood');
+  assert.equal(await page.locator('#sr-0').getAttribute('href'), '/blood/#eth-blood');
+  await page.keyboard.press('Escape');
+  await page.locator('.search-btn').click();
+  await input.fill('4881');
+  assert.equal(await page.locator('#sr-0').getAttribute('href'), '/blood/eips/eip-4881/');
+  await page.keyboard.press('Escape');
+  await page.locator('.search-btn').click();
+  await input.fill('8282');
+  assert.match(await page.locator('#sr-0').innerText(), /eth-blood and eth-cl-blood/);
+  assert.deepEqual(requests, ['/search/blood.json', '/search/blood.json']);
+  await page.keyboard.press('Escape');
+  await page.unroute('**/search/*.json');
+  for (const [view, group] of [['go', 'longer'], ['rattle', 'hegota'], ['blood', 'infra']]) {
+    await link(viewLabel[view]).click();
+    await ready(view);
+    assert.equal(page.url(), origin + home(view) + 'eips/?q=7805#fork-' + group);
+    await aligned('fork-' + group, true);
+  }
+
+  // Keep the two columns aligned around tablet breakpoints and when the
+  // requirements or client limitations wrap across a different number of lines.
+  for (const width of [761, 810, 900, 961, 1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await visit('/blood/#build-eth-cl-blood', 'blood');
+    for (const selector of ['#projects p', '#projects dl > div:last-child', '#projects nav', '.terminal code']) {
+      const [a, b] = await page.locator(selector).evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().y));
+      assert.ok(Math.abs(a - b) <= 1, selector + ' misaligned at ' + width);
+    }
+    await visit('/blood/roadmap/', 'blood');
+    assert.ok(await page.locator('#upgrades-heading').evaluate(el =>
+      el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1), 'Wrapped heading at ' + width);
+  }
+
   // A project list can occupy one to three lines. Compare siblings on the same grid row.
   await visit('/rattle/roadmap/');
   for (const width of [320, 390, 600, 601, 768, 901, 1079, 1080, 1131, 1280]) {
@@ -389,6 +557,13 @@ try {
       await page.evaluate((theme) => localStorage.setItem('eth2030-theme', theme), theme);
       for (const [path, view, name] of [
         ['/', 'go', 'go'],
+        ['/blood/', 'blood', 'blood'],
+        ['/blood/#eth-cl-blood', 'blood', 'blood-consensus'],
+        ['/blood/#build-eth-cl-blood', 'blood', 'blood-build'],
+        ['/blood/roadmap/#fork-i', 'blood', 'blood-izar'],
+        ['/blood/eips/#fork-hegota', 'blood', 'blood-tracker'],
+        ['/blood/eips/eip-8282/#blood-evidence', 'blood', 'blood-evidence'],
+        ['/blood/pq-roadmap/#signatures', 'blood', 'blood-signatures'],
         ['/rattle/', 'rattle', 'rattle'],
         ['/rattle/roadmap/#fork-i', 'rattle', 'izar'],
         ['/rattle/eips/eip-2537/#rattle-evidence', 'rattle', '2537'],
@@ -398,6 +573,18 @@ try {
       ]) {
         await visit(path, view);
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
+        if (name === 'blood') {
+          const cards = await page.locator('#projects article').evaluateAll(items => items.map(item => item.offsetTop));
+          assert.equal(cards.length, 2);
+          assert.equal(cards[0] === cards[1], width > 760);
+        }
+        if (name === 'blood-build') {
+          const build = page.locator('#build-eth-cl-blood');
+          const warning = width > 760 ? page.locator('#getting-started > p') : build.getByText(/unaudited/);
+          assert.equal(await warning.isVisible(), true);
+          assert.match(await warning.innerText(), /production validators/);
+          assert.equal(await build.locator('code').innerText(), bloodProjects.find(p => p.layer === 'CL').commands.join('\n'));
+        }
         if (name === 'rattle') {
           assert.equal(await page.locator('#evidence details[open]').count(), 0);
           const columns = await page.locator('#projects article').evaluateAll(
@@ -405,7 +592,7 @@ try {
           );
           assert.equal(columns, width > 960 ? 4 : 2);
         }
-        if (path.includes('#')) await aligned(path.split('#')[1], name === 'tracker');
+        if (path.includes('#')) await aligned(path.split('#')[1], name.endsWith('tracker'));
         if (width === 1280 || width === 390) await save(`${name}-${width}-${theme}`, name === 'rattle');
       }
     }
@@ -418,6 +605,13 @@ try {
   await input.fill('beacon');
   await page.locator('#sr-0').click();
   await aligned('eth-cl-rattle');
+  await link('Blood').click();
+  await ready('blood');
+  await aligned('eth-cl-blood');
+  await page.locator('.menu-btn').click();
+  await page.locator('#site-menu a[href="/blood/#repositories"]').click();
+  await ready('blood');
+  await aligned('repositories');
   assert.deepEqual(errors, []);
   console.log('View, navigation, history, evidence, mobile and theme checks passed.');
 } finally {

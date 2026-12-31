@@ -9,9 +9,9 @@ export function reportDate(record: Evidence) {
   return record.source.includes(consensusReport) ? '2026-12-27' : owner(record.project).published;
 }
 
-type Claim = {
+type Claim<P> = {
   id: string;
-  project: ProjectId;
+  project: P;
   property: string;
   version: string;
   environment: string;
@@ -21,11 +21,11 @@ type Claim = {
   more?: [label: string, url: string][];
 };
 
-export type Evidence = Claim &
+export type Evidence<P = ProjectId, RunDate extends string | null = string> = Claim<P> &
   (
     | { kind: 'Proved'; assumptions: string }
     | { kind: 'Tested'; sample: number; unit: string }
-    | { kind: 'Observed on a devnet'; visibility: 'Public' | 'Private'; network: string; date: string }
+    | { kind: 'Observed on a devnet'; visibility: 'Public' | 'Private'; network: string; date: RunDate }
     | { kind: 'Planned'; decision: string }
   );
 

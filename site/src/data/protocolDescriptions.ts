@@ -1,5 +1,5 @@
-// Implementation scope for EIPs which have no shared mechanism diagram.
-export const rattleDescriptions: Record<number, string> = {
+// Protocol descriptions for EIPs which have no shared mechanism diagram.
+export const protocolDescriptions: Record<number, string> = {
   2: 'Homestead raised the gas cost of contract creation and tightened signature checks.',
   7: 'DELEGATECALL runs another contract’s code with the caller’s storage, sender and value.',
   100: 'A block’s difficulty adjustment depends on whether its parent included uncles.',

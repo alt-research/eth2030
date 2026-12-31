@@ -1,3 +1,4 @@
+import { viewLabel, type Implementation } from '@/data/projects';
 import Policy from '@/components/Policy';
 import { GITHUB_URL, SITE_HOST, SITE_URL } from '@/lib/constants';
 
@@ -208,13 +209,14 @@ const sections = [
   },
 ];
 
-export default function TermsPage({ rattle }: { rattle:boolean }) {
+export default function TermsPage({ view }: { view: Implementation }) {
   return (
     <Policy
       title="Terms of Service"
-      notice={rattle && (<aside className="mb-6">
-        Looking for the license of a Rattle project? <a href="/rattle/#repositories">Check each repository’s license</a>.
-      </aside>)}
+      notice={view !== 'go' && (<div className="mb-6">
+        {view === 'blood' && <p>These website terms describe the original Go project. Each Blood client publishes its own software license.</p>}
+        Looking for the license of a {viewLabel[view]} project? <a href={`/${view}/#repositories`}>Check each repository’s license</a>.
+      </div>)}
       updated="November 12, 2026"
       sections={sections}
       related={{ href: '/privacy/', title: 'Privacy Policy' }}

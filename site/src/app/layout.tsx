@@ -1,19 +1,17 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { searchAliases } from '@/lib/filterEntries';
 import type { Metadata } from 'next';
 import Script from 'next/script';
 import BackToTop from '@/components/BackToTop';
 import SiteFooter from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
-import { rattleEips, rattleKeywords, rattleGroups } from '@/data/rattleCatalogue';
-import { EIPS, forkByName } from '@/data/eips';
+import { forkByName } from '@/data/eips';
+import { trackers, trackerRoutes } from '@/lib/trackers';
 import { destinations, type SearchItem } from '@/lib/search';
 import { legacyRedirectScript } from '@/lib/implementation';
 import { ImplementationProvider } from '@/components/Implementation';
-import { entrySummary } from '@/lib/evidence';
 import { SITE_URL } from '@/lib/constants';
-import { roadmapProgress, roadmapStages, roadmapStatusNames } from '@/lib/roadmap';
+import { roadmapProgress, roadmapStages } from '@/lib/roadmap';
 import { sharedTitle } from '@/lib/metadata';
 import { THEME_INIT } from '@/lib/theme';
 import './globals.css';
@@ -28,7 +26,7 @@ function iconUrl(file: string) {
 export const metadata: Metadata = {
   title: sharedTitle,
   description:
-    'Ethereum roadmap, EIPs and research results from ETH2030 Go and ETH2030 Rattle.',
+    'Ethereum roadmap, EIPs and research results from ETH2030 Go, ETH2030 Rattle and ETH2030 Blood.',
   keywords: [
     'Ethereum', 'ETH2030', 'execution client', 'EVM', 'zkVM',
     'PeerDAS', '3SF', 'post-quantum', 'ePBS', 'native rollups',
@@ -60,8 +58,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
 };
 
-/** Everything the header search can find, built at build time from the site's data. */
-function searchIndex(): SearchItem[] {
+// Pages and projects are available immediately, even if the EIP index fails to load.
+function pageSearch(): SearchItem[] {
   const items: SearchItem[] = [
     ...destinations,
     { kind: 'Page', title: 'Roadmap', sub: 'Six upgrades on the L1 Strawmap', href: '/roadmap/' },
@@ -69,8 +67,11 @@ function searchIndex(): SearchItem[] {
     {
       kind: 'Page',
       title: 'EIP tracker',
-      rattleSub: `${rattleEips.length} EIPs with Rattle code`,
-      sub: `${EIPS.length} EIPs and features, with code and tests`,
+      summaries: {
+        rattle: `${trackers.rattle.length} EIPs with Rattle code`,
+        blood: 'Reviewed execution and consensus code in the Blood repositories',
+      },
+      sub: `${trackers.go.length} EIPs and features, with code and tests`,
       href: '/eips/',
     },
     { kind: 'Page', title: 'PQ notes', sub: 'Post-quantum research notes for ETH2030', href: '/pq-roadmap/' },
@@ -79,45 +80,21 @@ function searchIndex(): SearchItem[] {
     ...roadmapStages.map((stage) => ({
       kind: 'Page' as const,
       title: stage.name,
+      summaries: { blood: stage.description },
       sub: stage.scheduledOn
         ? `${roadmapProgress(stage.id).entries.length} scheduled as of ${stage.scheduledOn}`
         : stage.description,
       href: `/roadmap/#fork-${stage.id}`,
     })),
     { kind: 'Page', title: forkByName.longer.name, sub: forkByName.longer.year, href: '/roadmap/#fork-longer' },
-    ...rattleEips.map((e) => ({
-      kind: 'EIP' as const,
-      view: 'rattle' as const,
-      title: `EIP-${e.number}: ${e.title}`,
-      layer: e.layer,
-      group: rattleGroups.find(group => group.fork.id === e.group)!.fork.name,
-      sub: entrySummary(e.id),
-      legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
-      href: `/eips/${e.id}/`,
-      keys: rattleKeywords(e),
-    })),
-    ...EIPS.map((e) => ({
-      view: 'go' as const,
-      kind: 'EIP' as const,
-      title: e.number ? `EIP-${e.number}: ${e.title}` : e.title,
-      layer: e.layer,
-      group: e.era ?? forkByName[e.fork].name,
-      sub: e.placement
-        ? `${e.placement}. ${e.specStatus} spec. ${roadmapStatusNames[e.status]} in ETH2030 Go.`
-        : `${roadmapStatusNames[e.status]} in ETH2030 Go`,
-      legacyHref: e.legacyId && `/eips/${e.legacyId}/`,
-      href: `/eips/${e.id}/`,
-      keys: [e.number, ...searchAliases(e)].filter(Boolean).join(' '),
-    })),
   ];
   return items;
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const items = searchIndex();
   const redirect = legacyRedirectScript(
     process.env.ETH2030_LEGACY_IMPL_REDIRECTS !== 'false',
-    rattleEips.flatMap(e => e.legacyId ? [e.id, e.legacyId] : [e.id]),
+    trackerRoutes.rattle.flatMap(({ groups }) => Object.values(groups).flat()),
   );
   return (
     // The theme script sets data-theme on <html> before React loads, so the attribute can differ.
@@ -141,10 +118,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body id="top">
         <div hidden dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
         <ImplementationProvider>
-          <SiteHeader items={items} />
+          <SiteHeader items={pageSearch()} routes={trackerRoutes} />
           {children}
           <SiteFooter />
-          <BackToTop />
+          <nav aria-label="Page shortcuts"><BackToTop /></nav>
         </ImplementationProvider>
       </body>
     </html>

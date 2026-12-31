@@ -25,9 +25,9 @@ export const SITE_MENU = [
 ] as const;
 
 export function resources(view: Implementation) {
-  return view === 'rattle' ? [
-    { label: 'GitHub', href: '/rattle/#repositories' },
-    { label: 'Docs', href: '/rattle/#getting-started' },
+  return view !== 'go' ? [
+    { label: 'GitHub', href: `/${view}/#repositories` },
+    { label: 'Docs', href: `/${view}/#getting-started` },
   ] : [
     { label: 'GitHub', href: GITHUB_URL },
     { label: 'Docs', href: DOCS_URL },

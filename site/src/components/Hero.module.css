@@ -15,7 +15,7 @@
 .title p:first-child { display:flex; align-items:center; gap:.6rem; font-weight:600 }
 .title p:first-child::before { content:''; width:.65rem; height:.65rem; background:currentColor }
 .title h1 { font:700 24cqi/.88 var(--display); letter-spacing:-.024em; margin-left:-.025em }
-.hero[data-view='rattle'] h1 { font-size:16.65cqi; text-transform:uppercase }
+.hero:is([data-view='rattle'],[data-view='blood']) h1 { font-size:16.65cqi; text-transform:uppercase }
 .dek { font-size:clamp(1rem,3.92cqi,1.35rem); letter-spacing:-.02em; line-height:1.32; max-width:44ch; text-wrap:balance }
 .dek a { text-decoration:underline; text-underline-offset:.15em }
 .dek a:hover { background:#111316; color:var(--yellow) }
@@ -65,21 +65,21 @@
 
 .compact { display:none }
 @media(max-width:960px) {
-  .hero[data-view='rattle'] .action strong { display:none }
-  .hero[data-view='rattle'] .action .compact { display:block }
+  .hero:is([data-view='rattle'],[data-view='blood']) .action strong { display:none }
+  .hero:is([data-view='rattle'],[data-view='blood']) .action .compact { display:block }
 }
 @media(max-width:740px) {
-  .hero[data-view='rattle'] .action {
+  .hero:is([data-view='rattle'],[data-view='blood']) .action {
     grid-column:span 4;
     justify-content:space-between;
     gap:.2rem;
     padding:.7rem clamp(.55rem,2.6vw,1rem);
     min-height:44px;
   }
-  .hero[data-view='rattle'] .action + .action { border-left:1px solid var(--line-2) }
-  .hero[data-view='rattle'] .action > svg:first-child { display:none }
-  .hero[data-view='rattle'] .action :global(.link-arrow) { font-size:1rem }
+  .hero:is([data-view='rattle'],[data-view='blood']) .action + .action { border-left:1px solid var(--line-2) }
+  .hero:is([data-view='rattle'],[data-view='blood']) .action > svg:first-child { display:none }
+  .hero:is([data-view='rattle'],[data-view='blood']) .action :global(.link-arrow) { font-size:1rem }
 }
 @media(max-width:390px) {
-  .hero[data-view='rattle'] .action .compact { font-size:.825rem }
+  .hero:is([data-view='rattle'],[data-view='blood']) .action .compact { font-size:.825rem }
 }

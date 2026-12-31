@@ -541,6 +541,32 @@ try {
   await page.locator('#fork-hegota a[href="/cpp/eips/eip-8141/?q=8141"]:visible').click();
   assert.match(await page.locator('main aside').innerText(), /8,456/);
 
+  // Both keys remain visible with motion disabled. The pause control also
+  // stops the signal and both key highlights when motion is enabled.
+  await visit('/cpp/', 'cpp');
+  const figure = page.locator('[data-view="cpp"] svg[viewBox="0 0 576 380"]');
+  const pause = page.getByLabel('Pause illustration');
+  const motion = () => figure.evaluate(svg => svg.getAnimations({ subtree: true }).map(animation => ({
+    href: animation.effect.target.getAttribute('href'),
+    delay: animation.effect.getTiming().delay,
+    state: animation.playState,
+  })));
+  assert.equal(await figure.locator('use[href="#cpp-plus"]:visible').count(), 2);
+  assert.equal(await pause.isVisible(), false);
+  assert.deepEqual(await motion(), []);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await pause.waitFor({ state: 'visible' });
+  const running = await motion();
+  assert.ok(running.some(a => a.href === '#cpp-bus'));
+  const keys = running.filter(a => a.href === '#cpp-key');
+  assert.equal(keys.length, 2);
+  assert.ok(keys[0].delay < keys[1].delay);
+  await pause.check();
+  assert.deepEqual((await motion()).map(a => a.state), running.map(() => 'paused'));
+  await pause.uncheck();
+  assert.deepEqual((await motion()).map(a => a.state), running.map(() => 'running'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
   // Keep the two columns aligned around tablet breakpoints and when the
   // requirements or client limitations wrap across a different number of lines.
   for (const width of [761, 810, 900, 961, 1024, 1280]) {

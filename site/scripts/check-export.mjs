@@ -96,6 +96,11 @@ const directory = rattle.match(/<main\b[^>]*>(.*?)<\/main>/s)?.[1];
 assert.ok(directory);
 for (const [view, html, name] of [['go', home, 'Go'], ['rattle', rattle, 'Rattle'], ['blood', blood, 'Blood'], ['cpp', cpp, 'C++']]) {
   const full = 'ETH2030 ' + name;
+  const figure = html.match(/<svg [^>]*viewBox="0 0 576 380"[^>]*>(.*?)<\/svg>/s)?.[1];
+  assert.ok(figure, view);
+  assert.equal(figure.includes('id="cpp-board"'), view === 'cpp', view);
+  assert.equal(figure.match(/href="#cpp-plus"/g)?.length ?? 0, view === 'cpp' ? 2 : 0, view);
+  assert.equal(figure.match(/href="#chip"/g)?.length ?? 0, { go: 3, rattle: 0, blood: 2, cpp: 0 }[view], view);
   assert.ok(html.includes('>' + full + '</h1>') && html.includes(introductions[view]));
   if (view === 'blood' || view === 'cpp') assert.ok(html.includes(view === 'cpp' ? cppWarning : bloodWarning));
   else assert.match(html, /not production-ready/);

@@ -31,6 +31,12 @@ Reviewed the repository's [EIP snapshot](https://github.com/ethereum/EIPs/tree/a
 - The local HTTP server returned 200 for all 471 exported directory pages, including the 22 C++ pages and one alias. An unknown C++ detail returned 404.
 - Chrome covered scripts enabled, delayed and disabled, keyboard search, history, compatible filters, fallback links and anchor clearance. Both themes passed at 320, 390, 640, 768, 1024 and 1280 pixels.
 
+## C++ homepage artwork
+
+The new [SVG processor](../../../site/src/components/CppProcessor.tsx) frames the Ethereum crystal with an open C-shaped circuit. The two raised plus signs represent the execution and consensus clients. A signal runs around the rim, then the keys light up in sequence. The static frame keeps the C++ silhouette and appears in the [social card](../../../site/public/og-cpp.png).
+
+The export check verifies the C++ board and both keys. Chrome checks cover reduced motion, the staggered highlights and the shared pause control. At a 1280-pixel viewport with reduced motion, the Go, Rattle and Blood illustration captures were byte-for-byte identical to the previous revision.
+
 ## Previews
 
 [Desktop overview](previews/cpp-1280-dark.png), [mobile overview](previews/cpp-390-light.png), [tracker](previews/cpp-tracker-390-dark.png) and [EIP-8483 detail](previews/cpp-evidence-390-light.png).

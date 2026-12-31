@@ -25,6 +25,16 @@
 }
 .trace { stroke-dasharray:15 370; animation:flow 4s linear infinite }
 .orbit { stroke-dasharray:38 9 5 8; animation:spin 7s linear infinite }
+.signal { stroke-dasharray:8 100; animation:transmit 5s linear infinite }
+.flash { opacity:0; animation:receive 5s ease-out infinite }
+@keyframes transmit {
+  from { stroke-dashoffset:8 }
+  72%, to { stroke-dashoffset:-100 }
+}
+@keyframes receive {
+  0%, 68%, 85%, to { opacity:0 }
+  73% { opacity:1 }
+}
 @keyframes float { 50% { transform:translateY(-9px) } }
 @keyframes flow { to { stroke-dashoffset:-385 } }
 @keyframes spin { to { stroke-dashoffset:240 } }

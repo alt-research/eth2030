@@ -1,4 +1,5 @@
 import type { Implementation } from '@/data/projects';
+import CppProcessor from './CppProcessor';
 import styles from './ProtocolFigure.module.css';
 
 /** Draw a triangular mesh by interpolating along pairs of edges in each facet. */
@@ -97,6 +98,8 @@ function RattlePlane() {
 }
 
 export default function ProtocolFigure({ view }: { view: Implementation }) {
+  const cpp = view === 'cpp';
+  const center = cpp ? 248 : 288;
   return (
     <div className={styles.figure}>
       <input
@@ -135,8 +138,8 @@ export default function ProtocolFigure({ view }: { view: Implementation }) {
           </g>
         </defs>
         <path fill="url(#grid)" d="M0 0h576v380H0z" />
-        <circle cx="288" cy="175" r="176" fill="url(#light)" opacity=".45" />
-        <path d="M288 0V380M0 142H576" stroke="#94faf0" strokeOpacity=".35" strokeDasharray="2 6" />
+        <circle cx={center} cy="175" r="176" fill="url(#light)" opacity=".45" />
+        <path d={`M${center} 0V380M0 142H576`} stroke="#94faf0" strokeOpacity=".35" strokeDasharray="2 6" />
         <g stroke="#54fff2">
           {circuits.map((d, i) => (
             <g key={d}>
@@ -158,7 +161,9 @@ export default function ProtocolFigure({ view }: { view: Implementation }) {
           <use href="#node" x="446" y="111" />
           <use href="#node" x="122" y="238" color="#e9ff31" />
           <use href="#node" x="501" y="192" color="#e9ff31" />
-          {view === 'blood' || view === 'cpp' ? (
+          {cpp ? (
+            <CppProcessor />
+          ) : view === 'blood' ? (
             <g>
               <use href="#chip" transform="translate(189 268) scale(.65)" />
               <use href="#chip" transform="translate(387 268) scale(.65)" color="#e9ff31" />
@@ -173,13 +178,15 @@ export default function ProtocolFigure({ view }: { view: Implementation }) {
             </>
           )}
         </g>
-        <ellipse cx="288" cy="250" rx="124" ry="54" fill="url(#light)" />
-        <g stroke="#74fff1">
-          <ellipse cx="288" cy="250" rx="77" ry="32" strokeDasharray="1 4" />
-          <ellipse cx="288" cy="250" rx="66" ry="27" opacity=".55" />
-          <ellipse cx="288" cy="250" rx="54" ry="22" className={styles.orbit} />
+        <g transform={cpp ? 'translate(248 238) scale(.92) translate(-288 -250)' : undefined}>
+          <ellipse cx="288" cy="250" rx="124" ry="54" fill="url(#light)" />
+          <g stroke="#74fff1">
+            <ellipse cx="288" cy="250" rx="77" ry="32" strokeDasharray="1 4" />
+            <ellipse cx="288" cy="250" rx="66" ry="27" opacity=".55" />
+            <ellipse cx="288" cy="250" rx="54" ry="22" className={styles.orbit} />
+          </g>
+          <Crystal />
         </g>
-        <Crystal />
       </svg>
     </div>
   );

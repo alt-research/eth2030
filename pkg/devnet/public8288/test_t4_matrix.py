@@ -217,3 +217,84 @@ class LatencyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 check(samples=[dict(samples[0], **changed)]+samples[1:])
         self.assertEqual(t4_latency.score(samples), (3, 6, 6, 6))
+
+
+class StagedTests(unittest.TestCase):
+    def test_pin_before_loading(self):
+        import tempfile
+        from pathlib import Path
+        from t4_matrix import load_staged
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"cuda_fleet.py"
+            path.write_bytes(b"raise RuntimeError()")
+            with self.assertRaisesRegex(ValueError, "unexpected staged"):
+                load_staged(path)
+
+    def test_full_work_and_no_hidden_preparation(self):
+        import t4_matrix
+        from t4_staged import coverage, times
+        from types import SimpleNamespace
+
+        class Fake:
+            done = 0
+
+            def __init__(self, clients):
+                pass
+
+            def prepare(self, records, deadline):
+                target = len(records)//(256*5718)
+                old, self.done = self.done, target
+                return dict(leaf_s=0.2, computed=list(range(old, target)), reused=old,
+                            leaves=[dict(trees=1, device=3)]*(target-old))
+
+            def finish(self, records, deadline):
+                return b"root", dict(root_s=0.4, leaf_s=0.1, computed=list(range(self.done, 16)),
+                                     reused=self.done, leaves=[dict(trees=1, device=2)]*(16-self.done), root_trees=1)
+
+        with patch("t4_matrix.time.monotonic", side_effect=[0, 4, 4.6]):
+            _, row = t4_matrix.staged_round(SimpleNamespace(V6Candidate=Fake), range(4), range(4096*5718), [8, 15], 5, 2)
+        self.assertEqual(len(row["leaves"]), 16)
+        self.assertEqual(row["root_device"], 2)
+        self.assertEqual([l["device"] for l in row["leaves"]], [2]*15+[3])
+        self.assertAlmostEqual(coverage(row, [8, 15]), .6)
+        self.assertEqual(coverage(dict(return_s=4.6), []), 4.6)
+        self.assertEqual(times([8, 2, 1])["above_two"], 1)
+        for change in (dict(prepared=16), dict(final_s=.1), dict(return_s=.6),
+                       dict(stages_s=[2, 3]), dict(preparation_s=0)):
+            with self.assertRaises(ValueError):
+                coverage(dict(row, **change), [8, 15])
+        for counts in ([], [15], [15, 8], [8, 8, 15]):
+            with self.assertRaises(ValueError):
+                coverage(row, counts)
+
+    def test_staged_summary_binds_every_round(self):
+        import json
+        from pathlib import Path
+        import tempfile
+        import t4_policy
+        import t4_staged
+        baseline = t4_policy.reference()
+        ref = next(r for r in baseline["matrix"] if r["n"] == 4096 and r["profile"] == "6")
+        samples = [dict(ref, trial=i, root_device=i, leaf_s=4, root_s=1.6, return_s=5.6, verify_s=.05,
+                        prepared=16, root_trees=1, final_leaf_s=.01, preparation_s=3.98, final_s=1.62,
+                        stages_s=[3.9], leaves=[dict(device=j%4, lane=j%2, trees=1) for j in range(16)])
+                   for i in range(3)]
+        trial = dict(samples=samples, staged_fleet_sha256=t4_staged.STAGED_FLEET,
+                     root_order=[0, 1, 2], layout="el", profile="6", prefixes=[16], registered=True,
+                     lanes=2, resident=True, host_plan={}, packing="auto", silver=[],
+                     telemetry=[dict(mib=9000, utilization=99)]*4)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"candidate.json"
+
+            def check(**change):
+                path.write_text(json.dumps(dict(trial, **change)))
+                return t4_staged.summarize(path, {"profile": "6"}, baseline)
+
+            report = check()
+            self.assertEqual(report["full"]["above_two"], 3)
+            self.assertEqual(report["final_with_cpu"]["above_two"], 0)
+            for bad in (dict(registered=False), dict(root_order=[3]), dict(staged_fleet_sha256="stale"),
+                        dict(samples=[dict(s, proof_sha256="wrong") for s in samples]),
+                        dict(samples=[dict(s, root_trees=0) for s in samples])):
+                with self.assertRaises(ValueError):
+                    check(**bad)

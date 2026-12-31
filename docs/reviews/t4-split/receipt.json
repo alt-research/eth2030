@@ -1,0 +1,1471 @@
+{
+  "guest": "8d75bdc7762686b7002339e5d941c786cbd65e541e48b97baf396225b915d87d",
+  "donor": "2c5a2af0d69f66d025ee824c581af7a2c27485dd",
+  "revision": "96875983a90abce0be40f95ac3665125a0cf61fd",
+  "control": "bee563ff4322de3dd64a5d9f785ca00d983e409b173e948134dc88e169729c98",
+  "devices": [
+    "7ad990535134405fc1a1e00451a607e5f314a119b74775b87f2f718ff2ea6500",
+    "3fecd866d83b905cd61443c15883eb7d05e78d589ba57675697c1d5af3554cc4",
+    "b6571a2d6a06b301230ee9ba7d07bd6728a4c9de58284270d4b73ba3c33dc5c9",
+    "f19e5ef3214e57b6d67dc596b686d698278ed562fac5a41637d8474f7e8c8781"
+  ],
+  "corpus": "79cf83010adce55f3d09ed1cdf0f0001ae188ae255ce9a5ad5dbae9d3b8e2601",
+  "batches": [
+    {
+      "input_sha256": "986071c2dad2daad0e83c4b68f30cc123595b5dc3fffb687eeec87b25dff2a17",
+      "proof_sha256": "0915308154b7f2240a20625c7d2928c9a2344347a764c7f9bdd8a41699c40fa5",
+      "proof_bytes": 207800
+    },
+    {
+      "input_sha256": "464dab70ba1f29d28370ece90b35fe044817e3bd6144ff822ca52367f404e191",
+      "proof_sha256": "787341bd00ba08e71d2723a6d889f53d6a7e2e6371c74dcb489b40b0ac5c0dcb",
+      "proof_bytes": 207512
+    },
+    {
+      "input_sha256": "9a20eb929648e757d70d5baa580683241bde070c5d4f198a362ea60e935f56f8",
+      "proof_sha256": "2f72096d94f667c66f844d3fc511e4f4a250d8ca83c64f05badeb72e1268a7d4",
+      "proof_bytes": 207032
+    },
+    {
+      "input_sha256": "c9d1cc9d7a1c29976697c800452d334efd81b936a78a8d585899c8776c1b295c",
+      "proof_sha256": "7a8519df2f69e6aba7b7bb3821fb6e8c778b987f98877321687c815b7007d83c",
+      "proof_bytes": 207416
+    },
+    {
+      "input_sha256": "70c0d38dcad79689dbb0bf3348d35b9ebcd40db3a1bb6d688215b8f73cc52830",
+      "proof_sha256": "c78d7ed4ae37c0f3fabea3ffbbbf0de831f27fb5230af1f8bc356fd9d7cbfaf8",
+      "proof_bytes": 208280
+    },
+    {
+      "input_sha256": "92511c41d654862c95e3c49764c887a9c90d515fe545afe08bf5c9265929711c",
+      "proof_sha256": "778a9ad95dc5084eb3a2b66dbeaaa9d16588cb1c1d5f2810cb88a18b94c76028",
+      "proof_bytes": 207832
+    },
+    {
+      "input_sha256": "6a8bb5452c45960091474b4e65679c94a507b939eceebcf9693786d95d309032",
+      "proof_sha256": "bf7ca33f114a116266c35cbff6f4ce59a678c83872e132e801e7d96a6847ac4b",
+      "proof_bytes": 206744
+    },
+    {
+      "input_sha256": "fbe63ee867b06b134ec23ea4948c2c1a6ef276fc8b67b6a8d94ed7f20abdbc7a",
+      "proof_sha256": "24f1b893587a717ce7162926253253176c0f57613296f553c205ed3dba6a866f",
+      "proof_bytes": 208632
+    },
+    {
+      "input_sha256": "9ab49093923d4b22760a873a8161f527748831277f53161de00cc6bfdbed3bdc",
+      "proof_sha256": "402be9614f3454309ec284dc7c72b6d62da321a8ec02152405fbcdefcc1b1299",
+      "proof_bytes": 207416
+    }
+  ],
+  "qualification": {
+    "registry": "7cff4d46eb63272487f834da7350dc5659aa4dd6f45ea78bfa971c909fcc839b",
+    "files": {
+      "liblean_pq_native.so": "76ff7994aae2983dd17fe0b5d5479fb4391f3b3999fa5184fb0c268309104a6b",
+      "profile-prover": "7fb916f34a2ca23339a31484befff3bfadec38c77de54526d0755bb69e8cba1d"
+    },
+    "checks": [
+      "a5c687ac823026584d43cbae69c2172b05aa58ece62fd6bd676552efbb7e5367",
+      "019d10d55a30aa192176ae158576954e13ffd302a4d60f9ea84e59422ef69cc8",
+      "a5c687ac823026584d43cbae69c2172b05aa58ece62fd6bd676552efbb7e5367",
+      "a5c687ac823026584d43cbae69c2172b05aa58ece62fd6bd676552efbb7e5367"
+    ],
+    "worker_source": "29eaeb36d948e7d4d62f33d02e5806fdb291b42ce0bafec2e2878bd831dbb3de",
+    "build_log": "c1db59732ce5385ba28884c78a1fa6956737f3ef196b73498a5abdabc131275e"
+  },
+  "late_sampling": {
+    "sha256": "341f329aaa24624c961cbc332bd69cda511026d406b96ca4fad213de1aa23616",
+    "min_util_percent": 50,
+    "cards": [
+      {
+        "start": "2026/12/23 11:55:09.638",
+        "end": "2026/12/23 11:58:29.391",
+        "samples": 120,
+        "sm_mhz": 1050.0,
+        "min_sm_mhz": 480,
+        "peak_temp_c": 80.47,
+        "peak_watts": 132.76,
+        "power_limited": 105,
+        "thermal_limited": 0
+      },
+      {
+        "start": "2026/12/23 11:55:09.658",
+        "end": "2026/12/23 11:58:18.565",
+        "samples": 81,
+        "sm_mhz": 1110,
+        "min_sm_mhz": 540,
+        "peak_temp_c": 77.28,
+        "peak_watts": 121.18,
+        "power_limited": 76,
+        "thermal_limited": 0
+      },
+      {
+        "start": "2026/12/23 11:55:09.678",
+        "end": "2026/12/23 11:58:18.576",
+        "samples": 80,
+        "sm_mhz": 1185.0,
+        "min_sm_mhz": 750,
+        "peak_temp_c": 77.25,
+        "peak_watts": 82.86,
+        "power_limited": 77,
+        "thermal_limited": 0
+      },
+      {
+        "start": "2026/12/23 11:55:09.698",
+        "end": "2026/12/23 11:58:21.391",
+        "samples": 113,
+        "sm_mhz": 1080,
+        "min_sm_mhz": 600,
+        "peak_temp_c": 81.19,
+        "peak_watts": 118.15,
+        "power_limited": 105,
+        "thermal_limited": 0
+      }
+    ]
+  },
+  "stages": {
+    "control": {
+      "mode": "control",
+      "log": "0a796adae4c04d9db0fdab5836438ffc54919cc53298537c95fd3a927f9dda4a",
+      "source": "0467151719d1751c12a99d4a94573498eebe4422e252f8273663a00fc3dc16b5",
+      "Execute program": {
+        "leaf_ms": 79.964,
+        "root_ms": 226.968
+      },
+      "Request": {
+        "leaf_ms": 858.81,
+        "root_ms": 1494.033
+      },
+      "Keccak reduction": {
+        "leaf_ms": 259.496,
+        "root_ms": 118.997
+      },
+      "Commit": {
+        "leaf_ms": 123.973,
+        "root_ms": 390.058
+      },
+      "PCS open": {
+        "leaf_ms": 104.079,
+        "root_ms": 318.177
+      },
+      "trace": "8a85fd0af7bea78d606d9c7636b7ab660e0df9d23ed34717503ac522d4446499",
+      "kernel_busy_ms": {
+        "single": [
+          471.452614,
+          476.357261,
+          473.553468
+        ],
+        "root": [
+          818.181056,
+          818.755663,
+          828.645316
+        ]
+      },
+      "commit": {
+        "single": {
+          "hash_leaves": 16.363,
+          "hash_nodes": 5.463,
+          "mle_rows": 7.053,
+          "ntt2_last": 9.08,
+          "ntt2_warp": 9.247,
+          "ntt6": 38.396,
+          "ntt_twiddles": 0.033,
+          "spread3_warp": 9.718
+        },
+        "root": {
+          "expand_words": 2.181,
+          "hash_leaves": 56.472,
+          "hash_nodes": 17.938,
+          "mle_rows": 11.821,
+          "ntt3_padded8": 35.511,
+          "ntt3_warp": 28.792,
+          "ntt6": 112.709,
+          "ntt_twiddles": 0.141,
+          "spread3_warp": 23.25
+        }
+      },
+      "segments": [],
+      "Children": {
+        "leaf_ms": 0.003,
+        "root_ms": 26.445
+      },
+      "Raw checks": {
+        "leaf_ms": 65.432,
+        "root_ms": 0.003
+      },
+      "Build witness": {
+        "leaf_ms": 28.597,
+        "root_ms": 25.586
+      },
+      "Prove bus": {
+        "leaf_ms": 114.591,
+        "root_ms": 245.47
+      },
+      "Prove constraints": {
+        "leaf_ms": 30.926,
+        "root_ms": 43.02
+      },
+      "Proof check": {
+        "leaf_ms": 19.868,
+        "root_ms": 33.524
+      },
+      "launch": [
+        96,
+        20880,
+        320,
+        1
+      ],
+      "kernel": "skip_sums",
+      "single_skip_ms": 117.439,
+      "root_skip_ms": 49.293
+    },
+    "five": {
+      "mode": "five",
+      "log": "f6073bc35694f98577dc348476e239fad930ce16a9178569c8404f2d6065c20f",
+      "source": "2bb0ea4b3b46c6c335c416412711f8ec9dd63dee7685420e9b3aa4081ff86155",
+      "Execute program": {
+        "leaf_ms": 81.472,
+        "root_ms": 230.403
+      },
+      "Request": {
+        "leaf_ms": 880.061,
+        "root_ms": 1510.042
+      },
+      "Keccak reduction": {
+        "leaf_ms": 267.25,
+        "root_ms": 124.377
+      },
+      "Commit": {
+        "leaf_ms": 132.935,
+        "root_ms": 392.779
+      },
+      "PCS open": {
+        "leaf_ms": 104.9,
+        "root_ms": 320.58
+      },
+      "trace": "8970438541bcacd76ade84fb996964d4fb7ea7641ad6652042c0a08d410bd7e0",
+      "kernel_busy_ms": {
+        "single": [
+          484.504024,
+          486.311705,
+          481.654698
+        ],
+        "root": [
+          830.47086,
+          822.255966,
+          833.776879
+        ]
+      },
+      "commit": {
+        "single": {
+          "hash_leaves": 17.461,
+          "hash_nodes": 5.496,
+          "mle_rows": 7.193,
+          "ntt2_last": 9.301,
+          "ntt2_warp": 9.421,
+          "ntt6": 39.397,
+          "ntt_twiddles": 0.033,
+          "spread3_warp": 9.713
+        },
+        "root": {
+          "expand_words": 2.181,
+          "hash_leaves": 57.101,
+          "hash_nodes": 18.086,
+          "mle_rows": 12.163,
+          "ntt3_padded8": 36.271,
+          "ntt3_warp": 29.258,
+          "ntt6": 114.721,
+          "ntt_twiddles": 0.14,
+          "spread3_warp": 23.114
+        }
+      },
+      "segments": [],
+      "Children": {
+        "leaf_ms": 0.003,
+        "root_ms": 26.66
+      },
+      "Raw checks": {
+        "leaf_ms": 66.142,
+        "root_ms": 0.003
+      },
+      "Build witness": {
+        "leaf_ms": 29.16,
+        "root_ms": 26.515
+      },
+      "Prove bus": {
+        "leaf_ms": 115.615,
+        "root_ms": 247.87
+      },
+      "Prove constraints": {
+        "leaf_ms": 30.847,
+        "root_ms": 42.972
+      },
+      "Proof check": {
+        "leaf_ms": 20.218,
+        "root_ms": 33.649
+      },
+      "launch": [
+        128,
+        20720,
+        256,
+        1
+      ],
+      "kernel": "skip_five",
+      "single_skip_ms": 128.515,
+      "root_skip_ms": 55.704
+    },
+    "short": {
+      "mode": "short",
+      "log": "2cd3360f3a12d4e0cbecce346e3099b483633c91f1dc210991679c3903973950",
+      "source": "b841907ee239f85e01a6100059a081cbc1dedbe98f915bfbe7a74d2756c489c7",
+      "Execute program": {
+        "leaf_ms": 92.763,
+        "root_ms": 227.166
+      },
+      "Request": {
+        "leaf_ms": 1084.888,
+        "root_ms": 1827.789
+      },
+      "Keccak reduction": {
+        "leaf_ms": 305.646,
+        "root_ms": 140.556
+      },
+      "Commit": {
+        "leaf_ms": 153.521,
+        "root_ms": 512.032
+      },
+      "PCS open": {
+        "leaf_ms": 126.638,
+        "root_ms": 489.856
+      },
+      "segments": [
+        [
+          "6",
+          "0"
+        ]
+      ],
+      "Children": {
+        "leaf_ms": 0.004,
+        "root_ms": 25.695
+      },
+      "Raw checks": {
+        "leaf_ms": 65.636,
+        "root_ms": 0.002
+      },
+      "Build witness": {
+        "leaf_ms": 30.502,
+        "root_ms": 26.346
+      },
+      "Prove bus": {
+        "leaf_ms": 119.94,
+        "root_ms": 276.107
+      },
+      "Prove constraints": {
+        "leaf_ms": 32.546,
+        "root_ms": 48.622
+      },
+      "Proof check": {
+        "leaf_ms": 19.494,
+        "root_ms": 33.406
+      },
+      "reasons": [
+        "held",
+        "held",
+        "held",
+        "held",
+        "held",
+        "held"
+      ]
+    },
+    "host": {
+      "mode": "host",
+      "log": "3a57052a00c59a4967f38d7b56a5dd635058c565e566b678919ccc1c69c56544",
+      "source": "a41e34cb5094869deafacd062acaef8bb75ed2a0e9d16d94cdc3368de253dd07",
+      "Execute program": {
+        "leaf_ms": 86.738,
+        "root_ms": 223.129
+      },
+      "Request": {
+        "leaf_ms": 1107.09,
+        "root_ms": 1912.724
+      },
+      "Keccak reduction": {
+        "leaf_ms": 301.746,
+        "root_ms": 137.815
+      },
+      "Commit": {
+        "leaf_ms": 149.814,
+        "root_ms": 509.599
+      },
+      "PCS open": {
+        "leaf_ms": 123.523,
+        "root_ms": 460.869
+      },
+      "segments": [],
+      "program_slots": 524288,
+      "hint_lists": 48052,
+      "Children": {
+        "leaf_ms": 0.004,
+        "root_ms": 26.177
+      },
+      "Raw checks": {
+        "leaf_ms": 65.286,
+        "root_ms": 0.004
+      },
+      "Build witness": {
+        "leaf_ms": 31.578,
+        "root_ms": 25.417
+      },
+      "Prove bus": {
+        "leaf_ms": 121.166,
+        "root_ms": 306.711
+      },
+      "Prove constraints": {
+        "leaf_ms": 32.529,
+        "root_ms": 47.616
+      },
+      "Proof check": {
+        "leaf_ms": 19.366,
+        "root_ms": 32.871
+      }
+    },
+    "carry": {
+      "mode": "carry",
+      "log": "e374612c10cc5f94f69fa7af743d70022371e919e224f05468734040fba7ddad",
+      "source": "b3f8f62177868409566308da3c843ce4272dea48338a039321a0ea8af56f6e31",
+      "Execute program": {
+        "leaf_ms": 76.404,
+        "root_ms": 131.322
+      },
+      "Request": {
+        "leaf_ms": 846.919,
+        "root_ms": 1383.576
+      },
+      "Keccak reduction": {
+        "leaf_ms": 254.647,
+        "root_ms": 117.168
+      },
+      "Commit": {
+        "leaf_ms": 122.588,
+        "root_ms": 383.129
+      },
+      "PCS open": {
+        "leaf_ms": 102.722,
+        "root_ms": 319.57
+      },
+      "segments": [
+        [
+          "6",
+          "1"
+        ],
+        [
+          "6",
+          "1"
+        ],
+        [
+          "6",
+          "1"
+        ],
+        [
+          "6",
+          "1"
+        ]
+      ],
+      "program_slots": 524288,
+      "hint_lists": 48052,
+      "Children": {
+        "leaf_ms": 0.004,
+        "root_ms": 26.396
+      },
+      "Raw checks": {
+        "leaf_ms": 65.637,
+        "root_ms": 0.003
+      },
+      "Build witness": {
+        "leaf_ms": 29.119,
+        "root_ms": 25.783
+      },
+      "Prove bus": {
+        "leaf_ms": 113.075,
+        "root_ms": 241.824
+      },
+      "Prove constraints": {
+        "leaf_ms": 30.725,
+        "root_ms": 41.724
+      },
+      "Proof check": {
+        "leaf_ms": 20.204,
+        "root_ms": 33.745
+      },
+      "carry": {
+        "merged": 4,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 52
+      }
+    }
+  },
+  "direct": {
+    "host": {
+      "cold_s": 7.2590587150043575,
+      "warm": {
+        "leaf_s": 3.48198764200788,
+        "root_s": 1.4443507379910443,
+        "return_s": 4.938402190993656,
+        "verify_s": 0.03558841798803769
+      },
+      "warm_range_s": [
+        4.8990509059949545,
+        5.159974469002918
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 5.7830689160036854,
+          "root_s": 1.475989799000672,
+          "return_s": 7.2590587150043575,
+          "verify_s": 0.03598944099212531
+        },
+        {
+          "leaf_s": 3.475404989992967,
+          "root_s": 1.4244950560096186,
+          "return_s": 4.899900046002585,
+          "verify_s": 0.03536559399799444
+        },
+        {
+          "leaf_s": 3.434514278997085,
+          "root_s": 1.4645366269978695,
+          "return_s": 4.8990509059949545,
+          "verify_s": 0.03589937899960205
+        },
+        {
+          "leaf_s": 3.494051453002612,
+          "root_s": 1.4443507379910443,
+          "return_s": 4.938402190993656,
+          "verify_s": 0.03546968400769401
+        },
+        {
+          "leaf_s": 3.498568167007761,
+          "root_s": 1.5388979150011437,
+          "return_s": 5.037466082008905,
+          "verify_s": 0.03558841798803769
+        },
+        {
+          "leaf_s": 3.4796434989984846,
+          "root_s": 1.6803309700044338,
+          "return_s": 5.159974469002918,
+          "verify_s": 0.03508736999356188
+        },
+        {
+          "leaf_s": 3.48198764200788,
+          "root_s": 1.4276541559956968,
+          "return_s": 4.909641798003577,
+          "verify_s": 0.03578867200121749
+        },
+        {
+          "leaf_s": 3.628543451006408,
+          "root_s": 1.4254473460023291,
+          "return_s": 5.053990797008737,
+          "verify_s": 0.03816459399240557
+        },
+        {
+          "leaf_s": 3.5532952979992842,
+          "root_s": 1.5635843299969565,
+          "return_s": 5.116879627996241,
+          "verify_s": 0.037035241999547
+        }
+      ],
+      "warm_mean_lane_seconds_median": 3.073547351875,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 8,
+          "same": 101,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "80a98bc9a8a31e219385346e6ff115c240cb17b8ce944df98280886f43b8bd0f",
+      "source": "ae875386e22e7c06f012bcccbba43eb50346f67800a0847c1c6dac85234603e7",
+      "work": {
+        "mode": "host",
+        "cards": [
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 45,
+            "merged": 0,
+            "retries": 0
+          }
+        ]
+      },
+      "owner_root_cpu_ms": 4140.286319
+    },
+    "carry": {
+      "cold_s": 7.249979650005116,
+      "warm": {
+        "leaf_s": 3.503988192998804,
+        "root_s": 1.3905730359983863,
+        "return_s": 4.9111780429957435,
+        "verify_s": 0.03564984200056642
+      },
+      "warm_range_s": [
+        4.856541738990927,
+        5.452001872996334
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 5.863355840003351,
+          "root_s": 1.3866238100017654,
+          "return_s": 7.249979650005116,
+          "verify_s": 0.0360636810073629
+        },
+        {
+          "leaf_s": 3.503988192998804,
+          "root_s": 1.3671927329996834,
+          "return_s": 4.8711809259984875,
+          "verify_s": 0.03564738501154352
+        },
+        {
+          "leaf_s": 3.4917351129988674,
+          "root_s": 1.419442929996876,
+          "return_s": 4.9111780429957435,
+          "verify_s": 0.03582693700445816
+        },
+        {
+          "leaf_s": 3.5403587199980393,
+          "root_s": 1.3905730359983863,
+          "return_s": 4.930931755996426,
+          "verify_s": 0.03584515200054739
+        },
+        {
+          "leaf_s": 3.518953002989292,
+          "root_s": 1.4924003000051016,
+          "return_s": 5.011353302994394,
+          "verify_s": 0.035437778002233244
+        },
+        {
+          "leaf_s": 3.794693510993966,
+          "root_s": 1.657308362002368,
+          "return_s": 5.452001872996334,
+          "verify_s": 0.03564984200056642
+        },
+        {
+          "leaf_s": 3.4952335499983747,
+          "root_s": 1.3613081889925525,
+          "return_s": 4.856541738990927,
+          "verify_s": 0.03552724300243426
+        },
+        {
+          "leaf_s": 3.487447659994359,
+          "root_s": 1.3792531929939287,
+          "return_s": 4.866700852988288,
+          "verify_s": 0.0357865230034804
+        },
+        {
+          "leaf_s": 3.6801497580017895,
+          "root_s": 1.5332013149891282,
+          "return_s": 5.213351072990918,
+          "verify_s": 0.036629317997721955
+        }
+      ],
+      "warm_mean_lane_seconds_median": 3.107461732125,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 8,
+          "same": 101,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 18,
+          "same": 117,
+          "shared": 90
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "d51a991a5103985cb895d10bd1690996e4d17daa80cb059a81fc5c4ef95e29e6",
+      "source": "986d0b65a2e5be8a0c3556219769cd1a39e7cbb0c937a6016e98753e1110cddc",
+      "work": {
+        "mode": "carry",
+        "cards": [
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 45,
+            "merged": 9,
+            "retries": 0
+          }
+        ]
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "owner_root_cpu_ms": 4220.323791
+    },
+    "duplex": {
+      "cold_s": 6.987036249993253,
+      "warm": {
+        "leaf_s": 3.358997240997269,
+        "root_s": 1.2861500720027834,
+        "return_s": 4.6459588410070864,
+        "verify_s": 0.03550869300670456
+      },
+      "warm_range_s": [
+        4.591690432993346,
+        4.909347255001194
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 5.657167031997233,
+          "root_s": 1.3298692179960199,
+          "return_s": 6.987036249993253,
+          "verify_s": 0.03643149200070184
+        },
+        {
+          "leaf_s": 3.3502307099988684,
+          "root_s": 1.2861500720027834,
+          "return_s": 4.636380782001652,
+          "verify_s": 0.03526236199832056
+        },
+        {
+          "leaf_s": 3.34584872200503,
+          "root_s": 1.3001101190020563,
+          "return_s": 4.6459588410070864,
+          "verify_s": 0.03566248599963728
+        },
+        {
+          "leaf_s": 3.358997240997269,
+          "root_s": 1.2767599409999093,
+          "return_s": 4.635757181997178,
+          "verify_s": 0.035504975996445864
+        },
+        {
+          "leaf_s": 3.3865782460052287,
+          "root_s": 1.3886273910029558,
+          "return_s": 4.775205637008185,
+          "verify_s": 0.03704504399502184
+        },
+        {
+          "leaf_s": 3.399525681990781,
+          "root_s": 1.509821573010413,
+          "return_s": 4.909347255001194,
+          "verify_s": 0.03528109499893617
+        },
+        {
+          "leaf_s": 3.4062720960064325,
+          "root_s": 1.2630218510021223,
+          "return_s": 4.669293947008555,
+          "verify_s": 0.03563011599180754
+        },
+        {
+          "leaf_s": 3.348536117991898,
+          "root_s": 1.2431543150014477,
+          "return_s": 4.591690432993346,
+          "verify_s": 0.03550869300670456
+        },
+        {
+          "leaf_s": 3.438322590009193,
+          "root_s": 1.3532681469951058,
+          "return_s": 4.791590737004299,
+          "verify_s": 0.03777581799658947
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 201,
+        "dual": 0,
+        "waited": 0,
+        "recovered": 0,
+        "blocks": 34974
+      },
+      "warm_mean_lane_seconds_median": 2.910515031625,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 18,
+          "same": 117,
+          "shared": 90
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "cc13b629353f83145337fbf751498f1ef6325774469706a33bc3cde3aa41a9a4",
+      "source": "f0cc8bec91bb7aa71c222caf4c1c8bda80124797b99c9462c3b47a8f57a0a892",
+      "work": {
+        "mode": "carry",
+        "cards": [
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 45,
+            "merged": 9,
+            "retries": 0
+          }
+        ]
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "owner_root_cpu_ms": 4174.374979
+    },
+    "duplex2": {
+      "cold_s": 7.281608463003067,
+      "warm": {
+        "leaf_s": 3.6602726860000985,
+        "root_s": 1.4274514989956515,
+        "return_s": 5.08772418499575,
+        "verify_s": 0.03515679699194152
+      },
+      "warm_range_s": [
+        5.031332580008893,
+        5.385826185010956
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 5.818448395002633,
+          "root_s": 1.463160068000434,
+          "return_s": 7.281608463003067,
+          "verify_s": 0.03605340600188356
+        },
+        {
+          "leaf_s": 3.7051635019888636,
+          "root_s": 1.407521777000511,
+          "return_s": 5.112685278989375,
+          "verify_s": 0.0357928560115397
+        },
+        {
+          "leaf_s": 3.6177742169966223,
+          "root_s": 1.4426540120039135,
+          "return_s": 5.060428229000536,
+          "verify_s": 0.034797287997207604
+        },
+        {
+          "leaf_s": 3.6602726860000985,
+          "root_s": 1.4274514989956515,
+          "return_s": 5.08772418499575,
+          "verify_s": 0.035017964997678064
+        },
+        {
+          "leaf_s": 3.7316371180058923,
+          "root_s": 1.5276701300026616,
+          "return_s": 5.259307248008554,
+          "verify_s": 0.03528670998639427
+        },
+        {
+          "leaf_s": 3.705251176012098,
+          "root_s": 1.6805750089988578,
+          "return_s": 5.385826185010956,
+          "verify_s": 0.03515679699194152
+        },
+        {
+          "leaf_s": 3.6232277209928725,
+          "root_s": 1.4253810060035903,
+          "return_s": 5.048608726996463,
+          "verify_s": 0.036543397000059485
+        },
+        {
+          "leaf_s": 3.622416932004853,
+          "root_s": 1.4089156480040401,
+          "return_s": 5.031332580008893,
+          "verify_s": 0.03511560498736799
+        },
+        {
+          "leaf_s": 4.028902215999551,
+          "root_s": 1.5662137769977562,
+          "return_s": 5.595115992997307,
+          "verify_s": 0.037417134997667745
+        }
+      ],
+      "duplex": "duplex",
+      "sums": {
+        "consumed": 206,
+        "dual": 0,
+        "waited": 0,
+        "recovered": 0,
+        "blocks": 35844
+      },
+      "warm_mean_lane_seconds_median": 3.237744122625,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 6,
+          "same": 85,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 18,
+          "same": 117,
+          "shared": 90
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "8fb0578ffd830971e9ccff5be3d982fdaf13172db32cc05235ec6c1c5e07f854",
+      "source": "86759a21a60bce5c6f433bf32b3f3830e29d972d0a898548055c9ac51bf4cbc7",
+      "work": {
+        "mode": "carry",
+        "cards": [
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 45,
+            "merged": 9,
+            "retries": 0
+          }
+        ]
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "owner_root_cpu_ms": 4430.303652
+    },
+    "missing": {
+      "cold_s": 8.175054581995937,
+      "warm": {
+        "leaf_s": 3.8003563420061255,
+        "root_s": 1.4845334209967405,
+        "return_s": 5.317012365994742,
+        "verify_s": 0.035276284004794434
+      },
+      "warm_range_s": [
+        5.0793967679928755,
+        5.454186197996023
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.569451187999221,
+          "root_s": 1.6056033939967165,
+          "return_s": 8.175054581995937,
+          "verify_s": 0.03640114200243261
+        },
+        {
+          "leaf_s": 3.588164449989563,
+          "root_s": 1.4912323180033127,
+          "return_s": 5.0793967679928755,
+          "verify_s": 0.035008346996619366
+        },
+        {
+          "leaf_s": 3.860799166999641,
+          "root_s": 1.4562131989951013,
+          "return_s": 5.317012365994742,
+          "verify_s": 0.03530324000166729
+        },
+        {
+          "leaf_s": 3.7102654070040444,
+          "root_s": 1.3789391680038534,
+          "return_s": 5.089204575007898,
+          "verify_s": 0.03494306300126482
+        },
+        {
+          "leaf_s": 3.6992487799871014,
+          "root_s": 1.629127068008529,
+          "return_s": 5.3283758479956305,
+          "verify_s": 0.03583345399238169
+        },
+        {
+          "leaf_s": 3.8003563420061255,
+          "root_s": 1.6538298559898976,
+          "return_s": 5.454186197996023,
+          "verify_s": 0.035276284004794434
+        },
+        {
+          "leaf_s": 3.8220846459880704,
+          "root_s": 1.414532805007184,
+          "return_s": 5.236617450995254,
+          "verify_s": 0.03600473899859935
+        },
+        {
+          "leaf_s": 3.8883606150047854,
+          "root_s": 1.4845334209967405,
+          "return_s": 5.372894036001526,
+          "verify_s": 0.035095543003990315
+        },
+        {
+          "leaf_s": 3.831737294996856,
+          "root_s": 1.6520288979954785,
+          "return_s": 5.483766192992334,
+          "verify_s": 0.03638820300693624
+        }
+      ],
+      "duplex": "missing",
+      "sums": null,
+      "warm_mean_lane_seconds_median": 3.219436038375,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 8,
+          "same": 101,
+          "shared": 89
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "1c6141d1c7950ff1fbd66c447e31bc73df8f37e45ee1ab99feea147c912d455a",
+      "source": "de8cf1d88cb56d05bc686e90da0ef22181bd91466f45280c02e6aa353939cdea",
+      "work": {
+        "mode": "carry",
+        "cards": [
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 45,
+            "merged": 9,
+            "retries": 0
+          }
+        ]
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "owner_root_cpu_ms": 4289.295131
+    },
+    "combo": {
+      "cold_s": 8.277584873998421,
+      "warm": {
+        "leaf_s": 3.8546598090033513,
+        "root_s": 1.5871709149942035,
+        "return_s": 5.383588816999691,
+        "verify_s": 0.03544547800265718
+      },
+      "warm_range_s": [
+        5.219147317999159,
+        5.699262637994252
+      ],
+      "over_two": 8,
+      "samples": [
+        {
+          "leaf_s": 6.635387736998382,
+          "root_s": 1.6421971370000392,
+          "return_s": 8.277584873998421,
+          "verify_s": 0.036383359998581
+        },
+        {
+          "leaf_s": 3.8821573029999854,
+          "root_s": 1.4458339849952608,
+          "return_s": 5.327991287995246,
+          "verify_s": 0.0355949770018924
+        },
+        {
+          "leaf_s": 3.629485934987315,
+          "root_s": 1.589661383011844,
+          "return_s": 5.219147317999159,
+          "verify_s": 0.03530437799054198
+        },
+        {
+          "leaf_s": 3.8639213830028893,
+          "root_s": 1.4790725229977397,
+          "return_s": 5.342993906000629,
+          "verify_s": 0.03504063299624249
+        },
+        {
+          "leaf_s": 3.6574249580007745,
+          "root_s": 1.7848942080017878,
+          "return_s": 5.442319166002562,
+          "verify_s": 0.036262227993574925
+        },
+        {
+          "leaf_s": 3.876852165994933,
+          "root_s": 1.8224104719993193,
+          "return_s": 5.699262637994252,
+          "verify_s": 0.03544547800265718
+        },
+        {
+          "leaf_s": 3.8546598090033513,
+          "root_s": 1.5289290079963394,
+          "return_s": 5.383588816999691,
+          "verify_s": 0.035558126008254476
+        },
+        {
+          "leaf_s": 3.8159680840035435,
+          "root_s": 1.5871709149942035,
+          "return_s": 5.403138998997747,
+          "verify_s": 0.03524363700125832
+        },
+        {
+          "leaf_s": 3.8625850780081237,
+          "root_s": 1.5071251740009757,
+          "return_s": 5.369710252009099,
+          "verify_s": 0.03641166399756912
+        }
+      ],
+      "warm_mean_lane_seconds_median": 3.361862263875,
+      "batch": [
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 5,
+          "same": 85,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 0,
+          "builds": 7,
+          "same": 101,
+          "shared": 90
+        },
+        {
+          "processes": 1,
+          "lanes": 2,
+          "leaf": 36,
+          "root": 9,
+          "builds": 19,
+          "same": 117,
+          "shared": 89
+        }
+      ],
+      "peer": {
+        "opened": 18,
+        "recovered": 0,
+        "input_bytes": 303169536
+      },
+      "log": "17450788a60f463d35f71969c950c8e07a584e3beed714dd08cf2204fc878c82",
+      "source": "c05085ad08d22315c71f3d51ab32c79ec84570be0fe1c8e0ce8edafe972a5f89",
+      "work": {
+        "mode": "combo",
+        "cards": [
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 36,
+            "merged": 0,
+            "retries": 0
+          },
+          {
+            "builds": 1,
+            "uses": 45,
+            "merged": 9,
+            "retries": 0
+          }
+        ]
+      },
+      "carry": {
+        "merged": 9,
+        "pending_per_segment": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3
+        ],
+        "forwarded": 117
+      },
+      "owner_root_cpu_ms": 4366.703093
+    }
+  },
+  "smoke": "bfa45dcdfbb71be142cde43aa6a42c82bf0b6c8418f7a47efeff396e9ebea5b8",
+  "faults": "172589305ab7d5e019a7ad2363376f3638abcd355f55900588592251b11ed403"
+}

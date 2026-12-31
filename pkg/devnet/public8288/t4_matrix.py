@@ -14,11 +14,15 @@ from threading import Event
 import time
 
 import t4_policy
+import t4_batch
+import t4_overlap
+import t4_workload
 from gpu_compare import GUESTS, SIZES, V6_FIXTURE, digest
 
 SERVICE = "020d0412c51e32bd374d0659f29e8b89d0728979"
 WORKER = "2554692b7a5804e6b3c32a7a69dcd0b0398972b9"
 CANDIDATE = "dc7d0f0c0d5c1984dafefcc6d301f204c855c349"
+STAGED_FLEET = "87f76c4264134572bc065774790a1100b4c55a2105769ff91146bfd17fd5c1ef"
 DONOR = "2c5a2af0d69f66d025ee824c581af7a2c27485dd"
 SILVER = "4dba2746f36bbc3bc5bfd81e6f79e11b187a89ad06a6ccda3a541adda73d9fb6"
 
@@ -253,7 +257,51 @@ def registered(stack, args, lab, tls, device, region, cl):
     raise RuntimeError("registered coordinator unavailable")
 
 
+def load_staged(path, expected=STAGED_FLEET):
+    # Execute only the reviewed adapter bytes. Keep the original client, pins
+    # and service modules in the control checkout.
+    from types import ModuleType
+    code = path.read_bytes()
+    require(digest(code) == expected, "unexpected staged fleet adapter")
+    module = ModuleType("staged_fleet")
+    exec(compile(code, str(path), "exec"), module.__dict__)
+    return module
+
+
+def staged_round(fleet, clients, records, prefixes, deadline, root_device=3):
+    """Start empty every round. Count all leaf work, including work before final selection."""
+    start = time.monotonic()
+    # The fleet sends the root to its last group. Rotate whole device groups
+    # and map telemetry back to physical ordinals before recording the trial.
+    order = [i for i in range(4) if i != root_device] + [root_device]
+    candidate = fleet.V6Candidate([clients[i] for i in order])
+    leaves, stages = [], []
+    done = 0
+    for count in prefixes:
+        stats = candidate.prepare(records[:count*256*5718], deadline)
+        require(stats["reused"] == done and stats["computed"] == list(range(done, count)),
+                "unexpected preparation coverage")
+        leaves.extend(stats["leaves"])
+        stages.append(stats["leaf_s"])
+        done = count
+    selected = time.monotonic()
+    proof, final = candidate.finish(records, deadline)
+    end = time.monotonic()
+    require(final["reused"] == done and final["computed"] == list(range(done, 16)),
+            "unexpected final coverage")
+    leaves.extend(final["leaves"])
+    require(len(leaves) == 16 and all(l["trees"] > 0 for l in leaves) and final["root_trees"] > 0,
+            "missing fresh CUDA work")
+    physical = [dict(leaf, device=order[leaf["device"]]) for leaf in leaves]
+    return proof, dict(leaves=physical, root_device=root_device, root_trees=final["root_trees"], return_s=end-start,
+                       leaf_s=end-start-final["root_s"], root_s=final["root_s"],
+                       prepared=done, stages_s=stages, preparation_s=selected-start,
+                       final_s=end-selected, final_leaf_s=final["leaf_s"])
+
+
 def exercise(args, api, fleet, lab, root, inputs):
+    if args.rc3_corpus:
+        import t4_fresh
     mixed = args.layout == "mixed"
     result, silver = [], []
     region = os.urandom(32)
@@ -262,6 +310,11 @@ def exercise(args, api, fleet, lab, root, inputs):
         tls = tmp/"tls"
         subprocess.run(["bash", lab.ROOT/"services/test-identity.sh", tls], check=True, stderr=subprocess.DEVNULL)
         sockets = []
+        batch = getattr(args, "batch", None)
+        if batch:
+            # Drain each pipe until its coordinator and workers have exited.
+            readers = stack.enter_context(ThreadPoolExecutor(4))
+            events = []
         for device in range(4):
             cl = mixed and device == 3
             lanes = 1 if cl else args.lanes
@@ -272,8 +325,17 @@ def exercise(args, api, fleet, lab, root, inputs):
                 if cl:
                     route += ["--silver-worker-sha256", "9="+fingerprint(root/"xmss/9/cuda/xmss-worker")]
                 with bind(device, lanes, "auto" if cl else args.pack, cl, args.plan):
-                    address, _, _ = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
-                                                    workers_per_profile=lanes)
+                    if batch:
+                        t4_batch.configure(batch, tmp, device)
+                        for key in ("T4_WAIT_US", "T4_EARLY", "T4_FUSION"):
+                            os.environ.pop(key, None)
+                        t4_workload.configure(os.environ, args.work)
+                        if args.fusion and args.fusion != "stock":
+                            os.environ.update(T4_FUSION=args.fusion, T4_WAIT_US=str(args.wait_us))
+                    address, _, server = lab.coordinator(stack, tls, root, "cuda", [args.profile], route,
+                                                         workers_per_profile=lanes)
+                    if batch:
+                        events.append(readers.submit(server.stderr.read))
             with bind(device, lanes, "auto" if cl else args.pack, cl):
                 sock = lab.relay(stack, tls/"client", tmp/str(device), address)
                 sockets.append(sock)
@@ -307,10 +369,16 @@ def exercise(args, api, fleet, lab, root, inputs):
                 raise RuntimeError("Silver start")
         for trial in range(args.rounds):
             for n in args.sizes:
-                records = inputs[:n*api.ROW]
+                records = inputs[trial] if args.rc3_corpus else inputs[:n*api.ROW]
                 if mixed and job.done():
                     job.result()
-                proof, sample = fleet.aggregate(clients, records, time.monotonic()+30)
+                if args.staged_client:
+                    device = args.root_order[trial % len(args.root_order)]
+                    proof, sample = staged_round(fleet, clients, records, args.prefixes, time.monotonic()+30, device)
+                else:
+                    aggregate = fleet.aggregate_pipeline if args.pipeline_worker else fleet.aggregate
+                    opts = {"offset_ms": 300} if args.offset_client else {}
+                    proof, sample = aggregate(clients, records, time.monotonic()+30, **opts)
                 start = time.monotonic()
                 statement = api.claims(records, args.profile)
                 if verify:
@@ -323,7 +391,9 @@ def exercise(args, api, fleet, lab, root, inputs):
                 verified = time.monotonic()
                 sample.update(n=n, trial=trial, input_sha256=digest(records), proof_sha256=digest(proof),
                               proof_bytes=len(proof), verify_s=verified-start)
-                if args.tune_from or args.plan:
+                if args.rc3_corpus:
+                    t4_fresh.check_work(sample)
+                if (args.tune_from or args.plan) and (not args.rc3_corpus or trial == args.rounds - 1):
                     t4_policy.match(sample, args.profile, args.baseline)
                 result.append(sample)
                 print(n, trial, round(sample["return_s"], 4), flush=True)
@@ -331,6 +401,15 @@ def exercise(args, api, fleet, lab, root, inputs):
             stop.set()
             job.result()
             require(silver, "no Silver duty")
+    if batch:
+        logs = [event.result() for event in events]
+        args.batch_cards = t4_batch.report(batch, logs)
+        if args.work:
+            args.work_stats = t4_workload.events(args.work, logs, args.batch_cards)
+        if args.fusion:
+            mode = None if args.fusion == "stock" else args.fusion
+            args.overlap = t4_overlap.events(logs, result, mode, args.wait_us, False)
+            t4_overlap.validate(args.overlap, args.batch_cards, service=True)
     return result, silver
 
 
@@ -368,7 +447,40 @@ def main():
                    help="opt in to the separate v6 worker and its CPU placement")
     p.add_argument("--checks", type=int, default=1)
     p.add_argument("--threads", type=int, default=0)
+    p.add_argument("--staged-client", type=Path, help="explicit experimental cuda_fleet.py for registered EL trials")
+    p.add_argument("--prefixes", type=int, nargs="+", help="cumulative whole leaves prepared before final selection")
+    p.add_argument("--root-order", type=int, choices=range(4), nargs="+",
+                   help="repeat this physical device sequence for staged roots")
+    p.add_argument("--rc3-corpus", type=Path, help="eight disjoint RC3 batches then one P1 reference")
+    variants = p.add_mutually_exclusive_group()
+    variants.add_argument("--pipeline-worker", type=Path, help="isolated v6 CPU prechecks and adaptive root")
+    variants.add_argument("--sm75-worker", type=Path, help="separately qualified private kernel checkout")
+    p.add_argument("--batch", choices=t4_batch.MODES)
+    p.add_argument("--fusion", choices=("stock", "compact", "full"))
+    p.add_argument("--wait-us", type=int, default=0)
+    p.add_argument("--tiles", action="store_true", help="private 224-thread Keccak and bounded NTT worker")
+    p.add_argument("--pack-root", action="store_true", help="pinned recursive worker with packed root upload")
+    p.add_argument("--offset-client", type=Path, help="pinned second-lane scheduling experiment")
+    p.add_argument("--work", choices=t4_workload.SERVICE_OPTIONS)
     args = p.parse_args()
+    require(not args.work or (args.batch == "shared" and not args.fusion and not args.wait_us),
+            "isolated work trial requires shared paired lanes")
+    require(not args.fusion or args.batch == "shared", "need shared private worker")
+    t4_overlap.check(t4_overlap.REGISTRY, args.batch == "shared",
+                     None if args.fusion == "stock" else args.fusion, args.wait_us, False)
+    require(not args.batch or (args.pack_root and not args.tiles), "batch requires the original packed root")
+    require(not args.tiles or args.pack_root, "tile trial requires packed root")
+    require(not args.pack_root or args.offset_client, "packed root requires offset client")
+    require(not args.offset_client or args.pipeline_worker, "offset requires pipeline worker")
+    require(not (args.sm75_worker or args.pipeline_worker) or args.rc3_corpus, "trial requires the signed corpus")
+    if args.rc3_corpus:
+        import t4_fresh
+        t4_fresh.check_config(args)
+    if args.staged_client or args.prefixes or args.root_order:
+        require(args.staged_client and args.registered and args.calibrated_4096 and args.prefixes
+                and sorted(set(args.prefixes)) == args.prefixes and 1 <= min(args.prefixes) <= max(args.prefixes) <= 16,
+                "staging requires registered 4096 replay with increasing leaf counts in 1..16")
+    args.root_order = args.root_order or [3]
     args.plan = None
     if args.candidate:
         require(args.layout == "el" and args.profile == "6" and args.resident and not args.tune_from,
@@ -394,7 +506,32 @@ def main():
     import test as lab
     lab.BIN = service/"services/target/release"
     root = worker/"target/protocols-v6-policy"
+    if args.sm75_worker:
+        snapshot(args.sm75_worker, t4_fresh.REVISION)
+        root = args.sm75_worker.resolve()/"target/protocols-v6-policy"
+    if args.pipeline_worker:
+        kernel = t4_fresh.RECURSION if args.pack_root else t4_fresh.PIPELINE
+        if args.tiles:
+            kernel = t4_fresh.TILES
+        if args.batch:
+            kernel = t4_overlap.REVISION if args.fusion else t4_batch.DUAL
+        if args.work:
+            kernel = t4_workload.REVISION
+        snapshot(args.pipeline_worker, kernel)
+        root = args.pipeline_worker.resolve()/"target/protocols-v6-policy"
     inventory = validate_builds(root, client.PINS)
+    if args.rc3_corpus:
+        registry = t4_fresh.REGISTRY if args.sm75_worker else t4_fresh.CONTROL
+        if args.pipeline_worker:
+            registry = t4_fresh.RECURSION_REGISTRY if args.pack_root else t4_fresh.PIPELINE_REGISTRY
+        if args.tiles:
+            registry = t4_fresh.TILES_REGISTRY
+        if args.batch:
+            registry = t4_overlap.REGISTRY if args.fusion else t4_batch.DUAL_REGISTRY
+        if args.work:
+            registry = t4_workload.REGISTRY
+        require(inventory["registry"] == registry
+                and inventory["6/cpu"] == t4_fresh.CPU, "unqualified kernel comparison")
     for exe in ("leanvm-sidecar", "leanvm-profiles"):
         inventory[exe] = fingerprint(lab.BIN/exe)
     if args.layout == "mixed":
@@ -403,7 +540,8 @@ def main():
     identity = dict(devices=devices, service=SERVICE, worker=revision, inventory=inventory)
     sources = {}
     if args.tune_from or args.plan:
-        require(args.profile == "6" and args.pack == "auto", "tuning requires automatic v6")
+        require(args.profile == "6" and (args.pack == "auto" or (args.candidate and args.sizes == [4096])),
+                "only isolated v6 candidate comparisons can override packing")
         args.baseline = t4_policy.reference()
         require(fingerprint(Path(client.__file__)) == args.baseline["client_sha256"]
                 and fingerprint(Path(cuda_fleet.__file__)) == args.baseline["fleet_sha256"], "wrong P1 client")
@@ -418,9 +556,31 @@ def main():
     inputs = (home/"records/5718/batch-4096").read_bytes()
     require(len(inputs) == 4096*5718 and len(set(inputs[i:i+72] for i in range(0,len(inputs),5718))) == 4096,
             "expected 4096 distinct public records")
+    if args.rc3_corpus:
+        inputs = [*t4_fresh.batches(args.rc3_corpus), inputs]
+        identity.update(corpus=t4_fresh.USERS, kernel_worker=t4_fresh.REVISION if args.sm75_worker else revision)
+    if args.pipeline_worker:
+        adapter = args.offset_client or args.pipeline_worker/"services/profiles/cuda_fleet.py"
+        expected = t4_fresh.OFFSET_FLEET if args.offset_client else t4_fresh.PIPELINE_FLEET
+        cuda_fleet = load_staged(adapter, expected)
+        identity.update(kernel_worker=kernel, fleet_sha256=expected, precheck=2,
+                        offset_ms=300 if args.offset_client else 0)
+        os.environ["T4_PRECHECK"] = "2"
+        if args.pack_root:
+            os.environ["T4_PACK_ROOT"] = "1"
+            identity.update(pack_root=True)
+    if args.staged_client:
+        cuda_fleet = load_staged(args.staged_client)
+        identity.update(staged_fleet_sha256=STAGED_FLEET, prefixes=args.prefixes, root_order=args.root_order)
     result, silver, telemetry = observed(args, client, cuda_fleet, lab, root, inputs)
     require(devices == host(), "changed GPU mapping")
     require(inventory["registry"] == fingerprint(root/"cuda-qualified.json"), "registry changed")
+    if args.batch:
+        identity.update(batch=args.batch, batch_cards=args.batch_cards)
+        if args.work:
+            identity.update(work=args.work_stats)
+        if args.fusion:
+            identity.update(overlap=args.overlap)
     summary = dict(**identity, telemetry=telemetry, layout=args.layout, profile=args.profile,
                    resident=args.resident, registered=args.registered, calibration=sources,
                    lanes=args.lanes, packing=args.pack, samples=result, silver=silver)

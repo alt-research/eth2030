@@ -11,7 +11,7 @@ import { mechanismFor } from '@/lib/mechanisms';
 import Overview from './Overview';
 import EntryArt from './EntryArt';
 import { ReportLink, ViewLink as Link } from '@/components/Implementation';
-import { bloodCatalogue, type BloodEntry } from '@/data/bloodCatalogue';
+import { clientCatalogues, type ClientEntry } from '@/data/clientCatalogues';
 import { viewLabel } from '@/data/projects';
 import { rattleEntry, rattleGroups, rattleEips, type RattleEntry } from '@/data/rattleCatalogue';
 import { EvidenceLabel } from '@/components/RattleEvidence';
@@ -60,8 +60,8 @@ function scopeLabel(entry: EipEntry) {
   if (entry.fork === 'glamsterdam') return 'Historical project extension outside the official scheduled core';
 }
 
-export function EntryNav({ entry }: { entry: EipEntry | RattleEntry | BloodEntry }) {
-  const all = 'group' in entry ? (entry.view === 'blood' ? bloodCatalogue.entries : rattleEips) : inventory;
+export function EntryNav({ entry }: { entry: EipEntry | RattleEntry | ClientEntry }) {
+  const all = 'group' in entry ? (entry.view === 'rattle' ? rattleEips : clientCatalogues[entry.view].entries) : inventory;
   const group = 'group' in entry ? entry.group : entry.fork;
   const index = all.findIndex((item) => item.id === entry.id);
   const previous = all[index - 1];
@@ -85,14 +85,14 @@ export function EntryNav({ entry }: { entry: EipEntry | RattleEntry | BloodEntry
   );
 }
 
-export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry | BloodEntry; purpose: string }) {
+export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry | ClientEntry; purpose: string }) {
   const { number, title, layer, specUrl } = entry;
   const byProject = 'group' in entry;
   const strawmap = byProject ? undefined : entry.strawmap;
   const group = byProject ? entry.group : entry.fork;
   const later = officialScope.laterProofEntries.includes(entry.id);
   const groupName = byProject
-    ? (entry.view === 'blood' ? bloodCatalogue.groups : rattleGroups).find((g) => g.fork.id === group)!.fork.name
+    ? (entry.view === 'rattle' ? rattleGroups : clientCatalogues[entry.view].groups).find((g) => g.fork.id === group)!.fork.name
     : later
       ? 'Later proposals'
       : forkByName[entry.fork].name;
@@ -118,7 +118,7 @@ export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry 
           <a href={`#${entry.view}-evidence`}>
             <span>{viewLabel[entry.view]} evidence</span>
             <b>
-              {entry.view === 'blood' ? 'View source' : <EvidenceLabel id={entry.id} compact />}
+              {entry.view !== 'rattle' ? 'View source' : <EvidenceLabel id={entry.id} compact />}
             </b>
             <LinkArrow direction="down" className={styles.arrow} />
           </a>
@@ -131,7 +131,7 @@ export function EntryHeader({ entry, purpose }: { entry: EipEntry | RattleEntry 
           </div>
         )}
         <div>
-          <span>{byProject && entry.view === 'blood' ? 'Reviewed layer' : 'Layer'}</span>
+          <span>{byProject && entry.view !== 'rattle' ? 'Reviewed layer' : 'Layer'}</span>
           <b>
             {layers[layer]} {layer !== 'cross' && <small>{layer}</small>}
           </b>

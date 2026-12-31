@@ -1,4 +1,4 @@
-import { bloodCatalogue } from '@/data/bloodCatalogue';
+import { clientCatalogues } from '@/data/clientCatalogues';
 import { forkByName } from '@/data/eips';
 import { views } from '@/data/projects';
 import { rattleGroups, rattleKeywords } from '@/data/rattleCatalogue';
@@ -37,13 +37,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ind
         keys: [entry.number, ...searchAliases(entry)].filter(Boolean).join(' '),
       };
     }
-    const groups = entry.view === 'blood' ? bloodCatalogue.groups : rattleGroups;
+    const groups = entry.view === 'rattle' ? rattleGroups : clientCatalogues[entry.view].groups;
     return {
       ...item,
       projects: entry.projects,
       group: groups.find(g => g.fork.id === entry.group)?.fork.name,
-      sub: entry.view === 'blood' ? entry.projects.join(' and ') : entrySummary(entry.id),
-      keys: entry.view === 'blood' ? bloodCatalogue.keywords(entry) : rattleKeywords(entry),
+      sub: entry.view === 'rattle' ? entrySummary(entry.id) : entry.projects.join(' and '),
+      keys: entry.view === 'rattle' ? rattleKeywords(entry) : clientCatalogues[entry.view].keywords(entry),
     };
   });
   return Response.json(items);

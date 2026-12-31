@@ -1,11 +1,14 @@
 // Build-time registry for the implementation selector.
-import { bloodCatalogue } from '../data/bloodCatalogue.ts';
+import { clientCatalogues } from '../data/clientCatalogues.ts';
 import { EIPS } from '../data/eips.ts';
 import { views, type Implementation } from '../data/projects.ts';
 import { rattleEips } from '../data/rattleCatalogue.ts';
 import type { EntryFilters } from './filterEntries';
 
-export const trackers = { go: EIPS, rattle: rattleEips, blood: bloodCatalogue.entries };
+export const trackers = {
+  go: EIPS, rattle: rattleEips,
+  blood: clientCatalogues.blood.entries, cpp: clientCatalogues.cpp.entries,
+};
 
 // Store each combination of filters once in the shared header. Aliases share
 // the canonical entry's group and filters without shipping the search indexes.

@@ -1,4 +1,4 @@
-import type { Implementation } from '@/data/projects';
+import { isClientView, viewLabel, type Implementation } from '@/data/projects';
 import { rattleEips } from '@/data/rattleCatalogue';
 import LinkArrow from '@/components/ui/LinkArrow';
 import { GITHUB_URL, STRAWMAP_URL } from '@/lib/constants';
@@ -48,8 +48,8 @@ export default function EipsPage({ view }: { view: Implementation }) {
       <header className={styles.banner}>
         <div>
           <p className="mono">
-            {view === 'blood' ? (
-              <>Blood source review</>
+            {isClientView(view) ? (
+              <>{viewLabel[view]} source review</>
             ) : view === 'rattle' ? (
               <>{rattleEips.length} EIPs</>
             ) : (

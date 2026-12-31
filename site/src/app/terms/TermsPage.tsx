@@ -214,8 +214,13 @@ export default function TermsPage({ view }: { view: Implementation }) {
     <Policy
       title="Terms of Service"
       notice={view !== 'go' && (<div className="mb-6">
+        {view === 'cpp' && (
+          <p>The software licenses below apply to the Go project. See the <a href="/cpp/#repositories">C++ repositories</a> for each client’s terms.</p>
+        )}
         {view === 'blood' && <p>These website terms describe the original Go project. Each Blood client publishes its own software license.</p>}
-        Looking for the license of a {viewLabel[view]} project? <a href={`/${view}/#repositories`}>Check each repository’s license</a>.
+        {view !== 'cpp' && (
+          <>Looking for the license of a {viewLabel[view]} project? <a href={`/${view}/#repositories`}>Check each repository’s license</a>.</>
+        )}
       </div>)}
       updated="November 12, 2026"
       sections={sections}

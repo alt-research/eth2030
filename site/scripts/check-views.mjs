@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright-core';
-import { bloodProjects, projects, viewLabel } from '../src/data/projects.ts';
+import { bloodProjects, bloodWarning, cppProjects, cppWarning, projects, viewLabel } from '../src/data/projects.ts';
 import { currentView, home } from '../src/lib/implementation.ts';
 import { bloodEvidence } from '../src/data/bloodEvidence.ts';
 import { bloodCatalogue } from '../src/data/bloodCatalogue.ts';
@@ -156,6 +156,8 @@ try {
   await plain.goto(origin + '/rattle/eips/eip-8282/');
   await plain.locator('.implementation a[href="/blood/eips/eip-8282/"]').click();
   assert.equal(await plain.locator('#blood-evidence').isVisible(), true);
+  await plain.locator('.implementation a[href="/cpp/eips/eip-8282/"]').click();
+  assert.equal(await plain.locator('#cpp-evidence').isVisible(), true);
   await plain.goto(origin + '/eips/eip-7495/');
   await plain.getByRole('link', { name: 'Blood', exact: true }).click();
   assert.equal(await plain.locator('#no-equivalent').isVisible(), true);
@@ -496,25 +498,89 @@ try {
   assert.deepEqual(requests, ['/search/blood.json', '/search/blood.json']);
   await page.keyboard.press('Escape');
   await page.unroute('**/search/*.json');
-  for (const [view, group] of [['go', 'longer'], ['rattle', 'hegota'], ['blood', 'infra']]) {
+  for (const [view, group] of [['go', 'longer'], ['rattle', 'hegota'], ['blood', 'infra'], ['cpp', 'infra']]) {
     await link(viewLabel[view]).click();
     await ready(view);
     assert.equal(page.url(), origin + home(view) + 'eips/?q=7805#fork-' + group);
     await aligned('fork-' + group, true);
   }
 
+  await visit('/blood/#eth-cl-blood', 'blood');
+  await link('C++').press('Enter');
+  await ready('cpp');
+  await aligned('eth-cl-cpp');
+  await page.reload();
+  await ready('cpp');
+  await aligned('eth-cl-cpp');
+  await page.goBack();
+  await ready('blood');
+  await aligned('eth-cl-blood');
+  await page.keyboard.press('Control+k');
+  for (const term of ['cpp', 'C++', 'eth-c++']) {
+    await input.fill(term);
+    assert.match(await page.locator('#search-results a[href="/cpp/#eth-cpp"]').innerText(), /Opens ETH2030 C\+\+/);
+  }
+  await input.fill('eth-cpp');
+  await page.keyboard.press('Enter');
+  await ready('cpp');
+  await aligned('eth-cpp');
+  await page.locator('.search-btn').click();
+  await input.fill('8530');
+  await page.locator('#sr-0[href="/cpp/eips/eip-8530/"]').click();
+  await ready('cpp');
+  await link('Go').click();
+  await ready('go');
+  await aligned('no-equivalent');
+  await link('C++').click();
+  await ready('cpp');
+  assert.equal(page.url(), origin + '/cpp/eips/eip-8530/');
+  await visit('/blood/eips/?q=8141&project=eth-cl-blood&layer=CL#fork-hegota', 'blood');
+  await link('C++').click();
+  await ready('cpp');
+  assert.equal(page.url(), origin + '/cpp/eips/?q=8141#fork-hegota');
+  await page.locator('#fork-hegota a[href="/cpp/eips/eip-8141/?q=8141"]:visible').click();
+  assert.match(await page.locator('main aside').innerText(), /8,456/);
+
+  // Both keys remain visible with motion disabled. The pause control also
+  // stops the signal and both key highlights when motion is enabled.
+  await visit('/cpp/', 'cpp');
+  const figure = page.locator('[data-view="cpp"] svg[viewBox="0 0 576 380"]');
+  const pause = page.getByLabel('Pause illustration');
+  const motion = () => figure.evaluate(svg => svg.getAnimations({ subtree: true }).map(animation => ({
+    href: animation.effect.target.getAttribute('href'),
+    delay: animation.effect.getTiming().delay,
+    state: animation.playState,
+  })));
+  assert.equal(await figure.locator('use[href="#cpp-plus"]:visible').count(), 2);
+  assert.equal(await pause.isVisible(), false);
+  assert.deepEqual(await motion(), []);
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await pause.waitFor({ state: 'visible' });
+  const running = await motion();
+  assert.ok(running.some(a => a.href === '#cpp-bus'));
+  const keys = running.filter(a => a.href === '#cpp-key');
+  assert.equal(keys.length, 2);
+  assert.ok(keys[0].delay < keys[1].delay);
+  await pause.check();
+  assert.deepEqual((await motion()).map(a => a.state), running.map(() => 'paused'));
+  await pause.uncheck();
+  assert.deepEqual((await motion()).map(a => a.state), running.map(() => 'running'));
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+
   // Keep the two columns aligned around tablet breakpoints and when the
   // requirements or client limitations wrap across a different number of lines.
   for (const width of [761, 810, 900, 961, 1024, 1280]) {
     await page.setViewportSize({ width, height: 900 });
-    await visit('/blood/#build-eth-cl-blood', 'blood');
-    for (const selector of ['#projects p', '#projects dl > div:last-child', '#projects nav', '.terminal code']) {
-      const [a, b] = await page.locator(selector).evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().y));
-      assert.ok(Math.abs(a - b) <= 1, selector + ' misaligned at ' + width);
+    for (const view of ['blood', 'cpp']) {
+      await visit(home(view) + '#build-eth-cl-' + view, view);
+      for (const selector of ['#projects p', '#projects dl > div:last-child', '#projects nav', '.terminal code']) {
+        const [a, b] = await page.locator(selector).evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().y));
+        assert.ok(Math.abs(a - b) <= 1, selector + ' misaligned at ' + width);
+      }
+      await visit(home(view) + 'roadmap/', view);
+      assert.ok(await page.locator('#upgrades-heading').evaluate(el =>
+        el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1), 'Wrapped heading at ' + width);
     }
-    await visit('/blood/roadmap/', 'blood');
-    assert.ok(await page.locator('#upgrades-heading').evaluate(el =>
-      el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight) + 1), 'Wrapped heading at ' + width);
   }
 
   // A project list can occupy one to three lines. Compare siblings on the same grid row.
@@ -564,6 +630,13 @@ try {
         ['/blood/eips/#fork-hegota', 'blood', 'blood-tracker'],
         ['/blood/eips/eip-8282/#blood-evidence', 'blood', 'blood-evidence'],
         ['/blood/pq-roadmap/#signatures', 'blood', 'blood-signatures'],
+        ['/cpp/', 'cpp', 'cpp'],
+        ['/cpp/#hegota-pair', 'cpp', 'cpp-pair'],
+        ['/cpp/#build-eth-cl-cpp', 'cpp', 'cpp-build'],
+        ['/cpp/roadmap/#fork-i', 'cpp', 'cpp-izar'],
+        ['/cpp/eips/#fork-hegota', 'cpp', 'cpp-tracker'],
+        ['/cpp/eips/eip-8483/#cpp-evidence', 'cpp', 'cpp-evidence'],
+        ['/cpp/pq-roadmap/#signatures', 'cpp', 'cpp-signatures'],
         ['/rattle/', 'rattle', 'rattle'],
         ['/rattle/roadmap/#fork-i', 'rattle', 'izar'],
         ['/rattle/eips/eip-2537/#rattle-evidence', 'rattle', '2537'],
@@ -573,17 +646,18 @@ try {
       ]) {
         await visit(path, view);
         assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
-        if (name === 'blood') {
+        if (name === 'blood' || name === 'cpp') {
           const cards = await page.locator('#projects article').evaluateAll(items => items.map(item => item.offsetTop));
           assert.equal(cards.length, 2);
           assert.equal(cards[0] === cards[1], width > 760);
         }
-        if (name === 'blood-build') {
-          const build = page.locator('#build-eth-cl-blood');
-          const warning = width > 760 ? page.locator('#getting-started > p') : build.getByText(/unaudited/);
+        if (name === 'blood-build' || name === 'cpp-build') {
+          const clients = view === 'blood' ? bloodProjects : cppProjects;
+          const build = page.locator('#build-eth-cl-' + view);
+          const warning = width > 760 ? page.locator('#getting-started > p') : build.getByText(view === 'blood' ? bloodWarning : cppWarning, { exact: true });
           assert.equal(await warning.isVisible(), true);
           assert.match(await warning.innerText(), /production validators/);
-          assert.equal(await build.locator('code').innerText(), bloodProjects.find(p => p.layer === 'CL').commands.join('\n'));
+          assert.equal(await build.locator('code').innerText(), clients.find(p => p.layer === 'CL').commands.join('\n'));
         }
         if (name === 'rattle') {
           assert.equal(await page.locator('#evidence details[open]').count(), 0);

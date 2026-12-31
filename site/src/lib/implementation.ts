@@ -1,4 +1,4 @@
-import { views, type Implementation } from '../data/projects.ts';
+import { isClientView, views, type Implementation } from '../data/projects.ts';
 import { normalizeQuery, retainMatchingFilters } from './filterEntries.ts';
 import type { TrackerRoutes } from './trackers';
 
@@ -36,13 +36,15 @@ function returnHref(current: URL, view: Implementation) {
   return path === '/' || paired.test(path) ? relative(previous) : home(view);
 }
 
-// Go and Rattle have legacy report links. Blood has its own report sections.
-function bloodSection(path: string, hash: string, view: Implementation) {
+// Go and Rattle retain their legacy report links. The two-client views
+// map shared sections by role and send unrelated reports to the overview.
+function clientSection(path: string, hash: string, view: Implementation) {
   if (!hash || hash === '#footer' || hash === '#top') return hash;
   if (path === '/') {
     if (hash === '#getting-started') return hash;
     if (view === 'go') return;
-    const client = hash.match(/^#(eth(?:-cl)?)-(blood|rattle)$/);
+    const client = hash.match(/^#((?:build-)?eth(?:-cl)?)-(blood|rattle|cpp)$/);
+    if (client?.[1].startsWith('build-') && !isClientView(view)) return;
     if (client) return '#' + client[1] + '-' + view;
     if (['#projects', '#repositories', '#evidence'].includes(hash)) return hash;
     return;
@@ -52,7 +54,7 @@ function bloodSection(path: string, hash: string, view: Implementation) {
   if (path === '/eips/') return hash === '#filters' || hash.startsWith('#fork-') ? hash : undefined;
   if (path.startsWith('/eips/')) {
     if (hash === '#overview') return hash;
-    if (/^#(blood|rattle)-evidence$/.test(hash) && view !== 'go') return '#' + view + '-evidence';
+    if (/^#(blood|rattle|cpp)-evidence$/.test(hash) && view !== 'go') return '#' + view + '-evidence';
     return;
   }
   return hash;
@@ -64,8 +66,8 @@ export function switchHref(current: URL, view: Implementation, available = true)
   const url = new URL(current);
   if (active === view) return relative(url);
   if (path === '/' && current.hash === '#no-equivalent') return returnHref(current, view);
-  if (active === 'blood' || view === 'blood') {
-    const hash = bloodSection(path, current.hash, view);
+  if (isClientView(active) || isClientView(view)) {
+    const hash = clientSection(path, current.hash, view);
     if (!available || hash === undefined)
       return home(view) + '?from=' + encodeURIComponent(relative(url)) + '#no-equivalent';
     if (path === '/') return home(view) + hash;
@@ -97,13 +99,16 @@ export function trackerSwitch(current: URL, view: Implementation, routes: Tracke
   const term = normalizeQuery(current.searchParams.get('q') ?? '');
   const id = slug || (/^\d+$/.test(term) ? 'eip-' + term : term);
   const target = trackerRoute(routes[view], id);
+  const source = trackerRoute(routes[active], id);
+  // Keep partial numeric searches, but explain a missing exact proposal.
+  if (!slug && source && !target && (active === 'cpp' || view === 'cpp') && /^eip-\d+$/.test(id))
+    return switchHref(current, view, false);
   if (slug && !target) {
-    if (active !== 'blood' && view !== 'blood') return home(view) + 'eips/';
+    if (!isClientView(active) && !isClientView(view)) return home(view) + 'eips/';
     return switchHref(current, view, false);
   }
 
   const group = !slug && current.hash.startsWith('#fork-') ? current.hash.slice(6) : undefined;
-  const source = trackerRoute(routes[active], id);
   if (source && target && (!group || source.group === group)) {
     // Map the project name first, then check it against the destination's
     // evidence. The same EIP may belong to another client, layer or group.
@@ -113,7 +118,7 @@ export function trackerSwitch(current: URL, view: Implementation, routes: Tracke
     retainMatchingFilters(url.searchParams, target.filters);
     return relative(url);
   }
-  if (group && (active === 'blood' || view === 'blood') &&
+  if (group && (isClientView(active) || isClientView(view)) &&
       !routes[view].some(route => Object.hasOwn(route.groups, group)))
     return switchHref(current, view, false);
   return switchHref(current, view);

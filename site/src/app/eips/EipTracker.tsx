@@ -3,8 +3,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ViewLink as Link, useImplementation, urlChanged } from '@/components/Implementation';
 import { rattleGroups, rattleProjects, filterRattleGroups, type RattleEntry } from '@/data/rattleCatalogue';
-import { bloodProjects, source } from '@/data/projects';
-import { bloodCatalogue, type BloodEntry } from '@/data/bloodCatalogue';
+import { isClientView, clients, source, viewName } from '@/data/projects';
+import { clientCatalogues, type ClientEntry, type ClientGroup } from '@/data/clientCatalogues';
 import labels from '@/components/RattleEvidence.module.css';
 import { EvidenceLabel } from '@/components/RattleEvidence';
 import LinkArrow from '@/components/ui/LinkArrow';
@@ -50,7 +50,7 @@ function highlight(text: string, query: string) {
   );
 }
 
-function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry; query: string }) {
+function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | ClientEntry; query: string }) {
   if ('projects' in entry)
     return (
       <Link className={styles.row} href={`/eips/${entry.id}/`}>
@@ -58,6 +58,12 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry
         <div className={styles.name}>
           <strong>{highlight(entry.title, query)}</strong>
           {entry.moved && <div className={styles.tags}>Now ERC-{entry.number}</div>}
+          {entry.view === 'cpp' && entry.number === 7805 && (
+            <div className={styles.tags}>Engine checks only. Historical imports use empty lists.</div>
+          )}
+          {entry.view === 'cpp' && entry.group === 'hegota' && (
+            <div className={styles.tags}>Hegotá devnet 1 rules</div>
+          )}
           {entry.view === 'blood' && entry.number === 7805 && (
             <div className={styles.tags}>Engine API helper only. The default payload request omits inclusion lists.</div>
           )}
@@ -69,7 +75,7 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry
           {entry.layer}
         </span>
         <div className={styles.reference}>
-          {entry.view === 'blood' ? (
+          {entry.view !== 'rattle' ? (
             <span className={labels.labels}>
               {entry.projects.map(id => (
                 <span key={id}>
@@ -122,8 +128,11 @@ function EntryRow({ entry, query }: { entry: EipEntry | RattleEntry | BloodEntry
   );
 }
 
-type TrackerGroup = (typeof inventory)[number] | (typeof rattleGroups)[number] | (typeof bloodCatalogue.groups)[number];
-const bloodIds = bloodProjects.map(p => p.id);
+type TrackerGroup = (typeof inventory)[number] | (typeof rattleGroups)[number] | ClientGroup;
+const clientIds = {
+  blood: clients.blood.map(p => p.id),
+  cpp: clients.cpp.map(p => p.id),
+};
 
 function GroupIndex({ groups }: { groups: TrackerGroup[] }) {
   const { view } = useImplementation();
@@ -199,7 +208,7 @@ function GroupIndex({ groups }: { groups: TrackerGroup[] }) {
 export default function EipTracker({ sources, children }: { sources: ReactNode; children: ReactNode }) {
   const { view } = useImplementation();
   const byProject = view !== 'go';
-  const projects = view === 'blood' ? bloodIds : rattleProjects;
+  const projects = isClientView(view) ? clientIds[view] : rattleProjects;
   const [filters, setFilters] = useState(allEntries);
   const reset = () => update(byProject ? { ...allEntries, project: '' } : allEntries);
   const input = useRef<HTMLInputElement>(null);
@@ -207,7 +216,7 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
   const { total, counts } = statusTotals(byProject ? [] : EIPS, filters);
   const query = normalizeQuery(filters.query);
   const groups = useMemo<TrackerGroup[]>(() => {
-    if (view === 'blood') return bloodCatalogue.filter(filters);
+    if (isClientView(view)) return clientCatalogues[view].filter(filters);
     if (view === 'rattle') return filterRattleGroups(filters);
     return inventory
       .map(({ fork, entries }) => ({ fork, entries: filterEntries(entries, filters) }))
@@ -262,12 +271,12 @@ export default function EipTracker({ sources, children }: { sources: ReactNode; 
 
   return (
     <>
-      {view === 'blood' ? (
+      {isClientView(view) ? (
         <div className={styles.intro} id="filters">
           <p>
-            <strong>ETH2030 Blood</strong> lists selected source paths reviewed in{' '}
-            <a className="underline" href="/blood/#eth-blood">eth-blood</a> and{' '}
-            <a className="underline" href="/blood/#eth-cl-blood">eth-cl-blood</a>.
+            <strong>{viewName[view]}</strong> lists selected source paths reviewed in{' '}
+            <a className="underline" href={clients[view][0].href}>{clients[view][0].id}</a> and{' '}
+            <a className="underline" href={clients[view][1].href}>{clients[view][1].id}</a>.
             Layer labels describe the code reviewed for each client. A source link alone does not establish conformance.
           </p>
         </div>

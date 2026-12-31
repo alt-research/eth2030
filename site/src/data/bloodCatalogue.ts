@@ -1,14 +1,8 @@
-import { catalogue, proposal } from '../lib/catalogue.ts';
+import { clientCatalogue, type ClientRecord } from '../lib/clientCatalogue.ts';
 import { bloodSamples } from './bloodRuns.ts';
-import type { BloodProjectId } from './projects';
 
 // One row per reviewed code path. Never attribute a fork-wide test count to a row.
-type RecordPath = {
-  number: number;
-  project: BloodProjectId;
-  path: string;
-  scope: string;
-};
+type RecordPath = ClientRecord<'blood'>;
 const el = (number: number, path: string, scope: string): RecordPath =>
   ({ number, project: 'eth-blood', path, scope });
 const cl = (number: number, path: string, scope: string): RecordPath =>
@@ -40,21 +34,4 @@ export const bloodRecords = [
   cl(8558, 'pkg/transition/epoch_votes.blood#L48-L92', 'Counts votes from the core and rotating attesting sets in the Izar draft.'),
 ];
 
-function entry(number: number) {
-  const records = bloodRecords.filter((record) => record.number === number);
-  const projects = [...new Set(records.map((record) => record.project))];
-  const info = proposal(number, projects.includes('eth-blood'), projects.includes('eth-cl-blood'));
-  const samples = bloodSamples.filter(sample => sample.number === number);
-  return {
-    ...info,
-    // Only the Engine API helper was reviewed. Keep it out of the scheduled fork.
-    group: number === 7805 ? 'infra' as const : info.group,
-    view: 'blood' as const,
-    projects,
-    records,
-    samples,
-  };
-}
-
-export type BloodEntry = ReturnType<typeof entry>;
-export const bloodCatalogue = catalogue([...new Set(bloodRecords.map((r) => r.number))].map(entry));
+export const bloodCatalogue = clientCatalogue('blood', bloodRecords, bloodSamples);

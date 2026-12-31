@@ -43,6 +43,14 @@ export const destinations: SearchItem[] = [
     aliases: ['Blood', 'home'],
     href: '/blood/',
   },
+  {
+    kind: 'Page',
+    title: viewName.cpp,
+    view: 'cpp',
+    sub: 'Execution and consensus clients written in C++',
+    aliases: ['C++', 'cpp', 'home'],
+    href: '/cpp/',
+  },
   ...clientProjects.map(
     (p): SearchItem => ({
       kind: 'Project',

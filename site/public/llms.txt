@@ -1,10 +1,18 @@
 # ETH2030
 
-> ETH2030 Go, ETH2030 Rattle and ETH2030 Blood are experimental Ethereum research projects. None is production-ready.
+> ETH2030 Go, ETH2030 Rattle, ETH2030 Blood and ETH2030 C++ are experimental Ethereum research projects. None is production-ready.
 
-Go, Rattle and Blood have separate static pages. Rattle URLs start with `/rattle/` and Blood URLs with `/blood/`. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
+Go uses the root path. Rattle, Blood and C++ have separate static pages under `/rattle/`, `/blood/` and `/cpp/`. Go progress labels apply to the Go tracker only. Rattle reports distinguish scoped proofs, tests, devnet observations and plans. Missing evidence leaves support unknown.
 
 ## Project resources
+
+- [ETH2030 C++](https://eth2030.com/cpp/) introduces two experimental clients. Keep production keys and real funds disconnected.
+- [eth-cpp](https://eth2030.com/cpp/#eth-cpp) executes blocks and replays Ethereum history.
+- [eth-cl-cpp](https://eth2030.com/cpp/#eth-cl-cpp) checks signed beacon blocks from trusted checkpoints.
+- [C++ reports](https://eth2030.com/cpp/#evidence) separate paired Hegotá and Orb replays, fixture runs and mainnet comparisons.
+- [C++ roadmap](https://eth2030.com/cpp/roadmap/) links upgrades to client evidence.
+- [C++ EIP tracker](https://eth2030.com/cpp/eips/) identifies reviewed code paths and scoped tests.
+- [C++ post-quantum notes](https://eth2030.com/cpp/pq-roadmap/) describe registration, XMSS signatures and Orbit sampling.
 
 - [ETH2030 Blood](https://eth2030.com/blood/) introduces two unaudited clients written in a pre-alpha language. Do not use them with real funds or production validators.
 - [eth-blood](https://eth2030.com/blood/#eth-blood) is the execution client.

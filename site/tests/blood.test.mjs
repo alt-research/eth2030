@@ -1,3 +1,4 @@
+import { clientCatalogues } from '../src/data/clientCatalogues.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { bloodCatalogue, bloodRecords } from '../src/data/bloodCatalogue.ts';
@@ -13,7 +14,7 @@ import { currentView, home, routePath, siteUrl, switchHref, trackerSwitch, viewH
 import { destinations, searchResults } from '../src/lib/search.ts';
 
 test('Blood has a separate route prefix and preserves equivalent links and filters', () => {
-  assert.deepEqual(views, ['go', 'rattle', 'blood']);
+  assert.deepEqual(views, ['go', 'rattle', 'blood', 'cpp']);
   assert.equal(currentView(siteUrl('/bloodhound/')), 'go');
   for (const path of ['/#top', '/roadmap/#top', '/roadmap/#fork-i', '/pq-roadmap/#signatures', '/eips/?q=8282&layer=cross#fork-glamsterdam', '/eips/eip-8483/#overview', '/terms/', '/privacy/']) {
     for (const view of ['go', 'rattle']) {
@@ -134,7 +135,7 @@ test('Blood entries stay scoped to reviewed paths and directly attributable test
 });
 
 test('filters follow exact proposal numbers across different implementation groups', () => {
-  const groups = { go: 'longer', rattle: 'hegota', blood: 'infra' };
+  const groups = { go: 'longer', rattle: 'hegota', blood: 'infra', cpp: 'infra' };
   for (const [from, group] of Object.entries(groups)) {
     for (const [to, target] of Object.entries(groups)) {
       const start = siteUrl(home(from) + 'eips/?q=EIP-7805#fork-' + group);
@@ -196,7 +197,7 @@ test('every shared EIP survives the destination tracker filters with and without
         const url = siteUrl(trackerSwitch(start, to, trackerRoutes));
         const filters = readFilters(url.searchParams, statuses);
         filters.project = url.searchParams.get('project') ?? '';
-        const filterGroups = to === 'blood' ? bloodCatalogue.filter : filterRattleGroups;
+        const filterGroups = to === 'blood' || to === 'cpp' ? clientCatalogues[to].filter : filterRattleGroups;
         const rows = to === 'go' ? filterEntries(trackers.go, filters) : filterGroups(filters).flatMap(g => g.entries);
         assert.equal(url.hash, anchored ? '#fork-' + (target.group ?? target.fork) : '');
         assert.ok(rows.includes(target), start.href + ' -> ' + url.href);

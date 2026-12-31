@@ -63,7 +63,7 @@ export default function SiteFooter() {
       <div className={styles.bottom}>
         <span className={styles.license}>
           {view !== 'go' ? (
-            <a href={`/${view}/#repositories`}>Project licenses and issues</a>
+            <a href={`/${view}/#repositories`}>{view === 'cpp' ? 'Repositories and issues' : 'Project licenses and issues'}</a>
           ) : (
             'Go licenses LGPL-3.0 / GPL-3.0'
           )}

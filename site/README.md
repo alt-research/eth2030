@@ -1,14 +1,14 @@
 # ETH2030 website
 
-Next.js exports separate static pages for ETH2030 Go, Rattle and Blood. Go uses `/`, `/eips/` and `/roadmap/`. Rattle and Blood use the same routes under `/rattle/` and `/blood/`. The same path convention covers entry details, post-quantum notes, terms and privacy. Each document contains one implementation. You can read the reports and follow the implementation links without JavaScript. Interactive filtering and search require JavaScript.
+Next.js exports separate static pages for ETH2030 Go, Rattle, Blood and C++. Go uses `/`, `/eips/` and `/roadmap/`. Rattle, Blood and C++ use the same routes under `/rattle/`, `/blood/` and `/cpp/`. The same path convention covers entry details, post-quantum notes, terms and privacy. Each document contains one implementation. You can read the reports and follow the implementation links without JavaScript. Interactive filtering and search require JavaScript.
 
-The selector follows the URL. With JavaScript enabled it carries filters and equivalent sections between implementations. For example, switching from `/rattle/#eth-cl-rattle` to Blood opens `/blood/#eth-cl-blood`. Switching to or from Blood without a matching page or section opens the target overview with an explanation. The `from` parameter retains the original local link for the return trip.
+The selector follows the URL. With JavaScript enabled it carries filters and equivalent sections between implementations. For example, switching from `/rattle/#eth-cl-rattle` to Blood opens `/blood/#eth-cl-blood`. Switching to or from Blood or C++ without a matching page or section opens the target overview with an explanation. The `from` parameter retains the original local link for the return trip.
 
 The [tracker registry](src/lib/trackers.ts) supplies canonical IDs and aliases to navigation and the sitemap. The [search export](src/app/search/[index]/route.ts) generates one static JSON index per implementation. The first search on a page loads only the active index. If the file is unavailable, page and project search still work. Reopening the dialog retries the index. Publish the entire `out/` directory, including `out/search/`.
 
 ### Legacy link redirects
 
-The static export includes a small inline redirect by default. For example, `/eips/?impl=rattle&q=8141#fork-hegota` opens `/rattle/eips/?q=8141#fork-hegota`. A single `impl=go` on a former shared path is removed. Other query parameters and fragments survive when the target exists. A Go-only detail with `impl=rattle` opens the Rattle tracker and drops the detail fragment. The redirect uses `location.replace` to avoid adding an extra history entry. It ignores homepages, explicit Rattle and Blood paths, unknown values and repeated implementation parameters.
+The static export includes a small inline redirect by default. For example, `/eips/?impl=rattle&q=8141#fork-hegota` opens `/rattle/eips/?q=8141#fork-hegota`. A single `impl=go` on a former shared path is removed. Other query parameters and fragments survive when the target exists. A Go-only detail with `impl=rattle` opens the Rattle tracker and drops the detail fragment. The redirect uses `location.replace` to avoid adding an extra history entry. It ignores homepages, explicit implementation paths, unknown values and repeated implementation parameters.
 
 Run `ETH2030_LEGACY_IMPL_REDIRECTS=false npm run build` to omit the redirect. With redirects disabled or JavaScript unavailable, the browser displays the static page at the requested path. The site does not store an implementation preference.
 
@@ -18,9 +18,9 @@ See the [release review](../docs/reviews/238-rattle-site/STATUS.md) and [evidenc
 
 ## EIP catalogues
 
-The [Go tracker](src/data/eips.ts) retains 106 numbered EIPs and 53 roadmap features. [Rattle](src/data/rattleCatalogue.ts) builds a separate inventory from [repository evidence](src/data/rattleEntries.ts). An entry needs a numbered proposal and a reviewed source path at the revision in [projects.ts](src/data/projects.ts). The tracker groups by upgrade or client interface. All three views share protocol diagrams when available. Each has its own search results, navigation order, list filters and sitemap entries. When switching between Go and Rattle, a detail with no counterpart opens the destination tracker.
+The [Go tracker](src/data/eips.ts) retains 106 numbered EIPs and 53 roadmap features. [Rattle](src/data/rattleCatalogue.ts) builds a separate inventory from [repository evidence](src/data/rattleEntries.ts). An entry needs a numbered proposal and a reviewed source path at the revision in [projects.ts](src/data/projects.ts). The tracker groups by upgrade or client interface. All four views share protocol diagrams when available. Each has its own search results, navigation order, list filters and sitemap entries. When switching between Go and Rattle, a detail with no counterpart opens the destination tracker.
 
-The 29 December 2026 review found 124 distinct numbers, including 58 outside the Go tracker. Counts overlap across projects.
+The 29 December 2026 Rattle review found 124 distinct numbers, including 58 outside the Go tracker. Counts overlap across projects.
 
 | Repository | Numbered entries | Reviewed scope |
 | --- | ---: | --- |
@@ -46,6 +46,21 @@ When refreshing the Blood records, run the optional source check from `site/` wi
 node --experimental-strip-types scripts/verify-blood.mjs ../../eth-blood ../../eth-cl-blood
 ```
 
+## Maintain C++
+
+The C++ catalogue covers 16 selected proposals across [eth-cpp](https://github.com/alt-research/eth-cpp/tree/fdb9dd69d0540a56cdd153268cb94d0b49fc7d28) and [eth-cl-cpp](https://github.com/alt-research/eth-cl-cpp/tree/7231fc5ddfa6e4b6d7ffc396e3109fe7394e38e5). Four proposals have records from both clients. Blood and C++ share the [catalogue builder](src/lib/clientCatalogue.ts), [overview](src/components/ClientOverview.tsx), [detail](src/app/eips/[id]/ClientEntryPage.tsx) and [upgrade list](src/app/roadmap/ClientRoadmap.tsx). Each view owns its source records and reports.
+
+1. Refresh the two pins and README commands in [projects.ts](src/data/projects.ts). Keep `#eth-cpp`, `#eth-cl-cpp` and their build anchors stable. Only publish a license link when the repository supplies one. The execution snapshot has no root license file.
+2. Review each [client reference](src/data/cppCatalogue.ts) against the EIP and consensus rules used by the relevant network. Compare Hegotá devnet 1 with the later EIP-8141 signing rules and EIP-8483 contract addresses. Keep Engine inclusion-list helpers in the interface group until live enforcement is established. Review the [roadmap](src/app/cpp/roadmap/page.tsx) and [PQ notes](src/app/pq-roadmap/PQRoadmapPage.tsx) at the same time.
+3. Record report revisions separately from binary revisions in [cppRuns.ts](src/data/cppRuns.ts). Count execution fixtures per backend and consensus fixtures per host. Releases overlap. The targeted table supports an individual count for EIP-8141 only. The consensus logs separately identify EIP-3076 and EIP-4881.
+4. Keep paired ranges, execution history and witness replays separate in [cppEvidence.ts](src/data/cppEvidence.ts). Record who supplied data and finality. A fixed checkpoint replay cannot establish continuous sync. Recheck the boundaries and totals in [verify-cpp.mjs](scripts/verify-cpp.mjs) and update the [regression tests](tests/cpp.test.mjs).
+
+Run the optional source check against local Git repositories or exact archives as described for Blood. The script checks cited files and commands, recomputes fixture counts and checks replay ranges against the published logs. The site build uses the checked-in review data only.
+
+```sh
+node --experimental-strip-types scripts/verify-cpp.mjs ../../eth-cpp ../../eth-cl-cpp
+```
+
 ## Maintain Rattle
 
 1. Add the project ID and record in [projects.ts](src/data/projects.ts). Keep repository case, a lowercase stable target, layer, aliases and purpose. Verify the repository, build, proof, test and license links on GitHub. The homepage, project search and resource lists use that record.
@@ -53,7 +68,7 @@ node --experimental-strip-types scripts/verify-blood.mjs ../../eth-blood ../../e
 3. Use [rattleEntries.ts](src/data/rattleEntries.ts) for EL and CL matrix rows and EVM references. Read the pinned row, the table preamble and the linked code. Verify paths against the repository tree. Record the actual line, case counts and fixture version. Omit missing counts. Preserve shared samples in a single row. Never allocate a fork total to an EIP.
 4. In [evidence.ts under lib](src/lib/evidence.ts), qualify direct properties and inapplicable roles. Join broader context through `subjects` in the data file. A source or related experiment does not imply feature support. Unmapped entries stay unknown. Review the [Go tracker](src/data/eips.ts) and the relevant EIP and consensus specifications before changing protocol context.
 5. Use `ViewLink` for implementation-specific links in shared components. Notify `urlChanged()` after changing filters with the History API. Keep implementation links and same-page fragments usable as ordinary anchors.
-6. Define all three routes for a new shared page, render the appropriate content in each server component and update the sitemap and path list in [implementation.ts](src/lib/implementation.ts). Add regression cases for any new report-only targets.
+6. Define all four routes for a new shared page, render the appropriate content in each server component and update the sitemap and path list in [implementation.ts](src/lib/implementation.ts). Add regression cases for any new report-only targets.
 
 ## Local checks
 

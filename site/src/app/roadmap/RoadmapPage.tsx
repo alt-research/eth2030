@@ -1,4 +1,4 @@
-import type { Implementation } from '@/data/projects';
+import { isClientView, viewLabel, type Implementation } from '@/data/projects';
 import LinkArrow from '@/components/ui/LinkArrow';
 import LaterProofWork from '@/components/LaterProofWork';
 import DevelopmentProgress from '@/components/DevelopmentProgress';
@@ -33,10 +33,10 @@ export function RoadmapHeader({ view }: { view: Implementation }) {
         <a href={STRAWMAP_URL} target="_blank" rel="noreferrer">
           <span>EF Strawmap</span> <small>{STRAWMAP_REVISION}</small> <LinkArrow className={styles.arrow} />
         </a>
-        {view === 'blood' ? (
+        {isClientView(view) ? (
           <>
-            <a href="/blood/eips/">Blood EIPs <LinkArrow direction="right" className={styles.arrow} /></a>
-            <a href="/blood/#evidence">Client reports <LinkArrow direction="right" className={styles.arrow} /></a>
+            <a href={`/${view}/eips/`}>{viewLabel[view]} EIPs <LinkArrow direction="right" className={styles.arrow} /></a>
+            <a href={`/${view}/#evidence`}>Client reports <LinkArrow direction="right" className={styles.arrow} /></a>
           </>
         ) : view === 'rattle' ? (
           <>

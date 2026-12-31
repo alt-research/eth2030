@@ -26,7 +26,7 @@ function iconUrl(file: string) {
 export const metadata: Metadata = {
   title: sharedTitle,
   description:
-    'Ethereum roadmap, EIPs and research results from ETH2030 Go, ETH2030 Rattle and ETH2030 Blood.',
+    'Ethereum roadmap, EIPs and research results from ETH2030 Go, ETH2030 Rattle, ETH2030 Blood and ETH2030 C++.',
   keywords: [
     'Ethereum', 'ETH2030', 'execution client', 'EVM', 'zkVM',
     'PeerDAS', '3SF', 'post-quantum', 'ePBS', 'native rollups',
@@ -69,6 +69,7 @@ function pageSearch(): SearchItem[] {
       title: 'EIP tracker',
       summaries: {
         rattle: `${trackers.rattle.length} EIPs with Rattle code`,
+        cpp: `${trackers.cpp.length} EIPs with reviewed C++ source paths`,
         blood: 'Reviewed execution and consensus code in the Blood repositories',
       },
       sub: `${trackers.go.length} EIPs and features, with code and tests`,
@@ -80,7 +81,7 @@ function pageSearch(): SearchItem[] {
     ...roadmapStages.map((stage) => ({
       kind: 'Page' as const,
       title: stage.name,
-      summaries: { blood: stage.description },
+      summaries: { blood: stage.description, cpp: stage.description },
       sub: stage.scheduledOn
         ? `${roadmapProgress(stage.id).entries.length} scheduled as of ${stage.scheduledOn}`
         : stage.description,

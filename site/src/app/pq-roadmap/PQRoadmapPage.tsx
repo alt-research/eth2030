@@ -46,7 +46,9 @@ function ResearchHeader({ view }: { view: Implementation }) {
         <div>
           <p className="mono">
             Research notes
-            {view === 'blood' ? (
+            {view === 'cpp' ? (
+              <time dateTime="2026-12-31">Dec 31, 2026</time>
+            ) : view === 'blood' ? (
               <time dateTime="2026-12-30">Dec 30, 2026</time>
             ) : view === 'rattle' ? (
               <time dateTime="2026-12-28">Dec 28, 2026</time>
@@ -100,6 +102,29 @@ function ResearchHeader({ view }: { view: Implementation }) {
   );
 }
 
+function CppDirection({ id }: { id: (typeof directions)[number]['id'] }) {
+  if (id === 'proofs') return <p>{unknown}</p>;
+  if (id === 'registration') return (
+    <>
+      <p>On Hegotá devnet 1, eth-cpp reads registration requests and eth-cl-cpp updates validator and builder records. The draft now uses different contract addresses.</p>
+      <div className={styles.links}>
+        <a href="/cpp/eips/eip-8483/">EIP-8483 registration code <LinkArrow direction="right" /></a>
+        <a href="/cpp/#hegota-pair">Paired fork replay <LinkArrow direction="right" /></a>
+      </div>
+    </>
+  );
+  return (
+    <>
+      <p>Under Izar rules, eth-cl-cpp checks XMSS signatures for individual attesters and selects a rotating sample of validators outside the core. Its test attester relies on the Orb beacon service.</p>
+      <div className={styles.links}>
+        <a href="/cpp/eips/eip-8530/">EIP-8530 signatures <LinkArrow direction="right" /></a>
+        <a href="/cpp/eips/eip-8558/">EIP-8558 sampling <LinkArrow direction="right" /></a>
+        <a href="/cpp/#orb-pair">Orb checkpoint replay <LinkArrow direction="right" /></a>
+      </div>
+    </>
+  );
+}
+
 function BloodDirection({ id }: { id: (typeof directions)[number]['id'] }) {
   if (id === 'proofs') return <p>{unknown}</p>;
   const registration = id === 'registration';
@@ -146,7 +171,9 @@ function ResearchDirections({ view }: { view: Implementation }) {
           <article key={id} id={id} aria-labelledby={id + '-title'}>
             <DirectionArt direction={id} />
             <h3 id={id + '-title'}>{title}</h3>
-            {view === 'blood' ? (
+            {view === 'cpp' ? (
+              <CppDirection id={id} />
+            ) : view === 'blood' ? (
               <BloodDirection id={id} />
             ) : view === 'rattle' ? (
               <>

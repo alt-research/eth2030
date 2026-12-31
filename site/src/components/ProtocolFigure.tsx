@@ -158,7 +158,7 @@ export default function ProtocolFigure({ view }: { view: Implementation }) {
           <use href="#node" x="446" y="111" />
           <use href="#node" x="122" y="238" color="#e9ff31" />
           <use href="#node" x="501" y="192" color="#e9ff31" />
-          {view === 'blood' ? (
+          {view === 'blood' || view === 'cpp' ? (
             <g>
               <use href="#chip" transform="translate(189 268) scale(.65)" />
               <use href="#chip" transform="translate(387 268) scale(.65)" color="#e9ff31" />

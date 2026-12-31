@@ -186,7 +186,7 @@ a.underline, .copy a { color:var(--result); text-decoration:underline; text-deco
   .mark { margin-right:auto }
   .bar-in { flex-wrap:wrap; padding-block:.35rem; row-gap:.3rem }
   .implementation { order:1; width:100%; margin:0; justify-content:flex-end; border-top:1px solid var(--line); padding-top:.3rem }
-  .implementation a { padding-inline:1.3rem }
+  .implementation a { padding-inline:clamp(.45rem, 12.5vw - 1.75rem, 1.3rem) }
   html { --header-height:111px }
 }
 @media(max-height:520px) {

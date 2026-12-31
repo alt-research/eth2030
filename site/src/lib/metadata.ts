@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
-import { introductions, viewName, type Implementation } from '@/data/projects';
+import { isClientView, introductions, viewName, type Implementation } from '@/data/projects';
 import { home, routePath } from './implementation';
 
-export const sharedTitle = 'ETH2030 Go, ETH2030 Rattle and ETH2030 Blood';
+export const sharedTitle = 'ETH2030 Go, ETH2030 Rattle, ETH2030 Blood and ETH2030 C++';
 
 export function overviewMetadata(view: Implementation): Metadata {
-  if (view === 'blood') return metadataFor(view, home(view), viewName[view], introductions[view]);
+  if (isClientView(view)) return metadataFor(view, home(view), viewName[view], introductions[view]);
   const title =
     viewName[view] +
     (view === 'go' ? ' — Ethereum execution client' : ' — Ethereum clients and virtual machines');
